@@ -821,6 +821,27 @@ body{background-color:#f8efe8;background-image:linear-gradient(rgba(248,239,232,
 .life-map-areas-card .journal-section-head{margin-bottom:13px}
 @media(max-width:1100px){.life-map-layout{grid-template-columns:1fr}.life-map-wheel-card{max-width:720px;width:100%;margin-inline:auto}.life-map-areas-card{width:100%}.life-map-wheel-wrap{max-width:500px}}
 @media(max-width:600px){.life-map-wheel-card,.life-map-areas-card{padding:16px}.life-area-goals{padding-left:14px}.life-map-wheel-label{font-size:11px}}
+
+/* Dashboard life-balance wheel */
+.overview-wheel-card{cursor:pointer;min-height:320px;padding:22px 24px}
+.overview-wheel-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.overview-wheel-heading h2{font:600 25px 'Playfair Display',serif;color:#795652;margin:5px 0}
+.overview-wheel-heading p{font-size:11px;color:#a1847e;margin:0}
+.overview-wheel-score{font:600 26px 'Playfair Display',serif;color:#b77e83;background:#f7eae6;border-radius:22px;padding:8px 13px;white-space:nowrap}
+.overview-wheel-content{display:grid;grid-template-columns:minmax(170px,.85fr) minmax(140px,1fr);gap:14px;align-items:center;margin-top:8px}
+.overview-wheel-visual{max-width:245px;width:100%;margin:auto}
+#overviewLifeWheel{width:100%;display:block;height:auto}
+#overviewLifeWheel .life-map-wheel-label{font-size:22px}
+#overviewLifeWheel .life-map-wheel-score{font-size:19px}
+.overview-wheel-details{display:grid;gap:10px}
+.overview-wheel-stat{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.overview-wheel-stat b{font:600 22px 'Playfair Display',serif;color:#795652}
+.overview-wheel-stat span,.overview-wheel-details small{font-size:10px;color:#a1847e}
+.overview-wheel-progress{height:6px;border-radius:10px;background:#f0e2dd;overflow:hidden}
+.overview-wheel-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#d9aaa3,#b77e83);border-radius:10px}
+.overview-wheel-details .btn{justify-self:start;margin-top:3px}
+@media(max-width:700px){.overview-wheel-content{grid-template-columns:1fr 1fr;gap:8px}.overview-wheel-card{padding:17px}.overview-wheel-visual{max-width:190px}}
+@media(max-width:430px){.overview-wheel-content{grid-template-columns:1fr}.overview-wheel-visual{max-width:220px}}
 </style>
 </head>
 <body>
@@ -847,7 +868,7 @@ body{background-color:#f8efe8;background-image:linear-gradient(rgba(248,239,232,
 <section class="page active" id="page-overview">
  <div class="page-head"><div><div class="eyebrow">ТВОЁ ПРОСТРАНСТВО</div><h1>Моя жизнь — в движении</h1><p>Планы, идеи и пространство для себя</p></div><span class="pill">● В ПРОЦЕССЕ</span></div>
  <div class="grid overview-grid">
-  <div class="card focus-card dashboard-link" data-goto="map" role="link" tabindex="0" aria-label="Открыть Mind Map"><div class="eyebrow">МОЙ ФОКУС</div><h2 style="font-size:24px;margin:7px 0 15px">Маленькие шаги складываются в большую перемену</h2><div class="big-number" id="overallPct">0%</div><div class="progress"><i id="overallBar" style="width:0%"></i></div><div class="metric-row"><span id="taskCount">0 задач</span><b id="doneCount">0 выполнено</b></div></div>
+  <div class="card overview-wheel-card dashboard-link" data-goto="map" role="link" tabindex="0" aria-label="Открыть колесо жизненного баланса"><div class="overview-wheel-heading"><div><div class="eyebrow">МОЁ КОЛЕСО ЖИЗНИ</div><h2>Баланс сфер</h2><p>Оценки и движение по восьми направлениям</p></div><span class="overview-wheel-score" id="overviewWheelAverage">—</span></div><div class="overview-wheel-content"><div class="overview-wheel-visual"><svg id="overviewLifeWheel" viewBox="0 0 560 560" aria-label="Колесо жизненного баланса"></svg></div><div class="overview-wheel-details"><div class="overview-wheel-stat"><b id="overviewWheelTasks">0/0</b><span>задач выполнено</span></div><div class="overview-wheel-stat"><b id="overviewWheelActive">0</b><span>активных целей</span></div><div class="overview-wheel-progress"><i id="overviewWheelProgress"></i></div><small id="overviewWheelProgressLabel">Общий прогресс целей — 0%</small><button type="button" class="btn" data-goto="map">Открыть колесо и цели</button></div></div></div>
   <div class="card dashboard-link" data-goto="calendar" role="link" tabindex="0" aria-label="Открыть календарь"><div class="card-title"><h3>На ближайшее время</h3><span>✧</span></div><div class="mini-list" id="upcomingList"></div></div>
   <div class="card dashboard-link" data-goto="finance" role="link" tabindex="0" aria-label="Открыть финансы"><div class="card-title"><h3>Личный финансовый учёт</h3><span>◉</span></div><div style="font:600 22px Playfair Display;margin:10px 0">Финансовая информация скрыта</div><div class="muted small">Баланс и суммы доступны только внутри раздела «Финансы».</div><button class="btn" data-goto="finance" style="margin-top:14px">Открыть приватный раздел →</button></div>
  </div>
@@ -1310,7 +1331,8 @@ function enrichGoal(branch){
  return false;
 }
 
-function renderOverview(){const a=allItems(),d=a.filter(x=>x.done).length,p=a.length?Math.round(d/a.length*100):0;document.getElementById('overallPct').textContent=p+'%';document.getElementById('overallBar').style.width=p+'%';document.getElementById('taskCount').textContent=a.length+' задач';document.getElementById('doneCount').textContent=d+' выполнено';const ob=document.getElementById('overviewBalance');if(ob){const fy=String(new Date().getFullYear()),txs=(state.transactions||[]).filter(t=>(t.date||'').startsWith(fy)),net=txs.reduce((s,t)=>s+(t.type==='income'?1:-1)*rubValue(t),0),base=FINANCE_HISTORY.find(h=>String(h.year)===fy)?.closing??Number(state.financeConfig?.openingBalance??679611),saved=(state.financeConfig?.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0);ob.textContent=money(base+net-saved)}
+function renderOverview(){
+ if(document.getElementById('overviewLifeWheel')){renderLifeMapWheel('', 'overviewLifeWheel');const bs=(state.branches||[]).filter(b=>!b.archived),total=bs.reduce((n,b)=>n+b.items.length,0),done=bs.reduce((n,b)=>n+b.items.filter(i=>i.done).length,0),pct=total?Math.round(done/total*100):0;const t=document.getElementById('overviewWheelTasks'),a=document.getElementById('overviewWheelActive'),bar=document.getElementById('overviewWheelProgress'),label=document.getElementById('overviewWheelProgressLabel');if(t)t.textContent=done+'/'+total;if(a)a.textContent=bs.length;if(bar)bar.style.width=pct+'%';if(label)label.textContent='Общий прогресс целей — '+pct+'%';}const a=allItems(),d=a.filter(x=>x.done).length,p=a.length?Math.round(d/a.length*100):0;document.getElementById('overallPct').textContent=p+'%';document.getElementById('overallBar').style.width=p+'%';document.getElementById('taskCount').textContent=a.length+' задач';document.getElementById('doneCount').textContent=d+' выполнено';const ob=document.getElementById('overviewBalance');if(ob){const fy=String(new Date().getFullYear()),txs=(state.transactions||[]).filter(t=>(t.date||'').startsWith(fy)),net=txs.reduce((s,t)=>s+(t.type==='income'?1:-1)*rubValue(t),0),base=FINANCE_HISTORY.find(h=>String(h.year)===fy)?.closing??Number(state.financeConfig?.openingBalance??679611),saved=(state.financeConfig?.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0);ob.textContent=money(base+net-saved)}
 const wishPreview=document.getElementById('wishPreview');if(wishPreview){wishPreview.innerHTML=(state.wishes||[]).length?state.wishes.map((w,i)=>`<button type="button" class="wish-preview-item" data-open-wish="${i}" aria-label="Открыть план: ${esc(w)}"><span class="wish-preview-number">${i+1}</span><span>${esc(w)}</span><span class="wish-preview-arrow">›</span></button>`).join(''):'<div class="wish-preview-empty">Пока нет желаний — добавь первое</div>'}const upcoming=[...state.events].sort((a,b)=>(a.date||a.start||'').localeCompare(b.date||b.start||'')).slice(0,4);document.getElementById('upcomingList').innerHTML=upcoming.length?upcoming.map(e=>`<button type="button" class="mini-item upcoming-event" data-open-event="${state.events.indexOf(e)}"><span class="mini-icon"><img src="images/calendar.png" alt=""></span><span class="upcoming-event-copy"><b>${esc(e.title||'Без названия')}</b><span class="muted small">${esc(e.date||e.start||'Без даты')} · ${esc(e.detail||e.description||'')}</span></span><span class="upcoming-event-arrow">›</span></button>`).join(''):'<span class="muted small">Пока нет событий</span>';
 const goals=state.branches||[];
 let goalsEnriched=false;goals.forEach(branch=>{if(enrichGoal(branch))goalsEnriched=true});if(goalsEnriched)save();
@@ -1393,8 +1415,8 @@ const LIFE_AREAS=[
 ];
 const DEFAULT_AREA_BY_BRANCH={travel:'rest',work:'career',logistics:'home',space:'home',wellbeing:'health',finance:'finance'};
 function areaForBranch(branch){return LIFE_AREAS.some(a=>a.id===branch.sphere)?branch.sphere:(DEFAULT_AREA_BY_BRANCH[branch.id]||'growth')}
-function renderLifeMapWheel(selected){
- const svg=document.getElementById('lifeMapWheel');if(!svg)return;
+function renderLifeMapWheel(selected,targetId='lifeMapWheel'){
+ const svg=document.getElementById(targetId);if(!svg)return;
  const cx=280,cy=280,R=190,angles=LIFE_AREAS.map((_,i)=>-Math.PI/2+i*Math.PI/4),pt=(r,a)=>[cx+Math.cos(a)*r,cy+Math.sin(a)*r];
  const values=LIFE_AREAS.map(a=>Math.max(1,Math.min(10,Number(state.wheelScores?.[a.id]??5))));
  let h='';
@@ -1413,6 +1435,7 @@ function renderLifeMapWheel(selected){
  const avg=values.reduce((a,b)=>a+b,0)/values.length;
  document.getElementById('lifeMapAverage').textContent=avg.toFixed(1).replace('.',',')+'/10';
  document.getElementById('lifeMapAverageLabel').textContent=avg>=8?'В целом ты довольна балансом':avg>=6?'Есть сферы для внимания':avg>=4?'Некоторым сферам нужна поддержка':'Стоит начать с самых важных потребностей';
+ const overviewAverage=document.getElementById('overviewWheelAverage');if(overviewAverage)overviewAverage.textContent=avg.toFixed(1).replace('.',',')+'/10';
 }
 function renderMap(){
  const host=document.getElementById('lifeMapAreas');if(!host)return;
