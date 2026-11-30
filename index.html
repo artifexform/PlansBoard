@@ -691,7 +691,7 @@ body{background-color:#f8efe8;background-image:linear-gradient(rgba(248,239,232,
  <div class="card"><div class="card-title"><h3>События и ближайшие даты</h3><span class="pill" id="calendarCount">0 событий</span></div><div id="eventsList"></div></div>
 </section>
 <section class="page" id="page-finance">
- <div class="page-head"><div><div class="eyebrow">ЛИЧНЫЙ ФИНАНСОВЫЙ УЧЁТ</div><h1>Финансы</h1><p>Доходы, расходы, остатки, накопления и валютные операции.</p></div><div class="form-row"><button class="btn" id="toggleFinancePrivacy">Показать суммы</button><button class="btn" id="financeExport">Экспорт CSV</button><button class="btn primary" id="addTransaction">＋ Новая операция</button></div></div>
+ <div class="page-head"><div><div class="eyebrow">ЛИЧНЫЙ ФИНАНСОВЫЙ УЧЁТ</div><h1>Финансы</h1><p>Доходы, расходы, остатки, накопления и валютные операции.</p></div><div class="form-row"><button class="btn" id="toggleFinancePrivacy">Скрыть суммы</button><button class="btn" id="financeExport">Экспорт CSV</button><button class="btn primary" id="addTransaction">＋ Новая операция</button></div></div>
  <div class="grid finance-kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">
   <div class="card"><div class="muted small">Доходы за выбранный месяц</div><div class="big-number finance-money" id="financeIncome">••••••</div><span class="small muted">Внесённые операции</span></div>
   <div class="card"><div class="muted small">Расходы за выбранный месяц</div><div class="big-number finance-money" id="financeExpense">••••••</div><span class="small muted">Внесённые операции</span></div>
@@ -1072,7 +1072,7 @@ document.getElementById('financeDate').addEventListener('change',()=>refreshOper
 document.getElementById('financeAmount').addEventListener('input',updateTransactionRateInfo);
 document.getElementById('financeDisplayCurrency').onchange=e=>{financeDisplayCurrency=e.target.value;state.financeConfig.displayCurrency=financeDisplayCurrency;document.getElementById('financeBaseCurrency').textContent='Итоги в '+financeDisplayCurrency;document.getElementById('savingsCurrencyLabel').textContent=financeDisplayCurrency;save();renderFinance()};
 document.getElementById('refreshCBR').onclick=()=>loadCBRRates(true);
-document.getElementById('toggleFinancePrivacy').onclick=()=>{const hidden=document.getElementById('page-finance').classList.toggle('privacy-on');document.getElementById('toggleFinancePrivacy').textContent=hidden?'Показать суммы':'Скрыть суммы';state.uiSettings ||= {};state.uiSettings.financePrivacy=hidden;localStorage.setItem(KEY,JSON.stringify(state))};
+document.getElementById('toggleFinancePrivacy').onclick=()=>{const page=document.getElementById('page-finance');const hidden=page.classList.toggle('privacy-on');document.getElementById('toggleFinancePrivacy').textContent=hidden?'Показать суммы':'Скрыть суммы';state.uiSettings ||= {};state.uiSettings.financePrivacy=hidden;save()};
 
 function financePeriod(){return {year:document.getElementById('financeYear').value,month:document.getElementById('financeMonth').value}}
 function financeExpenseCategories(){return state.financeConfig.expenseCategories||FINANCE_EXPENSE_CATEGORIES}function financeIncomeCategories(){return state.financeConfig.incomeCategories||FINANCE_INCOME_CATEGORIES}
@@ -1204,7 +1204,7 @@ document.getElementById('addWish').onclick=()=>{const v=document.getElementById(
 document.getElementById('saveJournal').onclick=()=>{const text=document.getElementById('journalInput').value.trim();state.journal.unshift({mood:document.getElementById('moodInput').value,text,date:new Date().toLocaleDateString('ru-RU')});document.getElementById('journalInput').value='';save();renderJournal()};
 document.getElementById('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='milana-life-space-backup.json';a.click();URL.revokeObjectURL(u)};
 document.getElementById('importBtn').onclick=()=>document.getElementById('fileInput').click();document.getElementById('fileInput').onchange=async e=>{try{const v=JSON.parse(await e.target.files[0].text());if(v.branches){state=v;save();renderAll();toast('Резервная копия импортирована')}}catch(err){toast('Не удалось прочитать файл')}};
-renderAll();applyTransform();document.getElementById("page-finance").classList.add("privacy-on");
+renderAll();applyTransform();if(state.uiSettings?.financePrivacy)document.getElementById("page-finance").classList.add("privacy-on");document.getElementById("toggleFinancePrivacy").textContent=state.uiSettings?.financePrivacy?"Показать суммы":"Скрыть суммы";
 /* About dossier tabs and persistent personal notes */
 function renderAboutFields(){document.querySelectorAll('[data-about-field]').forEach(el=>{el.value=(state.about||{})[el.dataset.aboutField]||'';el.onchange=()=>{state.about||={};state.about[el.dataset.aboutField]=el.value;save()}})}
 document.querySelectorAll('[data-about]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-about]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.about-panel').forEach(p=>p.classList.toggle('active',p.id==='about-'+b.dataset.about))});
