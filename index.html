@@ -1411,7 +1411,27 @@ function enrichGoal(branch){
  return false;
 }
 
+function renderGoalsPreviewEarly(){
+ const host=document.getElementById('upcomingList');if(!host)return;
+ const branches=(state.branches||[]).filter(b=>!b.archived);
+ if(!branches.length){host.innerHTML='<p class="muted small">Пока нет активных целей. Добавь цель в Mind Map.</p>';return;}
+ host.innerHTML=branches.map((b)=>{
+  const items=Array.isArray(b.items)?b.items:[];
+  const total=items.reduce((n,x)=>n+1+(Array.isArray(x.subtasks)?x.subtasks.length:0),0);
+  const done=items.reduce((n,x)=>n+(x.done?1:0)+(Array.isArray(x.subtasks)?x.subtasks.filter(y=>y&&typeof y==='object'&&y.done).length:0),0);
+  const pct=total?Math.round(done/total*100):0;
+  const tasks=items.map((x,i)=>{
+   const subs=Array.isArray(x.subtasks)?x.subtasks:[];
+   return '<div class="goal-preview-task"><label><input type="checkbox" data-goal-task="'+esc(b.id)+':'+i+'" '+(x.done?'checked':'')+'><span>'+esc(x.title||'Новая задача')+'</span></label><button type="button" class="goal-edit-task" data-task-edit="'+esc(b.id)+':'+i+'" aria-label="Изменить задачу">✎</button>'+
+    (x.note?'<small>'+esc(x.note)+'</small>':'')+
+    (subs.length?'<div class="goal-preview-subtasks">'+subs.map((y,j)=>'<div class="goal-preview-subrow"><label><input type="checkbox" data-goal-subtask="'+esc(b.id)+':'+i+':'+j+'" '+(y&&typeof y==='object'&&y.done?'checked':'')+'><span>'+esc(typeof y==='string'?y:(y.title||'Подзадача'))+'</span></label><button type="button" class="goal-edit-subtask" data-subtask-edit="'+esc(b.id)+':'+i+':'+j+'" aria-label="Изменить подзадачу">✎</button></div>').join('')+'</div>':'')+
+    '<button type="button" class="goal-add-subtask" data-subtask-add="'+esc(b.id)+':'+i+'">＋ Добавить подзадачу</button><form class="goal-subtask-form" data-subtask-form="'+esc(b.id)+':'+i+'" hidden><input type="text" maxlength="180" placeholder="Название подзадачи" required><button type="submit">Добавить</button></form></div>';
+  }).join('');
+  return '<section class="goal-preview-item"><div class="goal-preview-top"><button type="button" class="goal-preview-name" data-goal-open="'+esc(b.id)+'">'+esc((b.title||'Новая цель').replace(/^.{1,3}/,''))+'</button><button type="button" class="goal-preview-toggle" data-goal-preview-toggle="'+esc(b.id)+'" aria-expanded="false">⌄</button></div><div class="goal-preview-meta">'+done+' из '+total+' шагов · '+pct+'%</div><span class="goal-preview-progress"><i style="width:'+pct+'%"></i></span><div class="goal-preview-tasks" data-goal-preview-tasks="'+esc(b.id)+'" hidden>'+(tasks||'<p class="muted small">Для этой цели пока нет шагов.</p>')+'</div></section>';
+ }).join('');
+}
 function renderOverview(){
+ renderGoalsPreviewEarly();
  if(document.getElementById('overviewLifeWheel')){renderLifeMapWheel('', 'overviewLifeWheel');const bs=(state.branches||[]).filter(b=>!b.archived),total=bs.reduce((n,b)=>n+b.items.length,0),done=bs.reduce((n,b)=>n+b.items.filter(i=>i.done).length,0),pct=total?Math.round(done/total*100):0;const t=document.getElementById('overviewWheelTasks'),a=document.getElementById('overviewWheelActive'),bar=document.getElementById('overviewWheelProgress'),label=document.getElementById('overviewWheelProgressLabel');if(t)t.textContent=done+'/'+total;if(a)a.textContent=bs.length;if(bar)bar.style.width=pct+'%';if(label)label.textContent='Общий прогресс целей — '+pct+'%';}const a=allItems(),d=a.filter(x=>x.done).length,p=a.length?Math.round(d/a.length*100):0;document.getElementById('overallPct').textContent=p+'%';document.getElementById('overallBar').style.width=p+'%';document.getElementById('taskCount').textContent=a.length+' задач';document.getElementById('doneCount').textContent=d+' выполнено';const ob=document.getElementById('overviewBalance');if(ob){const fy=String(new Date().getFullYear()),txs=(state.transactions||[]).filter(t=>(t.date||'').startsWith(fy)),net=txs.reduce((s,t)=>s+(t.type==='income'?1:-1)*rubValue(t),0),base=FINANCE_HISTORY.find(h=>String(h.year)===fy)?.closing??Number(state.financeConfig?.openingBalance??679611),saved=(state.financeConfig?.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0);ob.textContent=money(base+net-saved)}
 const wishPreview=document.getElementById('wishPreview');if(wishPreview){wishPreview.innerHTML=(state.wishes||[]).length?state.wishes.map((w,i)=>`<button type="button" class="wish-preview-item" data-open-wish="${i}" aria-label="Открыть план: ${esc(w)}"><span class="wish-preview-number">${i+1}</span><span>${esc(w)}</span><span class="wish-preview-arrow">›</span></button>`).join(''):'<div class="wish-preview-empty">Пока нет желаний — добавь первое</div>'}
 const goals=state.branches||[];
