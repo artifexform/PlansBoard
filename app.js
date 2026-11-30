@@ -763,8 +763,7 @@ document.getElementById('addIncomeCategory').onclick=()=>addFinanceCategory('inc
 function isInternalSavingsTransfer(t){return !!(t&&(t.isSavingsTransfer||t.internalTransfer||t.type==='savings_transfer'||t.kind==='Перевод в копилку'||t.category==='Перевод в копилку'||t.category==='Пополнение копилки'));}
 function renderFinance(){
  const {year,month}=financePeriod(),items=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(year+'-'+month)).sort((a,b)=>a.date.localeCompare(b.date));
- const monthIndex=Number(month)-1,baseMonthExpense=year==='2026'?FINANCE_2026_EXPENSES.reduce((s,x)=>s+Number(x[1][monthIndex]||0),0):0,baseMonthIncome=year==='2026'?FINANCE_2026_INCOME.reduce((s,x)=>s+Number(x[1][monthIndex]||0),0):0;
- const income=baseMonthIncome+items.filter(t=>t.type==='income'||t.kind==='Доход').reduce((s,t)=>s+rubValue(t),0),expense=baseMonthExpense+items.filter(t=>t.type!=='income'&&t.kind!=='Доход').reduce((s,t)=>s+rubValue(t),0);
+ const income=items.filter(t=>t.type==='income'||t.kind==='Доход').reduce((s,t)=>s+rubValue(t),0),expense=items.filter(t=>t.type!=='income'&&t.kind!=='Доход').reduce((s,t)=>s+rubValue(t),0);
  const yearItems=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(year+'-'));
  const baseline=financeYearBaseline(year),baseYearIncome=baseline.income,baseYearExpense=baseline.expense;
  const yearIncome=baseYearIncome+yearItems.filter(t=>t.type==='income'||t.kind==='Доход').reduce((s,t)=>s+rubValue(t),0),yearExpense=baseYearExpense+yearItems.filter(t=>t.type!=='income'&&t.kind!=='Доход').reduce((s,t)=>s+rubValue(t),0);
@@ -774,7 +773,7 @@ function renderFinance(){
  document.getElementById('financePeriodLabel').textContent=document.getElementById('financeMonth').selectedOptions[0].text+' '+year;
  document.getElementById('financeMonthHint').textContent=`За весь ${year} год внесено: доходы ${money(yearIncome)}, расходы ${money(yearExpense)}.`;
  const max=Math.max(income,expense,1);document.getElementById('financeExpenseBar').style.width=Math.min(100,expense/max*100)+'%';
- const catTotals={},incomeCatTotals={};if(year==='2026'){FINANCE_2026_EXPENSES.forEach(x=>{const v=Number(x[1][monthIndex]||0);if(v)catTotals[x[0]]=v});FINANCE_2026_INCOME.forEach(x=>{const v=Number(x[1][monthIndex]||0);if(v)incomeCatTotals[x[0]]=v})}items.filter(t=>t.type!=='income'&&t.kind!=='Доход').forEach(t=>catTotals[t.category]=(catTotals[t.category]||0)+rubValue(t));items.filter(t=>t.type==='income'||t.kind==='Доход').forEach(t=>incomeCatTotals[t.category]=(incomeCatTotals[t.category]||0)+rubValue(t));
+ const catTotals={},incomeCatTotals={};items.filter(t=>t.type!=='income'&&t.kind!=='Доход').forEach(t=>catTotals[t.category]=(catTotals[t.category]||0)+rubValue(t));items.filter(t=>t.type==='income'||t.kind==='Доход').forEach(t=>incomeCatTotals[t.category]=(incomeCatTotals[t.category]||0)+rubValue(t));
  const catRoot=document.getElementById('financeCategoryTotals'),catRows=Object.entries(catTotals).sort((a,b)=>b[1]-a[1]);catRoot.innerHTML=catRows.length?catRows.map(([c,v])=>`<div class="finance-cat-row"><span>${esc(c)}</span><b>${money(v)}</b></div>`).join(''):'<span class="muted small">В этом месяце пока нет расходов.</span>';
  const incRoot=document.getElementById('financeIncomeCategoryTotals'),incRows=Object.entries(incomeCatTotals).sort((a,b)=>b[1]-a[1]);incRoot.innerHTML=incRows.length?incRows.map(([c,v])=>`<div class="finance-cat-row"><span>${esc(c)}</span><b>${money(v)}</b></div>`).join(''):'<span class="muted small">В этом месяце пока нет доходов.</span>';
  document.getElementById('financeOperationCount').textContent=items.length+' записей';
