@@ -82,7 +82,7 @@ h2,h3{font-family:'Playfair Display';font-weight:600}.grid{display:grid;gap:16px
  <div class="grid overview-grid">
   <div class="card focus-card"><div class="eyebrow">МОЙ ФОКУС</div><h2 style="font-size:24px;margin:7px 0 15px">Маленькие шаги складываются в большую перемену</h2><div class="big-number" id="overallPct">0%</div><div class="progress"><i id="overallBar" style="width:0%"></i></div><div class="metric-row"><span id="taskCount">0 задач</span><b id="doneCount">0 выполнено</b></div></div>
   <div class="card"><div class="card-title"><h3>На ближайшее время</h3><span>✧</span></div><div class="mini-list" id="upcomingList"></div></div>
-  <div class="card"><div class="card-title"><h3>Мой финансовый учёт</h3><span>₽</span></div><div class="big-number" id="overviewBalance">679 611 ₽</div><div class="muted small">Расчётный остаток по внесённым операциям</div><div class="metric-row"><span>Начальный остаток 2026</span><b>679 611 ₽</b></div><div class="metric-row"><span>Операции и категории</span><b>из Excel</b></div><button class="btn" data-goto="finance">Открыть учёт →</button></div>
+  <div class="card"><div class="card-title"><h3>Мой финансовый учёт</h3><span>₽</span></div><div class="big-number" id="overviewBalance">679 611 ₽</div><div class="muted small">Расчётный остаток по внесённым операциям</div><div class="metric-row"><span>Итог по Excel на дату переноса</span><b>−65 370 ₽</b></div><div class="metric-row"><span>Детализация и история</span><b>из Excel</b></div><button class="btn" data-goto="finance">Открыть учёт →</button></div>
  </div>
  <div class="grid lower-grid">
   <div class="card"><div class="card-title"><h3>Приоритеты</h3><span class="small muted">Ближайшие шаги</span></div><div class="task-list" id="priorityList"></div></div>
@@ -144,13 +144,13 @@ h2,h3{font-family:'Playfair Display';font-weight:600}.grid{display:grid;gap:16px
    <div class="metric-row"><span>Расходы</span><b id="monthExpense">0 ₽</b></div>
    <div class="metric-row"><span>Разница за месяц</span><b id="monthNet">0 ₽</b></div>
    <div class="progress" style="margin:14px 0 8px"><i id="financeExpenseBar" style="width:0%"></i></div>
-   <p class="muted small" id="financeMonthHint">Здесь будут отображаться суммы по фактически внесённым операциям.</p>
+   <p class="muted small" id="financeMonthHint">Суммы за 2026 перенесены из Excel; новые операции добавляются поверх этих данных.</p>
    <div class="divider" style="height:1px;background:var(--line);margin:16px 0"></div>
    <h3 style="font-size:15px">Расходы по категориям</h3><div id="financeCategoryTotals" class="finance-category-totals"></div>
   </div>
  </div>
  <div class="card panel">
-  <div class="card-title"><h3>Операции за выбранный месяц</h3><span class="small muted" id="financeOperationCount">0 записей</span></div>
+  <div class="card-title"><h3>Новые операции за выбранный месяц</h3><span class="small muted" id="financeOperationCount">0 записей</span></div>
   <div class="finance-table-wrap"><table class="data-table finance-table"><thead><tr><th>Дата</th><th>Тип</th><th>Категория</th><th>Комментарий</th><th>Сумма</th><th></th></tr></thead><tbody id="financeOperations"></tbody></table></div>
  </div>
  <div class="card panel">
@@ -159,9 +159,9 @@ h2,h3{font-family:'Playfair Display';font-weight:600}.grid{display:grid;gap:16px
   <div class="finance-table-wrap"><table class="data-table finance-table"><thead><tr><th>Год</th><th>Остаток на начало</th><th>Доходы за год</th><th>Расходы за год</th><th>Остаток на конец</th></tr></thead><tbody id="financeHistory"></tbody></table></div>
  </div>
  <div class="card panel">
-  <div class="card-title"><h3>Детализация по категориям за 2025</h3><span class="pill">Как в исходной таблице</span></div>
-  <p class="muted small">Суммы перенесены из колонки итогов по категориям на листе «2025 расход-доход». Они показаны отдельно от годовой сводки, поскольку в исходном файле итоги этих двух блоков не совпадают.</p>
-  <div class="grid two-col"><div><h3 style="font-size:15px">Расходы по категориям</h3><div id="finance2025Expenses" class="finance-category-totals"></div></div><div><h3 style="font-size:15px">Доходы по категориям</h3><div id="finance2025Income" class="finance-category-totals"></div></div></div>
+  <div class="card-title"><h3>Детализация текущего учёта за 2026</h3><span class="pill">Как в исходной таблице</span></div>
+  <p class="muted small">Суммы перенесены из помесячного блока листа «2025 расход-доход»: январь–декабрь, отдельные разовые расходы и итог по каждой категории. Это сводные суммы, а не отдельные операции с точными датами.</p>
+  <div class="grid two-col"><div><h3 style="font-size:15px">Расходы по категориям · 2026</h3><div id="finance2025Expenses" class="finance-category-totals"></div></div><div><h3 style="font-size:15px">Доходы по категориям · 2026</h3><div id="finance2025Income" class="finance-category-totals"></div></div></div>
  </div>
  <div class="card panel">
   <div class="card-title"><h3>Категории расходов и доходов</h3><span class="small muted">Справочник из твоего учёта</span></div>
@@ -238,14 +238,43 @@ const branches=[
 
 const FINANCE_EXPENSE_CATEGORIES=['телефон,подписки, карты банка','благотворительность','жильё','проезд по городу/бензин','КОТ','еда','Уход за лицом и телом и волосами','кафе,рестораны','здоровье (аптека, доктор)','для дома\\химия+интерьер','реклама\\зарплата\\мотивация','Разовая покупка','машина(обслуживание, ремонт)','техника','хобби(тут все)','подарки','одежда','документы,страховка','Обучение, повышение квалификации','штраф/кража/потеря','налоги'];
 const FINANCE_INCOME_CATEGORIES=['з\\п','подработка/премия','ИП пампаду','проценты банка /баллы/кэшбек','продала не нужное','семья','от друзей','фото, ретушь, реставрация','Шмель :)'];
-const FINANCE_2025_EXPENSES=[['телефон,подписки, карты банка',1888],['благотворительность',500],['жильё',40000],['проезд по городу/бензин',5146.10],['КОТ',6890.50],['еда',15949],['Уход за лицом и телом и волосами',31380],['кафе,рестораны',0],['здоровье (аптека, доктор)',3593.75],['для дома\\химия+интерьер',4066],['реклама\\зарплата\\мотивация',0],['Разовая покупка',570000],['машина(обслуживание, ремонт)',76878],['техника',1882],['хобби(тут все)',0],['подарки',2620],['одежда',3109],['документы,страховка',27865],['Обучение, повышение квалификации',8500],['штраф/кража/потеря',750],['налоги',78]];
-const FINANCE_2025_INCOME=[['з\\п',0],['подработка/премия',0],['ИП пампаду',1942],['проценты банка /баллы/кэшбек',50],['продала не нужное',4622],['семья',20000],['от друзей',500],['фото, ретушь, реставрация',0],['Шмель :)',29000]];
+const FINANCE_2026_EXPENSES=[
+['телефон,подписки, карты банка',[829,829,230,0,0,0,0,0,0,0,0,0],1888,0],
+['благотворительность',[500,0,0,0,0,0,0,0,0,0,0,0],500,0],
+['жильё',[20000,20000,0,0,0,0,0,0,0,0,0,0],40000,0],
+['проезд по городу/бензин',[50,4733.25,362.85,0,0,0,0,0,0,0,0,0],5146.10,0],
+['КОТ',[3223,3667.5,0,0,0,0,0,0,0,0,0,0],6890.5,0],
+['еда',[6546,6588,2815,0,0,0,0,0,0,0,0,0],15949,0],
+['Уход за лицом и телом и волосами',[16283,8104,6993,0,0,0,0,0,0,0,0,0],31380,0],
+['кафе,рестораны',[0,0,0,0,0,0,0,0,0,0,0,0],0,0],
+['здоровье (аптека, доктор)',[2163,0,1430.75,0,0,0,0,0,0,0,0,0],3593.75,0],
+['для дома\\химия+интерьер',[0,0,4066,0,0,0,0,0,0,0,0,0],4066,0],
+['реклама\\зарплата\\мотивация',[0,0,0,0,0,0,0,0,0,0,0,0],0,0],
+['Разовая покупка',[0,0,0,0,0,0,0,0,0,0,0,0],570000,570000],
+['машина(обслуживание, ремонт)',[59623,17255,0,0,0,0,0,0,0,0,0,0],76878,0],
+['техника',[1700,182,0,0,0,0,0,0,0,0,0,0],1882,0],
+['хобби(тут все)',[0,0,0,0,0,0,0,0,0,0,0,0],0,0],
+['подарки',[0,2620,0,0,0,0,0,0,0,0,0,0],2620,0],
+['одежда',[1285,1824,0,0,0,0,0,0,0,0,0,0],3109,0],
+['документы,страховка',[18130,9735,0,0,0,0,0,0,0,0,0,0],27865,0],
+['Обучение, повышение квалификации',[4500,4000,0,0,0,0,0,0,0,0,0,0],8500,0],
+['штраф/кража/потеря',[0,750,0,0,0,0,0,0,0,0,0,0],750,0],
+['налоги',[78,0,0,0,0,0,0,0,0,0,0,0],78,0]
+];
+const FINANCE_2026_INCOME=[
+['з\\п',[0,0,0,0,0,0,0,0,0,0,0,0],0],['подработка/премия',[0,0,0,0,0,0,0,0,0,0,0,0],0],
+['ИП пампаду',[1942,0,0,0,0,0,0,0,0,0,0,0],1942],['проценты банка /баллы/кэшбек',[50,0,0,0,0,0,0,0,0,0,0,0],50],
+['продала не нужное',[2622,2000,0,0,0,0,0,0,0,0,0,0],4622],['семья',[20000,0,0,0,0,0,0,0,0,0,0,0],20000],
+['от друзей',[500,0,0,0,0,0,0,0,0,0,0,0],500],['фото, ретушь, реставрация',[0,0,0,0,0,0,0,0,0,0,0,0],0],
+['Шмель :)',[0,20000,9000,0,0,0,0,0,0,0,0,0],29000]
+];
 const FINANCE_HISTORY=[
 {year:2021,opening:47787,income:577681,expense:529895,closing:95573},
 {year:2022,opening:95573,income:922708,expense:663418,closing:354863},
 {year:2023,opening:354863,income:914187,expense:870454,closing:398596},
 {year:2024,opening:398596,income:820272,expense:763421,closing:455447},
-{year:2025,opening:455447,income:1005264,expense:781100,closing:679611}
+{year:2025,opening:455447,income:1005264,expense:781100,closing:679611},
+{year:2026,opening:679611,income:56114,expense:801095.35,closing:-65370.35}
 ];
 const initial={branches,events:[{title:'Тусовка',detail:'План: пойти, если хочется и позволяет самочувствие',date:'2026-12-05'},{title:'Подготовка к поездке',detail:'Билеты, хостелы, страховка',date:'2027-01-15'}],notes:[],wishes:['Свой дом во Владивостоке','Зимовка во Вьетнаме на 4–5 месяцев','Студия дизайна: карточки и шаблоны','Финансовая свобода и доход 200 000+ ₽'],journal:[],transactions:[],financeConfig:{openingBalance:679611},done:[]};
 let state=load(),activeModal=null,scale=.72,tx=0,ty=0;
@@ -257,7 +286,7 @@ function allItems(){return state.branches.flatMap(b=>b.items.map((it,i)=>({...it
 function pct(b){return b.items.length?Math.round(b.items.filter(i=>i.done).length/b.items.length*100):0}
 function goto(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));document.getElementById('crumb').textContent='LIFE SPACE / '+({overview:'ОБЗОР',map:'MIND MAP',calendar:'КАЛЕНДАРЬ',finance:'ФИНАНСЫ',notes:'ЗАМЕТКИ',wishes:'ЖЕЛАНИЯ',journal:'ДНЕВНИК',stats:'СТАТИСТИКА',archive:'АРХИВ',about:'ОБО МНЕ'}[p]||p).toUpperCase();if(p==='map')drawMap()}
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>goto(b.dataset.page));document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>goto(b.dataset.goto));
-function renderOverview(){const a=allItems(),d=a.filter(x=>x.done).length,p=a.length?Math.round(d/a.length*100):0;document.getElementById('overallPct').textContent=p+'%';document.getElementById('overallBar').style.width=p+'%';document.getElementById('taskCount').textContent=a.length+' задач';document.getElementById('doneCount').textContent=d+' выполнено';const ob=document.getElementById('overviewBalance');if(ob){const fy=String(new Date().getFullYear()),txs=(state.transactions||[]).filter(t=>(t.date||'').startsWith(fy)),net=txs.reduce((s,t)=>s+(t.type==='income'?1:-1)*Number(t.amount||0),0);ob.textContent=money((Number(state.financeConfig?.openingBalance??679611))+net)}
+function renderOverview(){const a=allItems(),d=a.filter(x=>x.done).length,p=a.length?Math.round(d/a.length*100):0;document.getElementById('overallPct').textContent=p+'%';document.getElementById('overallBar').style.width=p+'%';document.getElementById('taskCount').textContent=a.length+' задач';document.getElementById('doneCount').textContent=d+' выполнено';const ob=document.getElementById('overviewBalance');if(ob){const fy=String(new Date().getFullYear()),txs=(state.transactions||[]).filter(t=>(t.date||'').startsWith(fy)),net=txs.reduce((s,t)=>s+(t.type==='income'?1:-1)*Number(t.amount||0),0),base=fy==='2026'?-65370.35: Number(state.financeConfig?.openingBalance??679611);ob.textContent=money(base+net)}
 const upcoming=[...state.events].sort((a,b)=>(a.date||'').localeCompare(b.date||'')).slice(0,4);document.getElementById('upcomingList').innerHTML=upcoming.length?upcoming.map(e=>`<div class="mini-item"><div class="mini-icon">▦</div><div><b>${esc(e.title)}</b><div class="muted small">${esc(e.date||'Без даты')} · ${esc(e.detail||'')}</div></div></div>`).join(''):'<span class="muted small">Пока нет событий</span>';
 const priorities=a.filter(x=>!x.done).slice(0,5);document.getElementById('priorityList').innerHTML=priorities.map(x=>`<label class="quick-task"><input type="checkbox" data-done="${x.branch.id}:${x.idx}"><span>${esc(x.title)} <small class="muted">· ${esc(x.branch.title.replace(/^.{1,3}/,''))}</small></span></label>`).join('')||'<span class="muted small">Все задачи отмечены — отлично!</span>';
 document.querySelectorAll('[data-done]').forEach(c=>c.onchange=()=>{const [id,i]=c.dataset.done.split(':');state.branches.find(b=>b.id===id).items[+i].done=c.checked;save();drawMap()});
@@ -276,23 +305,25 @@ function financePeriod(){return {year:document.getElementById('financeYear').val
 function financeOptions(){const type=document.getElementById('financeType').value,arr=type==='income'?FINANCE_INCOME_CATEGORIES:FINANCE_EXPENSE_CATEGORIES,sel=document.getElementById('financeCategory'),prev=sel.value;sel.innerHTML=arr.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');if(arr.includes(prev))sel.value=prev}
 function renderFinance(){
  const {year,month}=financePeriod(),items=(state.transactions||[]).filter(t=>(t.date||'').startsWith(year+'-'+month)).sort((a,b)=>a.date.localeCompare(b.date));
- const income=items.filter(t=>t.type==='income'||t.kind==='Доход').reduce((s,t)=>s+Number(t.amount||0),0),expense=items.filter(t=>t.type!=='income'&&t.kind!=='Доход').reduce((s,t)=>s+Number(t.amount||0),0);
+ const monthIndex=Number(month)-1,baseMonthExpense=year==='2026'?FINANCE_2026_EXPENSES.reduce((s,x)=>s+Number(x[1][monthIndex]||0),0):0,baseMonthIncome=year==='2026'?FINANCE_2026_INCOME.reduce((s,x)=>s+Number(x[1][monthIndex]||0),0):0;
+ const income=baseMonthIncome+items.filter(t=>t.type==='income'||t.kind==='Доход').reduce((s,t)=>s+Number(t.amount||0),0),expense=baseMonthExpense+items.filter(t=>t.type!=='income'&&t.kind!=='Доход').reduce((s,t)=>s+Number(t.amount||0),0);
  const yearItems=(state.transactions||[]).filter(t=>(t.date||'').startsWith(year+'-'));
- const yearIncome=yearItems.filter(t=>t.type==='income'||t.kind==='Доход').reduce((s,t)=>s+Number(t.amount||0),0),yearExpense=yearItems.filter(t=>t.type!=='income'&&t.kind!=='Доход').reduce((s,t)=>s+Number(t.amount||0),0);
+ const baseYearIncome=year==='2026'?56114:0,baseYearExpense=year==='2026'?801095.35:0;
+ const yearIncome=baseYearIncome+yearItems.filter(t=>t.type==='income'||t.kind==='Доход').reduce((s,t)=>s+Number(t.amount||0),0),yearExpense=baseYearExpense+yearItems.filter(t=>t.type!=='income'&&t.kind!=='Доход').reduce((s,t)=>s+Number(t.amount||0),0);
  const opening=Number(state.financeConfig?.openingBalance??679611),currentBalance=opening+yearIncome-yearExpense;
  document.getElementById('financeOpening').textContent=money(opening);document.getElementById('financeIncome').textContent=money(income);document.getElementById('financeExpense').textContent=money(expense);document.getElementById('financeBalance').textContent=money(currentBalance);
  document.getElementById('financeOpeningInput').value=opening;document.getElementById('monthIncome').textContent=money(income);document.getElementById('monthExpense').textContent=money(expense);document.getElementById('monthNet').textContent=money(income-expense);
  document.getElementById('financePeriodLabel').textContent=document.getElementById('financeMonth').selectedOptions[0].text+' '+year;
  document.getElementById('financeMonthHint').textContent=`За весь ${year} год внесено: доходы ${money(yearIncome)}, расходы ${money(yearExpense)}.`;
  const max=Math.max(income,expense,1);document.getElementById('financeExpenseBar').style.width=Math.min(100,expense/max*100)+'%';
- const catTotals={};items.filter(t=>t.type!=='income'&&t.kind!=='Доход').forEach(t=>catTotals[t.category]=(catTotals[t.category]||0)+Number(t.amount||0));
+ const catTotals={};if(year==='2026')FINANCE_2026_EXPENSES.forEach(x=>{const v=Number(x[1][monthIndex]||0);if(v)catTotals[x[0]]=v});items.filter(t=>t.type!=='income'&&t.kind!=='Доход').forEach(t=>catTotals[t.category]=(catTotals[t.category]||0)+Number(t.amount||0));
  const catRoot=document.getElementById('financeCategoryTotals'),catRows=Object.entries(catTotals).sort((a,b)=>b[1]-a[1]);catRoot.innerHTML=catRows.length?catRows.map(([c,v])=>`<div class="finance-cat-row"><span>${esc(c)}</span><b>${money(v)}</b></div>`).join(''):'<span class="muted small">В этом месяце пока нет расходов.</span>';
  document.getElementById('financeOperationCount').textContent=items.length+' записей';
  document.getElementById('financeOperations').innerHTML=items.length?items.map(t=>`<tr><td>${esc(t.date)}</td><td class="${t.type==='income'?'finance-type-income':'finance-type-expense'}">${t.type==='income'?'Доход':'Расход'}</td><td>${esc(t.category||t.title)}</td><td>${esc(t.comment||'—')}</td><td><b>${money(t.amount)}</b></td><td><button class="finance-delete" data-finance-delete="${esc(t.id)}" title="Удалить операцию">×</button></td></tr>`).join(''):'<tr><td colspan="6" class="muted">Операций за выбранный месяц пока нет.</td></tr>';
  document.querySelectorAll('[data-finance-delete]').forEach(b=>b.onclick=()=>{if(confirm('Удалить эту финансовую операцию?')){state.transactions=state.transactions.filter(t=>t.id!==b.dataset.financeDelete);save();renderFinance()}});
  document.getElementById('financeHistory').innerHTML=FINANCE_HISTORY.map(h=>`<tr><td><b>${h.year}</b></td><td>${money(h.opening)}</td><td>${money(h.income)}</td><td>${money(h.expense)}</td><td><b>${money(h.closing)}</b></td></tr>`).join('');
- document.getElementById('finance2025Expenses').innerHTML=FINANCE_2025_EXPENSES.map(([c,v])=>`<div class=\"finance-cat-row\"><span>${esc(c)}</span><b>${money(v)}</b></div>`).join('');
- document.getElementById('finance2025Income').innerHTML=FINANCE_2025_INCOME.map(([c,v])=>`<div class=\"finance-cat-row\"><span>${esc(c)}</span><b>${money(v)}</b></div>`).join('');
+ document.getElementById('finance2025Expenses').innerHTML=FINANCE_2026_EXPENSES.map(([c,m,t,o])=>`<div class=\"finance-cat-row\"><span>${esc(c)}</span><b>${money(t)}</b></div>`).join('');
+ document.getElementById('finance2025Income').innerHTML=FINANCE_2026_INCOME.map(([c,m,t])=>`<div class=\"finance-cat-row\"><span>${esc(c)}</span><b>${money(t)}</b></div>`).join('');
  document.getElementById('expenseCategoryList').innerHTML=FINANCE_EXPENSE_CATEGORIES.map(c=>`<div class="finance-cat-row"><span>${esc(c)}</span></div>`).join('');
  document.getElementById('incomeCategoryList').innerHTML=FINANCE_INCOME_CATEGORIES.map(c=>`<div class="finance-cat-row"><span>${esc(c)}</span></div>`).join('');
 }
