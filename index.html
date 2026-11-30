@@ -40,6 +40,18 @@ h2,h3{font-family:'Playfair Display';font-weight:600}.grid{display:grid;gap:16px
 .profile-hero{display:flex;gap:20px;align-items:center;background:linear-gradient(120deg,#f8e9e7,#f3eef5);border-radius:20px;padding:24px;margin-bottom:16px}.avatar{width:66px;height:66px;border-radius:50%;background:#fff9f5;display:grid;place-items:center;font-size:30px}.profile-hero h2{margin:0 0 5px;font-size:25px}.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.chip{padding:6px 9px;border-radius:20px;background:#f5eeeb;color:#85737b;font-size:9px}
 .modal-backdrop{display:none;position:fixed;inset:0;background:#332b3277;z-index:50;align-items:center;justify-content:center;padding:15px}.modal-backdrop.show{display:flex}.modal{width:min(480px,100%);background:var(--paper);border-radius:20px;padding:22px;box-shadow:0 25px 80px #30202a35}.modal h2{margin:0;font-size:22px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}
 .toast{position:fixed;bottom:20px;right:20px;background:#4f6655;color:white;padding:11px 15px;border-radius:11px;font-size:11px;opacity:0;transform:translateY(10px);transition:.2s;z-index:90}.toast.show{opacity:1;transform:none}
+
+.finance-kpis{grid-template-columns:repeat(4,1fr)}
+.finance-filter{align-items:end}.finance-filter .field{min-width:130px;flex:1;margin:0}.finance-filter .finance-actions{flex:0 0 auto}
+.finance-main-grid{margin-top:16px}.finance-main-grid .field{margin:10px 0}
+.finance-category-totals,.finance-category-list{display:grid;gap:8px}
+.finance-cat-row{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:10px;padding:7px 0;border-bottom:1px solid #f1e9e3}
+.finance-cat-row b{white-space:nowrap}.finance-table-wrap{overflow-x:auto}
+.finance-table{min-width:650px}.finance-table td:last-child{text-align:right}
+.finance-delete{border:0;background:transparent;color:#b58d95;font-size:17px}
+.finance-type-income{color:#64866a}.finance-type-expense{color:#b8797f}
+@media(max-width:950px){.finance-kpis{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.finance-kpis{grid-template-columns:1fr 1fr}.finance-kpis .big-number{font-size:25px}.finance-filter{display:grid;grid-template-columns:1fr 1fr}.finance-filter .field{min-width:0}.finance-main-grid{grid-template-columns:1fr}}
 @media(max-width:950px){.app{grid-template-columns:70px 1fr}.sidebar{padding:20px 9px}.logo strong,.logo small,.nav-label,.nav button .nav-text,.sidebar-bottom{display:none}.logo{justify-content:center}.nav button{justify-content:center;padding:12px 6px}.nav .ico{font-size:18px}.overview-grid{grid-template-columns:1fr 1fr}.overview-grid .focus-card{grid-column:span 2}.lower-grid{grid-template-columns:1fr 1fr}.content{padding:22px 18px}}
 @media(max-width:620px){.app{display:block;padding-bottom:68px}.sidebar{position:fixed;top:auto;bottom:0;left:0;right:0;width:100%;height:64px;z-index:30;border-right:0;border-top:1px solid var(--line);padding:5px 7px;background:#fffdf9f2;display:block}.logo,.nav-label,.sidebar-bottom{display:none}.nav{display:flex;justify-content:space-around;gap:2px}.nav button{flex:1;display:grid;gap:2px;justify-items:center;padding:6px 2px;font-size:8px}.nav button .nav-text{display:block;font-size:8px}.nav .ico{font-size:16px}.topbar{height:54px;padding:0 13px}.top-actions .btn{padding:8px;font-size:9px}.content{padding:20px 12px 28px}.page-head{align-items:flex-start;flex-direction:column}.overview-grid,.lower-grid,.two-col,.three-col{grid-template-columns:1fr}.overview-grid .focus-card{grid-column:auto}.map-shell{height:65vh;min-height:490px}.map-toolbar{top:8px;right:8px}.timeline{grid-template-columns:1fr 1fr}.profile-hero{padding:16px}.data-table{font-size:9px}.card{padding:15px}}
 </style>
@@ -70,7 +82,7 @@ h2,h3{font-family:'Playfair Display';font-weight:600}.grid{display:grid;gap:16px
  <div class="grid overview-grid">
   <div class="card focus-card"><div class="eyebrow">МОЙ ФОКУС</div><h2 style="font-size:24px;margin:7px 0 15px">Маленькие шаги складываются в большую перемену</h2><div class="big-number" id="overallPct">0%</div><div class="progress"><i id="overallBar" style="width:0%"></i></div><div class="metric-row"><span id="taskCount">0 задач</span><b id="doneCount">0 выполнено</b></div></div>
   <div class="card"><div class="card-title"><h3>На ближайшее время</h3><span>✧</span></div><div class="mini-list" id="upcomingList"></div></div>
-  <div class="card"><div class="card-title"><h3>Финансовый ориентир</h3><span>₽</span></div><div class="big-number">60 000 ₽</div><div class="muted small">Подушка безопасности</div><div class="metric-row"><span>Целевой доход</span><b>70 000 ₽/мес.</b></div><div class="metric-row"><span>Целевые накопления</span><b>50 000 ₽/мес.</b></div><button class="btn" data-goto="finance">Открыть финансы →</button></div>
+  <div class="card"><div class="card-title"><h3>Мой финансовый учёт</h3><span>₽</span></div><div class="big-number" id="overviewBalance">679 611 ₽</div><div class="muted small">Расчётный остаток по внесённым операциям</div><div class="metric-row"><span>Начальный остаток 2026</span><b>679 611 ₽</b></div><div class="metric-row"><span>Операции и категории</span><b>из Excel</b></div><button class="btn" data-goto="finance">Открыть учёт →</button></div>
  </div>
  <div class="grid lower-grid">
   <div class="card"><div class="card-title"><h3>Приоритеты</h3><span class="small muted">Ближайшие шаги</span></div><div class="task-list" id="priorityList"></div></div>
@@ -97,14 +109,64 @@ h2,h3{font-family:'Playfair Display';font-weight:600}.grid{display:grid;gap:16px
  <div class="card"><div class="card-title"><h3>Планируемые даты</h3><span class="pill">Редактируемый список</span></div><div id="eventsList"></div></div>
 </section>
 <section class="page" id="page-finance">
- <div class="page-head"><div><div class="eyebrow">МОЯ ФИНАНСОВАЯ ОПОРА</div><h1>Финансы</h1><p>Планирование бюджета, накоплений и дохода.</p></div><button class="btn primary" id="addTransaction">＋ Запись</button></div>
- <div class="grid three-col">
-  <div class="card"><div class="muted small">Подушка безопасности</div><div class="big-number">60 000 ₽</div><span class="pill">Не трогать до поездки</span></div>
-  <div class="card"><div class="muted small">Целевой доход в месяц</div><div class="big-number">70 000 ₽</div><span class="pill">Работа / фриланс</span></div>
-  <div class="card"><div class="muted small">Целевые накопления</div><div class="big-number">50 000 ₽</div><span class="pill">Ориентир в месяц</span></div>
+ <div class="page-head"><div><div class="eyebrow">ЛИЧНЫЙ ФИНАНСОВЫЙ УЧЁТ</div><h1>Финансы</h1><p>Доходы, расходы, остатки, накопления и годовая история — по структуре твоей таблицы учёта.</p></div><div class="form-row"><button class="btn" id="financeExport">Экспорт CSV</button><button class="btn primary" id="addTransaction">＋ Новая операция</button></div></div>
+ <div class="grid four-col finance-kpis">
+  <div class="card"><div class="muted small">Остаток на начало 2026</div><div class="big-number" id="financeOpening">679 611 ₽</div><span class="pill">По своду за 2025 год</span></div>
+  <div class="card"><div class="muted small">Доходы за выбранный месяц</div><div class="big-number" id="financeIncome">0 ₽</div><span class="small muted">Внесённые операции</span></div>
+  <div class="card"><div class="muted small">Расходы за выбранный месяц</div><div class="big-number" id="financeExpense">0 ₽</div><span class="small muted">Внесённые операции</span></div>
+  <div class="card"><div class="muted small">Текущий расчётный остаток</div><div class="big-number" id="financeBalance">679 611 ₽</div><span class="small muted">Начальный остаток + операции 2026</span></div>
  </div>
- <div class="grid two-col" style="margin-top:16px"><div class="card"><h3>Бюджет поездки</h3><div class="metric-row"><span>Оценка расходов</span><b>50–64 тыс. ₽</b></div><div class="metric-row"><span>Доступная подушка</span><b>60 тыс. ₽</b></div><div class="metric-row"><span>Запас по плану</span><b>0–10 тыс. ₽</b></div><p class="muted small">Бюджет требует уточнения перед покупкой билетов и бронированием жилья.</p></div>
- <div class="card"><h3>Мои операции</h3><div id="transactionsList" class="muted small">Пока нет записей. Добавь доход или расход.</div></div></div>
+ <div class="card panel" style="margin-top:16px">
+  <div class="card-title"><h3>Период учёта</h3><span class="pill">Рубли · ₽</span></div>
+  <div class="form-row finance-filter">
+   <div class="field"><label for="financeYear">Год</label><select id="financeYear"><option>2026</option><option>2025</option><option>2024</option><option>2023</option><option>2022</option><option>2021</option></select></div>
+   <div class="field"><label for="financeMonth">Месяц</label><select id="financeMonth"><option value="01">Январь</option><option value="02">Февраль</option><option value="03">Март</option><option value="04">Апрель</option><option value="05">Май</option><option value="06">Июнь</option><option value="07">Июль</option><option value="08">Август</option><option value="09">Сентябрь</option><option value="10">Октябрь</option><option value="11">Ноябрь</option><option value="12">Декабрь</option></select></div>
+   <div class="field"><label for="financeOpeningInput">Начальный остаток 2026, ₽</label><input id="financeOpeningInput" type="number" min="0" step="0.01" value="679611"></div>
+   <div class="field finance-actions"><label>&nbsp;</label><button class="btn" id="saveFinanceOpening">Сохранить остаток</button></div>
+  </div>
+  <p class="muted small">Начальный остаток 679 611 ₽ перенесён из строки «остаток на конец года» за 2025 в твоём файле. Его можно скорректировать, если фактический остаток на начало 2026 отличается.</p>
+ </div>
+ <div class="grid two-col finance-main-grid">
+  <div class="card">
+   <div class="card-title"><h3>Добавить операцию</h3><span class="small muted">Доход или расход</span></div>
+   <form id="financeForm">
+    <div class="field"><label for="financeType">Тип операции</label><select id="financeType"><option value="expense">Расход</option><option value="income">Доход</option></select></div>
+    <div class="field"><label for="financeCategory">Категория</label><select id="financeCategory"></select></div>
+    <div class="field"><label for="financeAmount">Сумма, ₽</label><input id="financeAmount" type="number" min="0.01" step="0.01" required placeholder="0"></div>
+    <div class="field"><label for="financeDate">Дата</label><input id="financeDate" type="date" required></div>
+    <div class="field"><label for="financeComment">Комментарий / место / подробности</label><input id="financeComment" maxlength="180" placeholder="Например, продукты, супермаркет"></div>
+    <button class="btn primary" type="submit">Сохранить операцию</button>
+   </form>
+  </div>
+  <div class="card">
+   <div class="card-title"><h3>Итог выбранного месяца</h3><span class="pill" id="financePeriodLabel">Ноябрь 2026</span></div>
+   <div class="metric-row"><span>Доходы</span><b id="monthIncome">0 ₽</b></div>
+   <div class="metric-row"><span>Расходы</span><b id="monthExpense">0 ₽</b></div>
+   <div class="metric-row"><span>Разница за месяц</span><b id="monthNet">0 ₽</b></div>
+   <div class="progress" style="margin:14px 0 8px"><i id="financeExpenseBar" style="width:0%"></i></div>
+   <p class="muted small" id="financeMonthHint">Здесь будут отображаться суммы по фактически внесённым операциям.</p>
+   <div class="divider" style="height:1px;background:var(--line);margin:16px 0"></div>
+   <h3 style="font-size:15px">Расходы по категориям</h3><div id="financeCategoryTotals" class="finance-category-totals"></div>
+  </div>
+ </div>
+ <div class="card panel">
+  <div class="card-title"><h3>Операции за выбранный месяц</h3><span class="small muted" id="financeOperationCount">0 записей</span></div>
+  <div class="finance-table-wrap"><table class="data-table finance-table"><thead><tr><th>Дата</th><th>Тип</th><th>Категория</th><th>Комментарий</th><th>Сумма</th><th></th></tr></thead><tbody id="financeOperations"></tbody></table></div>
+ </div>
+ <div class="card panel">
+  <div class="card-title"><h3>История по годам из Excel</h3><span class="pill">Данные перенесены из файла</span></div>
+  <p class="muted small">Годовые итоги показаны так, как записаны в таблице. Это исторические сводные суммы, а не новые операции. Они не добавляются повторно к текущему остатку.</p>
+  <div class="finance-table-wrap"><table class="data-table finance-table"><thead><tr><th>Год</th><th>Остаток на начало</th><th>Доходы за год</th><th>Расходы за год</th><th>Остаток на конец</th></tr></thead><tbody id="financeHistory"></tbody></table></div>
+ </div>
+ <div class="card panel">
+  <div class="card-title"><h3>Детализация по категориям за 2025</h3><span class="pill">Как в исходной таблице</span></div>
+  <p class="muted small">Суммы перенесены из колонки итогов по категориям на листе «2025 расход-доход». Они показаны отдельно от годовой сводки, поскольку в исходном файле итоги этих двух блоков не совпадают.</p>
+  <div class="grid two-col"><div><h3 style="font-size:15px">Расходы по категориям</h3><div id="finance2025Expenses" class="finance-category-totals"></div></div><div><h3 style="font-size:15px">Доходы по категориям</h3><div id="finance2025Income" class="finance-category-totals"></div></div></div>
+ </div>
+ <div class="card panel">
+  <div class="card-title"><h3>Категории расходов и доходов</h3><span class="small muted">Справочник из твоего учёта</span></div>
+  <div class="grid two-col"><div><h3 style="font-size:15px">Расходы</h3><div id="expenseCategoryList" class="finance-category-list"></div></div><div><h3 style="font-size:15px">Доходы</h3><div id="incomeCategoryList" class="finance-category-list"></div></div></div>
+ </div>
 </section>
 <section class="page" id="page-notes">
  <div class="page-head"><div><div class="eyebrow">МЫСЛИ И ИДЕИ</div><h1>Заметки</h1><p>Сохраняй идеи, чтобы вернуться к ним позже.</p></div></div>
@@ -173,17 +235,29 @@ const branches=[
 ['Целевой доход: 70 000 ₽/мес.','После найма и/или развития фриланса'],
 ['Накопления: 50 000 ₽/мес.','Целевой ориентир — когда бюджет позволит']]}
 ];
-const initial={branches,events:[{title:'Тусовка',detail:'План: пойти, если хочется и позволяет самочувствие',date:'2026-12-05'},{title:'Подготовка к поездке',detail:'Билеты, хостелы, страховка',date:'2027-01-15'}],notes:[],wishes:['Свой дом во Владивостоке','Зимовка во Вьетнаме на 4–5 месяцев','Студия дизайна: карточки и шаблоны','Финансовая свобода и доход 200 000+ ₽'],journal:[],transactions:[],done:[]};
+
+const FINANCE_EXPENSE_CATEGORIES=['телефон,подписки, карты банка','благотворительность','жильё','проезд по городу/бензин','КОТ','еда','Уход за лицом и телом и волосами','кафе,рестораны','здоровье (аптека, доктор)','для дома\\химия+интерьер','реклама\\зарплата\\мотивация','Разовая покупка','машина(обслуживание, ремонт)','техника','хобби(тут все)','подарки','одежда','документы,страховка','Обучение, повышение квалификации','штраф/кража/потеря','налоги'];
+const FINANCE_INCOME_CATEGORIES=['з\\п','подработка/премия','ИП пампаду','проценты банка /баллы/кэшбек','продала не нужное','семья','от друзей','фото, ретушь, реставрация','Шмель :)'];
+const FINANCE_2025_EXPENSES=[['телефон,подписки, карты банка',1888],['благотворительность',500],['жильё',40000],['проезд по городу/бензин',5146.10],['КОТ',6890.50],['еда',15949],['Уход за лицом и телом и волосами',31380],['кафе,рестораны',0],['здоровье (аптека, доктор)',3593.75],['для дома\\химия+интерьер',4066],['реклама\\зарплата\\мотивация',0],['Разовая покупка',570000],['машина(обслуживание, ремонт)',76878],['техника',1882],['хобби(тут все)',0],['подарки',2620],['одежда',3109],['документы,страховка',27865],['Обучение, повышение квалификации',8500],['штраф/кража/потеря',750],['налоги',78]];
+const FINANCE_2025_INCOME=[['з\\п',0],['подработка/премия',0],['ИП пампаду',1942],['проценты банка /баллы/кэшбек',50],['продала не нужное',4622],['семья',20000],['от друзей',500],['фото, ретушь, реставрация',0],['Шмель :)',29000]];
+const FINANCE_HISTORY=[
+{year:2021,opening:47787,income:577681,expense:529895,closing:95573},
+{year:2022,opening:95573,income:922708,expense:663418,closing:354863},
+{year:2023,opening:354863,income:914187,expense:870454,closing:398596},
+{year:2024,opening:398596,income:820272,expense:763421,closing:455447},
+{year:2025,opening:455447,income:1005264,expense:781100,closing:679611}
+];
+const initial={branches,events:[{title:'Тусовка',detail:'План: пойти, если хочется и позволяет самочувствие',date:'2026-12-05'},{title:'Подготовка к поездке',detail:'Билеты, хостелы, страховка',date:'2027-01-15'}],notes:[],wishes:['Свой дом во Владивостоке','Зимовка во Вьетнаме на 4–5 месяцев','Студия дизайна: карточки и шаблоны','Финансовая свобода и доход 200 000+ ₽'],journal:[],transactions:[],financeConfig:{openingBalance:679611},done:[]};
 let state=load(),activeModal=null,scale=.72,tx=0,ty=0;
-function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.branches)return x}catch(e){}return structuredClone(initial)}
-function save(){localStorage.setItem(KEY,JSON.stringify(state));document.getElementById('saveStatus').textContent='Сохранено на устройстве';renderOverview();renderStats();renderArchive();toast('Изменения сохранены')}
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.branches){x.transactions ||= [];x.financeConfig ||= {openingBalance:679611};return x}}catch(e){}return structuredClone(initial)}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));document.getElementById('saveStatus').textContent='Сохранено на устройстве';renderOverview();renderStats();renderArchive();if(document.getElementById('financeIncome'))renderFinance();toast('Изменения сохранены')}
 function toast(s){const t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function allItems(){return state.branches.flatMap(b=>b.items.map((it,i)=>({...it,branch:b,idx:i})))}
 function pct(b){return b.items.length?Math.round(b.items.filter(i=>i.done).length/b.items.length*100):0}
 function goto(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));document.getElementById('crumb').textContent='LIFE SPACE / '+({overview:'ОБЗОР',map:'MIND MAP',calendar:'КАЛЕНДАРЬ',finance:'ФИНАНСЫ',notes:'ЗАМЕТКИ',wishes:'ЖЕЛАНИЯ',journal:'ДНЕВНИК',stats:'СТАТИСТИКА',archive:'АРХИВ',about:'ОБО МНЕ'}[p]||p).toUpperCase();if(p==='map')drawMap()}
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>goto(b.dataset.page));document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>goto(b.dataset.goto));
-function renderOverview(){const a=allItems(),d=a.filter(x=>x.done).length,p=a.length?Math.round(d/a.length*100):0;document.getElementById('overallPct').textContent=p+'%';document.getElementById('overallBar').style.width=p+'%';document.getElementById('taskCount').textContent=a.length+' задач';document.getElementById('doneCount').textContent=d+' выполнено';
+function renderOverview(){const a=allItems(),d=a.filter(x=>x.done).length,p=a.length?Math.round(d/a.length*100):0;document.getElementById('overallPct').textContent=p+'%';document.getElementById('overallBar').style.width=p+'%';document.getElementById('taskCount').textContent=a.length+' задач';document.getElementById('doneCount').textContent=d+' выполнено';const ob=document.getElementById('overviewBalance');if(ob){const fy=String(new Date().getFullYear()),txs=(state.transactions||[]).filter(t=>(t.date||'').startsWith(fy)),net=txs.reduce((s,t)=>s+(t.type==='income'?1:-1)*Number(t.amount||0),0);ob.textContent=money((Number(state.financeConfig?.openingBalance??679611))+net)}
 const upcoming=[...state.events].sort((a,b)=>(a.date||'').localeCompare(b.date||'')).slice(0,4);document.getElementById('upcomingList').innerHTML=upcoming.length?upcoming.map(e=>`<div class="mini-item"><div class="mini-icon">▦</div><div><b>${esc(e.title)}</b><div class="muted small">${esc(e.date||'Без даты')} · ${esc(e.detail||'')}</div></div></div>`).join(''):'<span class="muted small">Пока нет событий</span>';
 const priorities=a.filter(x=>!x.done).slice(0,5);document.getElementById('priorityList').innerHTML=priorities.map(x=>`<label class="quick-task"><input type="checkbox" data-done="${x.branch.id}:${x.idx}"><span>${esc(x.title)} <small class="muted">· ${esc(x.branch.title.replace(/^.{1,3}/,''))}</small></span></label>`).join('')||'<span class="muted small">Все задачи отмечены — отлично!</span>';
 document.querySelectorAll('[data-done]').forEach(c=>c.onchange=()=>{const [id,i]=c.dataset.done.split(':');state.branches.find(b=>b.id===id).items[+i].done=c.checked;save();drawMap()});
@@ -196,7 +270,33 @@ function startNodeDrag(e){if(e.target.closest('button,input,label'))return;const
 const vp=document.getElementById('mapViewport');let pan=null;vp.addEventListener('pointerdown',e=>{if(e.target.closest('.node,.center-node,.map-toolbar'))return;pan={x:e.clientX-tx,y:e.clientY-ty};vp.setPointerCapture(e.pointerId);vp.classList.add('dragging')});vp.addEventListener('pointermove',e=>{if(!pan)return;tx=e.clientX-pan.x;ty=e.clientY-pan.y;applyTransform()});vp.addEventListener('pointerup',()=>{pan=null;vp.classList.remove('dragging')});vp.addEventListener('wheel',e=>{e.preventDefault();scale=Math.max(.35,Math.min(1.4,scale+(e.deltaY<0?.05:-.05)));applyTransform()},{passive:false});
 document.getElementById('zoomIn').onclick=()=>{scale=Math.min(1.4,scale+.08);applyTransform()};document.getElementById('zoomOut').onclick=()=>{scale=Math.max(.35,scale-.08);applyTransform()};document.getElementById('zoomReset').onclick=()=>{scale=.72;tx=0;ty=0;applyTransform()};document.getElementById('addBranch').onclick=()=>openModal('branch');document.getElementById('quickAdd').onclick=()=>goto('map');
 function renderEvents(){document.getElementById('eventsList').innerHTML=state.events.length?state.events.sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map((e,i)=>`<div class="list-row"><span><b>${esc(e.title)}</b><small>${esc(e.date||'Дата не задана')} · ${esc(e.detail||'')}</small></span><button class="delete" data-event="${i}">×</button></div>`).join(''):'Нет событий';document.querySelectorAll('[data-event]').forEach(x=>x.onclick=()=>{state.events.splice(+x.dataset.event,1);save();renderEvents()})}
-function renderTransactions(){document.getElementById('transactionsList').innerHTML=state.transactions.length?state.transactions.map(t=>`<div class="list-row"><span>${esc(t.title)}<small>${esc(t.kind)} · ${esc(t.date)}</small></span><b>${Number(t.amount).toLocaleString('ru-RU')} ₽</b></div>`).join(''):'Пока нет записей. Добавь доход или расход.'}
+function renderTransactions(){renderFinance()}
+function money(v){return (Number(v)||0).toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽'}
+function financePeriod(){return {year:document.getElementById('financeYear').value,month:document.getElementById('financeMonth').value}}
+function financeOptions(){const type=document.getElementById('financeType').value,arr=type==='income'?FINANCE_INCOME_CATEGORIES:FINANCE_EXPENSE_CATEGORIES,sel=document.getElementById('financeCategory'),prev=sel.value;sel.innerHTML=arr.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');if(arr.includes(prev))sel.value=prev}
+function renderFinance(){
+ const {year,month}=financePeriod(),items=(state.transactions||[]).filter(t=>(t.date||'').startsWith(year+'-'+month)).sort((a,b)=>a.date.localeCompare(b.date));
+ const income=items.filter(t=>t.type==='income'||t.kind==='Доход').reduce((s,t)=>s+Number(t.amount||0),0),expense=items.filter(t=>t.type!=='income'&&t.kind!=='Доход').reduce((s,t)=>s+Number(t.amount||0),0);
+ const yearItems=(state.transactions||[]).filter(t=>(t.date||'').startsWith(year+'-'));
+ const yearIncome=yearItems.filter(t=>t.type==='income'||t.kind==='Доход').reduce((s,t)=>s+Number(t.amount||0),0),yearExpense=yearItems.filter(t=>t.type!=='income'&&t.kind!=='Доход').reduce((s,t)=>s+Number(t.amount||0),0);
+ const opening=Number(state.financeConfig?.openingBalance??679611),currentBalance=opening+yearIncome-yearExpense;
+ document.getElementById('financeOpening').textContent=money(opening);document.getElementById('financeIncome').textContent=money(income);document.getElementById('financeExpense').textContent=money(expense);document.getElementById('financeBalance').textContent=money(currentBalance);
+ document.getElementById('financeOpeningInput').value=opening;document.getElementById('monthIncome').textContent=money(income);document.getElementById('monthExpense').textContent=money(expense);document.getElementById('monthNet').textContent=money(income-expense);
+ document.getElementById('financePeriodLabel').textContent=document.getElementById('financeMonth').selectedOptions[0].text+' '+year;
+ document.getElementById('financeMonthHint').textContent=`За весь ${year} год внесено: доходы ${money(yearIncome)}, расходы ${money(yearExpense)}.`;
+ const max=Math.max(income,expense,1);document.getElementById('financeExpenseBar').style.width=Math.min(100,expense/max*100)+'%';
+ const catTotals={};items.filter(t=>t.type!=='income'&&t.kind!=='Доход').forEach(t=>catTotals[t.category]=(catTotals[t.category]||0)+Number(t.amount||0));
+ const catRoot=document.getElementById('financeCategoryTotals'),catRows=Object.entries(catTotals).sort((a,b)=>b[1]-a[1]);catRoot.innerHTML=catRows.length?catRows.map(([c,v])=>`<div class="finance-cat-row"><span>${esc(c)}</span><b>${money(v)}</b></div>`).join(''):'<span class="muted small">В этом месяце пока нет расходов.</span>';
+ document.getElementById('financeOperationCount').textContent=items.length+' записей';
+ document.getElementById('financeOperations').innerHTML=items.length?items.map(t=>`<tr><td>${esc(t.date)}</td><td class="${t.type==='income'?'finance-type-income':'finance-type-expense'}">${t.type==='income'?'Доход':'Расход'}</td><td>${esc(t.category||t.title)}</td><td>${esc(t.comment||'—')}</td><td><b>${money(t.amount)}</b></td><td><button class="finance-delete" data-finance-delete="${esc(t.id)}" title="Удалить операцию">×</button></td></tr>`).join(''):'<tr><td colspan="6" class="muted">Операций за выбранный месяц пока нет.</td></tr>';
+ document.querySelectorAll('[data-finance-delete]').forEach(b=>b.onclick=()=>{if(confirm('Удалить эту финансовую операцию?')){state.transactions=state.transactions.filter(t=>t.id!==b.dataset.financeDelete);save();renderFinance()}});
+ document.getElementById('financeHistory').innerHTML=FINANCE_HISTORY.map(h=>`<tr><td><b>${h.year}</b></td><td>${money(h.opening)}</td><td>${money(h.income)}</td><td>${money(h.expense)}</td><td><b>${money(h.closing)}</b></td></tr>`).join('');
+ document.getElementById('finance2025Expenses').innerHTML=FINANCE_2025_EXPENSES.map(([c,v])=>`<div class=\"finance-cat-row\"><span>${esc(c)}</span><b>${money(v)}</b></div>`).join('');
+ document.getElementById('finance2025Income').innerHTML=FINANCE_2025_INCOME.map(([c,v])=>`<div class=\"finance-cat-row\"><span>${esc(c)}</span><b>${money(v)}</b></div>`).join('');
+ document.getElementById('expenseCategoryList').innerHTML=FINANCE_EXPENSE_CATEGORIES.map(c=>`<div class="finance-cat-row"><span>${esc(c)}</span></div>`).join('');
+ document.getElementById('incomeCategoryList').innerHTML=FINANCE_INCOME_CATEGORIES.map(c=>`<div class="finance-cat-row"><span>${esc(c)}</span></div>`).join('');
+}
+
 function renderNotes(){document.getElementById('notesList').innerHTML=state.notes.map((n,i)=>`<div class="list-row"><span>${esc(n.text)}<small>${esc(n.date)}</small></span><button class="delete" data-note="${i}">×</button></div>`).join('');document.querySelectorAll('[data-note]').forEach(x=>x.onclick=()=>{state.notes.splice(+x.dataset.note,1);save();renderNotes()})}
 function renderWishes(){document.getElementById('wishesList').innerHTML=state.wishes.map((w,i)=>`<div class="list-row"><span>♡ ${esc(w)}</span><button class="delete" data-wish="${i}">×</button></div>`).join('');document.querySelectorAll('[data-wish]').forEach(x=>x.onclick=()=>{state.wishes.splice(+x.dataset.wish,1);save();renderWishes()})}
 function renderJournal(){document.getElementById('journalList').innerHTML=state.journal.map(j=>`<div class="list-row"><span><b>${esc(j.mood)}</b><small>${esc(j.text)} · ${esc(j.date)}</small></span></div>`).join('')}
@@ -212,12 +312,18 @@ if(m.type==='task'){const b=state.branches.find(x=>x.id===m.branchId);if(b)b.ite
 if(m.type==='event')state.events.push({title,detail,date});
 if(m.type==='transaction')state.transactions.push({title,kind:detail||'Расход',amount:Number(date)||0,date:new Date().toLocaleDateString('ru-RU')});
 save();closeModal();renderAll()};
-document.getElementById('addEvent').onclick=()=>openModal('event');document.getElementById('addTransaction').onclick=()=>openModal('transaction');
+document.getElementById('addEvent').onclick=()=>openModal('event');
+document.getElementById('addTransaction').onclick=()=>{goto('finance');document.getElementById('financeAmount').focus()};
+document.getElementById('financeType').onchange=financeOptions;
+document.getElementById('financeYear').onchange=renderFinance;document.getElementById('financeMonth').onchange=renderFinance;
+document.getElementById('saveFinanceOpening').onclick=()=>{state.financeConfig.openingBalance=Number(document.getElementById('financeOpeningInput').value)||0;save();renderFinance();toast('Начальный остаток сохранён')};
+document.getElementById('financeForm').onsubmit=e=>{e.preventDefault();const amount=Number(document.getElementById('financeAmount').value),date=document.getElementById('financeDate').value;if(!(amount>0)||!date)return;state.transactions.push({id:'tx'+Date.now(),type:document.getElementById('financeType').value,category:document.getElementById('financeCategory').value,amount,date,comment:document.getElementById('financeComment').value.trim()});document.getElementById('financeForm').reset();document.getElementById('financeDate').value=new Date().toISOString().slice(0,10);document.getElementById('financeYear').value=date.slice(0,4);document.getElementById('financeMonth').value=date.slice(5,7);financeOptions();save();renderFinance();toast('Операция добавлена')};
+document.getElementById('financeExport').onclick=()=>{const rows=[['Дата','Тип','Категория','Сумма, ₽','Комментарий'],...(state.transactions||[]).map(t=>[t.date,t.type==='income'?'Доход':'Расход',t.category,t.amount,t.comment||''])];const csv='\\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='milana-finance.csv';a.click();URL.revokeObjectURL(u)};
 document.getElementById('saveNote').onclick=()=>{const text=document.getElementById('noteInput').value.trim();if(text){state.notes.unshift({text,date:new Date().toLocaleDateString('ru-RU')});document.getElementById('noteInput').value='';save();renderNotes()}};
 document.getElementById('addWish').onclick=()=>{const v=document.getElementById('wishInput').value.trim();if(v){state.wishes.push(v);document.getElementById('wishInput').value='';save();renderWishes()}};
 document.getElementById('saveJournal').onclick=()=>{const text=document.getElementById('journalInput').value.trim();state.journal.unshift({mood:document.getElementById('moodInput').value,text,date:new Date().toLocaleDateString('ru-RU')});document.getElementById('journalInput').value='';save();renderJournal()};
 document.getElementById('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='milana-life-space-backup.json';a.click();URL.revokeObjectURL(u)};
 document.getElementById('importBtn').onclick=()=>document.getElementById('fileInput').click();document.getElementById('fileInput').onchange=async e=>{try{const v=JSON.parse(await e.target.files[0].text());if(v.branches){state=v;save();renderAll();toast('Резервная копия импортирована')}}catch(err){toast('Не удалось прочитать файл')}};
-renderAll();applyTransform();
+renderAll();applyTransform();document.getElementById('financeYear').value=String(new Date().getFullYear());document.getElementById('financeMonth').value=String(new Date().getMonth()+1).padStart(2,'0');document.getElementById('financeDate').value=new Date().toISOString().slice(0,10);financeOptions();renderFinance();
 </script>
 </body></html>
