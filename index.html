@@ -767,6 +767,14 @@ body{background-color:#f8efe8;background-image:linear-gradient(rgba(248,239,232,
 @media(max-width:1050px){#page-journal .journal-layout{grid-template-columns:1fr}#page-journal .journal-wheel-card{max-width:720px;width:100%;margin-inline:auto}#page-journal .journal-spheres-card{width:100%}#page-journal .wheel-wrap{max-width:470px}}
 @media(max-width:600px){#page-journal .journal-wheel-card,#page-journal .journal-spheres-card{padding:17px}#page-journal .sphere-list{grid-template-columns:1fr}#page-journal .journal-section-head{min-height:0}#page-journal .wheel-wrap{max-width:100%}#page-journal .wheel-footer{font-size:9px}}
 
+
+.goal-management-actions{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:14px 2px 3px;margin-top:12px;border-top:1px solid rgba(217,170,163,.28)}
+.goal-management-actions button{border:1px solid #e8d0ca;border-radius:999px;background:#fffaf6;padding:9px 15px;font:500 12px Inter,sans-serif;cursor:pointer;transition:background .18s ease,transform .18s ease}
+.goal-management-actions button:hover{transform:translateY(-1px);background:#f8eeea}
+.goal-management-actions .goal-archive-button,.goal-management-actions .goal-restore-button{color:#946b68}
+.goal-management-actions .goal-delete-button{color:#a76f70;border-color:#e7c8c3}
+@media(max-width:520px){.goal-management-actions{justify-content:stretch}.goal-management-actions button{flex:1;padding:9px 8px;font-size:11px}}
+
 </style>
 </head>
 <body>
@@ -1272,13 +1280,31 @@ const renderGoal=branch=>{
     </div>
    </div>`).join(''):'<div class="muted small">Пока нет задач. Добавь их в Mind Map.</div>'}
   </div>
+  <div class="goal-management-actions">
+   ${branch.archived?'<button type="button" class="goal-restore-button" data-goal-restore="'+esc(branch.id)+'">Вернуть в активные</button>':'<button type="button" class="goal-archive-button" data-goal-archive="'+esc(branch.id)+'">Перенести в архив</button>'}
+   <button type="button" class="goal-delete-button" data-goal-delete="${esc(branch.id)}">Удалить цель</button>
+  </div>
  </section>`;
 };
-const activeGoals=goals.filter(branch=>!branch.items.length||!branch.items.every(item=>item.done&&(item.subtasks||[]).every(sub=>sub.done)));
-const archivedGoals=goals.filter(branch=>branch.items.length&&branch.items.every(item=>item.done&&(item.subtasks||[]).every(sub=>sub.done)));
+const isGoalCompleted=branch=>branch.items.length>0&&branch.items.every(item=>item.done&&(item.subtasks||[]).every(sub=>sub.done));
+const activeGoals=goals.filter(branch=>!branch.archived&&!isGoalCompleted(branch));
+const archivedGoals=goals.filter(branch=>!!branch.archived||isGoalCompleted(branch));
 document.getElementById('goalsCount').textContent=activeGoals.length+' активных целей';
 document.getElementById('priorityList').innerHTML=activeGoals.map(renderGoal).join('')+(archivedGoals.length?`<details class="goals-archive"><summary>Архив выполненных целей <span>${archivedGoals.length}</span></summary><div class="goals-archive-list">${archivedGoals.map(renderGoal).join('')}</div></details>`:'');
 document.getElementById('priorityAddRow').innerHTML='';
+document.querySelectorAll('[data-goal-archive]').forEach(btn=>btn.onclick=()=>{
+ const branch=state.branches.find(b=>b.id===btn.dataset.goalArchive);if(!branch)return;
+ branch.archived=true;save();renderOverview();renderMap();
+});
+document.querySelectorAll('[data-goal-restore]').forEach(btn=>btn.onclick=()=>{
+ const branch=state.branches.find(b=>b.id===btn.dataset.goalRestore);if(!branch)return;
+ branch.archived=false;save();renderOverview();renderMap();
+});
+document.querySelectorAll('[data-goal-delete]').forEach(btn=>btn.onclick=()=>{
+ const branch=state.branches.find(b=>b.id===btn.dataset.goalDelete);if(!branch)return;
+ if(!confirm('Удалить цель «'+branch.title+'» вместе со всеми задачами и подзадачами? Это действие нельзя отменить.'))return;
+ state.branches=state.branches.filter(b=>b.id!==branch.id);save();renderOverview();renderMap();
+});
 document.querySelectorAll('[data-goal-toggle]').forEach(btn=>btn.onclick=()=>{
  const panel=btn.closest('.goal-card').querySelector('[data-goal-tasks]');if(!panel)return;const open=panel.hidden;panel.hidden=!open;btn.setAttribute('aria-expanded',String(open));btn.classList.toggle('expanded',open);
 });
