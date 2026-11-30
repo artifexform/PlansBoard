@@ -964,6 +964,26 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
  #page-finance .finance-table-wrap{width:100%;max-width:100%;overflow-x:auto}
 }
 
+
+/* LIFE SPACE integrated overview */
+.life-overview-dashboard{margin:18px 0}
+.life-overview-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.life-overview-heading h2{font:600 26px "Playfair Display",Georgia,serif;margin:3px 0}
+.life-overview-heading p{color:var(--muted);font-size:13px;margin:5px 0}
+.life-overview-totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:15px 0}
+.life-overview-total{padding:12px;border:1px solid var(--line);border-radius:13px;background:rgba(255,250,246,.8);min-width:0}
+.life-overview-total b{display:block;font:600 22px "Playfair Display",Georgia,serif;color:#a87880}
+.life-overview-total span{font-size:11px;color:var(--muted)}
+.life-overview-spheres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.life-overview-sphere{display:block;text-align:left;border:1px solid var(--line);border-radius:13px;background:#fffaf6;padding:12px;min-width:0;color:inherit;cursor:pointer}
+.life-overview-sphere-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.life-overview-sphere-top b{font:600 17px "Playfair Display",Georgia,serif}
+.life-overview-sphere-top strong{font-size:12px;color:#a87880;white-space:nowrap}
+.life-overview-sphere small{display:block;color:var(--muted);font-size:11px;margin:6px 0}
+.life-overview-sphere i,.life-overview-sphere em{display:block;height:5px;border-radius:10px}
+.life-overview-sphere i{background:#eee3df;overflow:hidden}.life-overview-sphere em{background:#b9828b}
+@media(max-width:700px){.life-overview-totals{grid-template-columns:repeat(2,minmax(0,1fr))}.life-overview-spheres{grid-template-columns:minmax(0,1fr)}.life-overview-heading .btn{width:100%}}
+
 </style>
 </head>
 <body>
@@ -976,10 +996,7 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
   <button data-page="calendar"><span class="ico"><img src="images/calendar.png" alt=""></span><span class="nav-text">Календарь</span></button>
   <button data-page="finance"><span class="ico"><img src="images/finance.png" alt=""></span><span class="nav-text">Финансы</span></button>
   <button data-page="notes"><span class="ico"><img src="images/notes.png" alt=""></span><span class="nav-text">Идеи и заметки</span></button>
-  <button data-page="wishes"><span class="ico"><img src="images/wishes.png" alt=""></span><span class="nav-text">Список желаний</span></button>
   <button data-page="journal"><span class="ico"><img src="images/journal.png" alt=""></span><span class="nav-text">Дневник</span></button>
-  <button data-page="stats"><span class="ico"><img src="images/statistics.png" alt=""></span><span class="nav-text">Статистика</span></button>
-  <button data-page="archive"><span class="ico"><img src="images/archive.png" alt=""></span><span class="nav-text">Архив</span></button>
   <button data-page="about"><span class="ico"><img src="images/about.png" alt=""></span><span class="nav-text">Обо мне</span></button>
  </nav></div>
  <div class="sidebar-bottom"><div class="cloud"><i class="dot"></i><span id="saveStatus">Сохранено на устройстве</span></div></div>
@@ -994,6 +1011,11 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
   <div class="card goals-preview-card"><div class="card-title"><div><div class="eyebrow">ПЛАН ДЕЙСТВИЙ</div><h3>Главные цели</h3><p class="muted small">К чему иду и что поможет этого достичь</p></div><button type="button" class="goals-preview-open" id="openAllGoals" aria-label="Открыть все цели">↗</button></div><div class="mini-list goals-preview-list" id="upcomingList"></div></div>
   <div class="card dashboard-link" data-goto="finance" role="link" tabindex="0" aria-label="Открыть финансы"><div class="card-title"><h3>Личный финансовый учёт</h3><span>◉</span></div><div style="font:600 22px Playfair Display;margin:10px 0">Финансовая информация скрыта</div><div class="muted small">Баланс и суммы доступны только внутри раздела «Финансы».</div><button class="btn" data-goto="finance" style="margin-top:14px">Открыть приватный раздел →</button></div>
  </div>
+ <section class="card life-overview-dashboard">
+  <div class="life-overview-heading"><div><div class="eyebrow">ЕДИНОЕ ПРОСТРАНСТВО</div><h2>Мои сферы жизни</h2><p>Цели и желания из всех направлений, общий прогресс и история.</p></div><button type="button" class="btn" data-goto="map">Открыть все сферы →</button></div>
+  <div class="life-overview-totals" id="lifeOverviewTotals"></div>
+  <div class="life-overview-spheres" id="overviewSphereCards"></div>
+ </section>
  <div class="card goals-dashboard-card">
   <div class="goals-dashboard-heading"><div><div class="eyebrow">МОИ НАПРАВЛЕНИЯ</div><button type="button" class="goals-title-link" data-goto="map"><h2>Главные цели</h2></button><p>Нажми на название, чтобы открыть Mind Map. Стрелка на карточке раскрывает шаги.</p></div><div class="goals-heading-actions"><span class="goals-count" id="goalsCount"></span><button type="button" class="goal-add-button" id="addMainGoal" aria-label="Добавить новую цель" title="Добавить новую цель">＋</button></div></div>
   <div class="goals-dashboard-grid" id="priorityList"></div><div class="priority-add-row" id="priorityAddRow"></div>
