@@ -872,6 +872,29 @@ body{background-color:#f8efe8;background-image:linear-gradient(rgba(248,239,232,
 #aboutTabs button:focus-visible{outline:2px solid #b77e83;outline-offset:3px}
 #page-about .about-panel{position:relative;z-index:1}
 #page-about .about-panel.active{display:block}
+
+/* Overview: main goals and next actions */
+.goals-preview-card{min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.goals-preview-card .card-title{align-items:flex-start;gap:12px;margin-bottom:12px}
+.goals-preview-card .card-title h3{margin:2px 0 4px}
+.goals-preview-card .card-title p{margin:0;line-height:1.45}
+.goals-preview-open{flex:0 0 34px;width:34px;height:34px;border:1px solid var(--line,#ead4cc);border-radius:50%;background:#fff8f4;color:var(--accent,#b97e7e);font-size:19px;cursor:pointer}
+.goals-preview-list{display:flex;flex-direction:column;gap:0;max-height:590px;overflow-y:auto;padding-right:5px;scrollbar-width:thin;scrollbar-color:#d8aaa3 transparent}
+.goal-preview-item{display:flex;flex-direction:column;gap:7px;width:100%;padding:13px 2px;text-align:left;border:0;border-bottom:1px solid rgba(185,126,126,.18);background:transparent;color:inherit;cursor:pointer}
+.goal-preview-item:last-child{border-bottom:0}
+.goal-preview-item:hover .goal-preview-top b{color:#b47778}
+.goal-preview-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.goal-preview-top b{font:600 16px/1.3 'Playfair Display',serif;color:#795652}
+.goal-preview-top small{flex:0 0 auto;color:#a77b76;font-size:11px;white-space:nowrap}
+.goal-preview-progress{height:5px;border-radius:8px;background:#f0dfda;overflow:hidden}
+.goal-preview-progress i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#d9aaa3,#b97e7e)}
+.goal-preview-steps{display:flex;flex-direction:column;gap:4px}
+.goal-preview-step{display:flex;align-items:flex-start;gap:7px;color:#987b75;font-size:12px;line-height:1.4}
+.goal-preview-step i{flex:0 0 5px;width:5px;height:5px;margin-top:5px;border-radius:50%;background:#c9948e}
+.goal-preview-complete{color:#8e9c85}
+.goal-preview-complete i{background:#a8b5a0}
+.goal-preview-more{display:flex;justify-content:space-between;align-items:center;margin-top:1px;color:#b47e7a;font-size:11px}
+@media(max-width:900px){.goals-preview-list{max-height:430px}.goal-preview-top b{font-size:15px}}
 </style>
 </head>
 <body>
@@ -899,7 +922,7 @@ body{background-color:#f8efe8;background-image:linear-gradient(rgba(248,239,232,
  <div class="page-head"><div><div class="eyebrow">ТВОЁ ПРОСТРАНСТВО</div><h1>Моя жизнь — в движении</h1><p>Планы, идеи и пространство для себя</p></div><span class="pill">● В ПРОЦЕССЕ</span></div>
  <div class="grid overview-grid">
   <div class="card overview-wheel-card dashboard-link" data-goto="map" role="link" tabindex="0" aria-label="Открыть колесо жизненного баланса"><div class="overview-wheel-heading"><div><div class="eyebrow">МОЁ КОЛЕСО ЖИЗНИ</div><h2>Баланс сфер</h2><p>Оценки и движение по восьми направлениям</p></div><span class="overview-wheel-score" id="overviewWheelAverage">—</span></div><div class="overview-wheel-content"><div class="overview-wheel-visual"><svg id="overviewLifeWheel" viewBox="0 0 560 560" aria-label="Колесо жизненного баланса"></svg></div><div class="overview-wheel-details" id="overviewWheelDetails"><div class="overview-wheel-stat"><b id="overviewWheelTasks">0/0</b><span>задач выполнено</span></div><div class="overview-wheel-stat"><b id="overviewWheelActive">0</b><span>активных целей</span></div><div class="overview-wheel-progress"><i id="overviewWheelProgress"></i></div><small id="overviewWheelProgressLabel">Общий прогресс целей — 0%</small><button type="button" class="btn" data-goto="map">Открыть колесо и цели</button></div></div></div>
-  <div class="card dashboard-link" data-goto="calendar" role="link" tabindex="0" aria-label="Открыть календарь"><div class="card-title"><h3>На ближайшее время</h3><span>✧</span></div><div class="mini-list" id="upcomingList"></div></div>
+  <div class="card goals-preview-card"><div class="card-title"><div><div class="eyebrow">ПЛАН ДЕЙСТВИЙ</div><h3>Главные цели</h3><p class="muted small">К чему иду и что поможет этого достичь</p></div><button type="button" class="goals-preview-open" id="openAllGoals" aria-label="Открыть все цели">↗</button></div><div class="mini-list goals-preview-list" id="upcomingList"></div></div>
   <div class="card dashboard-link" data-goto="finance" role="link" tabindex="0" aria-label="Открыть финансы"><div class="card-title"><h3>Личный финансовый учёт</h3><span>◉</span></div><div style="font:600 22px Playfair Display;margin:10px 0">Финансовая информация скрыта</div><div class="muted small">Баланс и суммы доступны только внутри раздела «Финансы».</div><button class="btn" data-goto="finance" style="margin-top:14px">Открыть приватный раздел →</button></div>
  </div>
  <div class="card goals-dashboard-card">
@@ -1364,7 +1387,7 @@ function enrichGoal(branch){
 
 function renderOverview(){
  if(document.getElementById('overviewLifeWheel')){renderLifeMapWheel('', 'overviewLifeWheel');const bs=(state.branches||[]).filter(b=>!b.archived),total=bs.reduce((n,b)=>n+b.items.length,0),done=bs.reduce((n,b)=>n+b.items.filter(i=>i.done).length,0),pct=total?Math.round(done/total*100):0;const t=document.getElementById('overviewWheelTasks'),a=document.getElementById('overviewWheelActive'),bar=document.getElementById('overviewWheelProgress'),label=document.getElementById('overviewWheelProgressLabel');if(t)t.textContent=done+'/'+total;if(a)a.textContent=bs.length;if(bar)bar.style.width=pct+'%';if(label)label.textContent='Общий прогресс целей — '+pct+'%';}const a=allItems(),d=a.filter(x=>x.done).length,p=a.length?Math.round(d/a.length*100):0;document.getElementById('overallPct').textContent=p+'%';document.getElementById('overallBar').style.width=p+'%';document.getElementById('taskCount').textContent=a.length+' задач';document.getElementById('doneCount').textContent=d+' выполнено';const ob=document.getElementById('overviewBalance');if(ob){const fy=String(new Date().getFullYear()),txs=(state.transactions||[]).filter(t=>(t.date||'').startsWith(fy)),net=txs.reduce((s,t)=>s+(t.type==='income'?1:-1)*rubValue(t),0),base=FINANCE_HISTORY.find(h=>String(h.year)===fy)?.closing??Number(state.financeConfig?.openingBalance??679611),saved=(state.financeConfig?.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0);ob.textContent=money(base+net-saved)}
-const wishPreview=document.getElementById('wishPreview');if(wishPreview){wishPreview.innerHTML=(state.wishes||[]).length?state.wishes.map((w,i)=>`<button type="button" class="wish-preview-item" data-open-wish="${i}" aria-label="Открыть план: ${esc(w)}"><span class="wish-preview-number">${i+1}</span><span>${esc(w)}</span><span class="wish-preview-arrow">›</span></button>`).join(''):'<div class="wish-preview-empty">Пока нет желаний — добавь первое</div>'}const upcoming=[...state.events].sort((a,b)=>(a.date||a.start||'').localeCompare(b.date||b.start||'')).slice(0,4);document.getElementById('upcomingList').innerHTML=upcoming.length?upcoming.map(e=>`<button type="button" class="mini-item upcoming-event" data-open-event="${state.events.indexOf(e)}"><span class="mini-icon"><img src="images/calendar.png" alt=""></span><span class="upcoming-event-copy"><b>${esc(e.title||'Без названия')}</b><span class="muted small">${esc(e.date||e.start||'Без даты')} · ${esc(e.detail||e.description||'')}</span></span><span class="upcoming-event-arrow">›</span></button>`).join(''):'<span class="muted small">Пока нет событий</span>';
+const wishPreview=document.getElementById('wishPreview');if(wishPreview){wishPreview.innerHTML=(state.wishes||[]).length?state.wishes.map((w,i)=>`<button type="button" class="wish-preview-item" data-open-wish="${i}" aria-label="Открыть план: ${esc(w)}"><span class="wish-preview-number">${i+1}</span><span>${esc(w)}</span><span class="wish-preview-arrow">›</span></button>`).join(''):'<div class="wish-preview-empty">Пока нет желаний — добавь первое</div>'}
 const goals=state.branches||[];
 let goalsEnriched=false;goals.forEach(branch=>{if(enrichGoal(branch))goalsEnriched=true});if(goalsEnriched)save();
 const renderGoal=branch=>{
@@ -1395,6 +1418,22 @@ const renderGoal=branch=>{
 const isGoalCompleted=branch=>branch.items.length>0&&branch.items.every(item=>item.done&&(item.subtasks||[]).every(sub=>sub.done));
 const activeGoals=goals.filter(branch=>!branch.archived&&!isGoalCompleted(branch));
 const archivedGoals=goals.filter(branch=>!!branch.archived||isGoalCompleted(branch));
+const goalsPreview=document.getElementById('upcomingList');
+if(goalsPreview){
+ goalsPreview.innerHTML=activeGoals.length?activeGoals.map(branch=>{
+  const units=branch.items.reduce((n,item)=>n+1+(item.subtasks||[]).length,0);
+  const done=branch.items.reduce((n,item)=>n+(item.done?1:0)+(item.subtasks||[]).filter(x=>x.done).length,0);
+  const pct=units?Math.round(done/units*100):0;
+  const next=branch.items.filter(item=>!item.done).slice(0,2);
+  const steps=next.length?next.map(item=>{
+   const sub=(item.subtasks||[]).find(x=>!x.done);
+   return '<span class="goal-preview-step"><i></i>'+esc(sub?(typeof sub==='string'?sub:sub.title||item.title):item.title)+'</span>';
+  }).join(''):'<span class="goal-preview-step goal-preview-complete">Все шаги отмечены — цель выполнена</span>';
+  return '<button type="button" class="goal-preview-item" data-goal-preview="'+esc(branch.id)+'"><span class="goal-preview-top"><b>'+esc(branch.title.replace(/^.{1,3}/,''))+'</b><small>'+done+'/'+units+' · '+pct+'%</small></span><span class="goal-preview-progress"><i style="width:'+pct+'%"></i></span><span class="goal-preview-steps">'+steps+'</span><span class="goal-preview-more">Открыть план достижения <b>›</b></span></button>';
+ }).join(''):'<span class="muted small">Добавь первую цель в Mind Map — здесь появится её план достижения.</span>';
+}
+document.getElementById('openAllGoals')?.addEventListener('click',()=>goto('map'));
+document.querySelectorAll('[data-goal-preview]').forEach(btn=>btn.addEventListener('click',()=>goto('map')));
 document.getElementById('goalsCount').textContent=activeGoals.length+' активных целей';
 document.getElementById('priorityList').innerHTML=activeGoals.map(renderGoal).join('')+(archivedGoals.length?`<details class="goals-archive"><summary>Архив выполненных целей <span>${archivedGoals.length}</span></summary><div class="goals-archive-list">${archivedGoals.map(renderGoal).join('')}</div></details>`:'');
 document.getElementById('priorityAddRow').innerHTML='';
