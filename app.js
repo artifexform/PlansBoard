@@ -329,7 +329,7 @@ function updateLifeHoroscope(){
  const day=Math.floor(Date.now()/86400000),idx=(day+Array.from(sign).reduce((a,c)=>a+c.charCodeAt(0),0))%LIFE_ZODIAC_MESSAGES.length;
  out.textContent=LIFE_ZODIAC_MESSAGES[idx]+' Это развлекательная подсказка, а не достоверное предсказание.';
 }
-async async function loadLifeWeather(){
+async function loadLifeWeather(){
  const city=(document.getElementById('lifeWeatherCity')?.value.trim()||state.lifeNavigator?.city||'Владивосток'),temp=document.getElementById('smartWeatherTemp'),desc=document.getElementById('smartWeatherPressure'),icon=document.getElementById('smartWeatherIcon'),status=document.getElementById('lifeWeatherStatus');
  if(!city){if(desc)desc.textContent='Владивосток · Open-Meteo';if(status)status.textContent='';return}
  if(temp)temp.textContent='Загружаем погоду…';if(desc)desc.textContent=city+' · Open-Meteo';if(status)status.textContent='Ищем город и прогноз…';
