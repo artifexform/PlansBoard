@@ -26,47 +26,23 @@
 <header class="topbar"><div class="crumb" id="crumb">ЛИЧНОЕ ПРОСТРАНСТВО / ОБЗОР</div><div class="top-actions"><button class="btn" id="exportBtn"><img class="ui-action-icon" src="images/05_export.png" alt="">Экспорт данных</button><button class="btn" id="importBtn"><img class="ui-action-icon" src="images/08_import.png" alt="">Импорт</button><button class="btn primary" id="quickAdd"><img class="ui-action-icon" src="images/01_add.png" alt="">Добавить</button></div></header>
 <div class="content">
 <section class="page active" id="page-overview">
- <div class="page-head"><div><div class="eyebrow">ТВОЁ ПРОСТРАНСТВО</div><h1>Моя жизнь — в движении</h1><p>Планы, идеи и пространство для себя</p></div><span class="pill">● В ПРОЦЕССЕ</span></div>
- <section class="life-navigator">
- <div class="life-nav-top">
-  <div><div class="eyebrow">ТВОЙ ЛИЧНЫЙ ЦЕНТР УПРАВЛЕНИЯ</div><h2>Навигатор жизни</h2><p id="lifeNavDate">Загружаем дату…</p></div>
-  <div class="life-nav-weather"><span class="life-nav-weather-icon" id="lifeWeatherIcon">☁</span><div><b id="lifeWeatherTemp">Погода</b><small id="lifeWeatherText">Укажи город</small></div></div>
- </div>
- <div class="life-nav-grid">
-  <section class="life-nav-card life-nav-tasks"><div class="life-nav-card-head"><div><span class="eyebrow">НЕ ПОТЕРЯТЬ ИЗ ВИДУ</span><h3>Текущие задачи</h3></div><span class="life-nav-count" id="lifeQuickTaskCount">0</span></div>
-   <form id="lifeQuickTaskForm" class="life-quick-form"><input id="lifeQuickTaskInput" maxlength="160" placeholder="Например: записаться к стоматологу" aria-label="Новая задача"><button class="btn primary" type="submit">＋</button></form>
-   <div id="lifeQuickTasks" class="life-quick-list"></div>
-  </section>
-  <section class="life-nav-card life-nav-goals"><div class="life-nav-card-head"><div><span class="eyebrow">КУДА Я ИДУ</span><h3>Мои главные цели</h3></div><button class="life-nav-link" type="button" data-goto="map">Все цели ↗</button></div><div id="lifeNavGoals" class="life-nav-goal-list"></div></section>
-  <section class="life-nav-card life-nav-week"><div class="life-nav-card-head"><div><span class="eyebrow">БЛИЖАЙШИЕ 7 ДНЕЙ</span><h3>Календарь</h3></div><button class="life-nav-link" type="button" data-goto="calendar">Открыть ↗</button></div><div id="lifeNavEvents" class="life-nav-event-list"></div></section>
-  <section class="life-nav-card life-nav-cosmos"><div class="life-nav-card-head"><div><span class="eyebrow">РИТМ ДНЯ</span><h3>Луна и гороскоп</h3></div><span class="life-nav-moon" id="lifeMoonIcon">☾</span></div><div class="life-nav-moon-row"><b id="lifeMoonPhase">Фаза Луны</b><small id="lifeMoonIllumination"></small></div><div class="life-nav-horoscope"><label for="lifeZodiac">Знак зодиака</label><select id="lifeZodiac"><option value="">Выбери знак</option><option>Овен</option><option>Телец</option><option>Близнецы</option><option>Рак</option><option>Лев</option><option>Дева</option><option>Весы</option><option>Скорпион</option><option>Стрелец</option><option>Козерог</option><option>Водолей</option><option>Рыбы</option></select><p id="lifeHoroscopeText">Выбери знак — покажу небольшой развлекательный прогноз дня.</p></div></section>
- </div>
- <div class="life-nav-settings"><label for="lifeWeatherCity">Город для погоды</label><input id="lifeWeatherCity" maxlength="80" placeholder="Например, Владивосток"><button type="button" class="btn" id="lifeWeatherRefresh">Обновить погоду</button><small id="lifeWeatherStatus">Погода загружается по запросу, город можно изменить.</small></div>
-</section>
- <div class="grid overview-grid">
-  <div class="card overview-wheel-card dashboard-link" data-goto="map" role="link" tabindex="0" aria-label="Открыть колесо жизненного баланса"><div class="overview-wheel-heading"><div><div class="eyebrow">МОЁ КОЛЕСО ЖИЗНИ</div><h2>Баланс сфер</h2><p>Оценки и движение по восьми направлениям</p></div><span class="overview-wheel-score" id="overviewWheelAverage">—</span></div><div class="overview-wheel-content"><div class="overview-wheel-visual"><svg id="overviewLifeWheel" viewBox="0 0 560 560" aria-label="Колесо жизненного баланса"></svg></div><div class="overview-wheel-details" id="overviewWheelDetails"><div class="overview-wheel-stat"><b id="overviewWheelTasks">0/0</b><span>задач выполнено</span></div><div class="overview-wheel-stat"><b id="overviewWheelActive">0</b><span>активных целей</span></div><div class="overview-wheel-progress"><i id="overviewWheelProgress"></i></div><small id="overviewWheelProgressLabel">Общий прогресс целей — 0%</small><button type="button" class="btn" data-goto="map">Открыть колесо и цели</button></div></div></div>
-  <div class="card goals-preview-card"><div class="card-title"><div><div class="eyebrow">ПЛАН ДЕЙСТВИЙ</div><h3>Главные цели</h3><p class="muted small">К чему иду и что поможет этого достичь</p></div><button type="button" class="goals-preview-open" id="openAllGoals" aria-label="Открыть все цели">↗</button></div><div class="mini-list goals-preview-list" id="upcomingList"></div></div>
-  <div class="card dashboard-link" data-goto="finance" role="link" tabindex="0" aria-label="Открыть финансы"><div class="card-title"><h3>Личный финансовый учёт</h3><span>◉</span></div><div style="font:600 22px Playfair Display;margin:10px 0">Финансовая информация скрыта</div><div class="muted small">Баланс и суммы доступны только внутри раздела «Финансы».</div><button class="btn" data-goto="finance" style="margin-top:14px">Открыть приватный раздел →</button></div>
- </div>
- <section class="card life-overview-dashboard">
-  <div class="life-overview-heading"><div><div class="eyebrow">ЕДИНОЕ ПРОСТРАНСТВО</div><h2>Мои сферы жизни</h2><p>Цели и желания из всех направлений, общий прогресс и история.</p></div><button type="button" class="btn" data-goto="map">Открыть все сферы →</button></div>
-  <div class="life-overview-totals" id="lifeOverviewTotals"></div>
-  <div class="life-overview-spheres" id="overviewSphereCards"></div><div class="life-overview-feed" id="lifeOverviewFeed"></div>
+ <header class="smart-top-bar" aria-label="Контекст дня">
+  <div class="smart-date-block"><div class="eyebrow">СЕГОДНЯ</div><time id="smartTodayDate">Загружаем дату…</time></div>
+  <div class="smart-weather-block"><span id="smartWeatherIcon" aria-hidden="true">☁️</span><div><b id="smartWeatherTemp">Погода загружается</b><small id="smartWeatherPressure">Владивосток · Open-Meteo</small></div></div>
+  <div class="smart-moon-block"><span id="smartMoonIcon" aria-hidden="true">🌙</span><div><b id="smartMoonPhase">Фаза Луны</b><small>Лунный цикл</small></div></div>
+  <div class="smart-today-event" id="smartTodayEvent" aria-live="polite">Событий на сегодня нет</div>
+ </header>
+ <section class="smart-focus" id="smartFocusBlock" aria-labelledby="smartFocusTitle">
+  <div class="smart-focus-heading"><div class="eyebrow">ПРИОРИТЕТЫ ДНЯ</div><h2 id="smartFocusTitle">НА ЧЕМ ДЕРЖАТЬ ФОКУС СЕГОДНЯ</h2><p id="smartFocusCaption">Собираю важное из задач, календаря и целей.</p></div>
+  <div id="smartFocusList" class="smart-focus-list"></div>
+  <form id="smartQuickTaskForm" class="smart-quick-form"><input id="smartQuickTaskInput" maxlength="160" placeholder="Добавить ручную задачу на сегодня" aria-label="Новая задача на сегодня"><button class="btn primary" type="submit">＋ Добавить</button></form>
  </section>
- <div class="card goals-dashboard-card">
-  <div class="goals-dashboard-heading"><div><div class="eyebrow">МОИ НАПРАВЛЕНИЯ</div><button type="button" class="goals-title-link" data-goto="map"><h2>Главные цели</h2></button><p>Нажми на название, чтобы открыть Mind Map. Стрелка на карточке раскрывает шаги.</p></div><div class="goals-heading-actions"><span class="goals-count" id="goalsCount"></span><button type="button" class="goal-add-button" id="addMainGoal" aria-label="Добавить новую цель" title="Добавить новую цель">＋</button></div></div>
-  <div class="goals-dashboard-grid" id="priorityList"></div><div class="priority-add-row" id="priorityAddRow"></div>
+ <div class="smart-collapsible-grid">
+  <details class="collapsible-block"><summary>Колесо жизни ↗</summary><div class="collapsible-content"><p>Оценки сфер и история изменений находятся в разделе «Колесо жизни».</p><button class="btn" type="button" data-goto="map">Перейти в раздел →</button></div></details>
+  <details class="collapsible-block"><summary>Главные цели ↗</summary><div class="collapsible-content"><p>Полная карта целей, этапы и задачи — в Mind Map.</p><button class="btn" type="button" data-goto="map">Перейти в раздел →</button></div></details>
+  <details class="collapsible-block"><summary>Финансы ↗</summary><div class="collapsible-content"><p>Баланс, операции и накопления доступны только в финансовом разделе.</p><button class="btn" type="button" data-goto="finance">Перейти в раздел →</button></div></details>
+  <details class="collapsible-block"><summary>Дневник ↗</summary><div class="collapsible-content"><p>Записи, настроение и самочувствие — в личном дневнике.</p><button class="btn" type="button" data-goto="journal">Перейти в раздел →</button></div></details>
  </div>
- <div class="grid lower-grid">
-  
-  <div class="card module-tile" data-goto="journal"><div class="tile-icon"><img src="images/journal.png" alt=""></div><h3>Дневник состояния</h3><p>Энергия, настроение, привычки и бережное отношение к себе.</p></div>
- </div>
- <div class="card panel dashboard-link" data-goto="map" role="link" tabindex="0" aria-label="Открыть план в Mind Map" style="margin-top:16px"><div class="card-title"><h3>План на ближайшие месяцы</h3><span class="pill">2026–2027</span></div><div class="timeline">
-  <div class="phase"><b>Декабрь — январь</b><p>Подготовка к поездке: резюме, портфолио, первые заказы.</p></div>
-  <div class="phase"><b>Февраль — март</b><p>Поездка: Вьетнам → Камбоджа → Таиланд, 10 дней.</p></div>
-  <div class="phase"><b>Март — апрель</b><p>Продажа машины и мотоцикла, перевозка вещей.</p></div>
-  <div class="phase"><b>Апрель — май</b><p>Склад/гараж во Владивостоке и развитие работы.</p></div>
- </div></div>
 </section>
 <section class="page" id="page-map">
  <div class="page-head"><div><div class="eyebrow">МОЁ КОЛЕСО ЖИЗНИ</div><h1>Баланс сфер и мои цели</h1><p>Распредели цели по важным сферам жизни. Оцени каждую сферу от 1 до 10 и отслеживай движение.</p></div><div class="form-row"><button class="btn primary" id="addBranch">＋ Новая цель</button></div></div>
