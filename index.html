@@ -723,6 +723,26 @@ body{background-color:#f8efe8;background-image:linear-gradient(rgba(248,239,232,
 .journal-history-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.journal-entry{padding:15px;border:1px solid #efddd6;border-radius:14px;background:#fffdfa}.journal-entry-top{display:flex;justify-content:space-between;gap:10px;color:#795652;font-size:13px}.journal-entry-top time,.journal-entry-meta{font-size:10px;color:#a1847e}.journal-entry p{margin:10px 0 0;color:#866d68;font-size:12px;line-height:1.6;white-space:pre-wrap}.journal-empty{padding:20px;text-align:center;color:#a1847e;font-size:12px;border:1px dashed #e8d5ce;border-radius:13px}
 @media(max-width:980px){.journal-layout{grid-template-columns:1fr}.wheel-wrap{max-width:430px}}@media(max-width:600px){.journal-wheel-card,.journal-spheres-card,.journal-checkin-card,.journal-history-card{padding:17px}.journal-section-head h2{font-size:21px}.journal-checkin-grid,.journal-history-list{grid-template-columns:1fr}.wheel-label{font-size:12px}.wheel-footer{font-size:9px}}
 
+
+.goals-dashboard-heading{align-items:center}
+.goals-title-link{display:inline-flex;align-items:center;gap:8px;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
+.goals-title-link h2{margin:3px 0 5px}
+.goals-title-link:hover h2,.goal-title-link:hover .goal-title{text-decoration:underline;text-decoration-color:#d6aaa2;text-underline-offset:4px}
+.goals-title-arrow{font:13px Inter,sans-serif;color:#bd8585;opacity:.7}
+.goals-heading-actions{display:flex;align-items:center;gap:10px}
+.goal-add-button{display:grid;place-items:center;width:40px;height:40px;border:1px solid #d9aaa3;border-radius:50%;background:linear-gradient(145deg,#c58b8b,#b77e83);color:#fff;font-size:25px;line-height:1;cursor:pointer;box-shadow:0 4px 12px rgba(155,108,99,.15);transition:transform .18s ease,box-shadow .18s ease}
+.goal-add-button:hover{transform:translateY(-2px);box-shadow:0 7px 17px rgba(155,108,99,.22)}
+.goal-heading{min-height:112px;display:flex;align-items:center;gap:10px;padding:17px}
+.goal-heading-main{display:grid;gap:8px;flex:1;min-width:0}
+.goal-title-link{display:inline-flex;align-items:flex-start;gap:7px;justify-self:start;max-width:100%;padding:0;border:0;background:transparent;text-align:left;cursor:pointer;color:#795652}
+.goal-title-link .goal-title{font:600 17px/1.35 'Playfair Display',serif;overflow-wrap:anywhere}
+.goal-title-link .goal-title-arrow{flex:none;margin-top:3px}
+.goal-chevron-button{display:grid;place-items:center;flex:none;width:30px;height:34px;border:0;border-radius:9px;background:transparent;color:#b77e83;cursor:pointer}
+.goal-chevron-button:hover{background:#f7ece8}
+.goal-chevron-button.expanded .goal-chevron{transform:rotate(180deg)}
+.goal-chevron{font-size:20px;transition:transform .2s ease}
+@media(max-width:680px){.goals-heading-actions{gap:7px}.goal-add-button{width:36px;height:36px}.goal-title-link .goal-title{font-size:15px}}
+
 </style>
 </head>
 <body>
@@ -754,7 +774,7 @@ body{background-color:#f8efe8;background-image:linear-gradient(rgba(248,239,232,
   <div class="card dashboard-link" data-goto="finance" role="link" tabindex="0" aria-label="Открыть финансы"><div class="card-title"><h3>Личный финансовый учёт</h3><span>◉</span></div><div style="font:600 22px Playfair Display;margin:10px 0">Финансовая информация скрыта</div><div class="muted small">Баланс и суммы доступны только внутри раздела «Финансы».</div><button class="btn" data-goto="finance" style="margin-top:14px">Открыть приватный раздел →</button></div>
  </div>
  <div class="card goals-dashboard-card">
-  <div class="goals-dashboard-heading"><div><div class="eyebrow">МОИ НАПРАВЛЕНИЯ</div><h2>Главные цели</h2><p>Нажми на цель, чтобы увидеть шаги к её достижению.</p></div><span class="goals-count" id="goalsCount"></span></div>
+  <div class="goals-dashboard-heading"><div><div class="eyebrow">МОИ НАПРАВЛЕНИЯ</div><button type="button" class="goals-title-link" data-goto="map"><h2>Главные цели</h2><span class="goals-title-arrow">↗</span></button><p>Нажми на название, чтобы открыть Mind Map. Стрелка на карточке раскрывает шаги.</p></div><div class="goals-heading-actions"><span class="goals-count" id="goalsCount"></span><button type="button" class="goal-add-button" id="addMainGoal" aria-label="Добавить новую цель" title="Добавить новую цель">＋</button></div></div>
   <div class="goals-dashboard-grid" id="priorityList"></div><div class="priority-add-row" id="priorityAddRow"></div>
  </div>
  <div class="grid lower-grid">
@@ -1214,10 +1234,10 @@ const renderGoal=branch=>{
  const done=branch.items.reduce((n,item)=>n+(item.done?1:0)+(item.subtasks||[]).filter(x=>x.done).length,0);
  const progress=units?Math.round(done/units*100):0;
  return `<section class="goal-card">
-  <button type="button" class="goal-heading" data-goal-toggle="${esc(branch.id)}" aria-expanded="false">
-   <span class="goal-heading-main"><span class="goal-title">${esc(branch.title.replace(/^.{1,3}/,''))}</span><span class="goal-meta">${done} из ${units} шагов · ${progress}%</span><span class="goal-progress"><i style="width:${progress}%"></i></span></span>
-   <span class="goal-chevron">⌄</span>
-  </button>
+  <div class="goal-heading">
+   <span class="goal-heading-main"><button type="button" class="goal-title-link" data-goto="map" title="Открыть Mind Map"><span class="goal-title">${esc(branch.title.replace(/^.{1,3}/,''))}</span><span class="goal-title-arrow">↗</span></button><span class="goal-meta">${done} из ${units} шагов · ${progress}%</span><span class="goal-progress"><i style="width:${progress}%"></i></span></span>
+   <button type="button" class="goal-chevron-button" data-goal-toggle="${esc(branch.id)}" aria-expanded="false" aria-label="Показать шаги"><span class="goal-chevron">⌄</span></button>
+  </div>
   <div class="goal-task-list" data-goal-tasks="${esc(branch.id)}" hidden>
    ${branch.items.length?branch.items.map((item,i)=>`<div class="goal-task-group">
     <label class="goal-task ${item.done?'done':''}"><input type="checkbox" data-goal-task="${esc(branch.id)}:${i}" ${item.done?'checked':''}><span class="goal-task-copy"><b>${esc(item.title||'Новая задача')}</b>${item.note?`<small>${esc(item.note)}</small>`:''}</span><button type="button" class="goal-edit-task" data-task-edit="${esc(branch.id)}:${i}" aria-label="Изменить задачу">✎</button></label>
@@ -1236,7 +1256,7 @@ document.getElementById('goalsCount').textContent=activeGoals.length+' акти�
 document.getElementById('priorityList').innerHTML=activeGoals.map(renderGoal).join('')+(archivedGoals.length?`<details class="goals-archive"><summary>Архив выполненных целей <span>${archivedGoals.length}</span></summary><div class="goals-archive-list">${archivedGoals.map(renderGoal).join('')}</div></details>`:'');
 document.getElementById('priorityAddRow').innerHTML='';
 document.querySelectorAll('[data-goal-toggle]').forEach(btn=>btn.onclick=()=>{
- const panel=btn.parentElement.querySelector('[data-goal-tasks]');if(!panel)return;const open=panel.hidden;panel.hidden=!open;btn.setAttribute('aria-expanded',String(open));btn.classList.toggle('expanded',open);
+ const panel=btn.closest('.goal-card').querySelector('[data-goal-tasks]');if(!panel)return;const open=panel.hidden;panel.hidden=!open;btn.setAttribute('aria-expanded',String(open));btn.classList.toggle('expanded',open);
 });
 document.querySelectorAll('[data-goal-task]').forEach(input=>input.onchange=()=>{
  const [id,index]=input.dataset.goalTask.split(':'),branch=state.branches.find(b=>b.id===id),item=branch?.items[+index];if(!item)return;
@@ -1264,7 +1284,8 @@ function drawMap(){renderMap();applyTransform()}
 function applyTransform(){document.getElementById('mapWorld').style.transform=`translate(${tx}px,${ty}px) scale(${scale})`;document.getElementById('zoomReset').textContent=Math.round(scale/.72*100)+'%'}
 function startNodeDrag(e){if(e.target.closest('button,input,label'))return;const el=e.currentTarget,b=state.branches.find(x=>x.id===el.dataset.id),startX=e.clientX,startY=e.clientY,origX=b.x,origY=b.y;el.setPointerCapture(e.pointerId);function move(ev){b.x=origX+(ev.clientX-startX)/scale;b.y=origY+(ev.clientY-startY)/scale;el.style.left=b.x+'px';el.style.top=b.y+'px';drawLines()}function up(){el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',up);save()}el.addEventListener('pointermove',move);el.addEventListener('pointerup',up)}
 const vp=document.getElementById('mapViewport');let pan=null;vp.addEventListener('pointerdown',e=>{if(e.target.closest('.node,.center-node,.map-toolbar'))return;pan={x:e.clientX-tx,y:e.clientY-ty};vp.setPointerCapture(e.pointerId);vp.classList.add('dragging')});vp.addEventListener('pointermove',e=>{if(!pan)return;tx=e.clientX-pan.x;ty=e.clientY-pan.y;applyTransform()});vp.addEventListener('pointerup',()=>{pan=null;vp.classList.remove('dragging')});vp.addEventListener('wheel',e=>{e.preventDefault();scale=Math.max(.35,Math.min(1.4,scale+(e.deltaY<0?.05:-.05)));applyTransform()},{passive:false});
-document.getElementById('zoomIn').onclick=()=>{scale=Math.min(1.4,scale+.08);applyTransform()};document.getElementById('zoomOut').onclick=()=>{scale=Math.max(.35,scale-.08);applyTransform()};document.getElementById('zoomReset').onclick=()=>{scale=.72;tx=0;ty=0;applyTransform()};document.getElementById('addBranch').onclick=()=>openModal('branch');document.getElementById('quickAdd').onclick=()=>goto('map');
+document.getElementById('zoomIn').onclick=()=>{scale=Math.min(1.4,scale+.08);applyTransform()};document.getElementById('zoomOut').onclick=()=>{scale=Math.max(.35,scale-.08);applyTransform()};document.getElementById('zoomReset').onclick=()=>{scale=.72;tx=0;ty=0;applyTransform()};document.getElementById('addBranch').onclick=()=>openModal('branch');
+document.getElementById('addMainGoal')?.addEventListener('click',()=>openModal('branch'));document.getElementById('quickAdd').onclick=()=>goto('map');
 /* renderEvents is implemented in Google Calendar integration */
 function renderTransactions(){renderFinance()}
 function currencyRate(code){return code==='RUB'?1:Number(cbrRates[code]||0)}
