@@ -250,12 +250,100 @@ img,.photo,.image-frame{border-radius:14px}
  .card{padding:16px}
 }
 
+
+/* LIFE SPACE · refined editorial redesign — no floral motifs */
+:root{
+ --bg:#f1f2ed;--paper:#fffefa;--ink:#202d25;--muted:#778279;--line:#dce2da;
+ --forest:#294f38;--forest-soft:#e7eee7;--shadow:0 7px 22px rgba(27,45,33,.055);
+ --pink:#a7b9a2;--pink2:#456b53;--lav:#c8d2c2;--sage:#a9bba4;
+ --terra:#bba58c;--blue:#aabbb5;--gold:#a98e5c;--cream:#f8f8f2;
+}
+body{background:var(--bg);color:var(--ink);font-family:Manrope,Arial,sans-serif}
+.app{grid-template-columns:244px minmax(0,1fr);display:grid;min-height:100vh}
+.sidebar{
+ position:sticky;top:0;width:244px;height:100vh;min-height:100vh;
+ padding:28px 15px 20px;display:flex;flex-direction:column;align-items:stretch;gap:28px;
+ background:#fafbf7;border-right:1px solid var(--line);border-bottom:0;overflow-y:auto
+}
+.logo{padding:0 8px;gap:12px}
+.logo-mark{width:38px;height:38px;border-radius:10px;background:var(--forest);color:#fff;
+ font:700 12px Manrope,sans-serif;letter-spacing:.04em}
+.logo strong{font:700 13px Manrope,sans-serif;letter-spacing:.055em;color:var(--ink)}
+.logo small{font-size:8px;letter-spacing:.2em;color:#879188}
+.nav-label{color:#8b958c;letter-spacing:.17em;font-size:9px}
+.nav{display:grid;gap:4px}
+.nav button{padding:11px 12px;border-radius:9px;color:#68756b;font-size:11px;font-weight:650}
+.nav button:hover{background:#f0f3ee;color:var(--forest)}
+.nav button.active{background:#e5ece5;color:var(--forest);box-shadow:inset 3px 0 0 var(--forest)}
+.nav .ico{font-size:15px;opacity:.8}
+.sidebar-bottom{display:block;margin-top:auto;border-top:1px solid var(--line);padding:15px 8px 0}
+.cloud{font-size:10px;color:#738276}
+.dot{background:#64846a}
+.topbar{height:64px;top:0;padding:0 32px;background:rgba(255,254,250,.94);border-bottom:1px solid var(--line)}
+.crumb{font-size:9px;letter-spacing:.14em;color:#829087}
+.btn{border:1px solid #dce3db;background:#fffefa;color:#4f6054;border-radius:8px;padding:10px 14px;font-size:10px}
+.btn.primary{background:var(--forest);border-color:var(--forest);color:white}
+.content{max-width:1480px;padding:34px clamp(22px,3vw,46px) 60px}
+.page-head{margin-bottom:26px}
+.eyebrow{font-size:9px;letter-spacing:.2em;color:#718875}
+.page-head h1{font-size:clamp(30px,3vw,43px);font-weight:500;letter-spacing:-.04em;color:#233329}
+.page-head p{font-size:12px;color:#7e8980}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:21px;box-shadow:var(--shadow)}
+.card-title h3{font-size:17px;color:#2d3e32}
+.focus-card{background:#e9efe7;border-color:#dbe5d9}
+.focus-card:after{display:none!important;content:none!important}
+.big-number{color:var(--forest)}
+.progress{height:6px;background:#dce5db}
+.progress>i{background:var(--forest)}
+.pill,.chip{background:#e8eee7;color:#3f6749;border-radius:6px}
+.mini-icon{background:#edf1eb;border-radius:8px;color:var(--forest)}
+.module-tile{border-radius:14px}
+.map-shell{border-radius:16px;background-color:#fafbf7;border-color:var(--line);box-shadow:var(--shadow)}
+.center-node{background:#e8efe7;border:1px solid #a9bba8;box-shadow:0 8px 22px rgba(35,65,43,.1)}
+.node{border-radius:12px;box-shadow:0 6px 16px rgba(35,55,40,.08)}
+.field input,.field textarea,.field select{border-radius:8px;background:#fffefa;border-color:#dce3db}
+.field input:focus,.field textarea:focus{border-color:#68866d;box-shadow:0 0 0 3px #68866d16}
+.profile-hero{background:#e9efe7;border-radius:15px}
+.avatar{background:#294f38;color:#fff;border-radius:12px;font:600 25px 'Playfair Display'}
+.phase{background:#f8f9f5;border:1px solid var(--line);border-radius:11px}
+.savings-total-summary{background:#e9efe7;border-color:#dbe5d9;border-radius:13px}
+.toast{background:#294f38}
+.modal{border-radius:14px}
+img,.photo,.image-frame{border-radius:12px}
+@media(max-width:950px){
+ .app{grid-template-columns:205px minmax(0,1fr)}
+ .sidebar{width:205px;padding:22px 11px}
+ .topbar{padding:0 18px}
+ .content{padding:25px 18px 48px}
+}
+@media(max-width:620px){
+ .app{display:block;padding-bottom:68px}
+ .sidebar{position:fixed;top:auto;bottom:0;left:0;right:0;width:100%;height:66px;min-height:66px;
+  padding:5px 6px;display:block;z-index:35;overflow-x:auto;background:rgba(250,251,247,.98);
+  border-right:0;border-top:1px solid var(--line)}
+ .logo,.nav-label,.sidebar-bottom{display:none!important}
+ .sidebar>div:nth-child(2){width:100%}
+ .nav{display:flex;justify-content:space-around;gap:2px}
+ .nav button{flex:1;display:grid;justify-items:center;justify-content:center;gap:2px;
+  padding:6px 2px;border-radius:8px;font-size:8px;min-width:0}
+ .nav button .nav-text{display:block;font-size:8px;line-height:1.15}
+ .nav .ico{font-size:16px;width:auto}
+ .topbar{height:54px;padding:0 12px}
+ .top-actions{gap:5px}.top-actions .btn{padding:8px 9px;font-size:9px}
+ .content{padding:20px 12px 30px}
+ .page-head h1{font-size:31px}
+ .overview-grid,.lower-grid,.two-col,.three-col{grid-template-columns:1fr}
+ .overview-grid .focus-card{grid-column:auto}
+ .card{padding:16px;border-radius:13px}
+ .map-shell{height:65vh;min-height:490px}
+}
+
 </style>
 </head>
 <body>
 <div class="app">
 <aside class="sidebar">
- <div class="logo"><div class="logo-mark">✿</div><div><strong>MILANA · LIFE SPACE</strong><small>PERSONAL LIFE OS</small></div></div>
+ <div class="logo"><div class="logo-mark">LS</div><div><strong>MILANA · LIFE SPACE</strong><small>PERSONAL LIFE OS</small></div></div>
  <div><div class="nav-label">ПРОСТРАНСТВО</div><nav class="nav">
   <button class="active" data-page="overview"><span class="ico">⌂</span><span class="nav-text">Обзор</span></button>
   <button data-page="map"><span class="ico">✣</span><span class="nav-text">Mind Map</span></button>
@@ -421,7 +509,7 @@ img,.photo,.image-frame{border-radius:14px}
 </section>
 <section class="page" id="page-about">
  <div class="page-head"><div><div class="eyebrow">ЛИЧНОЕ ДОСЬЕ</div><h1>Обо мне</h1><p>Моя история, особенности, стиль, ценности и то, куда я иду.</p></div></div>
- <div class="profile-hero"><div class="avatar">✿</div><div><h2>Милана · @milana</h2><div class="muted small">Владивосток · удалённая работа · самозанятость · рост 159 см</div><div class="chips"><span class="chip">Дизайн</span><span class="chip">Фотография</span><span class="chip">Кондитерское дело</span><span class="chip">Маркетплейсы</span></div></div></div>
+ <div class="profile-hero"><div class="avatar">М</div><div><h2>Милана · @milana</h2><div class="muted small">Владивосток · удалённая работа · самозанятость · рост 159 см</div><div class="chips"><span class="chip">Дизайн</span><span class="chip">Фотография</span><span class="chip">Кондитерское дело</span><span class="chip">Маркетплейсы</span></div></div></div>
  <div class="about-tabs" id="aboutTabs">
   <button class="active" data-about="career">Карьера</button><button data-about="character">Психотип и характер</button><button data-about="style">Архетип · стиль · цветотип</button><button data-about="relationships">Отношения</button><button data-about="values">Принципы и ценности</button><button data-about="life">Образ жизни</button><button data-about="interests">Интересы и развитие</button><button data-about="vision">Моё будущее</button>
  </div>
