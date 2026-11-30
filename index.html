@@ -444,28 +444,57 @@ img,.photo,.image-frame{border-radius:16px}
  .content{background:transparent}
 }
 
+
+/* MILANA watercolor asset integration — images are stored flat in /images */
+.logo-mark{background:transparent!important;overflow:hidden;padding:0;border-radius:50%;box-shadow:0 5px 16px #b9858730}
+.logo-mark img{width:100%;height:100%;object-fit:contain;display:block}
+.nav button{min-height:48px;gap:12px;padding:7px 10px;border-radius:15px}
+.nav .ico{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;overflow:hidden;border-radius:50%;font-size:0}
+.nav .ico img{display:block;width:100%;height:100%;object-fit:contain}
+.nav button.active{background:linear-gradient(100deg,#f7e7e4,#fbf2ed);box-shadow:inset 3px 0 #c88f91}
+.nav button:hover .ico img{transform:scale(1.05)}
+.ui-action-icon{width:30px;height:30px;object-fit:contain;vertical-align:middle;display:inline-block;margin:-7px 5px -7px -5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.mini-icon{width:38px;height:38px;border-radius:13px;background:transparent;overflow:hidden;padding:0}
+.mini-icon img{width:100%;height:100%;object-fit:contain;display:block}
+.module-tile .tile-icon{width:56px;height:56px;display:flex;align-items:center;justify-content:flex-start;font-size:0}
+.module-tile .tile-icon img{width:56px;height:56px;object-fit:contain;display:block}
+.focus-card{background-image:linear-gradient(115deg,rgba(255,249,245,.94),rgba(247,232,229,.86)),url('images/01_watercolor_wash.png');background-size:cover;background-position:center}
+.focus-card:after{content:"";position:absolute;right:-20px;bottom:-24px;width:210px;height:175px;background:url('images/04_peony_corner.png') center/contain no-repeat;opacity:.38;pointer-events:none;z-index:0}
+.focus-card>*{position:relative;z-index:1}
+.sidebar{background-color:#fffcf8;background-image:linear-gradient(rgba(255,252,248,.94),rgba(255,252,248,.94)),url('images/02_blossom_branch.png');background-repeat:no-repeat;background-size:auto,150px auto;background-position:center,right 8px bottom 42px}
+.module-tile[data-goto="wishes"]{background-image:linear-gradient(rgba(255,250,246,.72),rgba(255,250,246,.82)),url('images/05_card_blush.png');background-size:cover;background-position:center}
+.module-tile[data-goto="journal"]{background-image:linear-gradient(rgba(255,250,246,.72),rgba(255,250,246,.82)),url('images/06_card_sage.png');background-size:cover;background-position:center}
+.phase{background-image:linear-gradient(rgba(255,250,246,.76),rgba(255,250,246,.82)),url('images/07_card_warm.png');background-size:cover;background-position:center}
+.phase:nth-child(2){background-image:linear-gradient(rgba(255,250,246,.76),rgba(255,250,246,.82)),url('images/06_card_sage.png')}
+.phase:nth-child(3){background-image:linear-gradient(rgba(255,250,246,.76),rgba(255,250,246,.82)),url('images/05_card_blush.png')}
+.phase:nth-child(4){background-image:linear-gradient(rgba(255,250,246,.76),rgba(255,250,246,.82)),url('images/07_card_warm.png')}
+.card.panel{background-image:linear-gradient(rgba(255,250,246,.94),rgba(255,250,246,.94)),url('images/08_floral_divider.png');background-repeat:no-repeat;background-size:100% auto;background-position:center bottom}
+@media(max-width:950px){.nav .ico{width:38px;height:38px;flex-basis:38px}}
+@media(max-width:620px){.nav button{min-height:0;gap:1px;padding:3px 1px}.nav .ico{width:34px;height:34px;flex-basis:34px}.nav button .nav-text{font-size:7px}.ui-action-icon{width:23px;height:23px}}
+
 </style>
 </head>
 <body>
 <div class="app">
 <aside class="sidebar">
- <div class="logo"><div class="logo-mark">❀</div><div><strong>MILANA · LIFE SPACE</strong><small>PERSONAL LIFE OS</small></div></div>
+ <div class="logo"><div class="logo-mark"><img src="images/05_blossom_sprig.png" alt=""></div><div><strong>MILANA · LIFE SPACE</strong><small>PERSONAL LIFE OS</small></div></div>
  <div><div class="nav-label">ПРОСТРАНСТВО</div><nav class="nav">
-  <button class="active" data-page="overview"><span class="ico">⌂</span><span class="nav-text">Обзор</span></button>
-  <button data-page="map"><span class="ico">✣</span><span class="nav-text">Mind Map</span></button>
-  <button data-page="calendar"><span class="ico">▦</span><span class="nav-text">Календарь</span></button>
-  <button data-page="finance"><span class="ico">₽</span><span class="nav-text">Финансы</span></button>
-  <button data-page="notes"><span class="ico">✎</span><span class="nav-text">Идеи и заметки</span></button>
-  <button data-page="wishes"><span class="ico">♡</span><span class="nav-text">Список желаний</span></button>
-  <button data-page="journal"><span class="ico">☼</span><span class="nav-text">Дневник</span></button>
-  <button data-page="stats"><span class="ico">▥</span><span class="nav-text">Статистика</span></button>
-  <button data-page="archive"><span class="ico">▤</span><span class="nav-text">Архив</span></button>
-  <button data-page="about"><span class="ico">◎</span><span class="nav-text">Обо мне</span></button>
+  <button class="active" data-page="overview"><span class="ico"><img src="images/overview.png" alt=""></span><span class="nav-text">Обзор</span></button>
+  <button data-page="map"><span class="ico"><img src="images/mind-map.png" alt=""></span><span class="nav-text">Mind Map</span></button>
+  <button data-page="calendar"><span class="ico"><img src="images/calendar.png" alt=""></span><span class="nav-text">Календарь</span></button>
+  <button data-page="finance"><span class="ico"><img src="images/finance.png" alt=""></span><span class="nav-text">Финансы</span></button>
+  <button data-page="notes"><span class="ico"><img src="images/notes.png" alt=""></span><span class="nav-text">Идеи и заметки</span></button>
+  <button data-page="wishes"><span class="ico"><img src="images/wishes.png" alt=""></span><span class="nav-text">Список желаний</span></button>
+  <button data-page="journal"><span class="ico"><img src="images/journal.png" alt=""></span><span class="nav-text">Дневник</span></button>
+  <button data-page="stats"><span class="ico"><img src="images/statistics.png" alt=""></span><span class="nav-text">Статистика</span></button>
+  <button data-page="archive"><span class="ico"><img src="images/archive.png" alt=""></span><span class="nav-text">Архив</span></button>
+  <button data-page="about"><span class="ico"><img src="images/about.png" alt=""></span><span class="nav-text">Обо мне</span></button>
  </nav></div>
  <div class="sidebar-bottom"><div class="cloud"><i class="dot"></i><span id="saveStatus">Сохранено на устройстве</span></div></div>
 </aside>
 <main>
-<header class="topbar"><div class="crumb" id="crumb">ЛИЧНОЕ ПРОСТРАНСТВО / ОБЗОР</div><div class="top-actions"><button class="btn" id="exportBtn">Экспорт данных</button><button class="btn" id="importBtn">Импорт</button><button class="btn primary" id="quickAdd">＋ Добавить</button></div></header>
+<header class="topbar"><div class="crumb" id="crumb">ЛИЧНОЕ ПРОСТРАНСТВО / ОБЗОР</div><div class="top-actions"><button class="btn" id="exportBtn"><img class="ui-action-icon" src="images/05_export.png" alt="">Экспорт данных</button><button class="btn" id="importBtn"><img class="ui-action-icon" src="images/08_import.png" alt="">Импорт</button><button class="btn primary" id="quickAdd"><img class="ui-action-icon" src="images/01_add.png" alt="">Добавить</button></div></header>
 <div class="content">
 <section class="page active" id="page-overview">
  <div class="page-head"><div><div class="eyebrow">ТВОЁ ПРОСТРАНСТВО</div><h1>Моя жизнь — в движении</h1><p>Планы, идеи и пространство для себя</p></div><span class="pill">● В ПРОЦЕССЕ</span></div>
@@ -476,8 +505,8 @@ img,.photo,.image-frame{border-radius:16px}
  </div>
  <div class="grid lower-grid">
   <div class="card"><div class="card-title"><h3>Приоритеты</h3><span class="small muted">Ближайшие шаги</span></div><div class="task-list" id="priorityList"></div></div>
-  <div class="card module-tile" data-goto="wishes"><div class="tile-icon">♡</div><h3>Мои желания</h3><p>Свой дом, зимовка в Азии, студия дизайна и финансовая свобода.</p></div>
-  <div class="card module-tile" data-goto="journal"><div class="tile-icon">☼</div><h3>Дневник состояния</h3><p>Энергия, настроение, привычки и бережное отношение к себе.</p></div>
+  <div class="card module-tile" data-goto="wishes"><div class="tile-icon"><img src="images/06_favorite.png" alt=""></div><h3>Мои желания</h3><p>Свой дом, зимовка в Азии, студия дизайна и финансовая свобода.</p></div>
+  <div class="card module-tile" data-goto="journal"><div class="tile-icon"><img src="images/journal.png" alt=""></div><h3>Дневник состояния</h3><p>Энергия, настроение, привычки и бережное отношение к себе.</p></div>
  </div>
  <div class="card panel" style="margin-top:16px"><div class="card-title"><h3>План на ближайшие месяцы</h3><span class="pill">2026–2027</span></div><div class="timeline">
   <div class="phase"><b>Декабрь — январь</b><p>Подготовка к поездке: резюме, портфолио, первые заказы.</p></div>
@@ -495,7 +524,7 @@ img,.photo,.image-frame{border-radius:16px}
  <div class="profile-strip"><span>✦ Нажми на карточку, чтобы раскрыть задачи</span><span>↔ Перетаскивай узлы</span><span>⌕ Используй масштабирование</span></div>
 </section>
 <section class="page" id="page-calendar">
- <div class="page-head"><div><div class="eyebrow">ДАТЫ И СОБЫТИЯ</div><h1>Календарь</h1><p>События LIFE SPACE и Google Calendar в одном месте.</p></div><div class="form-row"><button class="btn" id="googleConnect">Подключить Google Calendar</button><button class="btn primary" id="addEvent">＋ Событие</button></div></div>
+ <div class="page-head"><div><div class="eyebrow">ДАТЫ И СОБЫТИЯ</div><h1>Календарь</h1><p>События LIFE SPACE и Google Calendar в одном месте.</p></div><div class="form-row"><button class="btn" id="googleConnect">Подключить Google Calendar</button><button class="btn primary" id="addEvent"><img class="ui-action-icon" src="images/01_add.png" alt="">Событие</button></div></div>
  <div class="card panel">
   <div class="card-title"><h3>Синхронизация с Google</h3><span class="pill" id="googleStatus">Не подключён</span></div>
   <p class="muted small">После подключения события из Google Calendar будут отображаться здесь, а новые события из LIFE SPACE можно будет добавлять в выбранный Google-календарь. Авторизация Google выполняется напрямую, токен не сохраняется в LocalStorage.</p>
@@ -806,11 +835,11 @@ function pct(b){return b.items.length?Math.round(b.items.filter(i=>i.done).lengt
 function goto(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));document.getElementById('crumb').textContent='LIFE SPACE / '+({overview:'ОБЗОР',map:'MIND MAP',calendar:'КАЛЕНДАРЬ',finance:'ФИНАНСЫ',notes:'ЗАМЕТКИ',wishes:'ЖЕЛАНИЯ',journal:'ДНЕВНИК',stats:'СТАТИСТИКА',archive:'АРХИВ',about:'ОБО МНЕ'}[p]||p).toUpperCase();if(p==='map')drawMap()}
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>goto(b.dataset.page));document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>goto(b.dataset.goto));
 function renderOverview(){const a=allItems(),d=a.filter(x=>x.done).length,p=a.length?Math.round(d/a.length*100):0;document.getElementById('overallPct').textContent=p+'%';document.getElementById('overallBar').style.width=p+'%';document.getElementById('taskCount').textContent=a.length+' задач';document.getElementById('doneCount').textContent=d+' выполнено';const ob=document.getElementById('overviewBalance');if(ob){const fy=String(new Date().getFullYear()),txs=(state.transactions||[]).filter(t=>(t.date||'').startsWith(fy)),net=txs.reduce((s,t)=>s+(t.type==='income'?1:-1)*rubValue(t),0),base=FINANCE_HISTORY.find(h=>String(h.year)===fy)?.closing??Number(state.financeConfig?.openingBalance??679611),saved=(state.financeConfig?.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0);ob.textContent=money(base+net-saved)}
-const upcoming=[...state.events].sort((a,b)=>(a.date||'').localeCompare(b.date||'')).slice(0,4);document.getElementById('upcomingList').innerHTML=upcoming.length?upcoming.map(e=>`<div class="mini-item"><div class="mini-icon">▦</div><div><b>${esc(e.title)}</b><div class="muted small">${esc(e.date||'Без даты')} · ${esc(e.detail||'')}</div></div></div>`).join(''):'<span class="muted small">Пока нет событий</span>';
+const upcoming=[...state.events].sort((a,b)=>(a.date||'').localeCompare(b.date||'')).slice(0,4);document.getElementById('upcomingList').innerHTML=upcoming.length?upcoming.map(e=>`<div class="mini-item"><div class="mini-icon"><img src="images/calendar.png" alt=""></div><div><b>${esc(e.title)}</b><div class="muted small">${esc(e.date||'Без даты')} · ${esc(e.detail||'')}</div></div></div>`).join(''):'<span class="muted small">Пока нет событий</span>';
 const priorities=a.filter(x=>!x.done).slice(0,5);document.getElementById('priorityList').innerHTML=priorities.map(x=>`<label class="quick-task"><input type="checkbox" data-done="${x.branch.id}:${x.idx}"><span>${esc(x.title)} <small class="muted">· ${esc(x.branch.title.replace(/^.{1,3}/,''))}</small></span></label>`).join('')||'<span class="muted small">Все задачи отмечены — отлично!</span>';
 document.querySelectorAll('[data-done]').forEach(c=>c.onchange=()=>{const [id,i]=c.dataset.done.split(':');state.branches.find(b=>b.id===id).items[+i].done=c.checked;save();drawMap()});
 }
-function renderMap(){const root=document.getElementById('mapNodes');root.innerHTML='';state.branches.forEach((b,bi)=>{const done=b.items.filter(x=>x.done).length;const el=document.createElement('article');el.className='node';el.dataset.id=b.id;el.style.cssText=`--c:${b.color};left:${b.x}px;top:${b.y}px`;el.innerHTML=`<button title="Раскрыть / свернуть">›</button><h3>${esc(b.n)} · ${esc(b.title)}</h3><div class="node-meta">${done} из ${b.items.length} задач · ${pct(b)}%</div><div class="node-progress"><i style="width:${pct(b)}%"></i></div><div class="node-tasks">${b.items.map((it,i)=>`<label class="node-task ${it.done?'done':''}"><input type="checkbox" data-branch="${b.id}" data-index="${i}" ${it.done?'checked':''}><span>${esc(it.title)}<br><small style="color:#9b9096">${esc(it.note||'')}</small></span></label>`).join('')}<button class="add-node-task" data-add="${b.id}" style="float:none;font-size:10px">＋ Добавить задачу</button></div>`;el.querySelector('button').onclick=e=>{e.stopPropagation();el.classList.toggle('expanded');drawLines()};el.addEventListener('pointerdown',startNodeDrag);root.appendChild(el)});root.querySelectorAll('[data-branch]').forEach(c=>c.onchange=()=>{state.branches.find(b=>b.id===c.dataset.branch).items[+c.dataset.index].done=c.checked;save();renderMap()});root.querySelectorAll('[data-add]').forEach(c=>c.onclick=()=>openModal('task',c.dataset.add));drawLines()}
+function renderMap(){const root=document.getElementById('mapNodes');root.innerHTML='';state.branches.forEach((b,bi)=>{const done=b.items.filter(x=>x.done).length;const el=document.createElement('article');el.className='node';el.dataset.id=b.id;el.style.cssText=`--c:${b.color};left:${b.x}px;top:${b.y}px`;el.innerHTML=`<button title="Раскрыть / свернуть">›</button><h3>${esc(b.n)} · ${esc(b.title)}</h3><div class="node-meta">${done} из ${b.items.length} задач · ${pct(b)}%</div><div class="node-progress"><i style="width:${pct(b)}%"></i></div><div class="node-tasks">${b.items.map((it,i)=>`<label class="node-task ${it.done?'done':''}"><input type="checkbox" data-branch="${b.id}" data-index="${i}" ${it.done?'checked':''}><span>${esc(it.title)}<br><small style="color:#9b9096">${esc(it.note||'')}</small></span></label>`).join('')}<button class="add-node-task" data-add="${b.id}" style="float:none;font-size:10px"><img class="ui-action-icon" src="images/01_add.png" alt="">Добавить задачу</button></div>`;el.querySelector('button').onclick=e=>{e.stopPropagation();el.classList.toggle('expanded');drawLines()};el.addEventListener('pointerdown',startNodeDrag);root.appendChild(el)});root.querySelectorAll('[data-branch]').forEach(c=>c.onchange=()=>{state.branches.find(b=>b.id===c.dataset.branch).items[+c.dataset.index].done=c.checked;save();renderMap()});root.querySelectorAll('[data-add]').forEach(c=>c.onclick=()=>openModal('task',c.dataset.add));drawLines()}
 function drawLines(){const svg=document.getElementById('mapLines');svg.innerHTML='';state.branches.forEach(b=>{const x1=715,y1=482,x2=b.x+117,y2=b.y+50,mid=(x1+x2)/2;const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',`M${x1} ${y1} C${mid} ${y1},${mid} ${y2},${x2} ${y2}`);p.setAttribute('stroke',b.color);p.setAttribute('stroke-width','2.5');p.setAttribute('stroke-opacity','.55');p.setAttribute('fill','none');svg.appendChild(p)})}
 function drawMap(){renderMap();applyTransform()}
 function applyTransform(){document.getElementById('mapWorld').style.transform=`translate(${tx}px,${ty}px) scale(${scale})`;document.getElementById('zoomReset').textContent=Math.round(scale/.72*100)+'%'}
