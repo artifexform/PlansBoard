@@ -1022,6 +1022,19 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
 /* The unified overview replaces the legacy separate goals and wishes panels. */
 #page-overview .goals-dashboard-card,#page-overview .goals-preview-card,#page-overview .wishes-preview-card{display:none!important}
 
+
+/* LIFE NAVIGATOR */
+.life-navigator{margin:0 0 18px;padding:22px;border:1px solid #eadfd9;border-radius:22px;background:linear-gradient(135deg,#fffdfa 0%,#fbf3f0 55%,#f3f0f8 100%);box-shadow:0 12px 35px #604d440c}
+.life-nav-top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:18px}.life-nav-top h2{font:600 27px "Playfair Display",serif;margin:5px 0}.life-nav-top p{margin:0;color:var(--muted);font-size:12px}
+.life-nav-weather{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--line);border-radius:16px;background:#ffffffb8}.life-nav-weather-icon{font-size:26px}.life-nav-weather b,.life-nav-weather small{display:block}.life-nav-weather small{color:var(--muted);font-size:11px;margin-top:3px}
+.life-nav-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:12px}.life-nav-card{min-width:0;padding:16px;border:1px solid #eee4df;border-radius:17px;background:#fffdfa}.life-nav-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.life-nav-card h3{margin:3px 0 0;font:600 19px "Playfair Display",serif}.life-nav-count{min-width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#f7e8eb;color:#9b6877;font-weight:800}
+.life-quick-form{display:flex;gap:7px}.life-quick-form input,.life-nav-settings input,.life-nav-horoscope select{min-width:0;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}.life-quick-form .btn{min-width:42px;padding:7px}
+.life-quick-list,.life-nav-goal-list,.life-nav-event-list{display:grid;gap:7px;margin-top:10px}.life-quick-item{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f1eae6}.life-quick-item input{accent-color:#b78391}.life-quick-item span{flex:1;overflow-wrap:anywhere;font-size:12px}.life-quick-item.done span{text-decoration:line-through;color:#a49aa0}.life-quick-remove{border:0;background:transparent;color:#aa9297;font-size:18px;padding:0 5px}
+.life-nav-link{border:0;background:transparent;color:#a87880;font-weight:700;font-size:11px}.life-nav-goal{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #f1eae6;text-align:left;color:inherit;background:transparent;border-top:0;border-left:0;border-right:0;width:100%;cursor:pointer}.life-nav-goal b{font-size:12px;font-weight:700}.life-nav-goal small{color:var(--muted);font-size:10px;white-space:nowrap}.life-nav-event{display:grid;grid-template-columns:52px 1fr;gap:9px;padding:8px 0;border-bottom:1px solid #f1eae6}.life-nav-event time{color:#a87880;font-size:10px;font-weight:800}.life-nav-event b{font-size:12px}.life-nav-event small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.life-nav-empty{font-size:11px;color:var(--muted);padding:7px 0}
+.life-nav-moon-row{display:flex;align-items:baseline;gap:9px;margin:6px 0 14px}.life-nav-moon-row b{font:600 17px "Playfair Display",serif}.life-nav-moon-row small{color:var(--muted);font-size:10px}.life-nav-moon{font-size:24px;color:#b39b74}.life-nav-horoscope label,.life-nav-settings label{display:block;margin-bottom:6px;font-size:11px;color:#8f7e83;font-weight:700}.life-nav-horoscope p{margin:9px 0 0;font-size:11px;line-height:1.55;color:#776d75;min-height:34px}
+.life-nav-settings{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:13px;padding-top:12px;border-top:1px solid #eadfd9}.life-nav-settings label{margin:0}.life-nav-settings input{width:180px;padding:8px 10px}.life-nav-settings .btn{padding:8px 12px}.life-nav-settings small{color:var(--muted);font-size:10px;flex-basis:100%}
+@media(max-width:760px){.life-navigator{padding:15px;border-radius:17px}.life-nav-top{align-items:flex-start}.life-nav-top h2{font-size:23px}.life-nav-weather{padding:8px 10px}.life-nav-weather-icon{font-size:21px}.life-nav-grid{grid-template-columns:1fr}.life-nav-settings input{flex:1;width:130px}}
+
 </style>
 </head>
 <body>
@@ -1044,6 +1057,22 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
 <div class="content">
 <section class="page active" id="page-overview">
  <div class="page-head"><div><div class="eyebrow">ТВОЁ ПРОСТРАНСТВО</div><h1>Моя жизнь — в движении</h1><p>Планы, идеи и пространство для себя</p></div><span class="pill">● В ПРОЦЕССЕ</span></div>
+ <section class="life-navigator">
+ <div class="life-nav-top">
+  <div><div class="eyebrow">ТВОЙ ЛИЧНЫЙ ЦЕНТР УПРАВЛЕНИЯ</div><h2>Навигатор жизни</h2><p id="lifeNavDate">Загружаем дату…</p></div>
+  <div class="life-nav-weather"><span class="life-nav-weather-icon" id="lifeWeatherIcon">☁</span><div><b id="lifeWeatherTemp">Погода</b><small id="lifeWeatherText">Укажи город</small></div></div>
+ </div>
+ <div class="life-nav-grid">
+  <section class="life-nav-card life-nav-tasks"><div class="life-nav-card-head"><div><span class="eyebrow">НЕ ПОТЕРЯТЬ ИЗ ВИДУ</span><h3>Текущие задачи</h3></div><span class="life-nav-count" id="lifeQuickTaskCount">0</span></div>
+   <form id="lifeQuickTaskForm" class="life-quick-form"><input id="lifeQuickTaskInput" maxlength="160" placeholder="Например: записаться к стоматологу" aria-label="Новая задача"><button class="btn primary" type="submit">＋</button></form>
+   <div id="lifeQuickTasks" class="life-quick-list"></div>
+  </section>
+  <section class="life-nav-card life-nav-goals"><div class="life-nav-card-head"><div><span class="eyebrow">КУДА Я ИДУ</span><h3>Мои главные цели</h3></div><button class="life-nav-link" type="button" data-goto="map">Все цели ↗</button></div><div id="lifeNavGoals" class="life-nav-goal-list"></div></section>
+  <section class="life-nav-card life-nav-week"><div class="life-nav-card-head"><div><span class="eyebrow">БЛИЖАЙШИЕ 7 ДНЕЙ</span><h3>Календарь</h3></div><button class="life-nav-link" type="button" data-goto="calendar">Открыть ↗</button></div><div id="lifeNavEvents" class="life-nav-event-list"></div></section>
+  <section class="life-nav-card life-nav-cosmos"><div class="life-nav-card-head"><div><span class="eyebrow">РИТМ ДНЯ</span><h3>Луна и гороскоп</h3></div><span class="life-nav-moon" id="lifeMoonIcon">☾</span></div><div class="life-nav-moon-row"><b id="lifeMoonPhase">Фаза Луны</b><small id="lifeMoonIllumination"></small></div><div class="life-nav-horoscope"><label for="lifeZodiac">Знак зодиака</label><select id="lifeZodiac"><option value="">Выбери знак</option><option>Овен</option><option>Телец</option><option>Близнецы</option><option>Рак</option><option>Лев</option><option>Дева</option><option>Весы</option><option>Скорпион</option><option>Стрелец</option><option>Козерог</option><option>Водолей</option><option>Рыбы</option></select><p id="lifeHoroscopeText">Выбери знак — покажу небольшой развлекательный прогноз дня.</p></div></section>
+ </div>
+ <div class="life-nav-settings"><label for="lifeWeatherCity">Город для погоды</label><input id="lifeWeatherCity" maxlength="80" placeholder="Например, Владивосток"><button type="button" class="btn" id="lifeWeatherRefresh">Обновить погоду</button><small id="lifeWeatherStatus">Погода загружается по запросу, город можно изменить.</small></div>
+</section>
  <div class="grid overview-grid">
   <div class="card overview-wheel-card dashboard-link" data-goto="map" role="link" tabindex="0" aria-label="Открыть колесо жизненного баланса"><div class="overview-wheel-heading"><div><div class="eyebrow">МОЁ КОЛЕСО ЖИЗНИ</div><h2>Баланс сфер</h2><p>Оценки и движение по восьми направлениям</p></div><span class="overview-wheel-score" id="overviewWheelAverage">—</span></div><div class="overview-wheel-content"><div class="overview-wheel-visual"><svg id="overviewLifeWheel" viewBox="0 0 560 560" aria-label="Колесо жизненного баланса"></svg></div><div class="overview-wheel-details" id="overviewWheelDetails"><div class="overview-wheel-stat"><b id="overviewWheelTasks">0/0</b><span>задач выполнено</span></div><div class="overview-wheel-stat"><b id="overviewWheelActive">0</b><span>активных целей</span></div><div class="overview-wheel-progress"><i id="overviewWheelProgress"></i></div><small id="overviewWheelProgressLabel">Общий прогресс целей — 0%</small><button type="button" class="btn" data-goto="map">Открыть колесо и цели</button></div></div></div>
   <div class="card goals-preview-card"><div class="card-title"><div><div class="eyebrow">ПЛАН ДЕЙСТВИЙ</div><h3>Главные цели</h3><p class="muted small">К чему иду и что поможет этого достичь</p></div><button type="button" class="goals-preview-open" id="openAllGoals" aria-label="Открыть все цели">↗</button></div><div class="mini-list goals-preview-list" id="upcomingList"></div></div>
@@ -1450,6 +1479,10 @@ function goto(p){
  restoreScrollForPage(p);
 }
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>goto(b.dataset.page));
+
+document.getElementById('lifeQuickTaskForm')?.addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('lifeQuickTaskInput'),title=input?.value.trim();if(!title)return;state.quickTasks ||= [];state.quickTasks.push({id:'qt'+Date.now(),title,done:false,createdAt:Date.now()});input.value='';save();renderLifeNavigator();});
+document.getElementById('lifeZodiac')?.addEventListener('change',e=>{state.lifeNavigator ||= {};state.lifeNavigator.zodiac=e.target.value;save();updateLifeHoroscope()});
+document.getElementById('lifeWeatherRefresh')?.addEventListener('click',loadLifeWeather);
 document.getElementById('addMainGoal')?.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();openModal('branch')});
 document.getElementById('homeLogo')?.addEventListener('click',()=>{goto('overview');window.scrollTo({top:0,behavior:'smooth'})});document.querySelectorAll('[data-goto]').forEach(b=>{b.onclick=e=>{if(e.target.closest('button,input,a,label,select,textarea'))return;goto(b.dataset.goto)};if(b.classList.contains('dashboard-link'))b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goto(b.dataset.goto)}}});
 const GOAL_PLANS={
@@ -1544,7 +1577,59 @@ function renderGoalsPreviewEarly(){
   return '<section class="goal-preview-item"><div class="goal-preview-top"><button type="button" class="goal-preview-name" data-goal-open="'+esc(b.id)+'">'+esc((b.title||'Новая цель').replace(/^.{1,3}/,''))+'</button><button type="button" class="goal-preview-toggle" data-goal-preview-toggle="'+esc(b.id)+'" aria-expanded="false">⌄</button></div><div class="goal-preview-meta">'+done+' из '+total+' шагов · '+pct+'%</div><span class="goal-preview-progress"><i style="width:'+pct+'%"></i></span><div class="goal-preview-tasks" data-goal-preview-tasks="'+esc(b.id)+'" hidden>'+(tasks||'<p class="muted small">Для этой цели пока нет шагов.</p>')+'</div></section>';
  }).join('');
 }
+
+const LIFE_ZODIAC_MESSAGES=[
+ 'День подходит, чтобы спокойно расставить приоритеты и завершить одно важное дело.',
+ 'Не торопись с решениями: небольшая пауза поможет увидеть больше вариантов.',
+ 'Обрати внимание на общение — честный разговор может многое прояснить.',
+ 'Хороший момент, чтобы позаботиться о себе и восстановить силы.',
+ 'Смелая идея заслуживает маленького первого шага. Не обязательно делать всё сразу.'
+];
+function lifeMoonInfo(date){
+ const synodic=29.530588853,known=Date.UTC(2000,0,6,18,14),days=(date.getTime()-known)/86400000,age=((days%synodic)+synodic)%synodic,illum=(1-Math.cos(2*Math.PI*age/synodic))/2;
+ const phases=[['Новолуние','🌑'],['Молодая Луна','🌒'],['Первая четверть','🌓'],['Растущая Луна','🌔'],['Полнолуние','🌕'],['Убывающая Луна','🌖'],['Последняя четверть','🌗'],['Старая Луна','🌘']];
+ const index=Math.round(age/synodic*8)%8;return {name:phases[index][0],icon:phases[index][1],illumination:Math.round(illum*100)};
+}
+function renderLifeNavigator(){
+ const now=new Date(),dateEl=document.getElementById('lifeNavDate');if(dateEl)dateEl.textContent=now.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ const moon=lifeMoonInfo(now),mi=document.getElementById('lifeMoonIcon'),mp=document.getElementById('lifeMoonPhase'),ml=document.getElementById('lifeMoonIllumination');
+ if(mi)mi.textContent=moon.icon;if(mp)mp.textContent=moon.name;if(ml)ml.textContent='Освещённость около '+moon.illumination+'%';
+ const taskHost=document.getElementById('lifeQuickTasks'),tasks=Array.isArray(state.quickTasks)?state.quickTasks:[];
+ const count=document.getElementById('lifeQuickTaskCount');if(count)count.textContent=tasks.filter(t=>!t.done).length;
+ if(taskHost)taskHost.innerHTML=tasks.length?tasks.map((t,i)=>'<label class="life-quick-item '+(t.done?'done':'')+'"><input type="checkbox" data-life-task-check="'+i+'" '+(t.done?'checked':'')+'><span>'+esc(t.title)+'</span><button type="button" class="life-quick-remove" data-life-task-remove="'+i+'" aria-label="Удалить задачу">×</button></label>').join(''):'<div class="life-nav-empty">Пока нет быстрых задач. Добавь сюда бытовые и рабочие дела.</div>';
+ if(taskHost){taskHost.querySelectorAll('[data-life-task-check]').forEach(el=>el.addEventListener('change',()=>{const t=state.quickTasks?.[Number(el.dataset.lifeTaskCheck)];if(t){t.done=el.checked;save();renderLifeNavigator()}}));taskHost.querySelectorAll('[data-life-task-remove]').forEach(el=>el.addEventListener('click',()=>{state.quickTasks.splice(Number(el.dataset.lifeTaskRemove),1);save();renderLifeNavigator()}))}
+ const goalsHost=document.getElementById('lifeNavGoals'),branches=(state.branches||[]).filter(b=>!b.archived&&!lifeBranchCompleted(b));
+ if(goalsHost)goalsHost.innerHTML=branches.length?branches.slice(0,6).map(b=>{const n=(b.items||[]).length,d=(b.items||[]).filter(x=>x.done).length,p=n?Math.round(d/n*100):0;return '<button type="button" class="life-nav-goal" data-life-goal="'+esc(b.id)+'"><b>'+esc(String(b.title||'Цель').replace(/^.{1,3}/,''))+'</b><small>'+p+'% · '+d+'/'+n+'</small></button>'}).join(''):'<div class="life-nav-empty">Добавь цели в разделе «Колесо жизни».</div>';
+ if(goalsHost)goalsHost.querySelectorAll('[data-life-goal]').forEach(el=>el.addEventListener('click',()=>goto('map')));
+ const eventsHost=document.getElementById('lifeNavEvents'),start=new Date(now.getFullYear(),now.getMonth(),now.getDate()),end=new Date(start);end.setDate(end.getDate()+7);
+ const upcoming=(state.events||[]).map((e,i)=>({e,i,date:new Date(e.start||e.date||'')})).filter(x=>!isNaN(x.date)&&x.date>=start&&x.date<end).sort((a,b)=>a.date-b.date);
+ if(eventsHost)eventsHost.innerHTML=upcoming.length?upcoming.map(({e,i,date})=>'<div class="life-nav-event"><time>'+date.toLocaleDateString('ru-RU',{day:'2-digit',month:'short'})+'</time><div><b>'+esc(e.title||'Событие')+'</b>'+(e.detail?'<small>'+esc(e.detail)+'</small>':'')+'</div></div>').join(''):'<div class="life-nav-empty">На ближайшие 7 дней событий нет.</div>';
+ const city=document.getElementById('lifeWeatherCity'),zodiac=document.getElementById('lifeZodiac');
+ if(city&&state.lifeNavigator?.city)city.value=state.lifeNavigator.city;if(zodiac&&state.lifeNavigator?.zodiac)zodiac.value=state.lifeNavigator.zodiac;
+ updateLifeHoroscope();
+}
+function updateLifeHoroscope(){
+ const zodiac=document.getElementById('lifeZodiac'),out=document.getElementById('lifeHoroscopeText');if(!zodiac||!out)return;
+ const sign=zodiac.value;if(!sign){out.textContent='Выбери знак — покажу небольшой развлекательный прогноз дня.';return}
+ const day=Math.floor(Date.now()/86400000),idx=(day+Array.from(sign).reduce((a,c)=>a+c.charCodeAt(0),0))%LIFE_ZODIAC_MESSAGES.length;
+ out.textContent=LIFE_ZODIAC_MESSAGES[idx]+' Это развлекательная подсказка, а не достоверное предсказание.';
+}
+async function loadLifeWeather(){
+ const city=document.getElementById('lifeWeatherCity')?.value.trim(),temp=document.getElementById('lifeWeatherTemp'),desc=document.getElementById('lifeWeatherText'),icon=document.getElementById('lifeWeatherIcon'),status=document.getElementById('lifeWeatherStatus');
+ if(!city){if(desc)desc.textContent='Укажи город';if(status)status.textContent='Введи город, чтобы получить прогноз.';return}
+ if(temp)temp.textContent='…';if(desc)desc.textContent='Загружаем';if(status)status.textContent='Ищем город и прогноз…';
+ try{
+  const geo=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(city)+'&count=1&language=ru&format=json');if(!geo.ok)throw new Error('Город не найден');const gd=await geo.json(),place=gd.results?.[0];if(!place)throw new Error('Город не найден — проверь написание');
+  const wx=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+place.latitude+'&longitude='+place.longitude+'&current=temperature_2m,weather_code&timezone=auto');if(!wx.ok)throw new Error('Не удалось получить прогноз');const wd=await wx.json(),cur=wd.current,code=Number(cur.weather_code);
+  const labels=code===0?'Ясно':code<=3?'Переменная облачность':code<=48?'Туман':code<=67?'Дождь':code<=77?'Снег':code<=82?'Ливень':code<=86?'Снегопад':'Гроза';
+  const symbols=code===0?'☀️':code<=3?'⛅':code<=48?'🌫️':code<=67?'🌧️':code<=77?'❄️':code<=82?'🌦️':code<=86?'🌨️':'⛈️';
+  if(temp)temp.textContent=Math.round(cur.temperature_2m)+'°C';if(desc)desc.textContent=place.name+(place.country?', '+place.country:'')+' · '+labels;if(icon)icon.textContent=symbols;if(status)status.textContent='Текущая погода · Open-Meteo';
+  state.lifeNavigator ||= {};state.lifeNavigator.city=city;save();
+ }catch(err){if(temp)temp.textContent='Нет данных';if(desc)desc.textContent=err.message||'Ошибка погоды';if(status)status.textContent='Проверь город или подключение к интернету.'}
+}
+
 function renderOverview(){
+ renderLifeNavigator();
  renderLifeOverviewDashboard();
  renderGoalsPreviewEarly();
  if(document.getElementById('overviewLifeWheel')){renderLifeMapWheel('', 'overviewLifeWheel');const bs=(state.branches||[]).filter(b=>!b.archived),total=bs.reduce((n,b)=>n+b.items.length,0),done=bs.reduce((n,b)=>n+b.items.filter(i=>i.done).length,0),pct=total?Math.round(done/total*100):0;const t=document.getElementById('overviewWheelTasks'),a=document.getElementById('overviewWheelActive'),bar=document.getElementById('overviewWheelProgress'),label=document.getElementById('overviewWheelProgressLabel');if(t)t.textContent=done+'/'+total;if(a)a.textContent=bs.length;if(bar)bar.style.width=pct+'%';if(label)label.textContent='Общий прогресс целей — '+pct+'%';}const all=allItems(),doneAll=all.filter(x=>x.done).length,overall=all.length?Math.round(doneAll/all.length*100):0;const pctEl=document.getElementById('overallPct'),barEl=document.getElementById('overallBar'),countEl=document.getElementById('taskCount'),doneEl=document.getElementById('doneCount');if(pctEl)pctEl.textContent=overall+'%';if(barEl)barEl.style.width=overall+'%';if(countEl)countEl.textContent=all.length+' задач';if(doneEl)doneEl.textContent=doneAll+' выполнено';const ob=document.getElementById('overviewBalance');if(ob){const fy=String(new Date().getFullYear()),txs=(state.transactions||[]).filter(t=>(t.date||'').startsWith(fy)),net=txs.reduce((s,t)=>s+(t.type==='income'?1:-1)*rubValue(t),0),base=FINANCE_HISTORY.find(h=>String(h.year)===fy)?.closing??Number(state.financeConfig?.openingBalance??679611),saved=(state.financeConfig?.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0);ob.textContent=money(base+net-saved)}
@@ -2150,7 +2235,8 @@ document.getElementById('fileInput').onchange=async e=>{
  }catch(err){console.error('LIFE SPACE import error',err);toast('Не удалось прочитать резервную копию')}
  finally{e.target.value=''}
 };
-renderAll();if(state.uiSettings?.financePrivacy)document.getElementById("page-finance").classList.add("privacy-on");document.getElementById("toggleFinancePrivacy").textContent=state.uiSettings?.financePrivacy?"Показать суммы":"Скрыть суммы";
+renderAll();
+if(state.lifeNavigator?.city){const cityField=document.getElementById('lifeWeatherCity');if(cityField)cityField.value=state.lifeNavigator.city;loadLifeWeather();}if(state.uiSettings?.financePrivacy)document.getElementById("page-finance").classList.add("privacy-on");document.getElementById("toggleFinancePrivacy").textContent=state.uiSettings?.financePrivacy?"Показать суммы":"Скрыть суммы";
 /* About dossier tabs and persistent personal notes */
 function activateAboutTab(id){
  const button=document.querySelector('#aboutTabs [data-about="'+id+'"]');
