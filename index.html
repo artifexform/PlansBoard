@@ -895,6 +895,32 @@ body{background-color:#f8efe8;background-image:linear-gradient(rgba(248,239,232,
 .goal-preview-complete i{background:#a8b5a0}
 .goal-preview-more{display:flex;justify-content:space-between;align-items:center;margin-top:1px;color:#b47e7a;font-size:11px}
 @media(max-width:900px){.goals-preview-list{max-height:430px}.goal-preview-top b{font-size:15px}}
+
+/* Goal list preview: render saved goals and saved steps only */
+.goals-preview-card{display:flex;flex-direction:column;min-height:320px;max-height:520px;overflow:hidden}
+.goals-preview-card .card-title{align-items:flex-start;gap:10px;margin-bottom:8px}
+.goals-preview-card .card-title h3{margin:2px 0 4px}
+.goals-preview-card .card-title p{margin:0;line-height:1.4}
+.goals-preview-open{flex:0 0 34px;width:34px;height:34px;border:1px solid #ead4cc;border-radius:50%;background:#fff8f4;color:#b97e7e;font-size:19px;cursor:pointer}
+.goals-preview-list{display:flex;flex-direction:column;gap:0;min-height:0;overflow-y:auto;padding:0 5px 0 0;scrollbar-width:thin;scrollbar-color:#d8aaa3 transparent}
+.goal-preview-item{display:block;width:100%;padding:11px 1px;border:0;border-bottom:1px solid rgba(185,126,126,.18);background:transparent;color:inherit}
+.goal-preview-item:last-child{border-bottom:0}
+.goal-preview-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.goal-preview-name{padding:0;border:0;background:transparent;text-align:left;cursor:pointer;font:600 16px/1.3 'Playfair Display',serif;color:#795652}
+.goal-preview-name:hover{color:#b47778}
+.goal-preview-toggle{flex:0 0 27px;width:27px;height:27px;border:1px solid #ead4cc;border-radius:50%;background:#fff8f4;color:#b47e7a;cursor:pointer}
+.goal-preview-toggle.expanded{transform:rotate(180deg)}
+.goal-preview-meta{margin:4px 0 6px;color:#a1847e;font-size:11px}
+.goal-preview-progress{display:block;height:5px;border-radius:8px;background:#f0dfda;overflow:hidden}
+.goal-preview-progress i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#d9aaa3,#b97e7e)}
+.goal-preview-tasks{padding:9px 0 0 7px}
+.goal-preview-task{padding:6px 0;border-bottom:1px solid rgba(185,126,126,.1)}
+.goal-preview-task>label,.goal-preview-subtasks label{display:flex;align-items:flex-start;gap:7px;color:#795f5a;font-size:11px;line-height:1.4}
+.goal-preview-task input{accent-color:#bd8291;margin:2px 0 0;flex:0 0 auto}
+.goal-preview-task small{display:block;padding:3px 0 0 20px;color:#a1847e;font-size:10px;line-height:1.35}
+.goal-preview-subtasks{display:grid;gap:5px;margin:6px 0 2px 17px;padding-left:9px;border-left:1px solid #ead4cc}
+.goal-preview-subtasks label{color:#9a817b;font-size:10px}
+@media(max-width:900px){.goals-preview-card{max-height:480px}.goal-preview-name{font-size:15px}}
 </style>
 </head>
 <body>
@@ -1389,7 +1415,7 @@ function renderOverview(){
  if(document.getElementById('overviewLifeWheel')){renderLifeMapWheel('', 'overviewLifeWheel');const bs=(state.branches||[]).filter(b=>!b.archived),total=bs.reduce((n,b)=>n+b.items.length,0),done=bs.reduce((n,b)=>n+b.items.filter(i=>i.done).length,0),pct=total?Math.round(done/total*100):0;const t=document.getElementById('overviewWheelTasks'),a=document.getElementById('overviewWheelActive'),bar=document.getElementById('overviewWheelProgress'),label=document.getElementById('overviewWheelProgressLabel');if(t)t.textContent=done+'/'+total;if(a)a.textContent=bs.length;if(bar)bar.style.width=pct+'%';if(label)label.textContent='Общий прогресс целей — '+pct+'%';}const a=allItems(),d=a.filter(x=>x.done).length,p=a.length?Math.round(d/a.length*100):0;document.getElementById('overallPct').textContent=p+'%';document.getElementById('overallBar').style.width=p+'%';document.getElementById('taskCount').textContent=a.length+' задач';document.getElementById('doneCount').textContent=d+' выполнено';const ob=document.getElementById('overviewBalance');if(ob){const fy=String(new Date().getFullYear()),txs=(state.transactions||[]).filter(t=>(t.date||'').startsWith(fy)),net=txs.reduce((s,t)=>s+(t.type==='income'?1:-1)*rubValue(t),0),base=FINANCE_HISTORY.find(h=>String(h.year)===fy)?.closing??Number(state.financeConfig?.openingBalance??679611),saved=(state.financeConfig?.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0);ob.textContent=money(base+net-saved)}
 const wishPreview=document.getElementById('wishPreview');if(wishPreview){wishPreview.innerHTML=(state.wishes||[]).length?state.wishes.map((w,i)=>`<button type="button" class="wish-preview-item" data-open-wish="${i}" aria-label="Открыть план: ${esc(w)}"><span class="wish-preview-number">${i+1}</span><span>${esc(w)}</span><span class="wish-preview-arrow">›</span></button>`).join(''):'<div class="wish-preview-empty">Пока нет желаний — добавь первое</div>'}
 const goals=state.branches||[];
-let goalsEnriched=false;goals.forEach(branch=>{if(enrichGoal(branch))goalsEnriched=true});if(goalsEnriched)save();
+// Не подменяем сохранённые задачи универсальными шаблонами: показываем только реальные данные Mind Map.
 const renderGoal=branch=>{
  const units=branch.items.reduce((n,item)=>n+1+(item.subtasks||[]).length,0);
  const done=branch.items.reduce((n,item)=>n+(item.done?1:0)+(item.subtasks||[]).filter(x=>x.done).length,0);
@@ -1421,19 +1447,36 @@ const archivedGoals=goals.filter(branch=>!!branch.archived||isGoalCompleted(bran
 const goalsPreview=document.getElementById('upcomingList');
 if(goalsPreview){
  goalsPreview.innerHTML=activeGoals.length?activeGoals.map(branch=>{
-  const units=branch.items.reduce((n,item)=>n+1+(item.subtasks||[]).length,0);
-  const done=branch.items.reduce((n,item)=>n+(item.done?1:0)+(item.subtasks||[]).filter(x=>x.done).length,0);
+  const items=Array.isArray(branch.items)?branch.items:[];
+  const units=items.reduce((n,item)=>n+1+(Array.isArray(item.subtasks)?item.subtasks.length:0),0);
+  const done=items.reduce((n,item)=>n+(item.done?1:0)+(Array.isArray(item.subtasks)?item.subtasks.filter(x=>typeof x==='object'&&x.done).length:0),0);
   const pct=units?Math.round(done/units*100):0;
-  const next=branch.items.filter(item=>!item.done).slice(0,2);
-  const steps=next.length?next.map(item=>{
-   const sub=(item.subtasks||[]).find(x=>!x.done);
-   return '<span class="goal-preview-step"><i></i>'+esc(sub?(typeof sub==='string'?sub:sub.title||item.title):item.title)+'</span>';
-  }).join(''):'<span class="goal-preview-step goal-preview-complete">Все шаги отмечены — цель выполнена</span>';
-  return '<button type="button" class="goal-preview-item" data-goal-preview="'+esc(branch.id)+'"><span class="goal-preview-top"><b>'+esc(branch.title.replace(/^.{1,3}/,''))+'</b><small>'+done+'/'+units+' · '+pct+'%</small></span><span class="goal-preview-progress"><i style="width:'+pct+'%"></i></span><span class="goal-preview-steps">'+steps+'</span><span class="goal-preview-more">Открыть план достижения <b>›</b></span></button>';
- }).join(''):'<span class="muted small">Добавь первую цель в Mind Map — здесь появится её план достижения.</span>';
+  const taskMarkup=items.length?items.map((item,i)=>{
+   const subs=Array.isArray(item.subtasks)?item.subtasks:[];
+   return '<div class="goal-preview-task"><label><input type="checkbox" data-preview-task="'+esc(branch.id)+':'+i+'" '+(item.done?'checked':'')+'><span>'+esc(item.title||'Без названия')+'</span></label>'+
+    (item.note?'<small>'+esc(item.note)+'</small>':'')+
+    (subs.length?'<div class="goal-preview-subtasks">'+subs.map((sub,j)=>{
+      const subTitle=typeof sub==='string'?sub:(sub.title||'Подзадача');
+      return '<label><input type="checkbox" data-preview-subtask="'+esc(branch.id)+':'+i+':'+j+'" '+(typeof sub==='object'&&sub.done?'checked':'')+'><span>'+esc(subTitle)+'</span></label>';
+    }).join('')+'</div>':'')+'</div>';
+  }).join(''):'<p class="muted small">Задачи пока не добавлены. Их можно записать в Mind Map.</p>';
+  return '<section class="goal-preview-item"><div class="goal-preview-top"><button type="button" class="goal-preview-name" data-goal-open="'+esc(branch.id)+'">'+esc(branch.title.replace(/^.{1,3}/,''))+'</button><button type="button" class="goal-preview-toggle" data-goal-preview-toggle="'+esc(branch.id)+'" aria-expanded="false" aria-label="Показать шаги">⌄</button></div><div class="goal-preview-meta">'+done+' из '+units+' шагов · '+pct+'%</div><span class="goal-preview-progress"><i style="width:'+pct+'%"></i></span><div class="goal-preview-tasks" data-goal-preview-tasks="'+esc(branch.id)+'" hidden>'+taskMarkup+'</div></section>';
+ }).join(''):'<span class="muted small">Пока нет активных целей. Добавь цель в разделе Mind Map.</span>';
 }
 document.getElementById('openAllGoals')?.addEventListener('click',()=>goto('map'));
-document.querySelectorAll('[data-goal-preview]').forEach(btn=>btn.addEventListener('click',()=>goto('map')));
+document.querySelectorAll('[data-goal-open]').forEach(btn=>btn.addEventListener('click',()=>goto('map')));
+document.querySelectorAll('[data-goal-preview-toggle]').forEach(btn=>btn.addEventListener('click',()=>{
+ const panel=document.querySelector('[data-goal-preview-tasks="'+CSS.escape(btn.dataset.goalPreviewToggle)+'"]');
+ if(!panel)return;panel.hidden=!panel.hidden;btn.setAttribute('aria-expanded',String(!panel.hidden));btn.classList.toggle('expanded',!panel.hidden);
+}));
+document.querySelectorAll('[data-preview-task]').forEach(input=>input.onchange=()=>{
+ const [id,index]=input.dataset.previewTask.split(':'),branch=state.branches.find(x=>x.id===id),item=branch?.items?.[+index];if(!item)return;
+ item.done=input.checked;save();renderOverview();renderMap();
+});
+document.querySelectorAll('[data-preview-subtask]').forEach(input=>input.onchange=()=>{
+ const [id,index,subIndex]=input.dataset.previewSubtask.split(':'),branch=state.branches.find(x=>x.id===id),sub=branch?.items?.[+index]?.subtasks?.[+subIndex];if(!sub||typeof sub==='string')return;
+ sub.done=input.checked;save();renderOverview();renderMap();
+});
 document.getElementById('goalsCount').textContent=activeGoals.length+' активных целей';
 document.getElementById('priorityList').innerHTML=activeGoals.map(renderGoal).join('')+(archivedGoals.length?`<details class="goals-archive"><summary>Архив выполненных целей <span>${archivedGoals.length}</span></summary><div class="goals-archive-list">${archivedGoals.map(renderGoal).join('')}</div></details>`:'');
 document.getElementById('priorityAddRow').innerHTML='';
