@@ -743,6 +743,30 @@ body{background-color:#f8efe8;background-image:linear-gradient(rgba(248,239,232,
 .goal-chevron{font-size:20px;transition:transform .2s ease}
 @media(max-width:680px){.goals-heading-actions{gap:7px}.goal-add-button{width:36px;height:36px}.goal-title-link .goal-title{font-size:15px}}
 
+
+/* Journal: complete, balanced life-wheel layout */
+#page-journal .journal-layout{grid-template-columns:minmax(0,1.05fr) minmax(390px,.95fr);align-items:start;gap:18px}
+#page-journal .journal-wheel-card,#page-journal .journal-spheres-card{min-width:0;min-height:0;padding:25px}
+#page-journal .journal-section-head{min-height:105px;margin-bottom:12px}
+#page-journal .wheel-wrap{display:flex;justify-content:center;align-items:center;width:100%;max-width:510px;min-height:0;margin:6px auto 0}
+#page-journal #lifeWheel{display:block;width:100%;max-width:510px;height:auto;aspect-ratio:1/1;overflow:visible}
+#page-journal .wheel-label{font:600 12px Inter,sans-serif;fill:#795652}
+#page-journal .wheel-overall{margin-top:13px}
+#page-journal .wheel-overall>div{display:grid;gap:3px}
+#page-journal .wheel-overall small{font-size:10px;color:#a1847e}
+#page-journal .sphere-list{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:10px;margin-top:8px}
+#page-journal .sphere-row{padding:13px 12px 11px;min-width:0;border-radius:15px;background:rgba(255,253,250,.84);box-shadow:0 3px 12px rgba(141,103,92,.035)}
+#page-journal .sphere-row-top{gap:8px;margin-bottom:12px;font-size:12px}
+#page-journal .sphere-row-top b{font-size:12px;line-height:1.35}
+#page-journal .sphere-row-top output{font-size:16px;white-space:nowrap}
+#page-journal .sphere-range-wrap{display:flex;align-items:center;gap:8px;color:#aa8b83;font-size:10px}
+#page-journal .sphere-range-wrap input[type=range]{flex:1;min-width:0;width:100%;height:6px;margin:0;accent-color:var(--sphere-color);cursor:pointer}
+#page-journal .sphere-hint{margin-top:9px;color:#a58a82;font-size:10px;line-height:1.35;min-height:14px}
+#page-journal .journal-checkin-card{margin-top:18px}
+#page-journal .journal-history-card{margin-top:18px}
+@media(max-width:1050px){#page-journal .journal-layout{grid-template-columns:1fr}#page-journal .journal-wheel-card{max-width:720px;width:100%;margin-inline:auto}#page-journal .journal-spheres-card{width:100%}#page-journal .wheel-wrap{max-width:470px}}
+@media(max-width:600px){#page-journal .journal-wheel-card,#page-journal .journal-spheres-card{padding:17px}#page-journal .sphere-list{grid-template-columns:1fr}#page-journal .journal-section-head{min-height:0}#page-journal .wheel-wrap{max-width:100%}#page-journal .wheel-footer{font-size:9px}}
+
 </style>
 </head>
 <body>
@@ -902,7 +926,7 @@ body{background-color:#f8efe8;background-image:linear-gradient(rgba(248,239,232,
 <section class="page" id="page-journal">
  <div class="page-head journal-hero-head"><div><div class="eyebrow">БЕРЕЖНО К СЕБЕ · МОЯ КАРТА БАЛАНСА</div><h1>Дневник состояния</h1><p>Замечай, что наполняет тебя, где нужен отдых и каким сферам хочется уделить внимание.</p></div><div class="journal-date-chip" id="journalToday"></div></div>
  <div class="journal-layout">
-  <section class="card journal-wheel-card"><div class="journal-section-head"><div><div class="eyebrow">МОЁ КОЛЕСО ЖИЗНИ</div><h2>Баланс сфер</h2><p>Оцени каждую сферу от 1 до 10 — не для идеальной оценки, а чтобы увидеть свою картину сейчас.</p></div><span class="journal-round-icon">✿</span></div><div class="wheel-wrap"><svg id="lifeWheel" viewBox="0 0 520 520" role="img" aria-label="Колесо жизненного баланса"></svg></div><div class="wheel-footer"><span>1 — совсем не устраивает</span><span>10 — полностью устраивает</span></div><div class="wheel-overall"><span>Средняя оценка баланса</span><b id="wheelAverage">—</b></div></section>
+  <section class="card journal-wheel-card"><div class="journal-section-head"><div><div class="eyebrow">МОЁ КОЛЕСО ЖИЗНИ</div><h2>Баланс сфер</h2><p>Оцени каждую сферу от 1 до 10 — не для идеальной оценки, а чтобы увидеть свою картину сейчас.</p></div><span class="journal-round-icon">✿</span></div><div class="wheel-wrap"><svg id="lifeWheel" viewBox="0 0 520 520" role="img" aria-label="Колесо жизненного баланса"></svg></div><div class="wheel-footer"><span>1 — совсем не устраивает</span><span>10 — полностью устраивает</span></div><div class="wheel-overall"><div><span>Средняя оценка баланса</span><small id="wheelBalanceLabel">Твоя картина на сегодня</small></div><b id="wheelAverage">—</b></div></section>
   <section class="card journal-spheres-card"><div class="journal-section-head"><div><div class="eyebrow">МОЯ ОЦЕНКА</div><h2>8 сфер жизни</h2><p>Нажми на оценку или передвинь ползунок. Колесо обновится автоматически.</p></div></div><div class="sphere-list" id="sphereList"></div></section>
  </div>
  <section class="card journal-checkin-card"><div class="journal-section-head"><div><div class="eyebrow">СЕГОДНЯ</div><h2>Как я себя чувствую?</h2><p>Небольшая отметка о состоянии — без правильных и неправильных ответов.</p></div><span class="journal-round-icon">♡</span></div><div class="journal-checkin-grid"><div class="field"><label for="moodInput">Настроение</label><select id="moodInput"><option>Спокойно</option><option>Воодушевлённо</option><option>Радостно</option><option>Устала</option><option>Тревожно</option><option>Грустно</option><option>По-разному</option></select></div><div class="field"><label for="energyInput">Уровень энергии</label><select id="energyInput"><option value="5">Средний</option><option value="1">Очень низкий</option><option value="2">Низкий</option><option value="3">Ниже среднего</option><option value="4">Пониженный</option><option value="6">Выше среднего</option><option value="7">Хороший</option><option value="8">Высокий</option><option value="9">Очень высокий</option><option value="10">Максимальный</option></select></div></div><div class="field"><label for="journalInput">Что сегодня важно отметить?</label><textarea id="journalInput" placeholder="Что меня поддержало? Что забрало силы? Чего мне сейчас хочется?"></textarea></div><div class="journal-form-footer"><span class="muted small">Запись останется в твоей личной истории</span><button class="btn primary" id="saveJournal">Сохранить запись</button></div></section>
@@ -1453,8 +1477,38 @@ function renderWishPlan(){
 function addWishPlanStep(text){const v=String(text||'').trim();if(!v||!activeWishName)return;state.wishPlans[activeWishName]||=[];state.wishPlans[activeWishName].push({text:v,done:false});save();renderWishPlan()}
 function renderWishes(){document.getElementById('wishesList').innerHTML=state.wishes.map((w,i)=>{const p=state.wishPlans[w]||[],done=p.filter(x=>x.done).length,pct=p.length?Math.round(done/p.length*100):0;return `<div class="wish-full-row"><button type="button" class="wish-open-row" data-open-wish="${i}"><span class="wish-row-heart">♡</span><span class="wish-row-main"><b>${esc(w)}</b><small>${p.length?`${done} из ${p.length} шагов · ${pct}%`:'План реализации ещё не создан'}</small>${p.length?`<span class="wish-row-progress"><i style="width:${pct}%"></i></span>`:''}</span><span class="wish-row-chevron">›</span></button><button class="delete" data-wish="${i}" aria-label="Удалить желание">×</button></div>`}).join('')||'<p class="muted small">Пока нет желаний. Добавь первое выше.</p>';document.querySelectorAll('[data-wish]').forEach(x=>x.onclick=()=>{const w=state.wishes[+x.dataset.wish];if(confirm('Удалить желание и его план реализации?')){state.wishes.splice(+x.dataset.wish,1);delete state.wishPlans[w];save();renderWishes();renderOverview()}});document.querySelectorAll('[data-open-wish]').forEach(x=>{x.onclick=e=>{e.preventDefault();e.stopPropagation();openWishPlan(Number(x.dataset.openWish))}})}
 const WHEEL_SPHERES=[{id:'health',name:'Здоровье',short:'Здоровье',color:'#b8cdb2'},{id:'finance',name:'Финансы',short:'Финансы',color:'#b9c5dc'},{id:'career',name:'Карьера',short:'Карьера',color:'#e9dca0'},{id:'growth',name:'Саморазвитие',short:'Развитие',color:'#b9dce0'},{id:'spirit',name:'Духовность',short:'Духовность',color:'#c9b9d8'},{id:'leisure',name:'Отдых',short:'Отдых',color:'#e6bfd3'},{id:'relations',name:'Отношения',short:'Отношения',color:'#e8c99e'},{id:'family',name:'Семья',short:'Семья',color:'#e4b7b2'}];
-function renderWheel(){state.wheelScores||={};const svg=document.getElementById('lifeWheel');if(!svg)return;const cx=260,cy=260,R=164,angles=WHEEL_SPHERES.map((_,i)=>-Math.PI/2+i*Math.PI/4),pt=(r,a)=>[cx+Math.cos(a)*r,cy+Math.sin(a)*r];let h='';for(let n=1;n<=10;n++)h+=`<circle cx="${cx}" cy="${cy}" r="${R*n/10}" fill="none" stroke="#ddc9c1" stroke-width="${n===10?1.5:1}"/>`;angles.forEach(a=>{const p=pt(R,a);h+=`<line x1="${cx}" y1="${cy}" x2="${p[0]}" y2="${p[1]}" stroke="#ddc9c1"/>`});WHEEL_SPHERES.forEach((sp,i)=>{const a=angles[i],p1=pt(R,a-Math.PI/8),p2=pt(R,a+Math.PI/8);h+=`<path d="M ${cx} ${cy} L ${p1[0]} ${p1[1]} A ${R} ${R} 0 0 1 ${p2[0]} ${p2[1]} Z" fill="${sp.color}" fill-opacity=".72" stroke="#fffaf6" stroke-width="2"/>`});const vals=WHEEL_SPHERES.map(sp=>Number(state.wheelScores[sp.id]??5)),poly=vals.map((v,i)=>pt(R*Math.max(1,Math.min(10,v))/10,angles[i]));h+=`<polygon points="${poly.map(p=>p.join(',')).join(' ')}" fill="#c17e7b" fill-opacity=".28" stroke="#ad7773" stroke-width="3" stroke-linejoin="round"/>`;poly.forEach(p=>h+=`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="#ad7773" stroke="#fffaf6" stroke-width="2"/>`);WHEEL_SPHERES.forEach((sp,i)=>{const p=pt(R+43,angles[i]);h+=`<text x="${p[0]}" y="${p[1]}" text-anchor="middle" dominant-baseline="middle" class="wheel-label">${sp.short}</text>`});h+=`<circle cx="${cx}" cy="${cy}" r="22" fill="#fffaf6" stroke="#ddc9c1"/><text x="${cx}" y="${cy+4}" text-anchor="middle" class="wheel-center">Я</text>`;svg.innerHTML=h;document.getElementById('wheelAverage').textContent=(vals.reduce((a,b)=>a+b,0)/8).toFixed(1).replace('.',',')+'/10';document.getElementById('sphereList').innerHTML=WHEEL_SPHERES.map(sp=>{const v=Number(state.wheelScores[sp.id]??5);return `<div class="sphere-row"><div class="sphere-row-top"><span class="sphere-dot" style="background:${sp.color}"></span><b>${sp.name}</b><output>${v}/10</output></div><input type="range" min="1" max="10" value="${v}" data-sphere-score="${sp.id}" style="--sphere-color:${sp.color}" aria-label="Оценка сферы ${sp.name}"></div>`}).join('');document.querySelectorAll('[data-sphere-score]').forEach(inp=>inp.oninput=()=>{state.wheelScores[inp.dataset.sphereScore]=Number(inp.value);renderWheel();save()})}
-function renderJournal(){const d=new Date();document.getElementById('journalToday').textContent=d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});renderWheel();document.getElementById('journalList').innerHTML=state.journal.length?[...state.journal].reverse().map(j=>`<article class="journal-entry"><div class="journal-entry-top"><b>${esc(j.mood||'Запись')}</b><time>${esc(j.date||'')}</time></div><div class="journal-entry-meta">${j.energy?'Энергия: '+esc(j.energy)+'/10':''}</div><p>${esc(j.text||'')}</p></article>`).join(''):'<div class="journal-empty">Пока нет записей. Первая заметка может быть совсем короткой.</div>'}
+function renderWheel(updateControls=true){
+ state.wheelScores||={};
+ const svg=document.getElementById('lifeWheel');if(!svg)return;
+ const cx=260,cy=260,R=164,angles=WHEEL_SPHERES.map((_,i)=>-Math.PI/2+i*Math.PI/4),pt=(r,a)=>[cx+Math.cos(a)*r,cy+Math.sin(a)*r];
+ const vals=WHEEL_SPHERES.map(sp=>Math.max(1,Math.min(10,Number(state.wheelScores[sp.id]??5))));
+ let h='';
+ WHEEL_SPHERES.forEach((sp,i)=>{
+  const a=angles[i],p1=pt(R,a-Math.PI/8),p2=pt(R,a+Math.PI/8);
+  h+=`<path d="M ${cx} ${cy} L ${p1[0]} ${p1[1]} A ${R} ${R} 0 0 1 ${p2[0]} ${p2[1]} Z" fill="${sp.color}" fill-opacity=".30" stroke="#fffaf6" stroke-width="2"/>`;
+ });
+ for(let n=1;n<=10;n++)h+=`<circle cx="${cx}" cy="${cy}" r="${R*n/10}" fill="none" stroke="#cdb7ae" stroke-opacity="${n===10?'.9':'.55'}" stroke-width="${n===10?1.8:1}"/>`;
+ angles.forEach(a=>{const p=pt(R,a);h+=`<line x1="${cx}" y1="${cy}" x2="${p[0]}" y2="${p[1]}" stroke="#bfa9a1" stroke-opacity=".7" stroke-width="1"/>`});
+ const poly=vals.map((v,i)=>pt(R*v/10,angles[i]));
+ h+=`<polygon points="${poly.map(p=>p.join(',')).join(' ')}" fill="#b77e83" fill-opacity=".36" stroke="#a96f75" stroke-width="3" stroke-linejoin="round"/>`;
+ poly.forEach((p,i)=>h+=`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="${WHEEL_SPHERES[i].color}" stroke="#fffaf6" stroke-width="2.5"/>`);
+ WHEEL_SPHERES.forEach((sp,i)=>{const p=pt(R+48,angles[i]);h+=`<text x="${p[0]}" y="${p[1]}" text-anchor="middle" dominant-baseline="middle" class="wheel-label">${sp.short}</text>`});
+ h+=`<circle cx="${cx}" cy="${cy}" r="23" fill="#fffaf6" stroke="#d9bdb5" stroke-width="1.5"/><text x="${cx}" y="${cy+4}" text-anchor="middle" class="wheel-center">Я</text>`;
+ svg.innerHTML=h;
+ const avg=vals.reduce((a,b)=>a+b,0)/vals.length;
+ const average=document.getElementById('wheelAverage');if(average)average.textContent=avg.toFixed(1).replace('.',',')+'/10';
+ const label=document.getElementById('wheelBalanceLabel');if(label)label.textContent=avg>=8?'Хороший баланс':avg>=6?'Есть точки роста':avg>=4?'Нужна поддержка сфер':'Время уделить себе внимание';
+ if(updateControls){
+  const list=document.getElementById('sphereList');
+  list.innerHTML=WHEEL_SPHERES.map(sp=>{const v=Number(state.wheelScores[sp.id]??5);return `<div class="sphere-row"><div class="sphere-row-top"><span class="sphere-dot" style="background:${sp.color}"></span><b>${sp.name}</b><output data-sphere-value="${sp.id}">${v}/10</output></div><div class="sphere-range-wrap"><span>1</span><input type="range" min="1" max="10" step="1" value="${v}" data-sphere-score="${sp.id}" style="--sphere-color:${sp.color}" aria-label="Оценка сферы ${sp.name}"><span>10</span></div><div class="sphere-hint">${v<=3?'Сфера требует внимания':v<=6?'Есть пространство для улучшений':v<=8?'В целом устраивает':'Сейчас это твоя сильная сторона'}</div></div>`}).join('');
+  document.querySelectorAll('[data-sphere-score]').forEach(inp=>inp.oninput=()=>{
+   state.wheelScores[inp.dataset.sphereScore]=Number(inp.value);
+   const out=document.querySelector('[data-sphere-value="'+inp.dataset.sphereScore+'"]');if(out)out.textContent=inp.value+'/10';
+   const hint=inp.closest('.sphere-row')?.querySelector('.sphere-hint');if(hint){const v=Number(inp.value);hint.textContent=v<=3?'Сфера требует внимания':v<=6?'Есть пространство для улучшений':v<=8?'В целом устраивает':'Сейчас это твоя сильная сторона'}
+   renderWheel(false);save();
+  });
+ }
+}function renderJournal(){const d=new Date();document.getElementById('journalToday').textContent=d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});renderWheel();document.getElementById('journalList').innerHTML=state.journal.length?[...state.journal].reverse().map(j=>`<article class="journal-entry"><div class="journal-entry-top"><b>${esc(j.mood||'Запись')}</b><time>${esc(j.date||'')}</time></div><div class="journal-entry-meta">${j.energy?'Энергия: '+esc(j.energy)+'/10':''}</div><p>${esc(j.text||'')}</p></article>`).join(''):'<div class="journal-empty">Пока нет записей. Первая заметка может быть совсем короткой.</div>'}
 function renderStats(){const total=allItems().length;document.getElementById('statTotal').textContent=total+' задач';document.getElementById('branchStats').innerHTML=state.branches.map(b=>`<div class="metric-row"><span>${esc(b.title)}</span><b>${pct(b)}%</b></div><div class="progress"><i style="width:${pct(b)}%;background:${b.color}"></i></div>`).join('<div style="height:12px"></div>')}
 function renderArchive(){const done=allItems().filter(x=>x.done);document.getElementById('archiveList').innerHTML=done.length?done.map(x=>`<div class="list-row"><span><b>${esc(x.title)}</b><small>${esc(x.branch.title)}</small></span><span class="pill">Выполнено</span></div>`).join(''):'Здесь появятся отмеченные выполненными задачи.'}
 function renderAll(){renderOverview();renderMap();renderEvents();renderTransactions();renderNotes();renderWishes();renderJournal();renderStats();renderArchive()}
