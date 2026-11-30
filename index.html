@@ -499,12 +499,55 @@ body{background-color:#f8efe8;background-image:url('images/08_pink_watercolor_wa
  .focus-card:after{width:150px;height:145px;right:-28px;bottom:-28px}
 }
 
+
+/* Refined watercolor composition and home logo */
+.logo-home{appearance:none;-webkit-appearance:none;border:0;padding:0;cursor:pointer;flex:0 0 46px;width:46px;height:46px;border-radius:50%;background:transparent!important;box-shadow:0 5px 16px rgba(185,133,135,.20);transition:transform .2s,box-shadow .2s}
+.logo-home img{display:block;width:100%;height:100%;object-fit:contain;border-radius:50%}
+.logo-home:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 8px 20px rgba(185,133,135,.28)}
+.logo-home:focus-visible{outline:2px solid #bd8585;outline-offset:4px}
+.logo{gap:12px}
+.topbar{position:sticky;overflow:hidden}
+.topbar:after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:30px;background:url('images/08_floral_divider.png') center bottom/100% 30px no-repeat;opacity:.34;pointer-events:none}
+body{background-color:#f8efe8;background-image:linear-gradient(rgba(248,239,232,.76),rgba(248,239,232,.86)),url('images/08_pink_watercolor_wash.png');background-repeat:no-repeat;background-position:center top;background-size:cover}
+.sidebar{background-color:#fffcf8;background-image:linear-gradient(rgba(255,252,248,.91),rgba(255,252,248,.91)),url('images/02_blossom_branch.png');background-repeat:no-repeat;background-size:auto,190px auto;background-position:center,right -28px bottom 24px}
+.content{background:none}
+.page{position:relative;isolation:isolate;background-image:none!important;min-height:320px}
+.page:before,.page:after{content:"";position:absolute;z-index:-1;pointer-events:none;background-repeat:no-repeat;background-size:contain;opacity:.34}
+.page:before{width:205px;height:190px;right:-12px;top:82px;background-image:var(--page-flower,url('images/04_peony_corner.png'))}
+.page:after{width:165px;height:155px;left:-18px;bottom:2px;background-image:var(--page-leaves,url('images/03_botanical_branch.png'));opacity:.23}
+#page-overview{--page-flower:url('images/01_peony_large.png');--page-leaves:url('images/07_small_blossoms.png')}
+#page-map{--page-flower:url('images/04_peony_right.png');--page-leaves:url('images/06_sage_branch.png')}
+#page-calendar{--page-flower:url('images/02_rose_branch.png');--page-leaves:url('images/05_blossom_sprig.png')}
+#page-finance{--page-flower:url('images/04_peony_corner.png');--page-leaves:url('images/06_sage_branch.png')}
+#page-notes{--page-flower:url('images/05_blossom_sprig.png');--page-leaves:url('images/03_botanical_branch.png')}
+#page-wishes{--page-flower:url('images/01_peony_large.png');--page-leaves:url('images/02_blossom_branch.png')}
+#page-journal{--page-flower:url('images/03_rose_bloom.png');--page-leaves:url('images/06_sage_branch.png')}
+#page-stats{--page-flower:url('images/03_botanical_branch.png');--page-leaves:url('images/07_small_blossoms.png')}
+#page-archive{--page-flower:url('images/02_blossom_branch.png');--page-leaves:url('images/04_peony_right.png')}
+#page-about{--page-flower:url('images/01_peony_large.png');--page-leaves:url('images/06_sage_branch.png')}
+.focus-card{background-image:linear-gradient(115deg,rgba(255,249,245,.83),rgba(247,232,229,.76)),url('images/01_watercolor_wash.png');background-size:cover;background-position:center}
+.focus-card:after{width:230px;height:210px;right:-22px;bottom:-36px;background:url('images/04_peony_corner.png') center/contain no-repeat;opacity:.48}
+.module-tile[data-goto="wishes"]{background-image:linear-gradient(rgba(255,250,246,.70),rgba(255,250,246,.78)),url('images/05_card_blush.png');background-size:cover;background-position:center}
+.module-tile[data-goto="journal"]{background-image:linear-gradient(rgba(255,250,246,.70),rgba(255,250,246,.78)),url('images/06_card_sage.png');background-size:cover;background-position:center}
+.phase{background-image:linear-gradient(rgba(255,250,246,.62),rgba(255,250,246,.70)),url('images/07_card_warm.png');background-size:cover;background-position:center}
+.phase:nth-child(2){background-image:linear-gradient(rgba(255,250,246,.62),rgba(255,250,246,.70)),url('images/06_card_sage.png')}
+.phase:nth-child(3){background-image:linear-gradient(rgba(255,250,246,.62),rgba(255,250,246,.70)),url('images/05_card_blush.png')}
+.phase:nth-child(4){background-image:linear-gradient(rgba(255,250,246,.62),rgba(255,250,246,.70)),url('images/07_card_warm.png')}
+.card.panel{background-image:linear-gradient(rgba(255,250,246,.86),rgba(255,250,246,.88)),url('images/08_floral_divider.png');background-repeat:no-repeat;background-size:100% auto;background-position:center bottom}
+.card{background-color:rgba(255,250,246,.91)}
+@media(max-width:700px){
+ .logo-home{width:40px;height:40px;flex-basis:40px}
+ .page:before{width:115px;height:110px;right:-5px;top:70px;opacity:.25}
+ .page:after{width:95px;height:90px;left:-8px;bottom:0;opacity:.18}
+ .topbar:after{height:20px;background-size:100% 20px}
+}
+
 </style>
 </head>
 <body>
 <div class="app">
 <aside class="sidebar">
- <div class="logo"><div class="logo-mark"><img src="images/05_blossom_sprig.png" alt=""></div><div><strong>MILANA · LIFE SPACE</strong><small>PERSONAL LIFE OS</small></div></div>
+ <div class="logo"><button class="logo-mark logo-home" id="homeLogo" type="button" aria-label="На главную" title="Вернуться на главную"><img src="images/about.png" alt=""></button><div><strong>MILANA · LIFE SPACE</strong><small>PERSONAL LIFE OS</small></div></div>
  <div><div class="nav-label">ПРОСТРАНСТВО</div><nav class="nav">
   <button class="active" data-page="overview"><span class="ico"><img src="images/overview.png" alt=""></span><span class="nav-text">Обзор</span></button>
   <button data-page="map"><span class="ico"><img src="images/mind-map.png" alt=""></span><span class="nav-text">Mind Map</span></button>
@@ -859,7 +902,8 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function allItems(){return state.branches.flatMap(b=>b.items.map((it,i)=>({...it,branch:b,idx:i})))}
 function pct(b){return b.items.length?Math.round(b.items.filter(i=>i.done).length/b.items.length*100):0}
 function goto(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));document.getElementById('crumb').textContent='LIFE SPACE / '+({overview:'ОБЗОР',map:'MIND MAP',calendar:'КАЛЕНДАРЬ',finance:'ФИНАНСЫ',notes:'ЗАМЕТКИ',wishes:'ЖЕЛАНИЯ',journal:'ДНЕВНИК',stats:'СТАТИСТИКА',archive:'АРХИВ',about:'ОБО МНЕ'}[p]||p).toUpperCase();if(p==='map')drawMap()}
-document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>goto(b.dataset.page));document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>goto(b.dataset.goto));
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>goto(b.dataset.page));
+document.getElementById('homeLogo')?.addEventListener('click',()=>{goto('overview');window.scrollTo({top:0,behavior:'smooth'})});document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>goto(b.dataset.goto));
 function renderOverview(){const a=allItems(),d=a.filter(x=>x.done).length,p=a.length?Math.round(d/a.length*100):0;document.getElementById('overallPct').textContent=p+'%';document.getElementById('overallBar').style.width=p+'%';document.getElementById('taskCount').textContent=a.length+' задач';document.getElementById('doneCount').textContent=d+' выполнено';const ob=document.getElementById('overviewBalance');if(ob){const fy=String(new Date().getFullYear()),txs=(state.transactions||[]).filter(t=>(t.date||'').startsWith(fy)),net=txs.reduce((s,t)=>s+(t.type==='income'?1:-1)*rubValue(t),0),base=FINANCE_HISTORY.find(h=>String(h.year)===fy)?.closing??Number(state.financeConfig?.openingBalance??679611),saved=(state.financeConfig?.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0);ob.textContent=money(base+net-saved)}
 const upcoming=[...state.events].sort((a,b)=>(a.date||'').localeCompare(b.date||'')).slice(0,4);document.getElementById('upcomingList').innerHTML=upcoming.length?upcoming.map(e=>`<div class="mini-item"><div class="mini-icon"><img src="images/calendar.png" alt=""></div><div><b>${esc(e.title)}</b><div class="muted small">${esc(e.date||'Без даты')} · ${esc(e.detail||'')}</div></div></div>`).join(''):'<span class="muted small">Пока нет событий</span>';
 const priorities=a.filter(x=>!x.done).slice(0,5);document.getElementById('priorityList').innerHTML=priorities.map(x=>`<label class="quick-task"><input type="checkbox" data-done="${x.branch.id}:${x.idx}"><span>${esc(x.title)} <small class="muted">· ${esc(x.branch.title.replace(/^.{1,3}/,''))}</small></span></label>`).join('')||'<span class="muted small">Все задачи отмечены — отлично!</span>';
