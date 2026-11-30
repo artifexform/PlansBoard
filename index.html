@@ -1008,6 +1008,16 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
 .life-score-history time{color:var(--muted)}.life-goal-actions{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
 @media(max-width:700px){.life-add-wish{flex-direction:column}.life-add-wish button{width:100%}.life-wish-row{flex-wrap:wrap}.life-wish-row>button:first-child{flex-basis:100%}.life-wish-row select{flex:1;max-width:none}}
 
+
+.life-overview-feed{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.life-overview-feed-title{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:13px;color:#8f716d}
+.life-overview-feed-title span{color:var(--muted);font-size:11px}
+.life-overview-feed-item{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;padding:9px 0;border:0;border-bottom:1px solid #f0e7e2;background:transparent;text-align:left;color:inherit}
+.life-overview-feed-type{font-size:9px;letter-spacing:.08em;color:#a87880;font-weight:700}
+.life-overview-feed-name{font-size:12px;overflow-wrap:anywhere}
+.life-overview-feed-item small{font-size:10px;color:var(--muted)}
+.life-archive-row small{color:var(--muted);font-size:10px}
+
 </style>
 </head>
 <body>
@@ -1038,7 +1048,7 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
  <section class="card life-overview-dashboard">
   <div class="life-overview-heading"><div><div class="eyebrow">ЕДИНОЕ ПРОСТРАНСТВО</div><h2>Мои сферы жизни</h2><p>Цели и желания из всех направлений, общий прогресс и история.</p></div><button type="button" class="btn" data-goto="map">Открыть все сферы →</button></div>
   <div class="life-overview-totals" id="lifeOverviewTotals"></div>
-  <div class="life-overview-spheres" id="overviewSphereCards"></div>
+  <div class="life-overview-spheres" id="overviewSphereCards"></div><div class="life-overview-feed" id="lifeOverviewFeed"></div>
  </section>
  <div class="card goals-dashboard-card">
   <div class="goals-dashboard-heading"><div><div class="eyebrow">МОИ НАПРАВЛЕНИЯ</div><button type="button" class="goals-title-link" data-goto="map"><h2>Главные цели</h2></button><p>Нажми на название, чтобы открыть Mind Map. Стрелка на карточке раскрывает шаги.</p></div><div class="goals-heading-actions"><span class="goals-count" id="goalsCount"></span><button type="button" class="goal-add-button" id="addMainGoal" aria-label="Добавить новую цель" title="Добавить новую цель">＋</button></div></div>
@@ -1679,6 +1689,16 @@ function renderLifeOverviewDashboard(){
   return '<button type="button" class="life-overview-sphere" data-overview-sphere="'+a.id+'"><span class="life-overview-sphere-top"><b>'+a.name+'</b><strong>'+score.toFixed(1)+'/10</strong></span><small>'+bs.length+' целей · '+ws.length+' желаний · '+d+'/'+its.length+' шагов</small><i><em style="width:'+(its.length?Math.round(d/its.length*100):0)+'%"></em></i></button>';
  }).join('');
  cards.querySelectorAll('[data-overview-sphere]').forEach(b=>b.onclick=()=>{goto('map');setTimeout(()=>document.getElementById('life-area-'+b.dataset.overviewSphere)?.scrollIntoView({behavior:'smooth',block:'start'}),80)});
+ const feed=document.getElementById('lifeOverviewFeed');
+ if(feed){
+  const entries=[];
+  LIFE_AREAS.forEach(a=>{
+   all.filter(b=>areaForBranch(b)===a.id&&!b.archived&&!lifeBranchCompleted(b)).forEach(b=>entries.push({sphere:a.name,type:'ЦЕЛЬ',title:b.title.replace(/^.{1,3}/,''),area:a.id}));
+   (state.wishes||[]).filter(w=>wishAreaFor(w)===a.id).forEach(w=>entries.push({sphere:a.name,type:'ЖЕЛАНИЕ',title:w,area:a.id}));
+  });
+  feed.innerHTML='<div class="life-overview-feed-title"><b>Цели и желания по всем сферам</b><span>'+entries.length+' записей</span></div>'+(entries.length?entries.map(e=>'<button type="button" class="life-overview-feed-item" data-feed-area="'+e.area+'"><span class="life-overview-feed-type">'+e.type+'</span><span class="life-overview-feed-name">'+esc(e.title)+'</span><small>'+e.sphere+'</small></button>').join(''):'<p class="muted small">Пока нет целей и желаний. Добавь их в подходящей сфере.</p>');
+  feed.querySelectorAll('[data-feed-area]').forEach(b=>b.onclick=()=>{goto('map');setTimeout(()=>document.getElementById('life-area-'+b.dataset.feedArea)?.scrollIntoView({behavior:'smooth',block:'start'}),80)});
+ }
 }
 function renderLifeWheelHistory(){
  const host=document.getElementById('lifeWheelHistory');if(!host)return;
@@ -1974,7 +1994,7 @@ function renderWishPlan(){
 }
 function addWishPlanStep(text){const v=String(text||'').trim();if(!v||!activeWishName)return;state.wishPlans[activeWishName]||=[];state.wishPlans[activeWishName].push({text:v,done:false});save();renderWishPlan()}
 function renderWishes(){document.getElementById('wishesList').innerHTML=state.wishes.map((w,i)=>{const p=state.wishPlans[w]||[],done=p.filter(x=>x.done).length,pct=p.length?Math.round(done/p.length*100):0;return `<div class="wish-full-row"><button type="button" class="wish-open-row" data-open-wish="${i}"><span class="wish-row-heart">♡</span><span class="wish-row-main"><b>${esc(w)}</b><small>${p.length?`${done} из ${p.length} шагов · ${pct}%`:'План реализации ещё не создан'}</small>${p.length?`<span class="wish-row-progress"><i style="width:${pct}%"></i></span>`:''}</span><span class="wish-row-chevron">›</span></button><button class="delete" data-wish="${i}" aria-label="Удалить желание">×</button></div>`}).join('')||'<p class="muted small">Пока нет желаний. Добавь первое выше.</p>';document.querySelectorAll('[data-wish]').forEach(x=>x.onclick=()=>{const w=state.wishes[+x.dataset.wish];if(confirm('Удалить желание и его план реализации?')){state.wishes.splice(+x.dataset.wish,1);delete state.wishPlans[w];save();renderWishes();renderOverview()}});document.querySelectorAll('[data-open-wish]').forEach(x=>{x.onclick=e=>{e.preventDefault();e.stopPropagation();openWishPlan(Number(x.dataset.openWish))}})}
-const WHEEL_SPHERES=[{id:'health',name:'Здоровье',short:'Здоровье',color:'#b8cdb2'},{id:'finance',name:'Финансы',short:'Финансы',color:'#b9c5dc'},{id:'career',name:'Карьера',short:'Карьера',color:'#e9dca0'},{id:'growth',name:'Саморазвитие',short:'Развитие',color:'#b9dce0'},{id:'spirit',name:'Духовность',short:'Духовность',color:'#c9b9d8'},{id:'leisure',name:'Отдых',short:'Отдых',color:'#e6bfd3'},{id:'relations',name:'Отношения',short:'Отношения',color:'#e8c99e'},{id:'family',name:'Семья',short:'Семья',color:'#e4b7b2'}];
+const WHEEL_SPHERES=LIFE_AREAS;
 function renderWheel(updateControls=true){
  state.wheelScores ||= {};
  const svg=document.getElementById('lifeWheel');
