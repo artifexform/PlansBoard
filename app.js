@@ -349,7 +349,7 @@ function smartItemDate(value){if(!value)return null;if(value instanceof Date)ret
 let smartWeatherRequested=false;
 function renderSmartFocus(){
  if(!smartWeatherRequested){smartWeatherRequested=true;loadLifeWeather()}
- const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),threeDays=new Date(today);threeDays.setDate(threeDays.getDate()+3);
+ const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),threeDays=new Date(today);threeDays.setDate(threeDays.getDate()+4);
  const threeMonths=new Date(today);threeMonths.setMonth(threeMonths.getMonth()+3);
  const dateEl=document.getElementById('smartTodayDate');if(dateEl)dateEl.textContent=now.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
  const moon=lifeMoonInfo(now),moonIcon=document.getElementById('smartMoonIcon'),moonPhase=document.getElementById('smartMoonPhase');
@@ -359,7 +359,7 @@ function renderSmartFocus(){
  if(eventHost)eventHost.innerHTML=todayEvents.length?todayEvents.map(({e,date})=>'<span class="smart-event-label">СЕГОДНЯ</span> <b>'+esc(e.title||'Событие')+'</b><small>'+date.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+'</small>').join('<span class="smart-event-separator"> · </span>'):'Событий на сегодня нет';
  const items=[],seen=new Set(),add=(obj,source,index,title,tag,extra={})=>{if(!obj||obj.done)return;const key=source+':'+String(obj.id??((extra.branchId?extra.branchId+':':'')+index));if(seen.has(key))return;seen.add(key);items.push({obj,source,index,title:String(title||obj.title||'Задача'),tag,...extra})};
  (state.quickTasks||[]).forEach((t,i)=>add(t,'quick',i,t.title,'Ручная'));
- (state.events||[]).forEach((e,i)=>{const d=smartItemDate(e.start||e.date);if(!d||d<today||d>threeDays)return;const days=Math.max(0,Math.ceil((new Date(d.getFullYear(),d.getMonth(),d.getDate())-today)/86400000));add(e,'event',i,'До '+(e.title||'события')+' осталось '+days+' дн.','Срочно (≤ 3 дня)',{date:d})});
+ (state.events||[]).forEach((e,i)=>{const raw=e.start||e.date,d=smartItemDate(raw);if(!d||d<today||d>=threeDays)return;if(/[T ]\d{2}:\d{2}/.test(String(raw))&&d<now)return;const days=Math.max(0,Math.ceil((new Date(d.getFullYear(),d.getMonth(),d.getDate())-today)/86400000));add(e,'event',i,'До '+(e.title||'события')+' осталось '+days+' дн.','Срочно (≤ 3 дня)',{date:d})});
  (state.branches||[]).filter(b=>!b.archived&&!lifeBranchCompleted(b)).forEach((b,bi)=>{
   const raw=b.deadline||b.dueDate||b.targetDate||b.endDate||b.date;
   const created=smartItemDate(b.createdAt||b.created||b.dateCreated);
