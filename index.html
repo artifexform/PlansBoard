@@ -865,6 +865,13 @@ body{background-color:#f8efe8;background-image:linear-gradient(rgba(248,239,232,
 .life-area-head:hover{background:rgba(246,231,225,.45)}
 @media(max-width:1250px){.overview-wheel-content{grid-template-columns:minmax(0,1fr)!important}.overview-wheel-visual{max-width:240px!important}.overview-wheel-details{grid-template-columns:1fr 1fr}.overview-wheel-details small,.overview-wheel-details .btn{grid-column:1/-1}}
 @media(max-width:600px){.overview-wheel-content{grid-template-columns:1fr!important}.overview-wheel-visual{max-width:230px!important}.overview-wheel-details{grid-template-columns:1fr 1fr}}
+
+/* Reliable, accessible dossier navigation */
+#aboutTabs{position:relative;z-index:20;display:flex;flex-wrap:wrap;gap:8px;pointer-events:auto}
+#aboutTabs button{position:relative;z-index:21;pointer-events:auto;cursor:pointer;touch-action:manipulation}
+#aboutTabs button:focus-visible{outline:2px solid #b77e83;outline-offset:3px}
+#page-about .about-panel{position:relative;z-index:1}
+#page-about .about-panel.active{display:block}
 </style>
 </head>
 <body>
@@ -1798,9 +1805,28 @@ document.getElementById('exportBtn').onclick=()=>{const blob=new Blob([JSON.stri
 document.getElementById('importBtn').onclick=()=>document.getElementById('fileInput').click();document.getElementById('fileInput').onchange=async e=>{try{const v=JSON.parse(await e.target.files[0].text());if(v.branches){state=v;save();renderAll();toast('Резервная копия импортирована')}}catch(err){toast('Не удалось прочитать файл')}};
 renderAll();applyTransform();if(state.uiSettings?.financePrivacy)document.getElementById("page-finance").classList.add("privacy-on");document.getElementById("toggleFinancePrivacy").textContent=state.uiSettings?.financePrivacy?"Показать суммы":"Скрыть суммы";
 /* About dossier tabs and persistent personal notes */
+function activateAboutTab(id){
+ const button=document.querySelector('#aboutTabs [data-about="'+id+'"]');
+ const panel=document.getElementById('about-'+id);
+ if(!button||!panel)return;
+ document.querySelectorAll('#aboutTabs [data-about]').forEach(x=>{const active=x===button;x.classList.toggle('active',active);x.setAttribute('aria-selected',String(active));});
+ document.querySelectorAll('#page-about .about-panel').forEach(x=>x.classList.toggle('active',x===panel));
+ viewState.aboutTab=id;
+ try{localStorage.setItem(VIEW_KEY,JSON.stringify(viewState))}catch(e){}
+}
+document.getElementById('aboutTabs')?.addEventListener('click',e=>{
+ const button=e.target.closest('button[data-about]');
+ if(!button)return;
+ e.preventDefault();e.stopPropagation();
+ activateAboutTab(button.dataset.about);
+});
+document.getElementById('aboutTabs')?.addEventListener('keydown',e=>{
+ const button=e.target.closest('button[data-about]');
+ if(button&&(e.key==='Enter'||e.key===' ')){e.preventDefault();activateAboutTab(button.dataset.about)}
+});
 function renderAboutFields(){document.querySelectorAll('[data-about-field]').forEach(el=>{el.value=(state.about||{})[el.dataset.aboutField]||'';el.onchange=()=>{state.about||={};state.about[el.dataset.aboutField]=el.value;save()}})}
-document.querySelectorAll('[data-about]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-about]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.about-panel').forEach(p=>p.classList.toggle('active',p.id==='about-'+b.dataset.about));viewState.aboutTab=b.dataset.about;persistView()});
 renderAboutFields();
+if(viewState.aboutTab)activateAboutTab(viewState.aboutTab);
 document.getElementById('financeYear').value=state.uiSettings?.financeYear||String(new Date().getFullYear());document.getElementById('financeMonth').value=state.uiSettings?.financeMonth||String(new Date().getMonth()+1).padStart(2,'0');document.getElementById('financeDate').value=new Date().toISOString().slice(0,10);financeOptions();renderFinance();if(state.uiSettings?.financePrivacy){document.getElementById('page-finance').classList.add('privacy-on');document.getElementById('toggleFinancePrivacy').textContent='Показать суммы'}document.getElementById('financeDisplayCurrency').value=financeDisplayCurrency;document.getElementById('financeBaseCurrency').textContent='Итоги в '+financeDisplayCurrency;document.getElementById('savingsCurrencyLabel').textContent=financeDisplayCurrency;lastTransactionCurrency=document.getElementById('financeTransactionCurrency').value;loadCBRRates().then(()=>refreshOperationDateRate(false));
 /* Restore the last open section, its scroll position and inner settings after the UI is ready. */
 if(viewState.aboutTab){const aboutBtn=document.querySelector('[data-about="'+viewState.aboutTab+'"]');if(aboutBtn)aboutBtn.click()}
