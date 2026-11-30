@@ -192,6 +192,8 @@ function goto(p){
 }
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>goto(b.dataset.page));
 
+
+document.getElementById('smartQuickTaskForm')?.addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('smartQuickTaskInput'),title=input?.value.trim();if(!title)return;state.quickTasks ||= [];state.quickTasks.push({id:'qt'+Date.now(),title,done:false,isPinned:false,createdAt:Date.now()});input.value='';save();renderSmartFocus()});
 document.getElementById('lifeQuickTaskForm')?.addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('lifeQuickTaskInput'),title=input?.value.trim();if(!title)return;state.quickTasks ||= [];state.quickTasks.push({id:'qt'+Date.now(),title,done:false,createdAt:Date.now()});input.value='';save();renderLifeNavigator();});
 document.getElementById('lifeZodiac')?.addEventListener('change',e=>{state.lifeNavigator ||= {};state.lifeNavigator.zodiac=e.target.value;save();updateLifeHoroscope()});
 document.getElementById('lifeWeatherRefresh')?.addEventListener('click',loadLifeWeather);
@@ -332,16 +334,48 @@ async function loadLifeWeather(){
  if(temp)temp.textContent='…';if(desc)desc.textContent='Загружаем';if(status)status.textContent='Ищем город и прогноз…';
  try{
   const geo=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(city)+'&count=1&language=ru&format=json');if(!geo.ok)throw new Error('Город не найден');const gd=await geo.json(),place=gd.results?.[0];if(!place)throw new Error('Город не найден — проверь написание');
-  const wx=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+place.latitude+'&longitude='+place.longitude+'&current=temperature_2m,weather_code&timezone=auto');if(!wx.ok)throw new Error('Не удалось получить прогноз');const wd=await wx.json(),cur=wd.current,code=Number(cur.weather_code);
+  const wx=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+place.latitude+'&longitude='+place.longitude+'&current=temperature_2m,weather_code,pressure_msl&timezone=auto');if(!wx.ok)throw new Error('Не удалось получить прогноз');const wd=await wx.json(),cur=wd.current,code=Number(cur.weather_code);
   const labels=code===0?'Ясно':code<=3?'Переменная облачность':code<=48?'Туман':code<=67?'Дождь':code<=77?'Снег':code<=82?'Ливень':code<=86?'Снегопад':'Гроза';
   const symbols=code===0?'☀️':code<=3?'⛅':code<=48?'🌫️':code<=67?'🌧️':code<=77?'❄️':code<=82?'🌦️':code<=86?'🌨️':'⛈️';
-  if(temp)temp.textContent=Math.round(cur.temperature_2m)+'°C';if(desc)desc.textContent=place.name+(place.country?', '+place.country:'')+' · '+labels;if(icon)icon.textContent=symbols;if(status)status.textContent='Текущая погода · Open-Meteo';
+  if(temp)temp.textContent=Math.round(cur.temperature_2m)+'°C · '+labels;if(desc)desc.textContent=place.name+(place.country?', '+place.country:'')+' · '+Math.round(cur.pressure_msl)+' гПа';if(icon)icon.textContent=symbols;if(status)status.textContent='Текущая погода · Open-Meteo';
   state.lifeNavigator ||= {};state.lifeNavigator.city=city;save();
  }catch(err){if(temp)temp.textContent='Нет данных';if(desc)desc.textContent=err.message||'Ошибка погоды';if(status)status.textContent='Проверь город или подключение к интернету.'}
 }
 
+
+function localDateKey(date){const d=new Date(date);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function smartItemDate(value){if(!value)return null;const d=new Date(value);return Number.isNaN(d.getTime())?null:d}
+function renderSmartFocus(){
+ const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),threeDays=new Date(today);threeDays.setDate(threeDays.getDate()+3);
+ const threeMonths=new Date(today);threeMonths.setMonth(threeMonths.getMonth()+3);
+ const dateEl=document.getElementById('smartTodayDate');if(dateEl)dateEl.textContent=now.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
+ const moon=lifeMoonInfo(now),moonIcon=document.getElementById('smartMoonIcon'),moonPhase=document.getElementById('smartMoonPhase');
+ if(moonIcon)moonIcon.textContent=moon.icon;if(moonPhase)moonPhase.textContent=moon.name;
+ const todayKey=localDateKey(today),todayEvents=(state.events||[]).map((e,i)=>({e,i,date:smartItemDate(e.start||e.date)})).filter(x=>x.date&&localDateKey(x.date)===todayKey).sort((a,b)=>a.date-b.date);
+ const eventHost=document.getElementById('smartTodayEvent');
+ if(eventHost)eventHost.innerHTML=todayEvents.length?todayEvents.map(({e,date})=>'<span class="smart-event-label">СЕГОДНЯ</span> <b>'+esc(e.title||'Событие')+'</b><small>'+date.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+'</small>').join('<span class="smart-event-separator"> · </span>'):'Событий на сегодня нет';
+ const items=[],seen=new Set(),add=(obj,source,index,title,tag,extra={})=>{if(!obj||obj.done)return;const key=source+':'+String(obj.id??index);if(seen.has(key))return;seen.add(key);items.push({obj,source,index,title:String(title||obj.title||'Задача'),tag,...extra})};
+ (state.quickTasks||[]).forEach((t,i)=>add(t,'quick',i,t.title,'Ручная'));
+ (state.events||[]).forEach((e,i)=>{const d=smartItemDate(e.start||e.date);if(!d||d<today||d>threeDays)return;const days=Math.max(0,Math.ceil((new Date(d.getFullYear(),d.getMonth(),d.getDate())-today)/86400000));add(e,'event',i,'До '+(e.title||'события')+' осталось '+days+' дн.','Срочно (≤ 3 дня)',{date:d})});
+ (state.branches||[]).filter(b=>!b.archived&&!lifeBranchCompleted(b)).forEach((b,bi)=>{
+  const raw=b.deadline||b.dueDate||b.targetDate||b.endDate||b.date;
+  const created=smartItemDate(b.createdAt||b.created||b.dateCreated);
+  const deadline=smartItemDate(raw)||(created?new Date(created.getTime()+90*86400000):null);
+  if(!deadline||deadline<today||deadline>threeMonths)return;
+  (b.items||[]).forEach((task,ti)=>{if(items.filter(x=>x.source==='branch'&&x.branchId===b.id).length>=2)return;add(task,'branch',ti,task.title||b.title,'Стратегия (≤ 3 мес)',{branchId:b.id,branchTitle:b.title})});
+ });
+ (state.quickTasks||[]).forEach((t,i)=>{if(t.isPinned&&!t.done)add(t,'quick',i,t.title,'Ручная',{pinned:true})});
+ (state.branches||[]).forEach(b=>(b.items||[]).forEach((t,i)=>{if(t.isPinned&&!t.done)add(t,'branch',i,t.title||b.title,'Ручная',{branchId:b.id,branchTitle:b.title,pinned:true})}));
+ const host=document.getElementById('smartFocusList');if(!host)return;
+ if(!items.length){host.innerHTML='<div class="smart-focus-empty">Пока нет приоритетных задач. Добавь небольшое дело, которое приблизит тебя к важному.</div>'}
+ else host.innerHTML=items.map((x,i)=>'<article class="smart-focus-item '+(x.tag.startsWith('Срочно')?'urgent':'')+(x.obj.isPinned?' pinned':'')+'"><input type="checkbox" data-smart-done="'+i+'" aria-label="Отметить выполненной задачу"><div class="smart-focus-task-copy"><b>'+esc(x.title)+'</b>'+(x.branchTitle?'<small>'+esc(x.branchTitle)+'</small>':'')+'<span class="smart-focus-tag '+(x.tag.startsWith('Срочно')?'urgent-tag':x.tag.startsWith('Стратегия')?'strategy-tag':'manual-tag')+'">'+esc(x.tag)+'</span></div><button type="button" class="smart-pin-button '+(x.obj.isPinned?'active':'')+'" data-smart-pin="'+i+'" aria-label="'+(x.obj.isPinned?'Открепить':'Закрепить')+'" title="'+(x.obj.isPinned?'Открепить':'Закрепить')+'">📌</button></article>').join('');
+ host.querySelectorAll('[data-smart-done]').forEach(el=>el.addEventListener('change',()=>{const x=items[Number(el.dataset.smartDone)];if(!x)return;x.obj.done=true;save()}));
+ host.querySelectorAll('[data-smart-pin]').forEach(el=>el.addEventListener('click',()=>{const x=items[Number(el.dataset.smartPin)];if(!x)return;x.obj.isPinned=!x.obj.isPinned;save()}));
+ const caption=document.getElementById('smartFocusCaption');if(caption)caption.textContent=items.length+' приоритетных задач · ручные дела, ближайшие события и стратегические шаги';
+}
+
 function renderOverview(){
- renderLifeNavigator();
+ renderSmartFocus();
  renderLifeOverviewDashboard();
  renderGoalsPreviewEarly();
  if(document.getElementById('overviewLifeWheel')){renderLifeMapWheel('', 'overviewLifeWheel');const bs=(state.branches||[]).filter(b=>!b.archived),total=bs.reduce((n,b)=>n+b.items.length,0),done=bs.reduce((n,b)=>n+b.items.filter(i=>i.done).length,0),pct=total?Math.round(done/total*100):0;const t=document.getElementById('overviewWheelTasks'),a=document.getElementById('overviewWheelActive'),bar=document.getElementById('overviewWheelProgress'),label=document.getElementById('overviewWheelProgressLabel');if(t)t.textContent=done+'/'+total;if(a)a.textContent=bs.length;if(bar)bar.style.width=pct+'%';if(label)label.textContent='Общий прогресс целей — '+pct+'%';}const all=allItems(),doneAll=all.filter(x=>x.done).length,overall=all.length?Math.round(doneAll/all.length*100):0;const pctEl=document.getElementById('overallPct'),barEl=document.getElementById('overallBar'),countEl=document.getElementById('taskCount'),doneEl=document.getElementById('doneCount');if(pctEl)pctEl.textContent=overall+'%';if(barEl)barEl.style.width=overall+'%';if(countEl)countEl.textContent=all.length+' задач';if(doneEl)doneEl.textContent=doneAll+' выполнено';const ob=document.getElementById('overviewBalance');if(ob){const fy=String(new Date().getFullYear()),baseline=financeYearBaseline(fy),txs=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(fy+'-')),net=txs.reduce((sum,t)=>sum+((t.type==='income'||t.kind==='Доход')?1:-1)*rubValue(t),0),base=baseline.openingBalance+baseline.income-baseline.expense,saved=(state.financeConfig?.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0);ob.textContent=money(base+net-saved)}
