@@ -798,7 +798,7 @@ body{background-color:#f8efe8;background-image:linear-gradient(rgba(248,239,232,
   <div class="card dashboard-link" data-goto="finance" role="link" tabindex="0" aria-label="Открыть финансы"><div class="card-title"><h3>Личный финансовый учёт</h3><span>◉</span></div><div style="font:600 22px Playfair Display;margin:10px 0">Финансовая информация скрыта</div><div class="muted small">Баланс и суммы доступны только внутри раздела «Финансы».</div><button class="btn" data-goto="finance" style="margin-top:14px">Открыть приватный раздел →</button></div>
  </div>
  <div class="card goals-dashboard-card">
-  <div class="goals-dashboard-heading"><div><div class="eyebrow">МОИ НАПРАВЛЕНИЯ</div><button type="button" class="goals-title-link" data-goto="map"><h2>Главные цели</h2><span class="goals-title-arrow">↗</span></button><p>Нажми на название, чтобы открыть Mind Map. Стрелка на карточке раскрывает шаги.</p></div><div class="goals-heading-actions"><span class="goals-count" id="goalsCount"></span><button type="button" class="goal-add-button" id="addMainGoal" aria-label="Добавить новую цель" title="Добавить новую цель">＋</button></div></div>
+  <div class="goals-dashboard-heading"><div><div class="eyebrow">МОИ НАПРАВЛЕНИЯ</div><button type="button" class="goals-title-link" data-goto="map"><h2>Главные цели</h2></button><p>Нажми на название, чтобы открыть Mind Map. Стрелка на карточке раскрывает шаги.</p></div><div class="goals-heading-actions"><span class="goals-count" id="goalsCount"></span><button type="button" class="goal-add-button" id="addMainGoal" aria-label="Добавить новую цель" title="Добавить новую цель">＋</button></div></div>
   <div class="goals-dashboard-grid" id="priorityList"></div><div class="priority-add-row" id="priorityAddRow"></div>
  </div>
  <div class="grid lower-grid">
@@ -1259,7 +1259,7 @@ const renderGoal=branch=>{
  const progress=units?Math.round(done/units*100):0;
  return `<section class="goal-card">
   <div class="goal-heading">
-   <span class="goal-heading-main"><button type="button" class="goal-title-link" data-goto="map" title="Открыть Mind Map"><span class="goal-title">${esc(branch.title.replace(/^.{1,3}/,''))}</span><span class="goal-title-arrow">↗</span></button><span class="goal-meta">${done} из ${units} шагов · ${progress}%</span><span class="goal-progress"><i style="width:${progress}%"></i></span></span>
+   <span class="goal-heading-main"><button type="button" class="goal-title-link" data-goto="map" title="Открыть Mind Map"><span class="goal-title">${esc(branch.title.replace(/^.{1,3}/,''))}</span></button><span class="goal-meta">${done} из ${units} шагов · ${progress}%</span><span class="goal-progress"><i style="width:${progress}%"></i></span></span>
    <button type="button" class="goal-chevron-button" data-goal-toggle="${esc(branch.id)}" aria-expanded="false" aria-label="Показать шаги"><span class="goal-chevron">⌄</span></button>
   </div>
   <div class="goal-task-list" data-goal-tasks="${esc(branch.id)}" hidden>
