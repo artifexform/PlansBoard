@@ -761,13 +761,21 @@ function normalizeState(x){
  return x;
 }
 function load(){
+ let best=null;
  for(const key of [KEY,RECOVERY_KEY]){
-  try{
-   const raw=localStorage.getItem(key);if(!raw)continue;
-   const parsed=normalizeState(JSON.parse(raw));if(parsed)return parsed;
-  }catch(e){try{const raw=localStorage.getItem(key);if(raw)localStorage.setItem('milana_life_space_corrupt_backup',raw)}catch(ignore){}}
+  try{const raw=localStorage.getItem(key);if(!raw)continue;const parsed=normalizeState(JSON.parse(raw));if(parsed&&(!best||Number(parsed._savedAt||0)>Number(best._savedAt||0)))best=parsed}
+  catch(e){try{const raw=localStorage.getItem(key);if(raw)localStorage.setItem('milana_life_space_corrupt_backup',raw)}catch(ignore){}}
  }
- return normalizeState(structuredClone(initial));
+ try{
+  const financeBackup=JSON.parse(localStorage.getItem('milana_life_space_finance_v1')||'null');
+  if(financeBackup&&(!best||Number(financeBackup.savedAt||0)>Number(best._savedAt||0))){
+   best ||= normalizeState(structuredClone(initial));
+   if(financeBackup.financeConfig)best.financeConfig=financeBackup.financeConfig;
+   if(Array.isArray(financeBackup.transactions))best.transactions=financeBackup.transactions;
+   best._savedAt=Number(financeBackup.savedAt||Date.now());
+  }
+ }catch(e){}
+ return best||normalizeState(structuredClone(initial));
 }
 function save(){
  state.uiSettings ||= {};
@@ -775,18 +783,21 @@ function save(){
  if(document.getElementById('financeMonth'))state.uiSettings.financeMonth=document.getElementById('financeMonth').value;
  state.uiSettings.financePrivacy=!!document.getElementById('page-finance')?.classList.contains('privacy-on');
  state.uiSettings.mapScale=scale;state.uiSettings.mapX=tx;state.uiSettings.mapY=ty;
+ state._savedAt=Date.now();
  const serialized=JSON.stringify(state);
  try{
   localStorage.setItem(KEY,serialized);
-  try{localStorage.setItem(RECOVERY_KEY,serialized)}catch(backupError){}
+  if(localStorage.getItem(KEY)!==serialized)throw new Error('Проверка сохранения не пройдена');
+  try{localStorage.setItem(RECOVERY_KEY,serialized)}catch(backupError){console.warn('LIFE SPACE recovery copy unavailable',backupError)}
+  try{localStorage.setItem('milana_life_space_finance_v1',JSON.stringify({savedAt:state._savedAt,financeConfig:state.financeConfig||{},transactions:state.transactions||[]}))}catch(financeBackupError){console.warn('LIFE SPACE finance backup unavailable',financeBackupError)}
   const status=document.getElementById('saveStatus');if(status)status.textContent='Сохранено на устройстве';
  }catch(storageError){
   const status=document.getElementById('saveStatus');if(status)status.textContent='Ошибка сохранения — экспортируй резервную копию';
-  toast('Не удалось сохранить данные. Возможно, переполнено хранилище браузера. Экспортируй резервную копию.');
+  toast('Не удалось записать данные в браузер. Не закрывай страницу: экспортируй резервную копию.');
   console.error('LIFE SPACE storage error',storageError);return false;
  }
- try{renderOverview();renderStats();renderArchive();if(document.getElementById('financeIncome'))renderFinance()}catch(renderError){console.error('LIFE SPACE render after save',renderError);toast('Данные сохранены, но один из блоков не обновился. Перезагрузи страницу.')}
- toast('Изменения сохранены');return true;
+ try{renderOverview();renderStats();renderArchive();if(document.getElementById('financeIncome'))renderFinance()}catch(renderError){console.error('LIFE SPACE render after save',renderError);toast('Данные записаны, но один из блоков не обновился. Перезагрузи страницу.')}
+ return true;
 }
 function toast(s){const t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -881,8 +892,8 @@ function renderSavings(){
  const year=String(document.getElementById('financeYear').value),opening=Number(state.financeConfig?.openingBalance??679611),baseIncome=year==='2026'?1367954:0,baseExpense=year==='2026'?1898085.01:0,yearOps=(state.transactions||[]).filter(t=>(t.date||'').startsWith(year+'-')),allFunds=opening+baseIncome-baseExpense+yearOps.reduce((sum,t)=>sum+((t.type==='income'||t.kind==='Доход')?1:-1)*rubValue(t),0),saved=pots.reduce((sum,p)=>sum+Number(p.balance||0),0),free=allFunds-saved;
  document.getElementById('savingsTotalSummary').innerHTML='<div class="savings-total-head"><span>Все средства</span><strong>'+money(allFunds)+'</strong></div><div class="savings-total-lines"><div><span>Свободный остаток</span><b>'+money(free)+'</b></div><div><span>Во всех копилках</span><b>'+money(saved)+'</b></div></div><p class="muted small">Общий капитал = свободный остаток + все накопления. Переводы между ними не меняют общую сумму.</p>';
 }
-document.getElementById('addSavingsPot').onclick=()=>{const name=document.getElementById('savingsName').value.trim();if(!name){toast('Укажи название копилки');return}state.financeConfig.savingsPots.push({id:'pot'+Date.now(),name,balance:0});document.getElementById('savingsName').value='';save();renderSavings();toast('Копилка создана')};
-document.getElementById('moveSavings').onclick=()=>{const pot=state.financeConfig.savingsPots.find(p=>p.id===document.getElementById('savingsPotSelect').value),amount=Number(document.getElementById('savingsAmount').value),action=document.getElementById('savingsAction').value,rate=currencyRate(financeDisplayCurrency);if(!pot){toast('Сначала создай копилку');return}if(!(amount>0)||!rate){toast('Проверь сумму и курс валюты');return}const rubAmount=amount*rate,currentYear=String(new Date().getFullYear()),currentHistory=FINANCE_HISTORY.find(h=>String(h.year)===currentYear),baseFree=currentHistory?Number(currentHistory.closing):Number(state.financeConfig.openingBalance??679611),currentOps=(state.transactions||[]).filter(t=>(t.date||'').startsWith(currentYear+'-')),available=baseFree+currentOps.reduce((sum,t)=>sum+((t.type==='income'||t.kind==='Доход')?1:-1)*rubValue(t),0)-(state.financeConfig.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0);if(action==='deposit'&&rubAmount>available){toast('Недостаточно свободных средств для такого перевода');return}if(action==='withdraw'&&rubAmount>Number(pot.balance||0)){toast('В копилке недостаточно средств');return}pot.balance=Number(pot.balance||0)+(action==='deposit'?rubAmount:-rubAmount);state.financeConfig.savingsMoves.push({id:'sm'+Date.now(),potId:pot.id,potName:pot.name,action,amount,currency:financeDisplayCurrency,rubAmount,date:new Date().toLocaleDateString('ru-RU')});document.getElementById('savingsAmount').value='';save();renderFinance();toast(action==='deposit'?'Деньги отложены':'Деньги возвращены в доступный остаток')};
+document.getElementById('addSavingsPot').onclick=()=>{const name=document.getElementById('savingsName').value.trim();if(!name){toast('Укажи название копилки');return}const pot={id:'pot'+Date.now(),name,balance:0};state.financeConfig.savingsPots.push(pot);if(!save()){state.financeConfig.savingsPots=state.financeConfig.savingsPots.filter(p=>p.id!==pot.id);return}document.getElementById('savingsName').value='';renderSavings();toast('Копилка сохранена')};
+document.getElementById('moveSavings').onclick=()=>{const pot=state.financeConfig.savingsPots.find(p=>p.id===document.getElementById('savingsPotSelect').value),amount=Number(document.getElementById('savingsAmount').value),action=document.getElementById('savingsAction').value,rate=currencyRate(financeDisplayCurrency);if(!pot){toast('Сначала создай копилку');return}if(!(amount>0)||!rate){toast('Проверь сумму и курс валюты');return}const rubAmount=amount*rate,currentYear=String(new Date().getFullYear()),currentHistory=FINANCE_HISTORY.find(h=>String(h.year)===currentYear),baseFree=currentHistory?Number(currentHistory.closing):Number(state.financeConfig.openingBalance??679611),currentOps=(state.transactions||[]).filter(t=>(t.date||'').startsWith(currentYear+'-')),available=baseFree+currentOps.reduce((sum,t)=>sum+((t.type==='income'||t.kind==='Доход')?1:-1)*rubValue(t),0)-(state.financeConfig.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0);if(action==='deposit'&&rubAmount>available){toast('Недостаточно свободных средств для такого перевода');return}if(action==='withdraw'&&rubAmount>Number(pot.balance||0)){toast('В копилке недостаточно средств');return}const oldBalance=Number(pot.balance||0),move={id:'sm'+Date.now(),potId:pot.id,potName:pot.name,action,amount,currency:financeDisplayCurrency,rubAmount,date:new Date().toLocaleDateString('ru-RU')};pot.balance=oldBalance+(action==='deposit'?rubAmount:-rubAmount);state.financeConfig.savingsMoves.push(move);if(!save()){pot.balance=oldBalance;state.financeConfig.savingsMoves=state.financeConfig.savingsMoves.filter(m=>m.id!==move.id);return}document.getElementById('savingsAmount').value='';renderFinance();toast(action==='deposit'?'Пополнение копилки сохранено':'Снятие из копилки сохранено')};
 function renderEditableCategories(){
  const render=(kind,items)=>items.map((name,i)=>'<div class="finance-cat-row"><span>'+esc(name)+'</span><span class="finance-cat-actions"><button type="button" data-cat-edit="'+kind+'" data-cat-index="'+i+'" aria-label="Переименовать">✎</button><button type="button" data-cat-delete="'+kind+'" data-cat-index="'+i+'" aria-label="Удалить">×</button></span></div>').join('');
  document.getElementById('expenseCategoryList').innerHTML=render('expense',financeExpenseCategories());
