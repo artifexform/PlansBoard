@@ -621,6 +621,7 @@ body{background-color:#f8efe8;background-image:linear-gradient(rgba(248,239,232,
 .priority-change{color:#795652!important;background-color:#fffaf6!important;min-height:36px}.priority-change option{color:#795652;background:#fffaf6}.priority-change:invalid{color:#a1847e!important}
 .priority-remove{display:none!important}
 .priority-archive-heading{margin:12px 0 5px;padding:9px 0 5px;border-top:1px solid rgba(217,170,163,.35);color:#a1847e;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.priority-row.priority-archived{opacity:.68}.priority-row.priority-archived .priority-change{opacity:.75}
+.wish-plan-backdrop{display:none;position:fixed!important;inset:0!important;z-index:99999!important;align-items:center;justify-content:center;overflow:auto}.wish-plan-backdrop.show{display:flex!important}
 </style>
 </head>
 <body>
@@ -1171,14 +1172,16 @@ function wishStarterSteps(wish){
 }
 function openWishPlan(index){
  const wish=state.wishes[index];if(typeof wish!=='string')return;
+ const modal=document.getElementById('wishPlanModal');if(!modal)return;
+ if(modal.parentElement!==document.body)document.body.appendChild(modal);
  activeWishName=wish;state.wishPlans||={};
  if(!Array.isArray(state.wishPlans[wish])){state.wishPlans[wish]=wishStarterSteps(wish).map(text=>({text,done:false}));save()}
  document.getElementById('wishPlanTitle').textContent=wish;
  renderWishPlan();
- document.getElementById('wishPlanModal').classList.add('show');
+ modal.classList.add('show');modal.style.display='flex';modal.style.visibility='visible';modal.style.opacity='1';modal.style.zIndex='99999';
  document.body.style.overflow='hidden';
 }
-function closeWishPlan(){document.getElementById('wishPlanModal').classList.remove('show');document.body.style.overflow='';activeWishName=null;renderWishes();renderOverview()}
+function closeWishPlan(){const modal=document.getElementById('wishPlanModal');modal.classList.remove('show');modal.style.display='none';modal.style.visibility='';modal.style.opacity='';modal.style.zIndex='';document.body.style.overflow='';activeWishName=null;renderWishes();renderOverview()}
 function renderWishPlan(){
  const steps=state.wishPlans?.[activeWishName]||[],done=steps.filter(x=>x.done).length,pct=steps.length?Math.round(done/steps.length*100):0;
  document.getElementById('wishPlanPercent').textContent=pct+'%';
@@ -1189,7 +1192,7 @@ function renderWishPlan(){
  document.querySelectorAll('[data-remove-wish-step]').forEach(el=>el.onclick=()=>{state.wishPlans[activeWishName].splice(+el.dataset.removeWishStep,1);save();renderWishPlan()});
 }
 function addWishPlanStep(text){const v=String(text||'').trim();if(!v||!activeWishName)return;state.wishPlans[activeWishName]||=[];state.wishPlans[activeWishName].push({text:v,done:false});save();renderWishPlan()}
-function renderWishes(){document.getElementById('wishesList').innerHTML=state.wishes.map((w,i)=>{const p=state.wishPlans[w]||[],done=p.filter(x=>x.done).length,pct=p.length?Math.round(done/p.length*100):0;return `<div class="wish-full-row"><button type="button" class="wish-open-row" data-open-wish="${i}"><span class="wish-row-heart">♡</span><span class="wish-row-main"><b>${esc(w)}</b><small>${p.length?`${done} из ${p.length} шагов · ${pct}%`:'План реализации ещё не создан'}</small>${p.length?`<span class="wish-row-progress"><i style="width:${pct}%"></i></span>`:''}</span><span class="wish-row-chevron">›</span></button><button class="delete" data-wish="${i}" aria-label="Удалить желание">×</button></div>`}).join('')||'<p class="muted small">Пока нет желаний. Добавь первое выше.</p>';document.querySelectorAll('[data-wish]').forEach(x=>x.onclick=()=>{const w=state.wishes[+x.dataset.wish];if(confirm('Удалить желание и его план реализации?')){state.wishes.splice(+x.dataset.wish,1);delete state.wishPlans[w];save();renderWishes();renderOverview()}});document.querySelectorAll('[data-open-wish]').forEach(x=>x.onclick=e=>{e.stopPropagation();openWishPlan(+x.currentTarget.dataset.openWish)})}
+function renderWishes(){document.getElementById('wishesList').innerHTML=state.wishes.map((w,i)=>{const p=state.wishPlans[w]||[],done=p.filter(x=>x.done).length,pct=p.length?Math.round(done/p.length*100):0;return `<div class="wish-full-row"><button type="button" class="wish-open-row" data-open-wish="${i}"><span class="wish-row-heart">♡</span><span class="wish-row-main"><b>${esc(w)}</b><small>${p.length?`${done} из ${p.length} шагов · ${pct}%`:'План реализации ещё не создан'}</small>${p.length?`<span class="wish-row-progress"><i style="width:${pct}%"></i></span>`:''}</span><span class="wish-row-chevron">›</span></button><button class="delete" data-wish="${i}" aria-label="Удалить желание">×</button></div>`}).join('')||'<p class="muted small">Пока нет желаний. Добавь первое выше.</p>';document.querySelectorAll('[data-wish]').forEach(x=>x.onclick=()=>{const w=state.wishes[+x.dataset.wish];if(confirm('Удалить желание и его план реализации?')){state.wishes.splice(+x.dataset.wish,1);delete state.wishPlans[w];save();renderWishes();renderOverview()}});document.querySelectorAll('[data-open-wish]').forEach(x=>{x.onclick=e=>{e.preventDefault();e.stopPropagation();openWishPlan(Number(x.dataset.openWish))}})}
 function renderJournal(){document.getElementById('journalList').innerHTML=state.journal.map(j=>`<div class="list-row"><span><b>${esc(j.mood)}</b><small>${esc(j.text)} · ${esc(j.date)}</small></span></div>`).join('')}
 function renderStats(){const total=allItems().length;document.getElementById('statTotal').textContent=total+' задач';document.getElementById('branchStats').innerHTML=state.branches.map(b=>`<div class="metric-row"><span>${esc(b.title)}</span><b>${pct(b)}%</b></div><div class="progress"><i style="width:${pct(b)}%;background:${b.color}"></i></div>`).join('<div style="height:12px"></div>')}
 function renderArchive(){const done=allItems().filter(x=>x.done);document.getElementById('archiveList').innerHTML=done.length?done.map(x=>`<div class="list-row"><span><b>${esc(x.title)}</b><small>${esc(x.branch.title)}</small></span><span class="pill">Выполнено</span></div>`).join(''):'Здесь появятся отмеченные выполненными задачи.'}
@@ -1227,7 +1230,7 @@ function setVoiceUI(on,msg){isListening=on;voiceBtn.textContent=on?'■ Оста
 voiceBtn.onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast('В этом браузере нет распознавания речи. Попробуй Chrome.');return}if(isListening){speechRecognition?.stop();setVoiceUI(false,'Диктовка остановлена');return}speechRecognition=new SR();speechRecognition.lang='ru-RU';speechRecognition.continuous=true;speechRecognition.interimResults=true;let finalText='';speechRecognition.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)finalText+=t+' ';else interim+=t}voiceInput.value=(voiceInput.dataset.voiceBase||'')+finalText+interim};speechRecognition.onerror=e=>{setVoiceUI(false,'Не удалось распознать речь');document.getElementById('voiceHint').textContent='Проверь разрешение на микрофон и настройки браузера: '+e.error};speechRecognition.onend=()=>{voiceInput.dataset.voiceBase=voiceInput.value.trim()?voiceInput.value.trim()+' ':'';setVoiceUI(false,'Диктовка завершена')};voiceInput.dataset.voiceBase=voiceInput.value.trim()?voiceInput.value.trim()+' ':'';try{speechRecognition.start();setVoiceUI(true)}catch(e){setVoiceUI(false,'Не удалось запустить микрофон')}};
 document.getElementById('clearNote').onclick=()=>{voiceInput.value='';voiceInput.dataset.voiceBase='';};
 
-document.addEventListener('click',e=>{const trigger=e.target.closest('[data-open-wish]');if(trigger){e.preventDefault();e.stopPropagation();openWishPlan(+trigger.dataset.openWish)}});
+document.body.addEventListener('click',e=>{const trigger=e.target.closest('[data-open-wish]');if(trigger){e.preventDefault();e.stopPropagation();openWishPlan(Number(trigger.dataset.openWish))}});
 document.getElementById('closeWishPlan').onclick=closeWishPlan;
 document.getElementById('closeWishPlanBottom').onclick=closeWishPlan;
 document.getElementById('wishPlanModal').addEventListener('click',e=>{if(e.target.id==='wishPlanModal')closeWishPlan()});
