@@ -984,6 +984,12 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
 .life-overview-sphere i{background:#eee3df;overflow:hidden}.life-overview-sphere em{background:#b9828b}
 @media(max-width:700px){.life-overview-totals{grid-template-columns:repeat(2,minmax(0,1fr))}.life-overview-spheres{grid-template-columns:minmax(0,1fr)}.life-overview-heading .btn{width:100%}}
 
+
+.life-history-table{overflow-x:auto;width:100%}
+.life-history-header,.life-history-row{display:grid;grid-template-columns:100px repeat(8,minmax(44px,1fr));gap:4px;min-width:470px;padding:8px 0;border-bottom:1px solid var(--line);font-size:11px;text-align:center}
+.life-history-header{font-weight:700;color:#947a74}.life-history-header span:first-child,.life-history-row time{text-align:left}
+.life-history-row b{font-variant-numeric:tabular-nums;color:#9c7379}
+
 </style>
 </head>
 <body>
@@ -1155,6 +1161,7 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
   <section class="card journal-wheel-card"><div class="journal-section-head"><div><div class="eyebrow">МОЁ КОЛЕСО ЖИЗНИ</div><h2>Баланс сфер</h2><p>Оцени каждую сферу от 1 до 10 — не для идеальной оценки, а чтобы увидеть свою картину сейчас.</p></div><span class="journal-round-icon">✿</span></div><div class="wheel-wrap"><svg id="lifeWheel" viewBox="0 0 520 520" role="img" aria-label="Колесо жизненного баланса"></svg></div><div class="wheel-footer"><span>1 — совсем не устраивает</span><span>10 — полностью устраивает</span></div><div class="wheel-overall"><div><span>Средняя оценка баланса</span><small id="wheelBalanceLabel">Твоя картина на сегодня</small></div><b id="wheelAverage">—</b></div></section>
   <section class="card journal-spheres-card"><div class="journal-section-head"><div><div class="eyebrow">МОЯ ОЦЕНКА</div><h2>8 сфер жизни</h2><p>Нажми на оценку или передвинь ползунок. Колесо обновится автоматически.</p></div></div><div class="sphere-list" id="sphereList"></div></section>
  </div>
+ <section class="card life-wheel-history-card"><div class="journal-section-head"><div><div class="eyebrow">ДИНАМИКА</div><h2>История колеса баланса</h2><p>Сравнивай оценки сфер по датам. Запись обновляется при изменении оценки.</p></div></div><div id="lifeWheelHistory"></div></section>
  <section class="card journal-checkin-card"><div class="journal-section-head"><div><div class="eyebrow">СЕГОДНЯ</div><h2>Как я себя чувствую?</h2><p>Небольшая отметка о состоянии — без правильных и неправильных ответов.</p></div><span class="journal-round-icon">♡</span></div><div class="journal-checkin-grid"><div class="field"><label for="moodInput">Настроение</label><select id="moodInput"><option>Спокойно</option><option>Воодушевлённо</option><option>Радостно</option><option>Устала</option><option>Тревожно</option><option>Грустно</option><option>По-разному</option></select></div><div class="field"><label for="energyInput">Уровень энергии</label><select id="energyInput"><option value="5">Средний</option><option value="1">Очень низкий</option><option value="2">Низкий</option><option value="3">Ниже среднего</option><option value="4">Пониженный</option><option value="6">Выше среднего</option><option value="7">Хороший</option><option value="8">Высокий</option><option value="9">Очень высокий</option><option value="10">Максимальный</option></select></div></div><div class="field"><label for="journalInput">Что сегодня важно отметить?</label><textarea id="journalInput" placeholder="Что меня поддержало? Что забрало силы? Чего мне сейчас хочется?"></textarea></div><div class="journal-form-footer"><span class="muted small">Запись останется в твоей личной истории</span><button class="btn primary" id="saveJournal">Сохранить запись</button></div></section>
  <section class="card journal-history-card"><div class="journal-section-head"><div><div class="eyebrow">МОИ ЗАМЕТКИ</div><h2>История состояния</h2><p>Возвращайся к записям и замечай изменения со временем.</p></div></div><div id="journalList" class="journal-history-list"></div></section>
 </section>
@@ -1321,6 +1328,11 @@ function normalizeState(x){
  x.wishPlans=x.wishPlans&&typeof x.wishPlans==='object'?x.wishPlans:{};
  x.journal=Array.isArray(x.journal)?x.journal:[];
  x.wheelScores=x.wheelScores&&typeof x.wheelScores==='object'?x.wheelScores:{};
+ x.wheelHistory=Array.isArray(x.wheelHistory)?x.wheelHistory:[];
+ x.wishSphereMap=x.wishSphereMap&&typeof x.wishSphereMap==='object'?x.wishSphereMap:{};
+ x.uiSettings=x.uiSettings&&typeof x.uiSettings==='object'?x.uiSettings:{};
+ x.uiSettings.expandedLifeGoals=Array.isArray(x.uiSettings.expandedLifeGoals)?x.uiSettings.expandedLifeGoals:[];
+
  x.transactions=Array.isArray(x.transactions)?x.transactions:[];
  x.done=Array.isArray(x.done)?x.done:[];
  x.financeConfig=x.financeConfig&&typeof x.financeConfig==='object'?x.financeConfig:{openingBalance:679611};
@@ -1496,6 +1508,7 @@ function renderGoalsPreviewEarly(){
  }).join('');
 }
 function renderOverview(){
+ renderLifeOverviewDashboard();
  renderGoalsPreviewEarly();
  if(document.getElementById('overviewLifeWheel')){renderLifeMapWheel('', 'overviewLifeWheel');const bs=(state.branches||[]).filter(b=>!b.archived),total=bs.reduce((n,b)=>n+b.items.length,0),done=bs.reduce((n,b)=>n+b.items.filter(i=>i.done).length,0),pct=total?Math.round(done/total*100):0;const t=document.getElementById('overviewWheelTasks'),a=document.getElementById('overviewWheelActive'),bar=document.getElementById('overviewWheelProgress'),label=document.getElementById('overviewWheelProgressLabel');if(t)t.textContent=done+'/'+total;if(a)a.textContent=bs.length;if(bar)bar.style.width=pct+'%';if(label)label.textContent='Общий прогресс целей — '+pct+'%';}const all=allItems(),doneAll=all.filter(x=>x.done).length,overall=all.length?Math.round(doneAll/all.length*100):0;const pctEl=document.getElementById('overallPct'),barEl=document.getElementById('overallBar'),countEl=document.getElementById('taskCount'),doneEl=document.getElementById('doneCount');if(pctEl)pctEl.textContent=overall+'%';if(barEl)barEl.style.width=overall+'%';if(countEl)countEl.textContent=all.length+' задач';if(doneEl)doneEl.textContent=doneAll+' выполнено';const ob=document.getElementById('overviewBalance');if(ob){const fy=String(new Date().getFullYear()),txs=(state.transactions||[]).filter(t=>(t.date||'').startsWith(fy)),net=txs.reduce((s,t)=>s+(t.type==='income'?1:-1)*rubValue(t),0),base=FINANCE_HISTORY.find(h=>String(h.year)===fy)?.closing??Number(state.financeConfig?.openingBalance??679611),saved=(state.financeConfig?.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0);ob.textContent=money(base+net-saved)}
 const wishPreview=document.getElementById('wishPreview');if(wishPreview){wishPreview.innerHTML=(state.wishes||[]).length?state.wishes.map((w,i)=>`<button type="button" class="wish-preview-item" data-open-wish="${i}" aria-label="Открыть план: ${esc(w)}"><span class="wish-preview-number">${i+1}</span><span>${esc(w)}</span><span class="wish-preview-arrow">›</span></button>`).join(''):'<div class="wish-preview-empty">Пока нет желаний — добавь первое</div>'}
@@ -1606,6 +1619,54 @@ const LIFE_AREAS=[
 ];
 const DEFAULT_AREA_BY_BRANCH={travel:'rest',work:'career',logistics:'home',space:'home',wellbeing:'health',finance:'finance'};
 function areaForBranch(branch){return LIFE_AREAS.some(a=>a.id===branch.sphere)?branch.sphere:(DEFAULT_AREA_BY_BRANCH[branch.id]||'growth')}
+
+function classifyWishArea(wish){
+ const t=String(wish||'').toLowerCase();
+ if(/здоров|спорт|сон|питани|врач|самочувств|трениров/.test(t))return 'health';
+ if(/деньг|финанс|доход|накоп|бюджет|ипотек|зарплат|свобод/.test(t))return 'finance';
+ if(/работ|карьер|студи|дизайн|клиент|заказ|маркетплейс|ozon|wildberries|портфолио|бизнес|кондитер/.test(t))return 'career';
+ if(/обуч|курс|навык|развити|книг|язык|психолог|образован/.test(t))return 'growth';
+ if(/поезд|путеше|вьетнам|камбодж|таиланд|отдых|отпуск|билет|зимовк/.test(t))return 'rest';
+ if(/дом|квартир|жиль|ремонт|интерьер|пространств/.test(t))return 'home';
+ if(/отношен|партн|друз|общени|знакомств|любов/.test(t))return 'relations';
+ if(/семь|родител|мам|пап|родствен|дет/.test(t))return 'family';
+ return 'growth';
+}
+function wishAreaFor(wish){
+ state.wishSphereMap ||= {};
+ if(!state.wishSphereMap[wish])state.wishSphereMap[wish]=classifyWishArea(wish);
+ return state.wishSphereMap[wish];
+}
+function setLifeAreaScore(id,value){
+ const v=Math.max(1,Math.min(10,Number(value)||1));
+ state.wheelScores ||= {};state.wheelScores[id]=v;
+ state.wheelHistory ||= [];
+ const date=new Date(),dateKey=date.toISOString().slice(0,10),last=state.wheelHistory[state.wheelHistory.length-1];
+ const scores=Object.fromEntries(LIFE_AREAS.map(a=>[a.id,Math.max(1,Math.min(10,Number(state.wheelScores[a.id]??5)))]));
+ if(last&&last.date===dateKey){last.scores=scores;last.updatedAt=Date.now();last.dateLabel=date.toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'})}
+ else state.wheelHistory.push({date:dateKey,dateLabel:date.toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'}),updatedAt:Date.now(),scores});
+ if(state.wheelHistory.length>180)state.wheelHistory=state.wheelHistory.slice(-180);
+ save();renderWheel();renderMap();renderOverview();
+}
+function renderLifeOverviewDashboard(){
+ const total=document.getElementById('lifeOverviewTotals'),cards=document.getElementById('overviewSphereCards');if(!total||!cards)return;
+ const all=state.branches||[],items=all.flatMap(b=>(b.items||[]).flatMap(it=>[it,...(it.subtasks||[])])),done=items.filter(x=>x.done).length;
+ const active=all.filter(b=>!b.archived&&!isGoalCompleted(b)).length,wishes=(state.wishes||[]).length,archived=all.filter(b=>b.archived||isGoalCompleted(b)).length;
+ total.innerHTML=[['Активные цели',active],['Активные задачи',items.length-done],['Желания',wishes],['В архиве',archived+done]].map(([l,v])=>'<div class="life-overview-total"><b>'+v+'</b><span>'+l+'</span></div>').join('');
+ cards.innerHTML=LIFE_AREAS.map(a=>{
+  const bs=all.filter(b=>areaForBranch(b)===a.id&&!b.archived&&!isGoalCompleted(b)),ws=(state.wishes||[]).filter(w=>wishAreaFor(w)===a.id);
+  const its=all.filter(b=>areaForBranch(b)===a.id).flatMap(b=>(b.items||[]).flatMap(it=>[it,...(it.subtasks||[])])),d=its.filter(x=>x.done).length;
+  const score=Number(computedLifeScores().find(x=>x.id===a.id)?.score||5);
+  return '<button type="button" class="life-overview-sphere" data-overview-sphere="'+a.id+'"><span class="life-overview-sphere-top"><b>'+a.name+'</b><strong>'+score.toFixed(1)+'/10</strong></span><small>'+bs.length+' целей · '+ws.length+' желаний · '+d+'/'+its.length+' шагов</small><i><em style="width:'+(its.length?Math.round(d/its.length*100):0)+'%"></em></i></button>';
+ }).join('');
+ cards.querySelectorAll('[data-overview-sphere]').forEach(b=>b.onclick=()=>{goto('map');setTimeout(()=>document.getElementById('life-area-'+b.dataset.overviewSphere)?.scrollIntoView({behavior:'smooth',block:'start'}),80)});
+}
+function renderLifeWheelHistory(){
+ const host=document.getElementById('lifeWheelHistory');if(!host)return;
+ const rows=(state.wheelHistory||[]).slice(-12).reverse();
+ host.innerHTML=rows.length?'<div class="life-history-table"><div class="life-history-header"><span>Дата</span>'+LIFE_AREAS.map(a=>'<span>'+a.short+'</span>').join('')+'</div>'+rows.map(r=>'<div class="life-history-row"><time>'+esc(r.dateLabel||r.date||'')+'</time>'+LIFE_AREAS.map(a=>'<b>'+Number(r.scores?.[a.id]??5).toFixed(0)+'</b>').join('')+'</div>').join('')+'</div>':'<p class="muted small">Пока нет сохранённых измерений. Измени оценку хотя бы одной сферы — первая запись появится здесь.</p>';
+}
+
 function lifeDiaryScore(){
  const recent=(state.journal||[]).filter(j=>j.createdAt&&Date.now()-Number(j.createdAt)<=30*86400000).slice(0,10);
  if(!recent.length)return null;
@@ -1912,15 +1973,8 @@ function renderWheel(updateControls=true){
   list.innerHTML=WHEEL_SPHERES.map((sp,i)=>{const v=vals[i];return `<div class="sphere-row" style="--sphere-color:${sp.color}"><div class="sphere-row-top"><span class="sphere-dot" style="background:${sp.color}"></span><b>${sp.name}</b><output data-sphere-value="${sp.id}">${v}/10</output></div><div class="sphere-score-buttons" role="group" aria-label="Оценка сферы ${sp.name} от 1 до 10">${Array.from({length:10},(_,n)=>`<button type="button" data-sphere-pick="${sp.id}" data-score="${n+1}" class="${v===n+1?'active':''}" aria-pressed="${v===n+1}" aria-label="${n+1} из 10">${n+1}</button>`).join('')}</div><div class="sphere-range-wrap"><span>1</span><input type="range" min="1" max="10" step="1" value="${v}" data-sphere-score="${sp.id}" style="--sphere-color:${sp.color}" aria-label="Оценка сферы ${sp.name}"><span>10</span></div><div class="sphere-hint">${v<=3?'Сфера требует внимания':v<=6?'Есть пространство для улучшений':v<=8?'В целом устраивает':'Сейчас это твоя сильная сторона'}</div></div>`}).join('');
  }
 }
-function setWheelScore(id,value){
- const v=Math.max(1,Math.min(10,Number(value)||1));
- state.wheelScores ||= {};state.wheelScores[id]=v;
- renderWheel(false);
- const out=document.querySelector('[data-sphere-value="'+id+'"]');if(out)out.textContent=v+'/10';
- const row=document.querySelector('[data-sphere-score="'+id+'"]')?.closest('.sphere-row')||document.querySelector('[data-sphere-pick="'+id+'"]').closest('.sphere-row');
- if(row){const hint=row.querySelector('.sphere-hint');if(hint)hint.textContent=v<=3?'Сфера требует внимания':v<=6?'Есть пространство для улучшений':v<=8?'В целом устраивает':'Сейчас это твоя сильная сторона';row.querySelectorAll('[data-sphere-pick]').forEach(b=>{const active=Number(b.dataset.score)===v;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))})}
- save();
-}
+function setWheelScore(id,value){setLifeAreaScore(id,value)}
+
 document.getElementById('sphereList')?.addEventListener('input',e=>{
  const input=e.target.closest('[data-sphere-score]');if(input)setWheelScore(input.dataset.sphereScore,input.value);
 });
@@ -1935,7 +1989,9 @@ document.getElementById('lifeWheel')?.addEventListener('click',e=>{
  const radius=Math.hypot(local.x-260,local.y-260);
  setWheelScore(sp.id,Math.max(1,Math.min(10,Math.round(radius/164*10))));
 });
-function renderJournal(){const d=new Date();document.getElementById('journalToday').textContent=d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});renderWheel();document.getElementById('journalList').innerHTML=state.journal.length?[...state.journal].reverse().map(j=>`<article class="journal-entry"><div class="journal-entry-top"><b>${esc(j.mood||'Запись')}</b><time>${esc(j.date||'')}</time></div><div class="journal-entry-meta">${j.energy?'Энергия: '+esc(j.energy)+'/10':''}</div><p>${esc(j.text||'')}</p></article>`).join(''):'<div class="journal-empty">Пока нет записей. Первая заметка может быть совсем короткой.</div>'}
+function renderJournal(){const d=new Date();document.getElementById('journalToday').textContent=d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});renderWheel();document.getElementById('journalList').innerHTML=state.journal.length?[...state.journal].reverse().map(j=>`<article class="journal-entry"><div class="journal-entry-top"><b>${esc(j.mood||'Запись')}</b><time>${esc(j.date||'')}</time></div><div class="journal-entry-meta">${j.energy?'Энергия: '+esc(j.energy)+'/10':''}</div><p>${esc(j.text||'')}</p></article>`).join(''):'<div class="journal-empty">Пока нет записей. Первая заметка может быть совсем короткой.</div>'
+ renderLifeWheelHistory();
+}
 function renderStats(){const total=allItems().length;document.getElementById('statTotal').textContent=total+' задач';document.getElementById('branchStats').innerHTML=state.branches.map(b=>`<div class="metric-row"><span>${esc(b.title)}</span><b>${pct(b)}%</b></div><div class="progress"><i style="width:${pct(b)}%;background:${b.color}"></i></div>`).join('<div style="height:12px"></div>')}
 function renderArchive(){const done=allItems().filter(x=>x.done);document.getElementById('archiveList').innerHTML=done.length?done.map(x=>`<div class="list-row"><span><b>${esc(x.title)}</b><small>${esc(x.branch.title)}</small></span><span class="pill">Выполнено</span></div>`).join(''):'Здесь появятся отмеченные выполненными задачи.'}
 function renderAll(){renderOverview();renderMap();renderEvents();renderTransactions();renderNotes();renderWishes();renderJournal();renderStats();renderArchive()}
