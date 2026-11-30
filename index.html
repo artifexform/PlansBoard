@@ -775,6 +775,15 @@ body{background-color:#f8efe8;background-image:linear-gradient(rgba(248,239,232,
 .goal-management-actions .goal-delete-button{color:#a76f70;border-color:#e7c8c3}
 @media(max-width:520px){.goal-management-actions{justify-content:stretch}.goal-management-actions button{flex:1;padding:9px 8px;font-size:11px}}
 
+
+#page-journal .sphere-score-buttons{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin:0 0 11px}
+#page-journal .sphere-score-buttons button{min-width:0;height:27px;padding:0;border:1px solid #ead7d0;border-radius:8px;background:#fffaf6;color:#9a7771;font:500 10px Inter,sans-serif;cursor:pointer;transition:background .15s,border-color .15s,color .15s,transform .15s}
+#page-journal .sphere-score-buttons button:hover{border-color:#c58b8b;background:#f8ece7;transform:translateY(-1px)}
+#page-journal .sphere-score-buttons button.active{background:#bd8582;border-color:#bd8582;color:#fff;box-shadow:0 2px 7px rgba(141,91,89,.18)}
+#page-journal #lifeWheel [data-wheel-index]{cursor:pointer;transition:fill-opacity .15s}
+#page-journal #lifeWheel [data-wheel-index]:hover{fill-opacity:.58}
+#page-journal .wheel-wrap{min-height:360px}
+@media(max-width:600px){#page-journal .sphere-score-buttons{gap:3px}#page-journal .sphere-score-buttons button{height:25px;font-size:9px}}
 </style>
 </head>
 <body>
@@ -1535,7 +1544,11 @@ function renderWheel(updateControls=true){
 function setWheelScore(id,value){
  const v=Math.max(1,Math.min(10,Number(value)||1));
  state.wheelScores ||= {};state.wheelScores[id]=v;
- renderWheel(true);save();
+ renderWheel(false);
+ const out=document.querySelector('[data-sphere-value="'+id+'"]');if(out)out.textContent=v+'/10';
+ const row=document.querySelector('[data-sphere-score="'+id+'"]')?.closest('.sphere-row')||document.querySelector('[data-sphere-pick="'+id+'"]').closest('.sphere-row');
+ if(row){const hint=row.querySelector('.sphere-hint');if(hint)hint.textContent=v<=3?'Сфера требует внимания':v<=6?'Есть пространство для улучшений':v<=8?'В целом устраивает':'Сейчас это твоя сильная сторона';row.querySelectorAll('[data-sphere-pick]').forEach(b=>{const active=Number(b.dataset.score)===v;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))})}
+ save();
 }
 document.getElementById('sphereList')?.addEventListener('input',e=>{
  const input=e.target.closest('[data-sphere-score]');if(input)setWheelScore(input.dataset.sphereScore,input.value);
