@@ -679,6 +679,29 @@ body{background-color:#f8efe8;background-image:linear-gradient(rgba(248,239,232,
 @media(max-width:1050px){.goals-dashboard-grid,#priorityList{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.goals-dashboard-card{padding:17px}.goals-dashboard-heading{align-items:flex-start}.goals-dashboard-heading h2{font-size:22px}.goals-dashboard-grid,#priorityList{grid-template-columns:1fr}.goal-heading{min-height:90px;padding:14px}.lower-grid{grid-template-columns:1fr}}
 
+
+.goal-task-group{padding:8px 0 7px;border-top:1px solid rgba(217,170,163,.17)}
+.goal-task-group:first-child{border-top:0}
+.goal-subtasks{margin:0 0 0 28px;padding:3px 0 0 11px;border-left:1px solid rgba(217,170,163,.35);display:grid;gap:3px}
+.goal-subtask{display:flex;align-items:flex-start;gap:8px;padding:6px 5px;color:#8f716d;font-size:11px;line-height:1.45;cursor:pointer}
+.goal-subtask input{width:14px;height:14px;flex:0 0 14px;margin:1px 0 0;accent-color:#b77e83}
+.goal-subtask.done span{text-decoration:line-through;opacity:.55}
+.goal-add-subtask{justify-self:start;margin:3px 0 4px 26px;padding:4px 8px;border:0;border-radius:8px;background:transparent;color:#b17d7d;font-size:10px;cursor:pointer}
+.goal-add-subtask:hover{background:#f8eeea}
+.goal-subtask-form{display:flex;gap:6px;margin:4px 0 5px 5px}
+.goal-subtask-form[hidden]{display:none}
+.goal-subtask-form input{flex:1;min-width:0;border:1px solid #ead5ce;border-radius:9px;padding:8px 10px;background:#fffdfa;color:#795652;font:11px Inter,sans-serif}
+.goal-subtask-form button{border:1px solid #d9aaa3;border-radius:9px;padding:7px 10px;background:#f5e5e1;color:#795652;font-size:10px}
+.goals-archive{grid-column:1/-1;margin-top:8px;border-top:1px solid #efddd6;padding-top:10px}
+.goals-archive summary{cursor:pointer;list-style:none;color:#a1847e;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:7px 2px}
+.goals-archive summary::-webkit-details-marker{display:none}
+.goals-archive summary:after{content:'＋';float:right;color:#b77e83}
+.goals-archive[open] summary:after{content:'−'}
+.goals-archive summary span{margin-left:7px;padding:3px 7px;border-radius:20px;background:#f7ece8}
+.goals-archive-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-top:8px}
+@media(max-width:1050px){.goals-archive-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.goals-archive-list{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -1084,30 +1107,53 @@ document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>goto(b.dataset
 document.getElementById('homeLogo')?.addEventListener('click',()=>{goto('overview');window.scrollTo({top:0,behavior:'smooth'})});document.querySelectorAll('[data-goto]').forEach(b=>{b.onclick=e=>{if(e.target.closest('button,input,a,label,select,textarea'))return;goto(b.dataset.goto)};if(b.classList.contains('dashboard-link'))b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goto(b.dataset.goto)}}});
 function renderOverview(){const a=allItems(),d=a.filter(x=>x.done).length,p=a.length?Math.round(d/a.length*100):0;document.getElementById('overallPct').textContent=p+'%';document.getElementById('overallBar').style.width=p+'%';document.getElementById('taskCount').textContent=a.length+' задач';document.getElementById('doneCount').textContent=d+' выполнено';const ob=document.getElementById('overviewBalance');if(ob){const fy=String(new Date().getFullYear()),txs=(state.transactions||[]).filter(t=>(t.date||'').startsWith(fy)),net=txs.reduce((s,t)=>s+(t.type==='income'?1:-1)*rubValue(t),0),base=FINANCE_HISTORY.find(h=>String(h.year)===fy)?.closing??Number(state.financeConfig?.openingBalance??679611),saved=(state.financeConfig?.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0);ob.textContent=money(base+net-saved)}
 const wishPreview=document.getElementById('wishPreview');if(wishPreview){wishPreview.innerHTML=(state.wishes||[]).length?state.wishes.map((w,i)=>`<button type="button" class="wish-preview-item" data-open-wish="${i}" aria-label="Открыть план: ${esc(w)}"><span class="wish-preview-number">${i+1}</span><span>${esc(w)}</span><span class="wish-preview-arrow">›</span></button>`).join(''):'<div class="wish-preview-empty">Пока нет желаний — добавь первое</div>'}const upcoming=[...state.events].sort((a,b)=>(a.date||a.start||'').localeCompare(b.date||b.start||'')).slice(0,4);document.getElementById('upcomingList').innerHTML=upcoming.length?upcoming.map(e=>`<button type="button" class="mini-item upcoming-event" data-open-event="${state.events.indexOf(e)}"><span class="mini-icon"><img src="images/calendar.png" alt=""></span><span class="upcoming-event-copy"><b>${esc(e.title||'Без названия')}</b><span class="muted small">${esc(e.date||e.start||'Без даты')} · ${esc(e.detail||e.description||'')}</span></span><span class="upcoming-event-arrow">›</span></button>`).join(''):'<span class="muted small">Пока нет событий</span>';
-const goals=state.branches||[];document.getElementById('goalsCount').textContent=goals.length+' целей';
-document.getElementById('priorityList').innerHTML=goals.length?goals.map((branch,bi)=>{
- const total=branch.items.length,done=branch.items.filter(item=>item.done).length,progress=total?Math.round(done/total*100):0;
+const goals=state.branches||[];
+goals.forEach(branch=>branch.items.forEach(item=>{if(!Array.isArray(item.subtasks))item.subtasks=[]}));
+const renderGoal=branch=>{
+ const units=branch.items.reduce((n,item)=>n+1+(item.subtasks||[]).length,0);
+ const done=branch.items.reduce((n,item)=>n+(item.done?1:0)+(item.subtasks||[]).filter(x=>x.done).length,0);
+ const progress=units?Math.round(done/units*100):0;
  return `<section class="goal-card">
   <button type="button" class="goal-heading" data-goal-toggle="${esc(branch.id)}" aria-expanded="false">
-   <span class="goal-heading-main"><span class="goal-title">${esc(branch.title.replace(/^.{1,3}/,''))}</span><span class="goal-meta">${done} из ${total} задач · ${progress}%</span><span class="goal-progress"><i style="width:${progress}%"></i></span></span>
+   <span class="goal-heading-main"><span class="goal-title">${esc(branch.title.replace(/^.{1,3}/,''))}</span><span class="goal-meta">${done} из ${units} шагов · ${progress}%</span><span class="goal-progress"><i style="width:${progress}%"></i></span></span>
    <span class="goal-chevron">⌄</span>
   </button>
   <div class="goal-task-list" data-goal-tasks="${esc(branch.id)}" hidden>
-   ${total?branch.items.map((item,i)=>`<label class="goal-task ${item.done?'done':''}"><input type="checkbox" data-goal-task="${esc(branch.id)}:${i}" ${item.done?'checked':''}><span class="goal-task-copy"><b>${esc(item.title)}</b>${item.note?`<small>${esc(item.note)}</small>`:''}</span></label>`).join(''):'<div class="muted small">Пока нет задач. Добавь их в Mind Map.</div>'}
+   ${branch.items.length?branch.items.map((item,i)=>`<div class="goal-task-group">
+    <label class="goal-task ${item.done?'done':''}"><input type="checkbox" data-goal-task="${esc(branch.id)}:${i}" ${item.done?'checked':''}><span class="goal-task-copy"><b>${esc(item.title)}</b>${item.note?`<small>${esc(item.note)}</small>`:''}</span></label>
+    <div class="goal-subtasks">
+     ${(item.subtasks||[]).map((sub,si)=>`<label class="goal-subtask ${sub.done?'done':''}"><input type="checkbox" data-goal-subtask="${esc(branch.id)}:${i}:${si}" ${sub.done?'checked':''}><span>${esc(typeof sub==='string'?sub:sub.title||'Подзадача')}</span></label>`).join('')}
+     <button type="button" class="goal-add-subtask" data-subtask-add="${esc(branch.id)}:${i}">＋ Добавить подзадачу</button>
+     <form class="goal-subtask-form" data-subtask-form="${esc(branch.id)}:${i}" hidden><input type="text" maxlength="180" placeholder="Название подзадачи" required><button type="submit">Добавить</button></form>
+    </div>
+   </div>`).join(''):'<div class="muted small">Пока нет задач. Добавь их в Mind Map.</div>'}
   </div>
  </section>`;
-}).join(''):'<span class="muted small">Пока нет основных целей. Добавь направление в Mind Map.</span>';
+};
+const activeGoals=goals.filter(branch=>!branch.items.length||!branch.items.every(item=>item.done&&(item.subtasks||[]).every(sub=>sub.done)));
+const archivedGoals=goals.filter(branch=>branch.items.length&&branch.items.every(item=>item.done&&(item.subtasks||[]).every(sub=>sub.done)));
+document.getElementById('goalsCount').textContent=activeGoals.length+' активных целей';
+document.getElementById('priorityList').innerHTML=activeGoals.map(renderGoal).join('')+(archivedGoals.length?`<details class="goals-archive"><summary>Архив выполненных целей <span>${archivedGoals.length}</span></summary><div class="goals-archive-list">${archivedGoals.map(renderGoal).join('')}</div></details>`:'');
 document.getElementById('priorityAddRow').innerHTML='';
 document.querySelectorAll('[data-goal-toggle]').forEach(btn=>btn.onclick=()=>{
- const id=btn.dataset.goalToggle,panel=document.querySelector('[data-goal-tasks="'+CSS.escape(id)+'"]');
- if(!panel)return;const open=panel.hidden;panel.hidden=!open;btn.setAttribute('aria-expanded',String(open));btn.classList.toggle('expanded',open);
+ const panel=btn.parentElement.querySelector('[data-goal-tasks]');if(!panel)return;const open=panel.hidden;panel.hidden=!open;btn.setAttribute('aria-expanded',String(open));btn.classList.toggle('expanded',open);
 });
 document.querySelectorAll('[data-goal-task]').forEach(input=>input.onchange=()=>{
- const [id,index]=input.dataset.goalTask.split(':'),branch=state.branches.find(b=>b.id===id);
- if(!branch||!branch.items[+index])return;
- branch.items[+index].done=input.checked;save();renderOverview();renderMap();
- const panel=document.querySelector('[data-goal-tasks="'+CSS.escape(id)+'"]'),btn=document.querySelector('[data-goal-toggle="'+CSS.escape(id)+'"]');
- if(panel&&btn){panel.hidden=false;btn.setAttribute('aria-expanded','true');btn.classList.add('expanded')}
+ const [id,index]=input.dataset.goalTask.split(':'),branch=state.branches.find(b=>b.id===id),item=branch?.items[+index];if(!item)return;
+ item.done=input.checked;save();renderOverview();renderMap();
+});
+document.querySelectorAll('[data-goal-subtask]').forEach(input=>input.onchange=()=>{
+ const [id,index,subIndex]=input.dataset.goalSubtask.split(':'),branch=state.branches.find(b=>b.id===id),sub=branch?.items[+index]?.subtasks?.[+subIndex];if(!sub)return;
+ if(typeof sub==='string')branch.items[+index].subtasks[+subIndex]={title:sub,done:input.checked};else sub.done=input.checked;
+ save();renderOverview();renderMap();
+});
+document.querySelectorAll('[data-subtask-add]').forEach(btn=>btn.onclick=()=>{
+ const form=btn.parentElement.querySelector('[data-subtask-form]');if(form){form.hidden=false;form.querySelector('input').focus();btn.hidden=true}
+});
+document.querySelectorAll('[data-subtask-form]').forEach(form=>form.onsubmit=e=>{
+ e.preventDefault();const [id,index]=form.dataset.subtaskForm.split(':'),branch=state.branches.find(b=>b.id===id),item=branch?.items[+index],title=form.querySelector('input').value.trim();if(!item||!title)return;
+ if(!Array.isArray(item.subtasks))item.subtasks=[];item.subtasks.push({title,done:false});save();renderOverview();renderMap();
+ const panel=document.querySelector('[data-goal-tasks="'+CSS.escape(id)+'"]'),heading=panel?.parentElement.querySelector('[data-goal-toggle]');if(panel)panel.hidden=false;if(heading){heading.classList.add('expanded');heading.setAttribute('aria-expanded','true')}
 });
 }
 function renderMap(){const root=document.getElementById('mapNodes');root.innerHTML='';state.branches.forEach((b,bi)=>{const done=b.items.filter(x=>x.done).length;const el=document.createElement('article');el.className='node';el.dataset.id=b.id;el.style.cssText=`--c:${b.color};left:${b.x}px;top:${b.y}px`;el.innerHTML=`<button title="Раскрыть / свернуть">›</button><h3>${esc(b.n)} · ${esc(b.title)}</h3><div class="node-meta">${done} из ${b.items.length} задач · ${pct(b)}%</div><div class="node-progress"><i style="width:${pct(b)}%"></i></div><div class="node-tasks">${b.items.map((it,i)=>`<label class="node-task ${it.done?'done':''}"><input type="checkbox" data-branch="${b.id}" data-index="${i}" ${it.done?'checked':''}><span>${esc(it.title)}<br><small style="color:#9b9096">${esc(it.note||'')}</small></span></label>`).join('')}<button class="add-node-task" data-add="${b.id}" style="float:none;font-size:10px"><img class="ui-action-icon" src="images/01_add.png" alt="">Добавить задачу</button></div>`;el.querySelector('button').onclick=e=>{e.stopPropagation();el.classList.toggle('expanded');drawLines()};el.addEventListener('pointerdown',startNodeDrag);root.appendChild(el)});root.querySelectorAll('[data-branch]').forEach(c=>c.onchange=()=>{state.branches.find(b=>b.id===c.dataset.branch).items[+c.dataset.index].done=c.checked;save();renderMap()});root.querySelectorAll('[data-add]').forEach(c=>c.onclick=()=>openModal('task',c.dataset.add));drawLines()}
