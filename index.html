@@ -1056,17 +1056,24 @@ async function refreshOperationDateRate(convertAmount=true){
  document.getElementById('transactionRateInfo').textContent='Загружаю курс ЦБ на дату операции…';
  try{
   const result=await fetchRatesForOperationDate(date);
-  cbrRates=result.rates;transactionRateDate=result.date;
+  cbrRates=result.rates;transactionRateDate=result.date;transactionRateForDate=date;
   const newRate=currencyRate(code);
   if(convertAmount&&oldAmount>0&&oldRate>0&&newRate>0)field.value=(oldAmount*oldRate/newRate).toFixed(2);
   lastTransactionCurrency=code;updateTransactionRateInfo();
- }catch(err){document.getElementById('transactionRateInfo').textContent='Не удалось получить курс ЦБ на выбранную дату. Сумма не пересчитана.'}
+ }catch(err){transactionRateForDate='';document.getElementById('transactionRateInfo').textContent='Не удалось получить курс ЦБ на выбранную дату. Сумма не пересчитана.'}
 }
-document.getElementById('financeTransactionCurrency').onchange=e=>{
- const next=e.target.value,field=document.getElementById('financeAmount'),amount=Number(field.value);
- const oldRate=currencyRate(lastTransactionCurrency),newRate=currencyRate(next);
- if(amount>0&&oldRate>0&&newRate>0)field.value=(amount*oldRate/newRate).toFixed(2);
- lastTransactionCurrency=next;updateTransactionRateInfo();
+document.getElementById('financeTransactionCurrency').onchange=async e=>{
+ const next=e.target.value,field=document.getElementById('financeAmount'),amount=Number(field.value),date=document.getElementById('financeDate').value||new Date().toISOString().slice(0,10),previous=lastTransactionCurrency;
+ document.getElementById('transactionRateInfo').textContent='Пересчитываю сумму по курсу ЦБ…';
+ try{
+  let rates=cbrRates,rateDate=transactionRateDate;
+  if(transactionRateForDate!==date){const result=await fetchRatesForOperationDate(date);rates=result.rates;rateDate=result.date}
+  const oldRate=previous==='RUB'?1:Number(rates[previous]||0),newRate=next==='RUB'?1:Number(rates[next]||0);
+  cbrRates=rates;transactionRateDate=rateDate;transactionRateForDate=date;
+  if(amount>0&&oldRate>0&&newRate>0)field.value=(amount*oldRate/newRate).toFixed(2);
+  else if(amount>0){document.getElementById('transactionRateInfo').textContent='Нет курса для пересчёта '+previous+' → '+next+'. Сумма не изменена.';lastTransactionCurrency=next;return}
+  lastTransactionCurrency=next;updateTransactionRateInfo();
+ }catch(err){transactionRateForDate='';lastTransactionCurrency=next;document.getElementById('transactionRateInfo').textContent='Не удалось загрузить курс на выбранную дату. Сумма пока не пересчитана.'}
 };
 document.getElementById('financeDate').addEventListener('change',()=>refreshOperationDateRate(false));
 document.getElementById('financeAmount').addEventListener('input',updateTransactionRateInfo);
