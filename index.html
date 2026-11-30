@@ -147,6 +147,8 @@ h2,h3{font-family:'Playfair Display';font-weight:600}.grid{display:grid;gap:16px
    <p class="muted small" id="financeMonthHint">Суммы за 2026 перенесены из Excel; новые операции добавляются поверх этих данных.</p>
    <div class="divider" style="height:1px;background:var(--line);margin:16px 0"></div>
    <h3 style="font-size:15px">Расходы по категориям</h3><div id="financeCategoryTotals" class="finance-category-totals"></div>
+   <div class="divider" style="height:1px;background:var(--line);margin:16px 0"></div>
+   <h3 style="font-size:15px">Доходы по категориям</h3><div id="financeIncomeCategoryTotals" class="finance-category-totals"></div>
   </div>
  </div>
  <div class="card panel">
@@ -316,8 +318,9 @@ function renderFinance(){
  document.getElementById('financePeriodLabel').textContent=document.getElementById('financeMonth').selectedOptions[0].text+' '+year;
  document.getElementById('financeMonthHint').textContent=`За весь ${year} год внесено: доходы ${money(yearIncome)}, расходы ${money(yearExpense)}.`;
  const max=Math.max(income,expense,1);document.getElementById('financeExpenseBar').style.width=Math.min(100,expense/max*100)+'%';
- const catTotals={};if(year==='2026')FINANCE_2026_EXPENSES.forEach(x=>{const v=Number(x[1][monthIndex]||0);if(v)catTotals[x[0]]=v});items.filter(t=>t.type!=='income'&&t.kind!=='Доход').forEach(t=>catTotals[t.category]=(catTotals[t.category]||0)+Number(t.amount||0));
+ const catTotals={},incomeCatTotals={};if(year==='2026'){FINANCE_2026_EXPENSES.forEach(x=>{const v=Number(x[1][monthIndex]||0);if(v)catTotals[x[0]]=v});FINANCE_2026_INCOME.forEach(x=>{const v=Number(x[1][monthIndex]||0);if(v)incomeCatTotals[x[0]]=v})}items.filter(t=>t.type!=='income'&&t.kind!=='Доход').forEach(t=>catTotals[t.category]=(catTotals[t.category]||0)+Number(t.amount||0));items.filter(t=>t.type==='income'||t.kind==='Доход').forEach(t=>incomeCatTotals[t.category]=(incomeCatTotals[t.category]||0)+Number(t.amount||0));
  const catRoot=document.getElementById('financeCategoryTotals'),catRows=Object.entries(catTotals).sort((a,b)=>b[1]-a[1]);catRoot.innerHTML=catRows.length?catRows.map(([c,v])=>`<div class="finance-cat-row"><span>${esc(c)}</span><b>${money(v)}</b></div>`).join(''):'<span class="muted small">В этом месяце пока нет расходов.</span>';
+ const incRoot=document.getElementById('financeIncomeCategoryTotals'),incRows=Object.entries(incomeCatTotals).sort((a,b)=>b[1]-a[1]);incRoot.innerHTML=incRows.length?incRows.map(([c,v])=>`<div class="finance-cat-row"><span>${esc(c)}</span><b>${money(v)}</b></div>`).join(''):'<span class="muted small">В этом месяце пока нет доходов.</span>';
  document.getElementById('financeOperationCount').textContent=items.length+' записей';
  document.getElementById('financeOperations').innerHTML=items.length?items.map(t=>`<tr><td>${esc(t.date)}</td><td class="${t.type==='income'?'finance-type-income':'finance-type-expense'}">${t.type==='income'?'Доход':'Расход'}</td><td>${esc(t.category||t.title)}</td><td>${esc(t.comment||'—')}</td><td><b>${money(t.amount)}</b></td><td><button class="finance-delete" data-finance-delete="${esc(t.id)}" title="Удалить операцию">×</button></td></tr>`).join(''):'<tr><td colspan="6" class="muted">Операций за выбранный месяц пока нет.</td></tr>';
  document.querySelectorAll('[data-finance-delete]').forEach(b=>b.onclick=()=>{if(confirm('Удалить эту финансовую операцию?')){state.transactions=state.transactions.filter(t=>t.id!==b.dataset.financeDelete);save();renderFinance()}});
