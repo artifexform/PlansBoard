@@ -138,7 +138,7 @@ h2,h3{font-family:'Playfair Display';font-weight:600}.grid{display:grid;gap:16px
  <div class="grid finance-kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">
   <div class="card"><div class="muted small">Доходы за выбранный месяц</div><div class="big-number finance-money" id="financeIncome">••••••</div><span class="small muted">Внесённые операции</span></div>
   <div class="card"><div class="muted small">Расходы за выбранный месяц</div><div class="big-number finance-money" id="financeExpense">••••••</div><span class="small muted">Внесённые операции</span></div>
-  <div class="card"><div class="muted small">Текущий расчётный остаток</div><div class="big-number finance-money" id="financeBalance">••••••</div><span class="small muted">Начальный остаток + операции 2026</span></div>
+  <div class="card"><div class="muted small">Текущий расчётный остаток</div><div class="big-number finance-money" id="financeBalance">••••••</div><span class="small muted">Доступно с учётом отложенных накоплений</span></div>
  </div>
  <div class="card panel" style="margin-top:16px">
   <div class="card-title"><h3>Валюта и курсы</h3><span class="pill" id="cbrRateDate">Курс не загружен</span></div>
@@ -184,12 +184,16 @@ h2,h3{font-family:'Playfair Display';font-weight:600}.grid{display:grid;gap:16px
  </div>
  <div class="card panel">
   <div class="card-title"><h3>Параметры отчёта</h3><span class="pill">Начальный остаток</span></div>
-  <div class="form-row finance-filter"><div class="field"><label for="financeOpeningInput">Остаток на начало 2026, ₽</label><input id="financeOpeningInput" type="number" min="0" step="0.01" value="679611"></div><div class="field finance-actions"><label>&nbsp;</label><button class="btn" id="saveFinanceOpening">Сохранить для отчётов</button></div><div class="field"><label>Учёт</label><div class="muted small" style="padding:12px 0">Начальный остаток используется для годового отчёта и расчёта доступного остатка.</div></div></div>
+  <div class="form-row finance-filter"><div class="field"><label for="financeOpeningInput">Остаток на начало 2026, ₽</label><input id="financeOpeningInput" type="number" min="0" step="0.01" value="679611"></div><div class="field finance-actions"><label>&nbsp;</label><button class="btn" id="saveFinanceOpening">Сохранить для отчётов</button></div><div class="field"><label>Учёт</label><div class="muted small" style="padding:12px 0">Начальный остаток используется как база годового финансового отчёта.</div></div></div>
  </div>
  <div class="card panel">
   <div class="card-title"><h3>История по годам из Excel</h3><span class="pill">Данные перенесены из файла</span></div>
   <p class="muted small">Годовые итоги показаны так, как записаны в таблице. Это исторические сводные суммы, а не новые операции. Они не добавляются повторно к текущему остатку.</p>
   <div class="finance-table-wrap"><table class="data-table finance-table"><thead><tr><th>Год</th><th>Остаток на начало</th><th>Доходы за год</th><th>Расходы за год</th><th>Остаток на конец</th></tr></thead><tbody id="financeHistory"></tbody></table></div>
+ </div>
+ <div class="card panel">
+  <div class="card-title"><h3>Категории расходов и доходов</h3><span class="small muted">Справочник из твоего учёта</span></div>
+  <div class="grid two-col"><div><h3 style="font-size:15px">Расходы</h3><div id="expenseCategoryList" class="finance-category-list"></div></div><div><h3 style="font-size:15px">Доходы</h3><div id="incomeCategoryList" class="finance-category-list"></div></div></div>
  </div>
  <div class="card panel">
   <div class="card-title"><h3>Копилки и накопления</h3><span class="pill">Отдельно от доступного остатка</span></div>
@@ -198,10 +202,6 @@ h2,h3{font-family:'Playfair Display';font-weight:600}.grid{display:grid;gap:16px
   <div id="savingsPots" class="grid two-col" style="margin-top:14px"></div>
   <div class="divider" style="height:1px;background:var(--line);margin:18px 0"></div><h3 style="font-size:15px">Переместить деньги</h3>
   <div class="form-row finance-filter"><div class="field"><label for="savingsPotSelect">Копилка</label><select id="savingsPotSelect"></select></div><div class="field"><label for="savingsAction">Действие</label><select id="savingsAction"><option value="deposit">Отложить в копилку</option><option value="withdraw">Вернуть из копилки</option></select></div><div class="field"><label for="savingsAmount">Сумма · <span id="savingsCurrencyLabel">RUB</span></label><input id="savingsAmount" type="number" min="0.01" step="0.01" placeholder="0"></div><div class="field finance-actions"><label>&nbsp;</label><button class="btn primary" id="moveSavings" type="button">Перевести</button></div></div><div id="savingsHistory" style="margin-top:12px"></div>
- </div>
- <div class="card panel">
-  <div class="card-title"><h3>Категории расходов и доходов</h3><span class="small muted">Справочник из твоего учёта</span></div>
-  <div class="grid two-col"><div><h3 style="font-size:15px">Расходы</h3><div id="expenseCategoryList" class="finance-category-list"></div></div><div><h3 style="font-size:15px">Доходы</h3><div id="incomeCategoryList" class="finance-category-list"></div></div></div>
  </div>
 </section>
 <section class="page" id="page-notes">
