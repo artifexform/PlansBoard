@@ -1018,6 +1018,10 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
 .life-overview-feed-item small{font-size:10px;color:var(--muted)}
 .life-archive-row small{color:var(--muted);font-size:10px}
 
+
+/* The unified overview replaces the legacy separate goals and wishes panels. */
+#page-overview .goals-dashboard-card,#page-overview .wishes-preview-card{display:none!important}
+
 </style>
 </head>
 <body>
@@ -1055,7 +1059,7 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
   <div class="goals-dashboard-grid" id="priorityList"></div><div class="priority-add-row" id="priorityAddRow"></div>
  </div>
  <div class="grid lower-grid">
-  <div class="card module-tile wishes-preview-card" data-goto="wishes" role="link" tabindex="0" aria-label="Открыть список желаний"><div class="tile-icon"><img src="images/06_favorite.png" alt=""></div><h3>Мои желания</h3><div class="wish-preview" id="wishPreview" aria-label="Список желаний на главной"></div><p class="wish-preview-hint">Нажми, чтобы открыть весь список →</p></div>
+  
   <div class="card module-tile" data-goto="journal"><div class="tile-icon"><img src="images/journal.png" alt=""></div><h3>Дневник состояния</h3><p>Энергия, настроение, привычки и бережное отношение к себе.</p></div>
  </div>
  <div class="card panel dashboard-link" data-goto="map" role="link" tabindex="0" aria-label="Открыть план в Mind Map" style="margin-top:16px"><div class="card-title"><h3>План на ближайшие месяцы</h3><span class="pill">2026–2027</span></div><div class="timeline">
@@ -1393,6 +1397,7 @@ function save(){
  if(document.getElementById('financeMonth'))state.uiSettings.financeMonth=document.getElementById('financeMonth').value;
  state.uiSettings.financePrivacy=!!document.getElementById('page-finance')?.classList.contains('privacy-on');
  state.uiSettings.mapScale=scale;state.uiSettings.mapX=tx;state.uiSettings.mapY=ty;
+ captureLifeWheelSnapshot();
  state._savedAt=Date.now();
  const serialized=JSON.stringify(state);
  try{
@@ -1671,17 +1676,21 @@ function wishAreaFor(wish){
  if(!state.wishSphereMap[wish])state.wishSphereMap[wish]=classifyWishArea(wish);
  return state.wishSphereMap[wish];
 }
-function setLifeAreaScore(id,value){
- const v=Math.max(1,Math.min(10,Number(value)||1));
- state.wheelScores ||= {};state.wheelScores[id]=v;
+function captureLifeWheelSnapshot(){
+ if(typeof LIFE_AREAS==='undefined'||typeof computedLifeScores!=='function')return;
  state.wheelHistory ||= [];
- const date=new Date(),dateKey=[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-'),last=state.wheelHistory[state.wheelHistory.length-1];
- const scores=Object.fromEntries(LIFE_AREAS.map(a=>[a.id,Math.max(1,Math.min(10,Number(state.wheelScores[a.id]??5)))]));
- if(last&&last.date===dateKey){last.scores=scores;last.updatedAt=Date.now();last.dateLabel=date.toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'})}
- else state.wheelHistory.push({date:dateKey,dateLabel:date.toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'}),updatedAt:Date.now(),scores});
+ const date=new Date(),dateKey=[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+ const scores=Object.fromEntries(computedLifeScores().map(a=>[a.id,Number(a.score.toFixed(1))]));
+ const last=state.wheelHistory[state.wheelHistory.length-1],dateLabel=date.toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'});
+ if(last&&last.date===dateKey){last.scores=scores;last.updatedAt=Date.now();last.dateLabel=dateLabel}
+ else state.wheelHistory.push({date:dateKey,dateLabel,updatedAt:Date.now(),scores});
  if(state.wheelHistory.length>180)state.wheelHistory=state.wheelHistory.slice(-180);
+}
+function setLifeAreaScore(id,value){
+ state.wheelScores ||= {};state.wheelScores[id]=Math.max(1,Math.min(10,Number(value)||1));
  save();renderWheel();renderMap();renderOverview();
 }
+
 function renderLifeOverviewDashboard(){
  const total=document.getElementById('lifeOverviewTotals'),cards=document.getElementById('overviewSphereCards');if(!total||!cards)return;
  const all=state.branches||[],items=all.flatMap(b=>(b.items||[]).flatMap(it=>[it,...(it.subtasks||[])])),done=items.filter(x=>x.done).length;
