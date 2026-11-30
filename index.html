@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Мои планы — интерактивная доска</title>
+<title>Мои планы — mind map</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -11,102 +11,330 @@
     min-height: 100vh;
     background: #fdf6f9;
     background-image: radial-gradient(circle, #e8d5e0 1.2px, transparent 1.2px);
-    background-size: 24px 24px;
-    overflow-x: hidden;
+    background-size: 22px 22px;
     padding: 40px 20px 80px;
     color: #2a2a3a;
+    overflow-x: hidden;
   }
   .header { text-align: center; margin-bottom: 30px; }
-  .header h1 { font-size: 14px; letter-spacing: 3px; text-transform: uppercase; color: #a07a8f; font-weight: 500; }
-  .board { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 40px; }
-  .center-node {
-    background: linear-gradient(135deg, #ffe0ec 0%, #ffd0e0 100%);
-    border-radius: 28px; padding: 28px 36px;
-    box-shadow: 0 10px 40px rgba(230,150,180,0.25), 0 2px 8px rgba(0,0,0,0.04);
-    min-width: 320px; text-align: center; border: 2px solid #fff;
+  .header h1 { font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: #a07a8f; font-weight: 500; }
+  .map {
+    max-width: 1200px;
+    margin: 0 auto;
+    position: relative;
+    padding: 40px 20px;
   }
-  .center-node .badge { display: inline-block; background: #ff4d8d; color: white; font-size: 11px; letter-spacing: 2px; padding: 4px 14px; border-radius: 20px; font-weight: 700; margin-bottom: 12px; }
-  .center-node .file-num { font-size: 10px; color: #a07a8f; letter-spacing: 1px; margin-bottom: 8px; }
-  .center-node .title { font-size: 22px; font-weight: 700; color: #2a2a3a; margin-bottom: 6px; }
-  .center-node .subtitle { font-size: 12px; color: #7a6a75; line-height: 1.5; }
-  .center-node .status { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; font-size: 11px; color: #4caf50; font-weight: 600; letter-spacing: 1px; }
-  .center-node .status::before { content: ''; width: 8px; height: 8px; background: #4caf50; border-radius: 50%; animation: pulse 2s infinite; }
+  .map-svg {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .map-svg path {
+    fill: none;
+    stroke-width: 2;
+    opacity: 0.5;
+  }
+  .center-node {
+    position: relative;
+    z-index: 2;
+    background: linear-gradient(135deg, #ffe0ec 0%, #ffd0e0 100%);
+    border-radius: 20px;
+    padding: 24px 28px;
+    max-width: 320px;
+    border: 2px solid #fff;
+    box-shadow: 0 8px 30px rgba(230,150,180,0.25);
+  }
+  .center-node .badge {
+    display: inline-block;
+    background: #ff4d8d;
+    color: white;
+    font-size: 10px;
+    letter-spacing: 2px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .center-node .file-num { font-size: 9px; color: #a07a8f; letter-spacing: 1px; margin-bottom: 6px; }
+  .center-node .avatar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .center-node .fingerprint {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    border: 2px solid #ff4d8d;
+  }
+  .center-node .handle { font-size: 18px; font-weight: 700; color: #2a2a3a; }
+  .center-node .desc { font-size: 12px; color: #7a6a75; line-height: 1.5; margin-bottom: 10px; }
+  .center-node .created { font-size: 10px; color: #a07a8f; letter-spacing: 1px; margin-bottom: 12px; }
+  .center-node .progress-bar {
+    height: 4px;
+    background: rgba(255,255,255,0.6);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 6px;
+  }
+  .center-node .progress-fill {
+    height: 100%;
+    background: #ff4d8d;
+    border-radius: 2px;
+  }
+  .center-node .progress-text { font-size: 10px; color: #a07a8f; }
+  .center-node .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    font-size: 10px;
+    color: #4caf50;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+  .center-node .status::before {
+    content: '';
+    width: 7px; height: 7px;
+    background: #4caf50;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
   @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
-  .branches { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; width: 100%; max-width: 1100px; }
-  .branch { background: #fff; border-radius: 22px; padding: 20px; box-shadow: 0 8px 30px rgba(0,0,0,0.06); transition: all 0.3s ease; position: relative; overflow: hidden; }
-  .branch::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--branch-color); }
-  .branch:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(0,0,0,0.1); }
-  .branch-header { display: flex; align-items: center; justify-content: space-between; cursor: pointer; padding: 4px 0; user-select: none; }
-  .branch-title-wrap { display: flex; align-items: center; gap: 10px; flex: 1; }
-  .branch-num { background: var(--branch-color); color: white; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 10px; letter-spacing: 0.5px; }
-  .branch-title { font-size: 15px; font-weight: 700; color: #2a2a3a; flex: 1; outline: none; }
-  .branch-toggle { width: 28px; height: 28px; border-radius: 50%; background: var(--branch-color); color: white; display: flex; align-items: center; justify-content: center; font-size: 18px; transition: transform 0.3s ease; flex-shrink: 0; }
+
+  .branches {
+    position: relative;
+    z-index: 2;
+    margin-top: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 360px;
+  }
+  .branch {
+    background: #fff;
+    border-radius: 16px;
+    padding: 14px 18px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border-left: 4px solid var(--branch-color);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    user-select: none;
+  }
+  .branch:hover { transform: translateX(4px); box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
+  .branch.open { background: #fff5f8; }
+  .branch-num {
+    background: var(--branch-color);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+  .branch-title { font-size: 14px; font-weight: 600; color: #2a2a3a; flex: 1; }
+  .branch-toggle {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--branch-color);
+    color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    transition: transform 0.3s ease;
+    flex-shrink: 0;
+  }
   .branch.open .branch-toggle { transform: rotate(45deg); }
-  .branch-body { max-height: 0; overflow: hidden; transition: max-height 0.4s ease, opacity 0.3s ease; opacity: 0; }
-  .branch.open .branch-body { max-height: 2000px; opacity: 1; margin-top: 16px; }
-  .subtopic { background: #fafafa; border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; border-left: 3px solid var(--branch-color); font-size: 13px; line-height: 1.5; color: #3a3a4a; cursor: pointer; transition: all 0.2s ease; position: relative; outline: none; }
+
+  .subtree {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+    margin-left: 30px;
+    margin-top: 0;
+    position: relative;
+  }
+  .branch.open + .subtree { max-height: 2000px; margin-top: 12px; }
+  .subtopic {
+    background: #fafafa;
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    border-left: 3px solid var(--branch-color);
+    font-size: 13px;
+    line-height: 1.4;
+    position: relative;
+    transition: all 0.2s ease;
+  }
   .subtopic:hover { background: #f5f0f3; transform: translateX(3px); }
-  .subtopic:focus { background: #fff; box-shadow: 0 0 0 2px var(--branch-color); }
-  .subtopic .sub-title { font-weight: 600; color: #2a2a3a; margin-bottom: 3px; }
-  .subtopic .sub-desc { font-size: 12px; color: #7a7a8a; }
+  .subtopic .sub-title { font-weight: 600; color: #2a2a3a; margin-bottom: 2px; outline: none; }
+  .subtopic .sub-desc { font-size: 11px; color: #7a7a8a; outline: none; }
   .subtopic.done { opacity: 0.5; }
   .subtopic.done .sub-title { text-decoration: line-through; }
-  .check-btn { position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; border-radius: 50%; background: #f0e5ea; border: none; cursor: pointer; font-size: 12px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
-  .check-btn:hover { background: #ff4d8d; color: white; }
+  .check-btn {
+    position: absolute;
+    top: 8px; right: 8px;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: #f0e5ea;
+    border: none;
+    cursor: pointer;
+    font-size: 11px;
+    display: flex; align-items: center; justify-content: center;
+  }
   .check-btn.checked { background: #4caf50; color: white; }
-  .add-sub { background: transparent; border: 2px dashed #e0d5db; border-radius: 14px; padding: 10px 14px; font-size: 13px; color: #a07a8f; cursor: pointer; width: 100%; text-align: left; font-family: inherit; transition: all 0.2s ease; display: flex; align-items: center; gap: 8px; }
+  .add-sub {
+    background: transparent;
+    border: 2px dashed #e0d5db;
+    border-radius: 12px;
+    padding: 8px 14px;
+    font-size: 12px;
+    color: #a07a8f;
+    cursor: pointer;
+    width: 100%;
+    text-align: left;
+    font-family: inherit;
+    margin-top: 4px;
+  }
   .add-sub:hover { border-color: var(--branch-color); color: var(--branch-color); }
-  .add-branch-btn { background: #fff; border: 2px dashed #e0d5db; border-radius: 22px; padding: 24px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 140px; transition: all 0.2s ease; font-family: inherit; color: #a07a8f; }
-  .add-branch-btn:hover { border-color: #ff4d8d; color: #ff4d8d; background: #fff5f8; }
-  .add-branch-btn .plus { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, #ffe0ec, #ffd0e0); display: flex; align-items: center; justify-content: center; font-size: 28px; color: #ff4d8d; font-weight: 300; }
-  .add-branch-btn span { font-size: 13px; font-weight: 600; }
-  .modal-overlay { position: fixed; inset: 0; background: rgba(42,42,58,0.5); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
+
+  .add-branch-btn {
+    background: #fff;
+    border: 2px dashed #e0d5db;
+    border-radius: 16px;
+    padding: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-family: inherit;
+    color: #a07a8f;
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 8px;
+    max-width: 360px;
+  }
+  .add-branch-btn:hover { border-color: #ff4d8d; color: #ff4d8d; }
+  .add-branch-btn .plus {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ffe0ec, #ffd0e0);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; color: #ff4d8d;
+  }
+
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(42,42,58,0.5);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 100;
+    padding: 20px;
+  }
   .modal-overlay.active { display: flex; }
-  .modal { background: #fff; border-radius: 24px; padding: 32px; max-width: 440px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.2); animation: modalIn 0.3s ease; }
-  @keyframes modalIn { from { opacity: 0; transform: translateY(20px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
-  .modal h3 { font-size: 18px; margin-bottom: 20px; color: #2a2a3a; }
-  .modal input, .modal textarea { width: 100%; padding: 12px 14px; border: 2px solid #f0e5ea; border-radius: 12px; font-family: inherit; font-size: 14px; margin-bottom: 14px; outline: none; transition: border-color 0.2s; }
+  .modal {
+    background: #fff;
+    border-radius: 20px;
+    padding: 28px;
+    max-width: 420px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  }
+  .modal h3 { font-size: 16px; margin-bottom: 16px; color: #2a2a3a; }
+  .modal input, .modal textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 2px solid #f0e5ea;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 13px;
+    margin-bottom: 12px;
+    outline: none;
+  }
   .modal input:focus, .modal textarea:focus { border-color: #ff4d8d; }
-  .modal textarea { resize: vertical; min-height: 70px; }
-  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 8px; }
-  .btn { padding: 10px 20px; border-radius: 12px; border: none; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .modal textarea { resize: vertical; min-height: 60px; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+  .btn {
+    padding: 8px 16px;
+    border-radius: 10px;
+    border: none;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
   .btn-primary { background: linear-gradient(135deg, #ff4d8d, #ff7aa8); color: white; }
-  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255,77,141,0.4); }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(255,77,141,0.4); }
   .btn-secondary { background: #f5f0f3; color: #7a6a75; }
-  .btn-secondary:hover { background: #ebe3e8; }
-  .color-picker { display: flex; gap: 8px; margin-bottom: 14px; }
-  .color-dot { width: 28px; height: 28px; border-radius: 50%; cursor: pointer; border: 3px solid transparent; transition: transform 0.2s; }
-  .color-dot:hover { transform: scale(1.15); }
+  .color-picker { display: flex; gap: 6px; margin-bottom: 12px; }
+  .color-dot {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 3px solid transparent;
+  }
   .color-dot.selected { border-color: #2a2a3a; }
-  .delete-btn { position: absolute; top: 8px; right: 34px; width: 22px; height: 22px; border-radius: 50%; background: #ffe0e0; color: #d32f2f; border: none; cursor: pointer; font-size: 12px; display: none; align-items: center; justify-content: center; }
+  .delete-btn {
+    position: absolute;
+    top: 6px; right: 30px;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: #ffe0e0;
+    color: #d32f2f;
+    border: none;
+    cursor: pointer;
+    font-size: 10px;
+    display: none;
+    align-items: center; justify-content: center;
+  }
   .subtopic:hover .delete-btn { display: flex; }
-  .hint { text-align: center; font-size: 12px; color: #a07a8f; margin-top: 20px; opacity: 0.8; }
-  .stats { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
-  .stat { background: #fff; border-radius: 16px; padding: 12px 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); text-align: center; }
-  .stat-num { font-size: 24px; font-weight: 700; color: #ff4d8d; }
-  .stat-label { font-size: 11px; color: #a07a8f; margin-top: 4px; }
-  @media (max-width: 600px) { .center-node { min-width: auto; width: 100%; } .branches { grid-template-columns: 1fr; } }
+  .hint {
+    text-align: center;
+    font-size: 11px;
+    color: #a07a8f;
+    margin-top: 24px;
+    opacity: 0.8;
+  }
+  @media (max-width: 600px) {
+    .center-node { max-width: 100%; }
+    .branches { max-width: 100%; }
+  }
 </style>
 </head>
 <body>
-<div class="header"><h1>Планы на жизнь · обновлено 30.11.2026</h1></div>
-<div class="board">
-  <div class="center-node">
+<div class="header"><h1>yapping challenge · мои планы</h1></div>
+<div class="map">
+  <svg class="map-svg" id="mapSvg"></svg>
+  <div class="center-node" id="centerNode">
     <div class="badge">ДОСЬЕ</div>
     <div class="file-num">FILE № 001</div>
-    <div class="title">Мои планы</div>
-    <div class="subtitle">Вьетнам+Камбоджа+Таиланд · Владивосток · Доход 70к+ · 2026-2027</div>
-    <div class="status">В ПРОЦЕССЕ</div>
+    <div class="avatar-row">
+      <div class="fingerprint">🌀</div>
+      <div class="handle">@milana</div>
+    </div>
+    <div class="desc">мой цифровой след: всё, чем я живу сейчас</div>
+    <div class="created">СОЗДАНО 30.11.2026</div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    <div class="progress-text" id="progressText">0 из 0 в работе</div>
+    <div class="status">ОНЛАЙН</div>
   </div>
-  <div class="stats" id="stats"></div>
   <div class="branches" id="branches"></div>
-  <div class="hint">💡 кликни по ветке — раскроются детали · галочка — выполнить задачу · клик по тексту — редактировать</div>
+  <button class="add-branch-btn" onclick="openBranchModal()">
+    <div class="plus">+</div>
+    <span>Новое направление</span>
+  </button>
+  <div class="hint">💡 кликни по ветке — раскроется поддерево · клик по тексту — редактируй · галочка — выполнить</div>
 </div>
+
 <div class="modal-overlay" id="branchModal">
   <div class="modal">
     <h3>Новое направление</h3>
     <input type="text" id="branchTitle" placeholder="Название">
-    <div style="font-size:12px;color:#7a6a75;margin-bottom:8px;">Цвет:</div>
+    <div style="font-size:11px;color:#7a6a75;margin-bottom:6px;">Цвет:</div>
     <div class="color-picker" id="colorPicker"></div>
     <div class="modal-actions">
       <button class="btn btn-secondary" onclick="closeModal('branchModal')">Отмена</button>
@@ -118,76 +346,127 @@
   <div class="modal">
     <h3>Новый пункт</h3>
     <input type="text" id="subTitle" placeholder="Заголовок">
-    <textarea id="subDesc" placeholder="Описание / заметки"></textarea>
+    <textarea id="subDesc" placeholder="Описание"></textarea>
     <div class="modal-actions">
       <button class="btn btn-secondary" onclick="closeModal('subModal')">Отмена</button>
       <button class="btn btn-primary" onclick="addSubtopic()">Добавить</button>
     </div>
   </div>
 </div>
+
 <script>
 const COLORS=['#ff4d8d','#a855f7','#f59e0b','#10b981','#3b82f6','#ec4899','#8b5cf6','#f97316'];
 let selectedColor=COLORS[0],currentBranchId=null;
+
 const defaultData=[
-  {id:1,title:'✈️ Поездка: Вьетнам+Камбоджа+Таиланд',color:'#ff4d8d',open:true,subs:[
-    {title:'Купить билеты ВВО→Ханой + Бангкок→ВВО',desc:'Январь. Сравнить цены на Aviasales, Trip.com. Бюджет: 30 000–40 000₽.',done:false},
-    {title:'Забронировать хостелы',desc:'Ханой (300₽/ночь), Пномпень (600₽/ночь), Бангкок (500₽/ночь). Booking.com, Hostelworld.',done:false},
-    {title:'Оформить страховку',desc:'Перед поездкой. Бюджет: 1 500₽.',done:false},
-    {title:'Маршрут: Ханой → Пномпень → Бангкок',desc:'10 дней. 2 ночи в транспорте (поезд/автобус), 5 ночей в хостелах.',done:false},
-    {title:'Бюджет поездки: 50 000–64 000₽',desc:'Из подушки 60 000₽. Запас: 0–10 000₽.',done:false}
+  {id:1,title:'✈️ Поездка: Вьетнам+Камбоджа+Таиланд',color:'#ff4d8d',open:false,subs:[
+    {title:'Купить билеты ВВО→Ханой + Бангкок→ВВО',desc:'Январь. Aviasales, Trip.com. Бюджет: 30-40к.',done:false},
+    {title:'Забронировать хостелы',desc:'Ханой 300₽, Пномпень 600₽, Бангкок 500₽.',done:false},
+    {title:'Оформить страховку',desc:'Перед поездкой. 1 500₽.',done:false},
+    {title:'Маршрут: Ханой→Пномпень→Бангкок',desc:'10 дней. 2 ночи в транспорте, 5 в хостелах.',done:false},
+    {title:'Бюджет: 50-64к из подушки 60к',desc:'Запас 0-10к.',done:false}
   ]},
   {id:2,title:'💼 Работа: карточки маркетплейсов',color:'#a855f7',open:false,subs:[
-    {title:'Переписать резюме',desc:'Добавить кондитерку 9 лет. Локация: Владивосток. Убрать "3 месяца" → "1 месяц, обучаюсь".',done:false},
-    {title:'Собрать портфолио: 3-5 карточек',desc:'Можно учебных (для выдуманных кондитерских брендов). 2 недели.',done:false},
-    {title:'Зарегистрироваться на биржах',desc:'Kwork, FL.ru, Freelance.ru, Профи.ру. Заполнить профили полностью.',done:false},
-    {title:'Первые отклики: 10 в неделю',desc:'После портфолио. Цель: первые 30 000–40 000₽ за месяц.',done:false},
-    {title:'Ниша: карточки для кондитерских изделий',desc:'Уникальная точка входа: 9 лет кондитерки + дизайн.',done:false}
+    {title:'Переписать резюме',desc:'Добавить кондитерку 9 лет. Локация: Владивосток.',done:false},
+    {title:'Портфолио: 3-5 карточек',desc:'Учебные для кондитерских брендов. 2 недели.',done:false},
+    {title:'Биржи: Kwork, FL.ru, Профи',desc:'Заполнить профили.',done:false},
+    {title:'10 откликов в неделю',desc:'Цель: 30-40к за первый месяц.',done:false},
+    {title:'Ниша: карточки для кондитерских изделий',desc:'9 лет кондитерки + дизайн = уникальная точка входа.',done:false}
   ]},
   {id:3,title:'🏠 Расчистка логистики',color:'#f59e0b',open:false,subs:[
-    {title:'Продать машину (Москва, у Сергея)',desc:'Договориться о передаче. Высвободить деньги.',done:false},
-    {title:'Продать мотоцикл (Сочи)',desc:'Актив заморожен. Продать до поездки или после.',done:false},
-    {title:'Перевезти вещи из Москвы',desc:'После продаж. Снять склад/гараж во Владивостоке.',done:false},
-    {title:'Купить авто (аналогичное) + электровелосипед',desc:'После продаж. Владивосток.',done:false}
+    {title:'Продать машину (Москва, у Сергея)',desc:'Договориться о передаче.',done:false},
+    {title:'Продать мотоцикл (Сочи)',desc:'Актив заморожен.',done:false},
+    {title:'Перевезти вещи из Москвы',desc:'После продаж.',done:false},
+    {title:'Купить авто + электровелосипед',desc:'Владивосток.',done:false}
   ]},
   {id:4,title:'📦 Склад/гараж',color:'#10b981',open:false,subs:[
-    {title:'Снять склад/гараж во Владивостоке',desc:'После поездки. Бюджет: 5 000–15 000₽/мес. Для вещей + личное пространство.',done:false},
-    {title:'Перевезти вещи из Москвы на склад',desc:'После продажи машины.',done:false},
-    {title:'Использовать как гараж для машины',desc:'Если купишь авто.',done:false}
+    {title:'Снять склад/гараж во Владивостоке',desc:'После поездки. 5-15к/мес. Для вещей + личное пространство.',done:false},
+    {title:'Перевезти вещи на склад',desc:'После продажи машины.',done:false},
+    {title:'Гараж для машины',desc:'Если купишь авто.',done:false}
   ]},
   {id:5,title:'🧠 Состояние',color:'#3b82f6',open:false,subs:[
-    {title:'Витамины для нервов',desc:'Продолжать пить. База для стабильности.',done:false},
-    {title:'Тусовка 5-го декабря',desc:'Идти. Социум лечит.',done:false},
-    {title:'Личное пространство',desc:'Пока у родителей — сложно. После поездки: склад = своё место.',done:false},
-    {title:'Сон + режим',desc:'Минимум 7 часов. Основа для нервов.',done:false}
+    {title:'Витамины для нервов',desc:'Продолжать.',done:false},
+    {title:'Тусовка 5 декабря',desc:'Идти.',done:false},
+    {title:'Личное пространство',desc:'Пока у родителей сложно. После: склад.',done:false},
+    {title:'Сон 7+ часов',desc:'Основа для нервов.',done:false}
   ]},
   {id:6,title:'💰 Финансы',color:'#ec4899',open:false,subs:[
-    {title:'Подушка: 60 000₽',desc:'Не трогать до поездки. После поездки: восстановить через фриланс.',done:false},
-    {title:'Целевой доход: 70 000₽/мес',desc:'После найма или стабильного фриланса.',done:false},
-    {title:'Накопления: 50 000₽/мес',desc:'Откладывать половину дохода. Финансовая подушка = безопасность.',done:false}
+    {title:'Подушка: 60 000₽',desc:'Не трогать до поездки.',done:false},
+    {title:'Целевой доход: 70 000₽/мес',desc:'После найма/фриланса.',done:false},
+    {title:'Накопления: 50 000₽/мес',desc:'Половина дохода.',done:false}
   ]}
 ];
-let data=JSON.parse(localStorage.getItem('myPlansBoard')||'null')||defaultData;
+
+let data=JSON.parse(localStorage.getItem('myPlansBoard2')||'null')||defaultData;
 let nextId=Math.max(...data.map(b=>b.id),0)+1;
-function save(){localStorage.setItem('myPlansBoard',JSON.stringify(data));}
+
+function save(){localStorage.setItem('myPlansBoard2',JSON.stringify(data));}
+
+function drawLines(){
+  const svg=document.getElementById('mapSvg');
+  const map=document.querySelector('.map');
+  const center=document.getElementById('centerNode');
+  const branches=document.querySelectorAll('.branch');
+  const mapRect=map.getBoundingClientRect();
+  const cRect=center.getBoundingClientRect();
+  const cx=cRect.right-mapRect.left;
+  const cy=cRect.top+cRect.height/2-mapRect.top;
+  svg.innerHTML='';
+  svg.setAttribute('width',mapRect.width);
+  svg.setAttribute('height',mapRect.height);
+  branches.forEach(b=>{
+    const bRect=b.getBoundingClientRect();
+    const bx=bRect.left-mapRect.left;
+    const by=bRect.top+bRect.height/2-mapRect.top;
+    const color=b.style.getPropertyValue('--branch-color');
+    const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+    const midX=(cx+bx)/2;
+    path.setAttribute('d',`M${cx},${cy} C${midX},${cy} ${midX},${by} ${bx},${by}`);
+    path.setAttribute('stroke',color);
+    svg.appendChild(path);
+  });
+}
+
 function render(){
-  const c=document.getElementById('branches');c.innerHTML='';
-  const totalTasks=data.reduce((sum,b)=>sum+b.subs.length,0);
-  const doneTasks=data.reduce((sum,b)=>sum+b.subs.filter(s=>s.done).length,0);
-  document.getElementById('stats').innerHTML=`<div class="stat"><div class="stat-num">${doneTasks}</div><div class="stat-label">выполнено</div></div><div class="stat"><div class="stat-num">${totalTasks-doneTasks}</div><div class="stat-label">осталось</div></div><div class="stat"><div class="stat-num">${Math.round((doneTasks/totalTasks)*100)}%</div><div class="stat-label">прогресс</div></div>`;
+  const c=document.getElementById('branches');
+  c.innerHTML='';
+  const total=data.reduce((s,b)=>s+b.subs.length,0);
+  const done=data.reduce((s,b)=>s+b.subs.filter(x=>x.done).length,0);
+  const pct=total?Math.round(done/total*100):0;
+  document.getElementById('progressFill').style.width=pct+'%';
+  document.getElementById('progressText').textContent=`${done} из ${total} в работе`;
   data.forEach(b=>{
     const el=document.createElement('div');
     el.className='branch'+(b.open?' open':'');
     el.style.setProperty('--branch-color',b.color);
-    el.innerHTML=`<div class="branch-header" onclick="toggleBranch(${b.id})"><div class="branch-title-wrap"><span class="branch-num">0${b.id}</span><div class="branch-title" contenteditable="true" onclick="event.stopPropagation()" onblur="updateBranchTitle(${b.id},this.innerText)">${b.title}</div></div><div class="branch-toggle">+</div></div><div class="branch-body">${b.subs.map((s,i)=>`<div class="subtopic ${s.done?'done':''}" style="--branch-color:${b.color}"><button class="check-btn ${s.done?'checked':''}" onclick="toggleDone(${b.id},${i})">${s.done?'✓':''}</button><button class="delete-btn" onclick="deleteSub(${b.id},${i})" title="Удалить">×</button><div class="sub-title" contenteditable="true" onblur="updateSub(${b.id},${i},'title',this.innerText)">${s.title}</div><div class="sub-desc" contenteditable="true" onblur="updateSub(${b.id},${i},'desc',this.innerText)">${s.desc}</div></div>`).join('')}<button class="add-sub" onclick="openSubModal(${b.id})"><span style="font-size:18px;">+</span> Добавить пункт</button></div>`;
+    el.innerHTML=`
+      <span class="branch-num">0${b.id}</span>
+      <div class="branch-title" contenteditable="true" onclick="event.stopPropagation()" onblur="updateBranchTitle(${b.id},this.innerText)">${b.title}</div>
+      <div class="branch-toggle">+</div>
+    `;
+    el.onclick=(e)=>{if(e.target.contentEditable!=='true')toggleBranch(b.id);};
     c.appendChild(el);
+    const st=document.createElement('div');
+    st.className='subtree';
+    st.style.setProperty('--branch-color',b.color);
+    st.innerHTML=b.subs.map((s,i)=>`
+      <div class="subtopic ${s.done?'done':''}">
+        <button class="check-btn ${s.done?'checked':''}" onclick="toggleDone(${b.id},${i})">${s.done?'✓':''}</button>
+        <button class="delete-btn" onclick="deleteSub(${b.id},${i})">×</button>
+        <div class="sub-title" contenteditable="true" onblur="updateSub(${b.id},${i},'title',this.innerText)">${s.title}</div>
+        <div class="sub-desc" contenteditable="true" onblur="updateSub(${b.id},${i},'desc',this.innerText)">${s.desc}</div>
+      </div>
+    `).join('')+`<button class="add-sub" onclick="openSubModal(${b.id})">+ Добавить пункт</button>`;
+    c.appendChild(st);
   });
-  const addBtn=document.createElement('button');addBtn.className='add-branch-btn';addBtn.onclick=openBranchModal;addBtn.innerHTML=`<div class="plus">+</div><span>Новое направление</span>`;c.appendChild(addBtn);
+  setTimeout(drawLines,50);
 }
+
 function toggleBranch(id){const b=data.find(x=>x.id===id);b.open=!b.open;save();render();}
 function updateBranchTitle(id,t){const b=data.find(x=>x.id===id);b.title=t.trim();save();}
 function updateSub(bid,i,f,t){const b=data.find(x=>x.id===bid);b.subs[i][f]=t.trim();save();}
 function toggleDone(bid,i){const b=data.find(x=>x.id===bid);b.subs[i].done=!b.subs[i].done;save();render();}
-function deleteSub(bid,i){if(!confirm('Удалить пункт?'))return;const b=data.find(x=>x.id===bid);b.subs.splice(i,1);save();render();}
+function deleteSub(bid,i){if(!confirm('Удалить?'))return;const b=data.find(x=>x.id===bid);b.subs.splice(i,1);save();render();}
 function openBranchModal(){document.getElementById('branchTitle').value='';renderColorPicker();document.getElementById('branchModal').classList.add('active');setTimeout(()=>document.getElementById('branchTitle').focus(),50);}
 function openSubModal(bid){currentBranchId=bid;document.getElementById('subTitle').value='';document.getElementById('subDesc').value='';document.getElementById('subModal').classList.add('active');setTimeout(()=>document.getElementById('subTitle').focus(),50);}
 function closeModal(id){document.getElementById(id).classList.remove('active');}
@@ -197,6 +476,7 @@ function addSubtopic(){const t=document.getElementById('subTitle').value.trim();
 document.querySelectorAll('.modal-overlay').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('active');});});
 document.getElementById('branchTitle').addEventListener('keydown',e=>{if(e.key==='Enter')addBranch();});
 document.getElementById('subTitle').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();addSubtopic();}});
+window.addEventListener('resize',drawLines);
 render();
 </script>
 </body>
