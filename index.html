@@ -702,6 +702,13 @@ body{background-color:#f8efe8;background-image:linear-gradient(rgba(248,239,232,
 @media(max-width:1050px){.goals-archive-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.goals-archive-list{grid-template-columns:1fr}}
 
+
+.goal-task-copy{flex:1}
+.goal-edit-task,.goal-edit-subtask{border:0;background:transparent;color:#b78a84;opacity:.65;padding:2px 5px;border-radius:6px;cursor:pointer;font-size:13px;flex:none}
+.goal-edit-task:hover,.goal-edit-subtask:hover{opacity:1;background:#f7ece8}
+.goal-subtask{align-items:center}
+.goal-subtask span{flex:1}
+
 </style>
 </head>
 <body>
@@ -1018,7 +1025,7 @@ let cbrRates={RUB:1},cbrRateDate="",financeDisplayCurrency=state.financeConfig?.
 state.financeConfig ||= {openingBalance:679611};state.financeConfig.savingsPots ||= [];state.financeConfig.savingsMoves ||= [];
 function normalizeState(x){
  if(!x||!Array.isArray(x.branches))return null;
- x.branches=x.branches.map(b=>({...b,items:Array.isArray(b.items)?b.items:[]}));
+ x.branches=x.branches.map(b=>({...b,items:Array.isArray(b.items)?b.items.map(it=>Array.isArray(it)?{title:it[0]||'',note:it[1]||'',done:false,subtasks:[]}:({...it,title:it?.title||it?.name||'',note:it?.note||'',done:!!it?.done,subtasks:Array.isArray(it?.subtasks)?it.subtasks:[]})):[]}));
  x.events=Array.isArray(x.events)?x.events:[];
  x.notes=Array.isArray(x.notes)?x.notes:[];
  x.wishes=Array.isArray(x.wishes)?x.wishes:[];
@@ -1105,10 +1112,83 @@ function goto(p){
 }
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>goto(b.dataset.page));
 document.getElementById('homeLogo')?.addEventListener('click',()=>{goto('overview');window.scrollTo({top:0,behavior:'smooth'})});document.querySelectorAll('[data-goto]').forEach(b=>{b.onclick=e=>{if(e.target.closest('button,input,a,label,select,textarea'))return;goto(b.dataset.goto)};if(b.classList.contains('dashboard-link'))b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goto(b.dataset.goto)}}});
+const GOAL_PLANS={
+travel:[
+['Определить маршрут и даты',['Выбрать порядок стран и города','Сверить сезон, погоду и визовые условия','Составить календарь поездки']],
+['Рассчитать бюджет поездки',['Оценить перелёты и переезды','Посчитать жильё, питание и связь','Заложить страховку и резерв']],
+['Подготовить документы',['Проверить срок действия паспорта','Проверить правила въезда каждой страны','Оформить страховку и сохранить копии документов']],
+['Забронировать транспорт и жильё',['Сравнить билеты и багаж','Выбрать безопасные районы проживания','Проверить условия отмены бронирований']],
+['Собрать вещи и подготовиться к выезду',['Подготовить банковские карты и наличные','Настроить связь, карты и офлайн-доступ','Собрать аптечку и проверить багаж']]
+],
+work:[
+['Определить услуги и позиционирование',['Выбрать категории товаров для портфолио','Сформировать 2–3 пакета услуг и цены','Описать преимущества опыта в кондитерском деле']],
+['Создать портфолио из 5 кейсов',['Подготовить исходные фото и материалы','Сделать главные и дополнительные слайды','Показать задачу, решение и результат каждого кейса']],
+['Подготовить рабочие шаблоны',['Собрать сетки и типографику','Создать шаблоны в Canva или Figma','Проверить адаптацию под Ozon и Wildberries']],
+['Оформить профили и поиск клиентов',['Заполнить профили на подходящих площадках','Подготовить короткое коммерческое предложение','Составить список потенциальных клиентов']],
+['Запустить продажи и улучшать процесс',['Отправлять 5–10 целевых откликов в неделю','Собирать обратную связь и отзывы','Отслеживать доход, время и прибыльность заказов']]
+],
+logistics:[
+['Собрать информацию по активам и вещам',['Составить список автомобиля, мотоцикла и вещей','Собрать документы, фото и сведения о состоянии','Определить ответственных и сроки']],
+['Организовать продажу автомобиля в Москве',['Согласовать с Сергеем состояние и документы','Определить рыночную цену и способ продажи','Оформить сделку и передачу денег']],
+['Организовать продажу мотоцикла в Сочи',['Проверить документы и состояние','Согласовать цену и показ','Оформить сделку и передачу']],
+['Спланировать перевозку вещей',['Составить опись и объём груза','Сравнить перевозчиков и стоимость','Согласовать адрес, дату и приёмку']],
+['Определить транспорт во Владивостоке',['Сформировать бюджет на автомобиль и электровелосипед','Сравнить варианты и расходы на содержание','Покупать после расчёта бюджета']]
+],
+space:[
+['Выбрать подходящий склад или гараж',['Определить объём и тип хранения','Сравнить районы, доступ и безопасность','Сравнить стоимость, залог и условия договора']],
+['Подготовить вещи к перевозке',['Разобрать вещи на хранение, продажу и утилизацию','Подписать коробки и составить опись','Защитить хрупкие и сезонные вещи']],
+['Организовать перевозку и размещение',['Заказать транспорт','Проверить помещение до завоза','Разложить вещи по зонам и сохранить схему']],
+['Организовать доступ и порядок',['Продумать хранение ключей и доступ','Составить список содержимого','Запланировать регулярную проверку']]
+],
+wellbeing:[
+['Выстроить комфортный ежедневный режим',['Выбрать реалистичное время сна и подъёма','Добавить регулярные приёмы пищи и отдых','Оставить время без обязательств']],
+['Поддерживать физическую активность',['Выбрать приятный вид движения','Начать с посильной регулярности','Отмечать самочувствие без жёстких нормативов']],
+['Создать личное пространство и границы',['Определить, что помогает чувствовать себя спокойно','Организовать личное место даже временно','Обозначить бытовые границы и время для себя']],
+['Поддерживать общение и впечатления',['Планировать встречи по желанию и самочувствию','Добавить небольшие приятные события','Оставлять возможность отменить планы без чувства вины']],
+['Отслеживать состояние бережно',['Коротко отмечать энергию и настроение','Замечать факторы, влияющие на самочувствие','Корректировать нагрузку по ощущениям']]
+],
+finance:[
+['Составить реальную финансовую картину',['Сверить остатки по счетам и наличным','Разделить обязательные и переменные расходы','Проверить регулярные платежи и долги']],
+['Создать и защитить финансовую подушку',['Определить размер резерва в месяцах расходов','Выбрать отдельное место хранения','Установить комфортное пополнение']],
+['Организовать стабильный доход',['Определить минимальный и целевой доход','Составить план поиска работы и заказов','Отслеживать поступления по источникам']],
+['Настроить накопления на крупные цели',['Создать отдельные накопительные цели','Определить сумму и срок для каждой','Пересматривать план раз в месяц']],
+['Вести ежемесячный финансовый обзор',['Записывать доходы и расходы','Сверять план с фактом','Корректировать бюджет на следующий месяц']]
+]};
+function inferGoalPlan(title){
+ const t=String(title||'').toLowerCase();
+ if(/вьетнам|камбодж|таиланд|поезд|путешеств|зимовк|отпуск|переезд/.test(t))return GOAL_PLANS.travel;
+ if(/работ|карточк|дизайн|студи|клиент|портфолио|фриланс|бизнес|магазин/.test(t))return GOAL_PLANS.work;
+ if(/логист|машин|авто|мото|продат|перевез|транспорт/.test(t))return GOAL_PLANS.logistics;
+ if(/склад|гараж|вещ|пространств|квартир|дом|жиль/.test(t))return GOAL_PLANS.space;
+ if(/состояни|здоров|режим|сон|привыч|самочувств|спорт|уход/.test(t))return GOAL_PLANS.wellbeing;
+ if(/финанс|доход|деньг|накоп|подушк|бюджет|заработ/.test(t))return GOAL_PLANS.finance;
+ return [
+ ['Уточнить результат и критерии успеха',['Сформулировать конкретный измеримый результат','Определить желаемый срок и ограничения','Зафиксировать исходную точку']],
+ ['Разбить цель на этапы',['Выделить 3–5 ключевых этапов','Определить зависимости и порядок действий','Назначить ориентировочные сроки']],
+ ['Подготовить ресурсы',['Рассчитать бюджет и необходимые ресурсы','Определить нужные знания, документы и инструменты','Найти исполнителей или источники помощи']],
+ ['Выполнить первые действия',['Выбрать самый маленький следующий шаг','Запланировать дату выполнения','Зафиксировать результат и препятствия']],
+ ['Проверять прогресс и корректировать план',['Проверять продвижение раз в неделю','Обновлять сроки и список задач','Отмечать завершённые этапы']]
+ ];
+}
+function makeGoalItems(title){return inferGoalPlan(title).map(([task,subs])=>({title:task,note:'',done:false,subtasks:subs.map(title=>({title,done:false}))}))}
+function enrichGoal(branch){
+ const seeds=GOAL_PLANS[branch.id]||inferGoalPlan(branch.title);
+ if(!Array.isArray(branch.items))branch.items=[];
+ const valid=branch.items.filter(it=>it&&String(it.title||'').trim());
+ if(!valid.length){branch.items=seeds.map(([title,subs])=>({title,note:'',done:false,subtasks:subs.map(title=>({title,done:false}))}));return true}
+ branch.items=branch.items.map((it,i)=>{
+  if(!it.title&&seeds[i])it.title=seeds[i][0];
+  if(!Array.isArray(it.subtasks))it.subtasks=[];
+  if(!it.subtasks.length&&seeds[i])it.subtasks=seeds[i][1].map(title=>({title,done:false}));
+  return it;
+ });
+ return false;
+}
+
 function renderOverview(){const a=allItems(),d=a.filter(x=>x.done).length,p=a.length?Math.round(d/a.length*100):0;document.getElementById('overallPct').textContent=p+'%';document.getElementById('overallBar').style.width=p+'%';document.getElementById('taskCount').textContent=a.length+' задач';document.getElementById('doneCount').textContent=d+' выполнено';const ob=document.getElementById('overviewBalance');if(ob){const fy=String(new Date().getFullYear()),txs=(state.transactions||[]).filter(t=>(t.date||'').startsWith(fy)),net=txs.reduce((s,t)=>s+(t.type==='income'?1:-1)*rubValue(t),0),base=FINANCE_HISTORY.find(h=>String(h.year)===fy)?.closing??Number(state.financeConfig?.openingBalance??679611),saved=(state.financeConfig?.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0);ob.textContent=money(base+net-saved)}
 const wishPreview=document.getElementById('wishPreview');if(wishPreview){wishPreview.innerHTML=(state.wishes||[]).length?state.wishes.map((w,i)=>`<button type="button" class="wish-preview-item" data-open-wish="${i}" aria-label="Открыть план: ${esc(w)}"><span class="wish-preview-number">${i+1}</span><span>${esc(w)}</span><span class="wish-preview-arrow">›</span></button>`).join(''):'<div class="wish-preview-empty">Пока нет желаний — добавь первое</div>'}const upcoming=[...state.events].sort((a,b)=>(a.date||a.start||'').localeCompare(b.date||b.start||'')).slice(0,4);document.getElementById('upcomingList').innerHTML=upcoming.length?upcoming.map(e=>`<button type="button" class="mini-item upcoming-event" data-open-event="${state.events.indexOf(e)}"><span class="mini-icon"><img src="images/calendar.png" alt=""></span><span class="upcoming-event-copy"><b>${esc(e.title||'Без названия')}</b><span class="muted small">${esc(e.date||e.start||'Без даты')} · ${esc(e.detail||e.description||'')}</span></span><span class="upcoming-event-arrow">›</span></button>`).join(''):'<span class="muted small">Пока нет событий</span>';
 const goals=state.branches||[];
-goals.forEach(branch=>branch.items.forEach(item=>{if(!Array.isArray(item.subtasks))item.subtasks=[]}));
+let goalsEnriched=false;goals.forEach(branch=>{if(enrichGoal(branch))goalsEnriched=true});if(goalsEnriched)save();
 const renderGoal=branch=>{
  const units=branch.items.reduce((n,item)=>n+1+(item.subtasks||[]).length,0);
  const done=branch.items.reduce((n,item)=>n+(item.done?1:0)+(item.subtasks||[]).filter(x=>x.done).length,0);
@@ -1120,9 +1200,9 @@ const renderGoal=branch=>{
   </button>
   <div class="goal-task-list" data-goal-tasks="${esc(branch.id)}" hidden>
    ${branch.items.length?branch.items.map((item,i)=>`<div class="goal-task-group">
-    <label class="goal-task ${item.done?'done':''}"><input type="checkbox" data-goal-task="${esc(branch.id)}:${i}" ${item.done?'checked':''}><span class="goal-task-copy"><b>${esc(item.title)}</b>${item.note?`<small>${esc(item.note)}</small>`:''}</span></label>
+    <label class="goal-task ${item.done?'done':''}"><input type="checkbox" data-goal-task="${esc(branch.id)}:${i}" ${item.done?'checked':''}><span class="goal-task-copy"><b>${esc(item.title||'Новая задача')}</b>${item.note?`<small>${esc(item.note)}</small>`:''}</span><button type="button" class="goal-edit-task" data-task-edit="${esc(branch.id)}:${i}" aria-label="Изменить задачу">✎</button></label>
     <div class="goal-subtasks">
-     ${(item.subtasks||[]).map((sub,si)=>`<label class="goal-subtask ${sub.done?'done':''}"><input type="checkbox" data-goal-subtask="${esc(branch.id)}:${i}:${si}" ${sub.done?'checked':''}><span>${esc(typeof sub==='string'?sub:sub.title||'Подзадача')}</span></label>`).join('')}
+     ${(item.subtasks||[]).map((sub,si)=>`<label class="goal-subtask ${sub.done?'done':''}"><input type="checkbox" data-goal-subtask="${esc(branch.id)}:${i}:${si}" ${sub.done?'checked':''}><span>${esc(typeof sub==='string'?sub:sub.title||'Подзадача')}</span><button type="button" class="goal-edit-subtask" data-subtask-edit="${esc(branch.id)}:${i}:${si}" aria-label="Изменить подзадачу">✎</button></label>`).join('')}
      <button type="button" class="goal-add-subtask" data-subtask-add="${esc(branch.id)}:${i}">＋ Добавить подзадачу</button>
      <form class="goal-subtask-form" data-subtask-form="${esc(branch.id)}:${i}" hidden><input type="text" maxlength="180" placeholder="Название подзадачи" required><button type="submit">Добавить</button></form>
     </div>
@@ -1142,11 +1222,13 @@ document.querySelectorAll('[data-goal-task]').forEach(input=>input.onchange=()=>
  const [id,index]=input.dataset.goalTask.split(':'),branch=state.branches.find(b=>b.id===id),item=branch?.items[+index];if(!item)return;
  item.done=input.checked;save();renderOverview();renderMap();
 });
+document.querySelectorAll('[data-task-edit]').forEach(btn=>btn.onclick=()=>{const [id,index]=btn.dataset.taskEdit.split(':'),branch=state.branches.find(b=>b.id===id),item=branch?.items[+index];if(!item)return;const title=prompt('Название задачи',item.title||'');if(title===null)return;const note=prompt('Дополнение или описание',item.note||'');if(note===null)return;item.title=title.trim()||item.title;item.note=note.trim();save();renderOverview();renderMap()});
 document.querySelectorAll('[data-goal-subtask]').forEach(input=>input.onchange=()=>{
  const [id,index,subIndex]=input.dataset.goalSubtask.split(':'),branch=state.branches.find(b=>b.id===id),sub=branch?.items[+index]?.subtasks?.[+subIndex];if(!sub)return;
  if(typeof sub==='string')branch.items[+index].subtasks[+subIndex]={title:sub,done:input.checked};else sub.done=input.checked;
  save();renderOverview();renderMap();
 });
+document.querySelectorAll('[data-subtask-edit]').forEach(btn=>btn.onclick=()=>{const [id,index,si]=btn.dataset.subtaskEdit.split(':'),branch=state.branches.find(b=>b.id===id),item=branch?.items[+index],sub=item?.subtasks?.[+si];if(!sub)return;const current=typeof sub==='string'?sub:sub.title||'';const title=prompt('Название подзадачи',current);if(title===null)return;if(typeof sub==='string')item.subtasks[+si]={title:title.trim(),done:false};else sub.title=title.trim()||current;save();renderOverview();renderMap()});
 document.querySelectorAll('[data-subtask-add]').forEach(btn=>btn.onclick=()=>{
  const form=btn.parentElement.querySelector('[data-subtask-form]');if(form){form.hidden=false;form.querySelector('input').focus();btn.hidden=true}
 });
@@ -1337,8 +1419,8 @@ function openModal(type,branchId){activeModal={type,branchId};document.getElemen
 function closeModal(){document.getElementById('modal').classList.remove('show');activeModal=null}
 document.getElementById('modalCancel').onclick=closeModal;document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
 document.getElementById('modalForm').onsubmit=e=>{e.preventDefault();if(!activeModal)return;const title=document.getElementById('modalName').value.trim(),detail=document.getElementById('modalDetail').value.trim(),date=document.getElementById('modalDate').value;const m=activeModal;
-if(m.type==='branch'){const colors=['#ff4d8d','#a855f7','#f59e0b','#10b981','#3b82f6','#ec4899','#8b5cf6','#f97316'];state.branches.push({id:'b'+Date.now(),n:String(state.branches.length+1).padStart(2,'0'),title,color:colors[state.branches.length%colors.length],x:600,y:100+state.branches.length*125,items:[]})}
-if(m.type==='task'){const b=state.branches.find(x=>x.id===m.branchId);if(b)b.items.push({title,note:detail,done:false})}
+if(m.type==='branch'){const colors=['#ff4d8d','#a855f7','#f59e0b','#10b981','#3b82f6','#ec4899','#8b5cf6','#f97316'];const branch={id:'b'+Date.now(),n:String(state.branches.length+1).padStart(2,'0'),title,color:colors[state.branches.length%colors.length],x:600,y:100+state.branches.length*125,items:makeGoalItems(title)};state.branches.push(branch)}
+if(m.type==='task'){const b=state.branches.find(x=>x.id===m.branchId);if(b)b.items.push({title,note:detail,done:false,subtasks:[]})}
 if(m.type==='event')state.events.push({title,detail,date});
 if(m.type==='transaction')state.transactions.push({title,kind:detail||'Расход',amount:Number(date)||0,date:new Date().toLocaleDateString('ru-RU')});
 save();closeModal();renderAll()};
