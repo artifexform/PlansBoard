@@ -52,7 +52,6 @@ h2,h3{font-family:'Playfair Display';font-weight:600}.grid{display:grid;gap:16px
 .finance-delete{border:0;background:transparent;color:#b58d95;font-size:17px}
 .finance-expandable{cursor:pointer}.finance-expandable:hover{background:#fbf4f6}.finance-expandable:focus{outline:2px solid #d6a0b0;outline-offset:-2px}.finance-expand-toggle{display:inline-flex;align-items:center;gap:7px;border:0;background:transparent;color:var(--ink);font:inherit;font-weight:650;cursor:pointer;padding:4px 0;text-align:left}.finance-expand-toggle .chevron{display:inline-block;transition:transform .18s;color:var(--muted)}.finance-expandable[aria-expanded="true"] .chevron{transform:rotate(90deg)}.finance-detail-row td{background:#fcf8f6;padding:14px 18px!important;border-top:0!important}.finance-detail-box{border-left:3px solid #d6a0b0;padding:4px 0 4px 14px;display:grid;gap:8px}.finance-detail-box p{margin:0;color:var(--muted);font-size:12px;line-height:1.55}.finance-detail-box table{width:100%;border-collapse:collapse;font-size:12px}.finance-detail-box th,.finance-detail-box td{padding:7px 8px;text-align:left;border-bottom:1px solid var(--line)}.finance-detail-box th{color:var(--muted);font-weight:600}.finance-detail-box .detail-comment{color:#70636b;white-space:normal;min-width:150px}.finance-row-hint{font-size:11px;color:var(--muted);font-weight:400}
 #page-finance.privacy-on .finance-money,#page-finance.privacy-on .finance-private-value,#page-finance.privacy-on #financeMonthHint{filter:blur(8px);user-select:none;pointer-events:none}
-#page-finance.privacy-on #financeOpeningInput{filter:blur(8px);color:transparent;text-shadow:0 0 8px #38343b}
 #page-finance.privacy-on .finance-table td:nth-child(5),#page-finance.privacy-on .finance-category-totals b,#page-finance.privacy-on #financeHistory td:nth-child(n+2),#page-finance.privacy-on #finance2025Expenses b,#page-finance.privacy-on #finance2025Income b,#page-finance.privacy-on .metric-row b{filter:blur(8px);user-select:none}
 .finance-type-income{color:#64866a}.finance-type-expense{color:#b8797f}
 @media(max-width:950px){.finance-kpis{grid-template-columns:1fr 1fr}}
@@ -740,10 +739,6 @@ body{background-color:#f8efe8;background-image:linear-gradient(rgba(248,239,232,
   <div class="finance-table-wrap"><table class="data-table finance-table"><thead><tr><th>Дата</th><th>Тип</th><th>Категория</th><th>Комментарий</th><th>Сумма</th><th></th></tr></thead><tbody id="financeOperations"></tbody></table></div>
  </div>
  <div class="card panel">
-  <div class="card-title"><h3>Параметры отчёта</h3><span class="pill">Начальный остаток</span></div>
-  <div class="form-row finance-filter"><div class="field"><label for="financeOpeningInput">Остаток на начало 2026, ₽</label><input id="financeOpeningInput" type="number" min="0" step="0.01" value="679611"></div><div class="field finance-actions"><label>&nbsp;</label><button class="btn" id="saveFinanceOpening">Сохранить для отчётов</button></div><div class="field"><label>Учёт</label><div class="muted small" style="padding:12px 0">Начальный остаток используется как база годового финансового отчёта.</div></div></div>
- </div>
- <div class="card panel">
   <div class="card-title"><h3>История по годам из Excel</h3><span class="pill">Данные перенесены из файла</span></div>
   <p class="muted small">Годовые итоги показаны так, как записаны в таблице. Это исторические сводные суммы, а не новые операции. Они не добавляются повторно к текущему остатку.</p>
   <div class="finance-table-wrap"><table class="data-table finance-table"><thead><tr><th>Год</th><th>Остаток на начало</th><th>Доходы за год</th><th>Расходы за год</th><th>Остаток на конец</th></tr></thead><tbody id="financeHistory"></tbody></table></div>
@@ -1144,7 +1139,7 @@ function renderFinance(){
  const yearIncome=baseYearIncome+yearItems.filter(t=>t.type==='income'||t.kind==='Доход').reduce((s,t)=>s+rubValue(t),0),yearExpense=baseYearExpense+yearItems.filter(t=>t.type!=='income'&&t.kind!=='Доход').reduce((s,t)=>s+rubValue(t),0);
  const opening=Number(state.financeConfig?.openingBalance??679611),savingsTotal=(state.financeConfig?.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0),currentBalance=opening+yearIncome-yearExpense-savingsTotal;
  if(document.getElementById('financeOpening'))document.getElementById('financeOpening').textContent=money(opening);document.getElementById('financeIncome').textContent=money(income);document.getElementById('financeExpense').textContent=money(expense);document.getElementById('financeBalance').textContent=money(currentBalance);
- document.getElementById('financeOpeningInput').value=opening;document.getElementById('monthIncome').textContent=money(income);document.getElementById('monthExpense').textContent=money(expense);document.getElementById('monthNet').textContent=money(income-expense);
+ document.getElementById('monthIncome').textContent=money(income);document.getElementById('monthExpense').textContent=money(expense);document.getElementById('monthNet').textContent=money(income-expense);
  document.getElementById('financePeriodLabel').textContent=document.getElementById('financeMonth').selectedOptions[0].text+' '+year;
  document.getElementById('financeMonthHint').textContent=`За весь ${year} год внесено: доходы ${money(yearIncome)}, расходы ${money(yearExpense)}.`;
  const max=Math.max(income,expense,1);document.getElementById('financeExpenseBar').style.width=Math.min(100,expense/max*100)+'%';
@@ -1209,7 +1204,7 @@ document.getElementById('addEvent').onclick=()=>document.getElementById('eventTi
 document.getElementById('addTransaction').onclick=()=>{goto('finance');document.getElementById('financeAmount').focus()};
 document.getElementById('financeType').onchange=financeOptions;
 document.getElementById('financeYear').onchange=()=>{state.uiSettings ||= {};state.uiSettings.financeYear=document.getElementById('financeYear').value;save();renderFinance()};document.getElementById('financeMonth').onchange=()=>{state.uiSettings ||= {};state.uiSettings.financeMonth=document.getElementById('financeMonth').value;save();renderFinance()};
-document.getElementById('saveFinanceOpening').onclick=()=>{state.financeConfig.openingBalance=Number(document.getElementById('financeOpeningInput').value)||0;save();renderFinance();toast('Начальный остаток сохранён')};
+
 document.getElementById('financeForm').onsubmit=async e=>{
  e.preventDefault();
  const amount=Number(document.getElementById('financeAmount').value),date=document.getElementById('financeDate').value;
