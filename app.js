@@ -80,12 +80,43 @@ const FINANCE_HISTORY=[
 {year:2025,opening:455447,income:1005264,expense:781100,closing:679611},
 {year:2026,opening:679611,income:1367954,expense:1898085.01,closing:149479.99}
 ];
-const initial={branches,events:[{title:'Тусовка',detail:'План: пойти, если хочется и позволяет самочувствие',date:'2026-12-05'},{title:'Подготовка к поездке',detail:'Билеты, хостелы, страховка',date:'2027-01-15'}],notes:[],wishes:['Свой дом во Владивостоке','Зимовка во Вьетнаме на 4–5 месяцев','Студия дизайна: карточки и шаблоны','Финансовая свобода и доход 200 000+ ₽'],journal:[],transactions:[],financeConfig:{openingBalance:679611},done:[]};
+const DEFAULT_GENEALOGY = {
+ me:{name:"Милана Вольная",role:"Владелица сайта"},
+ parents:[
+  {name:"Юлия Сабельникова",role:"Мать",line:"maternal",confidence:"confirmed"},
+  {name:"Игорь Александрович Сабельников",role:"Отец",line:"paternal",confidence:"confirmed"}
+ ],
+ paternal:[
+  {name:"Александр Михайлович Сабельников",role:"Дедушка",confidence:"confirmed"},
+  {name:"Татьяна Яковлевна Терещенко",role:"Бабушка",confidence:"confirmed"}
+ ],
+ maternal:[
+  {name:"Света",role:"Бабушка",note:"Полное имя и фамилия не установлены",confidence:"genotek"},
+  {name:"Неизвестный дедушка",role:"Дедушка",note:"Имя неизвестно",confidence:"genotek"}
+ ],
+ unconfirmed:["Евдокия Ивановна Козырева","Яков Павлович Терещенко (отчество требует проверки)","Владимир Сабельников","Людмила Сабельникова","Вера Сабельникова","Михаил Сабельников (родственная связь требует уточнения)","Ольга, Юра, Саша, Андрей, Лена (требуется идентификация)"],
+ lazarevBranch:["Юлия Лазарева","Людмила Лазарева","Александрович (точная идентификация отсутствует)"],
+ dna:{
+  ukrainian:96,armenian:4,haplogroup:"U5 (материнская)",populationsTested:548,
+  regions:{ukrainian:["Краснодарский край","Ростовская область","Центральная Украина","Белгородская область","Восточная часть бывшей УССР","Западная Украина"],armenian:["Азербайджан","Армения","Грузия"]},
+  matches:[
+   {name:"Руслан Агафонов",relation:"пятиюродный брат или дальнее родство",note:"Ветвь не установлена"},
+   {name:"Людмила Полякова",relation:"пятиюродная сестра или дальнее родство",note:"Ветвь не установлена"},
+   {name:"Диана Гаррусова",relation:"пятиюродная сестра или дальнее родство",note:"Ветвь не установлена"},
+   {name:"Марк Москвитин",relation:"пятиюродный брат или дальнее родство",note:"Ветвь не установлена"}
+  ],
+  healthRisks:["Ишемическая болезнь сердца","Дефицит B9","Дефицит B6","Дефицит A","Дефицит E"],
+  healthNote:"Это генетические предрасположенности, а не диагнозы. Рекомендовано 29 медицинских анализов."
+ }
+};
+
+const initial={genealogy:structuredClone(DEFAULT_GENEALOGY),branches,events:[{title:'Тусовка',detail:'План: пойти, если хочется и позволяет самочувствие',date:'2026-12-05'},{title:'Подготовка к поездке',detail:'Билеты, хостелы, страховка',date:'2027-01-15'}],notes:[],wishes:['Свой дом во Владивостоке','Зимовка во Вьетнаме на 4–5 месяцев','Студия дизайна: карточки и шаблоны','Финансовая свобода и доход 200 000+ ₽'],journal:[],transactions:[],financeConfig:{openingBalance:679611},done:[]};
 let state=load(),activeModal=null,scale=Number(state.uiSettings?.mapScale)||.72,tx=Number(state.uiSettings?.mapX)||0,ty=Number(state.uiSettings?.mapY)||0;
 let cbrRates={RUB:1},cbrRateDate="",financeDisplayCurrency=state.financeConfig?.displayCurrency||"RUB",lastTransactionCurrency="RUB";
 state.financeConfig ||= {openingBalance:679611};state.financeConfig.savingsPots ||= [];state.financeConfig.savingsMoves ||= [];
 function normalizeState(x){
  if(!x||!Array.isArray(x.branches))return null;
+ x.genealogy=x.genealogy&&typeof x.genealogy==='object'?x.genealogy:structuredClone(DEFAULT_GENEALOGY);
  x._smartFocusMigratedAt=Number(x._smartFocusMigratedAt)||Date.now();
  x.branches=x.branches.map(b=>({...b,createdAt:Number(b.createdAt)||x._smartFocusMigratedAt,deadline:b.deadline||b.dueDate||b.targetDate||null,items:Array.isArray(b.items)?b.items.map(it=>Array.isArray(it)?{title:it[0]||'',note:it[1]||'',done:false,subtasks:[]}:({...it,title:it?.title||it?.name||'',note:it?.note||'',done:!!it?.done,subtasks:Array.isArray(it?.subtasks)?it.subtasks.map(sub=>typeof sub==='string'?{title:sub,done:false}:{...sub,title:sub?.title||sub?.name||'',done:!!sub?.done}):[]})):[]}));
  x.events=Array.isArray(x.events)?x.events:[];
@@ -185,15 +216,17 @@ function goto(p){
  persistView();
  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));
  document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));
- document.getElementById('crumb').textContent='LIFE SPACE / '+({overview:'ОБЗОР',map:'КОЛЕСО ЖИЗНИ',calendar:'КАЛЕНДАРЬ',finance:'ФИНАНСЫ',notes:'ЗАМЕТКИ',wishes:'ЖЕЛАНИЯ',journal:'ДНЕВНИК',stats:'СТАТИСТИКА',archive:'АРХИВ',about:'ОБО МНЕ'}[p]||p).toUpperCase();
+ document.getElementById('crumb').textContent='LIFE SPACE / '+({overview:'ОБЗОР',map:'КОЛЕСО ЖИЗНИ',calendar:'КАЛЕНДАРЬ',finance:'ФИНАНСЫ',notes:'ЗАМЕТКИ',wishes:'ЖЕЛАНИЯ',journal:'ДНЕВНИК',stats:'СТАТИСТИКА',archive:'АРХИВ',about:'ОБО МНЕ',genealogy:'РОДОСЛОВНАЯ'}[p]||p).toUpperCase();
  viewState.page=p;
- if(p==='map')drawMap();if(p==='journal')requestAnimationFrame(()=>renderJournal());
+ if(p==='map')drawMap();if(p==='journal')requestAnimationFrame(()=>renderJournal());if(p==='genealogy')renderGenealogy();
  try{setLocalStorageSafely(VIEW_KEY,JSON.stringify(viewState))}catch(e){}
  restoreScrollForPage(p);
 }
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>goto(b.dataset.page));
 
 
+document.getElementById('genealogyTabs')?.addEventListener('click',e=>{const button=e.target.closest('[data-genealogy-tab]');if(button)activateGenealogyTab(button.dataset.genealogyTab)});
+document.getElementById('genealogyHealthReveal')?.addEventListener('click',()=>{genealogyHealthRevealed=!genealogyHealthRevealed;renderGenealogy()});
 document.getElementById('smartQuickTaskForm')?.addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('smartQuickTaskInput'),title=input?.value.trim();if(!title)return;state.quickTasks ||= [];state.quickTasks.push({id:'qt'+Date.now(),title,done:false,isPinned:false,createdAt:Date.now()});input.value='';save();renderSmartFocus()});
 document.getElementById('lifeQuickTaskForm')?.addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('lifeQuickTaskInput'),title=input?.value.trim();if(!title)return;state.quickTasks ||= [];state.quickTasks.push({id:'qt'+Date.now(),title,done:false,createdAt:Date.now()});input.value='';save();renderLifeNavigator();});
 document.getElementById('lifeZodiac')?.addEventListener('change',e=>{state.lifeNavigator ||= {};state.lifeNavigator.zodiac=e.target.value;save();updateLifeHoroscope()});
@@ -919,7 +952,44 @@ function renderJournal(){const d=new Date();document.getElementById('journalToda
 }
 function renderStats(){const total=allItems().length;document.getElementById('statTotal').textContent=total+' задач';document.getElementById('branchStats').innerHTML=state.branches.map(b=>`<div class="metric-row"><span>${esc(b.title)}</span><b>${pct(b)}%</b></div><div class="progress"><i style="width:${pct(b)}%;background:${b.color}"></i></div>`).join('<div style="height:12px"></div>')}
 function renderArchive(){const done=allItems().filter(x=>x.done);document.getElementById('archiveList').innerHTML=done.length?done.map(x=>`<div class="list-row"><span><b>${esc(x.title)}</b><small>${esc(x.branch.title)}</small></span><span class="pill">Выполнено</span></div>`).join(''):'Здесь появятся отмеченные выполненными задачи.'}
-function renderAll(){renderOverview();renderMap();renderEvents();renderTransactions();renderNotes();renderWishes();renderJournal();renderStats();renderArchive()}
+let genealogyHealthRevealed=false;
+function genealogyConfidenceBadge(confidence){
+ const badges={confirmed:['confirmed','✅ Подтверждено'],genotek:['genotek','🧬 По ДНК'],unconfirmed:['unconfirmed','⚠️ Требует проверки']};
+ const item=badges[confidence]||badges.unconfirmed;
+ return '<span class="genealogy-confidence '+item[0]+'">'+item[1]+'</span>';
+}
+function renderGenealogy(){
+ const g=state.genealogy||DEFAULT_GENEALOGY;
+ const familyGroups=[['Родители',g.parents||[]],['Отцовская линия',g.paternal||[]],['Материнская линия',g.maternal||[]]];
+ const family=document.getElementById('genealogyFamilyContent');
+ if(family){
+  family.innerHTML=familyGroups.map(([title,items])=>'<section class="card genealogy-group"><h2>'+esc(title)+'</h2>'+(items.length?items.map(person=>'<div class="genealogy-person"><div><b>'+esc(person.name)+'</b><small>'+esc(person.role||'')+(person.note?' · '+esc(person.note):'')+'</small></div>'+genealogyConfidenceBadge(person.confidence)+'</div>').join(''):'<p class="muted small">Пока нет записей.</p>')+'</section>').join('')+
+   '<section class="card genealogy-group"><h2>Требует проверки</h2>'+(g.unconfirmed||[]).map(name=>'<div class="genealogy-person"><b>'+esc(name)+'</b>'+genealogyConfidenceBadge('unconfirmed')+'</div>').join('')+'</section>'+
+   '<section class="card genealogy-group"><h2>Ветвь Лазаревых</h2>'+(g.lazarevBranch||[]).map(name=>'<div class="genealogy-person"><b>'+esc(name)+'</b>'+genealogyConfidenceBadge('unconfirmed')+'</div>').join('')+'</section>';
+ }
+ const dna=g.dna||{},dnaContent=document.getElementById('genealogyDnaContent');
+ if(dnaContent){
+  const regionList=items=>(items||[]).map(x=>'<li>'+esc(x)+'</li>').join('');
+  dnaContent.innerHTML='<div class="genealogy-dna-summary">'+
+   '<article class="card genealogy-percent-card"><span>Украинское происхождение</span><strong>'+esc(dna.ukrainian)+'%</strong><div class="genealogy-meter"><i style="width:'+Math.max(0,Math.min(100,Number(dna.ukrainian)||0))+'%"></i></div></article>'+
+   '<article class="card genealogy-percent-card"><span>Армянское происхождение</span><strong>'+esc(dna.armenian)+'%</strong><div class="genealogy-meter"><i style="width:'+Math.max(0,Math.min(100,Number(dna.armenian)||0))+'%"></i></div></article>'+
+   '<article class="card genealogy-haplo-card"><span>Материнская гаплогруппа</span><strong>'+esc(dna.haplogroup||'—')+'</strong></article></div>'+
+   '<div class="card genealogy-group"><h2>География происхождения</h2><p class="muted small">Популяций в сравнении: '+esc(dna.populationsTested||'—')+'</p><div class="grid two-col"><div><h3>Украинские регионы</h3><ul class="genealogy-region-list">'+regionList(dna.regions?.ukrainian)+'</ul></div><div><h3>Армянские регионы</h3><ul class="genealogy-region-list">'+regionList(dna.regions?.armenian)+'</ul></div></div></div>'+
+   '<div class="card genealogy-group"><h2>Генетические совпадения</h2>'+(dna.matches||[]).map(match=>'<div class="genealogy-match"><div><b>'+esc(match.name)+'</b><small>'+esc(match.relation)+'</small></div><span>'+esc(match.note||'')+'</span></div>').join('')+'</div>';
+ }
+ const health=document.getElementById('genealogyHealthContent');
+ if(health){health.innerHTML='<ul class="genealogy-health-list">'+(dna.healthRisks||[]).map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul><p class="genealogy-health-note">'+esc(dna.healthNote||'')+'</p>';health.classList.toggle('is-blurred',!genealogyHealthRevealed)}
+ const reveal=document.getElementById('genealogyHealthReveal');
+ if(reveal){reveal.textContent=genealogyHealthRevealed?'Скрыть данные':'Показать данные';reveal.setAttribute('aria-pressed',String(genealogyHealthRevealed))}
+}
+function activateGenealogyTab(id){
+ if(!['family','dna','health'].includes(id))return;
+ document.querySelectorAll('#genealogyTabs [data-genealogy-tab]').forEach(button=>{const active=button.dataset.genealogyTab===id;button.classList.toggle('active',active);button.setAttribute('aria-selected',String(active))});
+ document.querySelectorAll('#page-genealogy .genealogy-panel').forEach(panel=>{const active=panel.id==='genealogy-'+id;panel.classList.toggle('active',active);panel.hidden=!active});
+ if(id==='health')renderGenealogy();
+}
+
+function renderAll(){renderOverview();renderMap();renderEvents();renderTransactions();renderNotes();renderWishes();renderJournal();renderStats();renderArchive();renderGenealogy()}
 function openModal(type,branchId,sphereId){activeModal={type,branchId,sphereId};document.getElementById('modalForm').reset();document.getElementById('modalTitle').textContent=({branch:'Новое направление',task:'Новая задача',event:'Новое событие',transaction:'Новая финансовая запись'}[type]);const dateInput=document.getElementById('modalDate');const dateLabel=document.getElementById('modalDateWrap').querySelector('label');dateInput.type=type==='transaction'?'number':'date';dateInput.placeholder=type==='transaction'?'Сумма в рублях':'';dateLabel.textContent=type==='transaction'?'Сумма в рублях': 'Дата';document.getElementById('modalDateWrap').style.display=['branch','event','transaction'].includes(type)?'grid':'none';if(type==='branch')dateLabel.textContent='Дедлайн цели (необязательно)';const sphereWrap=document.getElementById('modalSphereWrap'),sphereSelect=document.getElementById('modalSphere');if(sphereWrap&&sphereSelect){sphereSelect.innerHTML=LIFE_AREAS.map(a=>'<option value="'+a.id+'">'+a.name+'</option>').join('');sphereWrap.hidden=type!=='branch';sphereWrap.style.display=type==='branch'?'grid':'none';if(sphereId)sphereSelect.value=sphereId;}document.getElementById('modal').classList.add('show')}
 function closeModal(){document.getElementById('modal').classList.remove('show');activeModal=null}
 document.getElementById('modalCancel').onclick=closeModal;document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
@@ -1060,4 +1130,4 @@ if(viewState.aboutTab)activateAboutTab(viewState.aboutTab);
 document.getElementById('financeYear').value=state.uiSettings?.financeYear||String(new Date().getFullYear());document.getElementById('financeMonth').value=state.uiSettings?.financeMonth||String(new Date().getMonth()+1).padStart(2,'0');document.getElementById('financeDate').value=new Date().toISOString().slice(0,10);financeOptions();renderFinance();if(state.uiSettings?.financePrivacy){document.getElementById('page-finance').classList.add('privacy-on');document.getElementById('toggleFinancePrivacy').textContent='Показать суммы'}document.getElementById('financeDisplayCurrency').value=financeDisplayCurrency;document.getElementById('financeBaseCurrency').textContent='Итоги в '+financeDisplayCurrency;document.getElementById('savingsCurrencyLabel').textContent=financeDisplayCurrency;lastTransactionCurrency=document.getElementById('financeTransactionCurrency').value;loadCBRRates().then(()=>refreshOperationDateRate(false));
 /* Restore the last open section, its scroll position and inner settings after the UI is ready. */
 if(viewState.aboutTab){const aboutBtn=document.querySelector('[data-about="'+viewState.aboutTab+'"]');if(aboutBtn)aboutBtn.click()}
-const rememberedPage=document.getElementById('page-'+viewState.page)?viewState.page:'overview';document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+rememberedPage));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===rememberedPage));document.getElementById('crumb').textContent='LIFE SPACE / '+({overview:'ОБЗОР',map:'MIND MAP',calendar:'КАЛЕНДАРЬ',finance:'ФИНАНСЫ',notes:'ЗАМЕТКИ',wishes:'ЖЕЛАНИЯ',journal:'ДНЕВНИК',stats:'СТАТИСТИКА',archive:'АРХИВ',about:'ОБО МНЕ'}[rememberedPage]||rememberedPage).toUpperCase();if(rememberedPage==='map')drawMap();if(viewState.financeDisplayCurrency&&cbrRates[viewState.financeDisplayCurrency]){financeDisplayCurrency=viewState.financeDisplayCurrency;document.getElementById('financeDisplayCurrency').value=financeDisplayCurrency;renderFinance()}requestAnimationFrame(()=>restoreScrollForPage(rememberedPage));
+const rememberedPage=document.getElementById('page-'+viewState.page)?viewState.page:'overview';document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+rememberedPage));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===rememberedPage));document.getElementById('crumb').textContent='LIFE SPACE / '+({overview:'ОБЗОР',map:'MIND MAP',calendar:'КАЛЕНДАРЬ',finance:'ФИНАНСЫ',notes:'ЗАМЕТКИ',wishes:'ЖЕЛАНИЯ',journal:'ДНЕВНИК',stats:'СТАТИСТИКА',archive:'АРХИВ',about:'ОБО МНЕ',genealogy:'РОДОСЛОВНАЯ'}[rememberedPage]||rememberedPage).toUpperCase();if(rememberedPage==='map')drawMap();if(viewState.financeDisplayCurrency&&cbrRates[viewState.financeDisplayCurrency]){financeDisplayCurrency=viewState.financeDisplayCurrency;document.getElementById('financeDisplayCurrency').value=financeDisplayCurrency;renderFinance()}requestAnimationFrame(()=>restoreScrollForPage(rememberedPage));
