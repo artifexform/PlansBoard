@@ -730,8 +730,12 @@ async function fetchRatesForOperationDate(date){
 }
 function updateTransactionRateInfo(){
  const code=document.getElementById('financeTransactionCurrency').value,rate=currencyRate(code);
+ const amount=Number(document.getElementById('financeAmount').value)||0;
  const d=transactionRateDate||cbrRateDate;
- document.getElementById('transactionRateInfo').textContent=code==='RUB'?'1 RUB = 1 RUB':rate?'Курс ЦБ: 1 '+code+' = '+rate.toLocaleString('ru-RU',{maximumFractionDigits:6})+' ₽ · действует на '+(d?new Date(d).toLocaleDateString('ru-RU'):'дату не определена'):'Курс пока недоступен. Обнови данные.';
+ const dateLabel=d?new Date(d).toLocaleDateString('ru-RU'):'дата не определена';
+ const rateLabel=code==='RUB'?'1 RUB = 1 RUB':rate?'Курс ЦБ: 1 '+code+' = '+rate.toLocaleString('ru-RU',{maximumFractionDigits:6})+' ₽':'Курс пока недоступен. Обнови данные.';
+ const equivalent=rate&&amount>0?' · Эквивалент: '+(amount*rate).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₽':'';
+ document.getElementById('transactionRateInfo').textContent=rateLabel+(code==='RUB'?'':' · дата курса '+dateLabel)+equivalent;
 }
 async function refreshOperationDateRate(convertAmount=true){
  const date=document.getElementById('financeDate').value||new Date().toISOString().slice(0,10);
@@ -753,6 +757,7 @@ document.getElementById('financeTransactionCurrency').onchange=e=>{
  lastTransactionCurrency=next;updateTransactionRateInfo();
 };
 document.getElementById('financeDate').addEventListener('change',()=>refreshOperationDateRate(false));
+document.getElementById('financeAmount').addEventListener('input',updateTransactionRateInfo);
 document.getElementById('financeDisplayCurrency').onchange=e=>{financeDisplayCurrency=e.target.value;state.financeConfig.displayCurrency=financeDisplayCurrency;document.getElementById('financeBaseCurrency').textContent='Итоги в '+financeDisplayCurrency;document.getElementById('savingsCurrencyLabel').textContent=financeDisplayCurrency;save();renderFinance()};
 document.getElementById('refreshCBR').onclick=()=>loadCBRRates(true);
 document.getElementById('toggleFinancePrivacy').onclick=()=>{const hidden=document.getElementById('page-finance').classList.toggle('privacy-on');document.getElementById('toggleFinancePrivacy').textContent=hidden?'Показать суммы':'Скрыть суммы';state.uiSettings ||= {};state.uiSettings.financePrivacy=hidden;localStorage.setItem(KEY,JSON.stringify(state))};
@@ -836,7 +841,7 @@ document.getElementById('financeForm').onsubmit=async e=>{
  if(transactionRateForDate!==date){await refreshOperationDateRate(false)}
  const rate=currencyRate(currency);
  if(transactionRateForDate!==date||!rate){toast('Нет подтверждённого курса ЦБ на дату операции. Операция не сохранена.');return}
- state.transactions.push({id:'tx'+Date.now(),type:document.getElementById('financeType').value,category:document.getElementById('financeCategory').value,amount,currency,rateToRub:rate,rateDate:transactionRateDate?new Date(transactionRateDate).toLocaleDateString('ru-RU'):'',date,comment:document.getElementById('financeComment').value.trim()});document.getElementById('financeForm').reset();document.getElementById('financeDate').value=new Date().toISOString().slice(0,10);document.getElementById('financeTransactionCurrency').value='RUB';lastTransactionCurrency='RUB';updateTransactionRateInfo();document.getElementById('financeYear').value=date.slice(0,4);document.getElementById('financeMonth').value=date.slice(5,7);financeOptions();save();renderFinance();toast('Операция добавлена')};
+ state.transactions.push({id:'tx'+Date.now(),type:document.getElementById('financeType').value,category:document.getElementById('financeCategory').value,amount,currency,rateToRub:rate,rateDate:transactionRateDate?new Date(transactionRateDate).toLocaleDateString('ru-RU'):'',date,comment:document.getElementById('financeComment').value.trim()});document.getElementById('financeForm').reset();document.getElementById('financeDate').value=new Date().toISOString().slice(0,10);document.getElementById('financeTransactionCurrency').value='RUB';lastTransactionCurrency='RUB';transactionRateForDate='';updateTransactionRateInfo();refreshOperationDateRate(false);document.getElementById('financeYear').value=date.slice(0,4);document.getElementById('financeMonth').value=date.slice(5,7);financeOptions();save();renderFinance();toast('Операция добавлена')};
 document.getElementById('financeExport').onclick=()=>{const rows=[['Дата','Тип','Категория','Сумма','Валюта','Курс ЦБ (₽ за единицу)','Сумма в RUB','Дата курса','Комментарий'],...(state.transactions||[]).map(t=>[t.date,t.type==='income'?'Доход':'Расход',t.category,t.amount,t.currency||'RUB',t.rateToRub||1,rubValue(t),t.rateDate||'',t.comment||''])];const csv='\\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='milana-finance.csv';a.click();URL.revokeObjectURL(u)};
 document.getElementById('saveNote').onclick=()=>{const text=document.getElementById('noteInput').value.trim();if(text){state.notes.unshift({text,date:new Date().toLocaleString('ru-RU')});document.getElementById('noteInput').value='';document.getElementById('noteInput').dataset.voiceBase='';save();renderNotes();toast('Заметка сохранена')}};
 
