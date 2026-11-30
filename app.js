@@ -330,8 +330,8 @@ function updateLifeHoroscope(){
 }
 async function loadLifeWeather(){
  const city=document.getElementById('lifeWeatherCity')?.value.trim(),temp=document.getElementById('lifeWeatherTemp'),desc=document.getElementById('lifeWeatherText'),icon=document.getElementById('lifeWeatherIcon'),status=document.getElementById('lifeWeatherStatus');
- if(!city){if(desc)desc.textContent='Укажи город';if(status)status.textContent='Введи город, чтобы получить прогноз.';return}
- if(temp)temp.textContent='…';if(desc)desc.textContent='Загружаем';if(status)status.textContent='Ищем город и прогноз…';
+ if(!city){if(desc)desc.textContent='Владивосток · Open-Meteo';if(status)status.textContent='';return}
+ if(temp)temp.textContent='Загружаем погоду…';if(desc)desc.textContent=city+' · Open-Meteo';if(status)status.textContent='Ищем город и прогноз…';
  try{
   const geo=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(city)+'&count=1&language=ru&format=json');if(!geo.ok)throw new Error('Город не найден');const gd=await geo.json(),place=gd.results?.[0];if(!place)throw new Error('Город не найден — проверь написание');
   const wx=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+place.latitude+'&longitude='+place.longitude+'&current=temperature_2m,weather_code,pressure_msl&timezone=auto');if(!wx.ok)throw new Error('Не удалось получить прогноз');const wd=await wx.json(),cur=wd.current,code=Number(cur.weather_code);
@@ -339,13 +339,15 @@ async function loadLifeWeather(){
   const symbols=code===0?'☀️':code<=3?'⛅':code<=48?'🌫️':code<=67?'🌧️':code<=77?'❄️':code<=82?'🌦️':code<=86?'🌨️':'⛈️';
   if(temp)temp.textContent=Math.round(cur.temperature_2m)+'°C · '+labels;if(desc)desc.textContent=place.name+(place.country?', '+place.country:'')+' · '+Math.round(cur.pressure_msl)+' гПа';if(icon)icon.textContent=symbols;if(status)status.textContent='Текущая погода · Open-Meteo';
   state.lifeNavigator ||= {};state.lifeNavigator.city=city;save();
- }catch(err){if(temp)temp.textContent='Нет данных';if(desc)desc.textContent=err.message||'Ошибка погоды';if(status)status.textContent='Проверь город или подключение к интернету.'}
+ }catch(err){if(temp)temp.textContent='Погода недоступна';if(desc)desc.textContent=err.message||'Ошибка Open-Meteo';if(status)status.textContent='Проверь подключение к интернету.'}
 }
 
 
 function localDateKey(date){const d=new Date(date);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function smartItemDate(value){if(!value)return null;const d=new Date(value);return Number.isNaN(d.getTime())?null:d}
+let smartWeatherRequested=false;
 function renderSmartFocus(){
+ if(!smartWeatherRequested){smartWeatherRequested=true;loadLifeWeather()}
  const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),threeDays=new Date(today);threeDays.setDate(threeDays.getDate()+3);
  const threeMonths=new Date(today);threeMonths.setMonth(threeMonths.getMonth()+3);
  const dateEl=document.getElementById('smartTodayDate');if(dateEl)dateEl.textContent=now.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
