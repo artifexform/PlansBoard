@@ -582,6 +582,43 @@ body{background-color:#f8efe8;background-image:linear-gradient(rgba(248,239,232,
 #priorityList::-webkit-scrollbar-thumb{background:#d6aaa2;border-radius:8px}
 @media(max-width:620px){.priority-row{grid-template-columns:minmax(0,1fr) 92px 26px;gap:4px}.priority-row .quick-task{font-size:11px}.priority-change{font-size:10px;padding:5px 3px}}
 
+
+/* Wish realization plans */
+.wish-preview-item{width:100%;border:0;text-align:left;cursor:pointer;font:inherit}
+.wish-preview-item:hover{background:rgba(245,226,222,.9);transform:translateX(2px)}
+.wish-preview-arrow{margin-left:auto;color:#b77f83;font-size:19px;line-height:1}
+.wish-full-row{display:flex;align-items:center;gap:8px;border-bottom:1px solid #f0e8e2}
+.wish-open-row{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:13px 4px;border:0;background:transparent;text-align:left;color:inherit;cursor:pointer}
+.wish-open-row:hover .wish-row-main b{color:#a76f77}
+.wish-row-heart{width:34px;height:34px;flex:0 0 34px;border-radius:50%;display:grid;place-items:center;background:#f6e8e5;color:#bd8585;font-size:20px}
+.wish-row-main{display:grid;gap:4px;min-width:0;flex:1}
+.wish-row-main b{font:600 14px 'Playfair Display';line-height:1.35}
+.wish-row-main small{font-size:10px;color:var(--muted)}
+.wish-row-progress{height:5px;border-radius:8px;background:#f0e7e2;overflow:hidden;max-width:250px}
+.wish-row-progress i{height:100%;display:block;background:linear-gradient(90deg,#d99aa8,#c5a9cb);border-radius:8px}
+.wish-row-chevron{font-size:23px;color:#bd8585}
+.wish-plan-backdrop{z-index:75;backdrop-filter:blur(5px)}
+.wish-plan-modal{position:relative;width:min(620px,100%);max-height:min(88vh,850px);overflow:auto;padding:28px;background:#fffbf7;border:1px solid #ead7d0}
+.wish-plan-close{position:absolute;right:17px;top:12px;border:0;background:transparent;color:#a77b7b;font-size:27px}
+.wish-plan-modal h2{font-size:25px;line-height:1.25;margin:8px 32px 8px 0;color:#795652}
+.wish-plan-subtitle{line-height:1.6;max-width:480px}
+.wish-plan-summary{padding:15px 16px;margin:17px 0;border-radius:15px;background:#f8eeea}
+.wish-plan-summary-line{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px;color:#795652}
+.wish-plan-summary-line b{font:600 30px 'Playfair Display';color:#b77e83}
+.wish-plan-summary-line span{font-size:11px;color:#9a817d}
+.wish-plan-list{display:grid;gap:8px;max-height:42vh;overflow:auto;padding:2px 4px 4px 0;scrollbar-width:thin;scrollbar-color:#d6aaa2 #f7eae5}
+.wish-plan-step{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid #eee1da;border-radius:13px;background:#fffdfa}
+.wish-plan-step input{width:18px;height:18px;flex:0 0 18px;margin:2px 0 0;accent-color:#bd8291;cursor:pointer}
+.wish-plan-step-text{flex:1;min-width:0;font-size:12px;line-height:1.5;color:#795652}
+.wish-plan-step.done .wish-plan-step-text{text-decoration:line-through;opacity:.55}
+.wish-plan-step-remove{border:0;background:transparent;color:#b58d95;font-size:17px;padding:0 3px}
+.wish-plan-empty{padding:22px 14px;text-align:center;border:1px dashed #e6d4cc;border-radius:13px;color:#a18a83;font-size:12px;line-height:1.6}
+.wish-plan-add{display:flex;gap:8px;margin-top:14px}
+.wish-plan-add input{flex:1;min-width:0;border:1px solid #e8d8d1;border-radius:11px;background:#fffdfa;padding:11px 12px;color:#795652;outline:none}
+.wish-plan-add input:focus{border-color:#d2a0a0}
+.wish-plan-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;padding-top:13px;border-top:1px solid #f0e6e0}
+@media(max-width:620px){.wish-plan-modal{padding:22px 16px}.wish-plan-list{max-height:48vh}.wish-plan-footer{align-items:flex-start;flex-direction:column}}
+
 </style>
 </head>
 <body>
@@ -796,7 +833,19 @@ body{background-color:#f8efe8;background-image:linear-gradient(rgba(248,239,232,
 </section>
 </div></main></div>
 <div class="modal-backdrop" id="modal"><form class="modal" id="modalForm"><h2 id="modalTitle">Добавить</h2><div class="field"><label>Название</label><input id="modalName" required maxlength="160"></div><div class="field"><label>Подробности</label><textarea id="modalDetail"></textarea></div><div class="field" id="modalDateWrap"><label>Дата (если нужна)</label><input id="modalDate" type="date"></div><div class="modal-actions"><button type="button" class="btn" id="modalCancel">Отмена</button><button class="btn primary">Сохранить</button></div></form></div>
-<input type="file" id="fileInput" accept="application/json" hidden><div class="toast" id="toast"></div>
+<input type="file" id="fileInput" accept="application/json" hidden><div class="modal-backdrop wish-plan-backdrop" id="wishPlanModal" role="dialog" aria-modal="true" aria-labelledby="wishPlanTitle">
+ <div class="modal wish-plan-modal">
+  <button type="button" class="wish-plan-close" id="closeWishPlan" aria-label="Закрыть">×</button>
+  <div class="eyebrow">ПЛАН РЕАЛИЗАЦИИ ЖЕЛАНИЯ</div>
+  <h2 id="wishPlanTitle"></h2>
+  <p class="muted small wish-plan-subtitle">Разбей большую цель на посильные действия. Отмечай выполненное и возвращай отметку, если планы изменились.</p>
+  <div class="wish-plan-summary"><div class="wish-plan-summary-line"><b id="wishPlanPercent">0%</b><span id="wishPlanCount">0 из 0 шагов</span></div><div class="progress"><i id="wishPlanBar" style="width:0%"></i></div></div>
+  <div class="wish-plan-list" id="wishPlanList"></div>
+  <form class="wish-plan-add" id="wishPlanAddForm"><input id="wishPlanStepInput" maxlength="180" placeholder="Добавить следующий шаг…" autocomplete="off"><button class="btn primary" type="submit">＋ Шаг</button></form>
+  <div class="wish-plan-footer"><span class="muted small">Изменения сохраняются автоматически</span><button type="button" class="btn" id="closeWishPlanBottom">Готово</button></div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
 <script>
 const KEY='milana_life_space_v2';
 const RECOVERY_KEY='milana_life_space_recovery_v1';
@@ -890,6 +939,7 @@ function normalizeState(x){
  x.events=Array.isArray(x.events)?x.events:[];
  x.notes=Array.isArray(x.notes)?x.notes:[];
  x.wishes=Array.isArray(x.wishes)?x.wishes:[];
+ x.wishPlans=x.wishPlans&&typeof x.wishPlans==='object'?x.wishPlans:{};
  x.journal=Array.isArray(x.journal)?x.journal:[];
  x.transactions=Array.isArray(x.transactions)?x.transactions:[];
  x.done=Array.isArray(x.done)?x.done:[];
@@ -945,7 +995,7 @@ function goto(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggl
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>goto(b.dataset.page));
 document.getElementById('homeLogo')?.addEventListener('click',()=>{goto('overview');window.scrollTo({top:0,behavior:'smooth'})});document.querySelectorAll('[data-goto]').forEach(b=>{b.onclick=e=>{if(e.target.closest('button,input,a,label,select,textarea'))return;goto(b.dataset.goto)};if(b.classList.contains('dashboard-link'))b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goto(b.dataset.goto)}}});
 function renderOverview(){const a=allItems(),d=a.filter(x=>x.done).length,p=a.length?Math.round(d/a.length*100):0;document.getElementById('overallPct').textContent=p+'%';document.getElementById('overallBar').style.width=p+'%';document.getElementById('taskCount').textContent=a.length+' задач';document.getElementById('doneCount').textContent=d+' выполнено';const ob=document.getElementById('overviewBalance');if(ob){const fy=String(new Date().getFullYear()),txs=(state.transactions||[]).filter(t=>(t.date||'').startsWith(fy)),net=txs.reduce((s,t)=>s+(t.type==='income'?1:-1)*rubValue(t),0),base=FINANCE_HISTORY.find(h=>String(h.year)===fy)?.closing??Number(state.financeConfig?.openingBalance??679611),saved=(state.financeConfig?.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0);ob.textContent=money(base+net-saved)}
-const wishPreview=document.getElementById('wishPreview');if(wishPreview){wishPreview.innerHTML=(state.wishes||[]).length?state.wishes.map((w,i)=>`<div class="wish-preview-item"><span class="wish-preview-number">${i+1}</span><span>${esc(w)}</span></div>`).join(''):'<div class="wish-preview-empty">Пока нет желаний — добавь первое</div>'}const upcoming=[...state.events].sort((a,b)=>(a.date||'').localeCompare(b.date||'')).slice(0,4);document.getElementById('upcomingList').innerHTML=upcoming.length?upcoming.map(e=>`<div class="mini-item"><div class="mini-icon"><img src="images/calendar.png" alt=""></div><div><b>${esc(e.title)}</b><div class="muted small">${esc(e.date||'Без даты')} · ${esc(e.detail||'')}</div></div></div>`).join(''):'<span class="muted small">Пока нет событий</span>';
+const wishPreview=document.getElementById('wishPreview');if(wishPreview){wishPreview.innerHTML=(state.wishes||[]).length?state.wishes.map((w,i)=>`<button type="button" class="wish-preview-item" data-open-wish="${i}" aria-label="Открыть план: ${esc(w)}"><span class="wish-preview-number">${i+1}</span><span>${esc(w)}</span><span class="wish-preview-arrow">›</span></button>`).join(''):'<div class="wish-preview-empty">Пока нет желаний — добавь первое</div>'}const upcoming=[...state.events].sort((a,b)=>(a.date||'').localeCompare(b.date||'')).slice(0,4);document.getElementById('upcomingList').innerHTML=upcoming.length?upcoming.map(e=>`<div class="mini-item"><div class="mini-icon"><img src="images/calendar.png" alt=""></div><div><b>${esc(e.title)}</b><div class="muted small">${esc(e.date||'Без даты')} · ${esc(e.detail||'')}</div></div></div>`).join(''):'<span class="muted small">Пока нет событий</span>';
 const getPriorityItems=()=>{if(!Array.isArray(state.overviewPriorities))state.overviewPriorities=state.branches.map(branch=>({branchId:branch.id,index:Math.max(0,branch.items.findIndex(item=>!item.done))}));return state.overviewPriorities.filter((p,i,arr)=>state.branches.some(b=>b.id===p.branchId&&b.items[p.index])&&arr.findIndex(q=>q.branchId===p.branchId)===i)};
 const priorities=getPriorityItems();
 document.getElementById('priorityList').innerHTML=priorities.length?priorities.map(p=>{const branch=state.branches.find(b=>b.id===p.branchId),item=branch.items[p.index];return `<div class="priority-row"><label class="quick-task ${item.done?'is-done':''}"><input type="checkbox" data-priority-done="${branch.id}:${p.index}" ${item.done?'checked':''}><span>${esc(item.title)} <small class="muted">· ${esc(branch.title.replace(/^.{1,3}/,''))}</small></span></label><select class="priority-change" data-priority-change="${branch.id}" aria-label="Изменить задачу приоритета">${branch.items.map((it,i)=>`<option value="${i}" ${i===p.index?'selected':''}>${esc(it.title)}</option>`).join('')}</select><button class="priority-remove" type="button" data-priority-remove="${branch.id}" title="Убрать из приоритетов" aria-label="Убрать из приоритетов">×</button></div>`}).join(''):'<span class="muted small">Приоритеты пока не выбраны. Добавь направление ниже.</span>';
@@ -1077,7 +1127,36 @@ document.querySelectorAll('[data-year-toggle]').forEach(row=>{const toggle=()=>{
 }
 
 function renderNotes(){document.getElementById('notesList').innerHTML=state.notes.map((n,i)=>`<div class="list-row"><span>${esc(n.text)}<small>${esc(n.date)}</small></span><button class="delete" data-note="${i}">×</button></div>`).join('');document.querySelectorAll('[data-note]').forEach(x=>x.onclick=()=>{state.notes.splice(+x.dataset.note,1);save();renderNotes()})}
-function renderWishes(){document.getElementById('wishesList').innerHTML=state.wishes.map((w,i)=>`<div class="list-row"><span>♡ ${esc(w)}</span><button class="delete" data-wish="${i}">×</button></div>`).join('');document.querySelectorAll('[data-wish]').forEach(x=>x.onclick=()=>{state.wishes.splice(+x.dataset.wish,1);save();renderWishes()})}
+let activeWishName=null;
+function wishStarterSteps(wish){
+ const t=String(wish||'').toLowerCase();
+ if(/владивосток|дом|квартир|жиль/.test(t))return ['Определить желаемый район, тип и параметры жилья','Изучить цены и подходящие варианты','Рассчитать первоначальный взнос и комфортный платёж','Составить финансовый план покупки','Подготовить документы и выбрать способ покупки'];
+ if(/вьетнам|камбодж|таиланд|ази|зимовк|путешеств|поездк/.test(t))return ['Определить даты, длительность и маршрут поездки','Составить бюджет: перелёты, жильё, транспорт и расходы','Проверить правила въезда, визы и сроки пребывания','Подобрать и сравнить билеты и жильё','Подготовить документы, страховку и резерв денег'];
+ if(/студи|дизайн|карточк|шаблон|маркетплейс|работ/.test(t))return ['Определить услуги и конкретного клиента','Собрать 3–5 сильных работ в портфолио','Подготовить описание услуг и стоимость','Оформить площадки и каналы для поиска клиентов','Отправить первые предложения и получить обратную связь'];
+ if(/финанс|доход|свобод/.test(t))return ['Определить желаемую сумму и срок','Зафиксировать текущие доходы и обязательные расходы','Выбрать 1–2 реалистичных источника роста дохода','Составить ежемесячный план накоплений','Раз в месяц проверять прогресс и корректировать план'];
+ return ['Сформулировать, как будет выглядеть достигнутая цель','Определить срок и необходимые ресурсы','Разбить цель на конкретные небольшие действия','Выполнить первый шаг','Проверить результат и обновить план'];
+}
+function openWishPlan(index){
+ const wish=state.wishes[index];if(typeof wish!=='string')return;
+ activeWishName=wish;state.wishPlans||={};
+ if(!Array.isArray(state.wishPlans[wish])){state.wishPlans[wish]=wishStarterSteps(wish).map(text=>({text,done:false}));save()}
+ document.getElementById('wishPlanTitle').textContent=wish;
+ renderWishPlan();
+ document.getElementById('wishPlanModal').classList.add('show');
+ document.body.style.overflow='hidden';
+}
+function closeWishPlan(){document.getElementById('wishPlanModal').classList.remove('show');document.body.style.overflow='';activeWishName=null;renderWishes();renderOverview()}
+function renderWishPlan(){
+ const steps=state.wishPlans?.[activeWishName]||[],done=steps.filter(x=>x.done).length,pct=steps.length?Math.round(done/steps.length*100):0;
+ document.getElementById('wishPlanPercent').textContent=pct+'%';
+ document.getElementById('wishPlanCount').textContent=done+' из '+steps.length+' шагов';
+ document.getElementById('wishPlanBar').style.width=pct+'%';
+ document.getElementById('wishPlanList').innerHTML=steps.length?steps.map((step,i)=>'<div class="wish-plan-step '+(step.done?'done':'')+'"><input type="checkbox" data-wish-step="'+i+'" '+(step.done?'checked':'')+' aria-label="Отметить шаг выполненным"><span class="wish-plan-step-text">'+esc(step.text)+'</span><button type="button" class="wish-plan-step-remove" data-remove-wish-step="'+i+'" aria-label="Удалить шаг">×</button></div>').join(''):'<div class="wish-plan-empty">План пока пуст. Добавь первый шаг к исполнению желания ниже.</div>';
+ document.querySelectorAll('[data-wish-step]').forEach(el=>el.onchange=()=>{const step=state.wishPlans[activeWishName]?.[+el.dataset.wishStep];if(!step)return;step.done=el.checked;save();renderWishPlan()});
+ document.querySelectorAll('[data-remove-wish-step]').forEach(el=>el.onclick=()=>{state.wishPlans[activeWishName].splice(+el.dataset.removeWishStep,1);save();renderWishPlan()});
+}
+function addWishPlanStep(text){const v=String(text||'').trim();if(!v||!activeWishName)return;state.wishPlans[activeWishName]||=[];state.wishPlans[activeWishName].push({text:v,done:false});save();renderWishPlan()}
+function renderWishes(){document.getElementById('wishesList').innerHTML=state.wishes.map((w,i)=>{const p=state.wishPlans[w]||[],done=p.filter(x=>x.done).length,pct=p.length?Math.round(done/p.length*100):0;return `<div class="wish-full-row"><button type="button" class="wish-open-row" data-open-wish="${i}"><span class="wish-row-heart">♡</span><span class="wish-row-main"><b>${esc(w)}</b><small>${p.length?`${done} из ${p.length} шагов · ${pct}%`:'План реализации ещё не создан'}</small>${p.length?`<span class="wish-row-progress"><i style="width:${pct}%"></i></span>`:''}</span><span class="wish-row-chevron">›</span></button><button class="delete" data-wish="${i}" aria-label="Удалить желание">×</button></div>`}).join('')||'<p class="muted small">Пока нет желаний. Добавь первое выше.</p>';document.querySelectorAll('[data-wish]').forEach(x=>x.onclick=()=>{const w=state.wishes[+x.dataset.wish];if(confirm('Удалить желание и его план реализации?')){state.wishes.splice(+x.dataset.wish,1);delete state.wishPlans[w];save();renderWishes();renderOverview()}});document.querySelectorAll('[data-open-wish]').forEach(x=>x.onclick=e=>{e.stopPropagation();openWishPlan(+x.currentTarget.dataset.openWish)})}
 function renderJournal(){document.getElementById('journalList').innerHTML=state.journal.map(j=>`<div class="list-row"><span><b>${esc(j.mood)}</b><small>${esc(j.text)} · ${esc(j.date)}</small></span></div>`).join('')}
 function renderStats(){const total=allItems().length;document.getElementById('statTotal').textContent=total+' задач';document.getElementById('branchStats').innerHTML=state.branches.map(b=>`<div class="metric-row"><span>${esc(b.title)}</span><b>${pct(b)}%</b></div><div class="progress"><i style="width:${pct(b)}%;background:${b.color}"></i></div>`).join('<div style="height:12px"></div>')}
 function renderArchive(){const done=allItems().filter(x=>x.done);document.getElementById('archiveList').innerHTML=done.length?done.map(x=>`<div class="list-row"><span><b>${esc(x.title)}</b><small>${esc(x.branch.title)}</small></span><span class="pill">Выполнено</span></div>`).join(''):'Здесь появятся отмеченные выполненными задачи.'}
@@ -1115,7 +1194,12 @@ function setVoiceUI(on,msg){isListening=on;voiceBtn.textContent=on?'■ Оста
 voiceBtn.onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast('В этом браузере нет распознавания речи. Попробуй Chrome.');return}if(isListening){speechRecognition?.stop();setVoiceUI(false,'Диктовка остановлена');return}speechRecognition=new SR();speechRecognition.lang='ru-RU';speechRecognition.continuous=true;speechRecognition.interimResults=true;let finalText='';speechRecognition.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)finalText+=t+' ';else interim+=t}voiceInput.value=(voiceInput.dataset.voiceBase||'')+finalText+interim};speechRecognition.onerror=e=>{setVoiceUI(false,'Не удалось распознать речь');document.getElementById('voiceHint').textContent='Проверь разрешение на микрофон и настройки браузера: '+e.error};speechRecognition.onend=()=>{voiceInput.dataset.voiceBase=voiceInput.value.trim()?voiceInput.value.trim()+' ':'';setVoiceUI(false,'Диктовка завершена')};voiceInput.dataset.voiceBase=voiceInput.value.trim()?voiceInput.value.trim()+' ':'';try{speechRecognition.start();setVoiceUI(true)}catch(e){setVoiceUI(false,'Не удалось запустить микрофон')}};
 document.getElementById('clearNote').onclick=()=>{voiceInput.value='';voiceInput.dataset.voiceBase='';};
 
-document.getElementById('addWish').onclick=()=>{const v=document.getElementById('wishInput').value.trim();if(v){state.wishes.push(v);document.getElementById('wishInput').value='';save();renderWishes()}};
+document.getElementById('closeWishPlan').onclick=closeWishPlan;
+document.getElementById('closeWishPlanBottom').onclick=closeWishPlan;
+document.getElementById('wishPlanModal').addEventListener('click',e=>{if(e.target.id==='wishPlanModal')closeWishPlan()});
+document.getElementById('wishPlanAddForm').onsubmit=e=>{e.preventDefault();const input=document.getElementById('wishPlanStepInput');addWishPlanStep(input.value);input.value='';input.focus()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('wishPlanModal').classList.contains('show'))closeWishPlan()});
+document.getElementById('addWish').onclick=()=>{const v=document.getElementById('wishInput').value.trim();if(v){state.wishes.push(v);state.wishPlans||={};state.wishPlans[v]=[];document.getElementById('wishInput').value='';save();renderWishes();renderOverview()}};
 document.getElementById('saveJournal').onclick=()=>{const text=document.getElementById('journalInput').value.trim();state.journal.unshift({mood:document.getElementById('moodInput').value,text,date:new Date().toLocaleDateString('ru-RU')});document.getElementById('journalInput').value='';save();renderJournal()};
 document.getElementById('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='milana-life-space-backup.json';a.click();URL.revokeObjectURL(u)};
 document.getElementById('importBtn').onclick=()=>document.getElementById('fileInput').click();document.getElementById('fileInput').onchange=async e=>{try{const v=JSON.parse(await e.target.files[0].text());if(v.branches){state=v;save();renderAll();toast('Резервная копия импортирована')}}catch(err){toast('Не удалось прочитать файл')}};
