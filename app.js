@@ -357,7 +357,7 @@ function renderSmartFocus(){
  const todayKey=localDateKey(today),todayEvents=(state.events||[]).map((e,i)=>({e,i,date:smartItemDate(e.start||e.date)})).filter(x=>x.date&&localDateKey(x.date)===todayKey).sort((a,b)=>a.date-b.date);
  const eventHost=document.getElementById('smartTodayEvent');
  if(eventHost)eventHost.innerHTML=todayEvents.length?todayEvents.map(({e,date})=>'<span class="smart-event-label">СЕГОДНЯ</span> <b>'+esc(e.title||'Событие')+'</b><small>'+date.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+'</small>').join('<span class="smart-event-separator"> · </span>'):'Событий на сегодня нет';
- const items=[],seen=new Set(),add=(obj,source,index,title,tag,extra={})=>{if(!obj||obj.done)return;const key=source+':'+String(obj.id??index);if(seen.has(key))return;seen.add(key);items.push({obj,source,index,title:String(title||obj.title||'Задача'),tag,...extra})};
+ const items=[],seen=new Set(),add=(obj,source,index,title,tag,extra={})=>{if(!obj||obj.done)return;const key=source+':'+String(obj.id??((extra.branchId?extra.branchId+':':'')+index));if(seen.has(key))return;seen.add(key);items.push({obj,source,index,title:String(title||obj.title||'Задача'),tag,...extra})};
  (state.quickTasks||[]).forEach((t,i)=>add(t,'quick',i,t.title,'Ручная'));
  (state.events||[]).forEach((e,i)=>{const d=smartItemDate(e.start||e.date);if(!d||d<today||d>threeDays)return;const days=Math.max(0,Math.ceil((new Date(d.getFullYear(),d.getMonth(),d.getDate())-today)/86400000));add(e,'event',i,'До '+(e.title||'события')+' осталось '+days+' дн.','Срочно (≤ 3 дня)',{date:d})});
  (state.branches||[]).filter(b=>!b.archived&&!lifeBranchCompleted(b)).forEach((b,bi)=>{
