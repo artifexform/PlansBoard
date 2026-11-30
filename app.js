@@ -329,7 +329,7 @@ function updateLifeHoroscope(){
  const day=Math.floor(Date.now()/86400000),idx=(day+Array.from(sign).reduce((a,c)=>a+c.charCodeAt(0),0))%LIFE_ZODIAC_MESSAGES.length;
  out.textContent=LIFE_ZODIAC_MESSAGES[idx]+' Это развлекательная подсказка, а не достоверное предсказание.';
 }
-async function loadLifeWeather(){
+async async function loadLifeWeather(){
  const city=(document.getElementById('lifeWeatherCity')?.value.trim()||state.lifeNavigator?.city||'Владивосток'),temp=document.getElementById('smartWeatherTemp'),desc=document.getElementById('smartWeatherPressure'),icon=document.getElementById('smartWeatherIcon'),status=document.getElementById('lifeWeatherStatus');
  if(!city){if(desc)desc.textContent='Владивосток · Open-Meteo';if(status)status.textContent='';return}
  if(temp)temp.textContent='Загружаем погоду…';if(desc)desc.textContent=city+' · Open-Meteo';if(status)status.textContent='Ищем город и прогноз…';
@@ -345,7 +345,7 @@ async function loadLifeWeather(){
 
 
 function localDateKey(date){const d=new Date(date);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
-function smartItemDate(value){if(!value)return null;const d=new Date(value);return Number.isNaN(d.getTime())?null:d}
+function smartItemDate(value){if(!value)return null;if(value instanceof Date)return Number.isNaN(value.getTime())?null:value;const raw=String(value).trim();const dateOnly=raw.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);const d=dateOnly?new Date(Number(dateOnly[1]),Number(dateOnly[2])-1,Number(dateOnly[3])):new Date(raw);return Number.isNaN(d.getTime())?null:d}
 let smartWeatherRequested=false;
 function renderSmartFocus(){
  if(!smartWeatherRequested){smartWeatherRequested=true;loadLifeWeather()}
