@@ -784,6 +784,43 @@ body{background-color:#f8efe8;background-image:linear-gradient(rgba(248,239,232,
 #page-journal #lifeWheel [data-wheel-index]:hover{fill-opacity:.58}
 #page-journal .wheel-wrap{min-height:360px}
 @media(max-width:600px){#page-journal .sphere-score-buttons{gap:3px}#page-journal .sphere-score-buttons button{height:25px;font-size:9px}}
+
+/* Mind Map redesigned as a life-balance wheel */
+.life-map-layout{display:grid;grid-template-columns:minmax(380px,.92fr) minmax(500px,1.08fr);gap:18px;align-items:start}
+.life-map-wheel-card,.life-map-areas-card{padding:24px;min-width:0}
+.life-map-wheel-wrap{width:100%;max-width:560px;margin:0 auto}
+#lifeMapWheel{display:block;width:100%;height:auto;overflow:visible}
+#lifeMapWheel [data-life-sector]{cursor:pointer;transition:fill-opacity .18s,stroke-width .18s}
+#lifeMapWheel [data-life-sector]:hover{fill-opacity:.58}
+#lifeMapWheel [data-life-sector].selected{stroke:#9f696c;stroke-width:3}
+.life-map-wheel-label{font:600 13px Inter,sans-serif;fill:#795652;pointer-events:none}
+.life-map-wheel-score{font:600 12px 'Playfair Display',serif;fill:#9d6d70;pointer-events:none}
+.life-map-wheel-footer{display:flex;justify-content:space-between;gap:8px;color:#a88b83;font-size:10px}
+.life-map-areas{display:grid;gap:11px}
+.life-area-card{border:1px solid #efddd6;border-radius:16px;background:rgba(255,253,250,.84);overflow:hidden}
+.life-area-head{display:flex;align-items:center;gap:11px;padding:13px 15px;cursor:pointer}
+.life-area-dot{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 0 4px rgba(217,170,163,.12)}
+.life-area-head-main{flex:1;min-width:0}
+.life-area-head h3{margin:0;color:#795652;font:600 16px 'Playfair Display',serif}
+.life-area-meta{display:block;margin-top:4px;color:#a1847e;font-size:10px}
+.life-area-score{font:600 17px 'Playfair Display',serif;color:#a87874;white-space:nowrap}
+.life-area-goals{padding:0 14px 13px 38px;display:grid;gap:8px}
+.life-area-goal{padding:10px 12px;border:1px solid #f1e4df;border-radius:12px;background:#fffaf7}
+.life-area-goal-top{display:flex;align-items:flex-start;gap:8px}
+.life-area-goal-top b{flex:1;color:#795652;font-size:12px;line-height:1.45}
+.life-area-goal-progress{height:4px;border-radius:8px;background:#f0e2dd;margin-top:8px;overflow:hidden}
+.life-area-goal-progress i{display:block;height:100%;background:var(--area-color);border-radius:8px}
+.life-area-goal-tasks{display:grid;gap:7px;margin-top:9px;padding-top:8px;border-top:1px solid #f2e5df}
+.life-area-goal-tasks label{display:flex;gap:7px;align-items:flex-start;color:#8f7771;font-size:11px;line-height:1.4}
+.life-area-goal-tasks input{accent-color:#b77e83;margin-top:2px}
+.life-area-goal-tasks label.done span{text-decoration:line-through;opacity:.55}
+.life-area-add{border:0;background:transparent;color:#b77e83;font-size:11px;text-align:left;padding:5px 0;cursor:pointer}
+.life-area-empty{padding:9px 11px;color:#b09a93;font-size:11px;border:1px dashed #ead8d1;border-radius:11px}
+.life-area-create{display:flex;justify-content:flex-end;padding:0 14px 13px}
+.life-area-create button{border:1px solid #e8cfc8;border-radius:20px;background:#fffaf6;padding:7px 12px;color:#9b706d;font-size:11px;cursor:pointer}
+.life-map-areas-card .journal-section-head{margin-bottom:13px}
+@media(max-width:1100px){.life-map-layout{grid-template-columns:1fr}.life-map-wheel-card{max-width:720px;width:100%;margin-inline:auto}.life-map-areas-card{width:100%}.life-map-wheel-wrap{max-width:500px}}
+@media(max-width:600px){.life-map-wheel-card,.life-map-areas-card{padding:16px}.life-area-goals{padding-left:14px}.life-map-wheel-label{font-size:11px}}
 </style>
 </head>
 <body>
@@ -830,12 +867,19 @@ body{background-color:#f8efe8;background-image:linear-gradient(rgba(248,239,232,
  </div></div>
 </section>
 <section class="page" id="page-map">
- <div class="page-head"><div><div class="eyebrow">СВОБОДНОЕ ПОЛОТНО</div><h1>Моя Mind Map</h1><p>Перетаскивай карточки, раскрывай задачи, приближай и перемещай карту.</p></div></div>
- <div class="map-shell" id="mapShell"><div class="map-toolbar"><button class="btn" id="zoomOut">−</button><button class="btn" id="zoomReset">100%</button><button class="btn" id="zoomIn">＋</button><button class="btn" id="addBranch">＋ Ветка</button></div>
- <div class="map-viewport" id="mapViewport"><div class="map-world" id="mapWorld"><svg class="map-lines" id="mapLines"></svg>
- <div class="center-node" id="centerNode"><b>@milana</b><span>мой цифровой след:<br>всё, чем я живу сейчас<br><br>СОЗДАНО 30.11.2026</span></div>
- <div id="mapNodes"></div></div></div></div>
- <div class="profile-strip"><span>✦ Нажми на карточку, чтобы раскрыть задачи</span><span>↔ Перетаскивай узлы</span><span>⌕ Используй масштабирование</span></div>
+ <div class="page-head"><div><div class="eyebrow">МОЁ КОЛЕСО ЖИЗНИ</div><h1>Баланс сфер и мои цели</h1><p>Распредели цели по важным сферам жизни. Оцени каждую сферу от 1 до 10 и отслеживай движение.</p></div><div class="form-row"><button class="btn primary" id="addBranch">＋ Новая цель</button></div></div>
+ <div class="life-map-layout">
+  <section class="card life-map-wheel-card">
+   <div class="journal-section-head"><div><div class="eyebrow">ТВОЯ КАРТИНА СЕЙЧАС</div><h2>Колесо жизненного баланса</h2><p>Нажми на сектор, чтобы выбрать сферу и посмотреть связанные с ней цели.</p></div></div>
+   <div class="life-map-wheel-wrap"><svg id="lifeMapWheel" viewBox="0 0 560 560" role="img" aria-label="Интерактивное колесо жизненного баланса"></svg></div>
+   <div class="life-map-wheel-footer"><span>1 — требует внимания</span><span>10 — полностью устраивает</span></div>
+   <div class="wheel-overall"><div><span>Средняя оценка сфер</span><small id="lifeMapAverageLabel">Твоя общая картина</small></div><b id="lifeMapAverage">—</b></div>
+  </section>
+  <section class="card life-map-areas-card">
+   <div class="journal-section-head"><div><div class="eyebrow">МОИ НАПРАВЛЕНИЯ</div><h2>Цели по сферам</h2><p>Каждая цель находится в своей сфере. Открой карточку, чтобы увидеть задачи и отметить прогресс.</p></div></div>
+   <div id="lifeMapAreas" class="life-map-areas"></div>
+  </section>
+ </div>
 </section>
 <section class="page" id="page-calendar">
  <div class="page-head"><div><div class="eyebrow">ДАТЫ И СОБЫТИЯ</div><h1>Календарь</h1><p>События LIFE SPACE и Google Calendar в одном месте.</p></div><div class="form-row"><button class="btn" id="googleConnect">Подключить Google Calendar</button><button class="btn primary" id="addEvent"><img class="ui-action-icon" src="images/01_add.png" alt="">Событие</button></div></div>
@@ -1001,7 +1045,7 @@ body{background-color:#f8efe8;background-image:linear-gradient(rgba(248,239,232,
  </div></div>
 </section>
 </div></main></div>
-<div class="modal-backdrop" id="modal"><form class="modal" id="modalForm"><h2 id="modalTitle">Добавить</h2><div class="field"><label>Название</label><input id="modalName" required maxlength="160"></div><div class="field"><label>Подробности</label><textarea id="modalDetail"></textarea></div><div class="field" id="modalDateWrap"><label>Дата (если нужна)</label><input id="modalDate" type="date"></div><div class="modal-actions"><button type="button" class="btn" id="modalCancel">Отмена</button><button class="btn primary">Сохранить</button></div></form></div>
+<div class="modal-backdrop" id="modal"><form class="modal" id="modalForm"><h2 id="modalTitle">Добавить</h2><div class="field"><label>Название</label><input id="modalName" required maxlength="160"></div><div class="field"><label>Подробности</label><textarea id="modalDetail"></textarea></div><div class="field" id="modalSphereWrap" hidden><label for="modalSphere">Сфера жизни</label><select id="modalSphere"></select></div><div class="field" id="modalDateWrap"><label>Дата (если нужна)</label><input id="modalDate" type="date"></div><div class="modal-actions"><button type="button" class="btn" id="modalCancel">Отмена</button><button class="btn primary">Сохранить</button></div></form></div>
 <input type="file" id="fileInput" accept="application/json" hidden><div class="modal-backdrop event-detail-backdrop" id="eventDetailModal" role="dialog" aria-modal="true" aria-labelledby="eventDetailTitle"><div class="modal event-detail-modal"><button type="button" class="wish-plan-close" id="closeEventDetail" aria-label="Закрыть">×</button><div class="eyebrow">СОБЫТИЕ</div><h2 id="eventDetailTitle"></h2><div class="event-detail-date" id="eventDetailDate"></div><div class="event-detail-description" id="eventDetailDescription"></div><div class="event-detail-extra" id="eventDetailExtra"></div><div class="modal-actions"><button type="button" class="btn primary" id="closeEventDetailBottom">Закрыть</button></div></div></div>
 <div class="modal-backdrop wish-plan-backdrop" id="wishPlanModal" role="dialog" aria-modal="true" aria-labelledby="wishPlanTitle">
  <div class="modal wish-plan-modal">
@@ -1185,7 +1229,7 @@ function goto(p){
  persistView();
  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));
  document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));
- document.getElementById('crumb').textContent='LIFE SPACE / '+({overview:'ОБЗОР',map:'MIND MAP',calendar:'КАЛЕНДАРЬ',finance:'ФИНАНСЫ',notes:'ЗАМЕТКИ',wishes:'ЖЕЛАНИЯ',journal:'ДНЕВНИК',stats:'СТАТИСТИКА',archive:'АРХИВ',about:'ОБО МНЕ'}[p]||p).toUpperCase();
+ document.getElementById('crumb').textContent='LIFE SPACE / '+({overview:'ОБЗОР',map:'КОЛЕСО ЖИЗНИ',calendar:'КАЛЕНДАРЬ',finance:'ФИНАНСЫ',notes:'ЗАМЕТКИ',wishes:'ЖЕЛАНИЯ',journal:'ДНЕВНИК',stats:'СТАТИСТИКА',archive:'АРХИВ',about:'ОБО МНЕ'}[p]||p).toUpperCase();
  viewState.page=p;
  if(p==='map')drawMap();if(p==='journal')requestAnimationFrame(()=>renderJournal());
  try{localStorage.setItem(VIEW_KEY,JSON.stringify(viewState))}catch(e){}
@@ -1337,14 +1381,69 @@ document.querySelectorAll('[data-subtask-form]').forEach(form=>form.onsubmit=e=>
  const panel=document.querySelector('[data-goal-tasks="'+CSS.escape(id)+'"]'),heading=panel?.parentElement.querySelector('[data-goal-toggle]');if(panel)panel.hidden=false;if(heading){heading.classList.add('expanded');heading.setAttribute('aria-expanded','true')}
 });
 }
-function renderMap(){const root=document.getElementById('mapNodes');root.innerHTML='';state.branches.forEach((b,bi)=>{const done=b.items.filter(x=>x.done).length;const el=document.createElement('article');el.className='node';el.dataset.id=b.id;el.style.cssText=`--c:${b.color};left:${b.x}px;top:${b.y}px`;el.innerHTML=`<button title="Раскрыть / свернуть">›</button><h3>${esc(b.n)} · ${esc(b.title)}</h3><div class="node-meta">${done} из ${b.items.length} задач · ${pct(b)}%</div><div class="node-progress"><i style="width:${pct(b)}%"></i></div><div class="node-tasks">${b.items.map((it,i)=>`<label class="node-task ${it.done?'done':''}"><input type="checkbox" data-branch="${b.id}" data-index="${i}" ${it.done?'checked':''}><span>${esc(it.title)}<br><small style="color:#9b9096">${esc(it.note||'')}</small></span></label>`).join('')}<button class="add-node-task" data-add="${b.id}" style="float:none;font-size:10px"><img class="ui-action-icon" src="images/01_add.png" alt="">Добавить задачу</button></div>`;el.querySelector('button').onclick=e=>{e.stopPropagation();el.classList.toggle('expanded');drawLines()};el.addEventListener('pointerdown',startNodeDrag);root.appendChild(el)});root.querySelectorAll('[data-branch]').forEach(c=>c.onchange=()=>{state.branches.find(b=>b.id===c.dataset.branch).items[+c.dataset.index].done=c.checked;save();renderMap()});root.querySelectorAll('[data-add]').forEach(c=>c.onclick=()=>openModal('task',c.dataset.add));drawLines()}
-function drawLines(){const svg=document.getElementById('mapLines');svg.innerHTML='';state.branches.forEach(b=>{const x1=715,y1=482,x2=b.x+117,y2=b.y+50,mid=(x1+x2)/2;const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',`M${x1} ${y1} C${mid} ${y1},${mid} ${y2},${x2} ${y2}`);p.setAttribute('stroke',b.color);p.setAttribute('stroke-width','2.5');p.setAttribute('stroke-opacity','.55');p.setAttribute('fill','none');svg.appendChild(p)})}
-function drawMap(){renderMap();applyTransform()}
-function applyTransform(){document.getElementById('mapWorld').style.transform=`translate(${tx}px,${ty}px) scale(${scale})`;document.getElementById('zoomReset').textContent=Math.round(scale/.72*100)+'%'}
-function startNodeDrag(e){if(e.target.closest('button,input,label'))return;const el=e.currentTarget,b=state.branches.find(x=>x.id===el.dataset.id),startX=e.clientX,startY=e.clientY,origX=b.x,origY=b.y;el.setPointerCapture(e.pointerId);function move(ev){b.x=origX+(ev.clientX-startX)/scale;b.y=origY+(ev.clientY-startY)/scale;el.style.left=b.x+'px';el.style.top=b.y+'px';drawLines()}function up(){el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',up);save()}el.addEventListener('pointermove',move);el.addEventListener('pointerup',up)}
-const vp=document.getElementById('mapViewport');let pan=null;vp.addEventListener('pointerdown',e=>{if(e.target.closest('.node,.center-node,.map-toolbar'))return;pan={x:e.clientX-tx,y:e.clientY-ty};vp.setPointerCapture(e.pointerId);vp.classList.add('dragging')});vp.addEventListener('pointermove',e=>{if(!pan)return;tx=e.clientX-pan.x;ty=e.clientY-pan.y;applyTransform()});vp.addEventListener('pointerup',()=>{pan=null;vp.classList.remove('dragging')});vp.addEventListener('wheel',e=>{e.preventDefault();scale=Math.max(.35,Math.min(1.4,scale+(e.deltaY<0?.05:-.05)));applyTransform()},{passive:false});
-document.getElementById('zoomIn').onclick=()=>{scale=Math.min(1.4,scale+.08);applyTransform()};document.getElementById('zoomOut').onclick=()=>{scale=Math.max(.35,scale-.08);applyTransform()};document.getElementById('zoomReset').onclick=()=>{scale=.72;tx=0;ty=0;applyTransform()};document.getElementById('addBranch').onclick=()=>openModal('branch');
-document.getElementById('addMainGoal')?.addEventListener('click',()=>openModal('branch'));document.getElementById('quickAdd').onclick=()=>goto('map');
+const LIFE_AREAS=[
+{id:'health',name:'Здоровье',short:'Здоровье',color:'#b8cdb2'},
+{id:'finance',name:'Финансы',short:'Финансы',color:'#b9c5dc'},
+{id:'career',name:'Карьера и дело',short:'Карьера',color:'#e9dca0'},
+{id:'growth',name:'Саморазвитие',short:'Развитие',color:'#b9dce0'},
+{id:'rest',name:'Отдых и путешествия',short:'Отдых',color:'#e6bfd3'},
+{id:'home',name:'Дом и пространство',short:'Дом',color:'#e8c99e'},
+{id:'relations',name:'Отношения',short:'Отношения',color:'#e4b7b2'},
+{id:'family',name:'Семья',short:'Семья',color:'#c9b9d8'}
+];
+const DEFAULT_AREA_BY_BRANCH={travel:'rest',work:'career',logistics:'home',space:'home',wellbeing:'health',finance:'finance'};
+function areaForBranch(branch){return LIFE_AREAS.some(a=>a.id===branch.sphere)?branch.sphere:(DEFAULT_AREA_BY_BRANCH[branch.id]||'growth')}
+function renderLifeMapWheel(selected){
+ const svg=document.getElementById('lifeMapWheel');if(!svg)return;
+ const cx=280,cy=280,R=190,angles=LIFE_AREAS.map((_,i)=>-Math.PI/2+i*Math.PI/4),pt=(r,a)=>[cx+Math.cos(a)*r,cy+Math.sin(a)*r];
+ const values=LIFE_AREAS.map(a=>Math.max(1,Math.min(10,Number(state.wheelScores?.[a.id]??5))));
+ let h='';
+ LIFE_AREAS.forEach((area,i)=>{
+  const a=angles[i],p1=pt(R,a-Math.PI/8),p2=pt(R,a+Math.PI/8);
+  h+=`<path data-life-sector="${area.id}" class="${selected===area.id?'selected':''}" d="M ${cx} ${cy} L ${p1[0]} ${p1[1]} A ${R} ${R} 0 0 1 ${p2[0]} ${p2[1]} Z" fill="${area.color}" fill-opacity=".32" stroke="#fffaf6" stroke-width="2"><title>${area.name}: ${values[i]}/10</title></path>`;
+ });
+ for(let n=1;n<=10;n++)h+=`<circle cx="${cx}" cy="${cy}" r="${R*n/10}" fill="none" stroke="#bfa9a1" stroke-opacity="${n===10?'.85':'.42'}" stroke-width="${n===10?1.8:1}" pointer-events="none"/>`;
+ angles.forEach(a=>{const p=pt(R,a);h+=`<line x1="${cx}" y1="${cy}" x2="${p[0]}" y2="${p[1]}" stroke="#bfa9a1" stroke-opacity=".55" pointer-events="none"/>`});
+ const poly=values.map((v,i)=>pt(R*v/10,angles[i]));
+ h+=`<polygon points="${poly.map(p=>p.join(',')).join(' ')}" fill="#b77e83" fill-opacity=".32" stroke="#a96f75" stroke-width="3" stroke-linejoin="round" pointer-events="none"/>`;
+ poly.forEach((p,i)=>h+=`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="${LIFE_AREAS[i].color}" stroke="#fffaf6" stroke-width="2" pointer-events="none"/>`);
+ LIFE_AREAS.forEach((area,i)=>{const p=pt(R+48,angles[i]);h+=`<text x="${p[0]}" y="${p[1]}" text-anchor="middle" dominant-baseline="middle" class="life-map-wheel-label">${area.short}</text><text x="${p[0]}" y="${p[1]+16}" text-anchor="middle" class="life-map-wheel-score">${values[i]}/10</text>`});
+ h+=`<circle cx="${cx}" cy="${cy}" r="27" fill="#fffaf6" stroke="#d9bdb5" stroke-width="1.5" pointer-events="none"/><text x="${cx}" y="${cy+5}" text-anchor="middle" class="wheel-center" pointer-events="none">Я</text>`;
+ svg.innerHTML=h;
+ const avg=values.reduce((a,b)=>a+b,0)/values.length;
+ document.getElementById('lifeMapAverage').textContent=avg.toFixed(1).replace('.',',')+'/10';
+ document.getElementById('lifeMapAverageLabel').textContent=avg>=8?'В целом ты довольна балансом':avg>=6?'Есть сферы для внимания':avg>=4?'Некоторым сферам нужна поддержка':'Стоит начать с самых важных потребностей';
+}
+function renderMap(){
+ const host=document.getElementById('lifeMapAreas');if(!host)return;
+ const areas=LIFE_AREAS;
+ const selected=state.uiSettings?.selectedLifeArea||'';
+ renderLifeMapWheel(selected);
+ host.innerHTML=areas.map(area=>{
+  const branches=state.branches.filter(b=>!b.archived&&areaForBranch(b)===area.id);
+  const completed=branches.reduce((n,b)=>n+b.items.filter(i=>i.done).length,0);
+  const total=branches.reduce((n,b)=>n+b.items.length,0);
+  const score=Number(state.wheelScores?.[area.id]??5);
+  return `<section class="life-area-card" id="life-area-${area.id}" style="--area-color:${area.color}">
+   <div class="life-area-head" data-life-area-select="${area.id}" role="button" tabindex="0">
+    <span class="life-area-dot" style="background:${area.color}"></span><span class="life-area-head-main"><h3>${area.name}</h3><span class="life-area-meta">${branches.length} целей · ${completed} из ${total} задач выполнено</span></span><span class="life-area-score">${score}/10</span>
+   </div>
+   <div class="life-area-goals">${branches.length?branches.map(branch=>{
+    const done=branch.items.filter(i=>i.done).length,all=branch.items.length,pctGoal=all?Math.round(done/all*100):0;
+    return `<article class="life-area-goal"><div class="life-area-goal-top"><b>${esc(branch.title.replace(/^.{1,3}/,''))}</b><button type="button" class="goal-chevron-button" data-life-goal-toggle="${esc(branch.id)}" aria-expanded="false" aria-label="Показать задачи">⌄</button></div><div class="life-area-meta">${done} из ${all} задач · ${pctGoal}%</div><div class="life-area-goal-progress"><i style="width:${pctGoal}%"></i></div><div class="life-area-goal-tasks" data-life-goal-tasks="${esc(branch.id)}" hidden>${branch.items.map((item,i)=>`<label class="${item.done?'done':''}"><input type="checkbox" data-life-task="${esc(branch.id)}:${i}" ${item.done?'checked':''}><span>${esc(item.title)}</span></label>${(item.subtasks||[]).map((sub,si)=>`<label class="${sub.done?'done':''}" style="padding-left:18px"><input type="checkbox" data-life-subtask="${esc(branch.id)}:${i}:${si}" ${sub.done?'checked':''}><span>${esc(typeof sub==='string'?sub:sub.title||'Подзадача')}</span></label>`).join('')}`).join('')}</div></article>`;
+   }).join(''):`<div class="life-area-empty">Пока нет целей в этой сфере</div>`}</div>
+   <div class="life-area-create"><button type="button" data-life-add="${area.id}">＋ Добавить цель в эту сферу</button></div>
+  </section>`;
+ }).join('');
+ host.querySelectorAll('[data-life-add]').forEach(btn=>btn.onclick=()=>openModal('branch',null,btn.dataset.lifeAdd));
+ host.querySelectorAll('[data-life-goal-toggle]').forEach(btn=>btn.onclick=()=>{const panel=btn.closest('.life-area-goal').querySelector('[data-life-goal-tasks]');panel.hidden=!panel.hidden;btn.setAttribute('aria-expanded',String(!panel.hidden));btn.classList.toggle('expanded',!panel.hidden)});
+ host.querySelectorAll('[data-life-task]').forEach(input=>input.onchange=()=>{const [id,i]=input.dataset.lifeTask.split(':'),b=state.branches.find(x=>x.id===id);if(!b?.items[+i])return;b.items[+i].done=input.checked;save();renderMap()});
+ host.querySelectorAll('[data-life-subtask]').forEach(input=>input.onchange=()=>{const [id,i,j]=input.dataset.lifeSubtask.split(':'),sub=state.branches.find(x=>x.id===id)?.items[+i]?.subtasks?.[+j];if(!sub)return;if(typeof sub==='string')return;sub.done=input.checked;save();renderMap()});
+ host.querySelectorAll('[data-life-area-select]').forEach(el=>{const select=()=>{state.uiSettings||={};state.uiSettings.selectedLifeArea=el.dataset.lifeAreaSelect;renderLifeMapWheel(el.dataset.lifeAreaSelect);document.querySelectorAll('.life-area-card').forEach(c=>c.classList.toggle('selected',c.id==='life-area-'+el.dataset.lifeAreaSelect));};el.onclick=select;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select()}}});
+ const wheel=document.getElementById('lifeMapWheel');wheel.onclick=e=>{const sector=e.target.closest('[data-life-sector]');if(!sector)return;const area=sector.dataset.lifeSector;state.uiSettings||={};state.uiSettings.selectedLifeArea=area;renderLifeMapWheel(area);document.getElementById('life-area-'+area)?.scrollIntoView({behavior:'smooth',block:'nearest'});};
+ document.getElementById('addBranch').onclick=()=>openModal('branch');
+}
+function drawMap(){renderMap()}
 /* renderEvents is implemented in Google Calendar integration */
 function renderTransactions(){renderFinance()}
 function currencyRate(code){return code==='RUB'?1:Number(cbrRates[code]||0)}
@@ -1568,11 +1667,11 @@ function renderJournal(){const d=new Date();document.getElementById('journalToda
 function renderStats(){const total=allItems().length;document.getElementById('statTotal').textContent=total+' задач';document.getElementById('branchStats').innerHTML=state.branches.map(b=>`<div class="metric-row"><span>${esc(b.title)}</span><b>${pct(b)}%</b></div><div class="progress"><i style="width:${pct(b)}%;background:${b.color}"></i></div>`).join('<div style="height:12px"></div>')}
 function renderArchive(){const done=allItems().filter(x=>x.done);document.getElementById('archiveList').innerHTML=done.length?done.map(x=>`<div class="list-row"><span><b>${esc(x.title)}</b><small>${esc(x.branch.title)}</small></span><span class="pill">Выполнено</span></div>`).join(''):'Здесь появятся отмеченные выполненными задачи.'}
 function renderAll(){renderOverview();renderMap();renderEvents();renderTransactions();renderNotes();renderWishes();renderJournal();renderStats();renderArchive()}
-function openModal(type,branchId){activeModal={type,branchId};document.getElementById('modalForm').reset();document.getElementById('modalTitle').textContent=({branch:'Новое направление',task:'Новая задача',event:'Новое событие',transaction:'Новая финансовая запись'}[type]);const dateInput=document.getElementById('modalDate');const dateLabel=document.getElementById('modalDateWrap').querySelector('label');dateInput.type=type==='transaction'?'number':'date';dateInput.placeholder=type==='transaction'?'Сумма в рублях':'';dateLabel.textContent=type==='transaction'?'Сумма в рублях': 'Дата';document.getElementById('modalDateWrap').style.display=['event','transaction'].includes(type)?'grid':'none';document.getElementById('modal').classList.add('show')}
+function openModal(type,branchId,sphereId){activeModal={type,branchId,sphereId};document.getElementById('modalForm').reset();document.getElementById('modalTitle').textContent=({branch:'Новое направление',task:'Новая задача',event:'Новое событие',transaction:'Новая финансовая запись'}[type]);const dateInput=document.getElementById('modalDate');const dateLabel=document.getElementById('modalDateWrap').querySelector('label');dateInput.type=type==='transaction'?'number':'date';dateInput.placeholder=type==='transaction'?'Сумма в рублях':'';dateLabel.textContent=type==='transaction'?'Сумма в рублях': 'Дата';document.getElementById('modalDateWrap').style.display=['event','transaction'].includes(type)?'grid':'none';const sphereWrap=document.getElementById('modalSphereWrap'),sphereSelect=document.getElementById('modalSphere');if(sphereWrap&&sphereSelect){sphereSelect.innerHTML=LIFE_AREAS.map(a=>'<option value="'+a.id+'">'+a.name+'</option>').join('');sphereWrap.hidden=type!=='branch';if(sphereId)sphereSelect.value=sphereId;}document.getElementById('modal').classList.add('show')}
 function closeModal(){document.getElementById('modal').classList.remove('show');activeModal=null}
 document.getElementById('modalCancel').onclick=closeModal;document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
 document.getElementById('modalForm').onsubmit=e=>{e.preventDefault();if(!activeModal)return;const title=document.getElementById('modalName').value.trim(),detail=document.getElementById('modalDetail').value.trim(),date=document.getElementById('modalDate').value;const m=activeModal;
-if(m.type==='branch'){const colors=['#ff4d8d','#a855f7','#f59e0b','#10b981','#3b82f6','#ec4899','#8b5cf6','#f97316'];const branch={id:'b'+Date.now(),n:String(state.branches.length+1).padStart(2,'0'),title,color:colors[state.branches.length%colors.length],x:600,y:100+state.branches.length*125,items:makeGoalItems(title)};state.branches.push(branch)}
+if(m.type==='branch'){const colors=['#ff4d8d','#a855f7','#f59e0b','#10b981','#3b82f6','#ec4899','#8b5cf6','#f97316'];const branch={id:'b'+Date.now(),n:String(state.branches.length+1).padStart(2,'0'),title,color:colors[state.branches.length%colors.length],x:600,y:100+state.branches.length*125,items:makeGoalItems(title),sphere:m.sphereId||document.getElementById('modalSphere')?.value||'growth'};state.branches.push(branch)}
 if(m.type==='task'){const b=state.branches.find(x=>x.id===m.branchId);if(b)b.items.push({title,note:detail,done:false,subtasks:[]})}
 if(m.type==='event')state.events.push({title,detail,date});
 if(m.type==='transaction')state.transactions.push({title,kind:detail||'Расход',amount:Number(date)||0,date:new Date().toLocaleDateString('ru-RU')});
