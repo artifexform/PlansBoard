@@ -1356,6 +1356,8 @@ function normalizeState(x){
  x.wishPlans=x.wishPlans&&typeof x.wishPlans==='object'?x.wishPlans:{};
  x.journal=Array.isArray(x.journal)?x.journal:[];
  x.wheelScores=x.wheelScores&&typeof x.wheelScores==='object'?x.wheelScores:{};
+ if(x.wheelScores.spirit!=null&&x.wheelScores.growth==null)x.wheelScores.growth=x.wheelScores.spirit;
+ if(x.wheelScores.leisure!=null&&x.wheelScores.rest==null)x.wheelScores.rest=x.wheelScores.leisure;
  x.wheelHistory=Array.isArray(x.wheelHistory)?x.wheelHistory:[];
  x.wishSphereMap=x.wishSphereMap&&typeof x.wishSphereMap==='object'?x.wishSphereMap:{};
  x.uiSettings=x.uiSettings&&typeof x.uiSettings==='object'?x.uiSettings:{};
@@ -1673,7 +1675,7 @@ function setLifeAreaScore(id,value){
  const v=Math.max(1,Math.min(10,Number(value)||1));
  state.wheelScores ||= {};state.wheelScores[id]=v;
  state.wheelHistory ||= [];
- const date=new Date(),dateKey=date.toISOString().slice(0,10),last=state.wheelHistory[state.wheelHistory.length-1];
+ const date=new Date(),dateKey=[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-'),last=state.wheelHistory[state.wheelHistory.length-1];
  const scores=Object.fromEntries(LIFE_AREAS.map(a=>[a.id,Math.max(1,Math.min(10,Number(state.wheelScores[a.id]??5)))]));
  if(last&&last.date===dateKey){last.scores=scores;last.updatedAt=Date.now();last.dateLabel=date.toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'})}
  else state.wheelHistory.push({date:dateKey,dateLabel:date.toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'}),updatedAt:Date.now(),scores});
@@ -1789,7 +1791,7 @@ function renderMap(){
    const tasks=(branch.items||[]).map((item,i)=>'<label class="'+(item.done?'done':'')+'"><input type="checkbox" data-life-task="'+esc(branch.id)+':'+i+'" '+(item.done?'checked':'')+'><span>'+esc(item.title)+'</span></label>'+(item.subtasks||[]).map((sub,si)=>'<label class="'+(sub.done?'done':'')+'" style="padding-left:18px"><input type="checkbox" data-life-subtask="'+esc(branch.id)+':'+i+':'+si+'" '+(sub.done?'checked':'')+'><span>'+esc(typeof sub==='string'?sub:sub.title||'Подзадача')+'</span></label>').join('')).join('');
    return '<article class="life-area-goal"><div class="life-area-goal-top"><b>'+esc(branch.title.replace(/^.{1,3}/,''))+'</b><button type="button" class="goal-chevron-button '+(open?'expanded':'')+'" data-life-goal-toggle="'+esc(branch.id)+'" aria-expanded="'+String(open)+'" aria-label="Показать задачи">⌄</button></div><div class="life-area-meta">'+done+' из '+count+' шагов · '+pct+'%</div><div class="life-area-goal-progress"><i style="width:'+pct+'%"></i></div><div class="life-area-goal-tasks" data-life-goal-tasks="'+esc(branch.id)+'" '+(open?'':'hidden')+'>'+tasks+'<div class="life-goal-actions"><button type="button" data-life-goal-archive="'+esc(branch.id)+'">В архив</button><button type="button" data-life-goal-add-task="'+esc(branch.id)+'">＋ Задача</button></div></div></article>';
   }).join('')||'<div class="life-area-empty">Активных целей пока нет</div>';
-  const archivedTaskRows=allAreaGoals.flatMap(b=>(b.items||[]).filter(it=>it.done).map(it=>'<div class="life-archive-row"><span>✓ '+esc(it.title)+' <small>· '+esc(b.title.replace(/^.{1,3}/,''))+'</small></span></div>')).join('');
+  const archivedTaskRows=allAreaGoals.flatMap(b=>(b.items||[]).flatMap(it=>[...(it.done?['<div class="life-archive-row"><span>✓ '+esc(it.title)+' <small>· '+esc(b.title.replace(/^.{1,3}/,''))+'</small></span></div>']:[]),...(it.subtasks||[]).filter(sub=>sub.done).map(sub=>'<div class="life-archive-row"><span>✓ '+esc(sub.title||'Подзадача')+' <small>· '+esc(it.title)+'</small></span></div>')])).join('');
   const archiveMarkup=(archived.map(b=>'<div class="life-archive-row"><span>'+esc(b.title.replace(/^.{1,3}/,''))+'</span><button type="button" data-life-goal-restore="'+esc(b.id)+'">Вернуть</button></div>').join('')+archivedTaskRows)||'<p class="muted small">Завершённых или архивных целей пока нет.</p>';
   const wishMarkup=wishes.map(x=>'<div class="life-wish-row"><button type="button" data-life-open-wish="'+x.i+'">♡ '+esc(x.w)+'</button><select data-life-wish-area="'+x.i+'" aria-label="Сфера желания">'+areas.map(a=>'<option value="'+a.id+'" '+(wishAreaFor(x.w)===a.id?'selected':'')+'>'+a.name+'</option>').join('')+'</select><button type="button" class="life-wish-remove" data-life-wish-remove="'+x.i+'" aria-label="Удалить желание">×</button></div>').join('')||'<p class="muted small">Желаний в этой сфере пока нет.</p>';
   const historyMarkup=history.length?history.map(h=>'<div><time>'+esc(h.dateLabel||h.date||'')+'</time><b>'+Number(h.scores[area.id]).toFixed(1)+'/10</b></div>').join(''):'<p class="muted small">История оценок появится после изменения оценки.</p>';
@@ -1800,7 +1802,7 @@ function renderMap(){
  host.querySelectorAll('[data-life-task]').forEach(input=>input.onchange=()=>{const [id,i]=input.dataset.lifeTask.split(':'),b=state.branches.find(x=>x.id===id);if(!b?.items[+i])return;b.items[+i].done=input.checked;save();renderMap()});
  host.querySelectorAll('[data-life-subtask]').forEach(input=>input.onchange=()=>{const [id,i,j]=input.dataset.lifeSubtask.split(':'),sub=state.branches.find(x=>x.id===id)?.items[+i]?.subtasks?.[+j];if(!sub||typeof sub==='string')return;sub.done=input.checked;save();renderMap()});
  host.querySelectorAll('[data-life-goal-archive]').forEach(btn=>btn.onclick=()=>{const b=state.branches.find(x=>x.id===btn.dataset.lifeGoalArchive);if(b){b.archived=true;save();renderMap();renderOverview()}});
- host.querySelectorAll('[data-life-goal-restore]').forEach(btn=>btn.onclick=()=>{const b=state.branches.find(x=>x.id===btn.dataset.lifeGoalRestore);if(b){b.archived=false;b.items.forEach(it=>{if(it.done)it.done=false});save();renderMap();renderOverview()}});
+ host.querySelectorAll('[data-life-goal-restore]').forEach(btn=>btn.onclick=()=>{const b=state.branches.find(x=>x.id===btn.dataset.lifeGoalRestore);if(b){b.archived=false;b.items.forEach(it=>{it.done=false;(it.subtasks||[]).forEach(sub=>{sub.done=false})});save();renderMap();renderOverview()}});
  host.querySelectorAll('[data-life-goal-add-task]').forEach(btn=>btn.onclick=()=>{const b=state.branches.find(x=>x.id===btn.dataset.lifeGoalAddTask);if(!b)return;const title=prompt('Название новой задачи');if(!title?.trim())return;b.items.push({title:title.trim(),note:'',done:false,subtasks:[]});state.uiSettings.expandedLifeGoals=[...new Set([...(state.uiSettings.expandedLifeGoals||[]),b.id])];save();renderMap()});
  host.querySelectorAll('[data-life-wish-form]').forEach(form=>form.onsubmit=e=>{e.preventDefault();const input=form.elements.wish,w=input.value.trim();if(!w)return;state.wishes||=[];state.wishes.push(w);state.wishSphereMap||={};state.wishSphereMap[w]=form.dataset.lifeWishForm;save();renderMap();renderOverview()});
  host.querySelectorAll('[data-life-wish-area]').forEach(sel=>sel.onchange=()=>{const w=state.wishes[Number(sel.dataset.lifeWishArea)];if(!w)return;state.wishSphereMap||={};state.wishSphereMap[w]=sel.value;save();renderMap();renderOverview()});
