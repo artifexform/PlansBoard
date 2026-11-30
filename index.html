@@ -623,6 +623,29 @@ body{background-color:#f8efe8;background-image:linear-gradient(rgba(248,239,232,
 .priority-archive-heading{margin:12px 0 5px;padding:9px 0 5px;border-top:1px solid rgba(217,170,163,.35);color:#a1847e;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.priority-row.priority-archived{opacity:.68}
 .wish-plan-backdrop{display:none;position:fixed!important;inset:0!important;z-index:99999!important;align-items:center;justify-content:center;overflow:auto}.wish-plan-backdrop.show{display:flex!important}
 .upcoming-event{width:100%;border:0;background:transparent;text-align:left;display:flex;align-items:flex-start;gap:12px;padding:8px 0;color:inherit;border-radius:12px}.upcoming-event:hover{background:#f9efeb}.upcoming-event-copy{display:grid;gap:3px;flex:1;min-width:0}.upcoming-event-copy b{font-weight:700}.upcoming-event-arrow{font-size:22px;color:#bd8585}.event-detail-backdrop{z-index:99999!important}.event-detail-modal{position:relative;width:min(520px,100%);padding:30px;background:#fffbf7;border:1px solid #ead7d0;border-radius:22px}.event-detail-modal h2{font:600 25px 'Playfair Display';color:#795652;margin:10px 32px 12px 0}.event-detail-date{color:#a66e72;font-weight:700;font-size:13px;margin:12px 0}.event-detail-description,.event-detail-extra{color:#795652;line-height:1.7;white-space:pre-wrap}.event-detail-extra{margin-top:12px;color:#9a817d;font-size:12px}.event-detail-backdrop.show{display:flex!important}
+
+/* Main goals accordion with per-goal progress */
+#priorityList{max-height:none;overflow:visible;padding:0;display:grid;gap:10px}
+.goal-card{border:1px solid rgba(217,170,163,.28);border-radius:14px;background:rgba(255,250,246,.62);overflow:hidden}
+.goal-heading{width:100%;display:flex;align-items:center;gap:14px;padding:13px 15px;border:0;background:transparent;text-align:left;color:#795652;cursor:pointer}
+.goal-heading:hover{background:rgba(246,231,226,.5)}
+.goal-heading-main{display:grid;gap:5px;flex:1;min-width:0}
+.goal-title{font:600 16px 'Playfair Display',serif;line-height:1.35}
+.goal-meta{font:10px Inter,sans-serif;color:#a1847e}
+.goal-progress{height:4px;width:100%;max-width:320px;border-radius:10px;background:#f0e2dd;overflow:hidden}
+.goal-progress i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#d9aaa3,#b77e83);transition:width .25s ease}
+.goal-chevron{font-size:21px;color:#b77e83;transition:transform .2s ease}
+.goal-heading.expanded .goal-chevron{transform:rotate(180deg)}
+.goal-task-list{padding:0 15px 12px 15px;display:grid;gap:5px}
+.goal-task-list[hidden]{display:none}
+.goal-task{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border-top:1px solid rgba(217,170,163,.16);cursor:pointer}
+.goal-task input{width:16px;height:16px;flex:0 0 16px;margin:2px 0 0;accent-color:#b77e83}
+.goal-task-copy{display:grid;gap:3px;min-width:0;color:#795652;font-size:12px;line-height:1.45}
+.goal-task-copy b{font-weight:500}
+.goal-task-copy small{color:#a1847e;font-size:10px}
+.goal-task.done .goal-task-copy{text-decoration:line-through;opacity:.58}
+@media(max-width:620px){.goal-heading{padding:12px}.goal-title{font-size:14px}.goal-task-list{padding:0 9px 10px}}
+
 </style>
 </head>
 <body>
@@ -1025,14 +1048,31 @@ document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>goto(b.dataset
 document.getElementById('homeLogo')?.addEventListener('click',()=>{goto('overview');window.scrollTo({top:0,behavior:'smooth'})});document.querySelectorAll('[data-goto]').forEach(b=>{b.onclick=e=>{if(e.target.closest('button,input,a,label,select,textarea'))return;goto(b.dataset.goto)};if(b.classList.contains('dashboard-link'))b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goto(b.dataset.goto)}}});
 function renderOverview(){const a=allItems(),d=a.filter(x=>x.done).length,p=a.length?Math.round(d/a.length*100):0;document.getElementById('overallPct').textContent=p+'%';document.getElementById('overallBar').style.width=p+'%';document.getElementById('taskCount').textContent=a.length+' задач';document.getElementById('doneCount').textContent=d+' выполнено';const ob=document.getElementById('overviewBalance');if(ob){const fy=String(new Date().getFullYear()),txs=(state.transactions||[]).filter(t=>(t.date||'').startsWith(fy)),net=txs.reduce((s,t)=>s+(t.type==='income'?1:-1)*rubValue(t),0),base=FINANCE_HISTORY.find(h=>String(h.year)===fy)?.closing??Number(state.financeConfig?.openingBalance??679611),saved=(state.financeConfig?.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0);ob.textContent=money(base+net-saved)}
 const wishPreview=document.getElementById('wishPreview');if(wishPreview){wishPreview.innerHTML=(state.wishes||[]).length?state.wishes.map((w,i)=>`<button type="button" class="wish-preview-item" data-open-wish="${i}" aria-label="Открыть план: ${esc(w)}"><span class="wish-preview-number">${i+1}</span><span>${esc(w)}</span><span class="wish-preview-arrow">›</span></button>`).join(''):'<div class="wish-preview-empty">Пока нет желаний — добавь первое</div>'}const upcoming=[...state.events].sort((a,b)=>(a.date||a.start||'').localeCompare(b.date||b.start||'')).slice(0,4);document.getElementById('upcomingList').innerHTML=upcoming.length?upcoming.map(e=>`<button type="button" class="mini-item upcoming-event" data-open-event="${state.events.indexOf(e)}"><span class="mini-icon"><img src="images/calendar.png" alt=""></span><span class="upcoming-event-copy"><b>${esc(e.title||'Без названия')}</b><span class="muted small">${esc(e.date||e.start||'Без даты')} · ${esc(e.detail||e.description||'')}</span></span><span class="upcoming-event-arrow">›</span></button>`).join(''):'<span class="muted small">Пока нет событий</span>';
-const getPriorityItems=()=>{if(!Array.isArray(state.overviewPriorities))state.overviewPriorities=state.branches.map(branch=>({branchId:branch.id,index:Math.max(0,branch.items.findIndex(item=>!item.done))}));return state.overviewPriorities.filter((p,i,arr)=>state.branches.some(b=>b.id===p.branchId&&b.items[p.index])&&arr.findIndex(q=>q.branchId===p.branchId)===i)};
-const priorities=getPriorityItems();
-const renderPriorityRow=p=>{const branch=state.branches.find(b=>b.id===p.branchId),item=branch.items[p.index];return `<div class="priority-row ${item.done?'priority-archived':''}"><label class="quick-task ${item.done?'is-done':''}"><input type="checkbox" data-priority-done="${branch.id}:${p.index}" ${item.done?'checked':''}><span>${esc(item.title)} <small class="muted">· ${esc(branch.title.replace(/^.{1,3}/,''))}</small></span></label></div>`};const activePriorities=priorities.filter(p=>!state.branches.find(b=>b.id===p.branchId).items[p.index].done),archivedPriorities=priorities.filter(p=>state.branches.find(b=>b.id===p.branchId).items[p.index].done);document.getElementById('priorityList').innerHTML=priorities.length?activePriorities.map(renderPriorityRow).join('')+(archivedPriorities.length?'<div class="priority-archive-heading">Архив выполненных</div>'+archivedPriorities.map(renderPriorityRow).join(''):''):'<span class="muted small">Приоритеты пока не выбраны. Добавь направление ниже.</span>';
-document.getElementById('priorityAddRow').innerHTML='<select id="priorityBranchSelect" aria-label="Выбрать направление"><option value="">Добавить направление…</option>'+state.branches.filter(b=>!priorities.some(p=>p.branchId===b.id)&&b.items.length).map(b=>`<option value="${b.id}">${esc(b.title.replace(/^.{1,3}/,''))}</option>`).join('')+'</select><button class="priority-add" id="priorityAddBtn" type="button">＋ Добавить</button>';
-document.querySelectorAll('[data-priority-done]').forEach(c=>c.onchange=()=>{const [id,i]=c.dataset.priorityDone.split(':');const branch=state.branches.find(b=>b.id===id);if(!branch||!branch.items[+i])return;branch.items[+i].done=c.checked;save();renderOverview();renderMap()});
-
-
-document.getElementById('priorityAddBtn').onclick=()=>{const id=document.getElementById('priorityBranchSelect').value;if(!id)return;const branch=state.branches.find(b=>b.id===id);if(!branch)return;const index=Math.max(0,branch.items.findIndex(item=>!item.done));state.overviewPriorities.push({branchId:id,index});save();renderOverview()};
+const goals=state.branches||[];
+document.getElementById('priorityList').innerHTML=goals.length?goals.map((branch,bi)=>{
+ const total=branch.items.length,done=branch.items.filter(item=>item.done).length,progress=total?Math.round(done/total*100):0;
+ return `<section class="goal-card">
+  <button type="button" class="goal-heading" data-goal-toggle="${esc(branch.id)}" aria-expanded="false">
+   <span class="goal-heading-main"><span class="goal-title">${esc(branch.title.replace(/^.{1,3}/,''))}</span><span class="goal-meta">${done} из ${total} задач · ${progress}%</span><span class="goal-progress"><i style="width:${progress}%"></i></span></span>
+   <span class="goal-chevron">⌄</span>
+  </button>
+  <div class="goal-task-list" data-goal-tasks="${esc(branch.id)}" hidden>
+   ${total?branch.items.map((item,i)=>`<label class="goal-task ${item.done?'done':''}"><input type="checkbox" data-goal-task="${esc(branch.id)}:${i}" ${item.done?'checked':''}><span class="goal-task-copy"><b>${esc(item.title)}</b>${item.note?`<small>${esc(item.note)}</small>`:''}</span></label>`).join(''):'<div class="muted small">Пока нет задач. Добавь их в Mind Map.</div>'}
+  </div>
+ </section>`;
+}).join(''):'<span class="muted small">Пока нет основных целей. Добавь направление в Mind Map.</span>';
+document.getElementById('priorityAddRow').innerHTML='';
+document.querySelectorAll('[data-goal-toggle]').forEach(btn=>btn.onclick=()=>{
+ const id=btn.dataset.goalToggle,panel=document.querySelector('[data-goal-tasks="'+CSS.escape(id)+'"]');
+ if(!panel)return;const open=panel.hidden;panel.hidden=!open;btn.setAttribute('aria-expanded',String(open));btn.classList.toggle('expanded',open);
+});
+document.querySelectorAll('[data-goal-task]').forEach(input=>input.onchange=()=>{
+ const [id,index]=input.dataset.goalTask.split(':'),branch=state.branches.find(b=>b.id===id);
+ if(!branch||!branch.items[+index])return;
+ branch.items[+index].done=input.checked;save();renderOverview();renderMap();
+ const panel=document.querySelector('[data-goal-tasks="'+CSS.escape(id)+'"]'),btn=document.querySelector('[data-goal-toggle="'+CSS.escape(id)+'"]');
+ if(panel&&btn){panel.hidden=false;btn.setAttribute('aria-expanded','true');btn.classList.add('expanded')}
+});
 }
 function renderMap(){const root=document.getElementById('mapNodes');root.innerHTML='';state.branches.forEach((b,bi)=>{const done=b.items.filter(x=>x.done).length;const el=document.createElement('article');el.className='node';el.dataset.id=b.id;el.style.cssText=`--c:${b.color};left:${b.x}px;top:${b.y}px`;el.innerHTML=`<button title="Раскрыть / свернуть">›</button><h3>${esc(b.n)} · ${esc(b.title)}</h3><div class="node-meta">${done} из ${b.items.length} задач · ${pct(b)}%</div><div class="node-progress"><i style="width:${pct(b)}%"></i></div><div class="node-tasks">${b.items.map((it,i)=>`<label class="node-task ${it.done?'done':''}"><input type="checkbox" data-branch="${b.id}" data-index="${i}" ${it.done?'checked':''}><span>${esc(it.title)}<br><small style="color:#9b9096">${esc(it.note||'')}</small></span></label>`).join('')}<button class="add-node-task" data-add="${b.id}" style="float:none;font-size:10px"><img class="ui-action-icon" src="images/01_add.png" alt="">Добавить задачу</button></div>`;el.querySelector('button').onclick=e=>{e.stopPropagation();el.classList.toggle('expanded');drawLines()};el.addEventListener('pointerdown',startNodeDrag);root.appendChild(el)});root.querySelectorAll('[data-branch]').forEach(c=>c.onchange=()=>{state.branches.find(b=>b.id===c.dataset.branch).items[+c.dataset.index].done=c.checked;save();renderMap()});root.querySelectorAll('[data-add]').forEach(c=>c.onclick=()=>openModal('task',c.dataset.add));drawLines()}
 function drawLines(){const svg=document.getElementById('mapLines');svg.innerHTML='';state.branches.forEach(b=>{const x1=715,y1=482,x2=b.x+117,y2=b.y+50,mid=(x1+x2)/2;const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',`M${x1} ${y1} C${mid} ${y1},${mid} ${y2},${x2} ${y2}`);p.setAttribute('stroke',b.color);p.setAttribute('stroke-width','2.5');p.setAttribute('stroke-opacity','.55');p.setAttribute('fill','none');svg.appendChild(p)})}
