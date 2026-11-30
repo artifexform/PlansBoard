@@ -549,6 +549,21 @@ body{background-color:#f8efe8;background-image:linear-gradient(rgba(248,239,232,
 .dashboard-link:focus-visible{outline:2px solid #bd8585;outline-offset:3px}
 .dashboard-link .quick-task,.dashboard-link button{cursor:pointer}
 
+
+/* Wishes preview: vertical scrollable list inside the dashboard tile */
+.wishes-preview-card{display:flex;flex-direction:column;align-items:stretch;min-height:260px;max-height:330px;overflow:hidden}
+.wishes-preview-card .tile-icon{flex:0 0 56px}
+.wishes-preview-card h3{margin:8px 0 8px}
+.wish-preview{display:flex;flex-direction:column;gap:7px;min-height:0;max-height:155px;overflow-y:auto;overscroll-behavior:contain;padding:2px 7px 3px 0;scrollbar-width:thin;scrollbar-color:#d6aaa2 #f7eae5}
+.wish-preview::-webkit-scrollbar{width:6px}
+.wish-preview::-webkit-scrollbar-track{background:#f7eae5;border-radius:8px}
+.wish-preview::-webkit-scrollbar-thumb{background:#d6aaa2;border-radius:8px}
+.wish-preview-item{display:flex;align-items:flex-start;gap:9px;padding:7px 9px;border-radius:11px;background:rgba(255,250,246,.66);color:#795652;font-size:12px;line-height:1.45}
+.wish-preview-number{display:grid;place-items:center;flex:0 0 20px;width:20px;height:20px;border-radius:50%;background:#f3e2df;color:#a66e72;font-size:10px;font-weight:700}
+.wish-preview-empty{padding:10px;color:#a58a82;font-size:12px}
+.wish-preview-hint{margin:8px 0 0!important;font-size:10px!important;color:#a98780!important}
+@media(max-width:950px){.wishes-preview-card{max-height:320px}.wish-preview{max-height:145px}}
+
 </style>
 </head>
 <body>
@@ -581,7 +596,7 @@ body{background-color:#f8efe8;background-image:linear-gradient(rgba(248,239,232,
  </div>
  <div class="grid lower-grid">
   <div class="card dashboard-link" data-goto="map" role="link" tabindex="0" aria-label="Открыть задачи в Mind Map"><div class="card-title"><h3>Приоритеты</h3><span class="small muted">Ближайшие шаги</span></div><div class="task-list" id="priorityList"></div></div>
-  <div class="card module-tile" data-goto="wishes"><div class="tile-icon"><img src="images/06_favorite.png" alt=""></div><h3>Мои желания</h3><p>Свой дом, зимовка в Азии, студия дизайна и финансовая свобода.</p></div>
+  <div class="card module-tile wishes-preview-card" data-goto="wishes" role="link" tabindex="0" aria-label="Открыть список желаний"><div class="tile-icon"><img src="images/06_favorite.png" alt=""></div><h3>Мои желания</h3><div class="wish-preview" id="wishPreview" aria-label="Список желаний на главной"></div><p class="wish-preview-hint">Нажми, чтобы открыть весь список →</p></div>
   <div class="card module-tile" data-goto="journal"><div class="tile-icon"><img src="images/journal.png" alt=""></div><h3>Дневник состояния</h3><p>Энергия, настроение, привычки и бережное отношение к себе.</p></div>
  </div>
  <div class="card panel dashboard-link" data-goto="map" role="link" tabindex="0" aria-label="Открыть план в Mind Map" style="margin-top:16px"><div class="card-title"><h3>План на ближайшие месяцы</h3><span class="pill">2026–2027</span></div><div class="timeline">
@@ -912,7 +927,7 @@ function goto(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggl
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>goto(b.dataset.page));
 document.getElementById('homeLogo')?.addEventListener('click',()=>{goto('overview');window.scrollTo({top:0,behavior:'smooth'})});document.querySelectorAll('[data-goto]').forEach(b=>{b.onclick=e=>{if(e.target.closest('button,input,a,label,select,textarea'))return;goto(b.dataset.goto)};if(b.classList.contains('dashboard-link'))b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goto(b.dataset.goto)}}});
 function renderOverview(){const a=allItems(),d=a.filter(x=>x.done).length,p=a.length?Math.round(d/a.length*100):0;document.getElementById('overallPct').textContent=p+'%';document.getElementById('overallBar').style.width=p+'%';document.getElementById('taskCount').textContent=a.length+' задач';document.getElementById('doneCount').textContent=d+' выполнено';const ob=document.getElementById('overviewBalance');if(ob){const fy=String(new Date().getFullYear()),txs=(state.transactions||[]).filter(t=>(t.date||'').startsWith(fy)),net=txs.reduce((s,t)=>s+(t.type==='income'?1:-1)*rubValue(t),0),base=FINANCE_HISTORY.find(h=>String(h.year)===fy)?.closing??Number(state.financeConfig?.openingBalance??679611),saved=(state.financeConfig?.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0);ob.textContent=money(base+net-saved)}
-const upcoming=[...state.events].sort((a,b)=>(a.date||'').localeCompare(b.date||'')).slice(0,4);document.getElementById('upcomingList').innerHTML=upcoming.length?upcoming.map(e=>`<div class="mini-item"><div class="mini-icon"><img src="images/calendar.png" alt=""></div><div><b>${esc(e.title)}</b><div class="muted small">${esc(e.date||'Без даты')} · ${esc(e.detail||'')}</div></div></div>`).join(''):'<span class="muted small">Пока нет событий</span>';
+const wishPreview=document.getElementById('wishPreview');if(wishPreview){wishPreview.innerHTML=(state.wishes||[]).length?state.wishes.map((w,i)=>`<div class="wish-preview-item"><span class="wish-preview-number">${i+1}</span><span>${esc(w)}</span></div>`).join(''):'<div class="wish-preview-empty">Пока нет желаний — добавь первое</div>'}const upcoming=[...state.events].sort((a,b)=>(a.date||'').localeCompare(b.date||'')).slice(0,4);document.getElementById('upcomingList').innerHTML=upcoming.length?upcoming.map(e=>`<div class="mini-item"><div class="mini-icon"><img src="images/calendar.png" alt=""></div><div><b>${esc(e.title)}</b><div class="muted small">${esc(e.date||'Без даты')} · ${esc(e.detail||'')}</div></div></div>`).join(''):'<span class="muted small">Пока нет событий</span>';
 const priorities=state.branches.map(branch=>{const idx=branch.items.findIndex(item=>!item.done);return idx<0?null:{title:branch.items[idx].title,branch,idx}}).filter(Boolean);document.getElementById('priorityList').innerHTML=priorities.map(x=>`<label class="quick-task"><input type="checkbox" data-done="${x.branch.id}:${x.idx}"><span>${esc(x.title)} <small class="muted">· ${esc(x.branch.title.replace(/^.{1,3}/,''))}</small></span></label>`).join('')||'<span class="muted small">Все задачи отмечены — отлично!</span>';
 document.querySelectorAll('[data-done]').forEach(c=>c.onchange=()=>{const [id,i]=c.dataset.done.split(':');state.branches.find(b=>b.id===id).items[+i].done=c.checked;save();drawMap()});
 }
