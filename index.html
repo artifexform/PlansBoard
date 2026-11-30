@@ -555,6 +555,7 @@ img,.photo,.image-frame{border-radius:12px}
 <input type="file" id="fileInput" accept="application/json" hidden><div class="toast" id="toast"></div>
 <script>
 const KEY='milana_life_space_v2';
+const RECOVERY_KEY='milana_life_space_recovery_v1';
 const branches=[
 {id:'travel',n:'01',title:'✈️ Поездка: Вьетнам + Камбоджа + Таиланд',color:'#ff4d8d',x:250,y:145,items:[
 ['Купить билеты ВВО → Ханой + Бангкок → ВВО','Январь · Aviasales / Trip.com · бюджет 30–40 тыс. ₽'],
@@ -639,7 +640,6 @@ const initial={branches,events:[{title:'Тусовка',detail:'План: пой
 let state=load(),activeModal=null,scale=Number(state.uiSettings?.mapScale)||.72,tx=Number(state.uiSettings?.mapX)||0,ty=Number(state.uiSettings?.mapY)||0;
 let cbrRates={RUB:1},cbrRateDate="",financeDisplayCurrency=state.financeConfig?.displayCurrency||"RUB",lastTransactionCurrency="RUB";
 state.financeConfig ||= {openingBalance:679611};state.financeConfig.savingsPots ||= [];state.financeConfig.savingsMoves ||= [];
-const RECOVERY_KEY='milana_life_space_recovery_v1';
 function normalizeState(x){
  if(!x||!Array.isArray(x.branches))return null;
  x.branches=x.branches.map(b=>({...b,items:Array.isArray(b.items)?b.items:[]}));
