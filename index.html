@@ -1436,7 +1436,9 @@ function restoreScrollForPage(p){
  requestAnimationFrame(()=>{window.scrollTo(0,y);restoringView=false});
 }
 window.addEventListener('scroll',()=>{if(restoringView)return;clearTimeout(viewSaveTimer);viewSaveTimer=setTimeout(persistView,140)},{passive:true});
-window.addEventListener('pagehide',persistView);
+/* Save the current application state before the page is hidden or closed. */
+window.addEventListener('pagehide',()=>{try{save()}catch(error){console.error('LIFE SPACE final save failed',error)}persistView()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){try{save()}catch(error){console.error('LIFE SPACE background save failed',error)}persistView()}});
 function goto(p){
  persistView();
  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));
@@ -2135,7 +2137,19 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElement
 document.getElementById('addWish').onclick=()=>{const v=document.getElementById('wishInput').value.trim();if(v){state.wishes.push(v);state.wishPlans||={};state.wishPlans[v]=wishStarterSteps(v).map(text=>({text,done:false}));document.getElementById('wishInput').value='';save();renderWishes();renderOverview()}};
 document.getElementById('saveJournal').onclick=()=>{const textValue=document.getElementById('journalInput').value.trim();if(!textValue){toast('Добавь пару слов о своём состоянии');return}state.journal.unshift({mood:document.getElementById('moodInput').value,energy:Number(document.getElementById('energyInput').value),text:textValue,date:new Date().toLocaleDateString('ru-RU'),createdAt:Date.now(),wheelScores:{...(state.wheelScores||{})}});document.getElementById('journalInput').value='';save();renderJournal();toast('Запись сохранена')};
 document.getElementById('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='milana-life-space-backup.json';a.click();URL.revokeObjectURL(u)};
-document.getElementById('importBtn').onclick=()=>document.getElementById('fileInput').click();document.getElementById('fileInput').onchange=async e=>{try{const v=JSON.parse(await e.target.files[0].text());if(v.branches){state=v;save();renderAll();toast('Резервная копия импортирована')}}catch(err){toast('Не удалось прочитать файл')}};
+document.getElementById('importBtn').onclick=()=>document.getElementById('fileInput').click();
+document.getElementById('fileInput').onchange=async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ try{
+  const parsed=JSON.parse(await file.text());
+  const imported=normalizeState(parsed);
+  if(!imported){toast('Файл не похож на резервную копию LIFE SPACE');return}
+  state=imported;
+  save();renderAll();renderAboutFields();
+  toast('Резервная копия импортирована');
+ }catch(err){console.error('LIFE SPACE import error',err);toast('Не удалось прочитать резервную копию')}
+ finally{e.target.value=''}
+};
 renderAll();if(state.uiSettings?.financePrivacy)document.getElementById("page-finance").classList.add("privacy-on");document.getElementById("toggleFinancePrivacy").textContent=state.uiSettings?.financePrivacy?"Показать суммы":"Скрыть суммы";
 /* About dossier tabs and persistent personal notes */
 function activateAboutTab(id){
@@ -2191,7 +2205,14 @@ function renderAboutFields(){
   const key=el.dataset.aboutField;
   if((state.about[key]===undefined||state.about[key]==='')&&ABOUT_PROFILE_DEFAULTS[key]){state.about[key]=ABOUT_PROFILE_DEFAULTS[key];changed=true}
   el.value=state.about[key]||'';
-  el.onchange=()=>{state.about||={};state.about[key]=el.value;save()}
+  const commitAboutValue=()=>{state.about||={};state.about[key]=el.value;save()};
+  let aboutSaveTimer=null;
+  el.addEventListener('input',()=>{
+   state.about||={};state.about[key]=el.value;
+   clearTimeout(aboutSaveTimer);
+   aboutSaveTimer=setTimeout(commitAboutValue,350);
+  });
+  el.addEventListener('change',()=>{clearTimeout(aboutSaveTimer);commitAboutValue()});
  });
  if(changed)save();
 }
