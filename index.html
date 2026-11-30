@@ -473,6 +473,32 @@ img,.photo,.image-frame{border-radius:16px}
 @media(max-width:950px){.nav .ico{width:38px;height:38px;flex-basis:38px}}
 @media(max-width:620px){.nav button{min-height:0;gap:1px;padding:3px 1px}.nav .ico{width:34px;height:34px;flex-basis:34px}.nav button .nav-text{font-size:7px}.ui-action-icon{width:23px;height:23px}}
 
+
+/* Visible watercolor clipart layers across the page backgrounds */
+body{background-color:#f8efe8;background-image:url('images/08_pink_watercolor_wash.png');background-repeat:no-repeat;background-position:center top;background-size:100% 560px}
+.content{background-image:url('images/03_botanical_branch.png'),url('images/07_small_blossoms.png');background-repeat:no-repeat,no-repeat;background-position:right 24px top 22px,left 10px bottom 24px;background-size:210px auto,150px auto}
+.page{background-image:url('images/02_rose_branch.png'),url('images/06_sage_branch.png');background-repeat:no-repeat,no-repeat;background-position:right 18px top 150px,left 12px bottom 18px;background-size:170px auto,145px auto}
+#page-overview{background-image:url('images/01_peony_large.png'),url('images/07_small_blossoms.png');background-position:right 22px top 155px,left 8px bottom 22px;background-size:205px auto,145px auto}
+#page-map{background-image:url('images/04_peony_right.png'),url('images/03_botanical_branch.png');background-position:right 0 top 115px,left 0 bottom 10px;background-size:180px auto,155px auto}
+#page-calendar{background-image:url('images/02_rose_branch.png'),url('images/05_blossom_sprig.png')}
+#page-finance{background-image:url('images/06_sage_branch.png'),url('images/04_peony_corner.png')}
+#page-notes{background-image:url('images/05_blossom_sprig.png'),url('images/07_small_blossoms.png')}
+#page-wishes{background-image:url('images/01_peony_large.png'),url('images/02_rose_branch.png')}
+#page-journal{background-image:url('images/03_rose_bloom.png'),url('images/06_sage_branch.png')}
+#page-stats{background-image:url('images/03_botanical_branch.png'),url('images/07_small_blossoms.png')}
+#page-archive{background-image:url('images/02_blossom_branch.png'),url('images/04_peony_right.png')}
+#page-about{background-image:url('images/01_peony_large.png'),url('images/06_sage_branch.png')}
+.page{background-repeat:no-repeat,no-repeat;background-position:right 16px top 130px,left 10px bottom 16px;background-size:170px auto,145px auto}
+.card{background-color:rgba(255,250,246,.94)}
+.card:not(.focus-card){background-blend-mode:normal}
+.card-title{position:relative}
+.focus-card:after{background-image:url('images/01_peony_large.png');opacity:.48;width:245px;height:220px;right:-28px;bottom:-38px}
+@media(max-width:700px){
+ .content{background-size:120px auto,90px auto;background-position:right 4px top 12px,left 2px bottom 8px}
+ .page,#page-overview,#page-map,#page-calendar,#page-finance,#page-notes,#page-wishes,#page-journal,#page-stats,#page-archive,#page-about{background-size:105px auto,90px auto;background-position:right 0 top 110px,left 0 bottom 5px}
+ .focus-card:after{width:150px;height:145px;right:-28px;bottom:-28px}
+}
+
 </style>
 </head>
 <body>
