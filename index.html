@@ -646,6 +646,39 @@ body{background-color:#f8efe8;background-image:linear-gradient(rgba(248,239,232,
 .goal-task.done .goal-task-copy{text-decoration:line-through;opacity:.58}
 @media(max-width:620px){.goal-heading{padding:12px}.goal-title{font-size:14px}.goal-task-list{padding:0 9px 10px}}
 
+
+/* Balanced dashboard hierarchy: goals full width, personal modules below */
+.lower-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px;align-items:stretch}
+.goals-dashboard-card{margin-top:16px;padding:24px}
+.goals-dashboard-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px}
+.goals-dashboard-heading h2{font:600 25px 'Playfair Display',serif;color:#795652;margin:3px 0 5px}
+.goals-dashboard-heading p{margin:0;color:#a1847e;font-size:12px}
+.goals-count{font-size:11px;color:#a1847e;background:#f7ece8;border-radius:20px;padding:7px 12px;white-space:nowrap}
+.goals-dashboard-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+.goal-card{min-width:0;border:1px solid #efddd6;border-radius:16px;background:linear-gradient(145deg,#fffdfa,#fff8f4);overflow:hidden;box-shadow:0 3px 14px rgba(130,87,77,.035)}
+.goal-heading{width:100%;min-height:112px;display:flex;align-items:center;gap:12px;padding:17px 17px 15px;border:0;background:transparent;text-align:left;color:#795652;cursor:pointer}
+.goal-heading:hover{background:rgba(246,231,226,.42)}
+.goal-heading-main{display:grid;gap:8px;flex:1;min-width:0}
+.goal-title{font:600 17px/1.35 'Playfair Display',serif;color:#795652;overflow-wrap:anywhere}
+.goal-meta{font:11px Inter,sans-serif;color:#a1847e}
+.goal-progress{height:4px;width:100%;border-radius:10px;background:#f0e2dd;overflow:hidden}
+.goal-progress i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#d9aaa3,#b77e83);transition:width .25s ease}
+.goal-chevron{font-size:20px;color:#b77e83;transition:transform .2s ease;flex:none}
+.goal-heading.expanded .goal-chevron{transform:rotate(180deg)}
+.goal-task-list{padding:0 14px 14px;display:grid;gap:5px}
+.goal-task-list[hidden]{display:none}
+.goal-task{display:flex;align-items:flex-start;gap:9px;padding:9px 7px;border-top:1px solid rgba(217,170,163,.16);cursor:pointer}
+.goal-task input{width:16px;height:16px;flex:0 0 16px;margin:2px 0 0;accent-color:#b77e83;cursor:pointer}
+.goal-task-copy{display:grid;gap:3px;min-width:0;color:#795652;font-size:12px;line-height:1.45}
+.goal-task-copy b{font-weight:500}
+.goal-task-copy small{color:#a1847e;font-size:10px}
+.goal-task.done .goal-task-copy{text-decoration:line-through;opacity:.58}
+#priorityList{max-height:none;overflow:visible;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.priority-explainer,.priority-row,.priority-change,.priority-remove{display:none!important}
+.priority-add-row:empty{display:none}
+@media(max-width:1050px){.goals-dashboard-grid,#priorityList{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.goals-dashboard-card{padding:17px}.goals-dashboard-heading{align-items:flex-start}.goals-dashboard-heading h2{font-size:22px}.goals-dashboard-grid,#priorityList{grid-template-columns:1fr}.goal-heading{min-height:90px;padding:14px}.lower-grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -676,8 +709,11 @@ body{background-color:#f8efe8;background-image:linear-gradient(rgba(248,239,232,
   <div class="card dashboard-link" data-goto="calendar" role="link" tabindex="0" aria-label="Открыть календарь"><div class="card-title"><h3>На ближайшее время</h3><span>✧</span></div><div class="mini-list" id="upcomingList"></div></div>
   <div class="card dashboard-link" data-goto="finance" role="link" tabindex="0" aria-label="Открыть финансы"><div class="card-title"><h3>Личный финансовый учёт</h3><span>◉</span></div><div style="font:600 22px Playfair Display;margin:10px 0">Финансовая информация скрыта</div><div class="muted small">Баланс и суммы доступны только внутри раздела «Финансы».</div><button class="btn" data-goto="finance" style="margin-top:14px">Открыть приватный раздел →</button></div>
  </div>
+ <div class="card goals-dashboard-card">
+  <div class="goals-dashboard-heading"><div><div class="eyebrow">МОИ НАПРАВЛЕНИЯ</div><h2>Главные цели</h2><p>Нажми на цель, чтобы увидеть шаги к её достижению.</p></div><span class="goals-count" id="goalsCount"></span></div>
+  <div class="goals-dashboard-grid" id="priorityList"></div><div class="priority-add-row" id="priorityAddRow"></div>
+ </div>
  <div class="grid lower-grid">
-  <div class="card dashboard-link" data-goto="map" role="link" tabindex="0" aria-label="Открыть задачи в Mind Map"><div class="card-title"><div><h3>Приоритеты</h3><span class="small muted">Выбери конкретные задачи из Mind Map</span></div><span class="small muted">Настраивается</span></div><p class="priority-explainer">Здесь показываются только выбранные тобой задачи. Галочка отмечает выполнение в Mind Map; её можно снять, чтобы отменить отметку.</p><div class="task-list" id="priorityList"></div><div class="priority-add-row" id="priorityAddRow"></div></div>
   <div class="card module-tile wishes-preview-card" data-goto="wishes" role="link" tabindex="0" aria-label="Открыть список желаний"><div class="tile-icon"><img src="images/06_favorite.png" alt=""></div><h3>Мои желания</h3><div class="wish-preview" id="wishPreview" aria-label="Список желаний на главной"></div><p class="wish-preview-hint">Нажми, чтобы открыть весь список →</p></div>
   <div class="card module-tile" data-goto="journal"><div class="tile-icon"><img src="images/journal.png" alt=""></div><h3>Дневник состояния</h3><p>Энергия, настроение, привычки и бережное отношение к себе.</p></div>
  </div>
@@ -1048,7 +1084,7 @@ document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>goto(b.dataset
 document.getElementById('homeLogo')?.addEventListener('click',()=>{goto('overview');window.scrollTo({top:0,behavior:'smooth'})});document.querySelectorAll('[data-goto]').forEach(b=>{b.onclick=e=>{if(e.target.closest('button,input,a,label,select,textarea'))return;goto(b.dataset.goto)};if(b.classList.contains('dashboard-link'))b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goto(b.dataset.goto)}}});
 function renderOverview(){const a=allItems(),d=a.filter(x=>x.done).length,p=a.length?Math.round(d/a.length*100):0;document.getElementById('overallPct').textContent=p+'%';document.getElementById('overallBar').style.width=p+'%';document.getElementById('taskCount').textContent=a.length+' задач';document.getElementById('doneCount').textContent=d+' выполнено';const ob=document.getElementById('overviewBalance');if(ob){const fy=String(new Date().getFullYear()),txs=(state.transactions||[]).filter(t=>(t.date||'').startsWith(fy)),net=txs.reduce((s,t)=>s+(t.type==='income'?1:-1)*rubValue(t),0),base=FINANCE_HISTORY.find(h=>String(h.year)===fy)?.closing??Number(state.financeConfig?.openingBalance??679611),saved=(state.financeConfig?.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0);ob.textContent=money(base+net-saved)}
 const wishPreview=document.getElementById('wishPreview');if(wishPreview){wishPreview.innerHTML=(state.wishes||[]).length?state.wishes.map((w,i)=>`<button type="button" class="wish-preview-item" data-open-wish="${i}" aria-label="Открыть план: ${esc(w)}"><span class="wish-preview-number">${i+1}</span><span>${esc(w)}</span><span class="wish-preview-arrow">›</span></button>`).join(''):'<div class="wish-preview-empty">Пока нет желаний — добавь первое</div>'}const upcoming=[...state.events].sort((a,b)=>(a.date||a.start||'').localeCompare(b.date||b.start||'')).slice(0,4);document.getElementById('upcomingList').innerHTML=upcoming.length?upcoming.map(e=>`<button type="button" class="mini-item upcoming-event" data-open-event="${state.events.indexOf(e)}"><span class="mini-icon"><img src="images/calendar.png" alt=""></span><span class="upcoming-event-copy"><b>${esc(e.title||'Без названия')}</b><span class="muted small">${esc(e.date||e.start||'Без даты')} · ${esc(e.detail||e.description||'')}</span></span><span class="upcoming-event-arrow">›</span></button>`).join(''):'<span class="muted small">Пока нет событий</span>';
-const goals=state.branches||[];
+const goals=state.branches||[];document.getElementById('goalsCount').textContent=goals.length+' целей';
 document.getElementById('priorityList').innerHTML=goals.length?goals.map((branch,bi)=>{
  const total=branch.items.length,done=branch.items.filter(item=>item.done).length,progress=total?Math.round(done/total*100):0;
  return `<section class="goal-card">
