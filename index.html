@@ -1,247 +1,223 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#fff9fc">
-<title>Досье — карта целей Миланы</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8f3ed">
+<title>MILANA · LIFE SPACE</title>
 <style>
-:root{
- --ink:#332d38;--muted:#918895;--paper:#fffafd;--pink:#ff4d8d;--purple:#a855f7;
- --orange:#f59e0b;--green:#10b981;--blue:#3b82f6;--rose:#ec4899;
- --line:#e8dfe8;--shadow:0 12px 35px rgba(107,67,103,.10);
-}
-*{box-sizing:border-box}
-body{margin:0;color:var(--ink);font-family:Inter,Manrope,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background-color:#fffafd;
- background-image:radial-gradient(#ded4df 1px,transparent 1px);background-size:22px 22px}
-button,input{font:inherit}
-.topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 22px;background:rgba(255,250,253,.88);backdrop-filter:blur(14px);border-bottom:1px solid #f0e7ef}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.02em}.brandmark{width:34px;height:34px;border-radius:12px;background:linear-gradient(135deg,#ff8fba,#b88af8);display:grid;place-items:center;color:white;font-size:19px}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-.btn{border:1px solid #eadfe9;background:white;color:#65586a;border-radius:12px;padding:9px 13px;cursor:pointer;font-size:13px;font-weight:650;transition:.18s}
-.btn:hover{transform:translateY(-1px);box-shadow:0 5px 15px #8f6e8b1a}.btn.primary{background:#ff4d8d;color:white;border-color:#ff4d8d}.btn:focus-visible,.branch:focus-visible,.task:focus-within{outline:3px solid #ffb4d0;outline-offset:2px}
-.subhead{padding:18px 26px 0;display:flex;justify-content:space-between;align-items:end;gap:15px}.subhead h1{font-size:clamp(20px,3vw,27px);margin:0 0 5px}.subhead p{margin:0;color:var(--muted);font-size:13px}.hint{font-size:12px;color:#a49aa5}
-.canvas-wrap{padding:20px 24px 48px;overflow:auto}
-.canvas{position:relative;min-width:1000px;min-height:780px;padding:28px 30px}
-.connections{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:0}
-.map{position:relative;z-index:1;display:grid;grid-template-columns:290px minmax(620px,1fr);column-gap:100px;align-items:start;min-height:720px}
-.profile-col{padding-top:285px;position:relative}
-.profile{position:relative;width:290px;padding:20px 20px 17px;border-radius:24px;border:2px solid #ff9ac0;background:linear-gradient(145deg,#fff1f7,#ffe6f1);box-shadow:0 12px 32px #e96ca52b, inset 0 0 0 5px #ffffff9c}
-.profile:before{content:"";position:absolute;inset:6px;border:1px solid #ffc5dc;border-radius:18px;pointer-events:none}
-.profile-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;position:relative}
-.dossier{background:var(--pink);color:white;border-radius:30px;padding:6px 15px;font-size:11px;font-weight:850;letter-spacing:.12em}
-.online{font-size:10px;letter-spacing:.1em;color:#6b6270;font-weight:800;display:flex;align-items:center;gap:6px}
-.pulse{width:8px;height:8px;border-radius:50%;background:#20c987;box-shadow:0 0 0 4px #20c98725;animation:pulse 1.8s infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 8px #20c98708}}
-.identity{display:flex;gap:13px;align-items:center;position:relative}
-.fingerprint{width:66px;height:66px;border-radius:50%;border:1px dashed #e98ab4;display:grid;place-items:center;background:#fff9fc;color:#d85b98;flex:none}
-.fingerprint svg{width:39px;height:39px}
-.handle{font-size:20px;font-weight:850;color:#9e3f73;margin-bottom:5px}
-.description{font-size:11px;line-height:1.45;color:#8f7888;max-width:160px}
-.created{margin-top:16px;padding-top:12px;border-top:1px dashed #e9b5ce;color:#b18a9f;font-size:9px;font-weight:800;letter-spacing:.1em;position:relative}
-.progress-line{height:6px;background:#f8cddd;border-radius:10px;overflow:hidden;margin-top:12px}
-.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#ff4d8d,#c084fc);border-radius:10px;transition:width .3s}
-.progress-meta{display:flex;justify-content:space-between;margin-top:7px;font-size:10px;color:#9d788e;font-weight:700}
-.branches{padding-top:28px;display:flex;flex-direction:column;gap:18px;position:relative}
-.branch-block{position:relative;max-width:780px}
-.branch{position:relative;display:flex;align-items:center;gap:12px;width:min(100%,520px);min-height:66px;padding:12px 15px;border:1px solid color-mix(in srgb,var(--c) 32%,white);border-left:5px solid var(--c);border-radius:15px;background:linear-gradient(100deg,color-mix(in srgb,var(--c) 12%,white),#fff 72%);box-shadow:0 5px 17px rgba(75,50,80,.055);cursor:pointer;text-align:left;color:var(--ink);transition:.2s}
-.branch:hover{transform:translateX(4px);box-shadow:0 8px 22px rgba(75,50,80,.10)}
-.branch.open{box-shadow:0 8px 24px color-mix(in srgb,var(--c) 15%,transparent)}
-.number{font-size:10px;letter-spacing:.12em;color:var(--c);font-weight:900;min-width:23px}
-.branch-title{font-size:14px;font-weight:800;flex:1}
-.branch-count{font-size:10px;color:#a69ba8;white-space:nowrap}
-.chevron{font-size:16px;color:var(--c);transition:transform .2s}.branch.open .chevron{transform:rotate(90deg)}
-.children{margin:10px 0 0 36px;padding:2px 0 4px 18px;border-left:2px solid color-mix(in srgb,var(--c) 35%,white);display:none;flex-direction:column;gap:8px;animation:reveal .2s ease}
-.branch-block.expanded .children{display:flex}
-@keyframes reveal{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
-.task{display:flex;align-items:flex-start;gap:9px;width:min(100%,650px);padding:10px 12px;background:rgba(255,255,255,.82);border:1px solid #eee6ef;border-radius:11px;box-shadow:0 3px 10px rgba(60,40,65,.035);font-size:12px;line-height:1.45}
-.task:hover{border-color:color-mix(in srgb,var(--c) 35%,white)}
-.task input[type=checkbox]{appearance:none;width:16px;height:16px;border:1.5px solid #cfc3d0;border-radius:5px;margin:1px 0 0;flex:none;cursor:pointer;background:white}
-.task input:checked{background:var(--c);border-color:var(--c)}
-.task input:checked:after{content:"✓";display:block;color:white;text-align:center;font-size:12px;line-height:14px;font-weight:900}
-.task-text{flex:1;min-width:0;outline:none;cursor:text;white-space:pre-wrap;overflow-wrap:anywhere}
-.task.done .task-text{text-decoration:line-through;opacity:.48}
-.task-note{display:block;color:#a398a5;font-size:10px;margin-top:3px}
-.task-tools{display:flex;gap:4px;opacity:.25;transition:.15s}
-.task:hover .task-tools,.task:focus-within .task-tools{opacity:1}
-.icon-btn{border:0;background:transparent;color:#9a8d9c;cursor:pointer;padding:2px 4px;font-size:14px;border-radius:5px}
-.icon-btn:hover{background:#f6edf4;color:#d34d88}
-.add-child{align-self:flex-start;border:1px dashed color-mix(in srgb,var(--c) 45%,white);background:transparent;color:var(--c);border-radius:9px;padding:7px 11px;font-size:11px;font-weight:750;cursor:pointer}
-.add-child:hover{background:color-mix(in srgb,var(--c) 8%,white)}
-.add-branch{margin:8px 0 0 0;width: min(100%,520px);border:1.5px dashed #d9c9d9;background:#ffffffa8;color:#99869b;border-radius:14px;padding:13px;cursor:pointer;font-weight:750;font-size:13px}
-.add-branch:hover{border-color:#ff8fba;color:#d64e8b}
-.footer-note{padding:0 26px 25px;color:#a99eaa;font-size:11px}
-.modal-backdrop{position:fixed;inset:0;z-index:30;background:#2c1e2d66;display:none;align-items:center;justify-content:center;padding:18px}
-.modal-backdrop.show{display:flex}
-.modal{width:min(440px,100%);background:#fffafd;border-radius:20px;padding:22px;box-shadow:0 25px 80px #28132c40}
-.modal h2{margin:0 0 6px;font-size:19px}.modal p{margin:0 0 16px;color:#958997;font-size:12px}
-.field{display:flex;flex-direction:column;gap:6px;margin:12px 0}.field label{font-size:11px;color:#827687;font-weight:750}
-.field input,.field textarea,.field select{width:100%;border:1px solid #e8dce8;border-radius:10px;padding:11px;background:white;color:var(--ink);outline:none}
-.field textarea{min-height:85px;resize:vertical}.field input:focus,.field textarea:focus{border-color:#ef8eb7;box-shadow:0 0 0 3px #ff4d8d16}
-.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
-.mobile-tip{display:none}
-@media(max-width:700px){
- .topbar{padding:11px 13px}.brand{font-size:13px}.actions .btn{padding:8px 9px;font-size:11px}
- .subhead{padding:16px 15px 0;align-items:flex-start}.hint{display:none}
- .canvas-wrap{padding:12px 10px 30px;overflow-x:auto}
- .canvas{min-width:0;width:100%;padding:10px 5px}
- .map{display:flex;flex-direction:column;gap:22px;min-height:0}
- .profile-col{padding:0;width:100%;display:flex;justify-content:center}
- .profile{width:min(100%,360px)}
- .branches{padding:0;width:100%;gap:13px}
- .branch-block{width:100%}.branch{width:100%;min-height:60px}
- .children{margin-left:17px;padding-left:12px}
- .task{width:100%;font-size:12px}
- .connections{display:none}
- .add-branch{width:100%}
- .mobile-tip{display:block;font-size:10px;color:#a69aa8;text-align:center;margin:0 0 12px}
- .footer-note{padding:0 15px 22px}
-}
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap');
+:root{--bg:#f8f3ed;--paper:#fffdfa;--ink:#38343b;--muted:#928891;--line:#eadfd9;--pink:#d99aa8;--pink2:#ff4d8d;--lav:#b8a4d4;--sage:#a6b99e;--terra:#d99a70;--blue:#8da4c4;--gold:#c9a961;--shadow:0 12px 35px #604d4410}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Manrope,Arial,sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+.app{min-height:100vh;display:grid;grid-template-columns:238px 1fr}
+.sidebar{background:#fffcf8;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh;overflow:auto}
+.logo{display:flex;align-items:center;gap:10px;padding:0 7px}.logo-mark{width:37px;height:37px;border-radius:13px;background:linear-gradient(145deg,#e7bdc5,#c6b5d9);display:grid;place-items:center;color:white;font-size:20px}.logo strong{font:600 16px 'Playfair Display';letter-spacing:.04em}.logo small{display:block;color:var(--muted);font-size:9px;letter-spacing:.17em;margin-top:3px}
+.nav-label{color:#b0a5a4;font-size:9px;letter-spacing:.16em;font-weight:800;padding:0 11px;margin:4px 0 7px}.nav{display:grid;gap:5px}.nav button{border:0;background:transparent;color:#786f76;text-align:left;padding:11px 12px;border-radius:12px;display:flex;gap:11px;align-items:center;font-size:12px;font-weight:700}.nav button:hover,.nav button.active{background:#f5e9e7;color:#9f6372}.nav .ico{width:19px;text-align:center;font-size:16px}
+.sidebar-bottom{margin-top:auto;border-top:1px solid var(--line);padding:14px 7px 0}.cloud{font-size:10px;color:#8e9b86;display:flex;gap:7px;align-items:center}.dot{width:7px;height:7px;border-radius:50%;background:#a6b99e}
+main{min-width:0}.topbar{height:66px;padding:0 30px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;background:#fbf7f1d9;backdrop-filter:blur(12px);position:sticky;top:0;z-index:20}.crumb{font-size:11px;color:var(--muted)}.top-actions{display:flex;gap:8px;align-items:center}.btn{border:1px solid var(--line);background:#fffdfa;color:#6d6269;border-radius:11px;padding:9px 13px;font-size:11px;font-weight:750}.btn.primary{background:#bd8291;color:white;border-color:#bd8291}.btn:hover{filter:brightness(.98);transform:translateY(-1px)}.content{max-width:1600px;margin:auto;padding:28px 30px 50px}
+.page{display:none}.page.active{display:block}.page-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin-bottom:22px}.eyebrow{font-size:9px;letter-spacing:.18em;color:#b38d8d;font-weight:800}.page-head h1{font:600 clamp(28px,3vw,42px) 'Playfair Display';margin:5px 0}.page-head p{margin:0;color:var(--muted);font-size:12px}
+h2,h3{font-family:'Playfair Display';font-weight:600}.grid{display:grid;gap:16px}.overview-grid{grid-template-columns:1.2fr 1fr 1fr}.card{background:var(--paper);border:1px solid #eee4dd;border-radius:20px;padding:19px;box-shadow:var(--shadow);min-width:0}.card-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.card-title h3{margin:0;font-size:17px}.muted{color:var(--muted)}.small{font-size:10px}.big-number{font:600 36px 'Playfair Display'}.progress{height:7px;border-radius:20px;background:#f0e7e2;overflow:hidden}.progress>i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#d99aa8,#c5a9cb)}.metric-row{display:flex;justify-content:space-between;align-items:center;margin:10px 0;font-size:11px}.focus-card{background:linear-gradient(135deg,#fff9f5,#f4e9e8);position:relative;overflow:hidden}.focus-card:after{content:"✿";position:absolute;right:18px;bottom:-22px;font-size:115px;color:#e5c7c34a}
+.task-list{display:grid;gap:9px}.quick-task{display:flex;align-items:flex-start;gap:9px;font-size:11px;line-height:1.5}.quick-task input{accent-color:#bd8291;margin-top:2px}.quick-task.done span{text-decoration:line-through;opacity:.5}
+.mini-list{display:grid;gap:11px}.mini-item{display:flex;align-items:flex-start;gap:10px;font-size:11px}.mini-icon{width:30px;height:30px;flex:none;border-radius:10px;display:grid;place-items:center;background:#f7ecea}
+.lower-grid{grid-template-columns:1.3fr 1fr 1fr;margin-top:16px}.module-tile{min-height:130px;cursor:pointer;transition:.18s}.module-tile:hover{transform:translateY(-3px)}.module-tile .tile-icon{font-size:24px}.module-tile h3{margin:8px 0 4px;font-size:17px}.module-tile p{margin:0;color:var(--muted);font-size:10px;line-height:1.5}
+.map-shell{height:min(70vh,760px);min-height:520px;position:relative;background:radial-gradient(#dfd4d0 1px,transparent 1px),linear-gradient(135deg,#fffdfa,#f7f0eb);background-size:22px 22px,auto;border:1px solid #eee3dc;border-radius:22px;overflow:hidden;box-shadow:var(--shadow);touch-action:none}
+.map-toolbar{display:flex;gap:7px;position:absolute;top:13px;right:13px;z-index:5}.map-toolbar .btn{background:#fffdfae8}
+.map-viewport{position:absolute;inset:0;overflow:hidden;cursor:grab}.map-viewport.dragging{cursor:grabbing}.map-world{position:absolute;width:1500px;height:1000px;left:0;top:0;transform-origin:0 0}
+.map-lines{position:absolute;inset:0;width:1500px;height:1000px;pointer-events:none}
+.center-node{position:absolute;left:610px;top:410px;width:210px;min-height:145px;border-radius:50%;background:linear-gradient(145deg,#fff7f2,#f0e4e6);border:2px solid #d6a5a9;box-shadow:0 12px 30px #a77c7c24;display:grid;place-content:center;text-align:center;padding:25px;z-index:2}
+.center-node b{font:600 24px 'Playfair Display'}.center-node span{font-size:9px;color:#9b8185;margin-top:6px}
+.node{position:absolute;width:235px;min-height:95px;border-radius:17px;border:1px solid color-mix(in srgb,var(--c) 50%,white);border-left:5px solid var(--c);background:linear-gradient(120deg,color-mix(in srgb,var(--c) 17%,white),#fffdfa 78%);box-shadow:0 8px 20px #594b4512;padding:14px 15px;z-index:3;cursor:grab;user-select:none}
+.node:active{cursor:grabbing}.node h3{font:700 14px Manrope;margin:0 0 8px}.node .node-meta{font-size:10px;color:#958a91}.node .node-progress{height:4px;background:#eee6e2;border-radius:8px;margin-top:11px;overflow:hidden}.node .node-progress i{display:block;height:100%;background:var(--c)}
+.node button{border:0;background:transparent;color:var(--c);float:right;font-size:17px;padding:0 0 0 8px}
+.node.expanded{width:260px;min-height:115px}.node-tasks{display:none;margin-top:10px;border-top:1px solid #eadfdc;padding-top:8px;max-height:230px;overflow:auto}.node.expanded .node-tasks{display:grid;gap:7px}.node-task{display:flex;gap:6px;font-size:10px;line-height:1.4}.node-task input{accent-color:var(--c);margin:1px 0 0}.node-task.done span{text-decoration:line-through;opacity:.5}
+.profile-strip{display:flex;gap:15px;align-items:center;flex-wrap:wrap;margin-top:14px;color:var(--muted);font-size:10px}
+.two-col{grid-template-columns:1fr 1fr}.three-col{grid-template-columns:repeat(3,1fr)}
+.panel{margin-bottom:16px}.form-row{display:flex;gap:8px;flex-wrap:wrap}.field{display:grid;gap:5px;margin:10px 0}.field label{font-size:10px;font-weight:800;color:#887b83}.field input,.field textarea,.field select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fffdfa;outline:none;color:var(--ink)}.field textarea{min-height:85px;resize:vertical}.field input:focus,.field textarea:focus{border-color:#d6a5ad}
+.data-table{width:100%;border-collapse:collapse;font-size:11px}.data-table td,.data-table th{padding:10px 8px;border-bottom:1px solid #f0e8e2;text-align:left}.data-table th{color:#a3979c;font-size:9px;letter-spacing:.08em}
+.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#f5e9e7;color:#9e6d79;font-size:9px;font-weight:800}
+.list-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #f0e8e2;font-size:11px}.list-row:last-child{border:0}.list-row small{display:block;color:var(--muted);margin-top:3px}.delete{border:0;background:transparent;color:#b58d95;font-size:16px}
+.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.phase{padding:15px;border-radius:14px;background:#fbf4ef;border:1px solid var(--line)}.phase b{font:600 16px 'Playfair Display'}.phase p{font-size:10px;color:var(--muted);line-height:1.5}
+.profile-hero{display:flex;gap:20px;align-items:center;background:linear-gradient(120deg,#f8e9e7,#f3eef5);border-radius:20px;padding:24px;margin-bottom:16px}.avatar{width:66px;height:66px;border-radius:50%;background:#fff9f5;display:grid;place-items:center;font-size:30px}.profile-hero h2{margin:0 0 5px;font-size:25px}.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.chip{padding:6px 9px;border-radius:20px;background:#f5eeeb;color:#85737b;font-size:9px}
+.modal-backdrop{display:none;position:fixed;inset:0;background:#332b3277;z-index:50;align-items:center;justify-content:center;padding:15px}.modal-backdrop.show{display:flex}.modal{width:min(480px,100%);background:var(--paper);border-radius:20px;padding:22px;box-shadow:0 25px 80px #30202a35}.modal h2{margin:0;font-size:22px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}
+.toast{position:fixed;bottom:20px;right:20px;background:#4f6655;color:white;padding:11px 15px;border-radius:11px;font-size:11px;opacity:0;transform:translateY(10px);transition:.2s;z-index:90}.toast.show{opacity:1;transform:none}
+@media(max-width:950px){.app{grid-template-columns:70px 1fr}.sidebar{padding:20px 9px}.logo strong,.logo small,.nav-label,.nav button .nav-text,.sidebar-bottom{display:none}.logo{justify-content:center}.nav button{justify-content:center;padding:12px 6px}.nav .ico{font-size:18px}.overview-grid{grid-template-columns:1fr 1fr}.overview-grid .focus-card{grid-column:span 2}.lower-grid{grid-template-columns:1fr 1fr}.content{padding:22px 18px}}
+@media(max-width:620px){.app{display:block;padding-bottom:68px}.sidebar{position:fixed;top:auto;bottom:0;left:0;right:0;width:100%;height:64px;z-index:30;border-right:0;border-top:1px solid var(--line);padding:5px 7px;background:#fffdf9f2;display:block}.logo,.nav-label,.sidebar-bottom{display:none}.nav{display:flex;justify-content:space-around;gap:2px}.nav button{flex:1;display:grid;gap:2px;justify-items:center;padding:6px 2px;font-size:8px}.nav button .nav-text{display:block;font-size:8px}.nav .ico{font-size:16px}.topbar{height:54px;padding:0 13px}.top-actions .btn{padding:8px;font-size:9px}.content{padding:20px 12px 28px}.page-head{align-items:flex-start;flex-direction:column}.overview-grid,.lower-grid,.two-col,.three-col{grid-template-columns:1fr}.overview-grid .focus-card{grid-column:auto}.map-shell{height:65vh;min-height:490px}.map-toolbar{top:8px;right:8px}.timeline{grid-template-columns:1fr 1fr}.profile-hero{padding:16px}.data-table{font-size:9px}.card{padding:15px}}
 </style>
 </head>
 <body>
-<header class="topbar">
- <div class="brand"><div class="brandmark">✦</div><span>МОЯ КАРТА · ДОСЬЕ</span></div>
- <div class="actions">
-  <button class="btn" id="collapseAll">Свернуть всё</button>
-  <button class="btn" id="exportBtn">Экспорт JSON</button>
-  <button class="btn primary" id="addTop">＋ Новая ветка</button>
+<div class="app">
+<aside class="sidebar">
+ <div class="logo"><div class="logo-mark">✿</div><div><strong>MILANA · LIFE SPACE</strong><small>PERSONAL LIFE OS</small></div></div>
+ <div><div class="nav-label">ПРОСТРАНСТВО</div><nav class="nav">
+  <button class="active" data-page="overview"><span class="ico">⌂</span><span class="nav-text">Обзор</span></button>
+  <button data-page="map"><span class="ico">✣</span><span class="nav-text">Mind Map</span></button>
+  <button data-page="calendar"><span class="ico">▦</span><span class="nav-text">Календарь</span></button>
+  <button data-page="finance"><span class="ico">₽</span><span class="nav-text">Финансы</span></button>
+  <button data-page="notes"><span class="ico">✎</span><span class="nav-text">Идеи и заметки</span></button>
+  <button data-page="wishes"><span class="ico">♡</span><span class="nav-text">Список желаний</span></button>
+  <button data-page="journal"><span class="ico">☼</span><span class="nav-text">Дневник</span></button>
+  <button data-page="stats"><span class="ico">▥</span><span class="nav-text">Статистика</span></button>
+  <button data-page="archive"><span class="ico">▤</span><span class="nav-text">Архив</span></button>
+  <button data-page="about"><span class="ico">◎</span><span class="nav-text">Обо мне</span></button>
+ </nav></div>
+ <div class="sidebar-bottom"><div class="cloud"><i class="dot"></i><span id="saveStatus">Сохранено на устройстве</span></div></div>
+</aside>
+<main>
+<header class="topbar"><div class="crumb" id="crumb">ЛИЧНОЕ ПРОСТРАНСТВО / ОБЗОР</div><div class="top-actions"><button class="btn" id="exportBtn">Экспорт данных</button><button class="btn" id="importBtn">Импорт</button><button class="btn primary" id="quickAdd">＋ Добавить</button></div></header>
+<div class="content">
+<section class="page active" id="page-overview">
+ <div class="page-head"><div><div class="eyebrow">ТВОЁ ПРОСТРАНСТВО</div><h1>Моя жизнь — в движении</h1><p>Планы, идеи и пространство для себя</p></div><span class="pill">● В ПРОЦЕССЕ</span></div>
+ <div class="grid overview-grid">
+  <div class="card focus-card"><div class="eyebrow">МОЙ ФОКУС</div><h2 style="font-size:24px;margin:7px 0 15px">Маленькие шаги складываются в большую перемену</h2><div class="big-number" id="overallPct">0%</div><div class="progress"><i id="overallBar" style="width:0%"></i></div><div class="metric-row"><span id="taskCount">0 задач</span><b id="doneCount">0 выполнено</b></div></div>
+  <div class="card"><div class="card-title"><h3>На ближайшее время</h3><span>✧</span></div><div class="mini-list" id="upcomingList"></div></div>
+  <div class="card"><div class="card-title"><h3>Финансовый ориентир</h3><span>₽</span></div><div class="big-number">60 000 ₽</div><div class="muted small">Подушка безопасности</div><div class="metric-row"><span>Целевой доход</span><b>70 000 ₽/мес.</b></div><div class="metric-row"><span>Целевые накопления</span><b>50 000 ₽/мес.</b></div><button class="btn" data-goto="finance">Открыть финансы →</button></div>
  </div>
-</header>
-<section class="subhead">
- <div><h1>Карта моей жизни</h1><p>Планы, направления и маленькие шаги — в одном месте</p></div>
- <div class="hint">Нажми на ветку, чтобы раскрыть её · текст можно редактировать</div>
+ <div class="grid lower-grid">
+  <div class="card"><div class="card-title"><h3>Приоритеты</h3><span class="small muted">Ближайшие шаги</span></div><div class="task-list" id="priorityList"></div></div>
+  <div class="card module-tile" data-goto="wishes"><div class="tile-icon">♡</div><h3>Мои желания</h3><p>Свой дом, зимовка в Азии, студия дизайна и финансовая свобода.</p></div>
+  <div class="card module-tile" data-goto="journal"><div class="tile-icon">☼</div><h3>Дневник состояния</h3><p>Энергия, настроение, привычки и бережное отношение к себе.</p></div>
+ </div>
+ <div class="card panel" style="margin-top:16px"><div class="card-title"><h3>План на ближайшие месяцы</h3><span class="pill">2026–2027</span></div><div class="timeline">
+  <div class="phase"><b>Декабрь — январь</b><p>Подготовка к поездке: резюме, портфолио, первые заказы.</p></div>
+  <div class="phase"><b>Февраль — март</b><p>Поездка: Вьетнам → Камбоджа → Таиланд, 10 дней.</p></div>
+  <div class="phase"><b>Март — апрель</b><p>Продажа машины и мотоцикла, перевозка вещей.</p></div>
+  <div class="phase"><b>Апрель — май</b><p>Склад/гараж во Владивостоке и развитие работы.</p></div>
+ </div></div>
 </section>
-<div class="canvas-wrap">
- <div class="mobile-tip">Нажимай на цветные карточки, чтобы раскрыть задачи. Нажми на текст задачи, чтобы изменить его.</div>
- <div class="canvas" id="canvas">
-  <svg class="connections" id="connections" aria-hidden="true"></svg>
-  <main class="map">
-   <aside class="profile-col">
-    <section class="profile" id="profile">
-     <div class="profile-top"><span class="dossier">ДОСЬЕ</span><span class="online"><i class="pulse"></i> В ПРОЦЕССЕ</span></div>
-     <div class="identity">
-      <div class="fingerprint"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M24 7c-9 0-16 7-16 16M24 12c-6 0-11 5-11 11M24 17c-4 0-7 3-7 7 0 7-1 12-4 16M24 22c-1 0-2 1-2 2 0 8-1 13-4 18M29 9c7 2 12 8 12 15 0 6-1 11-3 15M33 16c3 2 5 5 5 9 0 5-1 9-2 12M29 22c2 1 3 3 3 5 0 5-1 9-2 13"/></svg></div>
-      <div><div class="handle">@milana</div><div class="description">мой цифровой след: всё, чем я живу сейчас</div></div>
-     </div>
-     <div class="created">СОЗДАНО 30.11.2026</div>
-     <div class="progress-line"><div class="progress-fill" id="progressFill"></div></div>
-     <div class="progress-meta"><span id="progressText">0 из 0 выполнено</span><span id="progressPct">0%</span></div>
-    </section>
-   </aside>
-   <section class="branches" id="branches"></section>
-  </main>
+<section class="page" id="page-map">
+ <div class="page-head"><div><div class="eyebrow">СВОБОДНОЕ ПОЛОТНО</div><h1>Моя Mind Map</h1><p>Перетаскивай карточки, раскрывай задачи, приближай и перемещай карту.</p></div></div>
+ <div class="map-shell" id="mapShell"><div class="map-toolbar"><button class="btn" id="zoomOut">−</button><button class="btn" id="zoomReset">100%</button><button class="btn" id="zoomIn">＋</button><button class="btn" id="addBranch">＋ Ветка</button></div>
+ <div class="map-viewport" id="mapViewport"><div class="map-world" id="mapWorld"><svg class="map-lines" id="mapLines"></svg>
+ <div class="center-node" id="centerNode"><b>@milana</b><span>мой цифровой след:<br>всё, чем я живу сейчас<br><br>СОЗДАНО 30.11.2026</span></div>
+ <div id="mapNodes"></div></div></div></div>
+ <div class="profile-strip"><span>✦ Нажми на карточку, чтобы раскрыть задачи</span><span>↔ Перетаскивай узлы</span><span>⌕ Используй масштабирование</span></div>
+</section>
+<section class="page" id="page-calendar">
+ <div class="page-head"><div><div class="eyebrow">ДАТЫ И СОБЫТИЯ</div><h1>Календарь</h1><p>Запланированные события и важные сроки.</p></div><button class="btn primary" id="addEvent">＋ Событие</button></div>
+ <div class="card"><div class="card-title"><h3>Планируемые даты</h3><span class="pill">Редактируемый список</span></div><div id="eventsList"></div></div>
+</section>
+<section class="page" id="page-finance">
+ <div class="page-head"><div><div class="eyebrow">МОЯ ФИНАНСОВАЯ ОПОРА</div><h1>Финансы</h1><p>Планирование бюджета, накоплений и дохода.</p></div><button class="btn primary" id="addTransaction">＋ Запись</button></div>
+ <div class="grid three-col">
+  <div class="card"><div class="muted small">Подушка безопасности</div><div class="big-number">60 000 ₽</div><span class="pill">Не трогать до поездки</span></div>
+  <div class="card"><div class="muted small">Целевой доход в месяц</div><div class="big-number">70 000 ₽</div><span class="pill">Работа / фриланс</span></div>
+  <div class="card"><div class="muted small">Целевые накопления</div><div class="big-number">50 000 ₽</div><span class="pill">Ориентир в месяц</span></div>
  </div>
-</div>
-<div class="footer-note">Изменения сохраняются автоматически на этом устройстве. Для переноса на другое устройство используй «Экспорт JSON».</div>
-
-<div class="modal-backdrop" id="modalBackdrop">
- <form class="modal" id="modalForm">
-  <h2 id="modalTitle">Добавить пункт</h2><p id="modalDescription">Заполни название и детали.</p>
-  <div class="field"><label for="itemTitle">Название</label><input id="itemTitle" maxlength="160" required placeholder="Например, подготовить портфолио"></div>
-  <div class="field"><label for="itemNote">Подробности / срок / бюджет (необязательно)</label><textarea id="itemNote" maxlength="500" placeholder="Добавь детали, срок или заметку..."></textarea></div>
-  <div class="field" id="colorField"><label for="itemColor">Цвет ветки</label><select id="itemColor"><option value="#ff4d8d">Розовый</option><option value="#a855f7">Фиолетовый</option><option value="#f59e0b">Оранжевый</option><option value="#10b981">Зелёный</option><option value="#3b82f6">Синий</option><option value="#ec4899">Малиновый</option><option value="#8b5cf6">Лавандовый</option><option value="#f97316">Ярко-оранжевый</option></select></div>
-  <div class="modal-actions"><button type="button" class="btn" id="cancelModal">Отмена</button><button type="submit" class="btn primary">Добавить</button></div>
- </form>
-</div>
-<input type="file" id="importFile" accept="application/json" hidden>
+ <div class="grid two-col" style="margin-top:16px"><div class="card"><h3>Бюджет поездки</h3><div class="metric-row"><span>Оценка расходов</span><b>50–64 тыс. ₽</b></div><div class="metric-row"><span>Доступная подушка</span><b>60 тыс. ₽</b></div><div class="metric-row"><span>Запас по плану</span><b>0–10 тыс. ₽</b></div><p class="muted small">Бюджет требует уточнения перед покупкой билетов и бронированием жилья.</p></div>
+ <div class="card"><h3>Мои операции</h3><div id="transactionsList" class="muted small">Пока нет записей. Добавь доход или расход.</div></div></div>
+</section>
+<section class="page" id="page-notes">
+ <div class="page-head"><div><div class="eyebrow">МЫСЛИ И ИДЕИ</div><h1>Заметки</h1><p>Сохраняй идеи, чтобы вернуться к ним позже.</p></div></div>
+ <div class="card"><div class="field"><label>Новая заметка</label><textarea id="noteInput" placeholder="Запиши мысль, идею или план..."></textarea></div><button class="btn primary" id="saveNote">Сохранить заметку</button><div id="notesList" style="margin-top:15px"></div></div>
+</section>
+<section class="page" id="page-wishes">
+ <div class="page-head"><div><div class="eyebrow">МОЁ ХОЧУ</div><h1>Список желаний</h1><p>Не все мечты должны становиться задачами прямо сейчас.</p></div></div>
+ <div class="card"><div class="form-row"><input id="wishInput" placeholder="Добавить желание..." style="flex:1;min-width:180px;border:1px solid var(--line);border-radius:10px;padding:10px"><button class="btn primary" id="addWish">＋ Добавить</button></div><div id="wishesList" style="margin-top:12px"></div></div>
+</section>
+<section class="page" id="page-journal">
+ <div class="page-head"><div><div class="eyebrow">БЕРЕЖНО К СЕБЕ</div><h1>Дневник состояния</h1><p>Короткие заметки о настроении и уровне энергии — без оценок и требований.</p></div></div>
+ <div class="card"><div class="field"><label>Как я себя чувствую сегодня?</label><select id="moodInput"><option>Спокойно</option><option>Воодушевлённо</option><option>Устала</option><option>Тревожно</option><option>Грустно</option><option>По-разному</option></select></div><div class="field"><label>Что хочется записать?</label><textarea id="journalInput" placeholder="Что сегодня поддержало? Что хочется изменить?"></textarea></div><button class="btn primary" id="saveJournal">Сохранить запись</button><div id="journalList" style="margin-top:15px"></div></div>
+</section>
+<section class="page" id="page-stats">
+ <div class="page-head"><div><div class="eyebrow">ДВИЖЕНИЕ ВПЕРЁД</div><h1>Статистика прогресса</h1><p>Выполненные шаги и динамика по направлениям.</p></div></div>
+ <div class="card"><div class="card-title"><h3>Прогресс направлений</h3><span id="statTotal" class="pill">0 задач</span></div><div id="branchStats"></div></div>
+</section>
+<section class="page" id="page-archive">
+ <div class="page-head"><div><div class="eyebrow">УЖЕ СДЕЛАНО</div><h1>Архив целей</h1><p>Завершённые задачи остаются частью твоего пути.</p></div></div>
+ <div class="card"><div id="archiveList" class="muted small">Здесь появятся отмеченные выполненными задачи.</div></div>
+</section>
+<section class="page" id="page-about">
+ <div class="page-head"><div><div class="eyebrow">ЛИЧНОЕ ДОСЬЕ</div><h1>Обо мне</h1><p>Профессиональный путь, опыт и навыки.</p></div></div>
+ <div class="profile-hero"><div class="avatar">✿</div><div><h2>Милана · @milana</h2><div class="muted small">Владивосток · удалённая работа · самозанятость</div><div class="chips"><span class="chip">Дизайн</span><span class="chip">Фотография</span><span class="chip">Кондитерское дело</span><span class="chip">Маркетплейсы</span></div></div></div>
+ <div class="grid two-col">
+  <div class="card"><h3>Профессиональный профиль</h3><p class="muted small" style="line-height:1.8">Соединяю практический опыт в кондитерском деле, фотографии и полиграфии с новым направлением — дизайном карточек товаров для маркетплейсов. Интересуют удалённые проекты, визуальный контент и развитие собственной специализации.</p><h3>Ключевая ниша</h3><p class="muted small" style="line-height:1.8">Карточки товаров для кондитерских изделий и продуктов питания: понимание продукта изнутри плюс визуальная подача и дизайн.</p></div>
+  <div class="card"><h3>Навыки</h3><div class="chips"><span class="chip">Adobe Photoshop</span><span class="chip">Figma</span><span class="chip">Canva</span><span class="chip">HTML / CSS</span><span class="chip">Фотография</span><span class="chip">Ретушь</span><span class="chip">Реставрация фото</span><span class="chip">Инфографика</span><span class="chip">SEO-контент</span><span class="chip">Анализ конкурентов</span><span class="chip">Google Таблицы</span><span class="chip">Полиграфия</span></div><h3>Рабочие предпочтения</h3><p class="muted small">Удалённая работа · русскоязычные проекты · Wildberries, Ozon, Яндекс Маркет.</p></div>
+ </div>
+ <div class="card" style="margin-top:16px"><h3>Образование</h3><div class="list-row"><span>ДХШ №3 — художественное образование</span><b>2002–2005</b></div><div class="list-row"><span>Колледж №43 — повар, кондитер, администратор</span><b>2006–2008</b></div><div class="list-row"><span>СПбГУП, филиал Владивосток — социально-культурная деятельность</span><b>2010</b></div><div class="list-row"><span>Курсы фотографии «Светосила»</span><b>2010</b></div></div>
+ <div class="card" style="margin-top:16px"><h3>Опыт и профессиональный путь</h3><div class="list-row"><span><b>Кондитерское дело</b><small>Около 9 лет суммарного опыта; старший кондитер, организация процессов и технологические карты.</small></span></div><div class="list-row"><span><b>Фотомастерская «СЮЖЕТ», Владивосток</b><small>Фотограф-дизайнер: печать, ретушь, реставрация, макеты, фотокниги, сувенирная продукция и ведение заказа.</small></span><b>2009–2013</b></div><div class="list-row"><span><b>Копи-центры и фотостудии</b><small>Печать, фото на документы, дизайн полиграфии, обслуживание клиентов, администрирование.</small></span><b>2009–2016</b></div><div class="list-row"><span><b>Фриланс-фотограф и ретушёр</b><small>Портретная, репортажная и предметная съёмка, ретушь и реставрация.</small></span><b>2015–2019</b></div><div class="list-row"><span><b>Администратор, «Тяга к спорту»</b><small>Бронирование, комплектация оборудования, касса и общение с заказчиками.</small></span><b>2024–2025</b></div><div class="list-row"><span><b>Дизайн карточек маркетплейсов</b><small>Практика, инфографика, обработка фото, контент для WB, Ozon и Яндекс Маркета.</small></span><b>2026</b></div></div>
+</section>
+</div></main></div>
+<div class="modal-backdrop" id="modal"><form class="modal" id="modalForm"><h2 id="modalTitle">Добавить</h2><div class="field"><label>Название</label><input id="modalName" required maxlength="160"></div><div class="field"><label>Подробности</label><textarea id="modalDetail"></textarea></div><div class="field" id="modalDateWrap"><label>Дата (если нужна)</label><input id="modalDate" type="date"></div><div class="modal-actions"><button type="button" class="btn" id="modalCancel">Отмена</button><button class="btn primary">Сохранить</button></div></form></div>
+<input type="file" id="fileInput" accept="application/json" hidden><div class="toast" id="toast"></div>
 <script>
-const STORAGE_KEY='milana_mindmap_v1';
-const initialData=[
- {id:'b1',number:'01',title:'✈️ Поездка: Вьетнам + Камбоджа + Таиланд',color:'#ff4d8d',open:true,items:[
-  ['Купить билеты ВВО → Ханой + Бангкок → ВВО','Январь · Aviasales, Trip.com · бюджет 30–40 тыс. ₽'],
-  ['Забронировать хостелы','Ханой — 300 ₽/ночь · Пномпень — 600 ₽/ночь · Бангкок — 500 ₽/ночь'],
-  ['Оформить страховку','Перед поездкой · ориентир 1 500 ₽'],
-  ['Маршрут: Ханой → Пномпень → Бангкок','10 дней · 2 ночи в транспорте · 5 ночей в хостелах'],
-  ['Бюджет поездки: 50–64 тыс. ₽','Подушка 60 тыс. ₽ · запас 0–10 тыс. ₽']
- ]},
- {id:'b2',number:'02',title:'💼 Работа: карточки маркетплейсов',color:'#a855f7',open:true,items:[
-  ['Переписать резюме','Добавить кондитерский опыт — 9 лет · локация: Владивосток · заменить «3 месяца» на «1 месяц, обучаюсь»'],
-  ['Собрать портфолио: 3–5 карточек','Учебные проекты для кондитерских брендов · срок: 2 недели'],
-  ['Заполнить профили на биржах','Kwork · FL.ru · Профи.ру'],
-  ['Делать 10 откликов в неделю','Первая цель: 30–40 тыс. ₽ за первый месяц'],
-  ['Развивать нишу: карточки для кондитерских изделий','9 лет кондитерского опыта + дизайн = уникальная точка входа']
- ]},
- {id:'b3',number:'03',title:'🏠 Расчистка логистики',color:'#f59e0b',open:false,items:[
-  ['Продать машину в Москве','Машина у Сергея · договориться о передаче'],
-  ['Продать мотоцикл в Сочи','Актив сейчас заморожен'],
-  ['Перевезти вещи из Москвы','После продажи машины'],
-  ['Купить авто и электровелосипед','Во Владивостоке']
- ]},
- {id:'b4',number:'04',title:'📦 Склад / гараж',color:'#10b981',open:false,items:[
-  ['Снять склад или гараж во Владивостоке','После поездки · 5–15 тыс. ₽/мес. · вещи + личное пространство'],
-  ['Перевезти вещи на склад','После продажи машины'],
-  ['Решить вопрос с гаражом для машины','Если купишь автомобиль']
- ]},
- {id:'b5',number:'05',title:'🧠 Состояние',color:'#3b82f6',open:false,items:[
-  ['Продолжать выбранный курс витаминов','Следовать инструкции и учитывать самочувствие'],
-  ['Тусовка 5 декабря','План: пойти, если самочувствие позволяет'],
-  ['Организовать личное пространство','Пока у родителей сложно · после: своё место, в том числе через склад/гараж'],
-  ['Сон 7+ часов','Бережная базовая привычка']
- ]},
- {id:'b6',number:'06',title:'💰 Финансы',color:'#ec4899',open:false,items:[
-  ['Подушка безопасности: 60 000 ₽','Не трогать до поездки, кроме действительно срочной необходимости'],
-  ['Целевой доход: 70 000 ₽/мес.','После выхода на работу и/или развития фриланса'],
-  ['Накопления: 50 000 ₽/мес.','Ориентир — откладывать половину дохода, когда бюджет позволит']
- ]}
+const KEY='milana_life_space_v2';
+const branches=[
+{id:'travel',n:'01',title:'✈️ Поездка: Вьетнам + Камбоджа + Таиланд',color:'#ff4d8d',x:250,y:145,items:[
+['Купить билеты ВВО → Ханой + Бангкок → ВВО','Январь · Aviasales / Trip.com · бюджет 30–40 тыс. ₽'],
+['Забронировать хостелы','Ханой — 300 ₽/ночь · Пномпень — 600 ₽/ночь · Бангкок — 500 ₽/ночь'],
+['Оформить страховку','Перед поездкой · ориентир 1 500 ₽'],
+['Маршрут: Ханой → Пномпень → Бангкок','10 дней · 2 ночи в транспорте · 5 ночей в хостелах'],
+['Бюджет поездки: 50–64 тыс. ₽','Из подушки 60 тыс. ₽ · расчётный запас 0–10 тыс. ₽']]},
+{id:'work',n:'02',title:'💼 Работа: карточки маркетплейсов',color:'#a855f7',x:1010,y:145,items:[
+['Переписать резюме','Добавить 9 лет кондитерского опыта · Владивосток · актуализировать срок обучения карточкам: 1 месяц'],
+['Портфолио: 3–5 карточек','Учебные проекты для кондитерских брендов · срок 2 недели'],
+['Биржи: Kwork, FL.ru, Профи.ру','Заполнить профили и оформить услуги'],
+['10 откликов в неделю','Цель: 30–40 тыс. ₽ за первый месяц'],
+['Ниша: карточки кондитерских изделий','9 лет кондитерского опыта + дизайн = точка входа']]},
+{id:'logistics',n:'03',title:'🏠 Расчистка логистики',color:'#f59e0b',x:250,y:365,items:[
+['Продать машину в Москве','Машина у Сергея · договориться о передаче'],
+['Продать мотоцикл в Сочи','Актив заморожен · согласовать продажу'],
+['Перевезти вещи из Москвы','После продаж'],
+['Купить авто + электровелосипед','Владивосток']]},
+{id:'space',n:'04',title:'📦 Склад / гараж',color:'#10b981',x:1010,y:365,items:[
+['Снять склад / гараж во Владивостоке','После поездки · 5–15 тыс. ₽/мес. · вещи + личное пространство'],
+['Перевезти вещи на склад','После продажи машины'],
+['Гараж для машины','Если купишь авто']]},
+{id:'wellbeing',n:'05',title:'🧠 Состояние',color:'#3b82f6',x:250,y:590,items:[
+['Поддерживать бережные привычки','Следить за самочувствием и режимом'],
+['Тусовка 5 декабря','План: пойти · общение и смена обстановки'],
+['Личное пространство','Пока у родителей сложно · цель — своё место'],
+['Сон 7+ часов','Основа ежедневного восстановления']]},
+{id:'finance',n:'06',title:'💰 Финансы',color:'#ec4899',x:1010,y:590,items:[
+['Подушка: 60 000 ₽','Не трогать до поездки, кроме срочной необходимости'],
+['Целевой доход: 70 000 ₽/мес.','После найма и/или развития фриланса'],
+['Накопления: 50 000 ₽/мес.','Целевой ориентир — когда бюджет позволит']]}
 ];
-let data=loadData(), modalMode=null;
-function loadData(){try{const v=JSON.parse(localStorage.getItem(STORAGE_KEY));return Array.isArray(v)?v:structuredClone(initialData)}catch(e){return structuredClone(initialData)}}
-function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(data));updateProgress()}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function render(){
- const root=document.getElementById('branches');root.innerHTML='';
- data.forEach((b,bi)=>{
-  const block=document.createElement('article');block.className='branch-block'+(b.open?' expanded':'');block.dataset.id=b.id;
-  const btn=document.createElement('button');btn.className='branch'+(b.open?' open':'');btn.style.setProperty('--c',b.color);btn.innerHTML=`<span class="number">${esc(b.number||String(bi+1).padStart(2,'0'))}</span><span class="branch-title">${esc(b.title)}</span><span class="branch-count">${b.items.filter(x=>x.done).length}/${b.items.length}</span><span class="chevron">›</span>`;
-  btn.setAttribute('aria-expanded',String(!!b.open));btn.addEventListener('click',()=>{b.open=!b.open;save();render()});block.appendChild(btn);
-  const children=document.createElement('div');children.className='children';children.style.setProperty('--c',b.color);
-  b.items.forEach((it,ii)=>{
-   const task=document.createElement('div');task.className='task'+(it.done?' done':'');task.style.setProperty('--c',b.color);
-   const check=document.createElement('input');check.type='checkbox';check.checked=!!it.done;check.setAttribute('aria-label','Отметить выполненным');check.addEventListener('change',()=>{it.done=check.checked;save();render()});
-   const content=document.createElement('div');content.className='task-text';content.contentEditable='true';content.spellcheck=true;content.innerHTML=`${esc(it.title)}${it.note?`<span class="task-note">${esc(it.note)}</span>`:''}`;
-   content.addEventListener('blur',()=>{const title=content.childNodes[0]?.textContent?.trim()||'Новая задача';const note=content.querySelector('.task-note')?.textContent?.trim()||'';it.title=title;it.note=note;save();});
-   content.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();content.blur()}});
-   const tools=document.createElement('div');tools.className='task-tools';const del=document.createElement('button');del.className='icon-btn';del.type='button';del.title='Удалить задачу';del.textContent='×';del.addEventListener('click',()=>{if(confirm('Удалить эту задачу?')){b.items.splice(ii,1);save();render()}});tools.appendChild(del);
-   task.append(check,content,tools);children.appendChild(task);
-  });
-  const add=document.createElement('button');add.className='add-child';add.style.setProperty('--c',b.color);add.textContent='＋ Добавить подтему';add.addEventListener('click',()=>openModal({type:'item',branchId:b.id}));children.appendChild(add);
-  block.appendChild(children);root.appendChild(block);
- });
- const addBranch=document.createElement('button');addBranch.className='add-branch';addBranch.textContent='＋ Добавить новое направление';addBranch.addEventListener('click',()=>openModal({type:'branch'}));root.appendChild(addBranch);
- updateProgress();requestAnimationFrame(drawLines);
+const initial={branches,events:[{title:'Тусовка',detail:'План: пойти, если хочется и позволяет самочувствие',date:'2026-12-05'},{title:'Подготовка к поездке',detail:'Билеты, хостелы, страховка',date:'2027-01-15'}],notes:[],wishes:['Свой дом во Владивостоке','Зимовка во Вьетнаме на 4–5 месяцев','Студия дизайна: карточки и шаблоны','Финансовая свобода и доход 200 000+ ₽'],journal:[],transactions:[],done:[]};
+let state=load(),activeModal=null,scale=.72,tx=0,ty=0;
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.branches)return x}catch(e){}return structuredClone(initial)}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));document.getElementById('saveStatus').textContent='Сохранено на устройстве';renderOverview();renderStats();renderArchive();toast('Изменения сохранены')}
+function toast(s){const t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function allItems(){return state.branches.flatMap(b=>b.items.map((it,i)=>({...it,branch:b,idx:i})))}
+function pct(b){return b.items.length?Math.round(b.items.filter(i=>i.done).length/b.items.length*100):0}
+function goto(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));document.getElementById('crumb').textContent='LIFE SPACE / '+({overview:'ОБЗОР',map:'MIND MAP',calendar:'КАЛЕНДАРЬ',finance:'ФИНАНСЫ',notes:'ЗАМЕТКИ',wishes:'ЖЕЛАНИЯ',journal:'ДНЕВНИК',stats:'СТАТИСТИКА',archive:'АРХИВ',about:'ОБО МНЕ'}[p]||p).toUpperCase();if(p==='map')drawMap()}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>goto(b.dataset.page));document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>goto(b.dataset.goto));
+function renderOverview(){const a=allItems(),d=a.filter(x=>x.done).length,p=a.length?Math.round(d/a.length*100):0;document.getElementById('overallPct').textContent=p+'%';document.getElementById('overallBar').style.width=p+'%';document.getElementById('taskCount').textContent=a.length+' задач';document.getElementById('doneCount').textContent=d+' выполнено';
+const upcoming=[...state.events].sort((a,b)=>(a.date||'').localeCompare(b.date||'')).slice(0,4);document.getElementById('upcomingList').innerHTML=upcoming.length?upcoming.map(e=>`<div class="mini-item"><div class="mini-icon">▦</div><div><b>${esc(e.title)}</b><div class="muted small">${esc(e.date||'Без даты')} · ${esc(e.detail||'')}</div></div></div>`).join(''):'<span class="muted small">Пока нет событий</span>';
+const priorities=a.filter(x=>!x.done).slice(0,5);document.getElementById('priorityList').innerHTML=priorities.map(x=>`<label class="quick-task"><input type="checkbox" data-done="${x.branch.id}:${x.idx}"><span>${esc(x.title)} <small class="muted">· ${esc(x.branch.title.replace(/^.{1,3}/,''))}</small></span></label>`).join('')||'<span class="muted small">Все задачи отмечены — отлично!</span>';
+document.querySelectorAll('[data-done]').forEach(c=>c.onchange=()=>{const [id,i]=c.dataset.done.split(':');state.branches.find(b=>b.id===id).items[+i].done=c.checked;save();drawMap()});
 }
-function updateProgress(){
- const all=data.flatMap(b=>b.items),done=all.filter(i=>i.done).length,pct=all.length?Math.round(done/all.length*100):0;
- document.getElementById('progressFill').style.width=pct+'%';document.getElementById('progressText').textContent=`${done} из ${all.length} выполнено`;document.getElementById('progressPct').textContent=pct+'%';
-}
-function drawLines(){
- const svg=document.getElementById('connections'),canvas=document.getElementById('canvas'),profile=document.getElementById('profile');if(innerWidth<=700){svg.innerHTML='';return}
- const cr=canvas.getBoundingClientRect(),pr=profile.getBoundingClientRect();svg.setAttribute('viewBox',`0 0 ${canvas.scrollWidth} ${canvas.scrollHeight}`);svg.setAttribute('width',canvas.scrollWidth);svg.setAttribute('height',canvas.scrollHeight);svg.innerHTML='';
- const x1=pr.right-cr.left,y1=pr.top-cr.top+pr.height/2;
- document.querySelectorAll('.branch-block').forEach(el=>{
-  const br=el.querySelector('.branch').getBoundingClientRect(),x2=br.left-cr.left,y2=br.top-cr.top+br.height/2;
-  const mid=(x1+x2)/2;const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',`M ${x1} ${y1} C ${mid} ${y1}, ${mid} ${y2}, ${x2} ${y2}`);path.setAttribute('fill','none');path.setAttribute('stroke',el.querySelector('.branch').style.getPropertyValue('--c'));path.setAttribute('stroke-width','2');path.setAttribute('stroke-opacity','.42');svg.appendChild(path);
- });
-}
-function openModal(mode){
- modalMode=mode;document.getElementById('modalForm').reset();document.getElementById('modalTitle').textContent=mode.type==='branch'?'Новое направление':'Новая подтема';document.getElementById('modalDescription').textContent=mode.type==='branch'?'Добавь отдельную большую ветку на карту.':'Добавь задачу или заметку внутрь выбранной ветки.';
- document.getElementById('colorField').style.display=mode.type==='branch'?'flex':'none';document.getElementById('modalBackdrop').classList.add('show');setTimeout(()=>document.getElementById('itemTitle').focus(),80);
-}
-function closeModal(){document.getElementById('modalBackdrop').classList.remove('show');modalMode=null}
-document.getElementById('modalForm').addEventListener('submit',e=>{
- e.preventDefault();if(!modalMode)return;const title=document.getElementById('itemTitle').value.trim(),note=document.getElementById('itemNote').value.trim();if(!title)return;
- if(modalMode.type==='branch'){const n=data.length+1;data.push({id:'b'+Date.now(),number:String(n).padStart(2,'0'),title,color:document.getElementById('itemColor').value,open:true,items:[]})}
- else{const b=data.find(x=>x.id===modalMode.branchId);if(b){b.items.push({title,note,done:false});b.open=true}}
- save();closeModal();render();
-});
-document.getElementById('cancelModal').onclick=closeModal;document.getElementById('modalBackdrop').addEventListener('click',e=>{if(e.target.id==='modalBackdrop')closeModal()});
-document.getElementById('addTop').onclick=()=>openModal({type:'branch'});
-document.getElementById('collapseAll').onclick=()=>{data.forEach(b=>b.open=false);save();render()};
-document.getElementById('exportBtn').onclick=()=>{
- const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='milana-mindmap-backup.json';a.click();URL.revokeObjectURL(url);
-};
-window.addEventListener('resize',()=>requestAnimationFrame(drawLines));window.addEventListener('scroll',()=>requestAnimationFrame(drawLines),true);
-render();
+function renderMap(){const root=document.getElementById('mapNodes');root.innerHTML='';state.branches.forEach((b,bi)=>{const done=b.items.filter(x=>x.done).length;const el=document.createElement('article');el.className='node';el.dataset.id=b.id;el.style.cssText=`--c:${b.color};left:${b.x}px;top:${b.y}px`;el.innerHTML=`<button title="Раскрыть / свернуть">›</button><h3>${esc(b.n)} · ${esc(b.title)}</h3><div class="node-meta">${done} из ${b.items.length} задач · ${pct(b)}%</div><div class="node-progress"><i style="width:${pct(b)}%"></i></div><div class="node-tasks">${b.items.map((it,i)=>`<label class="node-task ${it.done?'done':''}"><input type="checkbox" data-branch="${b.id}" data-index="${i}" ${it.done?'checked':''}><span>${esc(it.title)}<br><small style="color:#9b9096">${esc(it.note||'')}</small></span></label>`).join('')}<button class="add-node-task" data-add="${b.id}" style="float:none;font-size:10px">＋ Добавить задачу</button></div>`;el.querySelector('button').onclick=e=>{e.stopPropagation();el.classList.toggle('expanded');drawLines()};el.addEventListener('pointerdown',startNodeDrag);root.appendChild(el)});root.querySelectorAll('[data-branch]').forEach(c=>c.onchange=()=>{state.branches.find(b=>b.id===c.dataset.branch).items[+c.dataset.index].done=c.checked;save();renderMap()});root.querySelectorAll('[data-add]').forEach(c=>c.onclick=()=>openModal('task',c.dataset.add));drawLines()}
+function drawLines(){const svg=document.getElementById('mapLines');svg.innerHTML='';state.branches.forEach(b=>{const x1=715,y1=482,x2=b.x+117,y2=b.y+50,mid=(x1+x2)/2;const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',`M${x1} ${y1} C${mid} ${y1},${mid} ${y2},${x2} ${y2}`);p.setAttribute('stroke',b.color);p.setAttribute('stroke-width','2.5');p.setAttribute('stroke-opacity','.55');p.setAttribute('fill','none');svg.appendChild(p)})}
+function drawMap(){renderMap();applyTransform()}
+function applyTransform(){document.getElementById('mapWorld').style.transform=`translate(${tx}px,${ty}px) scale(${scale})`;document.getElementById('zoomReset').textContent=Math.round(scale/.72*100)+'%'}
+function startNodeDrag(e){if(e.target.closest('button,input,label'))return;const el=e.currentTarget,b=state.branches.find(x=>x.id===el.dataset.id),startX=e.clientX,startY=e.clientY,origX=b.x,origY=b.y;el.setPointerCapture(e.pointerId);function move(ev){b.x=origX+(ev.clientX-startX)/scale;b.y=origY+(ev.clientY-startY)/scale;el.style.left=b.x+'px';el.style.top=b.y+'px';drawLines()}function up(){el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',up);save()}el.addEventListener('pointermove',move);el.addEventListener('pointerup',up)}
+const vp=document.getElementById('mapViewport');let pan=null;vp.addEventListener('pointerdown',e=>{if(e.target.closest('.node,.center-node,.map-toolbar'))return;pan={x:e.clientX-tx,y:e.clientY-ty};vp.setPointerCapture(e.pointerId);vp.classList.add('dragging')});vp.addEventListener('pointermove',e=>{if(!pan)return;tx=e.clientX-pan.x;ty=e.clientY-pan.y;applyTransform()});vp.addEventListener('pointerup',()=>{pan=null;vp.classList.remove('dragging')});vp.addEventListener('wheel',e=>{e.preventDefault();scale=Math.max(.35,Math.min(1.4,scale+(e.deltaY<0?.05:-.05)));applyTransform()},{passive:false});
+document.getElementById('zoomIn').onclick=()=>{scale=Math.min(1.4,scale+.08);applyTransform()};document.getElementById('zoomOut').onclick=()=>{scale=Math.max(.35,scale-.08);applyTransform()};document.getElementById('zoomReset').onclick=()=>{scale=.72;tx=0;ty=0;applyTransform()};document.getElementById('addBranch').onclick=()=>openModal('branch');document.getElementById('quickAdd').onclick=()=>goto('map');
+function renderEvents(){document.getElementById('eventsList').innerHTML=state.events.length?state.events.sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map((e,i)=>`<div class="list-row"><span><b>${esc(e.title)}</b><small>${esc(e.date||'Дата не задана')} · ${esc(e.detail||'')}</small></span><button class="delete" data-event="${i}">×</button></div>`).join(''):'Нет событий';document.querySelectorAll('[data-event]').forEach(x=>x.onclick=()=>{state.events.splice(+x.dataset.event,1);save();renderEvents()})}
+function renderTransactions(){document.getElementById('transactionsList').innerHTML=state.transactions.length?state.transactions.map(t=>`<div class="list-row"><span>${esc(t.title)}<small>${esc(t.kind)} · ${esc(t.date)}</small></span><b>${Number(t.amount).toLocaleString('ru-RU')} ₽</b></div>`).join(''):'Пока нет записей. Добавь доход или расход.'}
+function renderNotes(){document.getElementById('notesList').innerHTML=state.notes.map((n,i)=>`<div class="list-row"><span>${esc(n.text)}<small>${esc(n.date)}</small></span><button class="delete" data-note="${i}">×</button></div>`).join('');document.querySelectorAll('[data-note]').forEach(x=>x.onclick=()=>{state.notes.splice(+x.dataset.note,1);save();renderNotes()})}
+function renderWishes(){document.getElementById('wishesList').innerHTML=state.wishes.map((w,i)=>`<div class="list-row"><span>♡ ${esc(w)}</span><button class="delete" data-wish="${i}">×</button></div>`).join('');document.querySelectorAll('[data-wish]').forEach(x=>x.onclick=()=>{state.wishes.splice(+x.dataset.wish,1);save();renderWishes()})}
+function renderJournal(){document.getElementById('journalList').innerHTML=state.journal.map(j=>`<div class="list-row"><span><b>${esc(j.mood)}</b><small>${esc(j.text)} · ${esc(j.date)}</small></span></div>`).join('')}
+function renderStats(){const total=allItems().length;document.getElementById('statTotal').textContent=total+' задач';document.getElementById('branchStats').innerHTML=state.branches.map(b=>`<div class="metric-row"><span>${esc(b.title)}</span><b>${pct(b)}%</b></div><div class="progress"><i style="width:${pct(b)}%;background:${b.color}"></i></div>`).join('<div style="height:12px"></div>')}
+function renderArchive(){const done=allItems().filter(x=>x.done);document.getElementById('archiveList').innerHTML=done.length?done.map(x=>`<div class="list-row"><span><b>${esc(x.title)}</b><small>${esc(x.branch.title)}</small></span><span class="pill">Выполнено</span></div>`).join(''):'Здесь появятся отмеченные выполненными задачи.'}
+function renderAll(){renderOverview();renderMap();renderEvents();renderTransactions();renderNotes();renderWishes();renderJournal();renderStats();renderArchive()}
+function openModal(type,branchId){activeModal={type,branchId};document.getElementById('modalForm').reset();document.getElementById('modalTitle').textContent=({branch:'Новое направление',task:'Новая задача',event:'Новое событие',transaction:'Новая финансовая запись'}[type]);document.getElementById('modalDateWrap').style.display=['event','transaction'].includes(type)?'grid':'none';document.getElementById('modal').classList.add('show')}
+function closeModal(){document.getElementById('modal').classList.remove('show');activeModal=null}
+document.getElementById('modalCancel').onclick=closeModal;document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
+document.getElementById('modalForm').onsubmit=e=>{e.preventDefault();if(!activeModal)return;const title=document.getElementById('modalName').value.trim(),detail=document.getElementById('modalDetail').value.trim(),date=document.getElementById('modalDate').value;const m=activeModal;
+if(m.type==='branch'){const colors=['#ff4d8d','#a855f7','#f59e0b','#10b981','#3b82f6','#ec4899','#8b5cf6','#f97316'];state.branches.push({id:'b'+Date.now(),n:String(state.branches.length+1).padStart(2,'0'),title,color:colors[state.branches.length%colors.length],x:600,y:100+state.branches.length*125,items:[]})}
+if(m.type==='task'){const b=state.branches.find(x=>x.id===m.branchId);if(b)b.items.push({title,note:detail,done:false})}
+if(m.type==='event')state.events.push({title,detail,date});
+if(m.type==='transaction')state.transactions.push({title,kind:detail||'Расход',amount:Number(date)||0,date:new Date().toLocaleDateString('ru-RU')});
+save();closeModal();renderAll()};
+document.getElementById('addEvent').onclick=()=>openModal('event');document.getElementById('addTransaction').onclick=()=>{openModal('transaction');document.getElementById('modalDateWrap').querySelector('label').textContent='Сумма в рублях (введите число в поле даты временно не нужно)';document.getElementById('modalDate').type='number';document.getElementById('modalDate').placeholder='Сумма';};
+document.getElementById('saveNote').onclick=()=>{const text=document.getElementById('noteInput').value.trim();if(text){state.notes.unshift({text,date:new Date().toLocaleDateString('ru-RU')});document.getElementById('noteInput').value='';save();renderNotes()}};
+document.getElementById('addWish').onclick=()=>{const v=document.getElementById('wishInput').value.trim();if(v){state.wishes.push(v);document.getElementById('wishInput').value='';save();renderWishes()}};
+document.getElementById('saveJournal').onclick=()=>{const text=document.getElementById('journalInput').value.trim();state.journal.unshift({mood:document.getElementById('moodInput').value,text,date:new Date().toLocaleDateString('ru-RU')});document.getElementById('journalInput').value='';save();renderJournal()};
+document.getElementById('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='milana-life-space-backup.json';a.click();URL.revokeObjectURL(u)};
+document.getElementById('importBtn').onclick=()=>document.getElementById('fileInput').click();document.getElementById('fileInput').onchange=async e=>{try{const v=JSON.parse(await e.target.files[0].text());if(v.branches){state=v;save();renderAll();toast('Резервная копия импортирована')}}catch(err){toast('Не удалось прочитать файл')}};
+renderAll();applyTransform();
 </script>
 </body></html>
