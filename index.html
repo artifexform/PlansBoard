@@ -1687,8 +1687,27 @@ function captureLifeWheelSnapshot(){
  if(state.wheelHistory.length>180)state.wheelHistory=state.wheelHistory.slice(-180);
 }
 function setLifeAreaScore(id,value){
- state.wheelScores ||= {};state.wheelScores[id]=Math.max(1,Math.min(10,Number(value)||1));
- save();renderWheel();renderMap();renderOverview();
+ state.wheelScores ||= {};
+ state.wheelScores[id]=Math.max(1,Math.min(10,Number(value)||1));
+ save();
+ /* Do not rebuild the range input while the user is dragging it. */
+ renderWheel(false);
+ const list=document.getElementById('sphereList');
+ const row=list?.querySelector('[data-sphere-score="'+id+'"]')?.closest('.sphere-row');
+ if(row){
+  const score=state.wheelScores[id];
+  const output=row.querySelector('[data-sphere-value]');
+  if(output)output.textContent=score+'/10';
+  row.querySelectorAll('[data-sphere-pick]').forEach(button=>{
+   const active=Number(button.dataset.score)===score;
+   button.classList.toggle('active',active);
+   button.setAttribute('aria-pressed',String(active));
+  });
+  const hint=row.querySelector('.sphere-hint');
+  if(hint)hint.textContent=score<=3?'Сфера требует внимания':score<=6?'Есть пространство для улучшений':score<=8?'В целом устраивает':'Сейчас это твоя сильная сторона';
+ }
+ renderMap();
+ renderOverview();
 }
 
 function renderLifeOverviewDashboard(){
