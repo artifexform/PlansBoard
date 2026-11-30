@@ -986,7 +986,7 @@ body{background-color:#f8efe8;background-image:linear-gradient(rgba(248,239,232,
  <div class="card panel">
   <div class="card-title"><h3>Синхронизация с Google</h3><span class="pill" id="googleStatus">Не подключён</span></div>
   <p class="muted small">События LIFE SPACE сохраняются в этом браузере. Подключение и синхронизация с Google Calendar пока не реализованы — кнопки подключения отключены, чтобы не создавать впечатление работающей интеграции.</p>
-  <div class="form-row" style="align-items:end"><div class="field" style="flex:1;min-width:220px;margin:0"><label for="googleClientId">Google OAuth Client ID</label><input id="googleClientId" placeholder="xxxx.apps.googleusercontent.com"></div><button class="btn" id="saveGoogleClient">Сохранить Client ID</button><button class="btn" id="googleRefresh">Обновить события</button></div>
+  <div class="form-row" style="align-items:end"><div class="field" style="flex:1;min-width:220px;margin:0"><label for="googleClientId">Google OAuth Client ID</label><input id="googleClientId" placeholder="Синхронизация пока недоступна" disabled></div><button class="btn" id="saveGoogleClient">Сохранить Client ID</button><button class="btn" id="googleRefresh">Обновить события</button></div>
   <p class="muted small">Для подключения нужен OAuth Client ID типа Web application из Google Cloud Console, включённый Google Calendar API и адрес сайта в Authorized JavaScript origins.</p>
  </div>
  <div class="card panel">
@@ -996,7 +996,7 @@ body{background-color:#f8efe8;background-image:linear-gradient(rgba(248,239,232,
    <div class="field"><label for="eventDetail">Описание</label><input id="eventDetail" placeholder="Место, заметка, подготовка"></div>
    <div class="field"><label for="eventStart">Начало</label><input id="eventStart" type="datetime-local" required></div>
    <div class="field"><label for="eventEnd">Окончание</label><input id="eventEnd" type="datetime-local" required></div>
-   <div class="field"><label for="eventTarget">Куда добавить</label><select id="eventTarget"><option value="both">LIFE SPACE + Google Calendar</option><option value="local">Только LIFE SPACE</option></select></div>
+   <div class="field"><label for="eventTarget">Куда добавить</label><select id="eventTarget"><option value="local">Только LIFE SPACE</option></select></div>
    <div class="field" style="align-self:end"><button class="btn primary" type="submit">Сохранить событие</button></div>
   </form>
  </div>
@@ -1930,7 +1930,7 @@ document.getElementById('addWish').onclick=()=>{const v=document.getElementById(
 document.getElementById('saveJournal').onclick=()=>{const textValue=document.getElementById('journalInput').value.trim();if(!textValue){toast('Добавь пару слов о своём состоянии');return}state.journal.unshift({mood:document.getElementById('moodInput').value,energy:Number(document.getElementById('energyInput').value),text:textValue,date:new Date().toLocaleDateString('ru-RU'),createdAt:Date.now(),wheelScores:{...(state.wheelScores||{})}});document.getElementById('journalInput').value='';save();renderJournal();toast('Запись сохранена')};
 document.getElementById('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='milana-life-space-backup.json';a.click();URL.revokeObjectURL(u)};
 document.getElementById('importBtn').onclick=()=>document.getElementById('fileInput').click();document.getElementById('fileInput').onchange=async e=>{try{const v=JSON.parse(await e.target.files[0].text());if(v.branches){state=v;save();renderAll();toast('Резервная копия импортирована')}}catch(err){toast('Не удалось прочитать файл')}};
-renderAll();applyTransform();if(state.uiSettings?.financePrivacy)document.getElementById("page-finance").classList.add("privacy-on");document.getElementById("toggleFinancePrivacy").textContent=state.uiSettings?.financePrivacy?"Показать суммы":"Скрыть суммы";
+renderAll();if(state.uiSettings?.financePrivacy)document.getElementById("page-finance").classList.add("privacy-on");document.getElementById("toggleFinancePrivacy").textContent=state.uiSettings?.financePrivacy?"Показать суммы":"Скрыть суммы";
 /* About dossier tabs and persistent personal notes */
 function activateAboutTab(id){
  const button=document.querySelector('#aboutTabs [data-about="'+id+'"]');
