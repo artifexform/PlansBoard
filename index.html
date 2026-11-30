@@ -904,11 +904,12 @@ function renderEditableCategories(){
 function addFinanceCategory(kind){const name=prompt('Название новой категории');if(name===null)return;const value=name.trim();if(!value){toast('Введи название категории');return}const key=kind==='income'?'incomeCategories':'expenseCategories',base=kind==='income'?FINANCE_INCOME_CATEGORIES:FINANCE_EXPENSE_CATEGORIES,arr=[...(state.financeConfig[key]||base)];if(arr.some(x=>x.toLowerCase()===value.toLowerCase())){toast('Такая категория уже есть');return}arr.push(value);state.financeConfig[key]=arr;save();renderEditableCategories();financeOptions()}
 document.getElementById('addExpenseCategory').onclick=()=>addFinanceCategory('expense');
 document.getElementById('addIncomeCategory').onclick=()=>addFinanceCategory('income');
+function isInternalSavingsTransfer(t){return !!(t&&(t.isSavingsTransfer||t.internalTransfer||t.type==='savings_transfer'||t.kind==='Перевод в копилку'||t.category==='Перевод в копилку'||t.category==='Пополнение копилки'));}
 function renderFinance(){
- const {year,month}=financePeriod(),items=(state.transactions||[]).filter(t=>(t.date||'').startsWith(year+'-'+month)).sort((a,b)=>a.date.localeCompare(b.date));
+ const {year,month}=financePeriod(),items=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(year+'-'+month)).sort((a,b)=>a.date.localeCompare(b.date));
  const monthIndex=Number(month)-1,baseMonthExpense=year==='2026'?FINANCE_2026_EXPENSES.reduce((s,x)=>s+Number(x[1][monthIndex]||0),0):0,baseMonthIncome=year==='2026'?FINANCE_2026_INCOME.reduce((s,x)=>s+Number(x[1][monthIndex]||0),0):0;
  const income=baseMonthIncome+items.filter(t=>t.type==='income'||t.kind==='Доход').reduce((s,t)=>s+rubValue(t),0),expense=baseMonthExpense+items.filter(t=>t.type!=='income'&&t.kind!=='Доход').reduce((s,t)=>s+rubValue(t),0);
- const yearItems=(state.transactions||[]).filter(t=>(t.date||'').startsWith(year+'-'));
+ const yearItems=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(year+'-'));
  const baseYearIncome=year==='2026'?1367954:0,baseYearExpense=year==='2026'?1898085.01:0;
  const yearIncome=baseYearIncome+yearItems.filter(t=>t.type==='income'||t.kind==='Доход').reduce((s,t)=>s+rubValue(t),0),yearExpense=baseYearExpense+yearItems.filter(t=>t.type!=='income'&&t.kind!=='Доход').reduce((s,t)=>s+rubValue(t),0);
  const opening=Number(state.financeConfig?.openingBalance??679611),savingsTotal=(state.financeConfig?.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0),currentBalance=opening+yearIncome-yearExpense-savingsTotal;
