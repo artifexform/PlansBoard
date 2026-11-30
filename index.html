@@ -542,6 +542,13 @@ body{background-color:#f8efe8;background-image:linear-gradient(rgba(248,239,232,
  .topbar:after{height:20px;background-size:100% 20px}
 }
 
+
+/* Dashboard cards act as links to their matching sections */
+.dashboard-link{cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.dashboard-link:hover{transform:translateY(-2px);border-color:#d6aaa2!important;box-shadow:0 12px 30px rgba(155,108,99,.13)!important}
+.dashboard-link:focus-visible{outline:2px solid #bd8585;outline-offset:3px}
+.dashboard-link .quick-task,.dashboard-link button{cursor:pointer}
+
 </style>
 </head>
 <body>
@@ -568,16 +575,16 @@ body{background-color:#f8efe8;background-image:linear-gradient(rgba(248,239,232,
 <section class="page active" id="page-overview">
  <div class="page-head"><div><div class="eyebrow">ТВОЁ ПРОСТРАНСТВО</div><h1>Моя жизнь — в движении</h1><p>Планы, идеи и пространство для себя</p></div><span class="pill">● В ПРОЦЕССЕ</span></div>
  <div class="grid overview-grid">
-  <div class="card focus-card"><div class="eyebrow">МОЙ ФОКУС</div><h2 style="font-size:24px;margin:7px 0 15px">Маленькие шаги складываются в большую перемену</h2><div class="big-number" id="overallPct">0%</div><div class="progress"><i id="overallBar" style="width:0%"></i></div><div class="metric-row"><span id="taskCount">0 задач</span><b id="doneCount">0 выполнено</b></div></div>
-  <div class="card"><div class="card-title"><h3>На ближайшее время</h3><span>✧</span></div><div class="mini-list" id="upcomingList"></div></div>
-  <div class="card"><div class="card-title"><h3>Личный финансовый учёт</h3><span>◉</span></div><div style="font:600 22px Playfair Display;margin:10px 0">Финансовая информация скрыта</div><div class="muted small">Баланс и суммы доступны только внутри раздела «Финансы».</div><button class="btn" data-goto="finance" style="margin-top:14px">Открыть приватный раздел →</button></div>
+  <div class="card focus-card dashboard-link" data-goto="map" role="link" tabindex="0" aria-label="Открыть Mind Map"><div class="eyebrow">МОЙ ФОКУС</div><h2 style="font-size:24px;margin:7px 0 15px">Маленькие шаги складываются в большую перемену</h2><div class="big-number" id="overallPct">0%</div><div class="progress"><i id="overallBar" style="width:0%"></i></div><div class="metric-row"><span id="taskCount">0 задач</span><b id="doneCount">0 выполнено</b></div></div>
+  <div class="card dashboard-link" data-goto="calendar" role="link" tabindex="0" aria-label="Открыть календарь"><div class="card-title"><h3>На ближайшее время</h3><span>✧</span></div><div class="mini-list" id="upcomingList"></div></div>
+  <div class="card dashboard-link" data-goto="finance" role="link" tabindex="0" aria-label="Открыть финансы"><div class="card-title"><h3>Личный финансовый учёт</h3><span>◉</span></div><div style="font:600 22px Playfair Display;margin:10px 0">Финансовая информация скрыта</div><div class="muted small">Баланс и суммы доступны только внутри раздела «Финансы».</div><button class="btn" data-goto="finance" style="margin-top:14px">Открыть приватный раздел →</button></div>
  </div>
  <div class="grid lower-grid">
-  <div class="card"><div class="card-title"><h3>Приоритеты</h3><span class="small muted">Ближайшие шаги</span></div><div class="task-list" id="priorityList"></div></div>
+  <div class="card dashboard-link" data-goto="map" role="link" tabindex="0" aria-label="Открыть задачи в Mind Map"><div class="card-title"><h3>Приоритеты</h3><span class="small muted">Ближайшие шаги</span></div><div class="task-list" id="priorityList"></div></div>
   <div class="card module-tile" data-goto="wishes"><div class="tile-icon"><img src="images/06_favorite.png" alt=""></div><h3>Мои желания</h3><p>Свой дом, зимовка в Азии, студия дизайна и финансовая свобода.</p></div>
   <div class="card module-tile" data-goto="journal"><div class="tile-icon"><img src="images/journal.png" alt=""></div><h3>Дневник состояния</h3><p>Энергия, настроение, привычки и бережное отношение к себе.</p></div>
  </div>
- <div class="card panel" style="margin-top:16px"><div class="card-title"><h3>План на ближайшие месяцы</h3><span class="pill">2026–2027</span></div><div class="timeline">
+ <div class="card panel dashboard-link" data-goto="map" role="link" tabindex="0" aria-label="Открыть план в Mind Map" style="margin-top:16px"><div class="card-title"><h3>План на ближайшие месяцы</h3><span class="pill">2026–2027</span></div><div class="timeline">
   <div class="phase"><b>Декабрь — январь</b><p>Подготовка к поездке: резюме, портфолио, первые заказы.</p></div>
   <div class="phase"><b>Февраль — март</b><p>Поездка: Вьетнам → Камбоджа → Таиланд, 10 дней.</p></div>
   <div class="phase"><b>Март — апрель</b><p>Продажа машины и мотоцикла, перевозка вещей.</p></div>
@@ -903,7 +910,7 @@ function allItems(){return state.branches.flatMap(b=>b.items.map((it,i)=>({...it
 function pct(b){return b.items.length?Math.round(b.items.filter(i=>i.done).length/b.items.length*100):0}
 function goto(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));document.getElementById('crumb').textContent='LIFE SPACE / '+({overview:'ОБЗОР',map:'MIND MAP',calendar:'КАЛЕНДАРЬ',finance:'ФИНАНСЫ',notes:'ЗАМЕТКИ',wishes:'ЖЕЛАНИЯ',journal:'ДНЕВНИК',stats:'СТАТИСТИКА',archive:'АРХИВ',about:'ОБО МНЕ'}[p]||p).toUpperCase();if(p==='map')drawMap()}
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>goto(b.dataset.page));
-document.getElementById('homeLogo')?.addEventListener('click',()=>{goto('overview');window.scrollTo({top:0,behavior:'smooth'})});document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>goto(b.dataset.goto));
+document.getElementById('homeLogo')?.addEventListener('click',()=>{goto('overview');window.scrollTo({top:0,behavior:'smooth'})});document.querySelectorAll('[data-goto]').forEach(b=>{b.onclick=e=>{if(e.target.closest('button,input,a,label,select,textarea'))return;goto(b.dataset.goto)};if(b.classList.contains('dashboard-link'))b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goto(b.dataset.goto)}}});
 function renderOverview(){const a=allItems(),d=a.filter(x=>x.done).length,p=a.length?Math.round(d/a.length*100):0;document.getElementById('overallPct').textContent=p+'%';document.getElementById('overallBar').style.width=p+'%';document.getElementById('taskCount').textContent=a.length+' задач';document.getElementById('doneCount').textContent=d+' выполнено';const ob=document.getElementById('overviewBalance');if(ob){const fy=String(new Date().getFullYear()),txs=(state.transactions||[]).filter(t=>(t.date||'').startsWith(fy)),net=txs.reduce((s,t)=>s+(t.type==='income'?1:-1)*rubValue(t),0),base=FINANCE_HISTORY.find(h=>String(h.year)===fy)?.closing??Number(state.financeConfig?.openingBalance??679611),saved=(state.financeConfig?.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0);ob.textContent=money(base+net-saved)}
 const upcoming=[...state.events].sort((a,b)=>(a.date||'').localeCompare(b.date||'')).slice(0,4);document.getElementById('upcomingList').innerHTML=upcoming.length?upcoming.map(e=>`<div class="mini-item"><div class="mini-icon"><img src="images/calendar.png" alt=""></div><div><b>${esc(e.title)}</b><div class="muted small">${esc(e.date||'Без даты')} · ${esc(e.detail||'')}</div></div></div>`).join(''):'<span class="muted small">Пока нет событий</span>';
 const priorities=state.branches.map(branch=>{const idx=branch.items.findIndex(item=>!item.done);return idx<0?null:{title:branch.items[idx].title,branch,idx}}).filter(Boolean);document.getElementById('priorityList').innerHTML=priorities.map(x=>`<label class="quick-task"><input type="checkbox" data-done="${x.branch.id}:${x.idx}"><span>${esc(x.title)} <small class="muted">· ${esc(x.branch.title.replace(/^.{1,3}/,''))}</small></span></label>`).join('')||'<span class="muted small">Все задачи отмечены — отлично!</span>';
