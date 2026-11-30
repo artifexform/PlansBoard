@@ -963,7 +963,7 @@ function renderGenealogy(){
  const familyGroups=[['Родители',g.parents||[]],['Отцовская линия',g.paternal||[]],['Материнская линия',g.maternal||[]]];
  const family=document.getElementById('genealogyFamilyContent');
  if(family){
-  family.innerHTML=familyGroups.map(([title,items])=>'<section class="card genealogy-group"><h2>'+esc(title)+'</h2>'+(items.length?items.map(person=>'<div class="genealogy-person"><div><b>'+esc(person.name)+'</b><small>'+esc(person.role||'')+(person.note?' · '+esc(person.note):'')+'</small></div>'+genealogyConfidenceBadge(person.confidence)+'</div>').join(''):'<p class="muted small">Пока нет записей.</p>')+'</section>').join('')+
+  family.innerHTML='<section class="card genealogy-group genealogy-me-card"><h2>Я</h2><div class="genealogy-person"><div><b>'+esc(g.me?.name||'')+'</b><small>'+esc(g.me?.role||'')+'</small></div></div></section>'+familyGroups.map(([title,items])=>'<section class="card genealogy-group"><h2>'+esc(title)+'</h2>'+(items.length?items.map(person=>'<div class="genealogy-person"><div><b>'+esc(person.name)+'</b><small>'+esc(person.role||'')+(person.note?' · '+esc(person.note):'')+'</small></div>'+genealogyConfidenceBadge(person.confidence)+'</div>').join(''):'<p class="muted small">Пока нет записей.</p>')+'</section>').join('')+
    '<section class="card genealogy-group"><h2>Требует проверки</h2>'+(g.unconfirmed||[]).map(name=>'<div class="genealogy-person"><b>'+esc(name)+'</b>'+genealogyConfidenceBadge('unconfirmed')+'</div>').join('')+'</section>'+
    '<section class="card genealogy-group"><h2>Ветвь Лазаревых</h2>'+(g.lazarevBranch||[]).map(name=>'<div class="genealogy-person"><b>'+esc(name)+'</b>'+genealogyConfidenceBadge('unconfirmed')+'</div>').join('')+'</section>';
  }
