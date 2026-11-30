@@ -842,6 +842,29 @@ body{background-color:#f8efe8;background-image:linear-gradient(rgba(248,239,232,
 .overview-wheel-details .btn{justify-self:start;margin-top:3px}
 @media(max-width:700px){.overview-wheel-content{grid-template-columns:1fr 1fr;gap:8px}.overview-wheel-card{padding:17px}.overview-wheel-visual{max-width:190px}}
 @media(max-width:430px){.overview-wheel-content{grid-template-columns:1fr}.overview-wheel-visual{max-width:220px}}
+
+/* Refined overview life wheel composition */
+.overview-wheel-card{min-height:0!important;padding:22px 22px 20px!important;overflow:hidden}
+.overview-wheel-heading{align-items:center!important}
+.overview-wheel-heading h2{font-size:27px!important;margin:4px 0 3px!important}
+.overview-wheel-heading p{max-width:250px;line-height:1.45}
+.overview-wheel-score{font-size:22px!important;padding:7px 12px!important;background:#f6e8e4}
+.overview-wheel-content{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)!important;gap:8px!important;align-items:center!important;margin-top:12px!important}
+.overview-wheel-visual{max-width:100%!important;width:100%;min-width:0}
+#overviewLifeWheel{width:100%;max-width:260px;margin:auto}
+#overviewLifeWheel .life-map-wheel-label{font-size:20px!important}
+#overviewLifeWheel .life-map-wheel-score{font-size:18px!important}
+.overview-wheel-details{min-width:0;gap:9px!important;padding:0 4px}
+.overview-wheel-stat{gap:4px!important;align-items:baseline}
+.overview-wheel-stat b{font-size:18px!important}
+.overview-wheel-stat span,.overview-wheel-details small{font-size:10px!important;line-height:1.4}
+.overview-wheel-details .btn{white-space:normal;max-width:100%;font-size:11px;padding:9px 12px}
+.life-map-wheel-card{background:linear-gradient(145deg,rgba(255,250,247,.97),rgba(250,238,232,.94))}
+.life-map-areas-card{background:rgba(255,250,247,.96)}
+.life-area-card{box-shadow:0 5px 16px rgba(145,104,96,.045)}
+.life-area-head:hover{background:rgba(246,231,225,.45)}
+@media(max-width:1250px){.overview-wheel-content{grid-template-columns:minmax(0,1fr)!important}.overview-wheel-visual{max-width:240px!important}.overview-wheel-details{grid-template-columns:1fr 1fr}.overview-wheel-details small,.overview-wheel-details .btn{grid-column:1/-1}}
+@media(max-width:600px){.overview-wheel-content{grid-template-columns:1fr!important}.overview-wheel-visual{max-width:230px!important}.overview-wheel-details{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -1416,27 +1439,64 @@ const LIFE_AREAS=[
 ];
 const DEFAULT_AREA_BY_BRANCH={travel:'rest',work:'career',logistics:'home',space:'home',wellbeing:'health',finance:'finance'};
 function areaForBranch(branch){return LIFE_AREAS.some(a=>a.id===branch.sphere)?branch.sphere:(DEFAULT_AREA_BY_BRANCH[branch.id]||'growth')}
+function lifeDiaryScore(){
+ const recent=(state.journal||[]).filter(j=>j.createdAt&&Date.now()-Number(j.createdAt)<=30*86400000).slice(0,10);
+ if(!recent.length)return null;
+ const moodScore=m=>({ 'Радостно':9,'Воодушевлённо':9,'Спокойно':7,'По-разному':5,'Устала':4,'Тревожно':3,'Грустно':3 }[m]||5);
+ const scores=recent.map(j=>(moodScore(j.mood)+Math.max(1,Math.min(10,Number(j.energy)||5)))/2);
+ return scores.reduce((a,b)=>a+b,0)/scores.length;
+}
+function lifeFinanceScore(){
+ const year=String(new Date().getFullYear()),txs=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(year+'-'));
+ const baseIncome=year==='2026'?1367954:0,baseExpense=year==='2026'?1898085.01:0;
+ const income=baseIncome+txs.filter(t=>t.type==='income'||t.kind==='Доход').reduce((n,t)=>n+rubValue(t),0);
+ const expense=baseExpense+txs.filter(t=>t.type!=='income'&&t.kind!=='Доход').reduce((n,t)=>n+rubValue(t),0);
+ const balance=Number(state.financeConfig?.openingBalance??679611)+income-expense-(state.financeConfig?.savingsPots||[]).reduce((n,p)=>n+Number(p.balance||0),0);
+ const hasData=income>0||expense>0||txs.length>0;
+ if(!hasData)return null;
+ const cashflow=income-expense;
+ const cashScore=cashflow>0?Math.min(9,6.5+Math.min(2.5,cashflow/Math.max(income,1)*10)):cashflow===0?5:Math.max(2,5+cashflow/Math.max(expense,1)*5);
+ const balanceScore=balance>0?7:2.5;
+ return Math.max(1,Math.min(10,cashScore*.7+balanceScore*.3));
+}
+function lifeGoalProgress(areaId){
+ const branches=(state.branches||[]).filter(b=>!b.archived&&areaForBranch(b)===areaId);
+ let total=0,done=0;
+ branches.forEach(b=>(b.items||[]).forEach(item=>{total++;if(item.done)done++;(item.subtasks||[]).forEach(sub=>{total++;if(sub.done)done++})}));
+ return {branches,total,done,progress:total?done/total:null};
+}
+function computedLifeScores(){
+ const diary=lifeDiaryScore(),finance=lifeFinanceScore();
+ return LIFE_AREAS.map(area=>{
+  const manual=Math.max(1,Math.min(10,Number(state.wheelScores?.[area.id]??5)));
+  const goals=lifeGoalProgress(area.id);
+  const goalScore=goals.progress===null?manual:2+8*goals.progress;
+  let score;
+  if(area.id==='finance'&&finance!==null)score=manual*.25+goalScore*.35+finance*.4;
+  else if(diary!==null)score=manual*.4+goalScore*.4+diary*.2;
+  else score=manual*.55+goalScore*.45;
+  return {...area,score:Math.max(1,Math.min(10,score)),goal:goals,source:{diary,finance}};
+ });
+}
 function renderLifeMapWheel(selected,targetId='lifeMapWheel'){
  const svg=document.getElementById(targetId);if(!svg)return;
- const cx=280,cy=280,R=190,angles=LIFE_AREAS.map((_,i)=>-Math.PI/2+i*Math.PI/4),pt=(r,a)=>[cx+Math.cos(a)*r,cy+Math.sin(a)*r];
- const values=LIFE_AREAS.map(a=>Math.max(1,Math.min(10,Number(state.wheelScores?.[a.id]??5))));
+ const cx=280,cy=280,R=174,areas=computedLifeScores(),angles=areas.map((_,i)=>-Math.PI/2+i*Math.PI/4),pt=(r,a)=>[cx+Math.cos(a)*r,cy+Math.sin(a)*r];
  let h='';
- LIFE_AREAS.forEach((area,i)=>{
-  const a=angles[i],p1=pt(R,a-Math.PI/8),p2=pt(R,a+Math.PI/8);
-  h+=`<path data-life-sector="${area.id}" class="${selected===area.id?'selected':''}" d="M ${cx} ${cy} L ${p1[0]} ${p1[1]} A ${R} ${R} 0 0 1 ${p2[0]} ${p2[1]} Z" fill="${area.color}" fill-opacity=".32" stroke="#fffaf6" stroke-width="2"><title>${area.name}: ${values[i]}/10</title></path>`;
- });
- for(let n=1;n<=10;n++)h+=`<circle cx="${cx}" cy="${cy}" r="${R*n/10}" fill="none" stroke="#bfa9a1" stroke-opacity="${n===10?'.85':'.42'}" stroke-width="${n===10?1.8:1}" pointer-events="none"/>`;
- angles.forEach(a=>{const p=pt(R,a);h+=`<line x1="${cx}" y1="${cy}" x2="${p[0]}" y2="${p[1]}" stroke="#bfa9a1" stroke-opacity=".55" pointer-events="none"/>`});
- const poly=values.map((v,i)=>pt(R*v/10,angles[i]));
- h+=`<polygon points="${poly.map(p=>p.join(',')).join(' ')}" fill="#b77e83" fill-opacity=".32" stroke="#a96f75" stroke-width="3" stroke-linejoin="round" pointer-events="none"/>`;
- poly.forEach((p,i)=>h+=`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="${LIFE_AREAS[i].color}" stroke="#fffaf6" stroke-width="2" pointer-events="none"/>`);
- LIFE_AREAS.forEach((area,i)=>{const p=pt(R+48,angles[i]);h+=`<text x="${p[0]}" y="${p[1]}" text-anchor="middle" dominant-baseline="middle" class="life-map-wheel-label">${area.short}</text><text x="${p[0]}" y="${p[1]+16}" text-anchor="middle" class="life-map-wheel-score">${values[i]}/10</text>`});
- h+=`<circle cx="${cx}" cy="${cy}" r="27" fill="#fffaf6" stroke="#d9bdb5" stroke-width="1.5" pointer-events="none"/><text x="${cx}" y="${cy+5}" text-anchor="middle" class="wheel-center" pointer-events="none">Я</text>`;
+ areas.forEach((area,i)=>{const a=angles[i],p1=pt(R,a-Math.PI/8),p2=pt(R,a+Math.PI/8);h+=`<path data-life-sector="${area.id}" class="${selected===area.id?'selected':''}" d="M ${cx} ${cy} L ${p1[0]} ${p1[1]} A ${R} ${R} 0 0 1 ${p2[0]} ${p2[1]} Z" fill="${area.color}" fill-opacity=".26" stroke="#fffaf6" stroke-width="2"><title>${area.name}: ${area.score.toFixed(1)}/10</title></path>`});
+ for(let n=1;n<=10;n++)h+=`<circle cx="${cx}" cy="${cy}" r="${R*n/10}" fill="none" stroke="#bfa9a1" stroke-opacity="${n===10?'.72':'.28'}" stroke-width="${n===10?1.5:'.8'}" pointer-events="none"/>`;
+ angles.forEach(a=>{const p=pt(R,a);h+=`<line x1="${cx}" y1="${cy}" x2="${p[0]}" y2="${p[1]}" stroke="#bfa9a1" stroke-opacity=".35" pointer-events="none"/>`});
+ const poly=areas.map((a,i)=>pt(R*a.score/10,angles[i]));
+ h+=`<polygon points="${poly.map(p=>p.join(',')).join(' ')}" fill="#c58e8c" fill-opacity=".34" stroke="#ae7778" stroke-width="2.6" stroke-linejoin="round" pointer-events="none"/>`;
+ poly.forEach((p,i)=>h+=`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="${areas[i].color}" stroke="#fffaf6" stroke-width="2" pointer-events="none"/>`);
+ areas.forEach((a,i)=>{const p=pt(R+48,angles[i]);h+=`<text x="${p[0]}" y="${p[1]}" text-anchor="middle" dominant-baseline="middle" class="life-map-wheel-label">${a.short}</text><text x="${p[0]}" y="${p[1]+15}" text-anchor="middle" class="life-map-wheel-score">${a.score.toFixed(1)}</text>`});
+ h+=`<circle cx="${cx}" cy="${cy}" r="26" fill="#fffaf6" stroke="#d9bdb5" stroke-width="1.5" pointer-events="none"/><text x="${cx}" y="${cy+5}" text-anchor="middle" class="wheel-center" pointer-events="none">Я</text>`;
  svg.innerHTML=h;
- const avg=values.reduce((a,b)=>a+b,0)/values.length;
- document.getElementById('lifeMapAverage').textContent=avg.toFixed(1).replace('.',',')+'/10';
- document.getElementById('lifeMapAverageLabel').textContent=avg>=8?'В целом ты довольна балансом':avg>=6?'Есть сферы для внимания':avg>=4?'Некоторым сферам нужна поддержка':'Стоит начать с самых важных потребностей';
+ const avg=areas.reduce((n,a)=>n+a.score,0)/areas.length;
+ const average=document.getElementById('lifeMapAverage');if(average)average.textContent=avg.toFixed(1).replace('.',',')+'/10';
+ const label=document.getElementById('lifeMapAverageLabel');if(label)label.textContent='Расчёт по целям, дневнику и финансам';
  const overviewAverage=document.getElementById('overviewWheelAverage');if(overviewAverage)overviewAverage.textContent=avg.toFixed(1).replace('.',',')+'/10';
+ const details=document.getElementById('overviewWheelDetails');
+ if(details){const diary=lifeDiaryScore(),fin=lifeFinanceScore();details.innerHTML=`<div class="overview-wheel-stat"><b>${areas.reduce((n,a)=>n+a.goal.done,0)}/${areas.reduce((n,a)=>n+a.goal.total,0)}</b><span>задач выполнено</span></div><div class="overview-wheel-stat"><b>${state.branches.filter(b=>!b.archived).length}</b><span>активных целей</span></div><div class="overview-wheel-stat"><b>${diary===null?'Нет записей':diary.toFixed(1).replace('.',',')+'/10'}</b><span>самочувствие · дневник</span></div><div class="overview-wheel-stat"><b>${fin===null?'Нет данных':fin.toFixed(1).replace('.',',')+'/10'}</b><span>финансовая устойчивость</span></div><small>Оценки обновляются после отметок задач, записей в дневнике и финансовых операций.</small><button type="button" class="btn" data-goto="map">Открыть все сферы и цели</button>`;}
 }
 function renderMap(){
  const host=document.getElementById('lifeMapAreas');if(!host)return;
