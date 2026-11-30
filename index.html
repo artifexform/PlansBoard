@@ -3,481 +3,245 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Мои планы — mind map</title>
+<meta name="theme-color" content="#fff9fc">
+<title>Досье — карта целей Миланы</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    min-height: 100vh;
-    background: #fdf6f9;
-    background-image: radial-gradient(circle, #e8d5e0 1.2px, transparent 1.2px);
-    background-size: 22px 22px;
-    padding: 40px 20px 80px;
-    color: #2a2a3a;
-    overflow-x: hidden;
-  }
-  .header { text-align: center; margin-bottom: 30px; }
-  .header h1 { font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: #a07a8f; font-weight: 500; }
-  .map {
-    max-width: 1200px;
-    margin: 0 auto;
-    position: relative;
-    padding: 40px 20px;
-  }
-  .map-svg {
-    position: absolute;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    pointer-events: none;
-    z-index: 1;
-  }
-  .map-svg path {
-    fill: none;
-    stroke-width: 2;
-    opacity: 0.5;
-  }
-  .center-node {
-    position: relative;
-    z-index: 2;
-    background: linear-gradient(135deg, #ffe0ec 0%, #ffd0e0 100%);
-    border-radius: 20px;
-    padding: 24px 28px;
-    max-width: 320px;
-    border: 2px solid #fff;
-    box-shadow: 0 8px 30px rgba(230,150,180,0.25);
-  }
-  .center-node .badge {
-    display: inline-block;
-    background: #ff4d8d;
-    color: white;
-    font-size: 10px;
-    letter-spacing: 2px;
-    padding: 3px 10px;
-    border-radius: 12px;
-    font-weight: 700;
-    margin-bottom: 10px;
-  }
-  .center-node .file-num { font-size: 9px; color: #a07a8f; letter-spacing: 1px; margin-bottom: 6px; }
-  .center-node .avatar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
-  .center-node .fingerprint {
-    width: 44px; height: 44px;
-    border-radius: 50%;
-    background: #fff;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 24px;
-    border: 2px solid #ff4d8d;
-  }
-  .center-node .handle { font-size: 18px; font-weight: 700; color: #2a2a3a; }
-  .center-node .desc { font-size: 12px; color: #7a6a75; line-height: 1.5; margin-bottom: 10px; }
-  .center-node .created { font-size: 10px; color: #a07a8f; letter-spacing: 1px; margin-bottom: 12px; }
-  .center-node .progress-bar {
-    height: 4px;
-    background: rgba(255,255,255,0.6);
-    border-radius: 2px;
-    overflow: hidden;
-    margin-bottom: 6px;
-  }
-  .center-node .progress-fill {
-    height: 100%;
-    background: #ff4d8d;
-    border-radius: 2px;
-  }
-  .center-node .progress-text { font-size: 10px; color: #a07a8f; }
-  .center-node .status {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 10px;
-    font-size: 10px;
-    color: #4caf50;
-    font-weight: 700;
-    letter-spacing: 1px;
-  }
-  .center-node .status::before {
-    content: '';
-    width: 7px; height: 7px;
-    background: #4caf50;
-    border-radius: 50%;
-    animation: pulse 2s infinite;
-  }
-  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
-
-  .branches {
-    position: relative;
-    z-index: 2;
-    margin-top: 40px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    max-width: 360px;
-  }
-  .branch {
-    background: #fff;
-    border-radius: 16px;
-    padding: 14px 18px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    border-left: 4px solid var(--branch-color);
-    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    user-select: none;
-  }
-  .branch:hover { transform: translateX(4px); box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
-  .branch.open { background: #fff5f8; }
-  .branch-num {
-    background: var(--branch-color);
-    color: white;
-    font-size: 10px;
-    font-weight: 700;
-    padding: 3px 8px;
-    border-radius: 10px;
-    flex-shrink: 0;
-  }
-  .branch-title { font-size: 14px; font-weight: 600; color: #2a2a3a; flex: 1; }
-  .branch-toggle {
-    width: 22px; height: 22px;
-    border-radius: 50%;
-    background: var(--branch-color);
-    color: white;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 14px;
-    transition: transform 0.3s ease;
-    flex-shrink: 0;
-  }
-  .branch.open .branch-toggle { transform: rotate(45deg); }
-
-  .subtree {
-    max-height: 0;
-    overflow: hidden;
-    transition: max-height 0.4s ease;
-    margin-left: 30px;
-    margin-top: 0;
-    position: relative;
-  }
-  .branch.open + .subtree { max-height: 2000px; margin-top: 12px; }
-  .subtopic {
-    background: #fafafa;
-    border-radius: 12px;
-    padding: 10px 14px;
-    margin-bottom: 8px;
-    border-left: 3px solid var(--branch-color);
-    font-size: 13px;
-    line-height: 1.4;
-    position: relative;
-    transition: all 0.2s ease;
-  }
-  .subtopic:hover { background: #f5f0f3; transform: translateX(3px); }
-  .subtopic .sub-title { font-weight: 600; color: #2a2a3a; margin-bottom: 2px; outline: none; }
-  .subtopic .sub-desc { font-size: 11px; color: #7a7a8a; outline: none; }
-  .subtopic.done { opacity: 0.5; }
-  .subtopic.done .sub-title { text-decoration: line-through; }
-  .check-btn {
-    position: absolute;
-    top: 8px; right: 8px;
-    width: 20px; height: 20px;
-    border-radius: 50%;
-    background: #f0e5ea;
-    border: none;
-    cursor: pointer;
-    font-size: 11px;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .check-btn.checked { background: #4caf50; color: white; }
-  .add-sub {
-    background: transparent;
-    border: 2px dashed #e0d5db;
-    border-radius: 12px;
-    padding: 8px 14px;
-    font-size: 12px;
-    color: #a07a8f;
-    cursor: pointer;
-    width: 100%;
-    text-align: left;
-    font-family: inherit;
-    margin-top: 4px;
-  }
-  .add-sub:hover { border-color: var(--branch-color); color: var(--branch-color); }
-
-  .add-branch-btn {
-    background: #fff;
-    border: 2px dashed #e0d5db;
-    border-radius: 16px;
-    padding: 16px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    font-family: inherit;
-    color: #a07a8f;
-    font-size: 13px;
-    font-weight: 600;
-    margin-top: 8px;
-    max-width: 360px;
-  }
-  .add-branch-btn:hover { border-color: #ff4d8d; color: #ff4d8d; }
-  .add-branch-btn .plus {
-    width: 28px; height: 28px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #ffe0ec, #ffd0e0);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 18px; color: #ff4d8d;
-  }
-
-  .modal-overlay {
-    position: fixed; inset: 0;
-    background: rgba(42,42,58,0.5);
-    backdrop-filter: blur(6px);
-    display: none;
-    align-items: center; justify-content: center;
-    z-index: 100;
-    padding: 20px;
-  }
-  .modal-overlay.active { display: flex; }
-  .modal {
-    background: #fff;
-    border-radius: 20px;
-    padding: 28px;
-    max-width: 420px;
-    width: 100%;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
-  }
-  .modal h3 { font-size: 16px; margin-bottom: 16px; color: #2a2a3a; }
-  .modal input, .modal textarea {
-    width: 100%;
-    padding: 10px 12px;
-    border: 2px solid #f0e5ea;
-    border-radius: 10px;
-    font-family: inherit;
-    font-size: 13px;
-    margin-bottom: 12px;
-    outline: none;
-  }
-  .modal input:focus, .modal textarea:focus { border-color: #ff4d8d; }
-  .modal textarea { resize: vertical; min-height: 60px; }
-  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
-  .btn {
-    padding: 8px 16px;
-    border-radius: 10px;
-    border: none;
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .btn-primary { background: linear-gradient(135deg, #ff4d8d, #ff7aa8); color: white; }
-  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(255,77,141,0.4); }
-  .btn-secondary { background: #f5f0f3; color: #7a6a75; }
-  .color-picker { display: flex; gap: 6px; margin-bottom: 12px; }
-  .color-dot {
-    width: 24px; height: 24px;
-    border-radius: 50%;
-    cursor: pointer;
-    border: 3px solid transparent;
-  }
-  .color-dot.selected { border-color: #2a2a3a; }
-  .delete-btn {
-    position: absolute;
-    top: 6px; right: 30px;
-    width: 18px; height: 18px;
-    border-radius: 50%;
-    background: #ffe0e0;
-    color: #d32f2f;
-    border: none;
-    cursor: pointer;
-    font-size: 10px;
-    display: none;
-    align-items: center; justify-content: center;
-  }
-  .subtopic:hover .delete-btn { display: flex; }
-  .hint {
-    text-align: center;
-    font-size: 11px;
-    color: #a07a8f;
-    margin-top: 24px;
-    opacity: 0.8;
-  }
-  @media (max-width: 600px) {
-    .center-node { max-width: 100%; }
-    .branches { max-width: 100%; }
-  }
+:root{
+ --ink:#332d38;--muted:#918895;--paper:#fffafd;--pink:#ff4d8d;--purple:#a855f7;
+ --orange:#f59e0b;--green:#10b981;--blue:#3b82f6;--rose:#ec4899;
+ --line:#e8dfe8;--shadow:0 12px 35px rgba(107,67,103,.10);
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:Inter,Manrope,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background-color:#fffafd;
+ background-image:radial-gradient(#ded4df 1px,transparent 1px);background-size:22px 22px}
+button,input{font:inherit}
+.topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 22px;background:rgba(255,250,253,.88);backdrop-filter:blur(14px);border-bottom:1px solid #f0e7ef}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.02em}.brandmark{width:34px;height:34px;border-radius:12px;background:linear-gradient(135deg,#ff8fba,#b88af8);display:grid;place-items:center;color:white;font-size:19px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid #eadfe9;background:white;color:#65586a;border-radius:12px;padding:9px 13px;cursor:pointer;font-size:13px;font-weight:650;transition:.18s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 5px 15px #8f6e8b1a}.btn.primary{background:#ff4d8d;color:white;border-color:#ff4d8d}.btn:focus-visible,.branch:focus-visible,.task:focus-within{outline:3px solid #ffb4d0;outline-offset:2px}
+.subhead{padding:18px 26px 0;display:flex;justify-content:space-between;align-items:end;gap:15px}.subhead h1{font-size:clamp(20px,3vw,27px);margin:0 0 5px}.subhead p{margin:0;color:var(--muted);font-size:13px}.hint{font-size:12px;color:#a49aa5}
+.canvas-wrap{padding:20px 24px 48px;overflow:auto}
+.canvas{position:relative;min-width:1000px;min-height:780px;padding:28px 30px}
+.connections{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:0}
+.map{position:relative;z-index:1;display:grid;grid-template-columns:290px minmax(620px,1fr);column-gap:100px;align-items:start;min-height:720px}
+.profile-col{padding-top:285px;position:relative}
+.profile{position:relative;width:290px;padding:20px 20px 17px;border-radius:24px;border:2px solid #ff9ac0;background:linear-gradient(145deg,#fff1f7,#ffe6f1);box-shadow:0 12px 32px #e96ca52b, inset 0 0 0 5px #ffffff9c}
+.profile:before{content:"";position:absolute;inset:6px;border:1px solid #ffc5dc;border-radius:18px;pointer-events:none}
+.profile-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;position:relative}
+.dossier{background:var(--pink);color:white;border-radius:30px;padding:6px 15px;font-size:11px;font-weight:850;letter-spacing:.12em}
+.online{font-size:10px;letter-spacing:.1em;color:#6b6270;font-weight:800;display:flex;align-items:center;gap:6px}
+.pulse{width:8px;height:8px;border-radius:50%;background:#20c987;box-shadow:0 0 0 4px #20c98725;animation:pulse 1.8s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px #20c98708}}
+.identity{display:flex;gap:13px;align-items:center;position:relative}
+.fingerprint{width:66px;height:66px;border-radius:50%;border:1px dashed #e98ab4;display:grid;place-items:center;background:#fff9fc;color:#d85b98;flex:none}
+.fingerprint svg{width:39px;height:39px}
+.handle{font-size:20px;font-weight:850;color:#9e3f73;margin-bottom:5px}
+.description{font-size:11px;line-height:1.45;color:#8f7888;max-width:160px}
+.created{margin-top:16px;padding-top:12px;border-top:1px dashed #e9b5ce;color:#b18a9f;font-size:9px;font-weight:800;letter-spacing:.1em;position:relative}
+.progress-line{height:6px;background:#f8cddd;border-radius:10px;overflow:hidden;margin-top:12px}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#ff4d8d,#c084fc);border-radius:10px;transition:width .3s}
+.progress-meta{display:flex;justify-content:space-between;margin-top:7px;font-size:10px;color:#9d788e;font-weight:700}
+.branches{padding-top:28px;display:flex;flex-direction:column;gap:18px;position:relative}
+.branch-block{position:relative;max-width:780px}
+.branch{position:relative;display:flex;align-items:center;gap:12px;width:min(100%,520px);min-height:66px;padding:12px 15px;border:1px solid color-mix(in srgb,var(--c) 32%,white);border-left:5px solid var(--c);border-radius:15px;background:linear-gradient(100deg,color-mix(in srgb,var(--c) 12%,white),#fff 72%);box-shadow:0 5px 17px rgba(75,50,80,.055);cursor:pointer;text-align:left;color:var(--ink);transition:.2s}
+.branch:hover{transform:translateX(4px);box-shadow:0 8px 22px rgba(75,50,80,.10)}
+.branch.open{box-shadow:0 8px 24px color-mix(in srgb,var(--c) 15%,transparent)}
+.number{font-size:10px;letter-spacing:.12em;color:var(--c);font-weight:900;min-width:23px}
+.branch-title{font-size:14px;font-weight:800;flex:1}
+.branch-count{font-size:10px;color:#a69ba8;white-space:nowrap}
+.chevron{font-size:16px;color:var(--c);transition:transform .2s}.branch.open .chevron{transform:rotate(90deg)}
+.children{margin:10px 0 0 36px;padding:2px 0 4px 18px;border-left:2px solid color-mix(in srgb,var(--c) 35%,white);display:none;flex-direction:column;gap:8px;animation:reveal .2s ease}
+.branch-block.expanded .children{display:flex}
+@keyframes reveal{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.task{display:flex;align-items:flex-start;gap:9px;width:min(100%,650px);padding:10px 12px;background:rgba(255,255,255,.82);border:1px solid #eee6ef;border-radius:11px;box-shadow:0 3px 10px rgba(60,40,65,.035);font-size:12px;line-height:1.45}
+.task:hover{border-color:color-mix(in srgb,var(--c) 35%,white)}
+.task input[type=checkbox]{appearance:none;width:16px;height:16px;border:1.5px solid #cfc3d0;border-radius:5px;margin:1px 0 0;flex:none;cursor:pointer;background:white}
+.task input:checked{background:var(--c);border-color:var(--c)}
+.task input:checked:after{content:"✓";display:block;color:white;text-align:center;font-size:12px;line-height:14px;font-weight:900}
+.task-text{flex:1;min-width:0;outline:none;cursor:text;white-space:pre-wrap;overflow-wrap:anywhere}
+.task.done .task-text{text-decoration:line-through;opacity:.48}
+.task-note{display:block;color:#a398a5;font-size:10px;margin-top:3px}
+.task-tools{display:flex;gap:4px;opacity:.25;transition:.15s}
+.task:hover .task-tools,.task:focus-within .task-tools{opacity:1}
+.icon-btn{border:0;background:transparent;color:#9a8d9c;cursor:pointer;padding:2px 4px;font-size:14px;border-radius:5px}
+.icon-btn:hover{background:#f6edf4;color:#d34d88}
+.add-child{align-self:flex-start;border:1px dashed color-mix(in srgb,var(--c) 45%,white);background:transparent;color:var(--c);border-radius:9px;padding:7px 11px;font-size:11px;font-weight:750;cursor:pointer}
+.add-child:hover{background:color-mix(in srgb,var(--c) 8%,white)}
+.add-branch{margin:8px 0 0 0;width: min(100%,520px);border:1.5px dashed #d9c9d9;background:#ffffffa8;color:#99869b;border-radius:14px;padding:13px;cursor:pointer;font-weight:750;font-size:13px}
+.add-branch:hover{border-color:#ff8fba;color:#d64e8b}
+.footer-note{padding:0 26px 25px;color:#a99eaa;font-size:11px}
+.modal-backdrop{position:fixed;inset:0;z-index:30;background:#2c1e2d66;display:none;align-items:center;justify-content:center;padding:18px}
+.modal-backdrop.show{display:flex}
+.modal{width:min(440px,100%);background:#fffafd;border-radius:20px;padding:22px;box-shadow:0 25px 80px #28132c40}
+.modal h2{margin:0 0 6px;font-size:19px}.modal p{margin:0 0 16px;color:#958997;font-size:12px}
+.field{display:flex;flex-direction:column;gap:6px;margin:12px 0}.field label{font-size:11px;color:#827687;font-weight:750}
+.field input,.field textarea,.field select{width:100%;border:1px solid #e8dce8;border-radius:10px;padding:11px;background:white;color:var(--ink);outline:none}
+.field textarea{min-height:85px;resize:vertical}.field input:focus,.field textarea:focus{border-color:#ef8eb7;box-shadow:0 0 0 3px #ff4d8d16}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.mobile-tip{display:none}
+@media(max-width:700px){
+ .topbar{padding:11px 13px}.brand{font-size:13px}.actions .btn{padding:8px 9px;font-size:11px}
+ .subhead{padding:16px 15px 0;align-items:flex-start}.hint{display:none}
+ .canvas-wrap{padding:12px 10px 30px;overflow-x:auto}
+ .canvas{min-width:0;width:100%;padding:10px 5px}
+ .map{display:flex;flex-direction:column;gap:22px;min-height:0}
+ .profile-col{padding:0;width:100%;display:flex;justify-content:center}
+ .profile{width:min(100%,360px)}
+ .branches{padding:0;width:100%;gap:13px}
+ .branch-block{width:100%}.branch{width:100%;min-height:60px}
+ .children{margin-left:17px;padding-left:12px}
+ .task{width:100%;font-size:12px}
+ .connections{display:none}
+ .add-branch{width:100%}
+ .mobile-tip{display:block;font-size:10px;color:#a69aa8;text-align:center;margin:0 0 12px}
+ .footer-note{padding:0 15px 22px}
+}
 </style>
 </head>
 <body>
-<div class="header"><h1>yapping challenge · мои планы</h1></div>
-<div class="map">
-  <svg class="map-svg" id="mapSvg"></svg>
-  <div class="center-node" id="centerNode">
-    <div class="badge">ДОСЬЕ</div>
-    <div class="file-num">FILE № 001</div>
-    <div class="avatar-row">
-      <div class="fingerprint">🌀</div>
-      <div class="handle">@milana</div>
-    </div>
-    <div class="desc">мой цифровой след: всё, чем я живу сейчас</div>
-    <div class="created">СОЗДАНО 30.11.2026</div>
-    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
-    <div class="progress-text" id="progressText">0 из 0 в работе</div>
-    <div class="status">ОНЛАЙН</div>
-  </div>
-  <div class="branches" id="branches"></div>
-  <button class="add-branch-btn" onclick="openBranchModal()">
-    <div class="plus">+</div>
-    <span>Новое направление</span>
-  </button>
-  <div class="hint">💡 кликни по ветке — раскроется поддерево · клик по тексту — редактируй · галочка — выполнить</div>
+<header class="topbar">
+ <div class="brand"><div class="brandmark">✦</div><span>МОЯ КАРТА · ДОСЬЕ</span></div>
+ <div class="actions">
+  <button class="btn" id="collapseAll">Свернуть всё</button>
+  <button class="btn" id="exportBtn">Экспорт JSON</button>
+  <button class="btn primary" id="addTop">＋ Новая ветка</button>
+ </div>
+</header>
+<section class="subhead">
+ <div><h1>Карта моей жизни</h1><p>Планы, направления и маленькие шаги — в одном месте</p></div>
+ <div class="hint">Нажми на ветку, чтобы раскрыть её · текст можно редактировать</div>
+</section>
+<div class="canvas-wrap">
+ <div class="mobile-tip">Нажимай на цветные карточки, чтобы раскрыть задачи. Нажми на текст задачи, чтобы изменить его.</div>
+ <div class="canvas" id="canvas">
+  <svg class="connections" id="connections" aria-hidden="true"></svg>
+  <main class="map">
+   <aside class="profile-col">
+    <section class="profile" id="profile">
+     <div class="profile-top"><span class="dossier">ДОСЬЕ</span><span class="online"><i class="pulse"></i> В ПРОЦЕССЕ</span></div>
+     <div class="identity">
+      <div class="fingerprint"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M24 7c-9 0-16 7-16 16M24 12c-6 0-11 5-11 11M24 17c-4 0-7 3-7 7 0 7-1 12-4 16M24 22c-1 0-2 1-2 2 0 8-1 13-4 18M29 9c7 2 12 8 12 15 0 6-1 11-3 15M33 16c3 2 5 5 5 9 0 5-1 9-2 12M29 22c2 1 3 3 3 5 0 5-1 9-2 13"/></svg></div>
+      <div><div class="handle">@milana</div><div class="description">мой цифровой след: всё, чем я живу сейчас</div></div>
+     </div>
+     <div class="created">СОЗДАНО 30.11.2026</div>
+     <div class="progress-line"><div class="progress-fill" id="progressFill"></div></div>
+     <div class="progress-meta"><span id="progressText">0 из 0 выполнено</span><span id="progressPct">0%</span></div>
+    </section>
+   </aside>
+   <section class="branches" id="branches"></section>
+  </main>
+ </div>
 </div>
+<div class="footer-note">Изменения сохраняются автоматически на этом устройстве. Для переноса на другое устройство используй «Экспорт JSON».</div>
 
-<div class="modal-overlay" id="branchModal">
-  <div class="modal">
-    <h3>Новое направление</h3>
-    <input type="text" id="branchTitle" placeholder="Название">
-    <div style="font-size:11px;color:#7a6a75;margin-bottom:6px;">Цвет:</div>
-    <div class="color-picker" id="colorPicker"></div>
-    <div class="modal-actions">
-      <button class="btn btn-secondary" onclick="closeModal('branchModal')">Отмена</button>
-      <button class="btn btn-primary" onclick="addBranch()">Добавить</button>
-    </div>
-  </div>
+<div class="modal-backdrop" id="modalBackdrop">
+ <form class="modal" id="modalForm">
+  <h2 id="modalTitle">Добавить пункт</h2><p id="modalDescription">Заполни название и детали.</p>
+  <div class="field"><label for="itemTitle">Название</label><input id="itemTitle" maxlength="160" required placeholder="Например, подготовить портфолио"></div>
+  <div class="field"><label for="itemNote">Подробности / срок / бюджет (необязательно)</label><textarea id="itemNote" maxlength="500" placeholder="Добавь детали, срок или заметку..."></textarea></div>
+  <div class="field" id="colorField"><label for="itemColor">Цвет ветки</label><select id="itemColor"><option value="#ff4d8d">Розовый</option><option value="#a855f7">Фиолетовый</option><option value="#f59e0b">Оранжевый</option><option value="#10b981">Зелёный</option><option value="#3b82f6">Синий</option><option value="#ec4899">Малиновый</option><option value="#8b5cf6">Лавандовый</option><option value="#f97316">Ярко-оранжевый</option></select></div>
+  <div class="modal-actions"><button type="button" class="btn" id="cancelModal">Отмена</button><button type="submit" class="btn primary">Добавить</button></div>
+ </form>
 </div>
-<div class="modal-overlay" id="subModal">
-  <div class="modal">
-    <h3>Новый пункт</h3>
-    <input type="text" id="subTitle" placeholder="Заголовок">
-    <textarea id="subDesc" placeholder="Описание"></textarea>
-    <div class="modal-actions">
-      <button class="btn btn-secondary" onclick="closeModal('subModal')">Отмена</button>
-      <button class="btn btn-primary" onclick="addSubtopic()">Добавить</button>
-    </div>
-  </div>
-</div>
-
+<input type="file" id="importFile" accept="application/json" hidden>
 <script>
-const COLORS=['#ff4d8d','#a855f7','#f59e0b','#10b981','#3b82f6','#ec4899','#8b5cf6','#f97316'];
-let selectedColor=COLORS[0],currentBranchId=null;
-
-const defaultData=[
-  {id:1,title:'✈️ Поездка: Вьетнам+Камбоджа+Таиланд',color:'#ff4d8d',open:false,subs:[
-    {title:'Купить билеты ВВО→Ханой + Бангкок→ВВО',desc:'Январь. Aviasales, Trip.com. Бюджет: 30-40к.',done:false},
-    {title:'Забронировать хостелы',desc:'Ханой 300₽, Пномпень 600₽, Бангкок 500₽.',done:false},
-    {title:'Оформить страховку',desc:'Перед поездкой. 1 500₽.',done:false},
-    {title:'Маршрут: Ханой→Пномпень→Бангкок',desc:'10 дней. 2 ночи в транспорте, 5 в хостелах.',done:false},
-    {title:'Бюджет: 50-64к из подушки 60к',desc:'Запас 0-10к.',done:false}
-  ]},
-  {id:2,title:'💼 Работа: карточки маркетплейсов',color:'#a855f7',open:false,subs:[
-    {title:'Переписать резюме',desc:'Добавить кондитерку 9 лет. Локация: Владивосток.',done:false},
-    {title:'Портфолио: 3-5 карточек',desc:'Учебные для кондитерских брендов. 2 недели.',done:false},
-    {title:'Биржи: Kwork, FL.ru, Профи',desc:'Заполнить профили.',done:false},
-    {title:'10 откликов в неделю',desc:'Цель: 30-40к за первый месяц.',done:false},
-    {title:'Ниша: карточки для кондитерских изделий',desc:'9 лет кондитерки + дизайн = уникальная точка входа.',done:false}
-  ]},
-  {id:3,title:'🏠 Расчистка логистики',color:'#f59e0b',open:false,subs:[
-    {title:'Продать машину (Москва, у Сергея)',desc:'Договориться о передаче.',done:false},
-    {title:'Продать мотоцикл (Сочи)',desc:'Актив заморожен.',done:false},
-    {title:'Перевезти вещи из Москвы',desc:'После продаж.',done:false},
-    {title:'Купить авто + электровелосипед',desc:'Владивосток.',done:false}
-  ]},
-  {id:4,title:'📦 Склад/гараж',color:'#10b981',open:false,subs:[
-    {title:'Снять склад/гараж во Владивостоке',desc:'После поездки. 5-15к/мес. Для вещей + личное пространство.',done:false},
-    {title:'Перевезти вещи на склад',desc:'После продажи машины.',done:false},
-    {title:'Гараж для машины',desc:'Если купишь авто.',done:false}
-  ]},
-  {id:5,title:'🧠 Состояние',color:'#3b82f6',open:false,subs:[
-    {title:'Витамины для нервов',desc:'Продолжать.',done:false},
-    {title:'Тусовка 5 декабря',desc:'Идти.',done:false},
-    {title:'Личное пространство',desc:'Пока у родителей сложно. После: склад.',done:false},
-    {title:'Сон 7+ часов',desc:'Основа для нервов.',done:false}
-  ]},
-  {id:6,title:'💰 Финансы',color:'#ec4899',open:false,subs:[
-    {title:'Подушка: 60 000₽',desc:'Не трогать до поездки.',done:false},
-    {title:'Целевой доход: 70 000₽/мес',desc:'После найма/фриланса.',done:false},
-    {title:'Накопления: 50 000₽/мес',desc:'Половина дохода.',done:false}
-  ]}
+const STORAGE_KEY='milana_mindmap_v1';
+const initialData=[
+ {id:'b1',number:'01',title:'✈️ Поездка: Вьетнам + Камбоджа + Таиланд',color:'#ff4d8d',open:true,items:[
+  ['Купить билеты ВВО → Ханой + Бангкок → ВВО','Январь · Aviasales, Trip.com · бюджет 30–40 тыс. ₽'],
+  ['Забронировать хостелы','Ханой — 300 ₽/ночь · Пномпень — 600 ₽/ночь · Бангкок — 500 ₽/ночь'],
+  ['Оформить страховку','Перед поездкой · ориентир 1 500 ₽'],
+  ['Маршрут: Ханой → Пномпень → Бангкок','10 дней · 2 ночи в транспорте · 5 ночей в хостелах'],
+  ['Бюджет поездки: 50–64 тыс. ₽','Подушка 60 тыс. ₽ · запас 0–10 тыс. ₽']
+ ]},
+ {id:'b2',number:'02',title:'💼 Работа: карточки маркетплейсов',color:'#a855f7',open:true,items:[
+  ['Переписать резюме','Добавить кондитерский опыт — 9 лет · локация: Владивосток · заменить «3 месяца» на «1 месяц, обучаюсь»'],
+  ['Собрать портфолио: 3–5 карточек','Учебные проекты для кондитерских брендов · срок: 2 недели'],
+  ['Заполнить профили на биржах','Kwork · FL.ru · Профи.ру'],
+  ['Делать 10 откликов в неделю','Первая цель: 30–40 тыс. ₽ за первый месяц'],
+  ['Развивать нишу: карточки для кондитерских изделий','9 лет кондитерского опыта + дизайн = уникальная точка входа']
+ ]},
+ {id:'b3',number:'03',title:'🏠 Расчистка логистики',color:'#f59e0b',open:false,items:[
+  ['Продать машину в Москве','Машина у Сергея · договориться о передаче'],
+  ['Продать мотоцикл в Сочи','Актив сейчас заморожен'],
+  ['Перевезти вещи из Москвы','После продажи машины'],
+  ['Купить авто и электровелосипед','Во Владивостоке']
+ ]},
+ {id:'b4',number:'04',title:'📦 Склад / гараж',color:'#10b981',open:false,items:[
+  ['Снять склад или гараж во Владивостоке','После поездки · 5–15 тыс. ₽/мес. · вещи + личное пространство'],
+  ['Перевезти вещи на склад','После продажи машины'],
+  ['Решить вопрос с гаражом для машины','Если купишь автомобиль']
+ ]},
+ {id:'b5',number:'05',title:'🧠 Состояние',color:'#3b82f6',open:false,items:[
+  ['Продолжать выбранный курс витаминов','Следовать инструкции и учитывать самочувствие'],
+  ['Тусовка 5 декабря','План: пойти, если самочувствие позволяет'],
+  ['Организовать личное пространство','Пока у родителей сложно · после: своё место, в том числе через склад/гараж'],
+  ['Сон 7+ часов','Бережная базовая привычка']
+ ]},
+ {id:'b6',number:'06',title:'💰 Финансы',color:'#ec4899',open:false,items:[
+  ['Подушка безопасности: 60 000 ₽','Не трогать до поездки, кроме действительно срочной необходимости'],
+  ['Целевой доход: 70 000 ₽/мес.','После выхода на работу и/или развития фриланса'],
+  ['Накопления: 50 000 ₽/мес.','Ориентир — откладывать половину дохода, когда бюджет позволит']
+ ]}
 ];
-
-let data=JSON.parse(localStorage.getItem('myPlansBoard2')||'null')||defaultData;
-let nextId=Math.max(...data.map(b=>b.id),0)+1;
-
-function save(){localStorage.setItem('myPlansBoard2',JSON.stringify(data));}
-
-function drawLines(){
-  const svg=document.getElementById('mapSvg');
-  const map=document.querySelector('.map');
-  const center=document.getElementById('centerNode');
-  const branches=document.querySelectorAll('.branch');
-  const mapRect=map.getBoundingClientRect();
-  const cRect=center.getBoundingClientRect();
-  const cx=cRect.right-mapRect.left;
-  const cy=cRect.top+cRect.height/2-mapRect.top;
-  svg.innerHTML='';
-  svg.setAttribute('width',mapRect.width);
-  svg.setAttribute('height',mapRect.height);
-  branches.forEach(b=>{
-    const bRect=b.getBoundingClientRect();
-    const bx=bRect.left-mapRect.left;
-    const by=bRect.top+bRect.height/2-mapRect.top;
-    const color=b.style.getPropertyValue('--branch-color');
-    const path=document.createElementNS('http://www.w3.org/2000/svg','path');
-    const midX=(cx+bx)/2;
-    path.setAttribute('d',`M${cx},${cy} C${midX},${cy} ${midX},${by} ${bx},${by}`);
-    path.setAttribute('stroke',color);
-    svg.appendChild(path);
-  });
-}
-
+let data=loadData(), modalMode=null;
+function loadData(){try{const v=JSON.parse(localStorage.getItem(STORAGE_KEY));return Array.isArray(v)?v:structuredClone(initialData)}catch(e){return structuredClone(initialData)}}
+function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(data));updateProgress()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function render(){
-  const c=document.getElementById('branches');
-  c.innerHTML='';
-  const total=data.reduce((s,b)=>s+b.subs.length,0);
-  const done=data.reduce((s,b)=>s+b.subs.filter(x=>x.done).length,0);
-  const pct=total?Math.round(done/total*100):0;
-  document.getElementById('progressFill').style.width=pct+'%';
-  document.getElementById('progressText').textContent=`${done} из ${total} в работе`;
-  data.forEach(b=>{
-    const el=document.createElement('div');
-    el.className='branch'+(b.open?' open':'');
-    el.style.setProperty('--branch-color',b.color);
-    el.innerHTML=`
-      <span class="branch-num">0${b.id}</span>
-      <div class="branch-title" contenteditable="true" onclick="event.stopPropagation()" onblur="updateBranchTitle(${b.id},this.innerText)">${b.title}</div>
-      <div class="branch-toggle">+</div>
-    `;
-    el.onclick=(e)=>{if(e.target.contentEditable!=='true')toggleBranch(b.id);};
-    c.appendChild(el);
-    const st=document.createElement('div');
-    st.className='subtree';
-    st.style.setProperty('--branch-color',b.color);
-    st.innerHTML=b.subs.map((s,i)=>`
-      <div class="subtopic ${s.done?'done':''}">
-        <button class="check-btn ${s.done?'checked':''}" onclick="toggleDone(${b.id},${i})">${s.done?'✓':''}</button>
-        <button class="delete-btn" onclick="deleteSub(${b.id},${i})">×</button>
-        <div class="sub-title" contenteditable="true" onblur="updateSub(${b.id},${i},'title',this.innerText)">${s.title}</div>
-        <div class="sub-desc" contenteditable="true" onblur="updateSub(${b.id},${i},'desc',this.innerText)">${s.desc}</div>
-      </div>
-    `).join('')+`<button class="add-sub" onclick="openSubModal(${b.id})">+ Добавить пункт</button>`;
-    c.appendChild(st);
+ const root=document.getElementById('branches');root.innerHTML='';
+ data.forEach((b,bi)=>{
+  const block=document.createElement('article');block.className='branch-block'+(b.open?' expanded':'');block.dataset.id=b.id;
+  const btn=document.createElement('button');btn.className='branch'+(b.open?' open':'');btn.style.setProperty('--c',b.color);btn.innerHTML=`<span class="number">${esc(b.number||String(bi+1).padStart(2,'0'))}</span><span class="branch-title">${esc(b.title)}</span><span class="branch-count">${b.items.filter(x=>x.done).length}/${b.items.length}</span><span class="chevron">›</span>`;
+  btn.setAttribute('aria-expanded',String(!!b.open));btn.addEventListener('click',()=>{b.open=!b.open;save();render()});block.appendChild(btn);
+  const children=document.createElement('div');children.className='children';children.style.setProperty('--c',b.color);
+  b.items.forEach((it,ii)=>{
+   const task=document.createElement('div');task.className='task'+(it.done?' done':'');task.style.setProperty('--c',b.color);
+   const check=document.createElement('input');check.type='checkbox';check.checked=!!it.done;check.setAttribute('aria-label','Отметить выполненным');check.addEventListener('change',()=>{it.done=check.checked;save();render()});
+   const content=document.createElement('div');content.className='task-text';content.contentEditable='true';content.spellcheck=true;content.innerHTML=`${esc(it.title)}${it.note?`<span class="task-note">${esc(it.note)}</span>`:''}`;
+   content.addEventListener('blur',()=>{const title=content.childNodes[0]?.textContent?.trim()||'Новая задача';const note=content.querySelector('.task-note')?.textContent?.trim()||'';it.title=title;it.note=note;save();});
+   content.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();content.blur()}});
+   const tools=document.createElement('div');tools.className='task-tools';const del=document.createElement('button');del.className='icon-btn';del.type='button';del.title='Удалить задачу';del.textContent='×';del.addEventListener('click',()=>{if(confirm('Удалить эту задачу?')){b.items.splice(ii,1);save();render()}});tools.appendChild(del);
+   task.append(check,content,tools);children.appendChild(task);
   });
-  setTimeout(drawLines,50);
+  const add=document.createElement('button');add.className='add-child';add.style.setProperty('--c',b.color);add.textContent='＋ Добавить подтему';add.addEventListener('click',()=>openModal({type:'item',branchId:b.id}));children.appendChild(add);
+  block.appendChild(children);root.appendChild(block);
+ });
+ const addBranch=document.createElement('button');addBranch.className='add-branch';addBranch.textContent='＋ Добавить новое направление';addBranch.addEventListener('click',()=>openModal({type:'branch'}));root.appendChild(addBranch);
+ updateProgress();requestAnimationFrame(drawLines);
 }
-
-function toggleBranch(id){const b=data.find(x=>x.id===id);b.open=!b.open;save();render();}
-function updateBranchTitle(id,t){const b=data.find(x=>x.id===id);b.title=t.trim();save();}
-function updateSub(bid,i,f,t){const b=data.find(x=>x.id===bid);b.subs[i][f]=t.trim();save();}
-function toggleDone(bid,i){const b=data.find(x=>x.id===bid);b.subs[i].done=!b.subs[i].done;save();render();}
-function deleteSub(bid,i){if(!confirm('Удалить?'))return;const b=data.find(x=>x.id===bid);b.subs.splice(i,1);save();render();}
-function openBranchModal(){document.getElementById('branchTitle').value='';renderColorPicker();document.getElementById('branchModal').classList.add('active');setTimeout(()=>document.getElementById('branchTitle').focus(),50);}
-function openSubModal(bid){currentBranchId=bid;document.getElementById('subTitle').value='';document.getElementById('subDesc').value='';document.getElementById('subModal').classList.add('active');setTimeout(()=>document.getElementById('subTitle').focus(),50);}
-function closeModal(id){document.getElementById(id).classList.remove('active');}
-function renderColorPicker(){const p=document.getElementById('colorPicker');p.innerHTML='';COLORS.forEach(c=>{const d=document.createElement('div');d.className='color-dot'+(c===selectedColor?' selected':'');d.style.background=c;d.onclick=()=>{selectedColor=c;renderColorPicker();};p.appendChild(d);});}
-function addBranch(){const t=document.getElementById('branchTitle').value.trim();if(!t){alert('Введите название');return;}data.push({id:nextId++,title:t,color:selectedColor,open:true,subs:[]});save();render();closeModal('branchModal');}
-function addSubtopic(){const t=document.getElementById('subTitle').value.trim();const d=document.getElementById('subDesc').value.trim();if(!t){alert('Введите заголовок');return;}const b=data.find(x=>x.id===currentBranchId);b.subs.push({title:t,desc:d});b.open=true;save();render();closeModal('subModal');}
-document.querySelectorAll('.modal-overlay').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('active');});});
-document.getElementById('branchTitle').addEventListener('keydown',e=>{if(e.key==='Enter')addBranch();});
-document.getElementById('subTitle').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();addSubtopic();}});
-window.addEventListener('resize',drawLines);
+function updateProgress(){
+ const all=data.flatMap(b=>b.items),done=all.filter(i=>i.done).length,pct=all.length?Math.round(done/all.length*100):0;
+ document.getElementById('progressFill').style.width=pct+'%';document.getElementById('progressText').textContent=`${done} из ${all.length} выполнено`;document.getElementById('progressPct').textContent=pct+'%';
+}
+function drawLines(){
+ const svg=document.getElementById('connections'),canvas=document.getElementById('canvas'),profile=document.getElementById('profile');if(innerWidth<=700){svg.innerHTML='';return}
+ const cr=canvas.getBoundingClientRect(),pr=profile.getBoundingClientRect();svg.setAttribute('viewBox',`0 0 ${canvas.scrollWidth} ${canvas.scrollHeight}`);svg.setAttribute('width',canvas.scrollWidth);svg.setAttribute('height',canvas.scrollHeight);svg.innerHTML='';
+ const x1=pr.right-cr.left,y1=pr.top-cr.top+pr.height/2;
+ document.querySelectorAll('.branch-block').forEach(el=>{
+  const br=el.querySelector('.branch').getBoundingClientRect(),x2=br.left-cr.left,y2=br.top-cr.top+br.height/2;
+  const mid=(x1+x2)/2;const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',`M ${x1} ${y1} C ${mid} ${y1}, ${mid} ${y2}, ${x2} ${y2}`);path.setAttribute('fill','none');path.setAttribute('stroke',el.querySelector('.branch').style.getPropertyValue('--c'));path.setAttribute('stroke-width','2');path.setAttribute('stroke-opacity','.42');svg.appendChild(path);
+ });
+}
+function openModal(mode){
+ modalMode=mode;document.getElementById('modalForm').reset();document.getElementById('modalTitle').textContent=mode.type==='branch'?'Новое направление':'Новая подтема';document.getElementById('modalDescription').textContent=mode.type==='branch'?'Добавь отдельную большую ветку на карту.':'Добавь задачу или заметку внутрь выбранной ветки.';
+ document.getElementById('colorField').style.display=mode.type==='branch'?'flex':'none';document.getElementById('modalBackdrop').classList.add('show');setTimeout(()=>document.getElementById('itemTitle').focus(),80);
+}
+function closeModal(){document.getElementById('modalBackdrop').classList.remove('show');modalMode=null}
+document.getElementById('modalForm').addEventListener('submit',e=>{
+ e.preventDefault();if(!modalMode)return;const title=document.getElementById('itemTitle').value.trim(),note=document.getElementById('itemNote').value.trim();if(!title)return;
+ if(modalMode.type==='branch'){const n=data.length+1;data.push({id:'b'+Date.now(),number:String(n).padStart(2,'0'),title,color:document.getElementById('itemColor').value,open:true,items:[]})}
+ else{const b=data.find(x=>x.id===modalMode.branchId);if(b){b.items.push({title,note,done:false});b.open=true}}
+ save();closeModal();render();
+});
+document.getElementById('cancelModal').onclick=closeModal;document.getElementById('modalBackdrop').addEventListener('click',e=>{if(e.target.id==='modalBackdrop')closeModal()});
+document.getElementById('addTop').onclick=()=>openModal({type:'branch'});
+document.getElementById('collapseAll').onclick=()=>{data.forEach(b=>b.open=false);save();render()};
+document.getElementById('exportBtn').onclick=()=>{
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='milana-mindmap-backup.json';a.click();URL.revokeObjectURL(url);
+};
+window.addEventListener('resize',()=>requestAnimationFrame(drawLines));window.addEventListener('scroll',()=>requestAnimationFrame(drawLines),true);
 render();
 </script>
-</body>
-</html>
+</body></html>
