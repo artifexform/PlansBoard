@@ -1737,3 +1737,12 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
     min-width: 0;
   }
 }
+
+/* ARCHETYPE · STYLE · COLOR TYPE */
+.archetype-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.archetype-item { display: flex; gap: 10px; align-items: flex-start; padding: 12px; background: var(--bg-soft, #f8f3ed); border-radius: 10px; cursor: pointer; transition: background 0.2s; }
+.archetype-item:hover { background: var(--bg-hover, #f0e9e1); }
+.archetype-item input[type="checkbox"] { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--accent, #d4a574); flex-shrink: 0; }
+.archetype-item b { display: block; margin-bottom: 4px; }
+.measurements-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+@media (max-width: 600px) { .measurements-grid { grid-template-columns: 1fr; } }
