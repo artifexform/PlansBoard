@@ -525,9 +525,12 @@ document.querySelectorAll('[data-goal-preview-toggle]').forEach(btn=>btn.addEven
  const panel=document.querySelector('[data-goal-preview-tasks="'+CSS.escape(btn.dataset.goalPreviewToggle)+'"]');
  if(!panel)return;panel.hidden=!panel.hidden;btn.setAttribute('aria-expanded',String(!panel.hidden));btn.classList.toggle('expanded',!panel.hidden);
 }));
-document.getElementById('goalsCount').textContent=activeGoals.length+' активных целей';
-document.getElementById('priorityList').innerHTML=activeGoals.map(renderGoal).join('')+(archivedGoals.length?`<details class="goals-archive"><summary>Архив выполненных целей <span>${archivedGoals.length}</span></summary><div class="goals-archive-list">${archivedGoals.map(renderGoal).join('')}</div></details>`:'');
-document.getElementById('priorityAddRow').innerHTML='';
+const goalsCountEl=document.getElementById('goalsCount');
+if(goalsCountEl)goalsCountEl.textContent=activeGoals.length+' активных целей';
+const priorityListEl=document.getElementById('priorityList');
+if(priorityListEl)priorityListEl.innerHTML=activeGoals.map(renderGoal).join('')+(archivedGoals.length?`<details class="goals-archive"><summary>Архив выполненных целей <span>${archivedGoals.length}</span></summary><div class="goals-archive-list">${archivedGoals.map(renderGoal).join('')}</div></details>`:'');
+const priorityAddRowEl=document.getElementById('priorityAddRow');
+if(priorityAddRowEl)priorityAddRowEl.innerHTML='';
 document.querySelectorAll('[data-goal-archive]').forEach(btn=>btn.onclick=()=>{
  const branch=state.branches.find(b=>b.id===btn.dataset.goalArchive);if(!branch)return;
  branch.archived=true;save();renderOverview();renderMap();
