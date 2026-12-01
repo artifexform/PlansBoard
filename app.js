@@ -985,7 +985,7 @@ function renderGenealogy(){
 function activateGenealogyTab(id){
  if(!['family','dna','health'].includes(id))return;
  document.querySelectorAll('#genealogyTabs [data-genealogy-tab]').forEach(button=>{const active=button.dataset.genealogyTab===id;button.classList.toggle('active',active);button.setAttribute('aria-selected',String(active))});
- document.querySelectorAll('#page-genealogy .genealogy-panel').forEach(panel=>{const active=panel.id==='genealogy-'+id;panel.classList.toggle('active',active);panel.hidden=!active});
+ document.querySelectorAll('#about-genealogy .genealogy-panel').forEach(panel=>{const active=panel.id==='genealogy-'+id;panel.classList.toggle('active',active);panel.hidden=!active});
  if(id==='health')renderGenealogy();
 }
 
