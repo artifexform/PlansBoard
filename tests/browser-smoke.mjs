@@ -92,7 +92,7 @@ try {
   await page.locator('#smartFocusBlock').waitFor({ state: 'visible' });
 
 
-  await page.locator('[data-goto="about"][data-tab="journal-tab"]').first().click();
+  await page.locator('[data-goto="about"][data-tab="journal-tab"]:visible').first().click();
   await page.locator('#about-journal-tab').waitFor({ state: 'visible' });
   const firstSector = page.locator('#lifeWheel [data-sphere]').first();
   if (!(await firstSector.count())) throw new Error('Wheel sectors were not rendered');
