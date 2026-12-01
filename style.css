@@ -1571,3 +1571,39 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
 .journal-wheel-column { display: grid; gap: 16px; min-width: 0; }
 .journal-checkin-card .journal-checkin-grid .field { margin: 0; }
 .journal-checkin-card .journal-form-footer { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+
+
+/* Раскрываемые карточки практик */
+.practice-card { display: block; padding: 19px; }
+.practice-card details { cursor: pointer; }
+.practice-card summary { display: flex; gap: 16px; align-items: flex-start; list-style: none; }
+.practice-card summary::-webkit-details-marker { display: none; }
+.practice-card .practice-icon { font-size: 32px; flex-shrink: 0; }
+.practice-card .practice-head { flex: 1; }
+.practice-card .practice-head h3 { margin: 5px 0 7px; }
+.practice-card .practice-content { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line, #e8e4df); }
+.practice-card .practice-content h4 { font-size: 14px; margin: 12px 0 8px; }
+.practice-card .practice-content ul, .practice-card .practice-content ol { padding-left: 20px; margin: 8px 0; }
+.practice-card .practice-content li { margin: 4px 0; font-size: 14px; }
+.genealogy-person-card details { cursor: pointer; }
+.genealogy-person-card summary { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.genealogy-person-card summary::-webkit-details-marker { display: none; }
+.genealogy-person-card .person-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.genealogy-person-card .person-head h3 { margin: 0; }
+.genealogy-person-card .person-role { font-size: 13px; color: var(--muted); }
+.genealogy-person-card .person-details { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); display: grid; gap: 12px; }
+.genealogy-person-card .person-details .field { display: flex; flex-direction: column; gap: 4px; }
+.genealogy-person-card .person-details input, .genealogy-person-card .person-details textarea { width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; }
+.vitamins-grouped { display: grid; grid-template-columns: 1fr; gap: 16px; }
+@media (min-width: 768px) { .vitamins-grouped { grid-template-columns: 1fr 1fr; } }
+.vitamin-group { padding: 16px; }
+.vitamin-group.warning { border-left: 3px solid #e74c3c; }
+.vitamin-group-head { margin-bottom: 12px; }
+.vitamin-list { display: grid; gap: 8px; }
+.vitamin-item { padding: 8px 12px; background: var(--bg-soft, #f8f3ed); border-radius: 8px; }
+.vitamin-item b { display: block; font-size: 15px; }
+.vitamin-item small { font-size: 12px; color: var(--muted); }
+.vitamin-conflict-list { display: grid; gap: 8px; }
+.conflict-item { padding: 8px 12px; background: #fdecea; border-radius: 8px; border-left: 2px solid #e74c3c; }
+.conflict-item b { display: block; font-size: 14px; color: #c0392b; }
+.conflict-item small { font-size: 12px; }
