@@ -1143,9 +1143,10 @@ function renderLifeOverviewDashboard(){
  }
 }
 function renderLifeWheelHistory(){
- const host=document.getElementById('lifeWheelHistory');if(!host)return;
+ const el=document.getElementById('lifeWheelHistory');
+ if(!el)return;
  const rows=(state.wheelHistory||[]).slice(-12).reverse();
- host.innerHTML=rows.length?'<div class="life-history-table"><div class="life-history-header"><span>Дата</span>'+LIFE_AREAS.map(a=>'<span>'+a.short+'</span>').join('')+'</div>'+rows.map(r=>'<div class="life-history-row"><time>'+esc(r.dateLabel||r.date||'')+'</time>'+LIFE_AREAS.map(a=>'<b>'+Number(r.scores?.[a.id]??5).toFixed(0)+'</b>').join('')+'</div>').join('')+'</div>':'<p class="muted small">Пока нет сохранённых измерений. Измени оценку хотя бы одной сферы — первая запись появится здесь.</p>';
+ el.innerHTML=rows.length?'<div class="life-history-table"><div class="life-history-header"><span>Дата</span>'+LIFE_AREAS.map(a=>'<span>'+a.short+'</span>').join('')+'</div>'+rows.map(r=>'<div class="life-history-row"><time>'+esc(r.dateLabel||r.date||'')+'</time>'+LIFE_AREAS.map(a=>'<b>'+Number(r.scores?.[a.id]??5).toFixed(0)+'</b>').join('')+'</div>').join('')+'</div>':'<p class="muted small">Пока нет сохранённых измерений. Измени оценку хотя бы одной сферы — первая запись появится здесь.</p>';
 }
 
 function lifeDiaryScore(){
@@ -1528,6 +1529,33 @@ document.getElementById('lifeWheel')?.addEventListener('click',e=>{
  const sp=WHEEL_SPHERES.find(x=>x.id===sector.dataset.sphere)||WHEEL_SPHERES[Number(sector.dataset.wheelIndex)];
  if(sp)showSphereDetail(sp.id);
 });
+function renderJournalInsights(){
+ const host=document.getElementById('journalInsights');
+ if(!host)return;
+ const entries=(state.journal||[]).filter(entry=>entry.weatherSnapshot&&typeof entry.weatherSnapshot==='object'&&Number.isFinite(Number(entry.energy)));
+ const count=entries.length;
+ if(count<10){
+  host.textContent='Аналитика включится, когда накопится 10+ записей с погодой. Сейчас записей: '+count+'. Чем больше — тем точнее видно, от чего тебе хуже и что помогает.';
+  return;
+ }
+ const average=items=>items.length?items.reduce((sum,item)=>sum+Number(item.energy),0)/items.length:null;
+ const fmt=value=>value===null?'недостаточно данных':value.toFixed(1);
+ const lines=[];
+ const compare=(label,a,b,aName,bName)=>{
+  const av=average(a),bv=average(b);
+  if(av===null||bv===null){lines.push(label+': пока недостаточно записей в обеих группах.');return}
+  lines.push('Энергия '+(av<bv?'ниже':'выше')+' среднего '+label+' (среднее '+fmt(av)+' против '+fmt(bv)+' '+bName+').');
+ };
+ const pressures=entries.map(e=>Number(e.weatherSnapshot.pressure)).filter(Number.isFinite).sort((a,b)=>a-b);
+ if(pressures.length>=2){
+  const median=pressures[Math.floor(pressures.length/2)];
+  compare('при высоком давлении vs низком',entries.filter(e=>Number(e.weatherSnapshot.pressure)>=median),entries.filter(e=>Number(e.weatherSnapshot.pressure)<median),'высокое','при низком давлении');
+ }else lines.push('Давление: пока недостаточно данных.');
+ compare('в дни с ветром >15 м/с vs в тихие',entries.filter(e=>Number(e.weatherSnapshot.wind)>15),entries.filter(e=>e.weatherSnapshot.wind!==null&&Number(e.weatherSnapshot.wind)<=15),'ветер','в тихие дни');
+ compare('в пасмурно vs ясно',entries.filter(e=>Number(e.weatherSnapshot.cloud)>=50),entries.filter(e=>Number(e.weatherSnapshot.cloud)<=20),'пасмурно','в ясные дни');
+ compare('в дни с событиями vs без',entries.filter(e=>Array.isArray(e.eventsOnDate)&&e.eventsOnDate.length>0),entries.filter(e=>!Array.isArray(e.eventsOnDate)||e.eventsOnDate.length===0),'события','без событий');
+ host.innerHTML='<div><b>Наблюдения по твоим записям</b></div><ul>'+lines.map(line=>'<li>'+esc(line)+'</li>').join('')+'</ul><p class="muted small">Это простое сравнение средних по сохранённым отметкам, не доказательство причинно-следственной связи.</p>';
+}
 function renderJournal(){
  const today=document.getElementById('journalToday');
  const list=document.getElementById('journalList');
@@ -1536,7 +1564,6 @@ function renderJournal(){
  today.textContent=d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
  renderWheel();
  list.innerHTML=state.journal.length?[...state.journal].reverse().map(j=>`<article class="journal-entry"><div class="journal-entry-top"><b>${esc(j.mood||'Запись')}</b><time>${esc(j.date||'')}</time></div><div class="journal-entry-meta">${j.energy?'Энергия: '+esc(j.energy)+'/10':''}</div><p>${esc(j.text||'')}</p></article>`).join(''):'<div class="journal-empty">Пока нет записей. Напиши первую.</div>';
- renderLifeWheelHistory();
 }
 function renderStats(){const total=allItems().length;document.getElementById('statTotal').textContent=total+' задач';document.getElementById('branchStats').innerHTML=state.branches.map(b=>`<div class="metric-row"><span>${esc(b.title)}</span><b>${pct(b)}%</b></div><div class="progress"><i style="width:${pct(b)}%;background:${b.color}"></i></div>`).join('<div style="height:12px"></div>')}
 function renderArchive(){const done=allItems().filter(x=>x.done);document.getElementById('archiveList').innerHTML=done.length?done.map(x=>`<div class="list-row"><span><b>${esc(x.title)}</b><small>${esc(x.branch.title)}</small></span><span class="pill">Выполнено</span></div>`).join(''):'Здесь появятся отмеченные выполненными задачи.'}
@@ -2003,7 +2030,33 @@ document.getElementById('wishPlanModal').addEventListener('click',e=>{if(e.targe
 document.getElementById('wishPlanAddForm').onsubmit=e=>{e.preventDefault();const input=document.getElementById('wishPlanStepInput');addWishPlanStep(input.value);input.value='';input.focus()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('wishPlanModal').classList.contains('show'))closeWishPlan();if(e.key==='Escape'&&document.getElementById('eventDetailModal').classList.contains('show'))closeEventDetail()});
 document.getElementById('addWish').onclick=()=>{const v=document.getElementById('wishInput').value.trim();if(v){state.wishes.push(v);state.wishPlans||={};state.wishPlans[v]=wishStarterSteps(v).map(text=>({text,done:false}));document.getElementById('wishInput').value='';save();renderWishes();renderOverview()}};
-document.getElementById('saveJournal').onclick=()=>{const input=document.getElementById('journalInput'),textValue=input.value.trim();if(!textValue){toast('Добавь пару слов о своём состоянии');return}const entry={mood:document.getElementById('moodInput').value,energy:Number(document.getElementById('energyInput').value),text:textValue,date:new Date().toLocaleDateString('ru-RU'),createdAt:Date.now(),wheelScores:{...(state.wheelScores||{})}};state.journal.unshift(entry);if(!save()){state.journal=state.journal.filter(item=>item!==entry);return}input.value='';renderJournal();renderDailyContext();toast('Запись сохранена')};
+document.querySelector('.journal-history-card')?.addEventListener('toggle',event=>{if(event.currentTarget.open)renderJournalInsights()});
+document.getElementById('saveJournal').onclick=()=>{
+ const input=document.getElementById('journalInput'),textValue=input.value.trim();
+ if(!textValue){toast('Добавь пару слов о своём состоянии');return}
+ const now=new Date(),dateKey=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+ const weather=state.weather||null,current=weather?.current||weather||{};
+ const pick=(...values)=>{for(const value of values){if(value!==undefined&&value!==null&&value!=='')return value}return null};
+ const weatherSnapshot=weather?{
+  temp:pick(current.temperature_2m,current.temp,current.temperature),
+  pressure:pick(current.pressure_msl,current.pressure),
+  wind:pick(current.wind_speed_10m,current.wind),
+  humidity:pick(current.relative_humidity_2m,current.humidity),
+  cloud:pick(current.cloud_cover,current.cloud)
+ }:null;
+ const eventsOnDate=(state.events||[]).filter(event=>{
+  const eventDate=String(event.start||event.date||'').slice(0,10);
+  return eventDate===dateKey||eventDate===now.toLocaleDateString('ru-RU');
+ }).map(event=>event.title||'Событие');
+ const entry={mood:document.getElementById('moodInput').value,energy:Number(document.getElementById('energyInput').value),text:textValue,date:now.toLocaleDateString('ru-RU'),createdAt:Date.now(),wheelScores:{...(state.wheelScores||{})},weatherSnapshot,eventsOnDate};
+ state.journal.unshift(entry);
+ if(!save()){state.journal=state.journal.filter(item=>item!==entry);return}
+ input.value='';
+ renderJournal();
+ renderJournalInsights();
+ renderDailyContext();
+ toast('Запись сохранена')
+};
 document.getElementById('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='milana-life-space-backup.json';a.click();URL.revokeObjectURL(u)};
 document.getElementById('importBtn').onclick=()=>document.getElementById('fileInput').click();
 document.getElementById('fileInput').onchange=async e=>{
