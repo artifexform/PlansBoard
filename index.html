@@ -14,24 +14,32 @@
 <div class="app">
 <aside class="sidebar">
  <div class="logo"><button class="logo-mark logo-home" id="homeLogo" type="button" aria-label="На главную" title="Вернуться на главную"><img src="images/about.png" alt=""></button><div><strong>MILANA · LIFE SPACE</strong><small>PERSONAL LIFE OS</small></div></div>
- <div><div class="nav-label">ПРОСТРАНСТВО</div><nav class="nav">
-  <div class="nav-group">
+ <div class="sidebar-navigation">
+  <div class="nav-mobile-head"><div class="nav-label">ПРОСТРАНСТВО</div><button class="nav-collapse-toggle" id="mobileNavToggle" type="button" aria-controls="primaryNavigation" aria-expanded="true"><span class="nav-toggle-icon" aria-hidden="true">⌄</span><span class="nav-toggle-text">Свернуть меню</span></button></div>
+  <nav class="nav" id="primaryNavigation" aria-label="Основная навигация">
+   <div class="nav-group">
+    <button data-page="overview"><span class="ico"><img src="images/overview.png" alt=""></span><span class="nav-text">Обзор</span></button>
     <button data-page="projects"><span class="ico"><img src="images/chart.png" alt=""></span><span class="nav-text">Проекты</span></button>
     <button data-page="calendar"><span class="ico"><img src="images/calendar.png" alt=""></span><span class="nav-text">Календарь</span></button>
-  </div>
-  <div class="nav-divider" aria-hidden="true"></div>
-  <div class="nav-group">
+    <button data-page="about" data-tab="journal-tab"><span class="ico"><img src="images/journal.png" alt=""></span><span class="nav-text">Дневник</span></button>
+   </div>
+   <div class="nav-divider" aria-hidden="true"></div>
+   <div class="nav-group">
     <div class="nav-label">ПЛАНИРОВАНИЕ</div>
     <button data-page="map"><span class="ico"><img src="images/mind-map.png" alt=""></span><span class="nav-text">Mind Map</span></button>
     <button data-page="finance"><span class="ico"><img src="images/finance.png" alt=""></span><span class="nav-text">Финансы</span></button>
     <button data-page="notes"><span class="ico"><img src="images/notes.png" alt=""></span><span class="nav-text">Идеи и заметки</span></button>
-  </div>
-  <div class="nav-divider" aria-hidden="true"></div>
-  <div class="nav-group">
+   </div>
+   <div class="nav-divider" aria-hidden="true"></div>
+   <div class="nav-group">
     <div class="nav-label">СПРАВОЧНИК</div>
-    <button class="active" data-page="about"><span class="ico"><img src="images/about.png" alt=""></span><span class="nav-text">Обо мне</span></button>
-  </div>
-</nav></div>
+    <button data-page="about"><span class="ico"><img src="images/about.png" alt=""></span><span class="nav-text">Обо мне</span></button>
+    <button data-page="about" data-tab="relationships-tab"><span class="ico"><img src="images/06_favorite.png" alt=""></span><span class="nav-text">Отношения</span></button>
+    <button data-page="about" data-tab="health-tab"><span class="ico"><img src="images/04_peony_right.png" alt=""></span><span class="nav-text">Здоровье</span></button>
+    <button data-page="about" data-tab="inner-tab"><span class="ico"><img src="images/01_peony_large.png" alt=""></span><span class="nav-text">Внутренняя опора</span></button>
+   </div>
+  </nav>
+ </div>
  <div class="sidebar-bottom"><div class="cloud"><i class="dot"></i><span id="saveStatus">Сохранено на устройстве</span></div><button class="btn" id="installAppBtn" type="button" style="display:none;margin-top:8px;width:100%">📱 Установить приложение</button><button class="btn" id="resetAllData" type="button" style="margin-top:8px;font-size:10px;width:100%">🗑 Сбросить все данные</button></div>
 </aside>
 <main>
