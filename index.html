@@ -314,29 +314,40 @@
 
  <div class="about-panel" id="about-journal-tab" hidden>
  <div class="page-head journal-hero-head"><div><div class="eyebrow">БЕРЕЖНО К СЕБЕ · МОЯ КАРТА БАЛАНСА</div><h1>Дневник состояния</h1><p>Замечай, что наполняет тебя, где нужен отдых и каким сферам хочется уделить внимание.</p></div><div class="journal-date-chip" id="journalToday"></div></div>
- <div class="journal-layout-compact">
-  <section class="card journal-wheel-compact">
+ <div class="journal-top-row">
+  <div class="journal-wheel-column">
+   <section class="card journal-wheel-compact">
     <div class="journal-section-head">
-      <div><div class="eyebrow">МОЁ КОЛЕСО ЖИЗНИ</div><h2>Баланс сфер</h2><p class="muted small">Нажми на сектор колеса, чтобы оценить сферу.</p></div>
-      <span class="journal-round-icon">✿</span>
+     <div><div class="eyebrow">МОЁ КОЛЕСО ЖИЗНИ</div><h2>Баланс сфер</h2><p class="muted small">Нажми на сектор колеса, чтобы оценить сферу.</p></div>
+     <span class="journal-round-icon">✿</span>
     </div>
     <div class="wheel-wrap-compact"><svg id="lifeWheel" viewBox="0 0 400 400" role="img" aria-label="Колесо жизненного баланса"></svg></div>
     <div class="wheel-footer"><span>1 — совсем не устраивает</span><span>10 — полностью устраивает</span></div>
     <div class="wheel-overall"><div><span>Средняя оценка баланса</span><small id="wheelBalanceLabel">Твоя картина на сегодня</small></div><b id="wheelAverage">—</b></div>
-  </section>
-  
-  <section class="card journal-sphere-detail" id="sphereDetailPanel" hidden>
+   </section>
+   <section class="card journal-sphere-detail" id="sphereDetailPanel" hidden>
     <div class="sphere-detail-head">
-      <div><div class="eyebrow" id="sphereDetailEyebrow">СФЕРА</div><h3 id="sphereDetailTitle">Название сферы</h3></div>
-      <button class="btn" type="button" id="sphereDetailClose" aria-label="Закрыть">✕</button>
+     <div><div class="eyebrow" id="sphereDetailEyebrow">СФЕРА</div><h3 id="sphereDetailTitle">Название сферы</h3></div>
+     <button class="btn" type="button" id="sphereDetailClose" aria-label="Закрыть">✕</button>
     </div>
     <div id="sphereDetailContent"></div>
-  </section>
-  
+   </section>
+  </div>
+  <section class="card journal-checkin-card">
+   <div class="journal-section-head"><div><div class="eyebrow">СЕГОДНЯ</div><h2>Как я себя чувствую?</h2><p>Небольшая отметка о состоянии — без правильных и неправильных ответов.</p></div><span class="journal-round-icon">♡</span></div>
+   <div class="journal-checkin-grid">
+    <div class="field"><label for="moodInput">Настроение</label><select id="moodInput"><option>Спокойно</option><option>Воодушевлённо</option><option>Радостно</option><option>Устала</option><option>Тревожно</option><option>Грустно</option><option>По-разному</option></select></div>
+    <div class="field"><label for="energyInput">Уровень энергии</label><select id="energyInput"><option value="5">Средний</option><option value="1">Очень низкий</option><option value="2">Низкий</option><option value="3">Ниже среднего</option><option value="4">Пониженный</option><option value="6">Выше среднего</option><option value="7">Хороший</option><option value="8">Высокий</option><option value="9">Очень высокий</option><option value="10">Максимальный</option></select></div>
+    <div class="field"><label for="journalInput">Что сегодня важно отметить?</label><textarea id="journalInput" placeholder="Что меня поддержало? Что забрало силы? Чего мне сейчас хочется?"></textarea></div>
+    <div class="journal-form-footer"><span class="muted small">Запись останется в твоей личной истории</span><button class="btn primary" id="saveJournal" type="button">Сохранить запись</button></div>
    </div>
- <section class="card life-wheel-history-card"><div class="journal-section-head"><div><div class="eyebrow">ДИНАМИКА</div><h2>История колеса баланса</h2><p>Сравнивай оценки сфер по датам. Запись обновляется при изменении оценки.</p></div></div><div id="lifeWheelHistory"></div></section>
- <section class="card journal-checkin-card"><div class="journal-section-head"><div><div class="eyebrow">СЕГОДНЯ</div><h2>Как я себя чувствую?</h2><p>Небольшая отметка о состоянии — без правильных и неправильных ответов.</p></div><span class="journal-round-icon">♡</span></div><div class="journal-checkin-grid"><div class="field"><label for="moodInput">Настроение</label><select id="moodInput"><option>Спокойно</option><option>Воодушевлённо</option><option>Радостно</option><option>Устала</option><option>Тревожно</option><option>Грустно</option><option>По-разному</option></select></div><div class="field"><label for="energyInput">Уровень энергии</label><select id="energyInput"><option value="5">Средний</option><option value="1">Очень низкий</option><option value="2">Низкий</option><option value="3">Ниже среднего</option><option value="4">Пониженный</option><option value="6">Выше среднего</option><option value="7">Хороший</option><option value="8">Высокий</option><option value="9">Очень высокий</option><option value="10">Максимальный</option></select></div></div><div class="field"><label for="journalInput">Что сегодня важно отметить?</label><textarea id="journalInput" placeholder="Что меня поддержало? Что забрало силы? Чего мне сейчас хочется?"></textarea></div><div class="journal-form-footer"><span class="muted small">Запись останется в твоей личной истории</span><button class="btn primary" id="saveJournal">Сохранить запись</button></div></section>
- <section class="card journal-history-card"><div class="journal-section-head"><div><div class="eyebrow">МОИ ЗАМЕТКИ</div><h2>История состояния</h2><p>Возвращайся к записям и замечай изменения со временем.</p></div></div><div id="journalList" class="journal-history-list"></div></section>
+  </section>
+ </div>
+ <details class="card journal-history-card">
+  <summary>История состояния</summary>
+  <div id="journalList" class="journal-history-list"></div>
+  <div id="journalInsights" class="journal-insights"></div>
+ </details>
 </div>
  <div class="about-panel" id="about-relationships-tab" hidden>
  <div class="page-head">
