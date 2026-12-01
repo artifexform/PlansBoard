@@ -160,7 +160,7 @@ const DEFAULT_GENEALOGY = {
  }
 };
 
-const initial={genealogy:structuredClone(DEFAULT_GENEALOGY),branches,events:[{title:'Тусовка',detail:'План: пойти, если хочется и позволяет самочувствие',date:'2026-12-05'},{title:'Подготовка к поездке',detail:'Билеты, хостелы, страховка',date:'2027-01-15'}],notes:[],wishes:['Свой дом во Владивостоке','Зимовка во Вьетнаме на 4–5 месяцев','Студия дизайна: карточки и шаблоны','Финансовая свобода и доход 200 000+ ₽'],journal:[],transactions:[],financeConfig:{openingBalance:679611},done:[]};
+const initial={genealogyVersion:2,genealogy:structuredClone(DEFAULT_GENEALOGY),branches,events:[{title:'Тусовка',detail:'План: пойти, если хочется и позволяет самочувствие',date:'2026-12-05'},{title:'Подготовка к поездке',detail:'Билеты, хостелы, страховка',date:'2027-01-15'}],notes:[],wishes:['Свой дом во Владивостоке','Зимовка во Вьетнаме на 4–5 месяцев','Студия дизайна: карточки и шаблоны','Финансовая свобода и доход 200 000+ ₽'],journal:[],transactions:[],financeConfig:{openingBalance:679611},done:[]};
 let state=load(),activeModal=null,scale=Number(state.uiSettings?.mapScale)||.72,tx=Number(state.uiSettings?.mapX)||0,ty=Number(state.uiSettings?.mapY)||0;
 let cbrRates={RUB:1},cbrRateDate="",financeDisplayCurrency=state.financeConfig?.displayCurrency||"RUB",lastTransactionCurrency="RUB";
 state.financeConfig ||= {openingBalance:679611};state.financeConfig.savingsPots ||= [];state.financeConfig.savingsMoves ||= [];
