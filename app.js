@@ -120,32 +120,43 @@ const FINANCE_HISTORY=[
 {year:2026,opening:679611,income:1367954,expense:1898085.01,closing:149479.99}
 ];
 const DEFAULT_GENEALOGY = {
- me:{name:"Милана Вольная",role:"Владелица сайта"},
- parents:[
-  {name:"Юлия Сабельникова",role:"Мать",line:"maternal",confidence:"confirmed"},
-  {name:"Игорь Александрович Сабельников",role:"Отец",line:"paternal",confidence:"confirmed"}
+ me: { name: "Милана Вольная", role: "Владелица" },
+ parents: [
+  { name: "Юлия Сабельникова", role: "Мать", line: "maternal", confidence: "confirmed" },
+  { name: "Игорь Александрович Сабельников", role: "Отец", line: "paternal", confidence: "confirmed" }
  ],
- paternal:[
-  {name:"Александр Михайлович Сабельников",role:"Дедушка",confidence:"confirmed"},
-  {name:"Татьяна Яковлевна Терещенко",role:"Бабушка",confidence:"confirmed"}
+ paternal: [
+  { name: "Александр Михайлович Сабельников", role: "Дедушка", confidence: "confirmed" },
+  { name: "Татьяна Яковлевна Терещенко", role: "Бабушка", confidence: "confirmed" }
  ],
- maternal:[
-  {name:"Света",role:"Бабушка",note:"Полное имя и фамилия не установлены",confidence:"genotek"},
-  {name:"Неизвестный дедушка",role:"Дедушка",note:"Имя неизвестно",confidence:"genotek"}
+ maternal: [
+  { name: "Света", role: "Бабушка", note: "Полное имя и фамилия не установлены", confidence: "genotek" },
+  { name: "Неизвестный дедушка", role: "Дедушка", note: "Имя неизвестно", confidence: "genotek" }
  ],
- unconfirmed:["Евдокия Ивановна Козырева","Яков Павлович Терещенко (отчество требует проверки)","Владимир Сабельников","Людмила Сабельникова","Вера Сабельникова","Михаил Сабельников (родственная связь требует уточнения)","Ольга, Юра, Саша, Андрей, Лена (требуется идентификация)"],
- lazarevBranch:["Юлия Лазарева","Людмила Лазарева","Александрович (точная идентификация отсутствует)"],
- dna:{
-  ukrainian:96,armenian:4,haplogroup:"U5 (материнская)",populationsTested:548,
-  regions:{ukrainian:["Краснодарский край","Ростовская область","Центральная Украина","Белгородская область","Восточная часть бывшей УССР","Западная Украина"],armenian:["Азербайджан","Армения","Грузия"]},
-  matches:[
-   {name:"Руслан Агафонов",relation:"пятиюродный брат или дальнее родство",note:"Ветвь не установлена"},
-   {name:"Людмила Полякова",relation:"пятиюродная сестра или дальнее родство",note:"Ветвь не установлена"},
-   {name:"Диана Гаррусова",relation:"пятиюродная сестра или дальнее родство",note:"Ветвь не установлена"},
-   {name:"Марк Москвитин",relation:"пятиюродный брат или дальнее родство",note:"Ветвь не установлена"}
+ unconfirmed: [
+  "Евдокия Ивановна Козырева",
+  "Яков Павлович Терещенко (отчество требует проверки)",
+  "Владимир, Людмила, Вера, Михаил Сабельниковы (связь требует уточнения)",
+  "Ольга, Юра, Саша, Андрей, Лена (требуется идентификация)"
+ ],
+ lazarevBranch: ["Юлия Лазарева", "Людмила Лазарева", "Александрович (не идентифицирован)"],
+ dna: {
+  ukrainian: 96,
+  armenian: 4,
+  haplogroup: "U5 (материнская)",
+  populationsTested: 548,
+  regions: {
+   ukrainian: ["Краснодарский край", "Ростовская обл.", "Центральная и Западная Украина", "Белгородская обл."],
+   armenian: ["Азербайджан", "Армения", "Грузия"]
+  },
+  matches: [
+   { name: "Руслан Агафонов", relation: "5-юродный брат или дальше", note: "Ветвь не установлена" },
+   { name: "Людмила Полякова", relation: "5-юродная сестра или дальше", note: "Ветвь не установлена" },
+   { name: "Диана Гаррусова", relation: "5-юродная сестра или дальше", note: "Ветвь не установлена" },
+   { name: "Марк Москвитин", relation: "5-юродный брат или дальше", note: "Ветвь не установлена" }
   ],
-  healthRisks:["Ишемическая болезнь сердца","Дефицит B9","Дефицит B6","Дефицит A","Дефицит E"],
-  healthNote:"Это генетические предрасположенности, а не диагнозы. Рекомендовано 29 медицинских анализов."
+  healthRisks: ["Ишемическая болезнь сердца", "Дефицит B9", "Дефицит B6", "Дефицит A", "Дефицит E"],
+  healthNote: "Это генетические предрасположенности, а не диагнозы. Рекомендовано 29 медицинских анализов."
  }
 };
 
@@ -155,7 +166,7 @@ let cbrRates={RUB:1},cbrRateDate="",financeDisplayCurrency=state.financeConfig?.
 state.financeConfig ||= {openingBalance:679611};state.financeConfig.savingsPots ||= [];state.financeConfig.savingsMoves ||= [];
 function normalizeState(x){
  if(!x||!Array.isArray(x.branches))return null;
- x.genealogy=x.genealogy&&typeof x.genealogy==='object'?x.genealogy:structuredClone(DEFAULT_GENEALOGY);
+ if(!x.genealogyVersion){x.genealogy=structuredClone(DEFAULT_GENEALOGY);x.genealogyVersion=1;}else{x.genealogy=x.genealogy&&typeof x.genealogy==='object'?x.genealogy:structuredClone(DEFAULT_GENEALOGY);}
  x._smartFocusMigratedAt=Number(x._smartFocusMigratedAt)||Date.now();
  x.branches=x.branches.map(b=>({...b,createdAt:Number(b.createdAt)||x._smartFocusMigratedAt,deadline:b.deadline||b.dueDate||b.targetDate||null,items:Array.isArray(b.items)?b.items.map(it=>Array.isArray(it)?{title:it[0]||'',note:it[1]||'',done:false,subtasks:[]}:({...it,title:it?.title||it?.name||'',note:it?.note||'',done:!!it?.done,subtasks:Array.isArray(it?.subtasks)?it.subtasks.map(sub=>typeof sub==='string'?{title:sub,done:false}:{...sub,title:sub?.title||sub?.name||'',done:!!sub?.done}):[]})):[]}));
  x.events=Array.isArray(x.events)?x.events:[];
@@ -255,9 +266,9 @@ function goto(p){
  persistView();
  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));
  document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));
- document.getElementById('crumb').textContent='LIFE SPACE / '+({overview:'ОБЗОР',map:'КОЛЕСО ЖИЗНИ',calendar:'КАЛЕНДАРЬ',finance:'ФИНАНСЫ',notes:'ЗАМЕТКИ',wishes:'ЖЕЛАНИЯ',journal:'ДНЕВНИК',stats:'СТАТИСТИКА',archive:'АРХИВ',about:'ОБО МНЕ'}[p]||p).toUpperCase();
+ document.getElementById('crumb').textContent='LIFE SPACE / '+({overview:'ОБЗОР',map:'КОЛЕСО ЖИЗНИ',calendar:'КАЛЕНДАРЬ',finance:'ФИНАНСЫ',notes:'ЗАМЕТКИ',wishes:'ЖЕЛАНИЯ',journal:'ДНЕВНИК',stats:'СТАТИСТИКА',archive:'АРХИВ',about:'ОБО МНЕ',genealogy:'РОДОСЛОВНАЯ И ДНК'}[p]||p).toUpperCase();
  viewState.page=p;
- if(p==='map')drawMap();if(p==='journal')requestAnimationFrame(()=>renderJournal());if(p==='about')renderGenealogy();
+ if(p==='map')drawMap();if(p==='journal')requestAnimationFrame(()=>renderJournal());if(p==='genealogy')renderGenealogy();if(p==='about'){}
  try{setLocalStorageSafely(VIEW_KEY,JSON.stringify(viewState))}catch(e){}
  restoreScrollForPage(p);
 }
@@ -1019,13 +1030,13 @@ function renderGenealogy(){
  const health=document.getElementById('genealogyHealthContent');
  if(health){health.innerHTML='<ul class="genealogy-health-list">'+(dna.healthRisks||[]).map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul><p class="genealogy-health-note">'+esc(dna.healthNote||'')+'</p>';health.classList.toggle('is-blurred',!genealogyHealthRevealed)}
  const reveal=document.getElementById('genealogyHealthReveal');
- if(reveal){reveal.textContent=genealogyHealthRevealed?'Скрыть данные':'Показать данные';reveal.setAttribute('aria-pressed',String(genealogyHealthRevealed))}
+ if(reveal){reveal.textContent=genealogyHealthRevealed?'Скрыть данные':'🔒 Показать данные';reveal.setAttribute('aria-pressed',String(genealogyHealthRevealed))}
 }
 function activateGenealogyTab(id){
  if(!['family','dna','health'].includes(id))return;
  document.querySelectorAll('#genealogyTabs [data-genealogy-tab]').forEach(button=>{const active=button.dataset.genealogyTab===id;button.classList.toggle('active',active);button.setAttribute('aria-selected',String(active))});
- document.querySelectorAll('#about-genealogy .genealogy-panel').forEach(panel=>{const active=panel.id==='genealogy-'+id;panel.classList.toggle('active',active);panel.hidden=!active});
- if(id==='health')renderGenealogy();
+ document.querySelectorAll('#page-genealogy .genealogy-panel').forEach(panel=>{const active=panel.id==='genealogy-'+id;panel.classList.toggle('active',active);panel.hidden=!active});
+ renderGenealogy();
 }
 
 function renderAll(){renderOverview();renderMap();renderEvents();renderTransactions();renderNotes();renderWishes();renderJournal();renderStats();renderArchive();renderGenealogy()}
