@@ -1542,22 +1542,14 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
 .journal-wheel-compact .wheel-wrap-compact svg { width: 100%; height: auto; }
 .journal-sphere-detail { border-left: 3px solid var(--accent, #d4a574); }
 .sphere-detail-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
-.sphere-compact-list { display: grid; gap: 8px; }
-.sphere-compact-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: var(--bg-soft, #f8f3ed); border-radius: 10px; cursor: pointer; transition: background 0.2s; }
-.sphere-compact-item:hover { background: var(--bg-hover, #f0e9e1); }
-.sphere-compact-item .sphere-name { font-weight: 500; }
-.sphere-compact-item .sphere-score { font-size: 14px; color: var(--muted); }
-.sphere-compact-item.active { border-left: 3px solid var(--accent); background: var(--bg-hover); }
 .sphere-detail-score { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0; }
 .sphere-detail-score output { font-weight: 700; font-size: 20px; color: var(--accent, #b77e83); }
 .sphere-detail-range { width: 100%; accent-color: var(--accent, #b77e83); }
 .sphere-detail-note { width: 100%; min-height: 92px; resize: vertical; }
-.sphere-compact-item:focus-visible { outline: 2px solid var(--accent, #b77e83); outline-offset: 2px; }
 @media (min-width: 768px) {
   .journal-layout-compact { grid-template-columns: 1fr 1fr; }
   .journal-wheel-compact { grid-column: 1; }
   .journal-sphere-detail { grid-column: 2; }
-  .journal-spheres-compact { grid-column: 1 / -1; }
 }
 
 
