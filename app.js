@@ -1546,13 +1546,16 @@ function renderJournalInsights(){
   if(av===null||bv===null){lines.push(label+': пока недостаточно записей в обеих группах.');return}
   lines.push('Энергия '+(av<bv?'ниже':'выше')+' среднего '+label+' (среднее '+fmt(av)+' против '+fmt(bv)+' '+bName+').');
  };
- const pressures=entries.map(e=>Number(e.weatherSnapshot.pressure)).filter(Number.isFinite).sort((a,b)=>a-b);
+ const pressures=entries.map(e=>e.weatherSnapshot.pressure).filter(v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))).map(Number).sort((a,b)=>a-b);
  if(pressures.length>=2){
   const median=pressures[Math.floor(pressures.length/2)];
-  compare('при высоком давлении vs низком',entries.filter(e=>Number(e.weatherSnapshot.pressure)>=median),entries.filter(e=>Number(e.weatherSnapshot.pressure)<median),'высокое','при низком давлении');
+  const pressureEntries=entries.filter(e=>e.weatherSnapshot.pressure!==null&&e.weatherSnapshot.pressure!==undefined&&e.weatherSnapshot.pressure!==''&&Number.isFinite(Number(e.weatherSnapshot.pressure)));
+  compare('при высоком давлении vs низком',pressureEntries.filter(e=>Number(e.weatherSnapshot.pressure)>=median),pressureEntries.filter(e=>Number(e.weatherSnapshot.pressure)<median),'высокое','при низком давлении');
  }else lines.push('Давление: пока недостаточно данных.');
- compare('в дни с ветром >15 м/с vs в тихие',entries.filter(e=>Number(e.weatherSnapshot.wind)>15),entries.filter(e=>e.weatherSnapshot.wind!==null&&Number(e.weatherSnapshot.wind)<=15),'ветер','в тихие дни');
- compare('в пасмурно vs ясно',entries.filter(e=>Number(e.weatherSnapshot.cloud)>=50),entries.filter(e=>Number(e.weatherSnapshot.cloud)<=20),'пасмурно','в ясные дни');
+ const windEntries=entries.filter(e=>e.weatherSnapshot.wind!==null&&e.weatherSnapshot.wind!==undefined&&e.weatherSnapshot.wind!==''&&Number.isFinite(Number(e.weatherSnapshot.wind)));
+ compare('в дни с ветром >15 м/с vs в тихие',windEntries.filter(e=>Number(e.weatherSnapshot.wind)>15),windEntries.filter(e=>Number(e.weatherSnapshot.wind)<=15),'ветер','в тихие дни');
+ const cloudEntries=entries.filter(e=>e.weatherSnapshot.cloud!==null&&e.weatherSnapshot.cloud!==undefined&&e.weatherSnapshot.cloud!==''&&Number.isFinite(Number(e.weatherSnapshot.cloud)));
+ compare('в пасмурно vs ясно',cloudEntries.filter(e=>Number(e.weatherSnapshot.cloud)>=50),cloudEntries.filter(e=>Number(e.weatherSnapshot.cloud)<=20),'пасмурно','в ясные дни');
  compare('в дни с событиями vs без',entries.filter(e=>Array.isArray(e.eventsOnDate)&&e.eventsOnDate.length>0),entries.filter(e=>!Array.isArray(e.eventsOnDate)||e.eventsOnDate.length===0),'события','без событий');
  host.innerHTML='<div><b>Наблюдения по твоим записям</b></div><ul>'+lines.map(line=>'<li>'+esc(line)+'</li>').join('')+'</ul><p class="muted small">Это простое сравнение средних по сохранённым отметкам, не доказательство причинно-следственной связи.</p>';
 }
