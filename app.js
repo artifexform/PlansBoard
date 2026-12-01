@@ -1580,7 +1580,7 @@ function renderInnerCore(){
 function activateInnerTab(id){
  if(!['code','energy','ideas'].includes(id))return;
  document.querySelectorAll('#innerTabs [data-inner-tab]').forEach(button=>{const active=button.dataset.innerTab===id;button.classList.toggle('active',active);button.setAttribute('aria-selected',String(active))});
- document.querySelectorAll('#page-inner .inner-panel').forEach(panel=>{const active=panel.id==='inner-panel-'+id;panel.classList.toggle('active',active);panel.hidden=!active});
+ document.querySelectorAll('#about-inner-tab .inner-panel').forEach(panel=>{const active=panel.id==='inner-panel-'+id;panel.classList.toggle('active',active);panel.hidden=!active});
 }
 
 // ==========================================
@@ -1590,7 +1590,7 @@ let activeRelationshipTab = 'partner';
 const relationshipPrivateVisibility = { sexuality: false, archive: false };
 
 function renderRelationships() {
- const host = document.getElementById('page-relationships');
+ const host = document.getElementById('about-relationships-tab');
  if (!host) return;
  const data = state.relationships || (state.relationships = structuredClone(DEFAULT_RELATIONSHIPS));
  const fillList = (items, icon, className) => (Array.isArray(items) ? items : []).map(item =>
@@ -1672,7 +1672,7 @@ function activateRelationshipTab(id) {
  renderRelationships();
 }
 
-const relationshipsPage = document.getElementById('page-relationships');
+const relationshipsPage = document.getElementById('about-relationships-tab');
 relationshipsPage?.addEventListener('click', event => {
  const tab = event.target.closest('[data-relationship-tab]');
  if (tab) {
@@ -1723,7 +1723,7 @@ relationshipsPage?.addEventListener('submit', event => {
 let activeHealthTab = 'vitamins';
 
 function renderHealth() {
- const host = document.getElementById('page-health');
+ const host = document.getElementById('about-health-tab');
  if (!host) return;
  const data = state.health || (state.health = structuredClone(DEFAULT_HEALTH));
  const vitamins = document.getElementById('healthVitamins');
@@ -1782,7 +1782,7 @@ function activateHealthTab(id) {
  renderHealth();
 }
 
-const healthPage = document.getElementById('page-health');
+const healthPage = document.getElementById('about-health-tab');
 healthPage?.addEventListener('click',event => {
  const tab = event.target.closest('[data-health-tab]');
  if (tab) {
