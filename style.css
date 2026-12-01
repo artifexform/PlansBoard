@@ -1559,3 +1559,11 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
   .journal-sphere-detail { grid-column: 2; }
   .journal-spheres-compact { grid-column: 1 / -1; }
 }
+
+
+/* Grouped navigation inside the About dossier */
+.about-tabs{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.about-tab-group{display:flex;flex-direction:column;gap:7px;min-width:0}
+.about-tab-group-label{padding:0 3px;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.12em}
+.about-tab-group-buttons{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+@media(max-width:700px){.about-tabs{gap:12px}.about-tab-group{width:100%}.about-tab-group-buttons{gap:6px}}
