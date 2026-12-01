@@ -1714,13 +1714,13 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
     white-space: normal !important;
   }
   .nav button .ico {
-    width: 30px !important;
-    height: 30px !important;
-    flex: 0 0 30px !important;
+    width: 34px !important;
+    height: 34px !important;
+    flex: 0 0 34px !important;
   }
   .nav button .ico img {
-    width: 30px !important;
-    height: 30px !important;
+    width: 34px !important;
+    height: 34px !important;
   }
   .nav button .nav-text {
     display: inline !important;
