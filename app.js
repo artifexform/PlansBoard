@@ -1,3 +1,42 @@
+/* EARLY ABOUT NAVIGATION SAFETY NET
+   Register before application initialization so dossier tabs remain usable
+   even if an unrelated widget fails during startup. */
+document.addEventListener('click',function(event){
+ const button=event.target.closest('#aboutTabs button[data-about]');
+ if(button){
+  event.preventDefault();
+  const id=button.dataset.about;
+  const panel=document.getElementById('about-'+id);
+  if(!panel)return;
+  document.querySelectorAll('#aboutTabs button[data-about]').forEach(item=>{
+   const active=item===button;
+   item.classList.toggle('active',active);
+   item.setAttribute('aria-selected',String(active));
+  });
+  document.querySelectorAll('#page-about .about-panel').forEach(item=>{
+   const active=item===panel;
+   item.classList.toggle('active',active);
+   item.hidden=!active;
+  });
+  try{localStorage.setItem('milana_life_space_view_v1',JSON.stringify({...JSON.parse(localStorage.getItem('milana_life_space_view_v1')||'{}'),aboutTab:id}))}catch(error){}
+  if(id==='genealogy'&&typeof renderGenealogy==='function'){
+   try{renderGenealogy()}catch(error){console.error('Genealogy render error:',error)}
+  }
+  return;
+ }
+ const genealogyButton=event.target.closest('#genealogyTabs button[data-genealogy-tab]');
+ if(genealogyButton&&typeof activateGenealogyTab==='function'){
+  event.preventDefault();
+  activateGenealogyTab(genealogyButton.dataset.genealogyTab);
+ }
+},true);
+document.addEventListener('keydown',function(event){
+ if((event.key==='Enter'||event.key===' ')&&event.target.matches('#aboutTabs button[data-about]')){
+  event.preventDefault();
+  event.target.click();
+ }
+},true);
+
 const KEY='milana_life_space_v2';
 const RECOVERY_KEY='milana_life_space_recovery_v1';
 const branches=[
