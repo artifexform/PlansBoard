@@ -1078,3 +1078,36 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
 #page-genealogy .genealogy-confidence.genotek{background:#eee8fb;color:#7051a3}
 @keyframes genealogyFade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:720px){#page-genealogy .genealogy-family-grid{grid-template-columns:1fr}}
+
+/* Родословная внутри "Обо мне" */
+#about-genealogy .genealogy-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 16px;padding:5px;border:1px solid var(--line);border-radius:14px;background:#fffdfa}
+#about-genealogy .genealogy-tabs button{border:0;border-radius:10px;background:transparent;padding:11px 16px;color:var(--muted);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:background .2s ease,color .2s ease}
+#about-genealogy .genealogy-tabs button.active{background:#795652;color:#fff}
+#about-genealogy .genealogy-panel[hidden]{display:none!important}
+#about-genealogy .genealogy-panel{animation:genealogyFade .25s ease}
+#about-genealogy .genealogy-family-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#about-genealogy .genealogy-group{min-width:0}
+#about-genealogy .genealogy-group h2{margin:0 0 13px;font:600 21px "Playfair Display",Georgia,serif;color:#795652}
+#about-genealogy .genealogy-person,#about-genealogy .genealogy-match{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+#about-genealogy .genealogy-person>div,#about-genealogy .genealogy-match>div{display:grid;gap:4px;min-width:0}
+#about-genealogy .genealogy-person b,#about-genealogy .genealogy-match b{font-size:13px;overflow-wrap:anywhere}
+#about-genealogy .genealogy-person small,#about-genealogy .genealogy-match small{color:var(--muted);font-size:11px;line-height:1.45}
+#about-genealogy .badge{display:inline-flex;align-items:center;flex:0 0 auto;padding:5px 9px;border-radius:30px;font-size:10px;font-weight:700;white-space:nowrap}
+#about-genealogy .badge-confirmed{background:#e8f2e8;color:#55734f}
+#about-genealogy .badge-genotek{background:#eee8fb;color:#7051a3}
+#about-genealogy .badge-unconfirmed{background:#fbf0df;color:#98713a}
+#about-genealogy .genealogy-dna-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+#about-genealogy .genealogy-percent-card,#about-genealogy .genealogy-haplo-card{display:grid;gap:9px;align-content:center;min-height:135px}
+#about-genealogy .genealogy-percent-card>span,#about-genealogy .genealogy-haplo-card>span{color:var(--muted);font-size:12px}
+#about-genealogy .genealogy-percent-card>strong{font:600 38px "Playfair Display",Georgia,serif;color:#795652}
+#about-genealogy .genealogy-haplo-card>strong{font:600 25px "Playfair Display",Georgia,serif;color:#795652}
+#about-genealogy .genealogy-meter{height:7px;overflow:hidden;border-radius:20px;background:#eee7e1}
+#about-genealogy .genealogy-meter i{display:block;height:100%;border-radius:20px;background:#ad8580}
+#about-genealogy .genealogy-chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 16px}
+#about-genealogy .genealogy-chip{padding:6px 10px;border-radius:20px;background:#f1eee8;color:#75665f;font-size:11px}
+#about-genealogy .is-blurred{filter:blur(6px);user-select:none;-webkit-user-select:none;transition:filter .3s ease}
+#about-genealogy .genealogy-health-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:16px}
+#about-genealogy .genealogy-health-list{line-height:2;color:var(--ink)}
+#about-genealogy .genealogy-health-note{padding:12px;border-radius:10px;background:#f5f0e8;color:var(--muted);font-size:12px;line-height:1.6}
+@keyframes genealogyFade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:700px){#about-genealogy .genealogy-family-grid,#about-genealogy .genealogy-dna-summary{grid-template-columns:1fr}#about-genealogy .genealogy-health-head{align-items:flex-start;flex-direction:column}}
