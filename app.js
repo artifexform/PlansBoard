@@ -460,13 +460,13 @@ window.addEventListener('scroll',()=>{if(restoringView)return;clearTimeout(viewS
 /* Save the current application state before the page is hidden or closed. */
 window.addEventListener('pagehide',()=>{try{save()}catch(error){console.error('LIFE SPACE final save failed',error)}persistView()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){try{save()}catch(error){console.error('LIFE SPACE background save failed',error)}persistView()}});
-function goto(p){
+function goto(p,tab){
  persistView();
  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));
  document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));
  document.getElementById('crumb').textContent='LIFE SPACE / '+({overview:'ОБЗОР',map:'КОЛЕСО ЖИЗНИ',calendar:'КАЛЕНДАРЬ',finance:'ФИНАНСЫ',notes:'ЗАМЕТКИ',wishes:'ЖЕЛАНИЯ',journal:'ДНЕВНИК',stats:'СТАТИСТИКА',archive:'АРХИВ',about:'ОБО МНЕ',relationships:'ОТНОШЕНИЯ',health:'ЗДОРОВЬЕ',projects:'ПРОЕКТЫ',inner:'ВНУТРЕННЯЯ ОПОРА',genealogy:'РОДОСЛОВНАЯ И ДНК'}[p]||p).toUpperCase();
  viewState.page=p;
- if(p==='map')drawMap();if(p==='journal')requestAnimationFrame(()=>renderJournal());if(p==='about')renderGenealogy();if(p==='relationships')renderRelationships();if(p==='health')renderHealth();if(p==='projects')renderProjects();if(p==='inner')renderInnerCore();
+ if(p==='map')drawMap();if(p==='journal')requestAnimationFrame(()=>renderJournal());if(p==='about'){if(tab)activateAboutTab(tab);else renderGenealogy()}if(p==='relationships')renderRelationships();if(p==='health')renderHealth();if(p==='projects')renderProjects();if(p==='inner')renderInnerCore();
  try{setLocalStorageSafely(VIEW_KEY,JSON.stringify(viewState))}catch(e){}
  restoreScrollForPage(p);
 }
@@ -481,7 +481,7 @@ document.getElementById('lifeQuickTaskForm')?.addEventListener('submit',e=>{e.pr
 document.getElementById('lifeZodiac')?.addEventListener('change',e=>{state.lifeNavigator ||= {};state.lifeNavigator.zodiac=e.target.value;save();updateLifeHoroscope()});
 document.getElementById('lifeWeatherRefresh')?.addEventListener('click',loadLifeWeather);
 document.getElementById('addMainGoal')?.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();openModal('branch')});
-document.getElementById('homeLogo')?.addEventListener('click',()=>{goto('overview');window.scrollTo({top:0,behavior:'smooth'})});document.querySelectorAll('[data-goto]').forEach(b=>{b.onclick=e=>{if(e.target.closest('button,input,a,label,select,textarea'))return;goto(b.dataset.goto)};if(b.classList.contains('dashboard-link'))b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goto(b.dataset.goto)}}});
+document.getElementById('homeLogo')?.addEventListener('click',()=>{goto('overview');window.scrollTo({top:0,behavior:'smooth'})});document.querySelectorAll('[data-goto]').forEach(b=>{b.onclick=e=>{if(e.target.closest('button,input,a,label,select,textarea'))return;goto(b.dataset.goto,b.dataset.tab)};if(b.classList.contains('dashboard-link'))b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goto(b.dataset.goto)}}});
 const GOAL_PLANS={
 travel:[
 ['Определить маршрут и даты',['Выбрать порядок стран и города','Сверить сезон, погоду и визовые условия','Составить календарь поездки']],
@@ -1211,7 +1211,7 @@ function renderMap(){
  const host=document.getElementById('lifeMapAreas');if(!host)return;
  const areas=LIFE_AREAS,selected=state.uiSettings?.selectedLifeArea||'';
  state.uiSettings ||= {};state.uiSettings.expandedLifeGoals ||= [];
- renderLifeMapWheel(selected);
+ if(document.getElementById('lifeMapWheel'))renderLifeMapWheel(selected);
  host.innerHTML=areas.map(area=>{
   const allAreaGoals=(state.branches||[]).filter(b=>areaForBranch(b)===area.id);
   const active=allAreaGoals.filter(b=>!b.archived&&!lifeBranchCompleted(b));
