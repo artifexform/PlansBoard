@@ -1606,3 +1606,11 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
   font-size: 18px;
   display: inline-block;
 }
+
+
+/* Sidebar icon and decorative divider assets */
+.nav-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+.nav-divider { margin: 12px 0; text-align: center; line-height: 0; }
+.nav-divider-img { max-width: 80%; height: auto; opacity: 0.6; }
+.nav .nav-label { font-size: 10px !important; letter-spacing: 0.08em; color: var(--muted, #999); margin: 16px 0 8px 12px; opacity: 0.6; text-transform: uppercase; }
+.nav button .ico img { width: 24px; height: 24px; object-fit: contain; }
