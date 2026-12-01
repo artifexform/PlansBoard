@@ -120,7 +120,7 @@ const FINANCE_HISTORY=[
 {year:2026,opening:679611,income:1367954,expense:1898085.01,closing:149479.99}
 ];
 const DEFAULT_GENEALOGY = {
- me: { name: "Милана Вольная", role: "Владелица" },
+ me: { name: "Милана Вольная", role: "Владелица сайта" },
  parents: [
   { name: "Юлия Сабельникова", role: "Мать", line: "maternal", confidence: "confirmed" },
   { name: "Игорь Александрович Сабельников", role: "Отец", line: "paternal", confidence: "confirmed" }
@@ -136,26 +136,26 @@ const DEFAULT_GENEALOGY = {
  unconfirmed: [
   "Евдокия Ивановна Козырева",
   "Яков Павлович Терещенко (отчество требует проверки)",
-  "Владимир, Людмила, Вера, Михаил Сабельниковы (связь требует уточнения)",
-  "Ольга, Юра, Саша, Андрей, Лена (требуется идентификация)"
+  "Владимир Сабельников",
+  "Людмила Сабельникова",
+  "Вера Сабельникова",
+  "Михаил Сабельников (родственная связь требует уточнения)",
+  "Ольга, Юра, Саша, Андрей, Лена (не идентифицированы, нужна сверка с архивами)"
  ],
- lazarevBranch: ["Юлия Лазарева", "Людмила Лазарева", "Александрович (не идентифицирован)"],
+ lazarevBranch: ["Юлия Лазарева","Людмила Лазарева","Александрович (точная идентификация отсутствует)"],
  dna: {
-  ukrainian: 96,
-  armenian: 4,
-  haplogroup: "U5 (материнская)",
-  populationsTested: 548,
+  ukrainian: 96, armenian: 4, haplogroup: "U5 (материнская)", populationsTested: 548,
   regions: {
-   ukrainian: ["Краснодарский край", "Ростовская обл.", "Центральная и Западная Украина", "Белгородская обл."],
-   armenian: ["Азербайджан", "Армения", "Грузия"]
+   ukrainian: ["Краснодарский край","Ростовская область","Центральная Украина","Белгородская область","Восточная часть бывшей УССР","Западная Украина"],
+   armenian: ["Азербайджан","Армения","Грузия"]
   },
   matches: [
-   { name: "Руслан Агафонов", relation: "5-юродный брат или дальше", note: "Ветвь не установлена" },
-   { name: "Людмила Полякова", relation: "5-юродная сестра или дальше", note: "Ветвь не установлена" },
-   { name: "Диана Гаррусова", relation: "5-юродная сестра или дальше", note: "Ветвь не установлена" },
-   { name: "Марк Москвитин", relation: "5-юродный брат или дальше", note: "Ветвь не установлена" }
+   { name: "Руслан Агафонов", relation: "пятиюродный брат или дальнее родство", note: "Ветвь не установлена" },
+   { name: "Людмила Полякова", relation: "пятиюродная сестра или дальнее родство", note: "Ветвь не установлена" },
+   { name: "Диана Гаррусова", relation: "пятиюродная сестра или дальнее родство", note: "Ветвь не установлена" },
+   { name: "Марк Москвитин", relation: "пятиюродный брат или дальнее родство", note: "Ветвь не установлена" }
   ],
-  healthRisks: ["Ишемическая болезнь сердца", "Дефицит B9", "Дефицит B6", "Дефицит A", "Дефицит E"],
+  healthRisks: ["Ишемическая болезнь сердца","Дефицит B9","Дефицит B6","Дефицит A","Дефицит E"],
   healthNote: "Это генетические предрасположенности, а не диагнозы. Рекомендовано 29 медицинских анализов."
  }
 };
@@ -166,7 +166,7 @@ let cbrRates={RUB:1},cbrRateDate="",financeDisplayCurrency=state.financeConfig?.
 state.financeConfig ||= {openingBalance:679611};state.financeConfig.savingsPots ||= [];state.financeConfig.savingsMoves ||= [];
 function normalizeState(x){
  if(!x||!Array.isArray(x.branches))return null;
- if(!x.genealogyVersion){x.genealogy=structuredClone(DEFAULT_GENEALOGY);x.genealogyVersion=1;}else{x.genealogy=x.genealogy&&typeof x.genealogy==='object'?x.genealogy:structuredClone(DEFAULT_GENEALOGY);}
+ if(Number(x.genealogyVersion || 0) < 2){x.genealogy=structuredClone(DEFAULT_GENEALOGY);x.genealogyVersion=2;}else{x.genealogy=x.genealogy&&typeof x.genealogy==='object'?x.genealogy:structuredClone(DEFAULT_GENEALOGY);}
  x._smartFocusMigratedAt=Number(x._smartFocusMigratedAt)||Date.now();
  x.branches=x.branches.map(b=>({...b,createdAt:Number(b.createdAt)||x._smartFocusMigratedAt,deadline:b.deadline||b.dueDate||b.targetDate||null,items:Array.isArray(b.items)?b.items.map(it=>Array.isArray(it)?{title:it[0]||'',note:it[1]||'',done:false,subtasks:[]}:({...it,title:it?.title||it?.name||'',note:it?.note||'',done:!!it?.done,subtasks:Array.isArray(it?.subtasks)?it.subtasks.map(sub=>typeof sub==='string'?{title:sub,done:false}:{...sub,title:sub?.title||sub?.name||'',done:!!sub?.done}):[]})):[]}));
  x.events=Array.isArray(x.events)?x.events:[];
@@ -268,7 +268,7 @@ function goto(p){
  document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));
  document.getElementById('crumb').textContent='LIFE SPACE / '+({overview:'ОБЗОР',map:'КОЛЕСО ЖИЗНИ',calendar:'КАЛЕНДАРЬ',finance:'ФИНАНСЫ',notes:'ЗАМЕТКИ',wishes:'ЖЕЛАНИЯ',journal:'ДНЕВНИК',stats:'СТАТИСТИКА',archive:'АРХИВ',about:'ОБО МНЕ',genealogy:'РОДОСЛОВНАЯ И ДНК'}[p]||p).toUpperCase();
  viewState.page=p;
- if(p==='map')drawMap();if(p==='journal')requestAnimationFrame(()=>renderJournal());if(p==='genealogy')renderGenealogy();if(p==='about'){}
+ if(p==='map')drawMap();if(p==='journal')requestAnimationFrame(()=>renderJournal());if(p==='about')renderGenealogy();
  try{setLocalStorageSafely(VIEW_KEY,JSON.stringify(viewState))}catch(e){}
  restoreScrollForPage(p);
 }
@@ -413,17 +413,18 @@ function updateLifeHoroscope(){
  out.textContent=LIFE_ZODIAC_MESSAGES[idx]+' Это развлекательная подсказка, а не достоверное предсказание.';
 }
 async function loadLifeWeather(){
- const city=(document.getElementById('lifeWeatherCity')?.value.trim()||state.lifeNavigator?.city||'Владивосток'),temp=document.getElementById('smartWeatherTemp'),desc=document.getElementById('smartWeatherPressure'),icon=document.getElementById('smartWeatherIcon'),status=document.getElementById('lifeWeatherStatus');
- if(!city){if(desc)desc.textContent='Владивосток · Open-Meteo';if(status)status.textContent='';return}
- if(temp)temp.textContent='Загружаем погоду…';if(desc)desc.textContent=city+' · Open-Meteo';if(status)status.textContent='Ищем город и прогноз…';
+ const temp=document.getElementById('smartWeatherTemp'),desc=document.getElementById('smartWeatherPressure'),icon=document.getElementById('smartWeatherIcon'),status=document.getElementById('lifeWeatherStatus');
  try{
-  const geo=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(city)+'&count=1&language=ru&format=json');if(!geo.ok)throw new Error('Город не найден');const gd=await geo.json(),place=gd.results?.[0];if(!place)throw new Error('Город не найден — проверь написание');
-  const wx=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+place.latitude+'&longitude='+place.longitude+'&current=temperature_2m,weather_code,pressure_msl&timezone=auto');if(!wx.ok)throw new Error('Не удалось получить прогноз');const wd=await wx.json(),cur=wd.current,code=Number(cur.weather_code);
-  const labels=code===0?'Ясно':code<=3?'Переменная облачность':code<=48?'Туман':code<=67?'Дождь':code<=77?'Снег':code<=82?'Ливень':code<=86?'Снегопад':'Гроза';
+  if(temp)temp.textContent='Загружаем погоду…';
+  const response=await fetch('https://api.open-meteo.com/v1/forecast?latitude=43.1056&longitude=131.8735&current=temperature_2m,weather_code,pressure_msl&timezone=Asia%2FVladivostok');
+  if(!response.ok)throw new Error('Погода временно недоступна');
+  const current=(await response.json()).current,code=Number(current.weather_code);
+  const labels=code===0?'Ясно':code<=3?'Облачность':code<=48?'Туман':code<=67?'Дождь':code<=77?'Снег':code<=82?'Ливень':code<=86?'Снегопад':'Гроза';
   const symbols=code===0?'☀️':code<=3?'⛅':code<=48?'🌫️':code<=67?'🌧️':code<=77?'❄️':code<=82?'🌦️':code<=86?'🌨️':'⛈️';
-  if(temp)temp.textContent=Math.round(cur.temperature_2m)+'°C · '+labels;if(desc)desc.textContent=place.name+(place.country?', '+place.country:'')+' · '+Math.round(cur.pressure_msl)+' гПа';if(icon)icon.textContent=symbols;if(status)status.textContent='Текущая погода · Open-Meteo';
-  state.lifeNavigator ||= {};state.lifeNavigator.city=city;save();
- }catch(err){if(temp)temp.textContent='Погода недоступна';if(desc)desc.textContent=err.message||'Ошибка Open-Meteo';if(status)status.textContent='Проверь подключение к интернету.'}
+  if(temp)temp.textContent=Math.round(current.temperature_2m)+'°C · '+labels;
+  if(desc)desc.textContent='Владивосток · '+Math.round(current.pressure_msl)+' гПа';
+  if(icon)icon.textContent=symbols;if(status)status.textContent='Текущая погода · Open-Meteo';
+ }catch(error){if(temp)temp.textContent='Погода недоступна';if(desc)desc.textContent='Владивосток · ошибка загрузки';if(icon)icon.textContent='☁️';if(status)status.textContent='Проверь подключение к интернету.'}
 }
 
 
@@ -455,8 +456,8 @@ function renderSmartFocus(){
  const host=document.getElementById('smartFocusList');if(!host)return;
  if(!items.length){host.innerHTML='<div class="smart-focus-empty">Пока нет приоритетных задач. Добавь небольшое дело, которое приблизит тебя к важному.</div>'}
  else host.innerHTML=items.map((x,i)=>'<article class="smart-focus-item '+(x.tag.startsWith('Срочно')?'urgent':'')+(x.obj.isPinned?' pinned':'')+'"><input type="checkbox" data-smart-done="'+i+'" aria-label="Отметить выполненной задачу"><div class="smart-focus-task-copy"><b>'+esc(x.title)+'</b>'+(x.branchTitle?'<small>'+esc(x.branchTitle)+'</small>':'')+'<span class="smart-focus-tag '+(x.tag.startsWith('Срочно')?'urgent-tag':x.tag.startsWith('Стратегия')?'strategy-tag':'manual-tag')+'">'+esc(x.tag)+'</span></div><button type="button" class="smart-pin-button '+(x.obj.isPinned?'active':'')+'" data-smart-pin="'+i+'" aria-label="'+(x.obj.isPinned?'Открепить':'Закрепить')+'" title="'+(x.obj.isPinned?'Открепить':'Закрепить')+'">📌</button></article>').join('');
- host.querySelectorAll('[data-smart-done]').forEach(el=>el.addEventListener('change',()=>{const x=items[Number(el.dataset.smartDone)];if(!x)return;x.obj.done=true;save()}));
- host.querySelectorAll('[data-smart-pin]').forEach(el=>el.addEventListener('click',()=>{const x=items[Number(el.dataset.smartPin)];if(!x)return;x.obj.isPinned=!x.obj.isPinned;save()}));
+ host.querySelectorAll('[data-smart-done]').forEach(el=>el.addEventListener('change',()=>{const x=items[Number(el.dataset.smartDone)];if(!x)return;x.obj.done=true;save();renderSmartFocus()}));
+ host.querySelectorAll('[data-smart-pin]').forEach(el=>el.addEventListener('click',()=>{const x=items[Number(el.dataset.smartPin)];if(!x)return;x.obj.isPinned=!x.obj.isPinned;save();renderSmartFocus()}));
  const caption=document.getElementById('smartFocusCaption');if(caption)caption.textContent=items.length+' приоритетных задач · ручные дела, ближайшие события и стратегические шаги';
 }
 
@@ -1004,38 +1005,30 @@ function renderStats(){const total=allItems().length;document.getElementById('st
 function renderArchive(){const done=allItems().filter(x=>x.done);document.getElementById('archiveList').innerHTML=done.length?done.map(x=>`<div class="list-row"><span><b>${esc(x.title)}</b><small>${esc(x.branch.title)}</small></span><span class="pill">Выполнено</span></div>`).join(''):'Здесь появятся отмеченные выполненными задачи.'}
 let genealogyHealthRevealed=false;
 function genealogyConfidenceBadge(confidence){
- const badges={confirmed:['confirmed','✅ Подтверждено'],genotek:['genotek','🧬 По ДНК'],unconfirmed:['unconfirmed','⚠️ Требует проверки']};
- const item=badges[confidence]||badges.unconfirmed;
- return '<span class="genealogy-confidence '+item[0]+'">'+item[1]+'</span>';
+ const badges={confirmed:'<span class="badge badge-confirmed">✅ Подтверждено</span>',genotek:'<span class="badge badge-genotek">🧬 По данным ДНК</span>',unconfirmed:'<span class="badge badge-unconfirmed">⚠️ Требует проверки</span>'};
+ return badges[confidence]||badges.unconfirmed;
 }
 function renderGenealogy(){
- const g=state.genealogy||DEFAULT_GENEALOGY;
- const familyGroups=[['Родители',g.parents||[]],['Отцовская линия',g.paternal||[]],['Материнская линия',g.maternal||[]]];
- const family=document.getElementById('genealogyFamilyContent');
+ const g=state.genealogy||DEFAULT_GENEALOGY,family=document.getElementById('genealogyFamilyContent');
  if(family){
-  family.innerHTML='<section class="card genealogy-group genealogy-me-card"><h2>Я</h2><div class="genealogy-person"><div><b>'+esc(g.me?.name||'')+'</b><small>'+esc(g.me?.role||'')+'</small></div></div></section>'+familyGroups.map(([title,items])=>'<section class="card genealogy-group"><h2>'+esc(title)+'</h2>'+(items.length?items.map(person=>'<div class="genealogy-person"><div><b>'+esc(person.name)+'</b><small>'+esc(person.role||'')+(person.note?' · '+esc(person.note):'')+'</small></div>'+genealogyConfidenceBadge(person.confidence)+'</div>').join(''):'<p class="muted small">Пока нет записей.</p>')+'</section>').join('')+
-   '<section class="card genealogy-group"><h2>Требует проверки</h2>'+(g.unconfirmed||[]).map(name=>'<div class="genealogy-person"><b>'+esc(name)+'</b>'+genealogyConfidenceBadge('unconfirmed')+'</div>').join('')+'</section>'+
-   '<section class="card genealogy-group"><h2>Ветвь Лазаревых</h2>'+(g.lazarevBranch||[]).map(name=>'<div class="genealogy-person"><b>'+esc(name)+'</b>'+genealogyConfidenceBadge('unconfirmed')+'</div>').join('')+'</section>';
+  const person=p=>'<div class="genealogy-person"><div><b>'+esc(p.name||'')+'</b><small>'+esc(p.role||'')+(p.note?' · '+esc(p.note):'')+'</small></div>'+genealogyConfidenceBadge(p.confidence)+'</div>';
+  const item=n=>'<div class="genealogy-person"><b>'+esc(n)+'</b>'+genealogyConfidenceBadge('unconfirmed')+'</div>';
+  const groups=[['Я',g.me?[g.me]:[],true],['Родители',g.parents||[]],['Отцовская линия',g.paternal||[]],['Материнская линия',g.maternal||[]]];
+  family.innerHTML=groups.map(([t,people,me])=>'<section class="card genealogy-group '+(me?'genealogy-me-card':'')+'"><h2>'+esc(t)+'</h2>'+people.map(person).join('')+'</section>').join('')+'<section class="card genealogy-group"><h2>Требует проверки</h2>'+(g.unconfirmed||[]).map(item).join('')+'</section><section class="card genealogy-group"><h2>Ветвь Лазаревых</h2>'+(g.lazarevBranch||[]).map(item).join('')+'</section>';
  }
- const dna=g.dna||{},dnaContent=document.getElementById('genealogyDnaContent');
- if(dnaContent){
-  const regionList=items=>(items||[]).map(x=>'<li>'+esc(x)+'</li>').join('');
-  dnaContent.innerHTML='<div class="genealogy-dna-summary">'+
-   '<article class="card genealogy-percent-card"><span>Украинское происхождение</span><strong>'+esc(dna.ukrainian)+'%</strong><div class="genealogy-meter"><i style="width:'+Math.max(0,Math.min(100,Number(dna.ukrainian)||0))+'%"></i></div></article>'+
-   '<article class="card genealogy-percent-card"><span>Армянское происхождение</span><strong>'+esc(dna.armenian)+'%</strong><div class="genealogy-meter"><i style="width:'+Math.max(0,Math.min(100,Number(dna.armenian)||0))+'%"></i></div></article>'+
-   '<article class="card genealogy-haplo-card"><span>Материнская гаплогруппа</span><strong>'+esc(dna.haplogroup||'—')+'</strong></article></div>'+
-   '<div class="card genealogy-group"><h2>География происхождения</h2><p class="muted small">Популяций в сравнении: '+esc(dna.populationsTested||'—')+'</p><div class="grid two-col"><div><h3>Украинские регионы</h3><ul class="genealogy-region-list">'+regionList(dna.regions?.ukrainian)+'</ul></div><div><h3>Армянские регионы</h3><ul class="genealogy-region-list">'+regionList(dna.regions?.armenian)+'</ul></div></div></div>'+
-   '<div class="card genealogy-group"><h2>Генетические совпадения</h2>'+(dna.matches||[]).map(match=>'<div class="genealogy-match"><div><b>'+esc(match.name)+'</b><small>'+esc(match.relation)+'</small></div><span>'+esc(match.note||'')+'</span></div>').join('')+'</div>';
+ const dna=g.dna||{},host=document.getElementById('genealogyDnaContent');
+ if(host){
+  const chips=arr=>(arr||[]).map(x=>'<span class="genealogy-chip">'+esc(x)+'</span>').join('');
+  host.innerHTML='<div class="genealogy-dna-summary"><article class="card genealogy-percent-card"><span>Украинское происхождение</span><strong>'+esc(dna.ukrainian)+'%</strong><div class="genealogy-meter"><i style="width:'+Math.max(0,Math.min(100,Number(dna.ukrainian)||0))+'%"></i></div></article><article class="card genealogy-percent-card"><span>Армянское происхождение</span><strong>'+esc(dna.armenian)+'%</strong><div class="genealogy-meter"><i style="width:'+Math.max(0,Math.min(100,Number(dna.armenian)||0))+'%"></i></div></article><article class="card genealogy-haplo-card"><span>Материнская гаплогруппа</span><strong>'+esc(dna.haplogroup||'—')+'</strong></article></div><section class="card genealogy-group"><h2>География происхождения</h2><p class="muted small">Популяций в сравнении: '+esc(dna.populationsTested||'—')+'</p><h3>Украинские регионы</h3><div class="genealogy-chips">'+chips(dna.regions?.ukrainian)+'</div><h3>Армянские регионы</h3><div class="genealogy-chips">'+chips(dna.regions?.armenian)+'</div></section><section class="card genealogy-group"><h2>Генетические совпадения</h2>'+(dna.matches||[]).map(m=>'<div class="genealogy-match"><div><b>'+esc(m.name)+'</b><small>'+esc(m.relation)+'</small></div><span>'+esc(m.note||'')+'</span></div>').join('')+'</section>';
  }
  const health=document.getElementById('genealogyHealthContent');
- if(health){health.innerHTML='<ul class="genealogy-health-list">'+(dna.healthRisks||[]).map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul><p class="genealogy-health-note">'+esc(dna.healthNote||'')+'</p>';health.classList.toggle('is-blurred',!genealogyHealthRevealed)}
- const reveal=document.getElementById('genealogyHealthReveal');
- if(reveal){reveal.textContent=genealogyHealthRevealed?'Скрыть данные':'🔒 Показать данные';reveal.setAttribute('aria-pressed',String(genealogyHealthRevealed))}
+ if(health){health.innerHTML='<ul class="genealogy-health-list">'+(dna.healthRisks||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><p class="genealogy-health-note">'+esc(dna.healthNote||'')+'</p>';health.classList.toggle('is-blurred',!genealogyHealthRevealed)}
+ const reveal=document.getElementById('genealogyHealthReveal');if(reveal){reveal.textContent=genealogyHealthRevealed?'Скрыть данные':'🔒 Показать данные';reveal.setAttribute('aria-pressed',String(genealogyHealthRevealed))}
 }
 function activateGenealogyTab(id){
  if(!['family','dna','health'].includes(id))return;
- document.querySelectorAll('#genealogyTabs [data-genealogy-tab]').forEach(button=>{const active=button.dataset.genealogyTab===id;button.classList.toggle('active',active);button.setAttribute('aria-selected',String(active))});
- document.querySelectorAll('#page-genealogy .genealogy-panel').forEach(panel=>{const active=panel.id==='genealogy-'+id;panel.classList.toggle('active',active);panel.hidden=!active});
+ document.querySelectorAll('#genealogyTabs [data-genealogy-tab]').forEach(b=>{const on=b.dataset.genealogyTab===id;b.classList.toggle('active',on);b.setAttribute('aria-selected',String(on))});
+ document.querySelectorAll('#about-genealogy .genealogy-panel').forEach(p=>{const on=p.id==='genealogy-'+id;p.classList.toggle('active',on);p.hidden=!on});
  renderGenealogy();
 }
 
