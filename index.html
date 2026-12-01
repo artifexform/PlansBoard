@@ -177,17 +177,7 @@
 <section class="page" id="page-stats">
  <div class="page-head"><div><div class="eyebrow">ДВИЖЕНИЕ ВПЕРЁД</div><h1>Статистика прогресса</h1><p>Выполненные шаги и динамика по направлениям.</p></div></div>
  <div class="card"><div class="card-title"><h3>Прогресс направлений</h3><span id="statTotal" class="pill">0 задач</span></div><div id="branchStats"></div></div>
-<div class="about-panel" id="about-genealogy" hidden>
-  <div class="page-head"><div><div class="eyebrow">СЕМЕЙНАЯ ИСТОРИЯ И ГЕНЕТИЧЕСКИЙ АРХИВ</div><h2>Родословная и ДНК</h2><p>Семейные линии, результаты ДНК-теста и сведения, которые требуют проверки.</p></div></div>
-  <div class="genealogy-tabs" id="genealogyTabs" role="tablist" aria-label="Разделы родословной">
-   <button class="active" type="button" data-genealogy-tab="family" role="tab" aria-selected="true">Семья и Архив</button>
-   <button type="button" data-genealogy-tab="dna" role="tab" aria-selected="false">Результаты ДНК</button>
-   <button type="button" data-genealogy-tab="health" role="tab" aria-selected="false">Генетическое здоровье</button>
-  </div>
-  <div class="genealogy-panel active" id="genealogy-family" role="tabpanel"><div id="genealogyFamilyContent" class="genealogy-family-grid"></div></div>
-  <div class="genealogy-panel" id="genealogy-dna" role="tabpanel" hidden><div id="genealogyDnaContent"></div></div>
-  <div class="genealogy-panel" id="genealogy-health" role="tabpanel" hidden><div class="card genealogy-health-card"><div class="genealogy-health-head"><div><div class="eyebrow">ПЕРСОНАЛЬНЫЕ ДАННЫЕ</div><h2>Генетические предрасположенности</h2><p class="muted small">Информация скрыта от случайного просмотра. Нажми кнопку, чтобы раскрыть список.</p></div><button class="btn primary" id="genealogyHealthReveal" type="button" aria-pressed="false">🔒 Показать данные</button></div><div id="genealogyHealthContent" class="genealogy-health-sensitive is-blurred"></div></div></div>
- </div>
+
 </section>
 <section class="page" id="page-archive">
  <div class="page-head"><div><div class="eyebrow">УЖЕ СДЕЛАНО</div><h1>Архив целей</h1><p>Завершённые задачи остаются частью твоего пути.</p></div></div>
@@ -235,6 +225,17 @@
   <div class="card"><h3>Моё будущее</h3><div class="field"><label>Через год</label><textarea data-about-field="visionYear" placeholder="Где живу, чем занимаюсь, как себя чувствую..."></textarea></div><div class="field"><label>Через три года</label><textarea data-about-field="visionThree" placeholder="Моя работа, доход, отношения, путешествия..."></textarea></div></div>
   <div class="card"><h3>Мои ориентиры</h3><div class="field"><label>Что я хочу сохранить в себе</label><textarea data-about-field="visionKeep" placeholder="Качества и интересы..."></textarea></div><div class="field"><label>Какой жизнью хочу жить</label><textarea data-about-field="visionLife" placeholder="Моя личная формула хорошей жизни..."></textarea></div></div>
  </div></div>
+<div class="about-panel" id="about-genealogy" hidden>
+  <div class="page-head"><div><div class="eyebrow">СЕМЕЙНАЯ ИСТОРИЯ И ГЕНЕТИЧЕСКИЙ АРХИВ</div><h2>Родословная и ДНК</h2><p>Семейные линии, результаты ДНК-теста и сведения, которые требуют проверки.</p></div></div>
+  <div class="genealogy-tabs" id="genealogyTabs" role="tablist" aria-label="Разделы родословной">
+   <button class="active" type="button" data-genealogy-tab="family" role="tab" aria-selected="true">Семья и Архив</button>
+   <button type="button" data-genealogy-tab="dna" role="tab" aria-selected="false">Результаты ДНК</button>
+   <button type="button" data-genealogy-tab="health" role="tab" aria-selected="false">Генетическое здоровье</button>
+  </div>
+  <div class="genealogy-panel active" id="genealogy-family" role="tabpanel"><div id="genealogyFamilyContent" class="genealogy-family-grid"></div></div>
+  <div class="genealogy-panel" id="genealogy-dna" role="tabpanel" hidden><div id="genealogyDnaContent"></div></div>
+  <div class="genealogy-panel" id="genealogy-health" role="tabpanel" hidden><div class="card genealogy-health-card"><div class="genealogy-health-head"><div><div class="eyebrow">ПЕРСОНАЛЬНЫЕ ДАННЫЕ</div><h2>Генетические предрасположенности</h2><p class="muted small">Информация скрыта от случайного просмотра. Нажми кнопку, чтобы раскрыть список.</p></div><button class="btn primary" id="genealogyHealthReveal" type="button" aria-pressed="false">🔒 Показать данные</button></div><div id="genealogyHealthContent" class="genealogy-health-sensitive is-blurred"></div></div></div>
+ </div>
 </section>
 
 
