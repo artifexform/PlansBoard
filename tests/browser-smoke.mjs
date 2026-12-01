@@ -84,13 +84,16 @@ try {
   }
 
   await page.locator('#homeLogo').click();
+  await page.locator('#page-overview .collapsible-block').filter({ hasText: 'Дополнительный контекст' }).locator('summary').click();
   await page.locator('#smartDailyContext').waitFor({ state: 'visible' });
   await page.locator('#smartFocusBlock').waitFor({ state: 'visible' });
 
-  // Verify a user-created task survives reload and backup export/import.
+  // Verify a task created through the cockpit capture flow survives reload and backup export/import.
   const taskTitle = `Проверка сохранения ${Date.now()}`;
-  await page.locator('#smartQuickTaskInput').fill(taskTitle);
-  await page.locator('#smartQuickTaskForm button[type="submit"]').click();
+  await page.locator('#cockpitCaptureInput').fill(taskTitle);
+  await page.locator('#cockpitCaptureInput').press('Enter');
+  await page.locator('#cockpitCaptureChoices').waitFor({ state: 'visible' });
+  await page.locator('#captureSave').click();
   await page.locator('#smartFocusList').getByText(taskTitle, { exact: true }).waitFor({ state: 'visible' });
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.locator('#smartFocusList').getByText(taskTitle, { exact: true }).waitFor({ state: 'visible' });
@@ -172,7 +175,7 @@ try {
     throw new Error(`Uncaught browser errors:\n${pageErrors.join('\n')}`);
   }
 
-  console.log('PASS: navigation, Overview, quick-task persistence across reload, JSON backup export/import and failed-import rollback, icon loading and 34×34 geometry, no groups or dividers, desktop/mobile left vertical sidebar layout; no uncaught page errors.');
+  console.log('PASS: navigation, Overview cockpit capture and task persistence across reload, JSON backup export/import and failed-import rollback, icon loading and 34×34 geometry, no groups or dividers, desktop/mobile left vertical sidebar layout; no uncaught page errors.');
 } finally {
   await context.close();
   await browser.close();
