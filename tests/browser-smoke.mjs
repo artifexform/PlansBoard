@@ -15,8 +15,8 @@ async function assertSidebarLayout(viewport, mode) {
   const dividers = page.locator('.nav-divider');
 
   const iconCount = await icons.count();
-  if (iconCount !== 11) {
-    throw new Error(`Expected 11 sidebar icon containers in ${mode}, found ${iconCount}`);
+  if (iconCount !== 7) {
+    throw new Error(`Expected 7 sidebar icon containers in ${mode}, found ${iconCount}`);
   }
 
   for (let index = 0; index < iconCount; index += 1) {
@@ -46,19 +46,8 @@ async function assertSidebarLayout(viewport, mode) {
     }
   }
 
-  if (await dividers.count() !== 2) {
-    throw new Error(`Expected two sidebar dividers in ${mode}`);
-  }
-  for (let index = 0; index < 2; index += 1) {
-    const divider = dividers.nth(index);
-    if ((await divider.locator('img').count()) !== 0) {
-      throw new Error(`Divider ${index + 1} still contains an image in ${mode}`);
-    }
-    const box = await divider.boundingBox();
-    if (!box || (mode === 'desktop' && (box.height < 0.5 || box.width < 20)) ||
-        (mode === 'mobile' && (box.width < 0.5 || box.height < 30))) {
-      throw new Error(`Divider geometry is invalid in ${mode}: ${JSON.stringify(box)}`);
-    }
+  if (await dividers.count() !== 0) {
+    throw new Error(`Expected no sidebar dividers in ${mode}`);
   }
 }
 
@@ -68,7 +57,13 @@ try {
 
   const navButtons = page.locator('.nav button[data-page]');
   const count = await navButtons.count();
-  if (count !== 11) throw new Error(`Expected 11 navigation buttons, found ${count}`);
+  if (count !== 7) throw new Error(`Expected 7 navigation buttons, found ${count}`);
+
+  const expectedLabels = ['Обзор', 'Mind Map', 'Календарь', 'Финансы', 'Идеи и заметки', 'Дневник', 'Обо мне'];
+  const actualLabels = await navButtons.locator('.nav-text').allTextContents();
+  if (JSON.stringify(actualLabels) !== JSON.stringify(expectedLabels)) {
+    throw new Error(`Unexpected navigation order: ${JSON.stringify(actualLabels)}`);
+  }
 
   for (let index = 0; index < count; index += 1) {
     const button = navButtons.nth(index);
@@ -168,12 +163,16 @@ try {
 
   await assertSidebarLayout({ width: 1440, height: 1000 }, 'desktop');
   await assertSidebarLayout({ width: 390, height: 844 }, 'mobile');
+  const mobileLayout = await page.locator('.app').evaluate(el => ({ columns: getComputedStyle(el).gridTemplateColumns, sidebar: getComputedStyle(document.querySelector('.sidebar')).position, navDirection: getComputedStyle(document.querySelector('.nav')).flexDirection, navDisplay: getComputedStyle(document.querySelector('.nav')).display }));
+  if (mobileLayout.navDisplay !== 'grid' || mobileLayout.navDirection !== 'column' || mobileLayout.sidebar !== 'sticky') {
+    throw new Error(`Mobile navigation is not a left vertical column: ${JSON.stringify(mobileLayout)}`);
+  }
 
   if (pageErrors.length) {
     throw new Error(`Uncaught browser errors:\n${pageErrors.join('\n')}`);
   }
 
-  console.log('PASS: navigation, Overview, quick-task persistence across reload, JSON backup export/import and failed-import rollback, icon loading and 34×34 geometry, clean dividers, desktop/mobile sidebar layout; no uncaught page errors.');
+  console.log('PASS: navigation, Overview, quick-task persistence across reload, JSON backup export/import and failed-import rollback, icon loading and 34×34 geometry, no groups or dividers, desktop/mobile left vertical sidebar layout; no uncaught page errors.');
 } finally {
   await context.close();
   await browser.close();
