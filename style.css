@@ -1142,3 +1142,192 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:720px){.inner-code-grid,.inner-energy-grid{grid-template-columns:1fr}.inner-tabs{display:grid;grid-template-columns:1fr}.inner-tabs button{text-align:left}.inner-idea-form{flex-direction:column}.inner-idea-form .btn{width:100%}.inner-idea-item{flex-wrap:wrap}.inner-idea-text{flex-basis:100%}.inner-idea-status{flex:1;max-width:none}}
 
 .idea-status-badge.idea{background:#f4eee9;color:#8b716a}.idea-status-badge.project{background:#e8f0e7;color:#55734f}.idea-status-badge.deferred{background:#f1edf6;color:#79688f}
+
+
+#about-genealogy{scroll-margin-top:82px}
+
+/* ==========================================
+   SMART DAILY CONTEXT
+========================================== */
+.smart-daily-context{
+ background:var(--paper,#fffefa);
+ border:1px solid var(--line,#e2e8de);
+ border-radius:16px;
+ padding:24px;
+ margin:16px 0;
+ box-shadow:var(--shadow);
+}
+.smart-daily-context-head{margin-bottom:16px}
+.smart-daily-context-head h2{font-size:20px;margin:8px 0;color:var(--ink)}
+.smart-daily-context-head p{line-height:1.5}
+.daily-context-signals{display:grid;gap:12px;margin-bottom:16px}
+.daily-context-signal{
+ display:flex;gap:12px;padding:12px;
+ background:var(--cream,#f8f8f2);
+ border-radius:10px;
+ border-left:3px solid var(--gold,#b39a69);
+}
+.daily-context-signal-icon{font-size:24px;flex-shrink:0;line-height:1.3}
+.daily-context-signal-content{flex:1;min-width:0}
+.daily-context-signal-content b{display:block;margin-bottom:4px;color:var(--ink)}
+.daily-context-signal-content .muted{font-size:12px;line-height:1.55}
+.daily-context-signal-action{margin-top:8px;font-size:12px;line-height:1.55;color:var(--ink)}
+.daily-context-astro{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.daily-context-astro summary{cursor:pointer;font-weight:700;margin-bottom:12px;color:var(--ink)}
+.daily-context-astro summary .muted{font-weight:400;font-size:11px}
+.daily-context-astro-content{
+ padding:12px;background:var(--cream,#f8f8f2);
+ border-radius:10px;font-size:13px;line-height:1.65;color:var(--ink)
+}
+.daily-context-astro-content p{margin:8px 0 0}
+.daily-context-health-chip{
+ margin-top:16px;padding:12px;background:var(--cream,#f8f8f2);
+ border-radius:10px;display:flex;justify-content:space-between;
+ align-items:center;gap:12px;flex-wrap:wrap
+}
+.daily-context-health-chip .muted{flex:1;min-width:180px;font-size:11px;line-height:1.55}
+.daily-context-health-chip .btn{flex-shrink:0}
+@media(max-width:620px){
+ .smart-daily-context{padding:16px;border-radius:14px}
+ .daily-context-signal{padding:10px}
+ .daily-context-health-chip{align-items:flex-start}
+ .daily-context-health-chip .btn{width:100%}
+}
+
+
+
+/* ==========================================
+   RELATIONSHIPS · personal workspace
+========================================== */
+.relationship-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.relationship-tabs button{border:1px solid var(--line);background:var(--paper);color:var(--muted);border-radius:999px;padding:10px 15px;font-size:11px;font-weight:750;transition:background .18s ease,color .18s ease,border-color .18s ease}
+.relationship-tabs button:hover{border-color:var(--pink);color:var(--ink)}
+.relationship-tabs button.active{background:var(--forest-soft,#eaf0e8);border-color:var(--sage);color:var(--forest,#355c43)}
+.relationship-panel{display:none}
+.relationship-panel.active{display:block}
+.relationship-list-card{max-width:980px}
+.relationship-section-head{margin-bottom:18px}
+.relationship-section-head h2{margin:7px 0;font-size:23px}
+.relationship-section-head p{margin:0;line-height:1.55}
+.relationship-check-list,.relationship-heart-list{display:grid;gap:10px;list-style:none;padding:0;margin:0}
+.relationship-check-list li,.relationship-heart-list li{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper);font-size:13px;line-height:1.55}
+.relationship-list-icon{flex:none;width:23px;height:23px;display:grid;place-items:center;border-radius:50%;background:var(--forest-soft,#eaf0e8);color:var(--forest,#355c43);font-weight:800}
+.relationship-heart-list .relationship-list-icon{background:#f8e9ed;color:#b56e83;font-size:17px}
+.relationship-boundary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.boundary-card{padding:18px;border:1px solid;border-radius:16px;min-width:0}
+.boundary-card h2{font-size:19px;margin:0 0 13px}
+.boundary-card ul{margin:0;padding-left:19px;display:grid;gap:11px;font-size:12px;line-height:1.55}
+.boundary-red{background:#fde8e8;border-color:#e8a5a5}
+.boundary-yellow{background:#fdf4e3;border-color:#e8c88a}
+.boundary-green{background:#e8f4e8;border-color:#a5c8a5}
+.relationship-rules-list{counter-reset:relationship-rule;list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.relationship-rules-list li{counter-increment:relationship-rule;display:flex;align-items:flex-start;gap:13px;padding:14px;border-radius:12px;background:var(--cream,#f8f8f2);border-left:3px solid var(--gold,#b39a69);font-size:13px;line-height:1.55}
+.relationship-rules-list li::before{content:counter(relationship-rule,decimal-leading-zero);font-weight:800;color:var(--gold,#b39a69);font-size:12px;flex:none}
+.relationship-private-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.private-block{position:relative;overflow:hidden;min-height:220px;padding:22px}
+.private-block-head{position:relative;z-index:1;margin-bottom:12px}
+.private-block-head h2{font-size:21px;margin:7px 0 9px}
+.private-block-head p{margin:0;line-height:1.55}
+.private-content{transition:filter .3s;min-height:175px}
+.private-content.blurred{filter:blur(6px);user-select:none;pointer-events:none}
+.private-content h2{font-size:21px;margin:8px 0 12px}
+.private-content p{font-size:13px;line-height:1.75;white-space:pre-wrap}
+.private-overlay{position:absolute;inset:105px 0 0;z-index:4;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(255,254,250,.28)}
+.private-overlay[hidden]{display:none}
+.private-toggle{position:relative;z-index:5;min-width:130px;box-shadow:0 5px 20px rgba(40,54,46,.12)}
+.private-block.is-revealed .private-content{filter:none;user-select:text;pointer-events:auto}
+.relationship-archive-form{display:grid;gap:4px;margin:18px 0 22px}
+.relationship-archive-form .field{margin:7px 0}
+.relationship-archive-form textarea{min-height:76px}
+.relationship-archive-form button{justify-self:start}
+.relationship-archive-list{border-top:1px solid var(--line);padding-top:16px}
+.relationship-archive-list h3{display:flex;align-items:center;gap:9px;font-size:16px}
+.relationship-archive-entry{padding:13px 0;border-bottom:1px solid var(--line);font-size:12px;line-height:1.6}
+.relationship-archive-entry time{font-size:10px;color:var(--muted)}
+.relationship-archive-entry p{margin:7px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:850px){.relationship-boundary-grid{grid-template-columns:1fr 1fr}.relationship-private-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.relationship-tabs{display:grid;grid-template-columns:1fr 1fr}.relationship-tabs button{width:100%;padding:10px 8px}.relationship-boundary-grid{grid-template-columns:1fr}.relationship-list-card{padding:15px}.boundary-card{padding:15px}}
+
+
+/* ==========================================
+   HEALTH · personal medical workspace
+========================================== */
+.health-disclaimer{display:flex;align-items:flex-start;gap:12px;padding:15px 18px;margin:0 0 22px;border:1px solid #d9cba9;border-left:4px solid var(--sage);border-radius:13px;background:var(--cream,#f8f8f2);color:var(--ink);font-size:13px;line-height:1.6}
+.health-disclaimer>span{font-size:19px;color:var(--sage);flex:none}
+.health-disclaimer p{margin:0}
+.health-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px}
+.health-tabs button{border:1px solid var(--line);background:var(--paper);color:var(--muted);border-radius:999px;padding:10px 14px;font-size:11px;font-weight:750;transition:background .18s ease,color .18s ease,border-color .18s ease}
+.health-tabs button:hover{border-color:var(--sage);color:var(--ink)}
+.health-tabs button.active{background:var(--forest-soft,#eaf0e8);border-color:var(--sage);color:var(--forest,#355c43)}
+.health-panel{display:none}
+.health-panel.active{display:block}
+.health-section-head{margin:0 0 18px}
+.health-section-head h2{margin:7px 0;font-size:23px}
+.health-section-head p{margin:0;line-height:1.55}
+.health-vitamins-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.vitamin-card{padding:16px 18px;border:1px solid var(--line);border-left:4px solid var(--sage);border-radius:13px;background:var(--paper);box-shadow:0 4px 14px rgba(40,54,46,.07);min-width:0}
+.vitamin-card h3{margin:0 0 7px;font-size:15px;color:var(--ink)}
+.vitamin-card p{margin:0;font-size:12px;line-height:1.6;color:var(--muted)}
+.vitamin-card p strong{color:var(--ink);font-weight:800}
+.microbiota-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+.microbiota-column{min-width:0;padding:20px}
+.microbiota-column h3{margin:0 0 14px;font-size:17px}
+.health-food-list{display:grid;gap:10px}
+.health-food-item{display:flex;gap:10px;padding:10px 12px;border-radius:10px;background:var(--cream,#f8f8f2);font-size:12px;line-height:1.55}
+.health-food-item>span:first-child{color:var(--sage);font-weight:900}
+.probiotic-table-wrap{overflow-x:auto}
+.probiotic-table{width:100%;border-collapse:collapse;font-size:11px;line-height:1.5}
+.probiotic-table th,.probiotic-table td{padding:10px 9px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.probiotic-table th{font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:var(--cream,#f8f8f2)}
+.probiotic-table tbody tr:nth-child(even){background:var(--cream,#f8f8f2)}
+.probiotic-table td:first-child{font-weight:700;overflow-wrap:anywhere}
+.health-medical-list{display:grid;gap:12px}
+.medical-record{border:1px solid var(--line);border-radius:14px;background:var(--paper);overflow:hidden;box-shadow:0 3px 12px rgba(40,54,46,.05)}
+.medical-record summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap;list-style:none;cursor:pointer;padding:16px 18px}
+.medical-record summary::-webkit-details-marker{display:none}
+.medical-record summary:after{content:'＋';margin-left:auto;color:var(--sage);font-size:19px;font-weight:700}
+.medical-record[open] summary:after{content:'−'}
+.medical-record-date{font-size:17px;font-weight:800;color:var(--ink)}
+.medical-record-type{padding:4px 9px;border-radius:999px;background:var(--forest-soft,#eaf0e8);color:var(--forest,#355c43);font-size:10px;font-weight:750}
+.medical-record-count{font-size:10px;color:var(--muted)}
+.medical-record-body{padding:0 18px 17px;border-top:1px solid var(--line);font-size:12px;line-height:1.65}
+.medical-record-body ul{margin:12px 0 0;padding-left:19px;display:grid;gap:6px}
+.medical-record-body p{margin:10px 0 0;white-space:pre-wrap}
+.health-ippp-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.ippp-item{display:flex;align-items:flex-start;gap:11px;padding:13px 14px;border:1px solid var(--line);border-radius:11px;background:var(--paper);font-size:12px;line-height:1.5;cursor:pointer}
+.ippp-item input{width:17px;height:17px;margin:0;accent-color:var(--sage);flex:none}
+.ippp-item.is-done span{color:var(--muted);text-decoration:line-through}
+.health-check-progress{margin-top:14px;font-size:11px;color:var(--muted);font-weight:700}
+.health-practices-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.practice-card{display:flex;gap:14px;align-items:flex-start;padding:19px;border:1px solid var(--line);border-radius:15px;background:var(--paper);box-shadow:0 4px 14px rgba(40,54,46,.06)}
+.practice-card-icon{width:44px;height:44px;display:grid;place-items:center;flex:none;border-radius:13px;background:var(--cream,#f8f8f2);font-size:23px}
+.practice-type{font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--sage)}
+.practice-card h3{margin:5px 0 7px;font-size:16px}
+.practice-card p{margin:0;color:var(--muted);font-size:12px;line-height:1.6}
+.health-add-card{max-width:760px;padding:22px}
+.health-record-form{display:grid;gap:5px}
+.health-record-form .field{margin:7px 0}
+.health-record-form textarea{min-height:95px}
+.health-record-form button{justify-self:start;margin-top:8px}
+@media(max-width:850px){.microbiota-grid,.health-practices-grid{grid-template-columns:1fr}}
+@media(max-width:620px){.health-tabs{display:grid;grid-template-columns:1fr 1fr}.health-tabs button{width:100%;padding:10px 8px}.health-vitamins-grid,.health-ippp-list{grid-template-columns:1fr}.health-add-card{padding:16px}.medical-record summary{gap:8px}.medical-record-date{font-size:15px}}
+
+
+/* PROJECTS · bridge between ideas and goals */
+.projects-intro{display:flex;gap:12px;padding:14px 17px;margin:0 0 20px;border:1px solid var(--line);border-left:4px solid var(--sage);border-radius:13px;background:var(--paper);color:var(--muted);font-size:12px;line-height:1.6}.projects-intro>span{font-size:20px}.projects-intro p{margin:0}
+.projects-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}.projects-tabs button{border:1px solid var(--line);background:var(--paper);color:var(--muted);border-radius:999px;padding:10px 15px;font-size:11px;font-weight:750}.projects-tabs button.active{background:var(--forest-soft,#eaf0e8);border-color:var(--sage);color:var(--forest,#355c43)}
+.projects-panel{display:none}.projects-panel.active{display:block}.projects-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.project-card{min-width:0;padding:19px;border:1px solid var(--line);border-top:4px solid var(--project-sphere,var(--sage));border-radius:15px;background:var(--paper);box-shadow:0 5px 18px rgba(35,48,41,.07)}
+.project-card h3{margin:12px 0 7px;font-size:17px;line-height:1.35;color:var(--ink)}.project-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.project-sphere{font-size:10px;color:var(--muted);font-weight:700}
+.project-status-badge{display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;font-size:10px;line-height:1.3;font-weight:800;background:#ececec;color:#666}.project-status-badge.working{background:#e2f1e5;color:#2f7042}.project-status-badge.developing{background:#fff0c9;color:#916817}.project-status-badge.paused{background:#ececec;color:#777}.project-status-badge.launched{background:#e1edff;color:#315f9d}.project-status-badge.completed{background:#e7e7e7;color:#686868}.project-status-badge.neutral{background:#f0e9f4;color:#745b83}
+.project-niche{margin:0 0 12px;color:var(--muted);font-size:12px;line-height:1.55}.project-platforms{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.project-platform{padding:4px 8px;border-radius:7px;background:var(--cream,#f7f5ef);font-size:10px;color:var(--muted);font-weight:700}
+.project-meta{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:11px}.project-meta span{color:var(--muted)}.project-meta b{text-align:right}
+.project-next-step{display:grid;gap:5px;margin:13px 0;padding:12px;border-radius:8px;background:var(--forest-soft);font-size:12px;line-height:1.5}.project-next-step small{font-size:9px;letter-spacing:.08em;font-weight:850;color:var(--forest,#355c43)}.project-next-step b{font-weight:800;color:var(--ink)}
+.project-linked-goal{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;margin:10px 0;font-size:11px;color:var(--muted)}.project-goal-link{padding:7px 10px;font-size:10px}
+.project-notes{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:11px;line-height:1.6;color:var(--muted);white-space:pre-wrap}
+.project-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:15px}.project-actions .btn{font-size:10px;padding:8px 10px}.project-complete{border-color:#b6d2bb;color:#477451}
+.projects-empty{padding:28px 20px;text-align:center;border:1px dashed var(--line);border-radius:14px;color:var(--muted);font-size:12px;line-height:1.6;background:var(--paper)}
+.projects-archive-list{display:grid;gap:9px}.project-archive-row{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:13px 16px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}.project-archive-row>div:first-child{display:flex;align-items:center;flex-wrap:wrap;gap:9px;min-width:0}.project-archive-row b{font-size:12px}.project-archive-row small{flex-basis:100%;font-size:11px;color:var(--muted)}.project-archive-actions{display:flex;gap:7px;flex-wrap:wrap;flex:none}.project-archive-actions .btn{font-size:10px;padding:7px 9px}.project-delete{color:#a45e5e;border-color:#e4c4c4}
+.project-form-card{max-width:900px;padding:22px}.project-form-card h2{margin:7px 0 18px;font-size:22px}.project-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 16px}.project-form-grid .field{margin:7px 0}.project-notes-field,.project-form-actions{grid-column:1/-1}.project-form-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:8px}
+.inner-idea-project{padding:7px 9px;font-size:10px;white-space:nowrap}.idea-status-badge.converted{background:#e9e9e9;color:#777}.idea-converted-label{font-size:10px;color:var(--muted);font-weight:700}.project-goal-highlight{outline:3px solid var(--sage);outline-offset:5px;border-radius:12px;transition:outline-color .3s}
+@media(max-width:850px){.projects-grid{grid-template-columns:1fr}}@media(max-width:650px){.projects-tabs{display:grid;grid-template-columns:1fr 1fr}.projects-tabs button{padding:10px 8px}.project-form-grid{grid-template-columns:1fr}.project-notes-field,.project-form-actions{grid-column:auto}.project-form-card{padding:16px}.project-archive-row{align-items:flex-start;flex-direction:column}.project-archive-actions{width:100%}.project-archive-actions .btn{flex:1}}
