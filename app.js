@@ -177,7 +177,143 @@ const DEFAULT_INNER_CORE={
  restores:["Знакомство с новыми людьми","Получение знаний","Путешествия","Преодоление страхов","Новые впечатления","Прогулки без цели","Творчество","Поддерживающее окружение","Забота о теле (баня, бассейн, практики)","Освобождение пространства","Эмоциональное освобождение","Умение говорить «нет» и «да» по желанию","Деятельность, которая интересна"],
  ideasBank:[]
 };
-const initial={genealogyVersion:2,genealogy:structuredClone(DEFAULT_GENEALOGY),innerCore:structuredClone(DEFAULT_INNER_CORE),branches,events:[{title:'Тусовка',detail:'План: пойти, если хочется и позволяет самочувствие',date:'2026-12-05'},{title:'Подготовка к поездке',detail:'Билеты, хостелы, страховка',date:'2027-01-15'}],notes:[],wishes:['Свой дом во Владивостоке','Зимовка во Вьетнаме на 4–5 месяцев','Студия дизайна: карточки и шаблоны','Финансовая свобода и доход 200 000+ ₽'],journal:[],transactions:[],financeConfig:{openingBalance:679611},done:[]};
+const DEFAULT_RELATIONSHIPS = {
+ idealPartner: [
+  "Уважает слово «нет»",
+  "Слова совпадают с поступками",
+  "Не исчезает во время конфликтов",
+  "Умеет обозначить паузу и вернуться к разговору",
+  "Не скрывает значимые обстоятельства своей жизни",
+  "Не создаёт двойственных ситуаций с бывшими и другими женщинами",
+  "Уважает личные границы и темп сближения",
+  "Не заставляет заслуживать любовь",
+  "Сам проявляет инициативу",
+  "Создаёт ощущение спокойствия и предсказуемости"
+ ],
+ myNeeds: [
+  "Моногамность и сексуальная исключительность",
+  "Взаимное влечение",
+  "Верность и прозрачность",
+  "Интерес друг к другу",
+  "Совместное время",
+  "Внимание к моим чувствам",
+  "Физическая близость",
+  "Отсутствие конкуренции с другими женщинами за внимание партнёра",
+  "Уважение к прошлому и настоящему друг друга"
+ ],
+ boundaries: {
+  red: [
+   "Ложь и намеренное сокрытие значимых фактов",
+   "Использование молчания как наказания",
+   "Угрозы расставанием как инструмент давления",
+   "Унижение и использование личных слабостей в ссорах",
+   "Нарушение договорённостей об исключительности отношений"
+  ],
+  yellow: [
+   "Предупреждать об изменении планов",
+   "Выделять время друг для друга",
+   "Поддерживать ежедневный контакт",
+   "Знакомить с близким окружением",
+   "Соблюдать договорённости о помощи и финансах"
+  ],
+  green: [
+   "Личное пространство",
+   "Время на хобби",
+   "Индивидуальные интересы",
+   "Способы проведения свободного времени"
+  ]
+ },
+ myRules: [
+  "Не писать длинные сообщения-протоколы",
+  "Соблюдать баланс инициативы и общения",
+  "Не брать ответственность за чужие проблемы и обязательства",
+  "Возвращать разговор к конкретным фактам вместо бесконечных оправданий",
+  "Не принимать эмоциональных решений в течение 24 часов"
+ ],
+ sexuality: "Соблазнение для меня — творческий процесс, способ проявлять чувственность, игра между двумя людьми. Это возможность манить, провоцировать, удивлять. Проявление открытости и уязвимости, требующее доверия и надёжной эмоциональной связи. Я не вкладываюсь в случайных мужчин ради процесса. Это желанное занятие именно с любимым человеком.",
+ pastArchive: []
+};
+
+const DEFAULT_HEALTH = {
+ vitamins: [
+  { name: "Железо", note: "Разделять с кальцием на 4-6 часов" },
+  { name: "B6", note: "Можно принимать вместе с B12" },
+  { name: "B9 (фолат)", note: "Важно для женщин репродуктивного возраста" },
+  { name: "B12", note: "Не разрушается от B6" },
+  { name: "C", note: "Улучшает усвоение железа" },
+  { name: "D", note: "Можно принимать с E" },
+  { name: "E", note: "Антиоксидант" },
+  { name: "Цинк", note: "Поддержка иммунитета" },
+  { name: "Магний", note: "Расслабление, сон" },
+  { name: "Кальций", note: "Разделять с железом" },
+  { name: "Омега-3", note: "Противовоспалительное действие" }
+ ],
+ microbiota: {
+  foods: [
+   "Квашеная капуста (молочнокислые бактерии)",
+   "Чеснок и лук (инулин, пребиотики)",
+   "Бананы и семена чиа (пищевые волокна)",
+   "Бобовые (клетчатка, пребиотики)",
+   "Ягоды и тёмный шоколад (антиоксиданты, флавоноиды)",
+   "Йогурт, кефир, овсянка (пробиотики, пищевые волокна)",
+   "Кокосовое масло (среднецепочечные триглицериды)"
+  ],
+  probiotics: [
+   { strain: "Lactobacillus plantarum", effect: "Поддержание нормального pH" },
+   { strain: "Lactobacillus reuteri", effect: "Кишечная флора, симптомы колик" },
+   { strain: "Lactobacillus fermentum", effect: "Антиоксидантные свойства" },
+   { strain: "Lactobacillus rhamnosus GR1", effect: "Восстановление после антибиотиков" },
+   { strain: "Lactobacillus acidophilus NCFM", effect: "Поддержка полезных бактерий" },
+   { strain: "Lactobacillus casei Shirota", effect: "Пищеварение" },
+   { strain: "Bifidobacterium adolescentis", effect: "Поддержка кишечника" },
+   { strain: "Streptococcus thermophilus", effect: "Нормализация микробиоты" },
+   { strain: "Saccharomyces boulardii", effect: "Противодиарейные свойства" },
+   { strain: "Bifidobacterium bifidum", effect: "Поддержка микробиоты" },
+   { strain: "Bifidobacterium lactis BB-12", effect: "Микробиота и иммунный ответ" },
+   { strain: "Bifidobacterium longum BB536", effect: "Воспаление и состав микробиоты" }
+  ]
+ },
+ medicalArchive: [
+  { type: "Прививки", items: ["Корь", "Дифтерия", "Столбняк"], date: "Не указана" },
+  { type: "Анализы 2017", items: ["Антитела к гепатиту A"], date: "2017" },
+  { type: "Анализы 30.01.2025", items: ["HBsAg — отрицательный", "Anti-HCV — отрицательный", "РМП — отрицательный"], date: "30.01.2025" }
+ ],
+ ipppChecklist: [
+  "ВИЧ 1/2 Ag/Ab",
+  "Гепатит B — HBsAg",
+  "Гепатит C — anti-HCV",
+  "Сифилис — RPR/РМП",
+  "Хламидии — Chlamydia trachomatis",
+  "Гонорея — Neisseria gonorrhoeae",
+  "Mycoplasma genitalium",
+  "Trichomonas vaginalis"
+ ],
+ ipppDone: [],
+ practices: [
+  { name: "Сурья Намаскар", description: "Утренний ритуал, 12 положений, связь дыхания и движения", type: "Физическая практика" },
+  { name: "Диета №5", description: "Лечебный рацион для печени и желчевыводящей системы (по рекомендации врача)", type: "Питание" }
+ ]
+};
+
+const DEFAULT_PROJECTS = {
+ active: [
+  {id:"p1",name:"Дизайн карточек для маркетплейсов",status:"В работе",sphere:"career",niche:"Карточки для кондитерских брендов (10 лет опыта + дизайн)",platforms:["Kwork","FL.ru","Профи.ру"],targetIncome:"30-40 тыс. ₽/мес. в первый месяц",nextStep:"Собрать 3-5 работ в портфолио",goalLink:"Работа: карточки маркетплейсов",goalId:"work",startDate:"2026",notes:"Точка входа — ниша кондитерских изделий"},
+  {id:"p2",name:"Блог «Архитектура эмоций»",status:"Идея → В работе",sphere:"creativity",niche:"Интеллектуально-визуальный проект, личная эссеистика",platforms:["Telegram","Instagram Stories"],targetIncome:null,nextStep:"Определить первые 3 темы для публикаций",goalLink:null,goalId:null,startDate:"2026",notes:"Рубрики: Архитектура эмоций, Инсайты, Психология отношений, Философия жизни"}
+ ],
+ inDevelopment: [
+  {id:"p3",name:"Сезонное кафе в Триозерье",status:"В разработке",sphere:"business",season:"Июнь-Сентябрь",nextStep:"Согласовать формат с семейной базой отдыха",notes:"Летний сезон во Владивостоке, октябрь-май — подготовка"},
+  {id:"p4",name:"Портфолио учебных проектов",status:"В работе",sphere:"career",nextStep:"Сделать 3 кейса для кондитерских брендов за 2 недели",notes:"Связан с проектом p1"}
+ ],
+ onHold:[
+  {id:"p5",name:"Прокат на базе отдыха",status:"Отложено",notes:"Зависит от решения по кафе"},
+  {id:"p6",name:"Магазин российских товаров",status:"Отложено",notes:"Требует анализа рынка"},
+  {id:"p7",name:"Авторская сувенирка",status:"Отложено",notes:"Может стать частью блога"}
+ ],
+ completed:[],
+ statuses:["Идея","В работе","В разработке","Запущен","Приостановлен","Отложено","Завершён"],
+ spheres:{career:"Карьера и дело",business:"Бизнес и деньги",creativity:"Творчество",health:"Здоровье",lifestyle:"Образ жизни"}
+};
+const initial={genealogyVersion:2,genealogy:structuredClone(DEFAULT_GENEALOGY),innerCore:structuredClone(DEFAULT_INNER_CORE),relationships:structuredClone(DEFAULT_RELATIONSHIPS),health:structuredClone(DEFAULT_HEALTH),projects:structuredClone(DEFAULT_PROJECTS),branches,events:[{title:'Тусовка',detail:'План: пойти, если хочется и позволяет самочувствие',date:'2026-12-05'},{title:'Подготовка к поездке',detail:'Билеты, хостелы, страховка',date:'2027-01-15'}],notes:[],wishes:['Свой дом во Владивостоке','Зимовка во Вьетнаме на 4–5 месяцев','Студия дизайна: карточки и шаблоны','Финансовая свобода и доход 200 000+ ₽'],journal:[],transactions:[],financeConfig:{openingBalance:679611},done:[]};
 let state=load(),activeModal=null,scale=Number(state.uiSettings?.mapScale)||.72,tx=Number(state.uiSettings?.mapX)||0,ty=Number(state.uiSettings?.mapY)||0;
 let cbrRates={RUB:1},cbrRateDate="",financeDisplayCurrency=state.financeConfig?.displayCurrency||"RUB",lastTransactionCurrency="RUB";
 state.financeConfig ||= {openingBalance:679611};state.financeConfig.savingsPots ||= [];state.financeConfig.savingsMoves ||= [];
@@ -189,8 +325,45 @@ function normalizeState(x){
  x.innerCore.drains=Array.isArray(x.innerCore.drains)?x.innerCore.drains:structuredClone(DEFAULT_INNER_CORE.drains);
  x.innerCore.restores=Array.isArray(x.innerCore.restores)?x.innerCore.restores:structuredClone(DEFAULT_INNER_CORE.restores);
  x.innerCore.centralThought=typeof x.innerCore.centralThought==='string'?x.innerCore.centralThought:DEFAULT_INNER_CORE.centralThought;
- x.innerCore.ideasBank=Array.isArray(x.innerCore.ideasBank)?x.innerCore.ideasBank.map((idea,i)=>typeof idea==='string'?{id:'idea-'+i+'-'+Date.now(),text:idea,status:'Идея'}:{id:idea.id||'idea-'+i+'-'+Date.now(),text:String(idea.text||''),status:['Идея','Проект','Отложено'].includes(idea.status)?idea.status:'Идея'}):[];
+ x.innerCore.ideasBank=Array.isArray(x.innerCore.ideasBank)?x.innerCore.ideasBank.map((idea,i)=>typeof idea==='string'?{id:'idea-'+i+'-'+Date.now(),text:idea,status:'Идея'}:{id:idea.id||'idea-'+i+'-'+Date.now(),text:String(idea.text||''),status:['Идея','Проект','Отложено','Превращена в проект'].includes(idea.status)?idea.status:'Идея'}):[];
 
+ x.relationships=x.relationships&&typeof x.relationships==='object'?x.relationships:structuredClone(DEFAULT_RELATIONSHIPS);
+ x.relationships={...structuredClone(DEFAULT_RELATIONSHIPS),...x.relationships};
+ x.relationships.idealPartner=Array.isArray(x.relationships.idealPartner)?x.relationships.idealPartner:structuredClone(DEFAULT_RELATIONSHIPS.idealPartner);
+ x.relationships.myNeeds=Array.isArray(x.relationships.myNeeds)?x.relationships.myNeeds:structuredClone(DEFAULT_RELATIONSHIPS.myNeeds);
+ x.relationships.boundaries={...structuredClone(DEFAULT_RELATIONSHIPS.boundaries),...(x.relationships.boundaries&&typeof x.relationships.boundaries==='object'?x.relationships.boundaries:{})};
+ for(const key of ['red','yellow','green'])x.relationships.boundaries[key]=Array.isArray(x.relationships.boundaries[key])?x.relationships.boundaries[key]:structuredClone(DEFAULT_RELATIONSHIPS.boundaries[key]);
+ x.relationships.myRules=Array.isArray(x.relationships.myRules)?x.relationships.myRules:structuredClone(DEFAULT_RELATIONSHIPS.myRules);
+ x.relationships.sexuality=typeof x.relationships.sexuality==='string'?x.relationships.sexuality:DEFAULT_RELATIONSHIPS.sexuality;
+ x.relationships.pastArchive=Array.isArray(x.relationships.pastArchive)?x.relationships.pastArchive.filter(item=>item&&typeof item==='object').map((item,i)=>({id:String(item.id||('rel-'+i+'-'+Date.now())),date:String(item.date||''),event:String(item.event||''),conclusion:String(item.conclusion||''),createdAt:Number(item.createdAt)||Date.now()})):[];
+
+ x.health=x.health&&typeof x.health==='object'?x.health:structuredClone(DEFAULT_HEALTH);
+ x.health={...structuredClone(DEFAULT_HEALTH),...x.health};
+ x.health.vitamins=Array.isArray(x.health.vitamins)?x.health.vitamins.filter(item=>item&&typeof item==='object').map(item=>({name:String(item.name||''),note:String(item.note||'')})):structuredClone(DEFAULT_HEALTH.vitamins);
+ x.health.microbiota=x.health.microbiota&&typeof x.health.microbiota==='object'?x.health.microbiota:structuredClone(DEFAULT_HEALTH.microbiota);
+ x.health.microbiota={...structuredClone(DEFAULT_HEALTH.microbiota),...x.health.microbiota};
+ x.health.microbiota.foods=Array.isArray(x.health.microbiota.foods)?x.health.microbiota.foods.map(String):structuredClone(DEFAULT_HEALTH.microbiota.foods);
+ x.health.microbiota.probiotics=Array.isArray(x.health.microbiota.probiotics)?x.health.microbiota.probiotics.filter(item=>item&&typeof item==='object').map(item=>({strain:String(item.strain||''),effect:String(item.effect||'')})):structuredClone(DEFAULT_HEALTH.microbiota.probiotics);
+ x.health.medicalArchive=Array.isArray(x.health.medicalArchive)?x.health.medicalArchive.filter(item=>item&&typeof item==='object').map((item,i)=>({id:String(item.id||('med-'+i+'-'+Date.now())),type:String(item.type||'Запись'),items:Array.isArray(item.items)?item.items.map(String):[],date:String(item.date||'Не указана'),note:String(item.note||'')})):structuredClone(DEFAULT_HEALTH.medicalArchive);
+ x.health.ipppChecklist=Array.isArray(x.health.ipppChecklist)?x.health.ipppChecklist.map(String):structuredClone(DEFAULT_HEALTH.ipppChecklist);
+ x.health.ipppDone=Array.isArray(x.health.ipppDone)?x.health.ipppDone.map(String).filter(value=>x.health.ipppChecklist.includes(value)):[];
+ x.health.practices=Array.isArray(x.health.practices)?x.health.practices.filter(item=>item&&typeof item==='object').map(item=>({name:String(item.name||''),description:String(item.description||''),type:String(item.type||'Практика')})):structuredClone(DEFAULT_HEALTH.practices);
+ x.projects=x.projects&&typeof x.projects==='object'?x.projects:structuredClone(DEFAULT_PROJECTS);
+ x.projects={...structuredClone(DEFAULT_PROJECTS),...x.projects};
+ const normalizeProjectList=(list,fallback)=>Array.isArray(list)?list.filter(item=>item&&typeof item==='object').map(item=>({
+  ...item,id:String(item.id||('project-'+Date.now()+'-'+Math.random().toString(36).slice(2,7))),
+  name:String(item.name||'Без названия'),status:String(item.status||'Идея'),sphere:String(item.sphere||'career'),
+  niche:String(item.niche||''),platforms:Array.isArray(item.platforms)?item.platforms.map(String):[],
+  targetIncome:item.targetIncome==null?'':String(item.targetIncome),nextStep:String(item.nextStep||''),
+  goalLink:String(item.goalLink||''),goalId:String(item.goalId||''),startDate:String(item.startDate||''),
+  notes:String(item.notes||''),season:String(item.season||'')
+ })):structuredClone(fallback);
+ x.projects.active=normalizeProjectList(x.projects.active,DEFAULT_PROJECTS.active);
+ x.projects.inDevelopment=normalizeProjectList(x.projects.inDevelopment,DEFAULT_PROJECTS.inDevelopment);
+ x.projects.onHold=normalizeProjectList(x.projects.onHold,DEFAULT_PROJECTS.onHold);
+ x.projects.completed=normalizeProjectList(x.projects.completed,DEFAULT_PROJECTS.completed);
+ x.projects.statuses=Array.isArray(x.projects.statuses)?x.projects.statuses.map(String):structuredClone(DEFAULT_PROJECTS.statuses);
+ x.projects.spheres=x.projects.spheres&&typeof x.projects.spheres==='object'?{...DEFAULT_PROJECTS.spheres,...x.projects.spheres}:structuredClone(DEFAULT_PROJECTS.spheres);
  x._smartFocusMigratedAt=Number(x._smartFocusMigratedAt)||Date.now();
  x.branches=x.branches.map(b=>({...b,createdAt:Number(b.createdAt)||x._smartFocusMigratedAt,deadline:b.deadline||b.dueDate||b.targetDate||null,items:Array.isArray(b.items)?b.items.map(it=>Array.isArray(it)?{title:it[0]||'',note:it[1]||'',done:false,subtasks:[]}:({...it,title:it?.title||it?.name||'',note:it?.note||'',done:!!it?.done,subtasks:Array.isArray(it?.subtasks)?it.subtasks.map(sub=>typeof sub==='string'?{title:sub,done:false}:{...sub,title:sub?.title||sub?.name||'',done:!!sub?.done}):[]})):[]}));
  x.events=Array.isArray(x.events)?x.events:[];
@@ -262,6 +435,7 @@ function save(){
  return true;
 }
 function toast(s){const t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
+function localISODate(date=new Date()){return date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0')}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function allItems(){return state.branches.flatMap(b=>b.items.map((it,i)=>({...it,branch:b,idx:i})))}
 function pct(b){return b.items.length?Math.round(b.items.filter(i=>i.done).length/b.items.length*100):0}
@@ -290,9 +464,9 @@ function goto(p){
  persistView();
  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));
  document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));
- document.getElementById('crumb').textContent='LIFE SPACE / '+({overview:'ОБЗОР',map:'КОЛЕСО ЖИЗНИ',calendar:'КАЛЕНДАРЬ',finance:'ФИНАНСЫ',notes:'ЗАМЕТКИ',wishes:'ЖЕЛАНИЯ',journal:'ДНЕВНИК',stats:'СТАТИСТИКА',archive:'АРХИВ',about:'ОБО МНЕ',inner:'ВНУТРЕННЯЯ ОПОРА',genealogy:'РОДОСЛОВНАЯ И ДНК'}[p]||p).toUpperCase();
+ document.getElementById('crumb').textContent='LIFE SPACE / '+({overview:'ОБЗОР',map:'КОЛЕСО ЖИЗНИ',calendar:'КАЛЕНДАРЬ',finance:'ФИНАНСЫ',notes:'ЗАМЕТКИ',wishes:'ЖЕЛАНИЯ',journal:'ДНЕВНИК',stats:'СТАТИСТИКА',archive:'АРХИВ',about:'ОБО МНЕ',relationships:'ОТНОШЕНИЯ',health:'ЗДОРОВЬЕ',projects:'ПРОЕКТЫ',inner:'ВНУТРЕННЯЯ ОПОРА',genealogy:'РОДОСЛОВНАЯ И ДНК'}[p]||p).toUpperCase();
  viewState.page=p;
- if(p==='map')drawMap();if(p==='journal')requestAnimationFrame(()=>renderJournal());if(p==='about')renderGenealogy();if(p==='inner')renderInnerCore();
+ if(p==='map')drawMap();if(p==='journal')requestAnimationFrame(()=>renderJournal());if(p==='about')renderGenealogy();if(p==='relationships')renderRelationships();if(p==='health')renderHealth();if(p==='projects')renderProjects();if(p==='inner')renderInnerCore();
  try{setLocalStorageSafely(VIEW_KEY,JSON.stringify(viewState))}catch(e){}
  restoreScrollForPage(p);
 }
@@ -452,6 +626,288 @@ async function loadLifeWeather(){
  }catch(error){if(temp)temp.textContent='Погода недоступна';if(desc)desc.textContent='Владивосток · ошибка загрузки';if(icon)icon.textContent='☁️';if(status)status.textContent='Проверь подключение к интернету.'}
 }
 
+
+
+// ==========================================
+// SMART DAILY CONTEXT
+// ==========================================
+
+let dailyContextWeatherPromise = null;
+let dailyContextKpPromise = null;
+let dailyContextWeatherFetchedAt = 0;
+let dailyContextKpFetchedAt = 0;
+let dailyContextRenderId = 0;
+const DAILY_CONTEXT_WEATHER_TTL = 30 * 60 * 1000;
+const DAILY_CONTEXT_KP_TTL = 10 * 60 * 1000;
+
+function dailyContextLocalParts(date = new Date()) {
+ const parts = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Vladivostok',
+  year: 'numeric', month: '2-digit', day: '2-digit',
+  hour: '2-digit', hourCycle: 'h23'
+ }).formatToParts(date);
+ const value = Object.fromEntries(parts.map(part => [part.type, part.value]));
+ return {
+  date: `${value.year}-${value.month}-${value.day}`,
+  hour: value.hour
+ };
+}
+
+function dailyContextNumber(value) {
+ if (value === null || value === undefined || (typeof value === 'string' && !value.trim())) return null;
+ const number = Number(value);
+ return Number.isFinite(number) ? number : null;
+}
+
+async function getDailyContextWeather() {
+ if (state.weather?.hourly?.time && state.weather?.daily?.time) return state.weather;
+ if (dailyContextWeatherPromise && (!dailyContextWeatherFetchedAt || Date.now() - dailyContextWeatherFetchedAt < DAILY_CONTEXT_WEATHER_TTL)) return dailyContextWeatherPromise;
+
+ dailyContextWeatherPromise = (async () => {
+  try {
+   const url = 'https://api.open-meteo.com/v1/forecast' +
+    '?latitude=43.1155&longitude=131.8855' +
+    '&hourly=pressure_msl,wind_speed_10m,relative_humidity_2m,cloud_cover' +
+    '&daily=sunrise,sunset&forecast_days=2&past_days=1' +
+    '&wind_speed_unit=ms&timezone=Asia%2FVladivostok';
+   const response = await fetch(url);
+   if (!response.ok) throw new Error(`Open-Meteo HTTP ${response.status}`);
+   const data = await response.json();
+   if (!Array.isArray(data.hourly?.time) || !data.hourly.time.length || !Array.isArray(data.daily?.time)) {
+    throw new Error('Open-Meteo returned incomplete weather data');
+   }
+   dailyContextWeatherFetchedAt = Date.now();
+   return data;
+  } catch (error) {
+   console.warn('Daily context weather unavailable:', error);
+   // Не кэшируем ошибку: следующий renderDailyContext сможет повторить запрос.
+   dailyContextWeatherPromise = null;
+   return state.weather?.hourly?.time && state.weather?.daily?.time ? state.weather : null;
+  }
+ })();
+
+ return dailyContextWeatherPromise;
+}
+
+async function getDailyContextKp() {
+ if (dailyContextKpPromise && (!dailyContextKpFetchedAt || Date.now() - dailyContextKpFetchedAt < DAILY_CONTEXT_KP_TTL)) return dailyContextKpPromise;
+
+ dailyContextKpPromise = (async () => {
+  try {
+   const response = await fetch('https://api.swpc.noaa.gov/json/planetary_k_index_1m.json');
+   if (!response.ok) throw new Error(`NOAA HTTP ${response.status}`);
+   const data = await response.json();
+   if (!Array.isArray(data)) {
+    dailyContextKpPromise = null;
+    return null;
+   }
+
+   const entries = data.map(item => ({
+    time: item?.time_tag || item?.time_tag_utc || '',
+    value: dailyContextNumber(item?.kp_index ?? item?.estimated_kp ?? item?.kp)
+   })).filter(item => item.value !== null && item.value >= 0 && item.value <= 9);
+
+   if (!entries.length) {
+    dailyContextKpPromise = null;
+    return null;
+   }
+   entries.sort((a, b) => String(a.time).localeCompare(String(b.time)));
+   dailyContextKpFetchedAt = Date.now();
+   return entries[entries.length - 1].value;
+  } catch (error) {
+   console.warn('Daily context geomagnetic data unavailable:', error);
+   // Не кэшируем ошибку: следующий renderDailyContext сможет повторить запрос.
+   dailyContextKpPromise = null;
+   return null;
+  }
+ })();
+
+ return dailyContextKpPromise;
+}
+
+function getDailyContextDaylight(sunrise, sunset) {
+ const toMinutes = value => {
+  const match = String(value || '').match(/T(\d{2}):(\d{2})/);
+  return match ? Number(match[1]) * 60 + Number(match[2]) : null;
+ };
+ const start = toMinutes(sunrise);
+ const end = toMinutes(sunset);
+ if (start === null || end === null || end <= start) return null;
+ return (end - start) / 60;
+}
+
+function hasDailyContextMoodSignal() {
+ const entries = Array.isArray(state.journal) ? [...state.journal] : [];
+ const difficultMoods = new Set(['тревожно', 'устала', 'грустно']);
+ const latest = entries
+  .filter(entry => entry && typeof entry.mood === 'string' && entry.mood.trim())
+  .sort((a, b) => {
+   const dateA = dailyContextNumber(a.createdAt ?? a.timestamp) ?? 0;
+   const dateB = dailyContextNumber(b.createdAt ?? b.timestamp) ?? 0;
+   return dateB - dateA;
+  })
+  .slice(0, 3);
+
+ return latest.length === 3 && latest.every(entry =>
+  difficultMoods.has(entry.mood.trim().toLocaleLowerCase('ru-RU'))
+ );
+}
+
+async function renderDailyContext() {
+ const signalsHost = document.getElementById('dailyContextSignals');
+ const astroHost = document.getElementById('dailyContextAstroContent');
+ if (!signalsHost || !astroHost) return;
+
+ const renderId = ++dailyContextRenderId;
+ const signals = [];
+ let weatherDataAvailable = false;
+
+ // E · Дневник: три последние записи с тяжёлыми эмоциональными отметками.
+ if (hasDailyContextMoodSignal()) {
+  signals.push({
+   priority: 1, icon: '📝', title: 'Последние дни тяжёлые',
+   text: 'В последних трёх записях ты отметила тревогу или усталость. Это не слабость, а повод бережнее распределить нагрузку.',
+   action: 'Одно дело в день, остальное — в список, не в план.'
+  });
+ }
+
+ // Погода и геомагнитные данные загружаются параллельно.
+ const [weather, kp] = await Promise.all([
+  getDailyContextWeather(),
+  getDailyContextKp()
+ ]);
+ if (renderId !== dailyContextRenderId) return;
+
+ if (weather?.hourly) {
+  const hourly = weather.hourly;
+  const times = Array.isArray(hourly.time) ? hourly.time : [];
+  const local = dailyContextLocalParts();
+  const targetTime = new Date(`${local.date}T${local.hour}:00:00`).getTime();
+  let currentIndex = -1;
+  let smallestDistance = Infinity;
+
+  // Выбираем ближайший час к текущему времени Владивостока.
+  times.forEach((time, index) => {
+   if (!String(time).startsWith(local.date + 'T')) return;
+   const timeValue = new Date(time).getTime();
+   if (!Number.isFinite(timeValue)) return;
+   const distance = Math.abs(timeValue - targetTime);
+   if (distance < smallestDistance) {
+    smallestDistance = distance;
+    currentIndex = index;
+   }
+  });
+
+  if (currentIndex >= 0 && smallestDistance <= 90 * 60 * 1000) {
+   // A · Изменение давления относительно значения 24 часа назад.
+   const pressures = Array.isArray(hourly.pressure_msl) ? hourly.pressure_msl : [];
+   const currentPressure = dailyContextNumber(pressures[currentIndex]);
+   const previousPressure = dailyContextNumber(pressures[currentIndex - 24]);
+
+   if (currentPressure !== null && previousPressure !== null) {
+    const pressureChange = Math.abs(currentPressure - previousPressure);
+    if (pressureChange >= 8) {
+     signals.push({
+      priority: 2, icon: '🌡', title: 'Перепад давления',
+      text: `Давление за сутки изменилось на ${pressureChange.toFixed(1)} гПа. У некоторых людей резкие изменения погоды могут совпадать с головной болью или усталостью.`,
+      action: 'Поддерживай обычный питьевой режим, кофеин — в первую половину дня; при возможности перенеси необязательные тяжёлые дела.'
+     });
+    }
+   }
+
+   // B · Ветер.
+   const windValues = Array.isArray(hourly.wind_speed_10m) ? hourly.wind_speed_10m : [];
+   const wind = dailyContextNumber(windValues[currentIndex]);
+   if (wind !== null && wind >= 15) {
+    signals.push({
+     priority: 4, icon: '💨', title: 'Сильный ветер',
+     text: `Ветер ${wind.toFixed(1)} м/с.`,
+     action: 'Для прогулки выбери более защищённый от ветра маршрут; вечером можно устроить спокойный отдых.'
+    });
+   }
+
+   // D · Высокая влажность и облачность.
+   const humidityValues = Array.isArray(hourly.relative_humidity_2m) ? hourly.relative_humidity_2m : [];
+   const cloudValues = Array.isArray(hourly.cloud_cover) ? hourly.cloud_cover : [];
+   const humidity = dailyContextNumber(humidityValues[currentIndex]);
+   const cloudCover = dailyContextNumber(cloudValues[currentIndex]);
+   if ([currentPressure, wind, humidity, cloudCover].some(value => value !== null)) weatherDataAvailable = true;
+   if (humidity !== null && cloudCover !== null && humidity > 85 && cloudCover >= 75) {
+    signals.push({
+     priority: 6, icon: '🌧', title: 'Высокая влажность и пасмурно',
+     text: 'Высокая влажность и серое небо могут субъективно сопровождаться вялостью.',
+     action: 'Небольшое движение в течение дня и тёплый душ вечером могут помочь переключиться.'
+    });
+   }
+  }
+
+  // C · Световой день.
+  const daily = weather.daily || {};
+  const dailyTimes = Array.isArray(daily.time) ? daily.time : [];
+  const sunriseIndex = dailyTimes.indexOf(local.date);
+  if (sunriseIndex >= 0) {
+   const daylight = getDailyContextDaylight(
+    daily.sunrise?.[sunriseIndex],
+    daily.sunset?.[sunriseIndex]
+   );
+   if (daylight !== null) weatherDataAvailable = true;
+   if (daylight !== null && daylight < 9) {
+    signals.push({
+     priority: 5, icon: '🌅', title: 'Короткий световой день',
+     text: `Световой день ${daylight.toFixed(1)} ч.`,
+     action: 'Если есть возможность, проведи 15–20 минут на дневном свету в первой половине дня.'
+    });
+   }
+  }
+ }
+
+ // F · Геомагнитный индекс NOAA. Не является медицинским показателем.
+ if (kp !== null && kp >= 4) {
+  signals.push({
+   priority: 3, icon: '🌍', title: 'Геомагнитная активность',
+   text: `Геомагнитный индекс Kp: ${kp}. Надёжная связь этого показателя с самочувствием не установлена.`,
+   action: 'Ориентируйся на своё самочувствие и придерживайся привычного режима сна.'
+  });
+ }
+
+ // Приоритет: E > A > F > B > C > D. Не более трёх сигналов.
+ signals.sort((a, b) => a.priority - b.priority);
+ const visibleSignals = signals.slice(0, 3);
+
+ if (!visibleSignals.length) {
+  const sourcesUnavailable = !weather && kp === null;
+  const weatherUnavailable = !weather && kp !== null;
+  const weatherIncomplete = !!weather && !weatherDataAvailable;
+  const unavailable = sourcesUnavailable || weatherUnavailable || weatherIncomplete;
+  const heading = sourcesUnavailable ? 'Данные временно недоступны' : weatherUnavailable ? 'Погодные данные недоступны' : weatherIncomplete ? 'Погодные данные неполные' : 'Особых сигналов нет';
+  const message = sourcesUnavailable ? 'Не удалось получить погодные и геомагнитные данные. Проверь подключение к интернету.' : weatherUnavailable ? 'Геомагнитные данные получены, но погодные сигналы проверить не удалось.' : weatherIncomplete ? 'Сервис погоды ответил, но не вернул актуальные значения для проверки сигналов.' : 'Сегодня можно ориентироваться на свои планы и собственное самочувствие.';
+  signalsHost.innerHTML = `
+   <div class="daily-context-signal">
+    <div class="daily-context-signal-icon" aria-hidden="true">${unavailable ? '☁️' : '☀️'}</div>
+    <div class="daily-context-signal-content">
+     <b>${heading}</b>
+     <div class="muted">${message}</div>
+    </div>
+   </div>`;
+ } else {
+  signalsHost.innerHTML = visibleSignals.map(signal => `
+   <article class="daily-context-signal">
+    <div class="daily-context-signal-icon" aria-hidden="true">${signal.icon}</div>
+    <div class="daily-context-signal-content">
+     <b>${esc(signal.title)}</b>
+     <div class="muted">${esc(signal.text)}</div>
+     <div class="daily-context-signal-action">${esc(signal.action)}</div>
+    </div>
+   </article>`).join('');
+ }
+
+ // Используем существующий расчёт фазы Луны в проекте.
+ const moon = lifeMoonInfo(new Date());
+ astroHost.innerHTML = `
+  <b>🌙 Луна: ${esc(moon.name)}.</b>
+  <p>Понаблюдай за своим уровнем энергии в течение дня и запиши в дневник, если заметишь изменения.</p>
+  <p class="muted small">Это контекст для рефлексии, а не причина твоего состояния.</p>`;
+}
 
 function localDateKey(date){const d=new Date(date);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function smartItemDate(value){if(!value)return null;if(value instanceof Date)return Number.isNaN(value.getTime())?null:value;const raw=String(value).trim();const dateOnly=raw.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);const d=dateOnly?new Date(Number(dateOnly[1]),Number(dateOnly[2])-1,Number(dateOnly[3])):new Date(raw);return Number.isNaN(d.getTime())?null:d}
@@ -770,7 +1226,7 @@ function renderMap(){
    const count=(branch.items||[]).reduce((n,it)=>n+1+(it.subtasks||[]).length,0),pct=count?Math.round(done/count*100):0;
    const open=state.uiSettings.expandedLifeGoals.includes(branch.id);
    const tasks=(branch.items||[]).map((item,i)=>'<label class="'+(item.done?'done':'')+'"><input type="checkbox" data-life-task="'+esc(branch.id)+':'+i+'" '+(item.done?'checked':'')+'><span>'+esc(item.title)+'</span></label>'+(item.subtasks||[]).map((sub,si)=>'<label class="'+(sub.done?'done':'')+'" style="padding-left:18px"><input type="checkbox" data-life-subtask="'+esc(branch.id)+':'+i+':'+si+'" '+(sub.done?'checked':'')+'><span>'+esc(typeof sub==='string'?sub:sub.title||'Подзадача')+'</span></label>').join('')).join('');
-   return '<article class="life-area-goal"><div class="life-area-goal-top"><b>'+esc(branch.title.replace(/^.{1,3}/,''))+'</b><button type="button" class="goal-chevron-button '+(open?'expanded':'')+'" data-life-goal-toggle="'+esc(branch.id)+'" aria-expanded="'+String(open)+'" aria-label="Показать задачи">⌄</button></div><div class="life-area-meta">'+done+' из '+count+' шагов · '+pct+'%</div><div class="life-area-goal-progress"><i style="width:'+pct+'%"></i></div><div class="life-area-goal-tasks" data-life-goal-tasks="'+esc(branch.id)+'" '+(open?'':'hidden')+'>'+tasks+'<div class="life-goal-actions"><button type="button" data-life-goal-archive="'+esc(branch.id)+'">В архив</button><button type="button" data-life-goal-add-task="'+esc(branch.id)+'">＋ Задача</button></div></div></article>';
+   return '<article class="life-area-goal" data-goal-id="'+esc(branch.id)+'"><div class="life-area-goal-top"><b>'+esc(branch.title.replace(/^.{1,3}/,''))+'</b><button type="button" class="goal-chevron-button '+(open?'expanded':'')+'" data-life-goal-toggle="'+esc(branch.id)+'" aria-expanded="'+String(open)+'" aria-label="Показать задачи">⌄</button></div><div class="life-area-meta">'+done+' из '+count+' шагов · '+pct+'%</div><div class="life-area-goal-progress"><i style="width:'+pct+'%"></i></div><div class="life-area-goal-tasks" data-life-goal-tasks="'+esc(branch.id)+'" '+(open?'':'hidden')+'>'+tasks+'<div class="life-goal-actions"><button type="button" data-life-goal-archive="'+esc(branch.id)+'">В архив</button><button type="button" data-life-goal-add-task="'+esc(branch.id)+'">＋ Задача</button></div></div></article>';
   }).join('')||'<div class="life-area-empty">Активных целей пока нет</div>';
   const archivedTaskRows=allAreaGoals.flatMap(b=>(b.items||[]).flatMap(it=>[...(it.done?['<div class="life-archive-row"><span>✓ '+esc(it.title)+' <small>· '+esc(b.title.replace(/^.{1,3}/,''))+'</small></span></div>']:[]),...(it.subtasks||[]).filter(sub=>sub.done).map(sub=>'<div class="life-archive-row"><span>✓ '+esc(sub.title||'Подзадача')+' <small>· '+esc(it.title)+'</small></span></div>')])).join('');
   const archiveMarkup=(archived.map(b=>'<div class="life-archive-row"><span>'+esc(b.title.replace(/^.{1,3}/,''))+'</span><button type="button" data-life-goal-restore="'+esc(b.id)+'">Вернуть</button></div>').join('')+archivedTaskRows)||'<p class="muted small">Завершённых или архивных целей пока нет.</p>';
@@ -821,10 +1277,10 @@ function currencyRate(code){return code==='RUB'?1:Number(cbrRates[code]||0)}
 function rubValue(t){return Number(t.amount||0)*Number(t.rateToRub||1)}
 function money(v){const code=financeDisplayCurrency||'RUB',rate=currencyRate(code),value=rate?Number(v)/rate:Number(v);return new Intl.NumberFormat('ru-RU',{style:'currency',currency:code,maximumFractionDigits:code==='VND'?0:2}).format(value)}
 function transactionMoney(t){const code=t.currency||'RUB';return new Intl.NumberFormat('ru-RU',{style:'currency',currency:code,maximumFractionDigits:2}).format(Number(t.amount)||0)}
-async function loadCBRRates(force=false){try{const cached=JSON.parse(localStorage.getItem('milanaCbrRates')||'null');if(!force&&cached&&Date.now()-cached.savedAt<6*60*60*1000){cbrRates=cached.rates;cbrRateDate=cached.date;updateRateUI();return}const res=await fetch('https://www.cbr-xml-daily.ru/daily_json.js',{cache:'no-store'});if(!res.ok)throw new Error('HTTP '+res.status);const data=await res.json(),rates={RUB:1};Object.entries(data.Valute||{}).forEach(([code,v])=>{rates[code]=Number(v.Value)/Number(v.Nominal)});cbrRates=rates;cbrRateDate=data.Date||data.Timestamp||'';setLocalStorageSafely('milanaCbrRates',JSON.stringify({rates,date:cbrRateDate,savedAt:Date.now()}));updateRateUI()}catch(e){const cached=JSON.parse(localStorage.getItem('milanaCbrRates')||'null');if(cached){cbrRates=cached.rates;cbrRateDate=cached.date;updateRateUI('Нет связи — показан последний сохранённый курс')}else{document.getElementById('cbrRateInfo').textContent='Не удалось загрузить курсы. Проверь интернет и попробуй ещё раз.';document.getElementById('cbrRateDate').textContent='Нет данных'}}}
+async function loadCBRRates(force=false){try{const cached=JSON.parse(localStorage.getItem('milanaCbrRates')||'null');if(!force&&cached&&Date.now()-cached.savedAt<6*60*60*1000){cbrRates=cached.rates;cbrRateDate=cached.date;updateRateUI();return}const res=await fetch('https://www.cbr-xml-daily.ru/daily_json.js',{cache:'no-store'});if(!res.ok)throw new Error('HTTP '+res.status);const data=await res.json(),rates={RUB:1};Object.entries(data.Valute||{}).forEach(([code,v])=>{rates[code]=Number(v.Value)/Number(v.Nominal)});cbrRates=rates;cbrRateDate=data.Date||data.Timestamp||'';setLocalStorageSafely('milanaCbrRates',JSON.stringify({rates,date:cbrRateDate,savedAt:Date.now()}));updateRateUI()}catch(e){let cached=null;try{cached=JSON.parse(localStorage.getItem('milanaCbrRates')||'null')}catch(cacheError){console.warn('LIFE SPACE currency cache is corrupted',cacheError)}if(cached?.rates&&typeof cached.rates==='object'){cbrRates=cached.rates;cbrRateDate=cached.date||'';updateRateUI('Нет связи — показан последний сохранённый курс')}else{document.getElementById('cbrRateInfo').textContent='Не удалось загрузить курсы. Проверь интернет и попробуй ещё раз.';document.getElementById('cbrRateDate').textContent='Нет данных'}}}
 function updateRateUI(message=''){const d=cbrRateDate?new Date(cbrRateDate).toLocaleDateString('ru-RU'):'дата неизвестна';document.getElementById('cbrRateDate').textContent='Курс на '+d;document.getElementById('cbrRateInfo').textContent=(message?message+' · ':'')+'Загружено валют: '+Object.keys(cbrRates).length+'. Курс указан в рублях за 1 единицу валюты.';const tx=document.getElementById('financeTransactionCurrency'),keep=tx.value;tx.innerHTML=Object.keys(cbrRates).sort().map(c=>'<option value="'+c+'">'+c+'</option>').join('');tx.value=cbrRates[keep]?keep:'RUB';updateTransactionRateInfo();document.getElementById('financeDisplayCurrency').value=financeDisplayCurrency;renderFinance()}
 let transactionRateDate='',transactionRateForDate='';
-function isoDateForRate(d){return d||new Date().toISOString().slice(0,10)}
+function isoDateForRate(d){return d||localISODate()}
 function cbrArchiveUrl(date){const [y,m,day]=date.split('-');return 'https://www.cbr-xml-daily.ru/archive/'+y+'/'+m+'/'+day+'/daily_json.js'}
 async function fetchRatesForOperationDate(date){
  const target=isoDateForRate(date),cacheKey='milanaCbrRates_'+target;
@@ -834,7 +1290,7 @@ async function fetchRatesForOperationDate(date){
   const d=new Date(target+'T12:00:00');d.setDate(d.getDate()-back);
   const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   try{
-   const url=back===0&&target===new Date().toISOString().slice(0,10)?'https://www.cbr-xml-daily.ru/daily_json.js':cbrArchiveUrl(iso);
+   const url=back===0&&target===localISODate()?'https://www.cbr-xml-daily.ru/daily_json.js':cbrArchiveUrl(iso);
    const res=await fetch(url,{cache:'no-store'});if(!res.ok)continue;
    const data=await res.json(),rates={RUB:1};
    Object.entries(data.Valute||{}).forEach(([code,v])=>{rates[code]=Number(v.Value)/Number(v.Nominal)});
@@ -853,7 +1309,7 @@ function updateTransactionRateInfo(){
  document.getElementById('transactionRateInfo').textContent=rateLabel+(code==='RUB'?'':' · дата курса '+dateLabel)+equivalent;
 }
 async function refreshOperationDateRate(convertAmount=true){
- const date=document.getElementById('financeDate').value||new Date().toISOString().slice(0,10);
+ const date=document.getElementById('financeDate').value||localISODate();
  const field=document.getElementById('financeAmount'),code=document.getElementById('financeTransactionCurrency').value;
  const oldRate=currencyRate(code),oldAmount=Number(field.value);
  document.getElementById('transactionRateInfo').textContent='Загружаю курс ЦБ на дату операции…';
@@ -866,7 +1322,7 @@ async function refreshOperationDateRate(convertAmount=true){
  }catch(err){transactionRateForDate='';document.getElementById('transactionRateInfo').textContent='Не удалось получить курс ЦБ на выбранную дату. Сумма не пересчитана.'}
 }
 document.getElementById('financeTransactionCurrency').onchange=async e=>{
- const next=e.target.value,field=document.getElementById('financeAmount'),amount=Number(field.value),date=document.getElementById('financeDate').value||new Date().toISOString().slice(0,10),previous=lastTransactionCurrency;
+ const next=e.target.value,field=document.getElementById('financeAmount'),amount=Number(field.value),date=document.getElementById('financeDate').value||localISODate(),previous=lastTransactionCurrency;
  document.getElementById('transactionRateInfo').textContent='Пересчитываю сумму по курсу ЦБ…';
  try{
   let rates=cbrRates,rateDate=transactionRateDate;
@@ -928,7 +1384,7 @@ function renderFinance(){
  document.getElementById('financeOperationCount').textContent=items.length+' записей';
  document.getElementById('financeOperations').innerHTML=items.length?items.map(t=>'<tr class="finance-expandable" data-operation-toggle="'+esc(t.id)+'" tabindex="0" role="button" aria-expanded="false"><td>'+esc(t.date)+'</td><td class="'+(t.type==='income'?'finance-type-income':'finance-type-expense')+'">'+(t.type==='income'?'Доход':'Расход')+'</td><td><button class="finance-expand-toggle" type="button"><span class="chevron">›</span>'+esc(t.category||t.title)+' <span class="finance-row-hint">Подробнее</span></button></td><td>'+(t.comment?'Комментарий':'Открыть детали')+'</td><td><b>'+transactionMoney(t)+'</b><small>≈ '+money(rubValue(t))+'</small></td><td><button class="finance-delete" data-finance-delete="'+esc(t.id)+'" title="Удалить операцию">×</button></td></tr><tr class="finance-detail-row" data-operation-detail="'+esc(t.id)+'" hidden><td colspan="6"><div class="finance-detail-box"><b>Комментарий к операции</b><p>'+esc(t.comment||'Комментарий не добавлен.')+'</p><p>Категория: '+esc(t.category||t.title||'—')+' · Валюта: '+esc(t.currency||'RUB')+' · Курс зафиксирован: '+esc(t.rateDate||'не указан')+'</p><p>Сумма в валюте операции: '+transactionMoney(t)+' · Эквивалент: '+money(rubValue(t))+'</p></div></td></tr>').join(''):'<tr><td colspan="6" class="muted">Операций за выбранный месяц пока нет.</td></tr>';
 document.querySelectorAll('[data-operation-toggle]').forEach(row=>{const toggle=()=>{const id=row.dataset.operationToggle,detail=document.querySelector('[data-operation-detail="'+CSS.escape(id)+'"]'),open=row.getAttribute('aria-expanded')==='true';row.setAttribute('aria-expanded',String(!open));detail.hidden=open;row.querySelector('.finance-row-hint').textContent=open?'Подробнее':'Скрыть'};row.addEventListener('click',e=>{if(e.target.closest('[data-finance-delete]'))return;toggle()});row.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}})});
-document.querySelectorAll('[data-finance-delete]').forEach(b=>b.onclick=()=>{if(confirm('Удалить эту финансовую операцию?')){state.transactions=state.transactions.filter(t=>t.id!==b.dataset.financeDelete);save();renderFinance()}});
+document.querySelectorAll('[data-finance-delete]').forEach(b=>b.onclick=()=>{if(confirm('Удалить эту финансовую операцию?')){const previous=state.transactions;state.transactions=previous.filter(t=>t.id!==b.dataset.financeDelete);if(!save()){state.transactions=previous;return}renderFinance()}});
  document.getElementById('financeHistory').innerHTML=[...FINANCE_HISTORY].sort((a,b)=>b.year-a.year).map(h=>'<tr class="finance-expandable" data-year-toggle="'+h.year+'" tabindex="0" role="button" aria-expanded="false"><td><button class="finance-expand-toggle" type="button"><span class="chevron">›</span><b>'+h.year+'</b><span class="finance-row-hint">Открыть детализацию</span></button></td><td>'+money(h.opening)+'</td><td>'+money(h.income)+'</td><td>'+money(h.expense)+'</td><td><b>'+money(h.closing)+'</b></td></tr><tr class="finance-detail-row" data-year-detail="'+h.year+'" hidden><td colspan="5">'+renderAnnualDetail(h)+'</td></tr>').join('');
 document.querySelectorAll('[data-year-toggle]').forEach(row=>{const toggle=()=>{const year=row.dataset.yearToggle,detail=document.querySelector('[data-year-detail="'+year+'"]'),open=row.getAttribute('aria-expanded')==='true';row.setAttribute('aria-expanded',String(!open));detail.hidden=open;row.querySelector('.finance-row-hint').textContent=open?'Открыть детализацию':'Скрыть детализацию'};row.addEventListener('click',()=>toggle());row.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}})});
  renderSavings();
@@ -1070,11 +1526,12 @@ function renderInnerCore(){
  const ideasHost=document.getElementById('innerIdeasContent');
  if(ideasHost){
   const ideas=core.ideasBank||[];
-  ideasHost.innerHTML='<form class="inner-idea-form" id="innerIdeaForm"><input id="innerIdeaInput" maxlength="240" required placeholder="Записать новую идею…" aria-label="Новая идея"><button class="btn primary" type="submit">＋ Добавить</button></form><div class="inner-ideas-list">'+(ideas.length?ideas.map(idea=>'<article class="inner-idea-item" data-idea-id="'+esc(idea.id)+'"><span class="inner-idea-text">'+esc(idea.text)+'</span><span class="idea-status-badge '+(idea.status==='Проект'?'project':idea.status==='Отложено'?'deferred':'idea')+'">'+esc(idea.status)+'</span><select class="inner-idea-status" data-idea-status="'+esc(idea.id)+'" aria-label="Статус идеи"><option'+(idea.status==='Идея'?' selected':'')+'>Идея</option><option'+(idea.status==='Проект'?' selected':'')+'>Проект</option><option'+(idea.status==='Отложено'?' selected':'')+'>Отложено</option></select><button type="button" class="inner-idea-delete" data-idea-delete="'+esc(idea.id)+'" aria-label="Удалить идею">×</button></article>').join(''):'<p class="inner-ideas-empty">Банк пока пуст. Добавь сюда мысль, к которой захочется вернуться.</p>')+'</div>';
+  ideasHost.innerHTML='<form class="inner-idea-form" id="innerIdeaForm"><input id="innerIdeaInput" maxlength="240" required placeholder="Записать новую идею…" aria-label="Новая идея"><button class="btn primary" type="submit">＋ Добавить</button></form><div class="inner-ideas-list">'+(ideas.length?ideas.map(idea=>'<article class="inner-idea-item" data-idea-id="'+esc(idea.id)+'"><span class="inner-idea-text">'+esc(idea.text)+'</span><span class="idea-status-badge '+(idea.status==='Превращена в проект'?'converted':idea.status==='Проект'?'project':idea.status==='Отложено'?'deferred':'idea')+'">'+esc(idea.status)+'</span>'+(idea.status==='Превращена в проект'?'<span class="idea-converted-label">Уже в проектах</span>':'<button type="button" class="btn inner-idea-project" data-idea-to-project="'+esc(idea.id)+'">🚀 Превратить в проект</button>')+'<select class="inner-idea-status" data-idea-status="'+esc(idea.id)+'" aria-label="Статус идеи"><option'+(idea.status==='Идея'?' selected':'')+'>Идея</option><option'+(idea.status==='Проект'?' selected':'')+'>Проект</option><option'+(idea.status==='Отложено'?' selected':'')+'>Отложено</option><option'+(idea.status==='Превращена в проект'?' selected':'')+'>Превращена в проект</option></select><button type="button" class="inner-idea-delete" data-idea-delete="'+esc(idea.id)+'" aria-label="Удалить идею">×</button></article>').join(''):'<p class="inner-ideas-empty">Банк пока пуст. Добавь сюда мысль, к которой захочется вернуться.</p>')+'</div>';
   const form=document.getElementById('innerIdeaForm');
   form?.addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('innerIdeaInput'),value=input?.value.trim();if(!value)return;state.innerCore ||= structuredClone(DEFAULT_INNER_CORE);state.innerCore.ideasBank ||= [];state.innerCore.ideasBank.unshift({id:'idea-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),text:value,status:'Идея'});save();renderInnerCore();document.getElementById('innerIdeaInput')?.focus()});
   ideasHost.querySelectorAll('[data-idea-delete]').forEach(button=>button.addEventListener('click',()=>{state.innerCore.ideasBank=(state.innerCore.ideasBank||[]).filter(x=>x.id!==button.dataset.ideaDelete);save();renderInnerCore()}));
   ideasHost.querySelectorAll('[data-idea-status]').forEach(select=>select.addEventListener('change',()=>{const idea=state.innerCore.ideasBank.find(x=>x.id===select.dataset.ideaStatus);if(!idea)return;idea.status=select.value;save();renderInnerCore()}));
+  ideasHost.querySelectorAll('[data-idea-to-project]').forEach(button=>button.addEventListener('click',()=>openProjectFromIdea(button.dataset.ideaToProject)));
  }
 }
 function activateInnerTab(id){
@@ -1083,7 +1540,346 @@ function activateInnerTab(id){
  document.querySelectorAll('#page-inner .inner-panel').forEach(panel=>{const active=panel.id==='inner-panel-'+id;panel.classList.toggle('active',active);panel.hidden=!active});
 }
 
-function renderAll(){renderOverview();renderMap();renderEvents();renderTransactions();renderNotes();renderWishes();renderJournal();renderStats();renderArchive();renderGenealogy();renderInnerCore()}
+// ==========================================
+// RELATIONSHIPS · private personal workspace
+// ==========================================
+let activeRelationshipTab = 'partner';
+const relationshipPrivateVisibility = { sexuality: false, archive: false };
+
+function renderRelationships() {
+ const host = document.getElementById('page-relationships');
+ if (!host) return;
+ const data = state.relationships || (state.relationships = structuredClone(DEFAULT_RELATIONSHIPS));
+ const fillList = (items, icon, className) => (Array.isArray(items) ? items : []).map(item =>
+  `<li><span class="relationship-list-icon" aria-hidden="true">${icon}</span><span>${esc(item)}</span></li>`
+ ).join('');
+ const partner = document.getElementById('relationshipPartnerList');
+ if (partner) partner.innerHTML = fillList(data.idealPartner, '✓', '');
+ const needs = document.getElementById('relationshipNeedsList');
+ if (needs) needs.innerHTML = fillList(data.myNeeds, '♡', '');
+ const boundaries = document.getElementById('relationshipBoundaries');
+ if (boundaries) {
+  const groups = [
+   {key:'red',title:'🔴 Красные',className:'boundary-red'},
+   {key:'yellow',title:'🟡 Жёлтые',className:'boundary-yellow'},
+   {key:'green',title:'🟢 Зелёные',className:'boundary-green'}
+  ];
+  boundaries.innerHTML = groups.map(group => `
+   <article class="boundary-card ${group.className}">
+    <h2>${group.title}</h2>
+    <ul>${(Array.isArray(data.boundaries?.[group.key]) ? data.boundaries[group.key] : []).map(item => `<li>${esc(item)}</li>`).join('')}</ul>
+   </article>`).join('');
+ }
+ const rules = document.getElementById('relationshipRulesList');
+ if (rules) rules.innerHTML = (Array.isArray(data.myRules) ? data.myRules : []).map(item => `<li>${esc(item)}</li>`).join('');
+ const sexuality = document.getElementById('relationshipSexualityContent');
+ if (sexuality) sexuality.innerHTML = `<p>${esc(data.sexuality || '')}</p>`;
+ const archive = document.getElementById('relationshipArchiveContent');
+ if (archive) {
+  const entries = Array.isArray(data.pastArchive) ? [...data.pastArchive] : [];
+  entries.sort((a,b) => String(b.date || '').localeCompare(String(a.date || '')) || Number(b.createdAt || 0)-Number(a.createdAt || 0));
+  archive.innerHTML = `
+   <form id="relationshipArchiveForm" class="relationship-archive-form">
+    <div class="field"><label for="relationshipArchiveDate">Дата</label><input id="relationshipArchiveDate" name="date" type="date" required></div>
+    <div class="field"><label for="relationshipArchiveEvent">Событие</label><textarea id="relationshipArchiveEvent" name="event" maxlength="1200" rows="3" required placeholder="Что произошло? Опиши конкретные факты."></textarea></div>
+    <div class="field"><label for="relationshipArchiveConclusion">Вывод</label><textarea id="relationshipArchiveConclusion" name="conclusion" maxlength="1200" rows="3" required placeholder="Что я поняла об этом опыте?"></textarea></div>
+    <button class="btn primary" type="submit">＋ Сохранить запись</button>
+   </form>
+   <div class="relationship-archive-list">
+    <h3>Мои записи <span class="pill">${entries.length}</span></h3>
+    ${entries.length ? entries.map(item => `
+     <article class="relationship-archive-entry">
+      <time>${esc(item.date || 'Дата не указана')}</time>
+      <p><b>Событие</b><br>${esc(item.event || '')}</p>
+      <p><b>Вывод</b><br>${esc(item.conclusion || '')}</p>
+     </article>`).join('') : '<p class="muted small">Архив пока пуст. Добавляй записи только тогда, когда захочешь осмыслить конкретный прошлый опыт.</p>'}
+   </div>`;
+ }
+ host.querySelectorAll('[data-relationship-tab]').forEach(button => {
+  const active = button.dataset.relationshipTab === activeRelationshipTab;
+  button.classList.toggle('active', active);
+  button.setAttribute('aria-selected', String(active));
+ });
+ host.querySelectorAll('.relationship-panel').forEach(panel => {
+  const active = panel.id === 'relationships-panel-' + activeRelationshipTab;
+  panel.classList.toggle('active', active);
+  panel.hidden = !active;
+ });
+ applyRelationshipPrivacy();
+}
+
+function applyRelationshipPrivacy() {
+ for (const key of ['sexuality','archive']) {
+  const block = document.querySelector(`[data-private-block="${key}"]`);
+  if (!block) continue;
+  const visible = relationshipPrivateVisibility[key] === true;
+  block.classList.toggle('is-revealed', visible);
+  const content = block.querySelector('.private-content');
+  if (content) content.classList.toggle('blurred', !visible);
+  const overlay = block.querySelector('.private-overlay');
+  if (overlay) overlay.hidden = visible;
+  const button = block.querySelector('[data-private-toggle]');
+  if (button) button.textContent = visible ? '🔓 Скрыть' : '🔒 Показать';
+ }
+}
+
+function activateRelationshipTab(id) {
+ if (!['partner','needs','boundaries','rules','private'].includes(id)) return;
+ activeRelationshipTab = id;
+ renderRelationships();
+}
+
+const relationshipsPage = document.getElementById('page-relationships');
+relationshipsPage?.addEventListener('click', event => {
+ const tab = event.target.closest('[data-relationship-tab]');
+ if (tab) {
+  event.preventDefault();
+  activateRelationshipTab(tab.dataset.relationshipTab);
+  return;
+ }
+ const toggle = event.target.closest('[data-private-toggle]');
+ if (toggle) {
+  event.preventDefault();
+  const key = toggle.dataset.privateToggle;
+  if (Object.prototype.hasOwnProperty.call(relationshipPrivateVisibility, key)) {
+   relationshipPrivateVisibility[key] = !relationshipPrivateVisibility[key];
+   applyRelationshipPrivacy();
+  }
+ }
+});
+
+relationshipsPage?.addEventListener('submit', event => {
+ if (event.target.id !== 'relationshipArchiveForm') return;
+ event.preventDefault();
+ const form = event.target;
+ const date = form.querySelector('[name="date"]')?.value || '';
+ const eventText = form.querySelector('[name="event"]')?.value.trim() || '';
+ const conclusion = form.querySelector('[name="conclusion"]')?.value.trim() || '';
+ if (!date || !eventText || !conclusion) {
+  toast('Заполни дату, событие и вывод');
+  return;
+ }
+ state.relationships ||= structuredClone(DEFAULT_RELATIONSHIPS);
+ state.relationships.pastArchive ||= [];
+ state.relationships.pastArchive.push({
+  id: 'relationship-' + Date.now(), date, event: eventText,
+  conclusion, createdAt: Date.now()
+ });
+ if (save()) {
+  activeRelationshipTab = 'private';
+  renderRelationships();
+  relationshipPrivateVisibility.archive = true;
+  applyRelationshipPrivacy();
+  toast('Запись добавлена в архив прошлого опыта');
+ }
+});
+
+// ==========================================
+// HEALTH · personal medical reference space
+// ==========================================
+let activeHealthTab = 'vitamins';
+
+function renderHealth() {
+ const host = document.getElementById('page-health');
+ if (!host) return;
+ const data = state.health || (state.health = structuredClone(DEFAULT_HEALTH));
+ const vitamins = document.getElementById('healthVitamins');
+ if (vitamins) vitamins.innerHTML = (data.vitamins || []).map(item => {
+  const note = esc(item.note || '');
+  const emphasized = note.replace(/(Разделять с кальцием(?: на 4-6 часов)?|Разделять с железом)/gi, '<strong>$1</strong>');
+  return `<article class="vitamin-card"><h3>${esc(item.name)}</h3><p>${emphasized}</p></article>`;
+ }).join('');
+ const foods = document.getElementById('healthFoods');
+ if (foods) foods.innerHTML = (data.microbiota?.foods || []).map(item => `<div class="health-food-item"><span aria-hidden="true">•</span><span>${esc(item)}</span></div>`).join('');
+ const probiotics = document.getElementById('healthProbiotics');
+ if (probiotics) probiotics.innerHTML = (data.microbiota?.probiotics || []).map(item => `<tr><td>${esc(item.strain)}</td><td>${esc(item.effect)}</td></tr>`).join('');
+ const archive = document.getElementById('healthMedicalArchive');
+ if (archive) {
+  const entries = Array.isArray(data.medicalArchive) ? [...data.medicalArchive] : [];
+  const parseHealthDate = value => {
+   const match = String(value || '').match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+   if (match) return new Date(Number(match[3]),Number(match[2])-1,Number(match[1])).getTime();
+   const parsed = Date.parse(value || '');
+   return Number.isFinite(parsed) ? parsed : 0;
+  };
+  entries.sort((a,b) => parseHealthDate(b.date)-parseHealthDate(a.date) || String(b.date || '').localeCompare(String(a.date || '')));
+  archive.innerHTML = entries.length ? entries.map((item,index) => `
+   <details class="medical-record" ${index===0?'open':''}>
+    <summary><span class="medical-record-date">${esc(item.date || 'Дата не указана')}</span><span class="medical-record-type">${esc(item.type || 'Запись')}</span><span class="medical-record-count">${(item.items || []).length} пункт.</span></summary>
+    <div class="medical-record-body"><ul>${(item.items || []).map(value => `<li>${esc(value)}</li>`).join('')}</ul>${item.note?`<p>${esc(item.note)}</p>`:''}</div>
+   </details>`).join('') : '<p class="muted small">Записей пока нет.</p>';
+ }
+ const checklist = document.getElementById('healthIpppChecklist');
+ if (checklist) checklist.innerHTML = (data.ipppChecklist || []).map((item,index) => {
+  const checked = (data.ipppDone || []).includes(item);
+  return `<label class="ippp-item ${checked?'is-done':''}"><input type="checkbox" data-ippp-item="${esc(item)}" ${checked?'checked':''}><span>${esc(item)}</span></label>`;
+ }).join('');
+ const progress = document.getElementById('healthIpppProgress');
+ if (progress) progress.textContent = `Отмечено: ${(data.ipppDone || []).length} из ${(data.ipppChecklist || []).length}`;
+ const practices = document.getElementById('healthPractices');
+ if (practices) practices.innerHTML = (data.practices || []).map(item => {
+  const food = item.type === 'Питание';
+  return `<article class="practice-card"><div class="practice-card-icon" aria-hidden="true">${food?'🍽':'🧘'}</div><div><span class="practice-type">${esc(item.type)}</span><h3>${esc(item.name)}</h3><p>${esc(item.description)}</p></div></article>`;
+ }).join('');
+ host.querySelectorAll('[data-health-tab]').forEach(button => {
+  const active = button.dataset.healthTab === activeHealthTab;
+  button.classList.toggle('active',active);
+  button.setAttribute('aria-selected',String(active));
+ });
+ host.querySelectorAll('.health-panel').forEach(panel => {
+  const active = panel.id === 'health-panel-' + activeHealthTab;
+  panel.classList.toggle('active',active);
+  panel.hidden = !active;
+ });
+}
+
+function activateHealthTab(id) {
+ if (!['vitamins','microbiota','archive','ippp','practices','add'].includes(id)) return;
+ activeHealthTab = id;
+ renderHealth();
+}
+
+const healthPage = document.getElementById('page-health');
+healthPage?.addEventListener('click',event => {
+ const tab = event.target.closest('[data-health-tab]');
+ if (tab) {
+  event.preventDefault();
+  activateHealthTab(tab.dataset.healthTab);
+ }
+});
+healthPage?.addEventListener('change',event => {
+ const checkbox = event.target.closest('[data-ippp-item]');
+ if (!checkbox) return;
+ state.health ||= structuredClone(DEFAULT_HEALTH);
+ const item = checkbox.dataset.ipppItem;
+ state.health.ipppDone ||= [];
+ if (checkbox.checked) {
+  if (!state.health.ipppDone.includes(item)) state.health.ipppDone.push(item);
+ } else {
+  state.health.ipppDone = state.health.ipppDone.filter(value => value !== item);
+ }
+ if (save()) renderHealth();
+});
+healthPage?.addEventListener('submit',event => {
+ if (event.target.id !== 'healthRecordForm') return;
+ event.preventDefault();
+ const form = event.target;
+ const type = form.querySelector('[name="type"]')?.value || 'Анализ';
+ const name = form.querySelector('[name="name"]')?.value.trim() || '';
+ const dateValue = form.querySelector('[name="date"]')?.value || '';
+ const note = form.querySelector('[name="note"]')?.value.trim() || '';
+ if (!name || !dateValue) {
+  toast('Укажи название и дату записи');
+  return;
+ }
+ const [year,month,day] = dateValue.split('-');
+ const displayDate = `${day}.${month}.${year}`;
+ state.health ||= structuredClone(DEFAULT_HEALTH);
+ state.health.medicalArchive ||= [];
+ state.health.medicalArchive.push({
+  id:'medical-'+Date.now(),type,items:[name],date:displayDate,note
+ });
+ if (save()) {
+  form.reset();
+  activeHealthTab='archive';
+  renderHealth();
+  toast('Запись добавлена в медицинский архив');
+ }
+});
+
+// ==========================================
+// PROJECTS · connect ideas with life goals
+// ==========================================
+let activeProjectsTab='active';
+function projectStatusClass(s){return s==='В работе'||s==='Идея → В работе'?'working':s==='В разработке'||s==='Идея'?'developing':s==='Отложено'||s==='Приостановлен'?'paused':s==='Запущен'?'launched':s==='Завершён'?'completed':'neutral'}
+function projectSphereColor(s){return ({career:'#d8bd72',business:'#87ad91',creativity:'#b99acb',health:'#9bbda7',lifestyle:'#d4a5a5'})[s]||'var(--sage)'}
+function projectFind(id){for(const group of ['active','inDevelopment','onHold','completed']){const index=(state.projects?.[group]||[]).findIndex(p=>p.id===id);if(index>=0)return {group,index,project:state.projects[group][index]}}return null}
+function projectMove(id,target,status){
+ const found=projectFind(id);if(!found)return;
+ const previous=structuredClone(state.projects);
+ const item={...found.project,status};
+ state.projects[found.group].splice(found.index,1);
+ state.projects[target].unshift(item);
+ if(!save()){state.projects=previous;return}
+ renderProjects();
+}
+function renderProjects(){
+ const page=document.getElementById('page-projects');if(!page)return;
+ state.projects||=structuredClone(DEFAULT_PROJECTS);const data=state.projects;
+ const status=document.getElementById('projectStatus');if(status){const value=status.value;status.innerHTML=data.statuses.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');if(value)status.value=value}
+ const sphere=document.getElementById('projectSphere');if(sphere){const value=sphere.value;sphere.innerHTML=Object.entries(data.spheres).map(([id,label])=>`<option value="${esc(id)}">${esc(label)}</option>`).join('');if(value)sphere.value=value}
+ const goal=document.getElementById('projectGoalLink');if(goal){const value=goal.value;goal.innerHTML='<option value="">Не связывать с целью</option>'+(state.branches||[]).map(b=>`<option value="${esc(b.id)}">${esc(b.title.replace(/^.{1,3}/,''))}</option>`).join('');if(value)goal.value=value}
+ const goalText=p=>p.goalId?(state.branches||[]).find(b=>b.id===p.goalId)?.title.replace(/^.{1,3}/,'')||p.goalLink:p.goalLink;
+ const active=document.getElementById('activeProjectsList');
+ if(active)active.innerHTML=data.active.length?data.active.map(p=>`<article class="project-card" style="--project-sphere:${projectSphereColor(p.sphere)}" data-project-id="${esc(p.id)}">
+  <div class="project-card-top"><span class="project-status-badge ${projectStatusClass(p.status)}">${esc(p.status)}</span><span class="project-sphere">${esc(data.spheres[p.sphere]||p.sphere||'Без сферы')}</span></div>
+  <h3>${esc(p.name)}</h3>${p.niche?`<p class="project-niche">${esc(p.niche)}</p>`:''}${p.season?`<div class="project-meta"><span>Сезон / период</span><b>${esc(p.season)}</b></div>`:''}
+  ${(p.platforms||[]).length?`<div class="project-platforms">${p.platforms.map(x=>`<span class="project-platform">${esc(x)}</span>`).join('')}</div>`:''}
+  ${p.targetIncome?`<div class="project-meta"><span>Целевой доход</span><b>${esc(p.targetIncome)}</b></div>`:''}
+  ${p.nextStep?`<div class="project-next-step"><small>СЛЕДУЮЩИЙ ШАГ</small><b>${esc(p.nextStep)}</b></div>`:''}
+  ${goalText(p)?`<div class="project-linked-goal"><span>Цель: ${esc(goalText(p))}</span>${p.goalId?`<button class="btn project-goal-link" type="button" data-project-open-goal="${esc(p.goalId)}">→ Открыть цель</button>`:''}</div>`:''}
+  ${p.startDate?`<div class="project-meta"><span>Дата старта</span><b>${esc(p.startDate)}</b></div>`:''}${p.notes?`<p class="project-notes">${esc(p.notes)}</p>`:''}
+  <div class="project-actions"><button class="btn" type="button" data-project-edit="${esc(p.id)}">✎ Редактировать</button><button class="btn" type="button" data-project-pause="${esc(p.id)}">⏸ Приостановить</button><button class="btn project-complete" type="button" data-project-complete="${esc(p.id)}">✓ Завершить</button></div>
+ </article>`).join(''):'<div class="projects-empty">Пока нет активных проектов. Создай новый или переведи сюда проект из разработки.</div>';
+ const dev=document.getElementById('developmentProjectsList');
+ if(dev)dev.innerHTML=data.inDevelopment.length?data.inDevelopment.map(p=>`<article class="project-card project-card-simple" style="--project-sphere:${projectSphereColor(p.sphere)}"><div class="project-card-top"><span class="project-status-badge ${projectStatusClass(p.status)}">${esc(p.status)}</span><span class="project-sphere">${esc(data.spheres[p.sphere]||p.sphere||'Без сферы')}</span></div><h3>${esc(p.name)}</h3>${p.season?`<div class="project-meta"><span>Сезон / период</span><b>${esc(p.season)}</b></div>`:''}${p.nextStep?`<div class="project-next-step"><small>СЛЕДУЮЩИЙ ШАГ</small><b>${esc(p.nextStep)}</b></div>`:''}${p.notes?`<p class="project-notes">${esc(p.notes)}</p>`:''}<div class="project-actions"><button class="btn primary" type="button" data-project-promote="${esc(p.id)}">🚀 Перевести в активные</button><button class="btn" type="button" data-project-edit="${esc(p.id)}">✎ Редактировать</button></div></article>`).join(''):'<div class="projects-empty">Проектов в разработке пока нет.</div>';
+ const archive=document.getElementById('archivedProjectsList');
+ if(archive){const list=[...data.onHold.map(p=>({...p,_group:'onHold'})),...data.completed.map(p=>({...p,_group:'completed'}))];archive.innerHTML=list.length?list.map(p=>`<article class="project-archive-row"><div><b>${esc(p.name)}</b><span class="project-status-badge ${projectStatusClass(p.status)}">${esc(p.status)}</span>${p.season?`<small>Сезон / период: ${esc(p.season)}</small>`:''}${p.notes?`<small>${esc(p.notes)}</small>`:''}</div><div class="project-archive-actions"><button class="btn" type="button" data-project-return="${esc(p.id)}">Вернуть в работу</button><button class="btn project-delete" type="button" data-project-delete="${esc(p.id)}">Удалить</button></div></article>`).join(''):'<div class="projects-empty">Отложенных и завершённых проектов пока нет.</div>'}
+ page.querySelectorAll('[data-project-tab]').forEach(b=>{const on=b.dataset.projectTab===activeProjectsTab;b.classList.toggle('active',on);b.setAttribute('aria-selected',String(on))});
+ page.querySelectorAll('.projects-panel').forEach(p=>{const on=p.id==='projects-panel-'+activeProjectsTab;p.classList.toggle('active',on);p.hidden=!on});
+}
+function activateProjectsTab(id){if(!['active','development','archive','new'].includes(id))return;activeProjectsTab=id;renderProjects()}
+function resetProjectForm(){const f=document.getElementById('projectForm');if(!f)return;f.reset();f.elements.projectId.value='';f.elements.sourceIdeaId.value='';document.getElementById('projectFormTitle').textContent='Создать проект';document.getElementById('projectFormEyebrow').textContent='НОВОЕ НАПРАВЛЕНИЕ';document.getElementById('projectSaveButton').textContent='Сохранить проект';document.querySelector('[data-project-cancel]').hidden=true}
+function openProjectForm(project=null,ideaId=''){
+ const f=document.getElementById('projectForm');if(!f)return;resetProjectForm();
+ if(project){f.elements.projectId.value=project.id;f.elements.name.value=project.name||'';f.elements.status.value=project.status==='Идея → В работе'?'В работе':(project.status||'В работе');f.elements.sphere.value=project.sphere||'career';f.elements.niche.value=project.niche||'';f.elements.platforms.value=(project.platforms||[]).join(', ');f.elements.season.value=project.season||'';f.elements.targetIncome.value=project.targetIncome||'';f.elements.nextStep.value=project.nextStep||'';f.elements.goalId.value=project.goalId||'';f.elements.startDate.value=project.startDate||'';f.elements.notes.value=project.notes||'';document.getElementById('projectFormTitle').textContent='Редактировать проект';document.getElementById('projectFormEyebrow').textContent='ОБНОВЛЕНИЕ ПРОЕКТА';document.getElementById('projectSaveButton').textContent='Сохранить изменения';document.querySelector('[data-project-cancel]').hidden=false}
+ else if(ideaId){const idea=(state.innerCore?.ideasBank||[]).find(x=>x.id===ideaId);if(idea){f.elements.name.value=idea.text;f.elements.sourceIdeaId.value=idea.id;f.elements.status.value='Идея';document.getElementById('projectFormTitle').textContent='Превратить идею в проект';document.getElementById('projectFormEyebrow').textContent='ИЗ БАНКА ИДЕЙ';document.getElementById('projectSaveButton').textContent='Создать проект из идеи'}}
+ else{f.elements.status.value='В работе';f.elements.sphere.value='career'}
+ activeProjectsTab='new';goto('projects');renderProjects();
+}
+function openProjectFromIdea(id){openProjectForm(null,id)}
+function openProjectGoal(id){goto('map');requestAnimationFrame(()=>{const el=[...document.querySelectorAll('[data-goal-id]')].find(x=>x.dataset.goalId===id);if(!el){toast('Связанная цель не найдена в Mind Map');return}el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('project-goal-highlight');window.setTimeout(()=>el.classList.remove('project-goal-highlight'),1800);const toggle=el.querySelector('[data-life-goal-toggle]');if(toggle&&toggle.getAttribute('aria-expanded')!=='true')toggle.click()})}
+const projectsPage=document.getElementById('page-projects');
+projectsPage?.addEventListener('click',e=>{
+ const tab=e.target.closest('[data-project-tab]');if(tab){activateProjectsTab(tab.dataset.projectTab);return}
+ if(e.target.closest('[data-project-new]')){openProjectForm();return}
+ const edit=e.target.closest('[data-project-edit]');if(edit){const f=projectFind(edit.dataset.projectEdit);if(f)openProjectForm(f.project);return}
+ const pause=e.target.closest('[data-project-pause]');if(pause){activeProjectsTab='archive';projectMove(pause.dataset.projectPause,'onHold','Приостановлен');return}
+ const complete=e.target.closest('[data-project-complete]');if(complete){activeProjectsTab='archive';projectMove(complete.dataset.projectComplete,'completed','Завершён');return}
+ const promote=e.target.closest('[data-project-promote]');if(promote){activeProjectsTab='active';projectMove(promote.dataset.projectPromote,'active','В работе');return}
+ const back=e.target.closest('[data-project-return]');if(back){activeProjectsTab='active';projectMove(back.dataset.projectReturn,'active','В работе');return}
+ const del=e.target.closest('[data-project-delete]');if(del){
+  if(!confirm('Удалить проект без возможности восстановления?'))return;
+  const f=projectFind(del.dataset.projectDelete);
+  if(f){
+   const previous=structuredClone(state.projects);
+   state.projects[f.group].splice(f.index,1);
+   if(!save()){state.projects=previous;return}
+   renderProjects();
+  }
+  return;
+ }
+ const goal=e.target.closest('[data-project-open-goal]');if(goal){openProjectGoal(goal.dataset.projectOpenGoal);return}
+ if(e.target.closest('[data-project-cancel]')){resetProjectForm();activeProjectsTab='active';renderProjects()}
+});
+projectsPage?.addEventListener('submit',e=>{
+ if(e.target.id!=='projectForm')return;e.preventDefault();const f=e.target,name=f.elements.name.value.trim();if(!name){toast('Укажи название проекта');return}
+ const previousProjects=structuredClone(state.projects);
+ const previousIdeas=state.innerCore?structuredClone(state.innerCore.ideasBank||[]):null;
+ const oldId=f.elements.projectId.value,sourceIdeaId=f.elements.sourceIdeaId.value,status=f.elements.status.value,goalId=f.elements.goalId.value||'',branch=(state.branches||[]).find(x=>x.id===goalId);
+ const item={id:oldId||'project-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name,status,sphere:f.elements.sphere.value,niche:f.elements.niche.value.trim(),platforms:f.elements.platforms.value.split(',').map(x=>x.trim()).filter(Boolean),season:f.elements.season.value.trim(),targetIncome:f.elements.targetIncome.value.trim()||null,nextStep:f.elements.nextStep.value.trim(),goalLink:branch?branch.title.replace(/^.{1,3}/,''):'',goalId:goalId||null,startDate:f.elements.startDate.value.trim(),notes:f.elements.notes.value.trim()};
+ if(oldId){const old=projectFind(oldId);if(old)state.projects[old.group].splice(old.index,1)}
+ const group=['Отложено','Приостановлен'].includes(status)?'onHold':status==='Завершён'?'completed':['В разработке','Идея'].includes(status)?'inDevelopment':'active';state.projects[group].unshift(item);
+ if(sourceIdeaId){const idea=(state.innerCore?.ideasBank||[]).find(x=>x.id===sourceIdeaId);if(idea)idea.status='Превращена в проект'}
+ if(save()){
+  resetProjectForm();activeProjectsTab=group==='inDevelopment'?'development':['onHold','completed'].includes(group)?'archive':'active';renderProjects();if(sourceIdeaId)renderInnerCore();toast(oldId?'Изменения проекта сохранены':'Проект сохранён');
+ }else{
+  state.projects=previousProjects;
+  if(previousIdeas&&state.innerCore)state.innerCore.ideasBank=previousIdeas;
+ }
+});
+
+function renderAll(){renderOverview();renderDailyContext();renderRelationships();renderHealth();renderProjects();renderMap();renderEvents();renderTransactions();renderNotes();renderWishes();renderJournal();renderStats();renderArchive();renderGenealogy();renderInnerCore()}
 function openModal(type,branchId,sphereId){activeModal={type,branchId,sphereId};document.getElementById('modalForm').reset();document.getElementById('modalTitle').textContent=({branch:'Новое направление',task:'Новая задача',event:'Новое событие',transaction:'Новая финансовая запись'}[type]);const dateInput=document.getElementById('modalDate');const dateLabel=document.getElementById('modalDateWrap').querySelector('label');dateInput.type=type==='transaction'?'number':'date';dateInput.placeholder=type==='transaction'?'Сумма в рублях':'';dateLabel.textContent=type==='transaction'?'Сумма в рублях': 'Дата';document.getElementById('modalDateWrap').style.display=['branch','event','transaction'].includes(type)?'grid':'none';if(type==='branch')dateLabel.textContent='Дедлайн цели (необязательно)';const sphereWrap=document.getElementById('modalSphereWrap'),sphereSelect=document.getElementById('modalSphere');if(sphereWrap&&sphereSelect){sphereSelect.innerHTML=LIFE_AREAS.map(a=>'<option value="'+a.id+'">'+a.name+'</option>').join('');sphereWrap.hidden=type!=='branch';sphereWrap.style.display=type==='branch'?'grid':'none';if(sphereId)sphereSelect.value=sphereId;}document.getElementById('modal').classList.add('show')}
 function closeModal(){document.getElementById('modal').classList.remove('show');activeModal=null}
 document.getElementById('modalCancel').onclick=closeModal;document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
@@ -1099,8 +1895,10 @@ document.getElementById('calendarEventForm').onsubmit=e=>{
  const title=document.getElementById('eventTitle').value.trim(),detail=document.getElementById('eventDetail').value.trim(),start=document.getElementById('eventStart').value,end=document.getElementById('eventEnd').value,target=document.getElementById('eventTarget').value;
  if(!title||!start||!end){toast('Заполни название, начало и окончание события');return}
  if(new Date(end)<new Date(start)){toast('Окончание не может быть раньше начала');return}
- state.events.push({id:'ev'+Date.now(),title,detail,start,end,date:start,target:'local',createdAt:Date.now()});
- document.getElementById('calendarEventForm').reset();save();renderEvents();toast(target==='both'?'Событие сохранено в LIFE SPACE. Синхронизация Google пока не настроена.':'Событие сохранено');
+ const eventItem={id:'ev'+Date.now(),title,detail,start,end,date:start,target:'local',createdAt:Date.now()};
+ state.events.push(eventItem);
+ if(!save()){state.events=state.events.filter(item=>item!==eventItem);return}
+ document.getElementById('calendarEventForm').reset();renderEvents();toast(target==='both'?'Событие сохранено в LIFE SPACE. Синхронизация Google пока не настроена.':'Событие сохранено');
 };
 for(const id of ['googleConnect','saveGoogleClient','googleRefresh']){const button=document.getElementById(id);if(button){button.disabled=true;button.title='Синхронизация Google Calendar пока не подключена';}}
 const googleStatus=document.getElementById('googleStatus');if(googleStatus)googleStatus.textContent='Доступен локальный календарь';
@@ -1117,9 +1915,18 @@ document.getElementById('financeForm').onsubmit=async e=>{
  if(transactionRateForDate!==date){await refreshOperationDateRate(false)}
  const rate=currencyRate(currency);
  if(transactionRateForDate!==date||!rate){toast('Нет подтверждённого курса ЦБ на дату операции. Операция не сохранена.');return}
- state.transactions.push({id:'tx'+Date.now(),type:document.getElementById('financeType').value,category:document.getElementById('financeCategory').value,amount,currency,rateToRub:rate,rateDate:transactionRateDate?new Date(transactionRateDate).toLocaleDateString('ru-RU'):'',date,comment:document.getElementById('financeComment').value.trim()});document.getElementById('financeForm').reset();document.getElementById('financeDate').value=new Date().toISOString().slice(0,10);document.getElementById('financeTransactionCurrency').value='RUB';lastTransactionCurrency='RUB';transactionRateForDate='';updateTransactionRateInfo();refreshOperationDateRate(false);document.getElementById('financeYear').value=date.slice(0,4);document.getElementById('financeMonth').value=date.slice(5,7);financeOptions();save();renderFinance();toast('Операция добавлена')};
+ const transaction={id:'tx'+Date.now(),type:document.getElementById('financeType').value,category:document.getElementById('financeCategory').value,amount,currency,rateToRub:rate,rateDate:transactionRateDate?new Date(transactionRateDate).toLocaleDateString('ru-RU'):'',date,comment:document.getElementById('financeComment').value.trim()};
+ state.transactions.push(transaction);
+ document.getElementById('financeYear').value=date.slice(0,4);
+ document.getElementById('financeMonth').value=date.slice(5,7);
+ if(!save()){state.transactions=state.transactions.filter(item=>item!==transaction);return}
+ document.getElementById('financeForm').reset();
+ document.getElementById('financeDate').value=localISODate();
+ document.getElementById('financeTransactionCurrency').value='RUB';
+ lastTransactionCurrency='RUB';transactionRateForDate='';updateTransactionRateInfo();refreshOperationDateRate(false);financeOptions();renderFinance();toast('Операция добавлена');
+};
 document.getElementById('financeExport').onclick=()=>{const rows=[['Дата','Тип','Категория','Сумма','Валюта','Курс ЦБ (₽ за единицу)','Сумма в RUB','Дата курса','Комментарий'],...(state.transactions||[]).map(t=>[t.date,t.type==='income'?'Доход':'Расход',t.category,t.amount,t.currency||'RUB',t.rateToRub||1,rubValue(t),t.rateDate||'',t.comment||''])];const csv='\\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='milana-finance.csv';a.click();URL.revokeObjectURL(u)};
-document.getElementById('saveNote').onclick=()=>{const text=document.getElementById('noteInput').value.trim();if(text){state.notes.unshift({text,date:new Date().toLocaleString('ru-RU')});document.getElementById('noteInput').value='';document.getElementById('noteInput').dataset.voiceBase='';save();renderNotes();toast('Заметка сохранена')}};
+document.getElementById('saveNote').onclick=()=>{const input=document.getElementById('noteInput'),text=input.value.trim();if(text){const note={text,date:new Date().toLocaleString('ru-RU')};state.notes.unshift(note);if(!save()){state.notes=state.notes.filter(item=>item!==note);return}input.value='';input.dataset.voiceBase='';renderNotes();toast('Заметка сохранена')}};
 
 /* Voice notebook speech-to-text */
 let speechRecognition=null,isListening=false;
@@ -1137,7 +1944,7 @@ document.getElementById('wishPlanModal').addEventListener('click',e=>{if(e.targe
 document.getElementById('wishPlanAddForm').onsubmit=e=>{e.preventDefault();const input=document.getElementById('wishPlanStepInput');addWishPlanStep(input.value);input.value='';input.focus()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('wishPlanModal').classList.contains('show'))closeWishPlan();if(e.key==='Escape'&&document.getElementById('eventDetailModal').classList.contains('show'))closeEventDetail()});
 document.getElementById('addWish').onclick=()=>{const v=document.getElementById('wishInput').value.trim();if(v){state.wishes.push(v);state.wishPlans||={};state.wishPlans[v]=wishStarterSteps(v).map(text=>({text,done:false}));document.getElementById('wishInput').value='';save();renderWishes();renderOverview()}};
-document.getElementById('saveJournal').onclick=()=>{const textValue=document.getElementById('journalInput').value.trim();if(!textValue){toast('Добавь пару слов о своём состоянии');return}state.journal.unshift({mood:document.getElementById('moodInput').value,energy:Number(document.getElementById('energyInput').value),text:textValue,date:new Date().toLocaleDateString('ru-RU'),createdAt:Date.now(),wheelScores:{...(state.wheelScores||{})}});document.getElementById('journalInput').value='';save();renderJournal();toast('Запись сохранена')};
+document.getElementById('saveJournal').onclick=()=>{const input=document.getElementById('journalInput'),textValue=input.value.trim();if(!textValue){toast('Добавь пару слов о своём состоянии');return}const entry={mood:document.getElementById('moodInput').value,energy:Number(document.getElementById('energyInput').value),text:textValue,date:new Date().toLocaleDateString('ru-RU'),createdAt:Date.now(),wheelScores:{...(state.wheelScores||{})}};state.journal.unshift(entry);if(!save()){state.journal=state.journal.filter(item=>item!==entry);return}input.value='';renderJournal();renderDailyContext();toast('Запись сохранена')};
 document.getElementById('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='milana-life-space-backup.json';a.click();URL.revokeObjectURL(u)};
 document.getElementById('importBtn').onclick=()=>document.getElementById('fileInput').click();
 document.getElementById('fileInput').onchange=async e=>{
@@ -1160,11 +1967,25 @@ function activateAboutTab(id){
  const panel=document.getElementById('about-'+id);
  if(!button||!panel)return;
  document.querySelectorAll('#aboutTabs [data-about]').forEach(x=>{const active=x===button;x.classList.toggle('active',active);x.setAttribute('aria-selected',String(active));});
- document.querySelectorAll('#page-about .about-panel').forEach(x=>x.classList.toggle('active',x===panel));
+ document.querySelectorAll('#page-about .about-panel').forEach(x=>{const active=x===panel;x.classList.toggle('active',active);x.hidden=!active;});
  viewState.aboutTab=id;
  if(id==='genealogy')renderGenealogy();
  try{setLocalStorageSafely(VIEW_KEY,JSON.stringify(viewState))}catch(e){}
 }
+
+// Daily context shortcut: open About → Genealogy and scroll to its panel.
+document.addEventListener('click', event => {
+ const button = event.target?.closest?.('[data-goto="about-genealogy"]');
+ if (!button) return;
+ event.preventDefault();
+ event.stopPropagation();
+ goto('about');
+ activateAboutTab('genealogy');
+ requestAnimationFrame(() => {
+  const target = document.getElementById('about-genealogy');
+  if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+ });
+}, true);
 document.getElementById('aboutTabs')?.addEventListener('click',e=>{
  const button=e.target.closest('button[data-about]');
  if(!button)return;
@@ -1207,22 +2028,21 @@ function renderAboutFields(){
  let changed=false;
  document.querySelectorAll('[data-about-field]').forEach(el=>{
   const key=el.dataset.aboutField;
-  if((state.about[key]===undefined||state.about[key]==='')&&ABOUT_PROFILE_DEFAULTS[key]){state.about[key]=ABOUT_PROFILE_DEFAULTS[key];changed=true}
-  el.value=state.about[key]||'';
+  if(state.about[key]===undefined&&ABOUT_PROFILE_DEFAULTS[key]){state.about[key]=ABOUT_PROFILE_DEFAULTS[key];changed=true}
+  el.value=state.about[key]??'';
   const commitAboutValue=()=>{state.about||={};state.about[key]=el.value;save()};
-  let aboutSaveTimer=null;
-  el.addEventListener('input',()=>{
+  el.oninput=()=>{
    state.about||={};state.about[key]=el.value;
-   clearTimeout(aboutSaveTimer);
-   aboutSaveTimer=setTimeout(commitAboutValue,350);
-  });
-  el.addEventListener('change',()=>{clearTimeout(aboutSaveTimer);commitAboutValue()});
+   clearTimeout(el._aboutSaveTimer);
+   el._aboutSaveTimer=setTimeout(commitAboutValue,350);
+  };
+  el.onchange=()=>{clearTimeout(el._aboutSaveTimer);commitAboutValue()};
  });
  if(changed)save();
 }
 renderAboutFields();
 if(viewState.aboutTab)activateAboutTab(viewState.aboutTab);
-document.getElementById('financeYear').value=state.uiSettings?.financeYear||String(new Date().getFullYear());document.getElementById('financeMonth').value=state.uiSettings?.financeMonth||String(new Date().getMonth()+1).padStart(2,'0');document.getElementById('financeDate').value=new Date().toISOString().slice(0,10);financeOptions();renderFinance();if(state.uiSettings?.financePrivacy){document.getElementById('page-finance').classList.add('privacy-on');document.getElementById('toggleFinancePrivacy').textContent='Показать суммы'}document.getElementById('financeDisplayCurrency').value=financeDisplayCurrency;document.getElementById('financeBaseCurrency').textContent='Итоги в '+financeDisplayCurrency;document.getElementById('savingsCurrencyLabel').textContent=financeDisplayCurrency;lastTransactionCurrency=document.getElementById('financeTransactionCurrency').value;loadCBRRates().then(()=>refreshOperationDateRate(false));
+document.getElementById('financeYear').value=state.uiSettings?.financeYear||String(new Date().getFullYear());document.getElementById('financeMonth').value=state.uiSettings?.financeMonth||String(new Date().getMonth()+1).padStart(2,'0');document.getElementById('financeDate').value=localISODate();financeOptions();renderFinance();if(state.uiSettings?.financePrivacy){document.getElementById('page-finance').classList.add('privacy-on');document.getElementById('toggleFinancePrivacy').textContent='Показать суммы'}document.getElementById('financeDisplayCurrency').value=financeDisplayCurrency;document.getElementById('financeBaseCurrency').textContent='Итоги в '+financeDisplayCurrency;document.getElementById('savingsCurrencyLabel').textContent=financeDisplayCurrency;lastTransactionCurrency=document.getElementById('financeTransactionCurrency').value;loadCBRRates().then(()=>refreshOperationDateRate(false));
 /* Restore the last open section, its scroll position and inner settings after the UI is ready. */
 if(viewState.aboutTab){const aboutBtn=document.querySelector('[data-about="'+viewState.aboutTab+'"]');if(aboutBtn)aboutBtn.click()}
-const rememberedPage=document.getElementById('page-'+viewState.page)?viewState.page:(viewState.page==='genealogy'?'about':'overview');document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+rememberedPage));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===rememberedPage));document.getElementById('crumb').textContent='LIFE SPACE / '+({overview:'ОБЗОР',map:'MIND MAP',calendar:'КАЛЕНДАРЬ',finance:'ФИНАНСЫ',notes:'ЗАМЕТКИ',wishes:'ЖЕЛАНИЯ',journal:'ДНЕВНИК',stats:'СТАТИСТИКА',archive:'АРХИВ',about:'ОБО МНЕ',genealogy:'РОДОСЛОВНАЯ'}[rememberedPage]||rememberedPage).toUpperCase();if(rememberedPage==='map')drawMap();if(viewState.financeDisplayCurrency&&cbrRates[viewState.financeDisplayCurrency]){financeDisplayCurrency=viewState.financeDisplayCurrency;document.getElementById('financeDisplayCurrency').value=financeDisplayCurrency;renderFinance()}requestAnimationFrame(()=>restoreScrollForPage(rememberedPage));
+const rememberedPage=document.getElementById('page-'+viewState.page)?viewState.page:(viewState.page==='genealogy'?'about':'overview');document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+rememberedPage));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===rememberedPage));document.getElementById('crumb').textContent='LIFE SPACE / '+({overview:'ОБЗОР',map:'MIND MAP',calendar:'КАЛЕНДАРЬ',finance:'ФИНАНСЫ',notes:'ЗАМЕТКИ',wishes:'ЖЕЛАНИЯ',journal:'ДНЕВНИК',stats:'СТАТИСТИКА',archive:'АРХИВ',about:'ОБО МНЕ',relationships:'ОТНОШЕНИЯ',health:'ЗДОРОВЬЕ',projects:'ПРОЕКТЫ',inner:'ВНУТРЕННЯЯ ОПОРА',genealogy:'РОДОСЛОВНАЯ И ДНК'}[rememberedPage]||rememberedPage).toUpperCase();if(rememberedPage==='map')drawMap();if(viewState.financeDisplayCurrency&&cbrRates[viewState.financeDisplayCurrency]){financeDisplayCurrency=viewState.financeDisplayCurrency;document.getElementById('financeDisplayCurrency').value=financeDisplayCurrency;renderFinance()}requestAnimationFrame(()=>restoreScrollForPage(rememberedPage));
