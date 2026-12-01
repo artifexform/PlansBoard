@@ -160,13 +160,37 @@ const DEFAULT_GENEALOGY = {
  }
 };
 
-const initial={genealogyVersion:2,genealogy:structuredClone(DEFAULT_GENEALOGY),branches,events:[{title:'Тусовка',detail:'План: пойти, если хочется и позволяет самочувствие',date:'2026-12-05'},{title:'Подготовка к поездке',detail:'Билеты, хостелы, страховка',date:'2027-01-15'}],notes:[],wishes:['Свой дом во Владивостоке','Зимовка во Вьетнаме на 4–5 месяцев','Студия дизайна: карточки и шаблоны','Финансовая свобода и доход 200 000+ ₽'],journal:[],transactions:[],financeConfig:{openingBalance:679611},done:[]};
+const DEFAULT_INNER_CORE={
+ code:[
+  {principle:"Осмотрительность",meaning:"Не раскрывать каждую мысль без необходимости"},
+  {principle:"Разумность",meaning:"Не идти за неразумными желаниями"},
+  {principle:"Простота",meaning:"Быть открытой, но не терять достоинства"},
+  {principle:"Верность",meaning:"Беречь проверенных друзей"},
+  {principle:"Умеренность",meaning:"Не тратить силы на бессмысленные конфликты"},
+  {principle:"Доброжелательность",meaning:"Сохранять хорошие отношения с людьми"},
+  {principle:"Сдержанность",meaning:"Не осуждать поспешно"},
+  {principle:"Финансовая грамотность",meaning:"Жить по средствам, избегать ненужных долгов"},
+  {principle:"Самоуважение",meaning:"Не предавать собственные убеждения"}
+ ],
+ centralThought:"Я не жду, когда жизнь начнётся. Я сама её создаю. Я берегу свою энергию, выбираю людей осознанно, не предаю собственные желания и отвечаю за свои решения.",
+ drains:["Говорить «да», когда хочется сказать «нет»","Подавлять эмоции и слёзы","Не отдыхать","Терпеть без понимания цели","Обижаться вместо того, чтобы просить","Заниматься чужими делами","Общение с неинтересными людьми","Негативное окружение","Сплетни","Нелюбимая работа","Жизнь в страхе","Ожидание, что кто-то изменит жизнь","Обесценивание себя"],
+ restores:["Знакомство с новыми людьми","Получение знаний","Путешествия","Преодоление страхов","Новые впечатления","Прогулки без цели","Творчество","Поддерживающее окружение","Забота о теле (баня, бассейн, практики)","Освобождение пространства","Эмоциональное освобождение","Умение говорить «нет» и «да» по желанию","Деятельность, которая интересна"],
+ ideasBank:[]
+};
+const initial={genealogyVersion:2,genealogy:structuredClone(DEFAULT_GENEALOGY),innerCore:structuredClone(DEFAULT_INNER_CORE),branches,events:[{title:'Тусовка',detail:'План: пойти, если хочется и позволяет самочувствие',date:'2026-12-05'},{title:'Подготовка к поездке',detail:'Билеты, хостелы, страховка',date:'2027-01-15'}],notes:[],wishes:['Свой дом во Владивостоке','Зимовка во Вьетнаме на 4–5 месяцев','Студия дизайна: карточки и шаблоны','Финансовая свобода и доход 200 000+ ₽'],journal:[],transactions:[],financeConfig:{openingBalance:679611},done:[]};
 let state=load(),activeModal=null,scale=Number(state.uiSettings?.mapScale)||.72,tx=Number(state.uiSettings?.mapX)||0,ty=Number(state.uiSettings?.mapY)||0;
 let cbrRates={RUB:1},cbrRateDate="",financeDisplayCurrency=state.financeConfig?.displayCurrency||"RUB",lastTransactionCurrency="RUB";
 state.financeConfig ||= {openingBalance:679611};state.financeConfig.savingsPots ||= [];state.financeConfig.savingsMoves ||= [];
 function normalizeState(x){
  if(!x||!Array.isArray(x.branches))return null;
  if(Number(x.genealogyVersion || 0) < 2){x.genealogy=structuredClone(DEFAULT_GENEALOGY);x.genealogyVersion=2;}else{x.genealogy=x.genealogy&&typeof x.genealogy==='object'?x.genealogy:structuredClone(DEFAULT_GENEALOGY);}
+ x.innerCore=x.innerCore&&typeof x.innerCore==='object'?x.innerCore:structuredClone(DEFAULT_INNER_CORE);
+ x.innerCore.code=Array.isArray(x.innerCore.code)?x.innerCore.code:structuredClone(DEFAULT_INNER_CORE.code);
+ x.innerCore.drains=Array.isArray(x.innerCore.drains)?x.innerCore.drains:structuredClone(DEFAULT_INNER_CORE.drains);
+ x.innerCore.restores=Array.isArray(x.innerCore.restores)?x.innerCore.restores:structuredClone(DEFAULT_INNER_CORE.restores);
+ x.innerCore.centralThought=typeof x.innerCore.centralThought==='string'?x.innerCore.centralThought:DEFAULT_INNER_CORE.centralThought;
+ x.innerCore.ideasBank=Array.isArray(x.innerCore.ideasBank)?x.innerCore.ideasBank.map((idea,i)=>typeof idea==='string'?{id:'idea-'+i+'-'+Date.now(),text:idea,status:'Идея'}:{id:idea.id||'idea-'+i+'-'+Date.now(),text:String(idea.text||''),status:['Идея','Проект','Отложено'].includes(idea.status)?idea.status:'Идея'}):[];
+
  x._smartFocusMigratedAt=Number(x._smartFocusMigratedAt)||Date.now();
  x.branches=x.branches.map(b=>({...b,createdAt:Number(b.createdAt)||x._smartFocusMigratedAt,deadline:b.deadline||b.dueDate||b.targetDate||null,items:Array.isArray(b.items)?b.items.map(it=>Array.isArray(it)?{title:it[0]||'',note:it[1]||'',done:false,subtasks:[]}:({...it,title:it?.title||it?.name||'',note:it?.note||'',done:!!it?.done,subtasks:Array.isArray(it?.subtasks)?it.subtasks.map(sub=>typeof sub==='string'?{title:sub,done:false}:{...sub,title:sub?.title||sub?.name||'',done:!!sub?.done}):[]})):[]}));
  x.events=Array.isArray(x.events)?x.events:[];
@@ -266,7 +290,7 @@ function goto(p){
  persistView();
  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));
  document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));
- document.getElementById('crumb').textContent='LIFE SPACE / '+({overview:'ОБЗОР',map:'КОЛЕСО ЖИЗНИ',calendar:'КАЛЕНДАРЬ',finance:'ФИНАНСЫ',notes:'ЗАМЕТКИ',wishes:'ЖЕЛАНИЯ',journal:'ДНЕВНИК',stats:'СТАТИСТИКА',archive:'АРХИВ',about:'ОБО МНЕ',genealogy:'РОДОСЛОВНАЯ И ДНК'}[p]||p).toUpperCase();
+ document.getElementById('crumb').textContent='LIFE SPACE / '+({overview:'ОБЗОР',map:'КОЛЕСО ЖИЗНИ',calendar:'КАЛЕНДАРЬ',finance:'ФИНАНСЫ',notes:'ЗАМЕТКИ',wishes:'ЖЕЛАНИЯ',journal:'ДНЕВНИК',stats:'СТАТИСТИКА',archive:'АРХИВ',about:'ОБО МНЕ',inner:'ВНУТРЕННЯЯ ОПОРА',genealogy:'РОДОСЛОВНАЯ И ДНК'}[p]||p).toUpperCase();
  viewState.page=p;
  if(p==='map')drawMap();if(p==='journal')requestAnimationFrame(()=>renderJournal());if(p==='about')renderGenealogy();
  try{setLocalStorageSafely(VIEW_KEY,JSON.stringify(viewState))}catch(e){}
@@ -275,6 +299,7 @@ function goto(p){
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>goto(b.dataset.page));
 
 
+document.getElementById('innerTabs')?.addEventListener('click',e=>{const button=e.target.closest('[data-inner-tab]');if(button)activateInnerTab(button.dataset.innerTab)});
 document.getElementById('genealogyTabs')?.addEventListener('click',e=>{const button=e.target.closest('[data-genealogy-tab]');if(button)activateGenealogyTab(button.dataset.genealogyTab)});
 document.getElementById('genealogyHealthReveal')?.addEventListener('click',()=>{genealogyHealthRevealed=!genealogyHealthRevealed;renderGenealogy()});
 document.getElementById('smartQuickTaskForm')?.addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('smartQuickTaskInput'),title=input?.value.trim();if(!title)return;state.quickTasks ||= [];state.quickTasks.push({id:'qt'+Date.now(),title,done:false,isPinned:false,createdAt:Date.now()});input.value='';save();renderSmartFocus()});
@@ -1035,7 +1060,30 @@ function activateGenealogyTab(id){
  renderGenealogy();
 }
 
-function renderAll(){renderOverview();renderMap();renderEvents();renderTransactions();renderNotes();renderWishes();renderJournal();renderStats();renderArchive();renderGenealogy()}
+
+function renderInnerCore(){
+ const core=state.innerCore||DEFAULT_INNER_CORE;
+ const codeHost=document.getElementById('innerCodeContent');
+ if(codeHost)codeHost.innerHTML='<blockquote class="inner-central-thought">“'+esc(core.centralThought||'')+'”</blockquote><div class="inner-code-grid">'+(core.code||[]).map((item,i)=>'<article class="inner-code-card"><span class="inner-code-number">'+String(i+1).padStart(2,'0')+'</span><div><h3>'+esc(item.principle||'')+'</h3><p>'+esc(item.meaning||'')+'</p></div></article>').join('')+'</div>';
+ const energyHost=document.getElementById('innerEnergyContent');
+ if(energyHost)energyHost.innerHTML='<div class="inner-energy-grid"><section class="inner-energy-card drains"><h2>Что истощает</h2><ul>'+(core.drains||[]).map(x=>'<li class="inner-drain-item">'+esc(x)+'</li>').join('')+'</ul></section><section class="inner-energy-card restores"><h2>Что наполняет</h2><ul>'+(core.restores||[]).map(x=>'<li class="inner-restore-item">'+esc(x)+'</li>').join('')+'</ul></section></div>';
+ const ideasHost=document.getElementById('innerIdeasContent');
+ if(ideasHost){
+  const ideas=core.ideasBank||[];
+  ideasHost.innerHTML='<form class="inner-idea-form" id="innerIdeaForm"><input id="innerIdeaInput" maxlength="240" required placeholder="Записать новую идею…" aria-label="Новая идея"><button class="btn primary" type="submit">＋ Добавить</button></form><div class="inner-ideas-list">'+(ideas.length?ideas.map(idea=>'<article class="inner-idea-item" data-idea-id="'+esc(idea.id)+'"><span class="inner-idea-text">'+esc(idea.text)+'</span><select class="inner-idea-status" data-idea-status="'+esc(idea.id)+'" aria-label="Статус идеи"><option'+(idea.status==='Идея'?' selected':'')+'>Идея</option><option'+(idea.status==='Проект'?' selected':'')+'>Проект</option><option'+(idea.status==='Отложено'?' selected':'')+'>Отложено</option></select><button type="button" class="inner-idea-delete" data-idea-delete="'+esc(idea.id)+'" aria-label="Удалить идею">×</button></article>').join(''):'<p class="inner-ideas-empty">Банк пока пуст. Добавь сюда мысль, к которой захочется вернуться.</p>')+'</div>';
+  const form=document.getElementById('innerIdeaForm');
+  form?.addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('innerIdeaInput'),value=input?.value.trim();if(!value)return;state.innerCore ||= structuredClone(DEFAULT_INNER_CORE);state.innerCore.ideasBank ||= [];state.innerCore.ideasBank.unshift({id:'idea-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),text:value,status:'Идея'});save();renderInnerCore();document.getElementById('innerIdeaInput')?.focus()});
+  ideasHost.querySelectorAll('[data-idea-delete]').forEach(button=>button.addEventListener('click',()=>{state.innerCore.ideasBank=(state.innerCore.ideasBank||[]).filter(x=>x.id!==button.dataset.ideaDelete);save();renderInnerCore()}));
+  ideasHost.querySelectorAll('[data-idea-status]').forEach(select=>select.addEventListener('change',()=>{const idea=state.innerCore.ideasBank.find(x=>x.id===select.dataset.ideaStatus);if(!idea)return;idea.status=select.value;save();renderInnerCore()}));
+ }
+}
+function activateInnerTab(id){
+ if(!['code','energy','ideas'].includes(id))return;
+ document.querySelectorAll('#innerTabs [data-inner-tab]').forEach(button=>{const active=button.dataset.innerTab===id;button.classList.toggle('active',active);button.setAttribute('aria-selected',String(active))});
+ document.querySelectorAll('#page-inner .inner-panel').forEach(panel=>{const active=panel.id==='inner-panel-'+id;panel.classList.toggle('active',active);panel.hidden=!active});
+}
+
+function renderAll(){renderOverview();renderMap();renderEvents();renderTransactions();renderNotes();renderWishes();renderJournal();renderStats();renderArchive();renderGenealogy();renderInnerCore()}
 function openModal(type,branchId,sphereId){activeModal={type,branchId,sphereId};document.getElementById('modalForm').reset();document.getElementById('modalTitle').textContent=({branch:'Новое направление',task:'Новая задача',event:'Новое событие',transaction:'Новая финансовая запись'}[type]);const dateInput=document.getElementById('modalDate');const dateLabel=document.getElementById('modalDateWrap').querySelector('label');dateInput.type=type==='transaction'?'number':'date';dateInput.placeholder=type==='transaction'?'Сумма в рублях':'';dateLabel.textContent=type==='transaction'?'Сумма в рублях': 'Дата';document.getElementById('modalDateWrap').style.display=['branch','event','transaction'].includes(type)?'grid':'none';if(type==='branch')dateLabel.textContent='Дедлайн цели (необязательно)';const sphereWrap=document.getElementById('modalSphereWrap'),sphereSelect=document.getElementById('modalSphere');if(sphereWrap&&sphereSelect){sphereSelect.innerHTML=LIFE_AREAS.map(a=>'<option value="'+a.id+'">'+a.name+'</option>').join('');sphereWrap.hidden=type!=='branch';sphereWrap.style.display=type==='branch'?'grid':'none';if(sphereId)sphereSelect.value=sphereId;}document.getElementById('modal').classList.add('show')}
 function closeModal(){document.getElementById('modal').classList.remove('show');activeModal=null}
 document.getElementById('modalCancel').onclick=closeModal;document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
