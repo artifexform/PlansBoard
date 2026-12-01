@@ -1657,6 +1657,7 @@ function renderRelationships() {
  const host = document.getElementById('about-relationships-tab');
  if (!host) return;
  const data = state.relationships || (state.relationships = structuredClone(DEFAULT_RELATIONSHIPS));
+ renderIpppChecklist();
  const fillList = (items, icon, className) => (Array.isArray(items) ? items : []).map(item =>
   `<li><span class="relationship-list-icon" aria-hidden="true">${icon}</span><span>${esc(item)}</span></li>`
  ).join('');
@@ -1796,6 +1797,17 @@ relationshipsPage?.addEventListener('submit', event => {
 // ==========================================
 let activeHealthTab = 'vitamins';
 
+function renderIpppChecklist() {
+ const data = state.health || (state.health = structuredClone(DEFAULT_HEALTH));
+ const checklist = document.getElementById('healthIpppChecklist');
+ if (checklist) checklist.innerHTML = (data.ipppChecklist || []).map(item => {
+  const checked = (data.ipppDone || []).includes(item);
+  return `<label class="ippp-item ${checked?'is-done':''}"><input type="checkbox" data-ippp-item="${esc(item)}" ${checked?'checked':''}><span>${esc(item)}</span></label>`;
+ }).join('');
+ const progress = document.getElementById('relationshipIpppProgress');
+ if (progress) progress.textContent = `Отмечено: ${(data.ipppDone || []).length} из ${(data.ipppChecklist || []).length}`;
+}
+
 function renderHealth() {
  const host = document.getElementById('about-health-tab');
  if (!host) return;
@@ -1826,13 +1838,7 @@ function renderHealth() {
     <div class="medical-record-body"><ul>${(item.items || []).map(value => `<li>${esc(value)}</li>`).join('')}</ul>${item.note?`<p>${esc(item.note)}</p>`:''}</div>
    </details>`).join('') : '<p class="muted small">Записей пока нет.</p>';
  }
- const checklist = document.getElementById('healthIpppChecklist');
- if (checklist) checklist.innerHTML = (data.ipppChecklist || []).map((item,index) => {
-  const checked = (data.ipppDone || []).includes(item);
-  return `<label class="ippp-item ${checked?'is-done':''}"><input type="checkbox" data-ippp-item="${esc(item)}" ${checked?'checked':''}><span>${esc(item)}</span></label>`;
- }).join('');
- const progress = document.getElementById('relationshipIpppProgress');
- if (progress) progress.textContent = `Отмечено: ${(data.ipppDone || []).length} из ${(data.ipppChecklist || []).length}`;
+ renderIpppChecklist();
  const practices = document.getElementById('healthPractices');
  if (practices) practices.innerHTML = `
   <article class="card practice-card"><details><summary><div class="practice-icon">🧘</div><div class="practice-head"><div class="eyebrow">ФИЗИЧЕСКАЯ ПРАКТИКА</div><h3>Сурья Намаскар</h3><p class="muted small">Утренний ритуал, 12 положений, связь дыхания и движения</p></div></summary><div class="practice-content"><h4>Как выполнять</h4><ol><li>Пранамасана — стойка с молитвой, вдох</li><li>Хаста Уттанасана — прогиб назад, выдох</li><li>Хаста Пада Санасана — наклон вперёд, выдох</li><li>Ашва Санчаласана — выпад правой ногой назад, вдох</li><li>Дандасана — планка, задержка дыхания</li><li>Аштанга Намаскара — 8 точек касания, выдох</li><li>Бхуджангасана — кобра, вдох</li><li>Адхо Мукха Шванасана — собака мордой вниз, выдох</li><li>Ашва Санчаласана — выпад левой ногой вперёд, вдох</li><li>Хаста Пада Санасана — наклон вперёд, выдох</li><li>Хаста Уттанасана — прогиб назад, вдох</li><li>Пранамасана — стойка с молитвой, выдох</li></ol><p class="muted small">Начинай с 3–5 циклов, постепенно увеличивай до 12. Дыши носом, движение синхронно с дыханием. При боли, головокружении или ограничениях по здоровью остановись и согласуй практику со специалистом.</p></div></details></article>
