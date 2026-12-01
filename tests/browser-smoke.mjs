@@ -14,8 +14,8 @@ async function assertSidebarLayout(viewport, mode) {
   const dividers = page.locator('.nav-divider');
 
   const iconCount = await icons.count();
-  if (iconCount !== 11) {
-    throw new Error(`Expected 11 sidebar icon containers in ${mode}, found ${iconCount}`);
+  if (iconCount !== 6) {
+    throw new Error(`Expected 6 sidebar icon containers in ${mode}, found ${iconCount}`);
   }
 
   for (let index = 0; index < iconCount; index += 1) {
@@ -67,7 +67,7 @@ try {
 
   const navButtons = page.locator('.nav button[data-page]');
   const count = await navButtons.count();
-  if (count !== 11) throw new Error(`Expected 11 navigation buttons, found ${count}`);
+  if (count !== 6) throw new Error(`Expected 6 navigation buttons, found ${count}`);
 
   for (let index = 0; index < count; index += 1) {
     const button = navButtons.nth(index);
@@ -87,9 +87,27 @@ try {
     }
   }
 
-  await page.locator('.nav button[data-page="overview"]').click();
+  await page.locator('#homeLogo').click();
   await page.locator('#smartDailyContext').waitFor({ state: 'visible' });
   await page.locator('#smartFocusBlock').waitFor({ state: 'visible' });
+
+
+  await page.locator('[data-goto="about"][data-tab="journal-tab"]').first().click();
+  await page.locator('#about-journal-tab').waitFor({ state: 'visible' });
+  const firstSector = page.locator('#lifeWheel [data-sphere]').first();
+  if (!(await firstSector.count())) throw new Error('Wheel sectors were not rendered');
+  await firstSector.click();
+  await page.locator('#sphereDetailPanel').waitFor({ state: 'visible' });
+  if (!(await page.locator('#sphereDetailContent input[type="range"]').count())) throw new Error('Wheel score slider was not rendered');
+  await page.locator('#sphereDetailClose').click();
+  await page.locator('#sphereDetailPanel').waitFor({ state: 'hidden' });
+  await page.locator('#journalInput').fill('Автоматическая проверка сохранения записи.');
+  await page.locator('#saveJournal').click();
+  await page.locator('#journalList .journal-entry').first().waitFor();
+  await page.locator('.journal-history-card summary').click();
+  await page.locator('#journalInsights').waitFor();
+  const insightText = await page.locator('#journalInsights').innerText();
+  if (!insightText.includes('Аналитика включится') && !insightText.includes('среднего')) throw new Error('Journal insights did not render expected analytics text');
 
   await assertSidebarLayout({ width: 1440, height: 1000 }, 'desktop');
   await assertSidebarLayout({ width: 390, height: 844 }, 'mobile');
