@@ -1614,3 +1614,71 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
 .nav-divider-img { max-width: 80%; height: auto; opacity: 0.6; }
 .nav .nav-label { font-size: 10px !important; letter-spacing: 0.08em; color: var(--muted, #999); margin: 16px 0 8px 12px; opacity: 0.6; text-transform: uppercase; }
 .nav button .ico img { width: 24px; height: 24px; object-fit: contain; }
+
+
+/* FINAL FIX — keep the floral dividers visible and restore label hierarchy */
+.nav-title {
+  display: block !important;
+  margin: 0 0 10px 12px !important;
+  padding: 0 !important;
+  color: var(--muted, #999) !important;
+  font-size: 12px !important;
+  font-weight: 800;
+  letter-spacing: 0.12em !important;
+  opacity: 0.85 !important;
+  text-transform: uppercase;
+}
+
+.nav .nav-group .nav-label {
+  display: block !important;
+  margin: 12px 0 6px 12px !important;
+  padding: 0 !important;
+  color: var(--muted, #999) !important;
+  font-size: 9px !important;
+  font-weight: 700;
+  letter-spacing: 0.08em !important;
+  opacity: 0.65 !important;
+  text-transform: uppercase;
+}
+
+.nav-divider {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  margin: 12px 0;
+  padding: 0;
+  background: transparent !important;
+  opacity: 1;
+  text-align: center;
+  line-height: 0;
+}
+
+.nav-divider-img {
+  display: inline-block;
+  width: 80%;
+  max-width: 180px;
+  max-height: 20px;
+  height: auto;
+  object-fit: contain;
+  vertical-align: middle;
+  opacity: 0.6;
+}
+
+.nav button .ico img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+@media (max-width: 620px) {
+  .nav-title { display: none !important; }
+  .nav-divider {
+    flex: 0 0 1px;
+    width: 1px;
+    height: auto;
+    min-height: 42px;
+    margin: 3px 0;
+  }
+  .nav-divider-img { display: none; }
+}
