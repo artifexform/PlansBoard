@@ -15,8 +15,8 @@ async function assertSidebarLayout(viewport, mode) {
   const dividers = page.locator('.nav-divider');
 
   const iconCount = await icons.count();
-  if (iconCount !== 6) {
-    throw new Error(`Expected 6 sidebar icon containers in ${mode}, found ${iconCount}`);
+  if (iconCount !== 11) {
+    throw new Error(`Expected 11 sidebar icon containers in ${mode}, found ${iconCount}`);
   }
 
   for (let index = 0; index < iconCount; index += 1) {
