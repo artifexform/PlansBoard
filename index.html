@@ -170,7 +170,7 @@
   <div class="card-title"><h3>Синхронизация с Google</h3><span class="pill" id="googleStatus">Не подключён</span></div>
   <p class="muted small">События LIFE SPACE сохраняются локально в этом браузере. Синхронизация с Google Calendar временно отключена. Кнопки подключения скрыты, чтобы не создавать ложных ожиданий.</p>
   <div class="form-row" style="align-items:end"><div class="field" style="flex:1;min-width:220px;margin:0"><label for="googleClientId">Google OAuth Client ID</label><input id="googleClientId" placeholder="Синхронизация пока недоступна" disabled></div><button class="btn" id="saveGoogleClient" hidden disabled>Сохранить Client ID</button><button class="btn" id="googleRefresh">Обновить события</button></div>
-  <p class="muted small">Для подключения нужен OAuth Client ID типа Web application из Google Cloud Console, включённый Google Calendar API и адрес сайта в Authorized JavaScript origins.</p>
+  <p class="muted small">Настройки интеграции временно недоступны. Все события продолжают сохраняться в локальном календаре LIFE SPACE.</p>
  </div>
  <div class="card panel">
   <div class="card-title"><h3>Добавить событие</h3><span class="small muted">Локальный календарь LIFE SPACE</span></div>
@@ -211,7 +211,7 @@
  <section class="finance-section" aria-labelledby="financeQuickTitle">
   <div class="card panel finance-quick-card">
    
-   <div class="card-title"><h3>Быстрое добавление операции</h3><span class="small muted">Доход или расход</span></div>
+   <div class="card-title"><h3 id="financeQuickTitle">Быстрое добавление операции</h3><span class="small muted">Доход или расход</span></div>
    <form id="financeForm">
     <div class="field"><label for="financeType">Тип операции</label><select id="financeType"><option value="expense">Расход</option><option value="income">Доход</option></select></div>
     <div class="field"><label for="financeCategory">Категория</label><select id="financeCategory"></select></div>
