@@ -358,6 +358,7 @@
   <button type="button" data-relationship-tab="needs" role="tab" aria-selected="false">Мои потребности</button>
   <button type="button" data-relationship-tab="boundaries" role="tab" aria-selected="false">Границы</button>
   <button type="button" data-relationship-tab="rules" role="tab" aria-selected="false">Мои 5 правил</button>
+  <button type="button" data-relationship-tab="ippp" role="tab" aria-selected="false">Анализы для партнёра</button>
   <button type="button" data-relationship-tab="private" role="tab" aria-selected="false">Приватные блоки</button>
  </div>
  <section class="relationship-panel active" id="relationships-panel-partner" role="tabpanel">
@@ -371,6 +372,9 @@
  </section>
  <section class="relationship-panel" id="relationships-panel-rules" role="tabpanel" hidden>
   <div class="card relationship-list-card"><div class="relationship-section-head"><div class="eyebrow">МОЯ ОПОРА</div><h2>Мои 5 правил</h2><p class="muted small">Правила, которые я выбираю для собственного поведения.</p></div><ol id="relationshipRulesList" class="relationship-rules-list"></ol></div>
+ </section>
+ <section class="relationship-panel" id="relationships-panel-ippp" role="tabpanel" hidden>
+  <div class="card relationship-list-card"><div class="relationship-section-head"><div class="eyebrow">ДЛЯ ОБСУЖДЕНИЯ С ПАРТНЁРОМ</div><h2>Чек-лист анализов</h2><p class="muted small">Список обследований, которые стоит обсудить обоим перед началом близких отношений. Не заменяет консультацию врача.</p></div><div id="healthIpppChecklist" class="health-ippp-list"></div><div class="health-check-progress" id="healthIpppProgress"></div></div>
  </section>
  <section class="relationship-panel" id="relationships-panel-private" role="tabpanel" hidden>
   <div class="relationship-private-grid">
@@ -396,7 +400,6 @@
   <button class="active" type="button" data-health-tab="vitamins" role="tab" aria-selected="true">Витамины и минералы</button>
   <button type="button" data-health-tab="microbiota" role="tab" aria-selected="false">Микробиота</button>
   <button type="button" data-health-tab="archive" role="tab" aria-selected="false">Мой медархив</button>
-  <button type="button" data-health-tab="ippp" role="tab" aria-selected="false">Чек-лист ИППП</button>
   <button type="button" data-health-tab="practices" role="tab" aria-selected="false">Практики</button>
   <button type="button" data-health-tab="add" role="tab" aria-selected="false">Добавить запись</button>
  </div>
@@ -414,11 +417,6 @@
  <section class="health-panel" id="health-panel-archive" role="tabpanel" hidden>
   <div class="health-section-head"><div class="eyebrow">ИСТОРИЯ ЗДОРОВЬЯ</div><h2>Мой медархив</h2><p class="muted small">Сохраняй даты, названия обследований и результаты в одном месте.</p></div>
   <div id="healthMedicalArchive" class="health-medical-list"></div>
- </section>
- <section class="health-panel" id="health-panel-ippp" role="tabpanel" hidden>
-  <div class="health-section-head"><div class="eyebrow">ДЛЯ ОБСУЖДЕНИЯ С ВРАЧОМ</div><h2>Чек-лист ИППП</h2><p class="muted small">Отмечай выполненные пункты. Список не заменяет индивидуальный подбор обследований специалистом.</p></div>
-  <div id="healthIpppChecklist" class="health-ippp-list"></div>
-  <div class="health-check-progress" id="healthIpppProgress"></div>
  </section>
  <section class="health-panel" id="health-panel-practices" role="tabpanel" hidden>
   <div class="health-section-head"><div class="eyebrow">ПОВСЕДНЕВНАЯ ЗАБОТА</div><h2>Практики</h2><p class="muted small">Личные практики и заметки о питании.</p></div>
