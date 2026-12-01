@@ -184,22 +184,23 @@
   </form>
  </div>
  <div class="card"><div class="card-title"><h3>События и ближайшие даты</h3><span class="pill" id="calendarCount">0 событий</span></div><div id="eventsList"></div></div>
-</s<section class="page" id="page-finance">
-<div class="page-head"><div><div class="eyebrow">ЛИЧНЫЙ ФИНАНСОВЫЙ УЧЁТ</div><h1>Финансы</h1><p>Доходы, расходы, остатки, накопления и валютные операции.</p></div><div class="form-row"><button class="btn" id="toggleFinancePrivacy">Скрыть суммы</button><button class="btn" id="financeExport">Экспорт CSV</button><button class="btn primary" id="addTransaction">＋ Новая операция</button></div></div>
+</section>
+<section class="page" id="page-finance">
+ <div class="page-head"><div><div class="eyebrow">ЛИЧНЫЙ ФИНАНСОВЫЙ УЧЁТ</div><h1>Финансы</h1><p>Доходы, расходы, остатки, накопления и валютные операции.</p></div><div class="form-row"><button class="btn" id="toggleFinancePrivacy">Скрыть суммы</button><button class="btn" id="financeExport">Экспорт CSV</button><button class="btn primary" id="addTransaction">＋ Новая операция</button></div></div>
  <section class="finance-section" aria-labelledby="financePictureTitle">
   <div class="card-title"><h2 id="financePictureTitle">Моя финансовая картина</h2><span class="small muted">Выбранный месяц</span></div>
-<div class="grid finance-kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+  <div class="grid finance-kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">
   <div class="card"><div class="muted small">Доходы за выбранный месяц</div><div class="big-number finance-money" id="financeIncome">••••••</div><span class="small muted">Внесённые операции</span></div>
   <div class="card"><div class="muted small">Расходы за выбранный месяц</div><div class="big-number finance-money" id="financeExpense">••••••</div><span class="small muted">Внесённые операции</span></div>
   <div class="card"><div class="muted small">Текущий расчётный остаток</div><div class="big-number finance-money" id="financeBalance">••••••</div><span class="small muted">Доступно с учётом отложенных накоплений</span></div>
  </div>
-<div class="card panel" style="margin-top:16px">
+  <div class="card panel" style="margin-top:16px">
   <div class="card-title"><h3>Валюта и курсы</h3><span class="pill" id="cbrRateDate">Курс не загружен</span></div>
   <div class="form-row finance-filter"><div class="field"><label for="financeDisplayCurrency">Валюта отображения итогов</label><select id="financeDisplayCurrency"><option value="RUB">Российский рубль · RUB</option><option value="USD">Доллар США · USD</option><option value="EUR">Евро · EUR</option><option value="CNY">Китайский юань · CNY</option><option value="VND">Вьетнамский донг · VND</option><option value="THB">Тайский бат · THB</option><option value="GEL">Грузинский лари · GEL</option><option value="GBP">Фунт стерлингов · GBP</option></select></div><div class="field finance-actions"><label>&nbsp;</label><button class="btn" id="refreshCBR">Обновить курс ЦБ</button></div></div>
   <p class="muted small" id="cbrRateInfo">Загрузка официальных курсов Банка России. Дата курса будет показана рядом.</p>
   <p class="muted small">Официальный источник: <a href="https://www.cbr.ru/currency_base/" target="_blank" rel="noopener">Банк России</a>. JSON-зеркало данных: <a href="https://www.cbr-xml-daily.ru/" target="_blank" rel="noopener">cbr-xml-daily.ru</a>.</p>
  </div>
-<div class="card panel">
+  <div class="card panel">
   <div class="card-title"><h3>Период учёта</h3><span class="pill" id="financeBaseCurrency">Итоги в RUB</span></div>
   <div class="form-row finance-filter">
    <div class="field"><label for="financeYear">Год</label><select id="financeYear"><option>2026</option><option>2025</option><option>2024</option><option>2023</option><option>2022</option><option>2021</option></select></div>
@@ -208,8 +209,8 @@
  </div>
  </section>
  <section class="finance-section" aria-labelledby="financeQuickTitle">
-<div class="grid two-col finance-main-grid">
-  <div class="card">
+  <div class="card panel finance-quick-card">
+   
    <div class="card-title"><h3>Быстрое добавление операции</h3><span class="small muted">Доход или расход</span></div>
    <form id="financeForm">
     <div class="field"><label for="financeType">Тип операции</label><select id="financeType"><option value="expense">Расход</option><option value="income">Доход</option></select></div>
@@ -219,11 +220,12 @@
     <div class="field"><label for="financeComment">Комментарий / место / подробности</label><input id="financeComment" maxlength="180" placeholder="Например, продукты, супермаркет"></div>
     <button class="btn primary" type="submit">Сохранить операцию</button>
    </form>
+  
   </div>
  </section>
  <section class="finance-section" aria-labelledby="financeCategoriesTitle">
   <div class="card-title"><h2 id="financeCategoriesTitle">Категории и лимиты</h2><span class="small muted">Распределение расходов и доходов</span></div>
-<div class="card">
+  <div class="card">
    <div class="card-title"><h3>Итог выбранного месяца</h3><span class="pill" id="financePeriodLabel">Ноябрь 2026</span></div>
    <div class="metric-row"><span>Доходы</span><b id="monthIncome">0 ₽</b></div>
    <div class="metric-row"><span>Расходы</span><b id="monthExpense">0 ₽</b></div>
@@ -235,15 +237,14 @@
    <div class="divider" style="height:1px;background:var(--line);margin:16px 0"></div>
    <h3 style="font-size:15px">Доходы по категориям</h3><div id="financeIncomeCategoryTotals" class="finance-category-totals"></div>
   </div>
- </div>
-<div class="card panel">
+  <div class="card panel">
   <div class="card-title"><h3>Категории расходов и доходов</h3><span class="small muted">Справочник из твоего учёта</span></div>
   <div class="grid two-col"><div><div class="card-title"><h3 style="font-size:15px">Расходы</h3><button class="btn" type="button" id="addExpenseCategory">＋ Добавить</button></div><div id="expenseCategoryList" class="finance-category-list"></div></div><div><div class="card-title"><h3 style="font-size:15px">Доходы</h3><button class="btn" type="button" id="addIncomeCategory">＋ Добавить</button></div><div id="incomeCategoryList" class="finance-category-list"></div></div></div>
  </div>
  </section>
  <section class="finance-section" aria-labelledby="financeSavingsTitle">
   <div class="card-title"><h2 id="financeSavingsTitle">Накопления и копилки</h2></div>
-<div class="card panel">
+  <div class="card panel">
   <div class="card-title"><h3>Копилки и накопления</h3><span class="pill">Отдельно от доступного остатка</span></div>
   <p class="muted small">Переводи сюда свободные деньги: на подушку безопасности или крупную покупку. Сумма копилки вычитается из доступного остатка, а снятие возвращает её обратно. Можно создать несколько целей.</p>
   <div class="form-row finance-filter" style="align-items:end"><div class="field"><label for="savingsName">Название новой копилки</label><input id="savingsName" maxlength="60" placeholder="Например, Подушка безопасности"></div><div class="field finance-actions"><label>&nbsp;</label><button class="btn" id="addSavingsPot" type="button">＋ Создать копилку</button></div></div>
@@ -253,23 +254,20 @@
  </div>
  </section>
  <section class="finance-section" aria-labelledby="financeOperationsTitle">
-<div class="card panel">
-  <div class="card-title"><h3 id="financeOperationsTitle">История операций</h3><span class="small muted" id="financeOperationCount">0 записей</span></div>
+  <div class="card panel">
+  <div class="card-title"><h3>История операций</h3><span class="small muted" id="financeOperationCount">0 записей</span></div>
   <div class="finance-table-wrap"><table class="data-table finance-table"><thead><tr><th>Дата</th><th>Тип</th><th>Категория</th><th>Комментарий</th><th>Сумма</th><th></th></tr></thead><tbody id="financeOperations"></tbody></table></div>
  </div>
  </section>
  <details class="finance-history-details">
   <summary>Исторические данные из Excel и годовые сводки</summary>
-  <div class="finance-history-content">
-<div class="card panel">
+  <div class="finance-history-content"><div class="card panel">
   <div class="card-title"><h3>История по годам из Excel</h3><span class="pill">Данные перенесены из файла</span></div>
   <p class="muted small">Годовые итоги показаны так, как записаны в таблице. Это исторические сводные суммы, а не новые операции. Они не добавляются повторно к текущему остатку.</p>
   <div class="finance-table-wrap"><table class="data-table finance-table"><thead><tr><th>Год</th><th>Остаток на начало</th><th>Доходы за год</th><th>Расходы за год</th><th>Остаток на конец</th></tr></thead><tbody id="financeHistory"></tbody></table></div>
- </div>
-  </div>
+ </div></div>
  </details>
 </section>
-ection>
 <section class="page" id="page-notes">
  <div class="page-head"><div><div class="eyebrow">МЫСЛИ И ИДЕИ</div><h1>Голосовой блокнот</h1><p>Наговори мысль — распознавание речи превратит её в текст заметки.</p></div></div>
  <div class="card">
