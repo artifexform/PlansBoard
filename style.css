@@ -1474,3 +1474,104 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
     flex: 0 0 24px;
   }
 }
+
+
+/* FINAL SIDEBAR POLISH — compact spacing, quiet section labels, clear separators */
+.sidebar {
+  gap: 16px;
+}
+
+.nav {
+  gap: 0;
+}
+
+.nav-group {
+  gap: 3px;
+  margin: 0;
+}
+
+.nav-group .nav-label {
+  display: block !important;
+  margin: 8px 0 4px;
+  padding: 0 11px;
+  color: #a99da0;
+  font: 800 8px/1.35 Manrope, Arial, sans-serif;
+  letter-spacing: .13em;
+}
+
+.nav-group:first-child .nav-label {
+  display: none !important;
+}
+
+.nav-divider {
+  display: block;
+  width: calc(100% - 20px);
+  height: 1px;
+  min-height: 1px;
+  margin: 7px 10px;
+  background: #e9dfda;
+  opacity: .9;
+}
+
+.nav-group > button {
+  min-height: 39px;
+  padding: 9px 11px;
+  gap: 10px;
+}
+
+.nav-group > button .ico {
+  display: inline-flex;
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  font-size: 16px;
+}
+
+.nav-group > button .ico img {
+  display: block;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+.nav-group > button .nav-text {
+  min-width: 0;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+@media (max-width: 620px) {
+  .sidebar { gap: 12px; }
+  .nav { gap: 7px; }
+  .nav-group { gap: 3px; }
+  .nav-group .nav-label {
+    margin: 2px 0 4px;
+    padding: 0 8px;
+    font-size: 8px;
+  }
+  .nav-divider {
+    flex: 0 0 1px;
+    width: 1px;
+    height: auto;
+    min-height: 42px;
+    margin: 3px 0;
+  }
+  .nav-group > button {
+    min-height: 36px;
+    padding: 5px 8px;
+    gap: 6px;
+  }
+  .nav-group > button .ico {
+    flex-basis: 24px;
+    width: 24px;
+    height: 24px;
+  }
+  .nav-group > button .ico img {
+    width: 19px;
+    height: 19px;
+  }
+  .nav-group > button .nav-text { font-size: 9px; }
+}
