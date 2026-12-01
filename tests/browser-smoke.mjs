@@ -1,4 +1,5 @@
 import { chromium } from 'playwright';
+import { readFile } from 'node:fs/promises';
 
 const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
@@ -91,6 +92,39 @@ try {
   await page.locator('#smartDailyContext').waitFor({ state: 'visible' });
   await page.locator('#smartFocusBlock').waitFor({ state: 'visible' });
 
+  // Verify a user-created task survives reload and backup export/import.
+  const taskTitle = `Проверка сохранения ${Date.now()}`;
+  await page.locator('#smartQuickTaskInput').fill(taskTitle);
+  await page.locator('#smartQuickTaskForm button[type="submit"]').click();
+  await page.locator('#smartFocusList').getByText(taskTitle, { exact: true }).waitFor({ state: 'visible' });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('#smartFocusList').getByText(taskTitle, { exact: true }).waitFor({ state: 'visible' });
+
+  const exportPromise = page.waitForEvent('download');
+  await page.locator('#exportBtn').click();
+  const backupDownload = await exportPromise;
+  if (backupDownload.suggestedFilename() !== 'milana-life-space-backup.json') {
+    throw new Error(`Unexpected backup filename: ${backupDownload.suggestedFilename()}`);
+  }
+  const backupPath = await backupDownload.path();
+  if (!backupPath) throw new Error('Backup export did not produce a downloadable file');
+  const backup = JSON.parse(await readFile(backupPath, 'utf8'));
+  if (!backup.quickTasks?.some(task => task.title === taskTitle)) {
+    throw new Error('Exported backup does not contain the saved quick task');
+  }
+
+  const importedTaskTitle = `Проверка импорта ${Date.now()}`;
+  backup.quickTasks.push({ id: `import-${Date.now()}`, title: importedTaskTitle, done: false, createdAt: Date.now() });
+  await page.locator('#fileInput').setInputFiles({
+    name: 'life-space-test-backup.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(backup))
+  });
+  await page.locator('#smartFocusList').getByText(importedTaskTitle, { exact: true }).waitFor({ state: 'visible' });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('#smartFocusList').getByText(importedTaskTitle, { exact: true }).waitFor({ state: 'visible' });
+
+
 
   await page.locator('.nav button[data-page="about"]').click();
   await page.locator('[data-about="journal-tab"]').click();
@@ -118,7 +152,7 @@ try {
     throw new Error(`Uncaught browser errors:\n${pageErrors.join('\n')}`);
   }
 
-  console.log('PASS: navigation, Overview, icon loading and 34×34 geometry, clean dividers, desktop/mobile sidebar layout; no uncaught page errors.');
+  console.log('PASS: navigation, Overview, quick-task persistence across reload, JSON backup export/import, icon loading and 34×34 geometry, clean dividers, desktop/mobile sidebar layout; no uncaught page errors.');
 } finally {
   await context.close();
   await browser.close();
