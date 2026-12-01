@@ -1458,7 +1458,16 @@ function renderWheel(updateControls=true){
  compactList.innerHTML=WHEEL_SPHERES.map((sp,i)=>`<button type="button" class="sphere-compact-item" data-sphere-open="${sp.id}" aria-label="Открыть оценку сферы ${sp.name}"><span class="sphere-name">${sp.name}</span><span class="sphere-score">${vals[i]}/10</span></button>`).join('');
  const panel=document.getElementById('sphereDetailPanel');
  const activeId=panel?.dataset.activeSphere;
- if(activeId&&panel&&!panel.hidden)showSphereDetail(activeId);
+ document.querySelectorAll('#sphereCompactList [data-sphere-open]').forEach(item=>item.classList.toggle('active',!panel?.hidden&&item.dataset.sphereOpen===activeId));
+ if(activeId&&panel&&!panel.hidden){
+  const current=Number(state.wheelScores[activeId]??5);
+  const range=document.querySelector('#sphereDetailRange[data-detail-sphere="'+activeId+'"]');
+  if(range&&document.activeElement!==range)range.value=current;
+  const output=document.getElementById('sphereDetailValue');
+  if(output)output.textContent=current+'/10';
+  const hint=document.getElementById('sphereDetailHint');
+  if(hint)hint.textContent=current<=3?'Сфера требует внимания':current<=6?'Есть пространство для улучшений':current<=8?'В целом устраивает':'Сейчас это твоя сильная сторона';
+ }
 }
 function showSphereDetail(sphereName){
  const sp=WHEEL_SPHERES.find(x=>x.id===sphereName||x.name===sphereName);
