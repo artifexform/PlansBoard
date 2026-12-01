@@ -1069,3 +1069,12 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
 .genealogy-health-sensitive{transition:filter .2s ease;user-select:none}.genealogy-health-sensitive.is-blurred{filter:blur(5px);pointer-events:none}
 .genealogy-health-list{display:flex;flex-wrap:wrap;gap:9px;list-style:none;padding:0;margin:16px 0}.genealogy-health-list li{padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#faf6f1;font-size:12px}.genealogy-health-note{font-size:12px;line-height:1.6;color:var(--muted)}
 @media(max-width:720px){.genealogy-family-grid{grid-template-columns:1fr}.genealogy-dna-summary{grid-template-columns:1fr}.genealogy-health-head{flex-direction:column}.genealogy-health-head .btn{width:100%}.genealogy-tabs{display:grid;grid-template-columns:1fr}.genealogy-tabs button{text-align:left}}
+
+
+/* Genealogy page: standalone navigation and privacy protection */
+#page-genealogy .genealogy-family-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#page-genealogy .genealogy-health-sensitive.is-blurred{filter:blur(6px);user-select:none;-webkit-user-select:none;pointer-events:none}
+#page-genealogy .genealogy-panel{animation:genealogyFade .22s ease}
+#page-genealogy .genealogy-confidence.genotek{background:#eee8fb;color:#7051a3}
+@keyframes genealogyFade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:720px){#page-genealogy .genealogy-family-grid{grid-template-columns:1fr}}
