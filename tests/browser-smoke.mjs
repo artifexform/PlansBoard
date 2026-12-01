@@ -147,7 +147,7 @@ try {
 
 
 
-  await page.locator('.nav button[data-page="about"]').click();
+  await page.locator('.nav button[data-page="about"]:not([data-tab])').click();
   await page.locator('[data-about="journal-tab"]').click();
   await page.locator('#about-journal-tab').waitFor({ state: 'visible' });
   const firstSector = page.locator('#lifeWheel [data-sphere]').first();
