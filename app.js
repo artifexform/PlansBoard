@@ -1106,8 +1106,11 @@ function setLifeAreaScore(id,value){
  save();
  /* Do not rebuild the range input while the user is dragging it. */
  renderWheel(false);
- const compact=document.querySelector('#sphereCompactList [data-sphere-open="'+id+'"] .sphere-score');
- if(compact)compact.textContent=state.wheelScores[id]+'/10';
+ const sphereCompactList=document.getElementById('sphereCompactList');
+ if(sphereCompactList){
+  const compact=sphereCompactList.querySelector('[data-sphere-open="'+id+'"] .sphere-score');
+  if(compact)compact.textContent=state.wheelScores[id]+'/10';
+ }
  const detail=document.querySelector('#sphereDetailRange[data-detail-sphere="'+id+'"]');
  if(detail&&document.activeElement!==detail)detail.value=state.wheelScores[id];
  const detailValue=document.getElementById('sphereDetailValue');
@@ -1441,8 +1444,8 @@ function renderWheel(updateControls=true){
  state.wheelScores ||= {};
  state.wheelNotes ||= {};
  const svg=document.getElementById('lifeWheel');
- const compactList=document.getElementById('sphereCompactList');
- if(!svg||!compactList)return;
+ const sphereCompactList=document.getElementById('sphereCompactList');
+ if(!svg)return;
  const cx=200,cy=200,R=124;
  const angles=WHEEL_SPHERES.map((_,i)=>-Math.PI/2+i*Math.PI/4);
  const pt=(r,a)=>[cx+Math.cos(a)*r,cy+Math.sin(a)*r];
@@ -1463,10 +1466,14 @@ function renderWheel(updateControls=true){
  const avg=vals.reduce((a,b)=>a+b,0)/vals.length;
  const average=document.getElementById('wheelAverage');if(average)average.textContent=avg.toFixed(1).replace('.',',')+'/10';
  const label=document.getElementById('wheelBalanceLabel');if(label)label.textContent=avg>=8?'Хороший баланс':avg>=6?'Есть точки роста':avg>=4?'Нужна поддержка сфер':'Время уделить себе внимание';
- compactList.innerHTML=WHEEL_SPHERES.map((sp,i)=>`<button type="button" class="sphere-compact-item" data-sphere-open="${sp.id}" aria-label="Открыть оценку сферы ${sp.name}"><span class="sphere-name">${sp.name}</span><span class="sphere-score">${vals[i]}/10</span></button>`).join('');
+ if(sphereCompactList){
+  sphereCompactList.innerHTML=WHEEL_SPHERES.map((sp,i)=>`<button type="button" class="sphere-compact-item" data-sphere-open="${sp.id}" aria-label="Открыть оценку сферы ${sp.name}"><span class="sphere-name">${sp.name}</span><span class="sphere-score">${vals[i]}/10</span></button>`).join('');
+  const panel=document.getElementById('sphereDetailPanel');
+  const activeId=panel?.dataset.activeSphere;
+  sphereCompactList.querySelectorAll('[data-sphere-open]').forEach(item=>item.classList.toggle('active',!panel?.hidden&&item.dataset.sphereOpen===activeId));
+ }
  const panel=document.getElementById('sphereDetailPanel');
  const activeId=panel?.dataset.activeSphere;
- document.querySelectorAll('#sphereCompactList [data-sphere-open]').forEach(item=>item.classList.toggle('active',!panel?.hidden&&item.dataset.sphereOpen===activeId));
  if(activeId&&panel&&!panel.hidden){
   const current=Number(state.wheelScores[activeId]??5);
   const range=document.querySelector('#sphereDetailRange[data-detail-sphere="'+activeId+'"]');
@@ -1490,13 +1497,16 @@ function showSphereDetail(sphereName){
  title.textContent=sp.name;
  if(eyebrow)eyebrow.textContent='МОЯ ОЦЕНКА · '+sp.short.toUpperCase();
  content.innerHTML=`<div class="sphere-detail-score"><label for="sphereDetailRange">Оценка сферы</label><output id="sphereDetailValue">${score}/10</output></div><input class="sphere-detail-range" id="sphereDetailRange" type="range" min="1" max="10" step="1" value="${score}" data-detail-sphere="${sp.id}" aria-label="Оценка сферы ${sp.name} от 1 до 10"><div class="sphere-hint" id="sphereDetailHint">${score<=3?'Сфера требует внимания':score<=6?'Есть пространство для улучшений':score<=8?'В целом устраивает':'Сейчас это твоя сильная сторона'}</div><div class="field" style="margin-top:16px"><label for="sphereDetailNote">Комментарий к сфере</label><textarea class="sphere-detail-note" id="sphereDetailNote" data-detail-note="${sp.id}" maxlength="1000" placeholder="Что сейчас происходит в этой сфере? Что хотелось бы изменить?">${esc(state.wheelNotes[sp.id]||'')}</textarea></div>`;
- document.querySelectorAll('#sphereCompactList [data-sphere-open]').forEach(item=>item.classList.toggle('active',item.dataset.sphereOpen===sp.id));
+ const sphereCompactList=document.getElementById('sphereCompactList');
+ if(sphereCompactList)sphereCompactList.querySelectorAll('[data-sphere-open]').forEach(item=>item.classList.toggle('active',item.dataset.sphereOpen===sp.id));
 }
 document.getElementById('sphereDetailClose')?.addEventListener('click',()=>{
  const panel=document.getElementById('sphereDetailPanel');if(panel){panel.hidden=true;delete panel.dataset.activeSphere}
- document.querySelectorAll('#sphereCompactList [data-sphere-open]').forEach(item=>item.classList.remove('active'));
+ const sphereCompactList=document.getElementById('sphereCompactList');
+ if(sphereCompactList)sphereCompactList.querySelectorAll('[data-sphere-open]').forEach(item=>item.classList.remove('active'));
 });
-document.getElementById('sphereCompactList')?.addEventListener('click',e=>{
+const sphereCompactList=document.getElementById('sphereCompactList');
+if(sphereCompactList)sphereCompactList.addEventListener('click',e=>{
  const item=e.target.closest('[data-sphere-open]');if(item)showSphereDetail(item.dataset.sphereOpen);
 });
 document.getElementById('sphereDetailContent')?.addEventListener('input',e=>{
