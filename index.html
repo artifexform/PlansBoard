@@ -19,6 +19,7 @@
   <button data-page="notes"><span class="ico"><img src="images/notes.png" alt=""></span><span class="nav-text">Идеи и заметки</span></button>
   <button data-page="journal"><span class="ico"><img src="images/journal.png" alt=""></span><span class="nav-text">Дневник</span></button>
   <button data-page="about"><span class="ico"><img src="images/about.png" alt=""></span><span class="nav-text">Обо мне</span></button>
+  <button data-page="genealogy"><span class="ico">🧬</span><span class="nav-text">Родословная</span></button>
   
  </nav></div>
  <div class="sidebar-bottom"><div class="cloud"><i class="dot"></i><span id="saveStatus">Сохранено на устройстве</span></div></div>
@@ -185,7 +186,7 @@
  <div class="page-head"><div><div class="eyebrow">ЛИЧНОЕ ДОСЬЕ</div><h1>Обо мне</h1><p>Моя история, особенности, стиль, ценности и то, куда я иду.</p></div></div>
  <div class="profile-hero"><div class="avatar">М</div><div><h2>Милана · @milana</h2><div class="muted small">Владивосток · удалённая работа · самозанятость · рост 159 см</div><div class="chips"><span class="chip">Дизайн</span><span class="chip">Фотография</span><span class="chip">Кондитерское дело</span><span class="chip">Маркетплейсы</span></div></div></div>
  <div class="about-tabs" id="aboutTabs">
-  <button class="active" data-about="career">Карьера</button><button data-about="character">Психотип и характер</button><button data-about="style">Архетип · стиль · цветотип</button><button data-about="relationships">Отношения</button><button data-about="values">Принципы и ценности</button><button data-about="life">Образ жизни</button><button data-about="interests">Интересы и развитие</button><button data-about="vision">Моё будущее</button><button data-about="genealogy">🌳 Родословная</button>
+  <button class="active" data-about="career">Карьера</button><button data-about="character">Психотип и характер</button><button data-about="style">Архетип · стиль · цветотип</button><button data-about="relationships">Отношения</button><button data-about="values">Принципы и ценности</button><button data-about="life">Образ жизни</button><button data-about="interests">Интересы и развитие</button><button data-about="vision">Моё будущее</button>
  </div>
  <div class="about-panel active" id="about-career">
   <div class="grid two-col">
@@ -223,8 +224,9 @@
   <div class="card"><h3>Моё будущее</h3><div class="field"><label>Через год</label><textarea data-about-field="visionYear" placeholder="Где живу, чем занимаюсь, как себя чувствую..."></textarea></div><div class="field"><label>Через три года</label><textarea data-about-field="visionThree" placeholder="Моя работа, доход, отношения, путешествия..."></textarea></div></div>
   <div class="card"><h3>Мои ориентиры</h3><div class="field"><label>Что я хочу сохранить в себе</label><textarea data-about-field="visionKeep" placeholder="Качества и интересы..."></textarea></div><div class="field"><label>Какой жизнью хочу жить</label><textarea data-about-field="visionLife" placeholder="Моя личная формула хорошей жизни..."></textarea></div></div>
  </div></div>
-<div class="about-panel" id="about-genealogy">
- <div class="page-head"><div><div class="eyebrow">СЕМЕЙНАЯ ИСТОРИЯ И ГЕНЕТИЧЕСКИЙ АРХИВ</div><h1>Моя Родословная</h1><p>Семейные линии, сведения из ДНК-отчёта и данные, которые ещё требуют проверки.</p></div></div>
+</section>
+<section class="page" id="page-genealogy">
+ <div class="page-head"><div><div class="eyebrow">СЕМЕЙНАЯ ИСТОРИЯ И ГЕНЕТИЧЕСКИЙ АРХИВ</div><h1>Родословная и ДНК</h1><p>Семейные линии, результаты ДНК-теста и сведения, которые требуют проверки.</p></div></div>
  <div class="genealogy-tabs" id="genealogyTabs" role="tablist" aria-label="Разделы родословной">
   <button class="active" type="button" data-genealogy-tab="family" role="tab" aria-selected="true">Семья и Архив</button>
   <button type="button" data-genealogy-tab="dna" role="tab" aria-selected="false">Результаты ДНК</button>
@@ -233,9 +235,10 @@
  <div class="genealogy-panel active" id="genealogy-family" role="tabpanel"><div id="genealogyFamilyContent" class="genealogy-family-grid"></div></div>
  <div class="genealogy-panel" id="genealogy-dna" role="tabpanel" hidden><div id="genealogyDnaContent"></div></div>
  <div class="genealogy-panel" id="genealogy-health" role="tabpanel" hidden>
-  <div class="card genealogy-health-card"><div class="genealogy-health-head"><div><div class="eyebrow">ПЕРСОНАЛЬНЫЕ ДАННЫЕ</div><h2>Генетические предрасположенности</h2><p class="muted small">Информация скрыта от случайного просмотра. Нажми кнопку, чтобы раскрыть список.</p></div><button class="btn primary" id="genealogyHealthReveal" type="button" aria-pressed="false">Показать данные</button></div><div id="genealogyHealthContent" class="genealogy-health-sensitive is-blurred"></div></div>
+  <div class="card genealogy-health-card"><div class="genealogy-health-head"><div><div class="eyebrow">ПЕРСОНАЛЬНЫЕ ДАННЫЕ</div><h2>Генетические предрасположенности</h2><p class="muted small">Информация скрыта от случайного просмотра. Нажми кнопку, чтобы раскрыть список.</p></div><button class="btn primary" id="genealogyHealthReveal" type="button" aria-pressed="false">🔒 Показать данные</button></div><div id="genealogyHealthContent" class="genealogy-health-sensitive is-blurred"></div></div>
  </div>
-</div></section>
+</section>
+
 
 </div></main></div>
 <div class="modal-backdrop" id="modal"><form class="modal" id="modalForm"><h2 id="modalTitle">Добавить</h2><div class="field"><label>Название</label><input id="modalName" required maxlength="160"></div><div class="field"><label>Подробности</label><textarea id="modalDetail"></textarea></div><div class="field" id="modalSphereWrap" hidden><label for="modalSphere">Сфера жизни</label><select id="modalSphere"></select></div><div class="field" id="modalDateWrap"><label>Дата (если нужна)</label><input id="modalDate" type="date"></div><div class="modal-actions"><button type="button" class="btn" id="modalCancel">Отмена</button><button class="btn primary">Сохранить</button></div></form></div>
