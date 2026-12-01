@@ -468,7 +468,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function goto(p,tab){
  persistView();
  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));
- document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));
+ document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p && (p!=='about' || (x.dataset.tab||'')===(tab||''))));
  const crumb=document.getElementById('crumb');
  if(crumb)crumb.textContent='LIFE SPACE / '+({overview:'ОБЗОР',map:'MIND MAP',calendar:'КАЛЕНДАРЬ',finance:'ФИНАНСЫ',notes:'ЗАМЕТКИ',wishes:'ЖЕЛАНИЯ',journal:'ДНЕВНИК',stats:'СТАТИСТИКА',archive:'АРХИВ',about:'ОБО МНЕ',relationships:'ОТНОШЕНИЯ',health:'ЗДОРОВЬЕ',projects:'ПРОЕКТЫ',inner:'ВНУТРЕННЯЯ ОПОРА',genealogy:'РОДОСЛОВНАЯ И ДНК'}[p]||p).toUpperCase();
  viewState.page=p;
@@ -482,7 +482,29 @@ function goto(p,tab){
  try{setLocalStorageSafely(VIEW_KEY,JSON.stringify(viewState))}catch(e){}
  restoreScrollForPage(p);
 }
-document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>goto(b.dataset.page));
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{goto(b.dataset.page,b.dataset.tab);if(window.matchMedia('(max-width: 620px)').matches)collapseMobileNavigation(true)});
+
+/* Mobile navigation collapse: presentation only; existing page/data storage is untouched. */
+const mobileNavToggle=document.getElementById('mobileNavToggle');
+const primaryNavigation=document.getElementById('primaryNavigation');
+function collapseMobileNavigation(collapsed){
+ const sidebar=document.querySelector('.sidebar');
+ if(!sidebar||!mobileNavToggle||!primaryNavigation)return;
+ sidebar.classList.toggle('mobile-nav-collapsed',!!collapsed);
+ mobileNavToggle.setAttribute('aria-expanded',String(!collapsed));
+ const label=mobileNavToggle.querySelector('.nav-toggle-text');
+ const icon=mobileNavToggle.querySelector('.nav-toggle-icon');
+ if(label)label.textContent=collapsed?'Открыть меню':'Свернуть меню';
+ if(icon)icon.textContent=collapsed?'⌃':'⌄';
+ try{localStorage.setItem('milanaMobileNavCollapsed',collapsed?'1':'0')}catch(error){}
+}
+if(mobileNavToggle){
+ let savedCollapsed=false;
+ try{savedCollapsed=localStorage.getItem('milanaMobileNavCollapsed')==='1'}catch(error){}
+ collapseMobileNavigation(savedCollapsed);
+ mobileNavToggle.addEventListener('click',()=>collapseMobileNavigation(!document.querySelector('.sidebar')?.classList.contains('mobile-nav-collapsed')));
+}
+
 
 
 document.getElementById('innerTabs')?.addEventListener('click',e=>{const button=e.target.closest('[data-inner-tab]');if(button)activateInnerTab(button.dataset.innerTab)});
