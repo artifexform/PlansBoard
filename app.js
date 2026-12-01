@@ -1212,7 +1212,16 @@ function lifeDiaryScore(){
 function financeYearBaseline(year){
  const config=state.financeConfig||{},entry=config.yearlyBalances?.[String(year)];
  if(entry&&typeof entry==='object')return {income:Number(entry.income??entry.baseIncome??0),expense:Number(entry.expense??entry.baseExpense??0),openingBalance:Number(entry.openingBalance??config.openingBalance??0)};
+ const imported=FINANCE_HISTORY.find(item=>String(item.year)===String(year));
+ if(imported)return {income:Number(imported.income||0),expense:Number(imported.expense||0),openingBalance:Number(imported.opening||0)};
  return {income:0,expense:0,openingBalance:Number(config.openingBalance??0)};
+}
+function importedMonthlyFinance(year,month){
+ if(String(year)!=='2026')return {income:0,expense:0,incomeByCategory:{},expenseByCategory:{}};
+ const index=Number(month)-1,incomeByCategory={},expenseByCategory={};
+ FINANCE_2026_INCOME.forEach(row=>{const value=Number(row[1]?.[index]||0);if(value)incomeByCategory[row[0]]=value});
+ FINANCE_2026_EXPENSES.forEach(row=>{const value=Number(row[1]?.[index]||0);if(value)expenseByCategory[row[0]]=value});
+ return {income:Object.values(incomeByCategory).reduce((a,b)=>a+b,0),expense:Object.values(expenseByCategory).reduce((a,b)=>a+b,0),incomeByCategory,expenseByCategory};
 }
 function lifeFinanceScore(){
  const year=String(new Date().getFullYear()),txs=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(year+'-'));
@@ -1425,7 +1434,8 @@ document.getElementById('addIncomeCategory').onclick=()=>addFinanceCategory('inc
 function isInternalSavingsTransfer(t){return !!(t&&(t.isSavingsTransfer||t.internalTransfer||t.type==='savings_transfer'||t.kind==='Перевод в копилку'||t.category==='Перевод в копилку'||t.category==='Пополнение копилки'));}
 function renderFinance(){
  const {year,month}=financePeriod(),items=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(year+'-'+month)).sort((a,b)=>a.date.localeCompare(b.date));
- const income=items.filter(t=>t.type==='income'||t.kind==='Доход').reduce((s,t)=>s+rubValue(t),0),expense=items.filter(t=>t.type!=='income'&&t.kind!=='Доход').reduce((s,t)=>s+rubValue(t),0);
+ const importedMonth=importedMonthlyFinance(year,month);
+ const income=importedMonth.income+items.filter(t=>t.type==='income'||t.kind==='Доход').reduce((s,t)=>s+rubValue(t),0),expense=importedMonth.expense+items.filter(t=>t.type!=='income'&&t.kind!=='Доход').reduce((s,t)=>s+rubValue(t),0);
  const yearItems=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(year+'-'));
  const baseline=financeYearBaseline(year),baseYearIncome=baseline.income,baseYearExpense=baseline.expense;
  const yearIncome=baseYearIncome+yearItems.filter(t=>t.type==='income'||t.kind==='Доход').reduce((s,t)=>s+rubValue(t),0),yearExpense=baseYearExpense+yearItems.filter(t=>t.type!=='income'&&t.kind!=='Доход').reduce((s,t)=>s+rubValue(t),0);
@@ -1433,9 +1443,9 @@ function renderFinance(){
  if(document.getElementById('financeOpening'))document.getElementById('financeOpening').textContent=money(opening);document.getElementById('financeIncome').textContent=money(income);document.getElementById('financeExpense').textContent=money(expense);document.getElementById('financeBalance').textContent=money(currentBalance);
  document.getElementById('monthIncome').textContent=money(income);document.getElementById('monthExpense').textContent=money(expense);document.getElementById('monthNet').textContent=money(income-expense);
  document.getElementById('financePeriodLabel').textContent=document.getElementById('financeMonth').selectedOptions[0].text+' '+year;
- document.getElementById('financeMonthHint').textContent=`За весь ${year} год внесено: доходы ${money(yearIncome)}, расходы ${money(yearExpense)}.`;
+ document.getElementById('financeMonthHint').textContent=`Включены перенесённые суммы из отчёта за ${year} год и новые операции. Итог за год: доходы ${money(yearIncome)}, расходы ${money(yearExpense)}.`;
  const max=Math.max(income,expense,1);document.getElementById('financeExpenseBar').style.width=Math.min(100,expense/max*100)+'%';
- const catTotals={},incomeCatTotals={};items.filter(t=>t.type!=='income'&&t.kind!=='Доход').forEach(t=>catTotals[t.category]=(catTotals[t.category]||0)+rubValue(t));items.filter(t=>t.type==='income'||t.kind==='Доход').forEach(t=>incomeCatTotals[t.category]=(incomeCatTotals[t.category]||0)+rubValue(t));
+ const catTotals={...importedMonth.expenseByCategory},incomeCatTotals={...importedMonth.incomeByCategory};items.filter(t=>t.type!=='income'&&t.kind!=='Доход').forEach(t=>catTotals[t.category]=(catTotals[t.category]||0)+rubValue(t));items.filter(t=>t.type==='income'||t.kind==='Доход').forEach(t=>incomeCatTotals[t.category]=(incomeCatTotals[t.category]||0)+rubValue(t));
  const catRoot=document.getElementById('financeCategoryTotals'),catRows=Object.entries(catTotals).sort((a,b)=>b[1]-a[1]);catRoot.innerHTML=catRows.length?catRows.map(([c,v])=>`<div class="finance-cat-row"><span>${esc(c)}</span><b>${money(v)}</b></div>`).join(''):'<span class="muted small">В этом месяце пока нет расходов.</span>';
  const incRoot=document.getElementById('financeIncomeCategoryTotals'),incRows=Object.entries(incomeCatTotals).sort((a,b)=>b[1]-a[1]);incRoot.innerHTML=incRows.length?incRows.map(([c,v])=>`<div class="finance-cat-row"><span>${esc(c)}</span><b>${money(v)}</b></div>`).join(''):'<span class="muted small">В этом месяце пока нет доходов.</span>';
  document.getElementById('financeOperationCount').textContent=items.length+' записей';
