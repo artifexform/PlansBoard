@@ -481,6 +481,14 @@ document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>goto(b.dataset
 
 
 document.getElementById('innerTabs')?.addEventListener('click',e=>{const button=e.target.closest('[data-inner-tab]');if(button)activateInnerTab(button.dataset.innerTab)});
+document.getElementById('genealogyFamilyContent')?.addEventListener('click',event=>{
+ const button=event.target.closest('[data-person-save]');if(!button)return;
+ const card=button.closest('[data-person-id]');if(!card)return;
+ state.genealogy ||= structuredClone(DEFAULT_GENEALOGY);state.genealogy.personDetails ||= {};
+ const values={};card.querySelectorAll('[data-person-field]').forEach(field=>{values[field.dataset.personField]=field.value.trim()});
+ state.genealogy.personDetails[card.dataset.personId]={years:values.years||'',birthplace:values.birthplace||'',profession:values.profession||'',notes:values.notes||''};
+ if(save())toast('Информация о родственнике сохранена');
+});
 document.getElementById('genealogyTabs')?.addEventListener('click',e=>{const button=e.target.closest('[data-genealogy-tab]');if(button)activateGenealogyTab(button.dataset.genealogyTab)});
 document.getElementById('genealogyHealthReveal')?.addEventListener('click',()=>{genealogyHealthRevealed=!genealogyHealthRevealed;renderGenealogy()});
 document.getElementById('smartQuickTaskForm')?.addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('smartQuickTaskInput'),title=input?.value.trim();if(!title)return;state.quickTasks ||= [];state.quickTasks.push({id:'qt'+Date.now(),title,done:false,isPinned:false,createdAt:Date.now()});input.value='';save();renderSmartFocus()});
@@ -1590,10 +1598,14 @@ function genealogyConfidenceBadge(confidence){
 function renderGenealogy(){
  const g=state.genealogy||DEFAULT_GENEALOGY,family=document.getElementById('genealogyFamilyContent');
  if(family){
-  const person=p=>'<div class="genealogy-person"><div><b>'+esc(p.name||'')+'</b><small>'+esc(p.role||'')+(p.note?' · '+esc(p.note):'')+'</small></div>'+genealogyConfidenceBadge(p.confidence)+'</div>';
-  const item=n=>'<div class="genealogy-person"><b>'+esc(n)+'</b>'+genealogyConfidenceBadge('unconfirmed')+'</div>';
-  const groups=[['Я',g.me?[g.me]:[],true],['Родители',g.parents||[]],['Отцовская линия',g.paternal||[]],['Материнская линия',g.maternal||[]]];
-  family.innerHTML=groups.map(([t,people,me])=>'<section class="card genealogy-group '+(me?'genealogy-me-card':'')+'"><h2>'+esc(t)+'</h2>'+people.map(person).join('')+'</section>').join('')+'<section class="card genealogy-group"><h2>Требует проверки</h2>'+(g.unconfirmed||[]).map(item).join('')+'</section><section class="card genealogy-group"><h2>Ветвь Лазаревых</h2>'+(g.lazarevBranch||[]).map(item).join('')+'</section>';
+  const details=g.personDetails||{},slug=value=>String(value||'person').toLowerCase().replace(/[^a-zа-яё0-9]+/gi,'-').replace(/^-|-$/g,'')||'person';
+  const person=(p,group,index)=>{const personId=p.id||group+'-'+slug(p.name)+'-'+index,fields=details[personId]||{};
+   return `<article class="card genealogy-person-card" data-person-id="${esc(personId)}"><details><summary><div class="person-head"><h3>${esc(p.name||'')}</h3>${genealogyConfidenceBadge(p.confidence)}</div><div class="person-role">${esc(p.role||'')}${p.note?' · '+esc(p.note):''}</div></summary><div class="person-details">
+    <div class="field"><label>Годы жизни</label><input type="text" placeholder="Например, 1930–2005" data-person-field="years" value="${esc(fields.years||'')}"></div><div class="field"><label>Место рождения</label><input type="text" placeholder="Город, область" data-person-field="birthplace" value="${esc(fields.birthplace||'')}"></div><div class="field"><label>Профессия</label><input type="text" placeholder="Кем работал" data-person-field="profession" value="${esc(fields.profession||'')}"></div><div class="field"><label>Заметки</label><textarea rows="3" placeholder="Воспоминания, факты, источники" data-person-field="notes">${esc(fields.notes||'')}</textarea></div><button class="btn primary" type="button" data-person-save>Сохранить</button>
+   </div></details></article>`;};
+  const rawPerson=(name,group,index)=>person({id:group+'-'+slug(name)+'-'+index,name,role:'Требуется уточнение',confidence:'unconfirmed'},group,index);
+  const groups=[['Я',g.me?[g.me]:[],true,'me'],['Родители',g.parents||[],false,'parents'],['Отцовская линия',g.paternal||[],false,'paternal'],['Материнская линия',g.maternal||[],false,'maternal']];
+  family.innerHTML=groups.map(([title,people,isMe,key])=>'<section class="card genealogy-group '+(isMe?'genealogy-me-card':'')+'"><h2>'+esc(title)+'</h2>'+people.map((p,index)=>person(p,key,index)).join('')+'</section>').join('')+'<section class="card genealogy-group"><h2>Требует проверки</h2>'+(g.unconfirmed||[]).map((name,index)=>rawPerson(name,'unconfirmed',index)).join('')+'</section><section class="card genealogy-group"><h2>Ветвь Лазаревых</h2>'+(g.lazarevBranch||[]).map((name,index)=>rawPerson(name,'lazarevBranch',index)).join('')+'</section>';
  }
  const dna=g.dna||{},host=document.getElementById('genealogyDnaContent');
  if(host){
@@ -1719,12 +1731,22 @@ function applyRelationshipPrivacy() {
 }
 
 function activateRelationshipTab(id) {
- if (!['partner','needs','boundaries','rules','private'].includes(id)) return;
+ if (!['partner','needs','boundaries','rules','ippp','private'].includes(id)) return;
  activeRelationshipTab = id;
  renderRelationships();
 }
 
 const relationshipsPage = document.getElementById('about-relationships-tab');
+relationshipsPage?.addEventListener('change',event => {
+ const checkbox = event.target.closest('[data-ippp-item]');
+ if (!checkbox) return;
+ state.health ||= structuredClone(DEFAULT_HEALTH);
+ const item = checkbox.dataset.ipppItem;
+ state.health.ipppDone ||= [];
+ if (checkbox.checked) { if (!state.health.ipppDone.includes(item)) state.health.ipppDone.push(item); }
+ else state.health.ipppDone = state.health.ipppDone.filter(value => value !== item);
+ if (save()) renderHealth();
+});
 relationshipsPage?.addEventListener('click', event => {
  const tab = event.target.closest('[data-relationship-tab]');
  if (tab) {
@@ -1779,11 +1801,11 @@ function renderHealth() {
  if (!host) return;
  const data = state.health || (state.health = structuredClone(DEFAULT_HEALTH));
  const vitamins = document.getElementById('healthVitamins');
- if (vitamins) vitamins.innerHTML = (data.vitamins || []).map(item => {
-  const note = esc(item.note || '');
-  const emphasized = note.replace(/(Разделять с кальцием(?: на 4-6 часов)?|Разделять с железом)/gi, '<strong>$1</strong>');
-  return `<article class="vitamin-card"><h3>${esc(item.name)}</h3><p>${emphasized}</p></article>`;
- }).join('');
+ if (vitamins) { vitamins.className = 'vitamins-grouped'; vitamins.innerHTML = `
+  <section class="card vitamin-group"><div class="vitamin-group-head"><div class="eyebrow">С ЕДОЙ · содержащей жиры</div><h3>Жирорастворимые</h3><p class="muted small">A, D3, E и K2 обычно принимают с пищей; индивидуальная схема зависит от показаний.</p></div><div class="vitamin-list"><div class="vitamin-item"><b>A</b><small>Зрение, кожа, иммунитет</small></div><div class="vitamin-item"><b>D3</b><small>Кости, иммунитет, настроение</small></div><div class="vitamin-item"><b>E</b><small>Антиоксидант, кожа</small></div><div class="vitamin-item"><b>K2</b><small>Свёртываемость, кости</small></div></div></section>
+  <section class="card vitamin-group"><div class="vitamin-group-head"><div class="eyebrow">ДЕНЬ · по индивидуальной схеме</div><h3>Водорастворимые · группа B</h3><p class="muted small">Потребность и дозировки зависят от питания, анализов и рекомендаций врача.</p></div><div class="vitamin-list"><div class="vitamin-item"><b>B1</b><small>Нервная система, энергия</small></div><div class="vitamin-item"><b>B2</b><small>Обмен веществ, кожа</small></div><div class="vitamin-item"><b>B6</b><small>Настроение, нервная система</small></div><div class="vitamin-item"><b>B9 (фолат)</b><small>Клеточное деление, кровь</small></div><div class="vitamin-item"><b>B12</b><small>Нервы, кровь, энергия</small></div></div></section>
+  <section class="card vitamin-group"><div class="vitamin-group-head"><div class="eyebrow">ПО ИНДИВИДУАЛЬНОЙ СХЕМЕ</div><h3>Минералы</h3><p class="muted small">Время приёма зависит от дозы, питания, лекарств и переносимости.</p></div><div class="vitamin-list"><div class="vitamin-item"><b>Магний (Mg)</b><small>Нервы, мышцы, сон</small></div><div class="vitamin-item"><b>Цинк (Zn)</b><small>Иммунитет, кожа, гормоны</small></div></div></section>
+  <section class="card vitamin-group warning"><div class="vitamin-group-head"><div class="eyebrow">⚠️ ВОЗМОЖНЫЕ ВЗАИМОДЕЙСТВИЯ</div><h3>Что обсудить с врачом</h3><p class="muted small">Не все сочетания требуют разнесения. Это зависит от дозировок и конкретных препаратов.</p></div><div class="vitamin-conflict-list"><div class="conflict-item"><b>Железо + кальций</b><small>Кальций может снижать всасывание железа при совместном приёме; интервал подбирают по схеме лечения.</small></div><div class="conflict-item"><b>Цинк + медь</b><small>Длительный приём высоких доз цинка может влиять на уровень меди.</small></div><div class="conflict-item"><b>Витамин K + варфарин</b><small>Важно сохранять согласованное с врачом потребление витамина K.</small></div><div class="conflict-item"><b>Добавки + назначенные лекарства</b><small>Проверяй взаимодействия с врачом или фармацевтом до начала приёма.</small></div></div></section>`; }
  const foods = document.getElementById('healthFoods');
  if (foods) foods.innerHTML = (data.microbiota?.foods || []).map(item => `<div class="health-food-item"><span aria-hidden="true">•</span><span>${esc(item)}</span></div>`).join('');
  const probiotics = document.getElementById('healthProbiotics');
@@ -1812,10 +1834,9 @@ function renderHealth() {
  const progress = document.getElementById('healthIpppProgress');
  if (progress) progress.textContent = `Отмечено: ${(data.ipppDone || []).length} из ${(data.ipppChecklist || []).length}`;
  const practices = document.getElementById('healthPractices');
- if (practices) practices.innerHTML = (data.practices || []).map(item => {
-  const food = item.type === 'Питание';
-  return `<article class="practice-card"><div class="practice-card-icon" aria-hidden="true">${food?'🍽':'🧘'}</div><div><span class="practice-type">${esc(item.type)}</span><h3>${esc(item.name)}</h3><p>${esc(item.description)}</p></div></article>`;
- }).join('');
+ if (practices) practices.innerHTML = `
+  <article class="card practice-card"><details><summary><div class="practice-icon">🧘</div><div class="practice-head"><div class="eyebrow">ФИЗИЧЕСКАЯ ПРАКТИКА</div><h3>Сурья Намаскар</h3><p class="muted small">Утренний ритуал, 12 положений, связь дыхания и движения</p></div></summary><div class="practice-content"><h4>Как выполнять</h4><ol><li>Пранамасана — стойка с молитвой, вдох</li><li>Хаста Уттанасана — прогиб назад, выдох</li><li>Хаста Пада Санасана — наклон вперёд, выдох</li><li>Ашва Санчаласана — выпад правой ногой назад, вдох</li><li>Дандасана — планка, задержка дыхания</li><li>Аштанга Намаскара — 8 точек касания, выдох</li><li>Бхуджангасана — кобра, вдох</li><li>Адхо Мукха Шванасана — собака мордой вниз, выдох</li><li>Ашва Санчаласана — выпад левой ногой вперёд, вдох</li><li>Хаста Пада Санасана — наклон вперёд, выдох</li><li>Хаста Уттанасана — прогиб назад, вдох</li><li>Пранамасана — стойка с молитвой, выдох</li></ol><p class="muted small">Начинай с 3–5 циклов, постепенно увеличивай до 12. Дыши носом, движение синхронно с дыханием. При боли, головокружении или ограничениях по здоровью остановись и согласуй практику со специалистом.</p></div></details></article>
+  <article class="card practice-card"><details><summary><div class="practice-icon">🍽</div><div class="practice-head"><div class="eyebrow">ПИТАНИЕ</div><h3>Диета №5</h3><p class="muted small">Лечебный рацион для печени и желчевыводящей системы (по рекомендации врача)</p></div></summary><div class="practice-content"><h4>Можно</h4><ul><li>Овощные супы, крупяные на воде</li><li>Нежирное мясо (курица, индейка, говядина) — варёное или на пару</li><li>Рыба нежирных сортов</li><li>Кисломолочные продукты низкой жирности</li><li>Овощи (кроме редиса, щавеля, шпината)</li><li>Сладкие фрукты и ягоды</li><li>Хлеб вчерашний, сухари</li></ul><h4>Нельзя</h4><ul><li>Жареное, копчёное, острое</li><li>Жирное мясо и рыба</li><li>Бобовые, грибы</li><li>Свежая выпечка, сдоба</li><li>Шоколад, мороженое</li><li>Алкоголь, газировка</li><li>Кофе, какао</li></ul><p class="muted small">Режим: 5–6 раз в день небольшими порциями. Температура еды — тёплая, не горячая и не холодная. Диету применяют по показаниям и с учётом переносимости, а не как универсальное ограничение.</p></div></details></article>`;
  host.querySelectorAll('[data-health-tab]').forEach(button => {
   const active = button.dataset.healthTab === activeHealthTab;
   button.classList.toggle('active',active);
@@ -1829,7 +1850,7 @@ function renderHealth() {
 }
 
 function activateHealthTab(id) {
- if (!['vitamins','microbiota','archive','ippp','practices','add'].includes(id)) return;
+ if (!['vitamins','microbiota','archive','practices','add'].includes(id)) return;
  activeHealthTab = id;
  renderHealth();
 }
@@ -1842,19 +1863,7 @@ healthPage?.addEventListener('click',event => {
   activateHealthTab(tab.dataset.healthTab);
  }
 });
-healthPage?.addEventListener('change',event => {
- const checkbox = event.target.closest('[data-ippp-item]');
- if (!checkbox) return;
- state.health ||= structuredClone(DEFAULT_HEALTH);
- const item = checkbox.dataset.ipppItem;
- state.health.ipppDone ||= [];
- if (checkbox.checked) {
-  if (!state.health.ipppDone.includes(item)) state.health.ipppDone.push(item);
- } else {
-  state.health.ipppDone = state.health.ipppDone.filter(value => value !== item);
- }
- if (save()) renderHealth();
-});
+
 healthPage?.addEventListener('submit',event => {
  if (event.target.id !== 'healthRecordForm') return;
  event.preventDefault();
