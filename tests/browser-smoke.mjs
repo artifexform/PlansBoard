@@ -104,9 +104,10 @@ try {
   await page.locator('#sphereDetailPanel').waitFor({ state: 'hidden' });
   await page.locator('#journalInput').fill('Автоматическая проверка сохранения записи.');
   await page.locator('#saveJournal').click();
-  await page.locator('#journalList .journal-entry').first().waitFor();
+  await page.locator('#journalList .journal-entry').first().waitFor({ state: 'attached' });
   await page.locator('.journal-history-card summary').click();
-  await page.locator('#journalInsights').waitFor();
+  await page.locator('#journalList .journal-entry').first().waitFor({ state: 'visible' });
+  await page.locator('#journalInsights').waitFor({ state: 'visible' });
   const insightText = await page.locator('#journalInsights').innerText();
   if (!insightText.includes('Аналитика включится') && !insightText.includes('среднего')) throw new Error('Journal insights did not render expected analytics text');
 
