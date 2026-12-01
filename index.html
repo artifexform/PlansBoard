@@ -19,6 +19,7 @@
   <button data-page="notes"><span class="ico"><img src="images/notes.png" alt=""></span><span class="nav-text">Идеи и заметки</span></button>
   <button data-page="journal"><span class="ico"><img src="images/journal.png" alt=""></span><span class="nav-text">Дневник</span></button>
   <button data-page="about"><span class="ico"><img src="images/about.png" alt=""></span><span class="nav-text">Обо мне</span></button>
+  <button data-page="inner"><span class="ico">🧭</span><span class="nav-text">Внутренняя опора</span></button>
 
   
  </nav></div>
@@ -60,6 +61,17 @@
    <div id="lifeMapAreas" class="life-map-areas"></div>
   </section>
  </div>
+</section>
+<section class="page" id="page-inner">
+ <div class="page-head"><div><div class="eyebrow">ЛИЧНЫЕ ОРИЕНТИРЫ</div><h1>Внутренняя опора</h1><p>Мои принципы, источники энергии и идеи, к которым я хочу возвращаться.</p></div></div>
+ <div class="inner-tabs" id="innerTabs" role="tablist" aria-label="Разделы внутренней опоры">
+  <button class="active" type="button" data-inner-tab="code" role="tab" aria-selected="true">Мой кодекс</button>
+  <button type="button" data-inner-tab="energy" role="tab" aria-selected="false">Моя энергия</button>
+  <button type="button" data-inner-tab="ideas" role="tab" aria-selected="false">Банк идей</button>
+ </div>
+ <section class="inner-panel active" id="inner-panel-code" role="tabpanel"><div id="innerCodeContent"></div></section>
+ <section class="inner-panel" id="inner-panel-energy" role="tabpanel" hidden><div id="innerEnergyContent"></div></section>
+ <section class="inner-panel" id="inner-panel-ideas" role="tabpanel" hidden><div id="innerIdeasContent"></div></section>
 </section>
 <section class="page" id="page-calendar">
  <div class="page-head"><div><div class="eyebrow">ДАТЫ И СОБЫТИЯ</div><h1>Календарь</h1><p>События LIFE SPACE и Google Calendar в одном месте.</p></div><div class="form-row"><button class="btn" id="googleConnect">Подключить Google Calendar</button><button class="btn primary" id="addEvent"><img class="ui-action-icon" src="images/01_add.png" alt="">Событие</button></div></div>
