@@ -491,8 +491,36 @@ document.getElementById('genealogyFamilyContent')?.addEventListener('click',even
 });
 document.getElementById('genealogyTabs')?.addEventListener('click',e=>{const button=e.target.closest('[data-genealogy-tab]');if(button)activateGenealogyTab(button.dataset.genealogyTab)});
 document.getElementById('genealogyHealthReveal')?.addEventListener('click',()=>{genealogyHealthRevealed=!genealogyHealthRevealed;renderGenealogy()});
-document.getElementById('smartQuickTaskForm')?.addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('smartQuickTaskInput'),title=input?.value.trim();if(!title)return;state.quickTasks ||= [];state.quickTasks.push({id:'qt'+Date.now(),title,done:false,isPinned:false,createdAt:Date.now()});input.value='';save();renderSmartFocus()});
-document.getElementById('lifeQuickTaskForm')?.addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('lifeQuickTaskInput'),title=input?.value.trim();if(!title)return;state.quickTasks ||= [];state.quickTasks.push({id:'qt'+Date.now(),title,done:false,createdAt:Date.now()});input.value='';save();renderLifeNavigator();});
+document.getElementById('smartQuickTaskForm')?.addEventListener('submit',e=>{
+  e.preventDefault();
+  const input=document.getElementById('smartQuickTaskInput'),title=input?.value.trim();
+  if(!title)return;
+  state.quickTasks ||= [];
+  const task={id:'qt'+Date.now(),title,done:false,isPinned:false,createdAt:Date.now()};
+  state.quickTasks.push(task);
+  if(!save()){
+   state.quickTasks=state.quickTasks.filter(item=>item!==task);
+   renderSmartFocus();
+   return;
+  }
+  input.value='';
+  renderSmartFocus();
+ });
+document.getElementById('lifeQuickTaskForm')?.addEventListener('submit',e=>{
+  e.preventDefault();
+  const input=document.getElementById('lifeQuickTaskInput'),title=input?.value.trim();
+  if(!title)return;
+  state.quickTasks ||= [];
+  const task={id:'qt'+Date.now(),title,done:false,createdAt:Date.now()};
+  state.quickTasks.push(task);
+  if(!save()){
+   state.quickTasks=state.quickTasks.filter(item=>item!==task);
+   renderLifeNavigator();
+   return;
+  }
+  input.value='';
+  renderLifeNavigator();
+ });
 document.getElementById('lifeZodiac')?.addEventListener('change',e=>{state.lifeNavigator ||= {};state.lifeNavigator.zodiac=e.target.value;save();updateLifeHoroscope()});
 document.getElementById('lifeWeatherRefresh')?.addEventListener('click',loadLifeWeather);
 document.getElementById('addMainGoal')?.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();openModal('branch')});
