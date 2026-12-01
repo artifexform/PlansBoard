@@ -84,19 +84,25 @@ try {
   }
 
   await page.locator('#homeLogo').click();
-  await page.locator('#page-overview > .smart-collapsible-grid > .collapsible-block').filter({ hasText: 'Дополнительный контекст' }).locator(':scope > summary').click();
+  await page.locator('#page-overview .collapsed-section').filter({ hasText: 'Показать дополнительный контекст' }).locator(':scope > summary').click();
   await page.locator('#smartDailyContext').waitFor({ state: 'visible' });
   await page.locator('#smartFocusBlock').waitFor({ state: 'visible' });
+  await page.locator('#overviewActiveProjects').waitFor({ state: 'visible' });
 
   // Verify a task created through the cockpit capture flow survives reload and backup export/import.
   const taskTitle = `Проверка сохранения ${Date.now()}`;
   await page.locator('#cockpitCaptureInput').fill(taskTitle);
-  await page.locator('#cockpitCaptureInput').press('Enter');
-  await page.locator('#cockpitCaptureChoices').waitFor({ state: 'visible' });
-  await page.locator('#captureSave').click();
-  await page.locator('#smartFocusList').getByText(taskTitle, { exact: true }).waitFor({ state: 'visible' });
+  await page.locator('#cockpitCaptureType').selectOption('task');
+  await page.locator('#cockpitCaptureForm button[type="submit"]').click();
+  await page.waitForFunction(title => {
+    const state = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}');
+    return (state.quickTasks || []).some(task => task.title === title);
+  }, taskTitle);
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.locator('#smartFocusList').getByText(taskTitle, { exact: true }).waitFor({ state: 'visible' });
+  await page.waitForFunction(title => {
+    const state = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}');
+    return (state.quickTasks || []).some(task => task.title === title);
+  }, taskTitle);
 
   const exportPromise = page.waitForEvent('download');
   await page.locator('#exportBtn').click();
@@ -112,7 +118,7 @@ try {
   }
 
   const importedTaskTitle = `Проверка импорта ${Date.now()}`;
-  backup.quickTasks.push({ id: `import-${Date.now()}`, title: importedTaskTitle, done: false, createdAt: Date.now() });
+  backup.quickTasks.push({ id: `import-${Date.now()}`, title: importedTaskTitle, done: false, isPinned: true, createdAt: Date.now() });
   await page.locator('#fileInput').setInputFiles({
     name: 'life-space-test-backup.json',
     mimeType: 'application/json',
@@ -122,7 +128,7 @@ try {
 
   // A failed storage write must not replace the current in-memory state.
   const rejectedTaskTitle = `Импорт без сохранения ${Date.now()}`;
-  backup.quickTasks.push({ id: `rejected-${Date.now()}`, title: rejectedTaskTitle, done: false, createdAt: Date.now() });
+  backup.quickTasks.push({ id: `rejected-${Date.now()}`, title: rejectedTaskTitle, done: false, isPinned: true, createdAt: Date.now() });
   await page.evaluate(() => {
     window.__originalStorageSetItem = Storage.prototype.setItem;
     Storage.prototype.setItem = function () { throw new DOMException('Storage blocked for test', 'QuotaExceededError'); };
