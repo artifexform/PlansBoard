@@ -151,6 +151,46 @@ try {
 
 
 
+  // Verify the voice notebook remains available and notes can be processed without losing text.
+  await page.locator('.nav button[data-page="notes"]').click();
+  await page.locator('#page-notes').waitFor({ state: 'visible' });
+  const taskNote = `Заметка в задачу ${Date.now()}`;
+  await page.locator('#noteInput').fill(taskNote);
+  await page.locator('#saveNote').click();
+  const taskNoteSelect = page.locator('#notesList [data-note-convert]').first();
+  await taskNoteSelect.selectOption('task');
+  await page.waitForFunction(title => {
+    const state = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}');
+    return (state.quickTasks || []).some(task => task.title === title) && !(state.notes || []).some(note => note.text === title);
+  }, taskNote);
+
+  const keptNote = `Оставить в блокноте ${Date.now()}`;
+  await page.locator('#noteInput').fill(keptNote);
+  await page.locator('#saveNote').click();
+  await page.locator('#notesList [data-note-convert]').first().selectOption('keep');
+  await page.waitForFunction(title => {
+    const state = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}');
+    return (state.notes || []).some(note => note.text === title && note.processed === true);
+  }, keptNote);
+
+  const eventNote = `Событие из заметки ${Date.now()}`;
+  await page.locator('#noteInput').fill(eventNote);
+  await page.locator('#saveNote').click();
+  await page.locator('#notesList [data-note-convert]').first().selectOption('event');
+  await page.locator('#page-calendar').waitFor({ state: 'visible' });
+  if (await page.locator('#eventTitle').inputValue() !== eventNote) throw new Error('Event conversion did not prefill the calendar title');
+  if (!(await page.locator('#notesList').count())) throw new Error('Voice notes list disappeared after event conversion');
+
+  const projectNote = `Цель из заметки ${Date.now()}`;
+  await page.locator('.nav button[data-page="notes"]').click();
+  await page.locator('#noteInput').fill(projectNote);
+  await page.locator('#saveNote').click();
+  await page.locator('#notesList [data-note-convert]').first().selectOption('project');
+  await page.waitForFunction(title => {
+    const state = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}');
+    return (state.branches || []).some(branch => branch.title === title) && !(state.notes || []).some(note => note.text === title);
+  }, projectNote);
+
   await page.locator('.nav button[data-page="about"]:not([data-tab])').click();
   await page.locator('[data-about="journal-tab"]').click();
   await page.locator('#about-journal-tab').waitFor({ state: 'visible' });
