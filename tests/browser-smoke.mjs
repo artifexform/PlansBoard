@@ -121,6 +121,27 @@ try {
     buffer: Buffer.from(JSON.stringify(backup))
   });
   await page.locator('#smartFocusList').getByText(importedTaskTitle, { exact: true }).waitFor({ state: 'visible' });
+
+  // A failed storage write must not replace the current in-memory state.
+  const rejectedTaskTitle = `Импорт без сохранения ${Date.now()}`;
+  backup.quickTasks.push({ id: `rejected-${Date.now()}`, title: rejectedTaskTitle, done: false, createdAt: Date.now() });
+  await page.evaluate(() => {
+    window.__originalStorageSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function () { throw new DOMException('Storage blocked for test', 'QuotaExceededError'); };
+  });
+  await page.locator('#fileInput').setInputFiles({
+    name: 'life-space-unsavable-backup.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(backup))
+  });
+  await page.locator('#smartFocusList').getByText(importedTaskTitle, { exact: true }).waitFor({ state: 'visible' });
+  if (await page.locator('#smartFocusList').getByText(rejectedTaskTitle, { exact: true }).count()) {
+    throw new Error('Unsaveable import replaced the current in-memory state');
+  }
+  await page.evaluate(() => {
+    Storage.prototype.setItem = window.__originalStorageSetItem;
+    delete window.__originalStorageSetItem;
+  });
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.locator('#smartFocusList').getByText(importedTaskTitle, { exact: true }).waitFor({ state: 'visible' });
 
@@ -152,7 +173,7 @@ try {
     throw new Error(`Uncaught browser errors:\n${pageErrors.join('\n')}`);
   }
 
-  console.log('PASS: navigation, Overview, quick-task persistence across reload, JSON backup export/import, icon loading and 34×34 geometry, clean dividers, desktop/mobile sidebar layout; no uncaught page errors.');
+  console.log('PASS: navigation, Overview, quick-task persistence across reload, JSON backup export/import and failed-import rollback, icon loading and 34×34 geometry, clean dividers, desktop/mobile sidebar layout; no uncaught page errors.');
 } finally {
   await context.close();
   await browser.close();
