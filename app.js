@@ -1657,7 +1657,7 @@ function convertNote(index,action,control){
   control.value='';
   return;
  }
- const previousNotes=state.notes.slice();
+ const previousNotes=state.notes.slice(),previousTasks=(state.quickTasks||[]).slice(),previousBranches=(state.branches||[]).slice();
  if(action==='task'){
   state.quickTasks||=[];
   state.quickTasks.push({id:'qt-note-'+Date.now(),title:text,done:false,isPinned:true,createdAt:Date.now(),sourceNoteDate:note.date||null});
@@ -1667,7 +1667,7 @@ function convertNote(index,action,control){
   state.branches.push({id:'b'+Date.now(),n:String(state.branches.length+1).padStart(2,'0'),title:text,createdAt:Date.now(),deadline:null,color:colors[state.branches.length%colors.length],x:600,y:100+state.branches.length*125,items:makeGoalItems(text),sphere:'growth'});
  }else{control.value='';return;}
  state.notes.splice(index,1);
- if(!save()){state.notes=previousNotes;return;}
+ if(!save()){state.notes=previousNotes;state.quickTasks=previousTasks;state.branches=previousBranches;return;}
  renderAll();
  toast(action==='task'?'Заметка превращена в задачу':'Цель добавлена в Mind Map');
 }
