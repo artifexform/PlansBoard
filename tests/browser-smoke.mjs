@@ -68,7 +68,7 @@ try {
 
   const navButtons = page.locator('.nav button[data-page]');
   const count = await navButtons.count();
-  if (count !== 6) throw new Error(`Expected 6 navigation buttons, found ${count}`);
+  if (count !== 11) throw new Error(`Expected 11 navigation buttons, found ${count}`);
 
   for (let index = 0; index < count; index += 1) {
     const button = navButtons.nth(index);
