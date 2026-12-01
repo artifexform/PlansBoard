@@ -677,7 +677,7 @@ async function getDailyContextWeather() {
   try {
    const url = 'https://api.open-meteo.com/v1/forecast' +
     '?latitude=43.1155&longitude=131.8855' +
-    '&hourly=pressure_msl,wind_speed_10m,relative_humidity_2m,cloud_cover' +
+    '&hourly=temperature_2m,pressure_msl,wind_speed_10m,relative_humidity_2m,cloud_cover' +
     '&daily=sunrise,sunset&forecast_days=2&past_days=1' +
     '&wind_speed_unit=ms&timezone=Asia%2FVladivostok';
    const response = await fetch(url);
@@ -686,6 +686,18 @@ async function getDailyContextWeather() {
    if (!Array.isArray(data.hourly?.time) || !data.hourly.time.length || !Array.isArray(data.daily?.time)) {
     throw new Error('Open-Meteo returned incomplete weather data');
    }
+   const local = dailyContextLocalParts();
+   const currentIndex = data.hourly.time.findIndex(time => String(time).startsWith(local.date + 'T' + local.hour));
+   if (currentIndex >= 0) {
+    data.current = {
+     temperature_2m: data.hourly.temperature_2m?.[currentIndex] ?? null,
+     pressure_msl: data.hourly.pressure_msl?.[currentIndex] ?? null,
+     wind_speed_10m: data.hourly.wind_speed_10m?.[currentIndex] ?? null,
+     relative_humidity_2m: data.hourly.relative_humidity_2m?.[currentIndex] ?? null,
+     cloud_cover: data.hourly.cloud_cover?.[currentIndex] ?? null
+    };
+   }
+   state.weather = data;
    dailyContextWeatherFetchedAt = Date.now();
    return data;
   } catch (error) {
