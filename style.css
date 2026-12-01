@@ -1926,3 +1926,18 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
  #page-overview .smart-date-block { grid-column: 1/-1; }
  #page-overview .cockpit-capture-main { grid-template-columns: 1fr; }
 }
+
+
+/* NOTES INBOX · conversion and processing status */
+#page-notes .note-entry{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:15px;margin:10px 0;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+#page-notes .note-entry-pending{border-color:#e7d19c;background:#fffdf6}
+#page-notes .note-entry-archived{border-color:var(--line);background:var(--bg-soft,#f8f3ed)}
+#page-notes .note-entry-copy{min-width:0;flex:1}
+#page-notes .note-entry-status{display:inline-block;margin-bottom:7px;font-size:10px;font-weight:700;color:#9a7837}
+#page-notes .note-entry-archived .note-entry-status{color:var(--muted)}
+#page-notes .note-entry-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+#page-notes .note-entry-copy>small{display:block;margin-top:8px;color:var(--muted)}
+#page-notes .note-entry-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#page-notes .note-convert-label{font-size:11px;font-weight:700;color:var(--ink);white-space:nowrap}
+#page-notes .note-convert-select{max-width:210px;min-width:165px;padding:9px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-size:12px}
+@media(max-width:640px){#page-notes .note-entry{flex-direction:column}#page-notes .note-entry-actions{width:100%}#page-notes .note-convert-select{flex:1;max-width:none}}
