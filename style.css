@@ -1575,6 +1575,10 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
   flex-direction: column;
 }
 
+.journal-top-row > [hidden] {
+  display: none !important;
+}
+
 .journal-top-row > .card {
   flex: 1;
 }
