@@ -235,10 +235,38 @@
  <div class="page-head"><div><div class="eyebrow">ЛИЧНОЕ ДОСЬЕ</div><h1>Обо мне</h1><p>Моя история, особенности, стиль, ценности и то, куда я иду.</p></div></div>
  <div class="profile-hero"><div class="avatar">М</div><div><h2>Милана · @milana</h2><div class="muted small">Владивосток · удалённая работа · самозанятость · рост 159 см</div><div class="chips"><span class="chip">Дизайн</span><span class="chip">Фотография</span><span class="chip">Кондитерское дело</span><span class="chip">Маркетплейсы</span></div></div></div>
  <div class="about-tabs" id="aboutTabs">
-  <button class="active" data-about="career">Карьера</button><button data-about="character">Психотип и характер</button><button data-about="style">Архетип · стиль · цветотип</button><button data-about="relationships">Отношения</button><button data-about="values">Принципы и ценности</button><button data-about="life">Образ жизни</button><button data-about="interests">Интересы и развитие</button><button data-about="vision">Моё будущее</button><button data-about="journal-tab">Дневник</button>
-  <button data-about="relationships-tab">Отношения</button>
-  <button data-about="health-tab">Здоровье</button>
-  <button data-about="inner-tab">Внутренняя опора</button><button data-about="genealogy">🧬 Родословная и ДНК</button>
+  <div class="about-tab-group">
+   <div class="about-tab-group-label">О СЕБЕ</div>
+   <div class="about-tab-group-buttons">
+    <button class="active" data-about="career">Карьера</button>
+    <button data-about="character">Характер</button>
+    <button data-about="style">Стиль</button>
+    <button data-about="values">Принципы</button>
+    <button data-about="life">Образ жизни</button>
+    <button data-about="interests">Интересы</button>
+    <button data-about="vision">Будущее</button>
+   </div>
+  </div>
+  <div class="about-tab-group">
+   <div class="about-tab-group-label">ОТНОШЕНИЯ</div>
+   <div class="about-tab-group-buttons">
+    <button data-about="relationships-tab">Отношения</button>
+   </div>
+  </div>
+  <div class="about-tab-group">
+   <div class="about-tab-group-label">ЗДОРОВЬЕ И ТЕЛО</div>
+   <div class="about-tab-group-buttons">
+    <button data-about="health-tab">Здоровье</button>
+    <button data-about="genealogy">Родословная и ДНК</button>
+   </div>
+  </div>
+  <div class="about-tab-group">
+   <div class="about-tab-group-label">ОПОРА</div>
+   <div class="about-tab-group-buttons">
+    <button data-about="inner-tab">Внутренняя опора</button>
+    <button data-about="journal-tab">Дневник</button>
+   </div>
+  </div>
  </div>
  <div class="about-panel active" id="about-career">
   <div class="grid two-col">
@@ -255,10 +283,6 @@
  <div class="about-panel" id="about-style"><div class="grid two-col">
   <div class="card"><h3>Архетип и визуальный образ</h3><p class="muted small">Пока не присваиваю тебе архетип, цветотип или тип фигуры без визуальных данных и ответов. Можно собрать несколько стилевых гипотез, а затем проверить их на фотографиях и примерках.</p><div class="field"><label>Какие образы мне близки</label><textarea data-about-field="styleLikes" placeholder="Минимализм, романтика, гранж, классика, бохо..."></textarea></div><div class="field"><label>Что точно не моё</label><textarea data-about-field="styleDislikes" placeholder="Цвета, фасоны, ткани, детали..."></textarea></div><div class="field"><label>Любимые цвета и украшения</label><textarea data-about-field="styleColors" placeholder="Заполним после анализа внешности..."></textarea></div></div>
   <div class="card"><h3>Пропорции и посадка · рост 159 см</h3><p class="muted small">Рост относится к petite-диапазону в распространённой стилистической классификации. Это ориентир для подбора длины и пропорций, а не ограничение.</p><div class="list-row"><span><b>Брюки</b><small>Проверять длину по обуви; часто удобны укороченные модели или подгонка по внутреннему шву.</small></span></div><div class="list-row"><span><b>Юбки и платья</b><small>Сравнивать мини, чуть выше колена и миди; важна точка окончания относительно колена и икры.</small></span></div><div class="list-row"><span><b>Жакеты и верх</b><small>Смотреть на линию плеча, длину рукава и положение талии; компактные пропорции часто легче балансировать укороченными или точно подогнанными моделями.</small></span></div><div class="list-row"><span><b>Размеры одежды</b><small>Размер нельзя достоверно определить по росту. Нужны обхваты груди, талии, бёдер и параметры посадки любимой одежды.</small></span></div><p class="muted small">Для точной персональной капсулы понадобятся фото при дневном свете без фильтров и мерки: ОГ, ОТ, ОБ, длина ноги/внутренний шов, ширина плеч. Цветотип по одному росту не определяется.</p></div>
- </div></div>
- <div class="about-panel" id="about-relationships"><div class="grid two-col">
-  <div class="card"><h3>Какой партнёр может мне подойти</h3><p class="muted small">Черновик для проверки тобой, а не вывод о твоей личной жизни: надёжный и последовательный человек, который уважает личное пространство, умеет разговаривать прямо, не играет в эмоциональные качели, поддерживает самостоятельность и готов договариваться.</p><div class="field"><label>Что для меня обязательно в отношениях</label><textarea data-about-field="partnerMust" placeholder="Мои обязательные качества..."></textarea></div><div class="field"><label>Что для меня неприемлемо</label><textarea data-about-field="partnerNo" placeholder="Границы и красные флаги..."></textarea></div></div>
-  <div class="card"><h3>Моя модель отношений</h3><div class="field"><label>Как я хочу чувствовать себя рядом с партнёром</label><textarea data-about-field="relationshipFeel" placeholder="Спокойствие, безопасность, интерес, свобода..."></textarea></div><div class="field"><label>Как я проявляю любовь и заботу</label><textarea data-about-field="relationshipGive" placeholder="Что я даю в отношениях..."></textarea></div><div class="field"><label>Какую совместную жизнь хочу</label><textarea data-about-field="relationshipLife" placeholder="Быт, путешествия, финансы, личное пространство..."></textarea></div></div>
  </div></div>
  <div class="about-panel" id="about-values"><div class="grid two-col">
   <div class="card"><h3>Мои принципы и ценности</h3><p class="muted small">Из уже описанного тобой можно выделить предварительные ориентиры: самостоятельность, развитие, честность, спокойствие без драм, личное пространство, уважение, ответственность и любопытство к новому. Отметь, что действительно твоё.</p><div class="chips"><span class="chip">Свобода</span><span class="chip">Развитие</span><span class="chip">Спокойствие</span><span class="chip">Честность</span><span class="chip">Уважение</span><span class="chip">Самостоятельность</span></div></div>
