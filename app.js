@@ -2234,6 +2234,39 @@ function renderAboutFields(){
  if(changed)save();
 }
 renderAboutFields();
+
+/* ARCHETYPE · STYLE · COLOR TYPE */
+function renderStyleProfile() {
+  state.about ||= {};
+  const style = state.about.style || {};
+  const archetypes = Array.isArray(style.archetypes) ? style.archetypes : [];
+  const measurements = style.measurements || {};
+
+  document.querySelectorAll('#about-style [data-style-field="archetype"]').forEach(input => {
+    input.checked = archetypes.includes(input.value);
+  });
+
+  document.querySelectorAll('#about-style [data-style-field="measurements"]').forEach(input => {
+    input.value = measurements[input.dataset.metric] ?? '';
+  });
+}
+
+document.getElementById('saveStyleMeasurements')?.addEventListener('click', () => {
+  state.about ||= {};
+  const archetypes = [...document.querySelectorAll('#about-style [data-style-field="archetype"]:checked')]
+    .map(input => input.value);
+  const measurements = {};
+
+  document.querySelectorAll('#about-style [data-style-field="measurements"]').forEach(input => {
+    measurements[input.dataset.metric] = input.value.trim();
+  });
+
+  state.about.style = { ...state.about.style, archetypes, measurements };
+  if (save()) toast('Мерки сохранены');
+});
+
+renderStyleProfile();
+
 if(viewState.aboutTab)activateAboutTab(viewState.aboutTab);
 document.getElementById('financeYear').value=state.uiSettings?.financeYear||String(new Date().getFullYear());document.getElementById('financeMonth').value=state.uiSettings?.financeMonth||String(new Date().getMonth()+1).padStart(2,'0');document.getElementById('financeDate').value=localISODate();financeOptions();renderFinance();if(state.uiSettings?.financePrivacy){document.getElementById('page-finance').classList.add('privacy-on');document.getElementById('toggleFinancePrivacy').textContent='Показать суммы'}document.getElementById('financeDisplayCurrency').value=financeDisplayCurrency;document.getElementById('financeBaseCurrency').textContent='Итоги в '+financeDisplayCurrency;document.getElementById('savingsCurrencyLabel').textContent=financeDisplayCurrency;lastTransactionCurrency=document.getElementById('financeTransactionCurrency').value;loadCBRRates().then(()=>refreshOperationDateRate(false));
 /* Restore the last open section, its scroll position and inner settings after the UI is ready. */
