@@ -72,35 +72,20 @@
   <details class="collapsible-block"><summary>Колесо жизни ↗</summary><div class="collapsible-content"><p>Оценки сфер и история изменений находятся в разделе «Колесо жизни».</p><button class="btn" type="button" data-goto="map">Перейти в раздел →</button></div></details>
   <details class="collapsible-block"><summary>Главные цели ↗</summary><div class="collapsible-content"><p>Полная карта целей, этапы и задачи — в Mind Map.</p><button class="btn" type="button" data-goto="map">Перейти в раздел →</button></div></details>
   <details class="collapsible-block"><summary>Финансы ↗</summary><div class="collapsible-content"><p>Баланс, операции и накопления доступны только в финансовом разделе.</p><button class="btn" type="button" data-goto="finance">Перейти в раздел →</button></div></details>
-  <details class="collapsible-block"><summary>Дневник ↗</summary><div class="collapsible-content"><p>Записи, настроение и самочувствие — в личном дневнике.</p><button class="btn" type="button" data-goto="journal">Перейти в раздел →</button></div></details>
+  <details class="collapsible-block"><summary>Дневник ↗</summary><div class="collapsible-content"><p>Записи, настроение и самочувствие — в личном дневнике.</p><button class="btn" type="button" data-goto="about" data-tab="journal-tab">Перейти в раздел →</button></div></details>
  </div>
 </section>
 <section class="page" id="page-map">
- <div class="page-head"><div><div class="eyebrow">МОЁ КОЛЕСО ЖИЗНИ</div><h1>Баланс сфер и мои цели</h1><p>Распредели цели по важным сферам жизни. Оцени каждую сферу от 1 до 10 и отслеживай движение.</p></div><div class="form-row"><button class="btn primary" id="addBranch">＋ Новая цель</button></div></div>
+ <div class="page-head"><div><div class="eyebrow">МОЁ КОЛЕСО ЖИЗНИ</div><h1>Мои цели</h1><p>Направления работы и цели внутри них. Оценивай прогресс по задачам.</p></div><div class="form-row"><button class="btn primary" id="addBranch">＋ Новая цель</button></div></div>
  <div class="life-map-layout">
-  <section class="card life-map-wheel-card">
-   <div class="journal-section-head"><div><div class="eyebrow">ТВОЯ КАРТИНА СЕЙЧАС</div><h2>Колесо жизненного баланса</h2><p>Нажми на сектор, чтобы выбрать сферу и посмотреть связанные с ней цели.</p></div></div>
-   <div class="life-map-wheel-wrap"><svg id="lifeMapWheel" viewBox="0 0 560 560" role="img" aria-label="Интерактивное колесо жизненного баланса"></svg></div>
-   <div class="life-map-wheel-footer"><span>1 — требует внимания</span><span>10 — полностью устраивает</span></div>
-   <div class="wheel-overall"><div><span>Средняя оценка сфер</span><small id="lifeMapAverageLabel">Твоя общая картина</small></div><b id="lifeMapAverage">—</b></div>
-  </section>
+  
   <section class="card life-map-areas-card">
    <div class="journal-section-head"><div><div class="eyebrow">МОИ НАПРАВЛЕНИЯ</div><h2>Цели по сферам</h2><p>Каждая цель находится в своей сфере. Открой карточку, чтобы увидеть задачи и отметить прогресс.</p></div></div>
    <div id="lifeMapAreas" class="life-map-areas"></div>
   </section>
  </div>
 </section>
-<section class="page" id="page-inner" hidden>
- <div class="page-head"><div><div class="eyebrow">ЛИЧНЫЕ ОРИЕНТИРЫ</div><h1>Внутренняя опора</h1><p>Мои принципы, источники энергии и идеи, к которым я хочу возвращаться.</p></div></div>
- <div class="inner-tabs" id="innerTabs" role="tablist" aria-label="Разделы внутренней опоры">
-  <button class="active" type="button" data-inner-tab="code" role="tab" aria-selected="true">Мой кодекс</button>
-  <button type="button" data-inner-tab="energy" role="tab" aria-selected="false">Моя энергия</button>
-  <button type="button" data-inner-tab="ideas" role="tab" aria-selected="false">Банк идей</button>
- </div>
- <section class="inner-panel active" id="inner-panel-code" role="tabpanel"><div id="innerCodeContent"></div></section>
- <section class="inner-panel" id="inner-panel-energy" role="tabpanel" hidden><div id="innerEnergyContent"></div></section>
- <section class="inner-panel" id="inner-panel-ideas" role="tabpanel" hidden><div id="innerIdeasContent"></div></section>
-</section>
+
 <section class="page" id="page-projects">
  <div class="page-head"><div><div class="eyebrow">НАПРАВЛЕНИЯ РЕАЛИЗАЦИИ</div><h1>Проекты</h1><p>Связующее звено между идеями и целями. Проект — направление работы, внутри которого могут быть разные цели.</p></div><button class="btn primary" type="button" data-project-new>＋ Новый проект</button></div>
  <div class="projects-intro"><span>🚀</span><p>Банк идей хранит замыслы, Mind Map — конкретные цели и задачи, а здесь собраны направления работы, которые связывают их между собой.</p></div>
@@ -236,16 +221,7 @@
  <div class="page-head"><div><div class="eyebrow">МОЁ ХОЧУ</div><h1>Список желаний</h1><p>Не все мечты должны становиться задачами прямо сейчас.</p></div></div>
  <div class="card"><div class="form-row"><input id="wishInput" placeholder="Добавить желание..." style="flex:1;min-width:180px;border:1px solid var(--line);border-radius:10px;padding:10px"><button class="btn primary" id="addWish">＋ Добавить</button></div><div id="wishesList" style="margin-top:12px"></div></div>
 </section>
-<section class="page" id="page-journal" hidden>
- <div class="page-head journal-hero-head"><div><div class="eyebrow">БЕРЕЖНО К СЕБЕ · МОЯ КАРТА БАЛАНСА</div><h1>Дневник состояния</h1><p>Замечай, что наполняет тебя, где нужен отдых и каким сферам хочется уделить внимание.</p></div><div class="journal-date-chip" id="journalToday"></div></div>
- <div class="journal-layout">
-  <section class="card journal-wheel-card"><div class="journal-section-head"><div><div class="eyebrow">МОЁ КОЛЕСО ЖИЗНИ</div><h2>Баланс сфер</h2><p>Оцени каждую сферу от 1 до 10 — не для идеальной оценки, а чтобы увидеть свою картину сейчас.</p></div><span class="journal-round-icon">✿</span></div><div class="wheel-wrap"><svg id="lifeWheel" viewBox="0 0 520 520" role="img" aria-label="Колесо жизненного баланса"></svg></div><div class="wheel-footer"><span>1 — совсем не устраивает</span><span>10 — полностью устраивает</span></div><div class="wheel-overall"><div><span>Средняя оценка баланса</span><small id="wheelBalanceLabel">Твоя картина на сегодня</small></div><b id="wheelAverage">—</b></div></section>
-  <section class="card journal-spheres-card"><div class="journal-section-head"><div><div class="eyebrow">МОЯ ОЦЕНКА</div><h2>8 сфер жизни</h2><p>Нажми на оценку или передвинь ползунок. Колесо обновится автоматически.</p></div></div><div class="sphere-list" id="sphereList"></div></section>
- </div>
- <section class="card life-wheel-history-card"><div class="journal-section-head"><div><div class="eyebrow">ДИНАМИКА</div><h2>История колеса баланса</h2><p>Сравнивай оценки сфер по датам. Запись обновляется при изменении оценки.</p></div></div><div id="lifeWheelHistory"></div></section>
- <section class="card journal-checkin-card"><div class="journal-section-head"><div><div class="eyebrow">СЕГОДНЯ</div><h2>Как я себя чувствую?</h2><p>Небольшая отметка о состоянии — без правильных и неправильных ответов.</p></div><span class="journal-round-icon">♡</span></div><div class="journal-checkin-grid"><div class="field"><label for="moodInput">Настроение</label><select id="moodInput"><option>Спокойно</option><option>Воодушевлённо</option><option>Радостно</option><option>Устала</option><option>Тревожно</option><option>Грустно</option><option>По-разному</option></select></div><div class="field"><label for="energyInput">Уровень энергии</label><select id="energyInput"><option value="5">Средний</option><option value="1">Очень низкий</option><option value="2">Низкий</option><option value="3">Ниже среднего</option><option value="4">Пониженный</option><option value="6">Выше среднего</option><option value="7">Хороший</option><option value="8">Высокий</option><option value="9">Очень высокий</option><option value="10">Максимальный</option></select></div></div><div class="field"><label for="journalInput">Что сегодня важно отметить?</label><textarea id="journalInput" placeholder="Что меня поддержало? Что забрало силы? Чего мне сейчас хочется?"></textarea></div><div class="journal-form-footer"><span class="muted small">Запись останется в твоей личной истории</span><button class="btn primary" id="saveJournal">Сохранить запись</button></div></section>
- <section class="card journal-history-card"><div class="journal-section-head"><div><div class="eyebrow">МОИ ЗАМЕТКИ</div><h2>История состояния</h2><p>Возвращайся к записям и замечай изменения со временем.</p></div></div><div id="journalList" class="journal-history-list"></div></section>
-</section>
+
 <section class="page" id="page-stats">
  <div class="page-head"><div><div class="eyebrow">ДВИЖЕНИЕ ВПЕРЁД</div><h1>Статистика прогресса</h1><p>Выполненные шаги и динамика по направлениям.</p></div></div>
  <div class="card"><div class="card-title"><h3>Прогресс направлений</h3><span id="statTotal" class="pill">0 задач</span></div><div id="branchStats"></div></div>
@@ -426,96 +402,10 @@
 
 
 
-<section class="page" id="page-relationships" hidden>
- <div class="page-head">
-  <div><div class="eyebrow">ЛИЧНОЕ ПРОСТРАНСТВО</div><h1>Отношения</h1><p>Мои ориентиры, потребности, границы и личные заметки.</p></div>
- </div>
- <div class="relationship-tabs" id="relationshipsTabs" role="tablist" aria-label="Разделы отношений">
-  <button class="active" type="button" data-relationship-tab="partner" role="tab" aria-selected="true">Портрет партнёра</button>
-  <button type="button" data-relationship-tab="needs" role="tab" aria-selected="false">Мои потребности</button>
-  <button type="button" data-relationship-tab="boundaries" role="tab" aria-selected="false">Границы</button>
-  <button type="button" data-relationship-tab="rules" role="tab" aria-selected="false">Мои 5 правил</button>
-  <button type="button" data-relationship-tab="private" role="tab" aria-selected="false">Приватные блоки</button>
- </div>
- <section class="relationship-panel active" id="relationships-panel-partner" role="tabpanel">
-  <div class="card relationship-list-card"><div class="relationship-section-head"><div class="eyebrow">МОИ ОРИЕНТИРЫ</div><h2>Портрет партнёра</h2><p class="muted small">Качества и поведение, которые для меня важны.</p></div><div id="relationshipPartnerList" class="relationship-check-list"></div></div>
- </section>
- <section class="relationship-panel" id="relationships-panel-needs" role="tabpanel" hidden>
-  <div class="card relationship-list-card"><div class="relationship-section-head"><div class="eyebrow">ЧТО МНЕ ВАЖНО</div><h2>Мои потребности</h2><p class="muted small">То, что я хочу видеть во взаимных отношениях.</p></div><div id="relationshipNeedsList" class="relationship-heart-list"></div></div>
- </section>
- <section class="relationship-panel" id="relationships-panel-boundaries" role="tabpanel" hidden>
-  <div class="relationship-boundary-grid" id="relationshipBoundaries"></div>
- </section>
- <section class="relationship-panel" id="relationships-panel-rules" role="tabpanel" hidden>
-  <div class="card relationship-list-card"><div class="relationship-section-head"><div class="eyebrow">МОЯ ОПОРА</div><h2>Мои 5 правил</h2><p class="muted small">Правила, которые я выбираю для собственного поведения.</p></div><ol id="relationshipRulesList" class="relationship-rules-list"></ol></div>
- </section>
- <section class="relationship-panel" id="relationships-panel-private" role="tabpanel" hidden>
-  <div class="relationship-private-grid">
-   <article class="card private-block" id="relationshipSexualityBlock" data-private-block="sexuality">
-    <div class="private-block-head"><div class="eyebrow">ЛИЧНОЕ И ИНТИМНОЕ</div><h2>Сексуальность</h2></div>
-    <div class="private-content blurred" id="relationshipSexualityContent"></div>
-    <div class="private-overlay"><button class="btn primary private-toggle" type="button" data-private-toggle="sexuality">🔒 Показать</button></div>
-   </article>
-   <article class="card private-block" id="relationshipArchiveBlock" data-private-block="archive">
-    <div class="private-block-head"><div class="eyebrow">ЛИЧНЫЙ АРХИВ</div><h2>Анализ прошлого</h2><p class="muted small">Место для осмысления уже пережитого опыта. Записи не являются инструкцией или прогнозом для будущих отношений.</p></div>
-    <div class="private-content blurred" id="relationshipArchiveContent"></div>
-    <div class="private-overlay"><button class="btn primary private-toggle" type="button" data-private-toggle="archive">🔒 Показать</button></div>
-   </article>
-  </div>
- </section>
-</section>
 
 
-<section class="page" id="page-health" hidden>
- <div class="page-head">
-  <div><div class="eyebrow">ЛИЧНОЕ ПРОСТРАНСТВО</div><h1>Здоровье</h1><p>Медицинские записи, справочные материалы и практики заботы о себе.</p></div>
- </div>
- <div class="health-disclaimer" role="note"><span aria-hidden="true">ⓘ</span><p>Этот раздел содержит справочную информацию и личные медицинские данные. Они не заменяют консультацию врача.</p></div>
- <div class="health-tabs" id="healthTabs" role="tablist" aria-label="Разделы здоровья">
-  <button class="active" type="button" data-health-tab="vitamins" role="tab" aria-selected="true">Витамины и минералы</button>
-  <button type="button" data-health-tab="microbiota" role="tab" aria-selected="false">Микробиота</button>
-  <button type="button" data-health-tab="archive" role="tab" aria-selected="false">Мой медархив</button>
-  <button type="button" data-health-tab="ippp" role="tab" aria-selected="false">Чек-лист ИППП</button>
-  <button type="button" data-health-tab="practices" role="tab" aria-selected="false">Практики</button>
-  <button type="button" data-health-tab="add" role="tab" aria-selected="false">Добавить запись</button>
- </div>
- <section class="health-panel active" id="health-panel-vitamins" role="tabpanel">
-  <div class="health-section-head"><div class="eyebrow">СПРАВОЧНАЯ БАЗА</div><h2>Витамины и минералы</h2><p class="muted small">Пометки сохранены как справочная информация; индивидуальную схему приёма и совместимость уточняй у врача.</p></div>
-  <div id="healthVitamins" class="health-vitamins-grid"></div>
- </section>
- <section class="health-panel" id="health-panel-microbiota" role="tabpanel" hidden>
-  <div class="health-section-head"><div class="eyebrow">ПИТАНИЕ И МИКРОБИОТА</div><h2>Микробиота</h2><p class="muted small">Справочные списки продуктов и штаммов из твоей базы.</p></div>
-  <div class="microbiota-grid">
-   <article class="card microbiota-column"><h3>🥬 Продукты</h3><div id="healthFoods" class="health-food-list"></div></article>
-   <article class="card microbiota-column"><h3>🧫 Пробиотики</h3><div class="probiotic-table-wrap"><table class="probiotic-table"><thead><tr><th>Штамм</th><th>Действие</th></tr></thead><tbody id="healthProbiotics"></tbody></table></div></article>
-  </div>
- </section>
- <section class="health-panel" id="health-panel-archive" role="tabpanel" hidden>
-  <div class="health-section-head"><div class="eyebrow">ИСТОРИЯ ЗДОРОВЬЯ</div><h2>Мой медархив</h2><p class="muted small">Сохраняй даты, названия обследований и результаты в одном месте.</p></div>
-  <div id="healthMedicalArchive" class="health-medical-list"></div>
- </section>
- <section class="health-panel" id="health-panel-ippp" role="tabpanel" hidden>
-  <div class="health-section-head"><div class="eyebrow">ДЛЯ ОБСУЖДЕНИЯ С ВРАЧОМ</div><h2>Чек-лист ИППП</h2><p class="muted small">Отмечай выполненные пункты. Список не заменяет индивидуальный подбор обследований специалистом.</p></div>
-  <div id="healthIpppChecklist" class="health-ippp-list"></div>
-  <div class="health-check-progress" id="healthIpppProgress"></div>
- </section>
- <section class="health-panel" id="health-panel-practices" role="tabpanel" hidden>
-  <div class="health-section-head"><div class="eyebrow">ПОВСЕДНЕВНАЯ ЗАБОТА</div><h2>Практики</h2><p class="muted small">Личные практики и заметки о питании.</p></div>
-  <div id="healthPractices" class="health-practices-grid"></div>
- </section>
- <section class="health-panel" id="health-panel-add" role="tabpanel" hidden>
-  <div class="card health-add-card">
-   <div class="health-section-head"><div class="eyebrow">ЛИЧНЫЕ МЕДИЦИНСКИЕ ДАННЫЕ</div><h2>Добавить запись</h2><p class="muted small">Новая запись появится в разделе «Мой медархив».</p></div>
-   <form id="healthRecordForm" class="health-record-form">
-    <div class="field"><label for="healthRecordType">Тип</label><select id="healthRecordType" name="type" required><option value="Анализ">Анализ</option><option value="Прививка">Прививка</option><option value="Обследование">Обследование</option></select></div>
-    <div class="field"><label for="healthRecordName">Название</label><input id="healthRecordName" name="name" maxlength="180" required placeholder="Например, общий анализ крови"></div>
-    <div class="field"><label for="healthRecordDate">Дата</label><input id="healthRecordDate" name="date" type="date" required></div>
-    <div class="field"><label for="healthRecordNote">Результат / заметка</label><textarea id="healthRecordNote" name="note" rows="4" maxlength="2000" placeholder="Результат, показатели или комментарий"></textarea></div>
-    <button class="btn primary" type="submit">＋ Сохранить запись</button>
-   </form>
-  </div>
- </section>
-</section>
+
+
 
 </div></main></div>
 <div class="modal-backdrop" id="modal"><form class="modal" id="modalForm"><h2 id="modalTitle">Добавить</h2><div class="field"><label>Название</label><input id="modalName" required maxlength="160"></div><div class="field"><label>Подробности</label><textarea id="modalDetail"></textarea></div><div class="field" id="modalSphereWrap" hidden><label for="modalSphere">Сфера жизни</label><select id="modalSphere"></select></div><div class="field" id="modalDateWrap"><label>Дата (если нужна)</label><input id="modalDate" type="date"></div><div class="modal-actions"><button type="button" class="btn" id="modalCancel">Отмена</button><button class="btn primary">Сохранить</button></div></form></div>
