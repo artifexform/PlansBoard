@@ -1831,7 +1831,7 @@ function renderHealth() {
   const checked = (data.ipppDone || []).includes(item);
   return `<label class="ippp-item ${checked?'is-done':''}"><input type="checkbox" data-ippp-item="${esc(item)}" ${checked?'checked':''}><span>${esc(item)}</span></label>`;
  }).join('');
- const progress = document.getElementById('healthIpppProgress');
+ const progress = document.getElementById('relationshipIpppProgress');
  if (progress) progress.textContent = `Отмечено: ${(data.ipppDone || []).length} из ${(data.ipppChecklist || []).length}`;
  const practices = document.getElementById('healthPractices');
  if (practices) practices.innerHTML = `
