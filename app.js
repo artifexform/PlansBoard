@@ -2123,8 +2123,16 @@ document.getElementById('fileInput').onchange=async e=>{
   const parsed=JSON.parse(await file.text());
   const imported=normalizeState(parsed);
   if(!imported){toast('Файл не похож на резервную копию LIFE SPACE');return}
+  const previousState=state;
   state=imported;
-  save();renderAll();renderAboutFields();
+  if(!save()){
+   state=previousState;
+   renderAll();
+   renderAboutFields();
+   return;
+  }
+  renderAll();
+  renderAboutFields();
   toast('Резервная копия импортирована');
  }catch(err){console.error('LIFE SPACE import error',err);toast('Не удалось прочитать резервную копию')}
  finally{e.target.value=''}
