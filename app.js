@@ -974,27 +974,21 @@ async function renderDailyContext() {
 function localDateKey(date){const d=new Date(date);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function smartItemDate(value){if(!value)return null;if(value instanceof Date)return Number.isNaN(value.getTime())?null:value;const raw=String(value).trim();const dateOnly=raw.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);const d=dateOnly?new Date(Number(dateOnly[1]),Number(dateOnly[2])-1,Number(dateOnly[3])):new Date(raw);return Number.isNaN(d.getTime())?null:d}
 let smartWeatherRequested=false;
-let smartFocusShowAll=false;
 
 function renderSmartFocus(){
  if(!smartWeatherRequested){smartWeatherRequested=true;loadLifeWeather()}
-
- const now=new Date();
- const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
  const dateEl=document.getElementById('smartTodayDate');
  if(dateEl){
-  const formatted=now.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
-  dateEl.textContent=formatted.charAt(0).toLocaleUpperCase('ru-RU')+formatted.slice(1);
+  const value=now.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
+  dateEl.textContent=value.charAt(0).toLocaleUpperCase('ru-RU')+value.slice(1);
  }
-
  const moon=lifeMoonInfo(now);
- const moonIcon=document.getElementById('smartMoonIcon');
- const moonPhase=document.getElementById('smartMoonPhase');
+ const moonIcon=document.getElementById('smartMoonIcon'),moonPhase=document.getElementById('smartMoonPhase');
  if(moonIcon)moonIcon.textContent=moon.icon;
  if(moonPhase)moonPhase.textContent=moon.name;
 
- const items=[];
- const seen=new Set();
+ const items=[],seen=new Set();
  const add=(obj,source,index,title,tag,extra={})=>{
   if(!obj||obj.done)return;
   const key=source+':'+String(obj.id??index);
@@ -1002,198 +996,171 @@ function renderSmartFocus(){
   seen.add(key);
   items.push({obj,source,index,title:String(title||obj.title||'Задача'),tag,...extra});
  };
+ const dueOf=obj=>obj?.dueDate||obj?.deadline||obj?.plannedDate||obj?.date||obj?.start||'';
+ const isOverdue=obj=>{
+  const raw=dueOf(obj);if(!raw)return false;
+  const date=smartItemDate(raw);if(!date)return false;
+  return new Date(date.getFullYear(),date.getMonth(),date.getDate())<today;
+ };
 
- // Закреплённые задачи из всех поддерживаемых источников.
- (state.quickTasks||[]).forEach((task,index)=>{
-  if(task.isPinned&&!task.done)add(task,'quick',index,task.title,'На сегодня');
- });
- (state.branches||[]).forEach(branch=>{
-  (branch.items||[]).forEach((task,index)=>{
-   if(task.isPinned&&!task.done)add(task,'branch',index,task.title,'Цель',{branchId:branch.id,branchTitle:branch.title});
-  });
- });
- (state.events||[]).forEach((event,index)=>{
-  if(event.isPinned&&!event.done)add(event,'event',index,event.title,'Событие');
- });
+ // Сначала закреплённые задачи из ручного списка и карты целей.
+ (state.quickTasks||[]).forEach((task,index)=>{if(task.isPinned)add(task,'quick',index,task.title,'Закреплено')});
+ (state.branches||[]).forEach(branch=>(branch.items||[]).forEach((task,index)=>{
+  if(task.isPinned)add(task,'branch',index,task.title,'Закреплено',{branchId:branch.id,branchTitle:branch.title});
+ }));
+
+ // Затем просроченные задачи — дата может храниться в любом из поддерживаемых полей.
+ (state.quickTasks||[]).forEach((task,index)=>{if(!task.isPinned&&isOverdue(task))add(task,'quick',index,task.title,'Просрочено')});
+ (state.branches||[]).forEach(branch=>(branch.items||[]).forEach((task,index)=>{
+  if(!task.isPinned&&isOverdue(task))add(task,'branch',index,task.title,'Просрочено',{branchId:branch.id,branchTitle:branch.title});
+ }));
+
+ // Первые незавершённые шаги активных проектов.
  (state.projects?.active||[]).forEach((project,index)=>{
-  if(project.isPinned&&!project.nextStepDone&&project.nextStep){
-   add(project,'project',index,project.nextStep,'Проект',{projectName:project.name});
-  }
+  if(!project)return;
+  const branch=(state.branches||[]).find(item=>item.id===project.goalId);
+  const nextTask=(branch?.items||[]).find(task=>!task.done);
+  if(nextTask)add(nextTask,'branch',branch.items.indexOf(nextTask),nextTask.title||project.nextStep||project.name,'Проект',{branchId:branch.id,branchTitle:branch.title,projectName:project.name});
+  else if(project.nextStep&&!project.nextStepDone)add(project,'project',index,project.nextStep,'Проект',{projectName:project.name});
  });
 
- // Ручные задачи.
- (state.quickTasks||[]).forEach((task,index)=>{
-  if(!task.done)add(task,'quick',index,task.title,'На сегодня');
- });
-
- // События от сегодняшнего дня включительно до третьего дня.
- const eventLimit=new Date(today);
- eventLimit.setDate(eventLimit.getDate()+3);
- (state.events||[]).forEach((event,index)=>{
-  const raw=event.start||event.date;
-  const date=smartItemDate(raw);
-  if(!date||event.done)return;
-  const day=new Date(date.getFullYear(),date.getMonth(),date.getDate());
-  if(day<today||day>eventLimit)return;
-  if(/[T ]\d{2}:\d{2}/.test(String(raw))&&day.getTime()===today.getTime()&&date<now)return;
-  const days=Math.round((day-today)/86400000);
-  const remaining=days===0?'0 дней':days===1?'1 день':days+' дня';
-  add(event,'event',index,'⏳ До «'+(event.title||'события')+'» осталось '+remaining,'Событие');
- });
-
- // Если свободно место, добавляем первый незавершённый шаг активного проекта.
- if(items.length<3){
-  for(const [index,project] of (state.projects?.active||[]).entries()){
-   if(!project||project.archived)continue;
-   const branch=(state.branches||[]).find(item=>item.id===project.goalId);
-   const nextTask=(branch?.items||[]).find(task=>!task.done);
-   if(nextTask){
-    add(nextTask,'branch',branch.items.indexOf(nextTask),nextTask.title||project.nextStep||project.name,'Проект',{branchId:branch.id,projectName:project.name,branchTitle:branch.title});
-   }else if(project.nextStep&&!project.nextStepDone){
-    add(project,'project',index,project.nextStep,'Проект',{projectName:project.name});
-   }
-   if(items.some(item=>item.tag==='Проект'))break;
-  }
- }
-
- // Закреплённые задачи всегда выше остальных, без повторов.
- items.sort((x,y)=>{
-  const xp=x.obj.isPinned?0:1,yp=y.obj.isPinned?0:1;
-  if(xp!==yp)return xp-yp;
-  const order={ 'На сегодня':0,'Событие':1,'Проект':2,'Цель':3 };
-  return (order[x.tag]??9)-(order[y.tag]??9);
- });
-
- const host=document.getElementById('smartFocusList');
+ const priority={ 'Закреплено':0,'Просрочено':1,'Проект':2 };
+ items.sort((a,b)=>(priority[a.tag]??9)-(priority[b.tag]??9));
+ const visible=items.slice(0,3),host=document.getElementById('smartFocusList');
  if(!host)return;
- const visible=smartFocusShowAll?items:items.slice(0,3);
-
  if(!visible.length){
-  host.innerHTML='<div class="smart-focus-empty">На сегодня пока нет задач. Добавь первое дело через быстрый захват.</div>';
+  host.innerHTML='<div class="smart-focus-empty">Срочных и закреплённых дел нет. Можно выбрать следующий шаг в активных целях.</div>';
  }else{
-  host.innerHTML=visible.map((item,index)=>'<article class="smart-focus-item '+(item.tag==='Событие'?'urgent':'')+(item.obj.isPinned?' pinned':'')+'">'+
-   '<input type="checkbox" data-focus-done="'+index+'" aria-label="Отметить выполненной задачу" '+(item.obj.done?'checked':'')+'>'+
+  host.innerHTML=visible.map((item,index)=>'<article class="smart-focus-item '+(item.tag==='Просрочено'?'urgent':'')+(item.obj.isPinned?' pinned':'')+'">'+
+   '<input type="checkbox" data-focus-done="'+index+'" aria-label="Отметить выполненной задачу">'+
    '<div class="smart-focus-task-copy"><b>'+esc(item.title)+'</b>'+
    (item.projectName?'<small>'+esc(item.projectName)+'</small>':'')+
    (item.branchTitle?'<small>'+esc(item.branchTitle)+'</small>':'')+
-   '<span class="smart-focus-tag '+(item.tag==='Событие'?'urgent-tag':item.tag==='Проект'?'project-tag':'manual-tag')+'">'+esc(item.tag)+'</span></div>'+
+   '<span class="smart-focus-tag '+(item.tag==='Просрочено'?'urgent-tag':item.tag==='Проект'?'project-tag':'manual-tag')+'">'+esc(item.tag)+'</span></div>'+
    '<button type="button" class="smart-pin-button '+(item.obj.isPinned?'active':'')+'" data-focus-pin="'+index+'" aria-label="'+(item.obj.isPinned?'Открепить':'Закрепить')+'" title="'+(item.obj.isPinned?'Открепить':'Закрепить')+'">📌</button></article>'
   ).join('');
-
   host.querySelectorAll('[data-focus-done]').forEach(button=>button.addEventListener('change',()=>{
-   const item=visible[Number(button.dataset.focusDone)];
-   if(!item)return;
-   if(item.source==='project')item.obj.nextStepDone=true;
-   else item.obj.done=true;
-   if(save())renderSmartFocus();
+   const item=visible[Number(button.dataset.focusDone)];if(!item)return;
+   if(item.source==='project')item.obj.nextStepDone=true;else item.obj.done=true;
+   if(save()){renderSmartFocus();renderOverviewActiveProjects()}
   }));
   host.querySelectorAll('[data-focus-pin]').forEach(button=>button.addEventListener('click',()=>{
-   const item=visible[Number(button.dataset.focusPin)];
-   if(!item)return;
+   const item=visible[Number(button.dataset.focusPin)];if(!item)return;
    item.obj.isPinned=!item.obj.isPinned;
    if(save())renderSmartFocus();
   }));
  }
-
- const showAll=document.getElementById('smartShowAll');
- if(showAll){
-  showAll.hidden=items.length<=3;
-  showAll.textContent=smartFocusShowAll?'Свернуть список':'Показать все задачи';
- }
  const caption=document.getElementById('smartFocusCaption');
  if(caption)caption.textContent=items.length
-  ?items.length+' задач в фокусе · показано '+visible.length
-  :'Можно спокойно выбрать первое дело.';
+  ?'Показаны '+visible.length+' из '+items.length+' приоритетных дел.'
+  :'Все срочные дела закрыты — можно двигаться по плану.';
 }
 
-document.getElementById('smartShowAll')?.addEventListener('click',()=>{
- smartFocusShowAll=!smartFocusShowAll;
- renderSmartFocus();
-});
+function renderOverviewActiveProjects(){
+ const host=document.getElementById('overviewActiveProjects');if(!host)return;
+ const projects=(state.projects?.active||[]).slice(0,3);
+ if(!projects.length){host.innerHTML='<p class="muted small">Пока нет активных проектов.</p>';return;}
+ host.innerHTML=projects.map((project,index)=>{
+  const branch=(state.branches||[]).find(item=>item.id===project.goalId);
+  const nextTask=(branch?.items||[]).find(task=>!task.done);
+  const nextStep=nextTask?.title||project.nextStep||'Следующий шаг пока не задан';
+  const complete=!!project.nextStepDone&&!nextTask;
+  return '<article class="overview-project-card" data-overview-project="'+esc(project.id||index)+'">'+
+   '<div class="eyebrow">'+esc(project.status||'АКТИВНЫЙ ПРОЕКТ')+'</div>'+
+   '<h3>'+esc(project.name||'Проект')+'</h3>'+
+   '<div class="overview-project-next">СЛЕДУЮЩИЙ ШАГ<b>'+esc(nextStep)+'</b></div>'+
+   '<button class="btn '+(complete?'':'primary')+'" type="button" data-project-step-done="'+esc(project.id||index)+'" '+(complete?'disabled':'')+'>'+(complete?'Выполнено ✓':'Выполнить')+'</button>'+
+  '</article>';
+ }).join('');
+ host.querySelectorAll('[data-project-step-done]').forEach(button=>button.addEventListener('click',()=>{
+  const project=(state.projects?.active||[]).find((item,index)=>String(item.id||index)===button.dataset.projectStepDone);
+  if(!project)return;
+  const branch=(state.branches||[]).find(item=>item.id===project.goalId);
+  const nextTask=(branch?.items||[]).find(task=>!task.done);
+  if(nextTask)nextTask.done=true;else project.nextStepDone=true;
+  if(save()){renderOverviewActiveProjects();renderSmartFocus();renderOverview()}
+ }));
+}
 
-// Быстрый захват: сначала Enter/кнопка открывает выбор типа, затем сохраняет запись.
 const cockpitCaptureForm=document.getElementById('cockpitCaptureForm');
-const cockpitCaptureInput=document.getElementById('cockpitCaptureInput');
-const cockpitCaptureChoices=document.getElementById('cockpitCaptureChoices');
-
-function updateCockpitCaptureFields(){
- const type=document.querySelector('[name="captureType"]:checked')?.value;
- const expenseFields=document.getElementById('captureExpenseFields');
+const cockpitCaptureType=document.getElementById('cockpitCaptureType');
+function updateQuickCaptureFields(){
+ const type=cockpitCaptureType?.value;
  const eventFields=document.getElementById('captureEventFields');
- if(expenseFields)expenseFields.hidden=type!=='expense';
+ const expenseFields=document.getElementById('captureExpenseFields');
  if(eventFields)eventFields.hidden=type!=='event';
+ if(expenseFields)expenseFields.hidden=type!=='expense';
 }
-
-function openCockpitCaptureChoices(){
- if(!cockpitCaptureInput?.value.trim())return;
- if(cockpitCaptureChoices)cockpitCaptureChoices.hidden=false;
- const date=document.getElementById('captureEventDate');
- if(date&&!date.value)date.value=localISODate();
- updateCockpitCaptureFields();
-}
-
-cockpitCaptureForm?.addEventListener('submit',event=>{
- event.preventDefault();
- openCockpitCaptureChoices();
-});
-document.querySelectorAll('[name="captureType"]').forEach(input=>input.addEventListener('change',updateCockpitCaptureFields));
-document.getElementById('captureCancel')?.addEventListener('click',()=>{
- if(cockpitCaptureChoices)cockpitCaptureChoices.hidden=true;
-});
-document.getElementById('captureSave')?.addEventListener('click',()=>{
- const title=cockpitCaptureInput?.value.trim();
- const type=document.querySelector('[name="captureType"]:checked')?.value;
- if(!title||!type)return;
-
- state.quickTasks||=[];
- state.events||=[];
- state.transactions||=[];
- state.innerCore ||= structuredClone(DEFAULT_INNER_CORE);
- state.innerCore.ideasBank||=[];
-
- let created=null;
- const today=localISODate();
-
- if(type==='task'){
-  created={id:'qt'+Date.now(),title,done:false,isPinned:false,createdAt:Date.now()};
-  state.quickTasks.push(created);
- }else if(type==='idea'){
-  created={id:'idea-'+Date.now(),text:title,status:'Идея'};
-  state.innerCore.ideasBank.push(created);
- }else if(type==='event'){
-  const date=document.getElementById('captureEventDate')?.value||today;
-  created={id:'event-'+Date.now(),title,date,detail:''};
-  state.events.push(created);
- }else if(type==='expense'){
-  const amount=Number(document.getElementById('captureExpenseAmount')?.value);
-  if(!(amount>0)){toast('Укажи сумму расхода');return;}
-  const categorySelect=document.getElementById('captureExpenseCategory');
-  const categories=financeExpenseCategories();
-  const category=categorySelect?.value||categories[0]||'Прочее';
-  created={id:'tx'+Date.now(),type:'expense',category,amount,currency:'RUB',rateToRub:1,rateDate:'',date:today,comment:title};
-  state.transactions.push(created);
- }
-
- if(!save())return;
- if(cockpitCaptureInput)cockpitCaptureInput.value='';
- if(cockpitCaptureChoices)cockpitCaptureChoices.hidden=true;
- const amount=document.getElementById('captureExpenseAmount');
- if(amount)amount.value='';
- const eventDate=document.getElementById('captureEventDate');
- if(eventDate)eventDate.value='';
- renderSmartFocus();
- if(typeof renderEvents==='function')renderEvents();
- if(typeof renderFinance==='function'&&document.getElementById('financeIncome'))renderFinance();
- toast('Сохранено');
-});
-
+cockpitCaptureType?.addEventListener('change',updateQuickCaptureFields);
 const captureExpenseCategory=document.getElementById('captureExpenseCategory');
 if(captureExpenseCategory&&typeof financeExpenseCategories==='function'){
  captureExpenseCategory.innerHTML=financeExpenseCategories().map(category=>'<option value="'+esc(category)+'">'+esc(category)+'</option>').join('');
 }
+document.getElementById('captureEventDate')?.setAttribute('value',localISODate());
+
+async function handleQuickCapture(event){
+ event?.preventDefault?.();
+ const input=document.getElementById('cockpitCaptureInput');
+ const title=input?.value.trim();
+ const type=cockpitCaptureType?.value||'task';
+ if(!title){input?.focus();return false;}
+ const today=localISODate();
+ let created=null;
+
+ if(type==='task'){
+  state.quickTasks||=[];
+  created={id:'qt'+Date.now(),title,done:false,isPinned:false,createdAt:Date.now()};
+  state.quickTasks.push(created);
+ }else if(type==='idea'){
+  state.innerCore ||= structuredClone(DEFAULT_INNER_CORE);
+  state.innerCore.ideasBank||=[];
+  created={id:'idea-'+Date.now(),text:title,status:'Идея'};
+  state.innerCore.ideasBank.push(created);
+ }else if(type==='event'){
+  const date=document.getElementById('captureEventDate')?.value||today;
+  if(!date){toast('Укажи дату события');return false;}
+  state.events||=[];
+  created={id:'event-'+Date.now(),title,date,detail:''};
+  state.events.push(created);
+ }else if(type==='expense'){
+  const amount=Number(document.getElementById('captureExpenseAmount')?.value);
+  const category=document.getElementById('captureExpenseCategory')?.value;
+  const currency=document.getElementById('captureExpenseCurrency')?.value||'RUB';
+  if(!(amount>0)||!category){toast('Укажи сумму и категорию расхода');return false;}
+  if(currency!=='RUB'&&transactionRateForDate!==today)await refreshOperationDateRate(false);
+  const rate=currencyRate(currency);
+  if(!rate||(currency!=='RUB'&&transactionRateForDate!==today)){
+   toast('Нет подтверждённого курса ЦБ на сегодня. Расход не сохранён.');return false;
+  }
+  state.transactions||=[];
+  created={id:'tx'+Date.now(),type:'expense',category,amount,currency,rateToRub:rate,rateDate:transactionRateDate?new Date(transactionRateDate).toLocaleDateString('ru-RU'):'',date:today,comment:title};
+  state.transactions.push(created);
+ }else return false;
+
+ if(!save()){
+  if(type==='task')state.quickTasks=state.quickTasks.filter(item=>item!==created);
+  if(type==='idea')state.innerCore.ideasBank=state.innerCore.ideasBank.filter(item=>item!==created);
+  if(type==='event')state.events=state.events.filter(item=>item!==created);
+  if(type==='expense')state.transactions=state.transactions.filter(item=>item!==created);
+  return false;
+ }
+ if(input)input.value='';
+ const amount=document.getElementById('captureExpenseAmount');if(amount)amount.value='';
+ if(cockpitCaptureType)cockpitCaptureType.value='task';
+ const eventDate=document.getElementById('captureEventDate');if(eventDate)eventDate.value=today;
+ updateQuickCaptureFields();
+ renderSmartFocus();renderOverviewActiveProjects();
+ if(typeof renderEvents==='function')renderEvents();
+ if(typeof renderFinance==='function')renderFinance();
+ toast('Сохранено');
+ return true;
+}
+cockpitCaptureForm?.addEventListener('submit',handleQuickCapture);
+
 
 function renderOverview(){
  renderSmartFocus();
+ renderOverviewActiveProjects();
  renderLifeOverviewDashboard();
  renderGoalsPreviewEarly();
  if(document.getElementById('overviewLifeWheel')){renderLifeMapWheel('', 'overviewLifeWheel');const bs=(state.branches||[]).filter(b=>!b.archived),total=bs.reduce((n,b)=>n+b.items.length,0),done=bs.reduce((n,b)=>n+b.items.filter(i=>i.done).length,0),pct=total?Math.round(done/total*100):0;const t=document.getElementById('overviewWheelTasks'),a=document.getElementById('overviewWheelActive'),bar=document.getElementById('overviewWheelProgress'),label=document.getElementById('overviewWheelProgressLabel');if(t)t.textContent=done+'/'+total;if(a)a.textContent=bs.length;if(bar)bar.style.width=pct+'%';if(label)label.textContent='Общий прогресс целей — '+pct+'%';}const all=allItems(),doneAll=all.filter(x=>x.done).length,overall=all.length?Math.round(doneAll/all.length*100):0;const pctEl=document.getElementById('overallPct'),barEl=document.getElementById('overallBar'),countEl=document.getElementById('taskCount'),doneEl=document.getElementById('doneCount');if(pctEl)pctEl.textContent=overall+'%';if(barEl)barEl.style.width=overall+'%';if(countEl)countEl.textContent=all.length+' задач';if(doneEl)doneEl.textContent=doneAll+' выполнено';const ob=document.getElementById('overviewBalance');if(ob){const fy=String(new Date().getFullYear()),baseline=financeYearBaseline(fy),txs=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(fy+'-')),net=txs.reduce((sum,t)=>sum+((t.type==='income'||t.kind==='Доход')?1:-1)*rubValue(t),0),base=baseline.openingBalance+baseline.income-baseline.expense,saved=(state.financeConfig?.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0);ob.textContent=money(base+net-saved)}
