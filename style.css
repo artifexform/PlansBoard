@@ -1334,159 +1334,27 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
 
 
 /* ==========================================
-   NAVIGATION — VISUAL GROUPING
+   SIDEBAR NAVIGATION — CONSOLIDATED STYLES
    MILANA · LIFE OS
 ========================================== */
-.nav-group {
-  display: grid;
-  gap: 5px;
-  margin-bottom: 8px;
-}
-.nav-divider {
-  height: 1px;
-  background: var(--line);
-  margin: 12px 0;
-  opacity: 0.5;
-}
-.nav-label {
-  font-size: 11px;
-  letter-spacing: 0.05em;
-  color: var(--muted);
-  margin-bottom: 8px;
-  padding-left: 12px;
-}
-.nav-group:first-child .nav-label {
-  display: none;
-}
-.nav-group > button {
-  width: 100%;
-}
-.nav-group:last-child {
-  margin-bottom: 0;
-}
-
-
-/* NAV GROUPS — consistent desktop and mobile layout */
-.nav {
-  display: grid !important;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 5px;
-  align-items: stretch;
-  overflow: visible;
-  white-space: normal;
-}
-.nav-group {
-  display: grid !important;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 5px;
-  min-width: 0;
-  margin: 0;
-}
-.nav-group .nav-label {
-  display: block !important;
-  margin: 7px 0 3px;
-  padding: 0 11px;
-  color: var(--muted);
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: .14em;
-}
-.nav-group:first-child .nav-label { display: none !important; }
-.nav-divider {
-  display: block;
-  width: 100%;
-  height: 1px;
-  min-height: 1px;
-  margin: 8px 0;
-  background: var(--line);
-  opacity: .75;
-}
-.nav-group > button {
-  width: 100%;
-  min-width: 0;
-  flex: initial;
-  justify-content: flex-start;
-  text-align: left;
-}
-@media (max-width: 950px) {
-  .nav-group .nav-label { display: block !important; }
-  .nav-group:first-child .nav-label { display: none !important; }
-}
-@media (max-width: 620px) {
-  .sidebar { height: auto; min-height: 0; }
-  .sidebar > div:nth-child(2) { width: 100%; min-width: 0; }
-  .nav {
-    display: flex !important;
-    flex-direction: row;
-    align-items: stretch;
-    justify-content: flex-start;
-    gap: 9px;
-    width: 100%;
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding: 0 0 5px;
-    white-space: nowrap;
-    scrollbar-width: thin;
-  }
-  .nav-group {
-    display: flex !important;
-    flex: 0 0 auto;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 3px;
-    min-width: max-content;
-    margin: 0;
-  }
-  .nav-group .nav-label {
-    display: block !important;
-    padding: 0 8px;
-    margin: 2px 0 4px;
-    font-size: 8px;
-  }
-  .nav-group:first-child .nav-label { display: none !important; }
-  .nav-divider {
-    flex: 0 0 1px;
-    align-self: stretch;
-    width: 1px;
-    height: auto;
-    min-height: 44px;
-    margin: 3px 0;
-  }
-  .nav-group > button {
-    display: flex;
-    flex: 0 0 auto;
-    justify-content: flex-start;
-    width: auto;
-    min-height: 36px;
-    gap: 6px;
-    padding: 5px 8px;
-    font-size: 9px;
-    white-space: nowrap;
-  }
-  .nav-group > button .nav-text {
-    display: inline;
-    font-size: 9px;
-    line-height: 1.2;
-  }
-  .nav-group > button .ico {
-    width: 24px;
-    height: 24px;
-    flex: 0 0 24px;
-  }
-}
-
-
-/* FINAL SIDEBAR POLISH — compact spacing, quiet section labels, clear separators */
 .sidebar {
   gap: 16px;
 }
 
 .nav {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0;
+  align-items: stretch;
+  overflow: visible;
+  white-space: normal;
 }
 
 .nav-group {
+  display: flex !important;
+  flex-direction: column;
   gap: 3px;
+  min-width: 0;
   margin: 0;
 }
 
@@ -1497,44 +1365,80 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
   color: #a99da0;
   font: 800 8px/1.35 Manrope, Arial, sans-serif;
   letter-spacing: .13em;
+  text-transform: uppercase;
 }
 
 .nav-group:first-child .nav-label {
   display: none !important;
 }
 
+.nav-title {
+  display: block !important;
+  margin: 0 0 10px 12px !important;
+  padding: 0 !important;
+  color: var(--muted, #999) !important;
+  font-size: 12px !important;
+  font-weight: 800;
+  letter-spacing: .12em !important;
+  opacity: .85 !important;
+  text-transform: uppercase;
+}
+
 .nav-divider {
   display: block;
-  width: calc(100% - 20px);
+  width: calc(100% - 24px);
   height: 1px;
   min-height: 1px;
-  margin: 7px 10px;
-  background: #e9dfda;
-  opacity: .9;
+  flex: 0 0 1px;
+  margin: 10px 12px;
+  padding: 0;
+  background: var(--line, #e8e4df);
+  opacity: .65;
+  line-height: 0;
+}
+
+.nav-divider img,
+.nav-divider-img {
+  display: none !important;
 }
 
 .nav-group > button {
+  width: 100%;
+  min-width: 0;
   min-height: 39px;
   padding: 9px 11px;
   gap: 10px;
+  justify-content: flex-start;
+  text-align: left;
 }
 
-.nav-group > button .ico {
+.nav button .ico {
   display: inline-flex;
-  flex: 0 0 20px;
-  width: 20px;
-  height: 20px;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
   align-items: center;
   justify-content: center;
+  overflow: visible !important;
+  border: 0;
+  border-radius: 0 !important;
   line-height: 1;
-  font-size: 16px;
 }
 
-.nav-group > button .ico img {
+.nav button .ico img {
   display: block;
-  width: 18px;
-  height: 18px;
+  width: 34px;
+  height: 34px;
   object-fit: contain;
+  border: 0;
+  border-radius: 0 !important;
+  overflow: visible !important;
+}
+
+.nav button .ico:empty::before {
+  content: "🚀";
+  display: inline-block;
+  font-size: 18px;
 }
 
 .nav-group > button .nav-text {
@@ -1543,190 +1447,90 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
   line-height: 1.35;
 }
 
-@media (max-width: 620px) {
-  .sidebar { gap: 12px; }
-  .nav { gap: 7px; }
-  .nav-group { gap: 3px; }
+@media (max-width: 950px) {
   .nav-group .nav-label {
+    display: block !important;
+  }
+  .nav-group:first-child .nav-label {
+    display: none !important;
+  }
+}
+
+@media (max-width: 620px) {
+  .sidebar {
+    height: auto;
+    min-height: 0;
+    gap: 12px;
+  }
+
+  .sidebar > div:nth-child(2) {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .nav {
+    display: flex !important;
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 7px;
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0 0 5px;
+    white-space: nowrap;
+    scrollbar-width: thin;
+  }
+
+  .nav-title {
+    display: none !important;
+  }
+
+  .nav-group {
+    display: flex !important;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3px;
+    min-width: max-content;
+    margin: 0;
+  }
+
+  .nav-group .nav-label {
+    display: block !important;
     margin: 2px 0 4px;
     padding: 0 8px;
     font-size: 8px;
   }
+
+  .nav-group:first-child .nav-label {
+    display: none !important;
+  }
+
   .nav-divider {
-    flex: 0 0 1px;
     width: 1px;
     height: auto;
     min-height: 42px;
+    flex: 0 0 1px;
+    align-self: stretch;
     margin: 3px 0;
   }
+
   .nav-group > button {
+    display: flex;
+    flex: 0 0 auto;
+    width: auto;
     min-height: 36px;
     padding: 5px 8px;
     gap: 6px;
+    justify-content: flex-start;
+    font-size: 9px;
+    white-space: nowrap;
   }
-  .nav-group > button .ico {
-    flex-basis: 24px;
-    width: 24px;
-    height: 24px;
-  }
-  .nav-group > button .ico img {
-    width: 19px;
-    height: 19px;
-  }
-  .nav-group > button .nav-text { font-size: 9px; }
-}
 
-
-/* USER-PROVIDED NAVIGATION TUNING */
-.nav-group {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-bottom: 8px;
-}
-
-.nav-divider {
-  height: 1px;
-  background: var(--line, #e8e4df);
-  margin: 8px 12px;
-  opacity: 0.5;
-}
-
-.nav .nav-label {
-  font-size: 10px !important;
-  letter-spacing: 0.08em;
-  color: var(--muted, #999);
-  margin: 12px 0 6px 12px;
-  opacity: 0.6;
-  text-transform: uppercase;
-}
-
-.nav button .ico:empty::before {
-  content: "🚀";
-  font-size: 18px;
-  display: inline-block;
-}
-
-
-/* Sidebar icon and decorative divider assets */
-.nav-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
-.nav-divider { margin: 12px 0; text-align: center; line-height: 0; }
-.nav-divider-img { max-width: 80%; height: auto; opacity: 0.6; }
-.nav .nav-label { font-size: 10px !important; letter-spacing: 0.08em; color: var(--muted, #999); margin: 16px 0 8px 12px; opacity: 0.6; text-transform: uppercase; }
-.nav button .ico img { width: 24px; height: 24px; object-fit: contain; }
-
-
-/* FINAL FIX — keep the floral dividers visible and restore label hierarchy */
-.nav-title {
-  display: block !important;
-  margin: 0 0 10px 12px !important;
-  padding: 0 !important;
-  color: var(--muted, #999) !important;
-  font-size: 12px !important;
-  font-weight: 800;
-  letter-spacing: 0.12em !important;
-  opacity: 0.85 !important;
-  text-transform: uppercase;
-}
-
-.nav .nav-group .nav-label {
-  display: block !important;
-  margin: 12px 0 6px 12px !important;
-  padding: 0 !important;
-  color: var(--muted, #999) !important;
-  font-size: 9px !important;
-  font-weight: 700;
-  letter-spacing: 0.08em !important;
-  opacity: 0.65 !important;
-  text-transform: uppercase;
-}
-
-.nav-divider {
-  display: block;
-  width: 100%;
-  height: auto;
-  min-height: 0;
-  margin: 12px 0;
-  padding: 0;
-  background: transparent !important;
-  opacity: 1;
-  text-align: center;
-  line-height: 0;
-}
-
-.nav-divider-img {
-  display: inline-block;
-  width: 80%;
-  max-width: 180px;
-  max-height: 20px;
-  height: auto;
-  object-fit: contain;
-  vertical-align: middle;
-  opacity: 0.6;
-}
-
-.nav button .ico img {
-  width: 24px;
-  height: 24px;
-  object-fit: contain;
-}
-
-@media (max-width: 620px) {
-  .nav-title { display: none !important; }
-  .nav-divider {
-    flex: 0 0 1px;
-    width: 1px;
-    height: auto;
-    min-height: 42px;
-    margin: 3px 0;
-  }
-  .nav-divider-img { display: none; }
-}
-
-
-/* SIDEBAR ICONS — full watercolor artwork, no clipping */
-.nav button .ico {
-  width: 34px;
-  height: 34px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  overflow: visible;
-  border-radius: 0;
-  flex: 0 0 34px;
-}
-.nav button .ico img {
-  width: 34px;
-  height: 34px;
-  object-fit: contain;
-  display: block;
-  border-radius: 0;
-  overflow: visible;
-}
-.nav-divider {
-  display: block;
-  width: calc(100% - 24px);
-  height: 1px;
-  min-height: 1px;
-  margin: 10px 12px;
-  padding: 0;
-  background: var(--line, #e8e4df);
-  opacity: 0.65;
-  line-height: 0;
-  text-align: left;
-}
-.nav-divider img,
-.nav-divider-img { display: none !important; }
-.nav button .ico,
-.nav button .ico img {
-  border-radius: 0 !important;
-  overflow: visible !important;
-}
-@media (max-width: 620px) {
-  .nav-divider {
-    width: 1px;
-    height: auto;
-    min-height: 42px;
-    margin: 3px 0;
+  .nav-group > button .nav-text {
+    display: inline;
+    font-size: 9px;
+    line-height: 1.2;
   }
 }

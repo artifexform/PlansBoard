@@ -1,11 +1,65 @@
 import { chromium } from 'playwright';
 
 const browser = await chromium.launch({ headless: true });
-const context = await browser.newContext();
+const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
 const page = await context.newPage();
 const pageErrors = [];
 
 page.on('pageerror', error => pageErrors.push(error.message));
+
+async function assertSidebarLayout(viewport, mode) {
+  await page.setViewportSize(viewport);
+  const icons = page.locator('.nav button[data-page] .ico');
+  const iconImages = page.locator('.nav button[data-page] .ico img');
+  const dividers = page.locator('.nav-divider');
+
+  const iconCount = await icons.count();
+  if (iconCount !== 11) {
+    throw new Error(`Expected 11 sidebar icon containers in ${mode}, found ${iconCount}`);
+  }
+
+  for (let index = 0; index < iconCount; index += 1) {
+    const box = await icons.nth(index).boundingBox();
+    if (!box || Math.abs(box.width - 34) > 1 || Math.abs(box.height - 34) > 1) {
+      throw new Error(`Sidebar icon ${index + 1} is not 34×34 in ${mode}: ${JSON.stringify(box)}`);
+    }
+    const style = await icons.nth(index).evaluate(element => {
+      const css = getComputedStyle(element);
+      return { display: css.display, overflow: css.overflow, radius: css.borderRadius };
+    });
+    if (style.display !== 'inline-flex' || style.overflow !== 'visible' || style.radius !== '0px') {
+      throw new Error(`Incorrect icon container styles in ${mode}: ${JSON.stringify(style)}`);
+    }
+  }
+
+  const imageCount = await iconImages.count();
+  for (let index = 0; index < imageCount; index += 1) {
+    const result = await iconImages.nth(index).evaluate(img => ({
+      loaded: img.complete && img.naturalWidth > 0,
+      width: getComputedStyle(img).width,
+      height: getComputedStyle(img).height,
+      objectFit: getComputedStyle(img).objectFit
+    }));
+    if (!result.loaded || result.width !== '34px' || result.height !== '34px' || result.objectFit !== 'contain') {
+      throw new Error(`Sidebar image ${index + 1} failed in ${mode}: ${JSON.stringify(result)}`);
+    }
+  }
+
+  if (await dividers.count() !== 2) {
+    throw new Error(`Expected two sidebar dividers in ${mode}`);
+  }
+  for (let index = 0; index < 2; index += 1) {
+    const divider = dividers.nth(index);
+    if ((await divider.locator('img').count()) !== 0) {
+      throw new Error(`Divider ${index + 1} still contains an image in ${mode}`);
+    }
+    const box = await divider.boundingBox();
+    if (!box || (mode === 'desktop' && (box.height < 0.5 || box.width < 20)) ||
+        (mode === 'mobile' && (box.width < 0.5 || box.height < 30))) {
+      throw new Error(`Divider geometry is invalid in ${mode}: ${JSON.stringify(box)}`);
+    }
+  }
+}
 
 try {
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
@@ -27,8 +81,7 @@ try {
     await button.click();
     await targetPage.waitFor({ state: 'visible' });
 
-    const activeButtons = page.locator('.nav button.active');
-    const activeCount = await activeButtons.count();
+    const activeCount = await page.locator('.nav button.active').count();
     if (activeCount !== 1) {
       throw new Error(`Expected one active navigation button after opening "${target}", found ${activeCount}`);
     }
@@ -38,11 +91,14 @@ try {
   await page.locator('#smartDailyContext').waitFor({ state: 'visible' });
   await page.locator('#smartFocusBlock').waitFor({ state: 'visible' });
 
+  await assertSidebarLayout({ width: 1440, height: 1000 }, 'desktop');
+  await assertSidebarLayout({ width: 390, height: 844 }, 'mobile');
+
   if (pageErrors.length) {
-    throw new Error(`Uncaught browser errors:\\n${pageErrors.join('\\n')}`);
+    throw new Error(`Uncaught browser errors:\n${pageErrors.join('\n')}`);
   }
 
-  console.log('PASS: 11 navigation destinations open; Overview context and focus blocks render; no uncaught page errors.');
+  console.log('PASS: navigation, Overview, icon loading and 34×34 geometry, clean dividers, desktop/mobile sidebar layout; no uncaught page errors.');
 } finally {
   await context.close();
   await browser.close();
