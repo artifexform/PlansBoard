@@ -1746,3 +1746,89 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
 .archetype-item b { display: block; margin-bottom: 4px; }
 .measurements-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
 @media (max-width: 600px) { .measurements-grid { grid-template-columns: 1fr; } }
+
+
+/* PILOT COCKPIT · overview layout */
+#page-overview .smart-top-bar{
+ position:sticky;top:0;z-index:100;
+ grid-template-columns:minmax(170px,1fr) minmax(190px,1fr) minmax(130px,.7fr);
+ align-items:center;gap:14px;
+ padding:12px 16px;margin:0 0 18px;
+ background:var(--paper);border-bottom:1px solid var(--line);
+ box-shadow:0 5px 16px rgba(62,45,38,.045);
+}
+#page-overview .smart-date-block{display:block}
+#page-overview .smart-date-block time{font-size:clamp(19px,2.4vw,25px)}
+#page-overview .smart-weather-block,#page-overview .smart-moon-block{display:flex;align-items:center;gap:9px;min-width:0}
+#page-overview .smart-weather-block>span,#page-overview .smart-moon-block>span{font-size:23px}
+#page-overview .smart-weather-block b,#page-overview .smart-weather-block small,
+#page-overview .smart-moon-block b,#page-overview .smart-moon-block small{display:block}
+#page-overview .smart-weather-block b,#page-overview .smart-moon-block b{font-size:12px}
+#page-overview .smart-weather-block small,#page-overview .smart-moon-block small{font-size:10px;color:var(--muted);margin-top:3px}
+
+#page-overview .cockpit-capture{
+ margin:18px 0;padding:20px;border:1px solid var(--line);
+ border-radius:16px;background:#fffdfa;
+}
+#page-overview .cockpit-capture h2{
+ margin:5px 0 14px;font:600 21px "Playfair Display",Georgia,serif;color:var(--ink);
+}
+#page-overview .cockpit-capture-main{display:flex;gap:9px}
+#page-overview .cockpit-capture-main input{
+ flex:1;min-width:0;padding:13px 14px;border:1px solid var(--line);
+ border-radius:10px;background:#fff;color:var(--ink);font:inherit;
+}
+#page-overview .capture-choices{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+#page-overview .capture-choice-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#page-overview .capture-choice-list label{
+ display:flex;align-items:center;gap:8px;padding:11px;border:1px solid var(--line);
+ border-radius:10px;background:#fff;cursor:pointer;font-size:12px;
+}
+#page-overview .capture-choice-list input{accent-color:var(--accent,#b78391)}
+#page-overview .capture-extra-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+#page-overview .capture-extra-fields label{display:grid;gap:6px;max-width:280px;font-size:12px}
+#page-overview .capture-extra-fields input,#page-overview .capture-extra-fields select{
+ width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:#fff;
+}
+#page-overview .capture-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+
+#page-overview .smart-focus{margin:18px 0;padding:20px;border-radius:16px}
+#page-overview .smart-focus-heading h2{font-size:23px}
+#page-overview .smart-focus-item{gap:10px}
+#page-overview .smart-focus-item.pinned{border-color:#e7d19c;background:#fffaf0}
+#page-overview .smart-focus-tag.project-tag{background:#e9f0e8;color:#617b5f}
+#page-overview .smart-show-all{margin-top:12px}
+
+#page-overview .smart-collapsible-grid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:10px;margin:16px 0 24px;
+}
+#page-overview .collapsible-block{
+ min-width:0;margin-top:0;border:1px solid var(--line);
+ border-radius:12px;background:#fffdfa;overflow:hidden;
+}
+#page-overview .collapsible-block summary{
+ padding:16px;cursor:pointer;font-weight:600;list-style:none;
+ display:flex;justify-content:space-between;align-items:center;
+ font-family:inherit;color:var(--ink);
+}
+#page-overview .collapsible-block summary::-webkit-details-marker{display:none}
+#page-overview .collapsible-block summary::after{content:"⌄";transition:transform .2s}
+#page-overview .collapsible-block[open] summary::after{transform:rotate(180deg)}
+#page-overview .collapsible-block[open] summary{border-bottom:1px solid var(--line)}
+#page-overview .collapsible-content{padding:14px 16px 16px}
+#page-overview .collapsible-content p{margin:0 0 12px;color:var(--muted);font-size:12px;line-height:1.5}
+#page-overview .collapsible-content .smart-daily-context{margin:0}
+
+@media(max-width:700px){
+ #page-overview .smart-top-bar{grid-template-columns:1fr 1fr;gap:10px;padding:10px}
+ #page-overview .smart-date-block{grid-column:1/-1}
+ #page-overview .smart-collapsible-grid{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+ #page-overview .cockpit-capture{padding:15px}
+ #page-overview .cockpit-capture-main{flex-direction:column}
+ #page-overview .cockpit-capture-main .btn{width:100%}
+ #page-overview .capture-choice-list,#page-overview .capture-extra-fields{grid-template-columns:1fr}
+ #page-overview .smart-focus{padding:15px}
+}
