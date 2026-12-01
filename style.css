@@ -1652,3 +1652,88 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
  .sidebar.mobile-nav-collapsed .nav-mobile-head{margin-bottom:0}
  .sidebar-navigation{width:100%}
 }
+
+
+/* Restore a single left-side vertical navigation on narrow screens. */
+@media (max-width: 620px) {
+  .app {
+    display: grid !important;
+    grid-template-columns: 190px minmax(0, 1fr) !important;
+    min-height: 100vh;
+    padding-bottom: 0 !important;
+  }
+  .sidebar {
+    position: sticky !important;
+    top: 0 !important;
+    bottom: auto !important;
+    left: auto !important;
+    right: auto !important;
+    width: auto !important;
+    height: 100vh !important;
+    min-height: 100vh !important;
+    align-self: start;
+    display: flex !important;
+    flex-direction: column;
+    padding: 14px 8px !important;
+    border-top: 0 !important;
+    border-right: 1px solid var(--line);
+    overflow-y: auto;
+  }
+  .sidebar .logo,
+  .sidebar .sidebar-bottom {
+    display: none !important;
+  }
+  .sidebar-navigation,
+  .sidebar > div:nth-child(2) {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .nav {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    flex-direction: column !important;
+    justify-content: start !important;
+    align-items: stretch !important;
+    gap: 5px !important;
+    width: 100% !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    white-space: normal !important;
+  }
+  .nav button {
+    display: flex !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 42px !important;
+    flex: none !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+    gap: 7px !important;
+    padding: 4px 5px !important;
+    white-space: normal !important;
+  }
+  .nav button .ico {
+    width: 30px !important;
+    height: 30px !important;
+    flex: 0 0 30px !important;
+  }
+  .nav button .ico img {
+    width: 30px !important;
+    height: 30px !important;
+  }
+  .nav button .nav-text {
+    display: inline !important;
+    min-width: 0;
+    font-size: 9px !important;
+    line-height: 1.2 !important;
+    white-space: normal !important;
+  }
+  main {
+    min-width: 0;
+    width: 100%;
+  }
+  .topbar {
+    min-width: 0;
+  }
+}
