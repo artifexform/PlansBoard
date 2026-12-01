@@ -1575,3 +1575,34 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
   }
   .nav-group > button .nav-text { font-size: 9px; }
 }
+
+
+/* USER-PROVIDED NAVIGATION TUNING */
+.nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.nav-divider {
+  height: 1px;
+  background: var(--line, #e8e4df);
+  margin: 8px 12px;
+  opacity: 0.5;
+}
+
+.nav .nav-label {
+  font-size: 10px !important;
+  letter-spacing: 0.08em;
+  color: var(--muted, #999);
+  margin: 12px 0 6px 12px;
+  opacity: 0.6;
+  text-transform: uppercase;
+}
+
+.nav button .ico:empty::before {
+  content: "🚀";
+  font-size: 18px;
+  display: inline-block;
+}
