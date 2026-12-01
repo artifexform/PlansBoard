@@ -1140,3 +1140,5 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
 .inner-idea-delete{width:30px;height:30px;border:0;border-radius:9px;background:#f8eceb;color:#b8797f;font-size:19px}
 .inner-ideas-empty{padding:22px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);text-align:center;font-size:12px}
 @media(max-width:720px){.inner-code-grid,.inner-energy-grid{grid-template-columns:1fr}.inner-tabs{display:grid;grid-template-columns:1fr}.inner-tabs button{text-align:left}.inner-idea-form{flex-direction:column}.inner-idea-form .btn{width:100%}.inner-idea-item{flex-wrap:wrap}.inner-idea-text{flex-basis:100%}.inner-idea-status{flex:1;max-width:none}}
+
+.idea-status-badge.idea{background:#f4eee9;color:#8b716a}.idea-status-badge.project{background:#e8f0e7;color:#55734f}.idea-status-badge.deferred{background:#f1edf6;color:#79688f}
