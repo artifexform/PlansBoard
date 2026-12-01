@@ -1612,7 +1612,65 @@ document.querySelectorAll('[data-year-toggle]').forEach(row=>{const toggle=()=>{
  renderEditableCategories();
 }
 
-function renderNotes(){document.getElementById('notesList').innerHTML=state.notes.map((n,i)=>`<div class="list-row"><span>${esc(n.text)}<small>${esc(n.date)}</small></span><button class="delete" data-note="${i}">×</button></div>`).join('');document.querySelectorAll('[data-note]').forEach(x=>x.onclick=()=>{state.notes.splice(+x.dataset.note,1);save();renderNotes()})}
+function renderNotes(){
+ const host=document.getElementById('notesList');if(!host)return;
+ const notes=Array.isArray(state.notes)?state.notes:[];
+ host.innerHTML=notes.map((note,index)=>{
+  const archived=!!note.processed;
+  return '<article class="note-entry '+(archived?'note-entry-archived':'note-entry-pending')+'">'+
+   '<div class="note-entry-copy"><span class="note-entry-status">'+(archived?'✓ Сохранено как заметка':'◷ Ждёт обработки')+'</span>'+
+   '<div class="note-entry-text">'+esc(note.text||'')+'</div><small>'+esc(note.date||'')+'</small></div>'+
+   '<div class="note-entry-actions"><label class="note-convert-label" for="noteConvert-'+index+'">⚙️ Превратить в...</label>'+
+   '<select id="noteConvert-'+index+'" class="note-convert-select" data-note-convert="'+index+'" aria-label="Превратить заметку в">'+
+   '<option value="">Выбрать действие</option><option value="task">Задача на сегодня</option><option value="event">Событие в календарь</option><option value="project">Цель / Проект в Mind Map</option><option value="keep">Оставить как заметку</option></select>'+
+   '<button type="button" class="delete" data-note-delete="'+index+'" aria-label="Удалить заметку">×</button></div></article>';
+ }).join('')||'<p class="muted small">Пока нет заметок. Можно наговорить мысль или написать её выше.</p>';
+ host.querySelectorAll('[data-note-convert]').forEach(select=>select.addEventListener('change',()=>convertNote(Number(select.dataset.noteConvert),select.value,select)));
+ host.querySelectorAll('[data-note-delete]').forEach(button=>button.addEventListener('click',()=>{
+  const index=Number(button.dataset.noteDelete);if(!state.notes[index])return;
+  if(!confirm('Удалить эту заметку?'))return;
+  state.notes.splice(index,1);if(save())renderNotes();
+ }));
+}
+function convertNote(index,action,control){
+ const note=state.notes?.[index];if(!note||!action)return;
+ const text=String(note.text||'').trim();if(!text){toast('В заметке нет текста для преобразования');control.value='';return;}
+ if(action==='keep'){
+  const previous=!!note.processed;note.processed=true;
+  if(save()){renderNotes();toast('Заметка оставлена в блокноте')}
+  else note.processed=previous;
+  return;
+ }
+ if(action==='event'){
+  goto('calendar');
+  const title=document.getElementById('eventTitle'),detail=document.getElementById('eventDetail');
+  const start=document.getElementById('eventStart'),end=document.getElementById('eventEnd');
+  if(title)title.value=text.slice(0,160);
+  if(detail)detail.value=text.length>160?text:'';
+  const now=new Date(),startDate=new Date(now.getTime()+60*60*1000),endDate=new Date(startDate.getTime()+60*60*1000);
+  const localDateTime=value=>{const pad=n=>String(n).padStart(2,'0');return value.getFullYear()+'-'+pad(value.getMonth()+1)+'-'+pad(value.getDate())+'T'+pad(value.getHours())+':'+pad(value.getMinutes())};
+  if(start&&!start.value)start.value=localDateTime(startDate);
+  if(end&&!end.value)end.value=localDateTime(endDate);
+  document.getElementById('calendarEventForm')?.scrollIntoView({behavior:'smooth',block:'center'});
+  title?.focus();
+  toast('Название перенесено в форму календаря. Исходная заметка сохранена.');
+  control.value='';
+  return;
+ }
+ const previousNotes=state.notes.slice();
+ if(action==='task'){
+  state.quickTasks||=[];
+  state.quickTasks.push({id:'qt-note-'+Date.now(),title:text,done:false,isPinned:true,createdAt:Date.now(),sourceNoteDate:note.date||null});
+ }else if(action==='project'){
+  state.branches||=[];
+  const colors=['#ff4d8d','#a855f7','#f59e0b','#10b981','#3b82f6','#ec4899','#8b5cf6','#f97316'];
+  state.branches.push({id:'b'+Date.now(),n:String(state.branches.length+1).padStart(2,'0'),title:text,createdAt:Date.now(),deadline:null,color:colors[state.branches.length%colors.length],x:600,y:100+state.branches.length*125,items:makeGoalItems(text),sphere:'growth'});
+ }else{control.value='';return;}
+ state.notes.splice(index,1);
+ if(!save()){state.notes=previousNotes;return;}
+ renderAll();
+ toast(action==='task'?'Заметка превращена в задачу':'Цель добавлена в Mind Map');
+}
 function openEventDetail(index){
  const event=state.events?.[index];if(!event)return;
  const modal=document.getElementById('eventDetailModal');if(modal.parentElement!==document.body)document.body.appendChild(modal);
