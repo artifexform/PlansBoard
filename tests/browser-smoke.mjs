@@ -84,7 +84,7 @@ try {
   }
 
   await page.locator('#homeLogo').click();
-  await page.locator('#page-overview > .smart-collapsible-grid > .collapsible-block').filter({ hasText: 'Дополнительный контекст' }).locator('summary').click();
+  await page.locator('#page-overview > .smart-collapsible-grid > .collapsible-block').filter({ hasText: 'Дополнительный контекст' }).locator(':scope > summary').click();
   await page.locator('#smartDailyContext').waitFor({ state: 'visible' });
   await page.locator('#smartFocusBlock').waitFor({ state: 'visible' });
 
