@@ -15,29 +15,14 @@
 <aside class="sidebar">
  <div class="logo"><button class="logo-mark logo-home" id="homeLogo" type="button" aria-label="На главную" title="Вернуться на главную"><img src="images/about.png" alt=""></button><div><strong>MILANA · LIFE SPACE</strong><small>PERSONAL LIFE OS</small></div></div>
  <div class="sidebar-navigation">
-  <div class="nav-mobile-head"><div class="nav-label">ПРОСТРАНСТВО</div><button class="nav-collapse-toggle" id="mobileNavToggle" type="button" aria-controls="primaryNavigation" aria-expanded="true"><span class="nav-toggle-icon" aria-hidden="true">⌄</span><span class="nav-toggle-text">Свернуть меню</span></button></div>
   <nav class="nav" id="primaryNavigation" aria-label="Основная навигация">
-   <div class="nav-group">
-    <button data-page="overview"><span class="ico"><img src="images/overview.png" alt=""></span><span class="nav-text">Обзор</span></button>
-    <button data-page="projects"><span class="ico"><img src="images/chart.png" alt=""></span><span class="nav-text">Проекты</span></button>
-    <button data-page="calendar"><span class="ico"><img src="images/calendar.png" alt=""></span><span class="nav-text">Календарь</span></button>
-    <button data-page="about" data-tab="journal-tab"><span class="ico"><img src="images/journal.png" alt=""></span><span class="nav-text">Дневник</span></button>
-   </div>
-   <div class="nav-divider" aria-hidden="true"></div>
-   <div class="nav-group">
-    <div class="nav-label">ПЛАНИРОВАНИЕ</div>
-    <button data-page="map"><span class="ico"><img src="images/mind-map.png" alt=""></span><span class="nav-text">Mind Map</span></button>
-    <button data-page="finance"><span class="ico"><img src="images/finance.png" alt=""></span><span class="nav-text">Финансы</span></button>
-    <button data-page="notes"><span class="ico"><img src="images/notes.png" alt=""></span><span class="nav-text">Идеи и заметки</span></button>
-   </div>
-   <div class="nav-divider" aria-hidden="true"></div>
-   <div class="nav-group">
-    <div class="nav-label">СПРАВОЧНИК</div>
-    <button data-page="about"><span class="ico"><img src="images/about.png" alt=""></span><span class="nav-text">Обо мне</span></button>
-    <button data-page="about" data-tab="relationships-tab"><span class="ico"><img src="images/06_favorite.png" alt=""></span><span class="nav-text">Отношения</span></button>
-    <button data-page="about" data-tab="health-tab"><span class="ico"><img src="images/04_peony_right.png" alt=""></span><span class="nav-text">Здоровье</span></button>
-    <button data-page="about" data-tab="inner-tab"><span class="ico"><img src="images/01_peony_large.png" alt=""></span><span class="nav-text">Внутренняя опора</span></button>
-   </div>
+   <button data-page="overview"><span class="ico"><img src="images/overview.png" alt=""></span><span class="nav-text">Обзор</span></button>
+   <button data-page="map"><span class="ico"><img src="images/mind-map.png" alt=""></span><span class="nav-text">Mind Map</span></button>
+   <button data-page="calendar"><span class="ico"><img src="images/calendar.png" alt=""></span><span class="nav-text">Календарь</span></button>
+   <button data-page="finance"><span class="ico"><img src="images/finance.png" alt=""></span><span class="nav-text">Финансы</span></button>
+   <button data-page="notes"><span class="ico"><img src="images/notes.png" alt=""></span><span class="nav-text">Идеи и заметки</span></button>
+   <button data-page="about" data-tab="journal-tab"><span class="ico"><img src="images/journal.png" alt=""></span><span class="nav-text">Дневник</span></button>
+   <button data-page="about"><span class="ico"><img src="images/about.png" alt=""></span><span class="nav-text">Обо мне</span></button>
   </nav>
  </div>
  <div class="sidebar-bottom"><div class="cloud"><i class="dot"></i><span id="saveStatus">Сохранено на устройстве</span></div><button class="btn" id="installAppBtn" type="button" style="display:none;margin-top:8px;width:100%">📱 Установить приложение</button><button class="btn" id="resetAllData" type="button" style="margin-top:8px;font-size:10px;width:100%">🗑 Сбросить все данные</button></div>
@@ -94,38 +79,6 @@
  </div>
 </section>
 
-<section class="page" id="page-projects">
- <div class="page-head"><div><div class="eyebrow">НАПРАВЛЕНИЯ РЕАЛИЗАЦИИ</div><h1>Проекты</h1><p>Связующее звено между идеями и целями. Проект — направление работы, внутри которого могут быть разные цели.</p></div><button class="btn primary" type="button" data-project-new>＋ Новый проект</button></div>
- <div class="projects-intro"><span>🚀</span><p>Банк идей хранит замыслы, Mind Map — конкретные цели и задачи, а здесь собраны направления работы, которые связывают их между собой.</p></div>
- <div class="projects-tabs" id="projectsTabs" role="tablist" aria-label="Разделы проектов">
-  <button class="active" type="button" data-project-tab="active" role="tab" aria-selected="true">Активные проекты</button>
-  <button type="button" data-project-tab="development" role="tab" aria-selected="false">В разработке</button>
-  <button type="button" data-project-tab="archive" role="tab" aria-selected="false">Отложено / Завершено</button>
-  <button type="button" data-project-tab="new" role="tab" aria-selected="false">Новый проект</button>
- </div>
- <section class="projects-panel active" id="projects-panel-active" role="tabpanel"><div id="activeProjectsList" class="projects-grid"></div></section>
- <section class="projects-panel" id="projects-panel-development" role="tabpanel" hidden><div id="developmentProjectsList" class="projects-grid"></div></section>
- <section class="projects-panel" id="projects-panel-archive" role="tabpanel" hidden><div id="archivedProjectsList" class="projects-archive-list"></div></section>
- <section class="projects-panel" id="projects-panel-new" role="tabpanel" hidden>
-  <div class="card project-form-card"><div class="eyebrow" id="projectFormEyebrow">НОВОЕ НАПРАВЛЕНИЕ</div><h2 id="projectFormTitle">Создать проект</h2>
-   <form id="projectForm" class="project-form-grid">
-    <input type="hidden" name="projectId"><input type="hidden" name="sourceIdeaId">
-    <div class="field"><label for="projectName">Название</label><input id="projectName" name="name" required maxlength="180"></div>
-    <div class="field"><label for="projectStatus">Статус</label><select id="projectStatus" name="status" required></select></div>
-    <div class="field"><label for="projectSphere">Сфера</label><select id="projectSphere" name="sphere" required></select></div>
-    <div class="field"><label for="projectNiche">Ниша</label><input id="projectNiche" name="niche" maxlength="240"></div>
-    <div class="field"><label for="projectPlatforms">Платформы</label><input id="projectPlatforms" name="platforms" maxlength="240" placeholder="Telegram, Kwork, сайт"></div>
-    <div class="field"><label for="projectSeason">Сезон / период</label><input id="projectSeason" name="season" maxlength="120" placeholder="Например, июнь — сентябрь"></div>
-    <div class="field"><label for="projectIncome">Целевой доход</label><input id="projectIncome" name="targetIncome" maxlength="120"></div>
-    <div class="field"><label for="projectNextStep">Следующий шаг</label><input id="projectNextStep" name="nextStep" maxlength="240"></div>
-    <div class="field"><label for="projectGoalLink">Связь с целью из Mind Map</label><select id="projectGoalLink" name="goalId"><option value="">Не связывать с целью</option></select></div>
-    <div class="field"><label for="projectStartDate">Дата старта</label><input id="projectStartDate" name="startDate" maxlength="40" placeholder="2026 или 01.12.2026"></div>
-    <div class="field project-notes-field"><label for="projectNotes">Заметки</label><textarea id="projectNotes" name="notes" rows="3" maxlength="2000"></textarea></div>
-    <div class="project-form-actions"><button class="btn primary" type="submit" id="projectSaveButton">Сохранить проект</button><button class="btn" type="button" data-project-cancel hidden>Отмена</button></div>
-   </form>
-  </div>
- </section>
-</section>
 <section class="page" id="page-calendar">
  <div class="page-head"><div><div class="eyebrow">ДАТЫ И СОБЫТИЯ</div><h1>Календарь</h1><p>События LIFE SPACE и Google Calendar в одном месте.</p></div><div class="form-row"><button class="btn" id="googleConnect">Подключить Google Calendar</button><button class="btn primary" id="addEvent"><img class="ui-action-icon" src="images/01_add.png" alt="">Событие</button></div></div>
  <div class="card panel">
