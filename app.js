@@ -317,6 +317,8 @@ const initial={genealogyVersion:2,genealogy:structuredClone(DEFAULT_GENEALOGY),i
 let state=load(),activeModal=null,scale=Number(state.uiSettings?.mapScale)||.72,tx=Number(state.uiSettings?.mapX)||0,ty=Number(state.uiSettings?.mapY)||0;
 let cbrRates={RUB:1},cbrRateDate="",financeDisplayCurrency=state.financeConfig?.displayCurrency||"RUB",lastTransactionCurrency="RUB";
 state.financeConfig ||= {openingBalance:679611};state.financeConfig.savingsPots ||= [];state.financeConfig.savingsMoves ||= [];
+/* Keep the last confirmed state so any failed save can roll back mutations consistently. */
+let lastPersistedState=structuredClone(state);
 function normalizeState(x){
  if(!x||!Array.isArray(x.branches))return null;
  if(Number(x.genealogyVersion || 0) < 2){x.genealogy=structuredClone(DEFAULT_GENEALOGY);x.genealogyVersion=2;}else{x.genealogy=x.genealogy&&typeof x.genealogy==='object'?x.genealogy:structuredClone(DEFAULT_GENEALOGY);}
@@ -425,11 +427,14 @@ function save(){
   if(localStorage.getItem(KEY)!==serialized)throw new Error('Проверка сохранения не пройдена');
   try{setLocalStorageSafely(RECOVERY_KEY,serialized)}catch(backupError){console.warn('LIFE SPACE recovery copy unavailable',backupError)}
   try{setLocalStorageSafely('milana_life_space_finance_v1',JSON.stringify({savedAt:state._savedAt,financeConfig:state.financeConfig||{},transactions:state.transactions||[]}))}catch(financeBackupError){console.warn('LIFE SPACE finance backup unavailable',financeBackupError)}
+  lastPersistedState=structuredClone(state);
   const status=document.getElementById('saveStatus');if(status)status.textContent='Сохранено на устройстве';
  }catch(storageError){
   const status=document.getElementById('saveStatus');if(status)status.textContent='Ошибка сохранения — экспортируй резервную копию';
   if(!(storageError&&(storageError.name==='QuotaExceededError'||storageError.name==='NS_ERROR_DOM_QUOTA_REACHED'||storageError.code===22||storageError.code===1014)))toast('Не удалось записать данные в браузер. Не закрывай страницу: экспортируй резервную копию.');
-  console.error('LIFE SPACE storage error',storageError);return false;
+  console.error('LIFE SPACE storage error',storageError);
+  state=structuredClone(lastPersistedState);
+  return false;
  }
  try{renderOverview();renderStats();renderArchive();if(document.getElementById('financeIncome'))renderFinance()}catch(renderError){console.error('LIFE SPACE render after save',renderError);toast('Данные записаны, но один из блоков не обновился. Перезагрузи страницу.')}
  return true;
