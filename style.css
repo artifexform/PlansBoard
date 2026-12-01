@@ -1682,3 +1682,51 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
   }
   .nav-divider-img { display: none; }
 }
+
+
+/* SIDEBAR ICONS — full watercolor artwork, no clipping */
+.nav button .ico {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  border-radius: 0;
+  flex: 0 0 34px;
+}
+.nav button .ico img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  display: block;
+  border-radius: 0;
+  overflow: visible;
+}
+.nav-divider {
+  display: block;
+  width: calc(100% - 24px);
+  height: 1px;
+  min-height: 1px;
+  margin: 10px 12px;
+  padding: 0;
+  background: var(--line, #e8e4df);
+  opacity: 0.65;
+  line-height: 0;
+  text-align: left;
+}
+.nav-divider img,
+.nav-divider-img { display: none !important; }
+.nav button .ico,
+.nav button .ico img {
+  border-radius: 0 !important;
+  overflow: visible !important;
+}
+@media (max-width: 620px) {
+  .nav-divider {
+    width: 1px;
+    height: auto;
+    min-height: 42px;
+    margin: 3px 0;
+  }
+}
