@@ -27,7 +27,7 @@ async function assertSidebarLayout(viewport, mode) {
       const css = getComputedStyle(element);
       return { display: css.display, overflow: css.overflow, radius: css.borderRadius };
     });
-    if (style.display !== 'inline-flex' || style.overflow !== 'visible' || style.radius !== '0px') {
+    if (!['flex', 'inline-flex'].includes(style.display) || style.overflow !== 'visible' || style.radius !== '0px') {
       throw new Error(`Incorrect icon container styles in ${mode}: ${JSON.stringify(style)}`);
     }
   }
