@@ -182,6 +182,7 @@ function ensureTaskIds(){
   });
  }
  (state.branches||[]).forEach(branch=>{
+  if(!branch||typeof branch!=='object')return;
   if(!branch.id){branch.id=makeId('goal');changed=true}
   if(!Array.isArray(branch.items))branch.items=[];
   branch.items.forEach((task,index)=>{
@@ -196,6 +197,8 @@ function ensureTaskIds(){
   });
  });
  Object.values(state.projects||{}).filter(Array.isArray).flat().forEach(project=>{
+  if(!project||typeof project!=='object')return;
+  if(!project.id){project.id=makeId('project');changed=true}
   const next=String(project.nextStep||'').trim();
   if(!next){if(project.nextStepId){project.nextStepId='';project.nextStepIdFor='';changed=true}return}
   if(!project.nextStepId||project.nextStepIdFor!==next){
