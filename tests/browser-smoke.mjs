@@ -59,7 +59,9 @@ try {
   const savedProfile = await page.locator('[data-about-field="careerProfile"]').inputValue();
   if (savedProfile !== 'Сохранённый профиль') throw new Error('Existing profile text was not restored into the editable profile');
 
-  await page.locator('.sidebar-navigation .nav button[data-page="health"]').click();
+  await page.locator('#homeLogo').click();
+  await page.locator('[data-goto="health"]').click();
+  await page.locator('#page-health').waitFor({ state: 'visible' });
   await page.locator('[data-health-tab="vitamins"]').click();
   await page.locator('#healthVitaminName').fill('Тестовая добавка');
   await page.locator('#healthVitaminNote').fill('Тестовая личная запись');
