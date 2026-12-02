@@ -1925,7 +1925,7 @@ main{width:100%;min-width:0}
 #page-projects .projects-panel,#page-projects .projects-panel[hidden]{display:block!important;visibility:visible!important;margin:18px 0;padding-top:18px;border-top:1px solid var(--line)}
 #page-projects .projects-tabs{display:none!important}
 #page-about .about-panel,#page-about .about-panel[hidden]{display:block!important;visibility:visible!important}
-#page-about #aboutTabs{display:none!important}
+#page-about #aboutTabs{display:flex!important;flex-wrap:wrap;gap:8px;margin:12px 0 20px;position:static;background:transparent}
 #page-relationships .relationships-panel,#page-relationships .relationships-panel[hidden],
 #page-health .health-panel,#page-health .health-panel[hidden]{display:block!important;visibility:visible!important;margin:18px 0;padding-top:18px;border-top:1px solid var(--line)}
 @media(max-width:900px){.topbar{align-items:flex-start}.top-actions{margin-left:0;width:100%;justify-content:flex-start}.page{scroll-margin-top:120px}}

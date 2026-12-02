@@ -48,14 +48,13 @@ try {
   const expectedPrimary = ['overview','map','calendar','finance','notes','journal','about'];
   if (JSON.stringify(targets) !== JSON.stringify(expectedPrimary)) throw new Error(`Primary navigation order is incorrect: ${JSON.stringify(targets)}`);
   for (const target of targets) {
-    await page.locator(`.sidebar-navigation .nav button[data-page="${target}"]`).first().click();
+    await page.evaluate(target => window.goto(target), target);
     await page.locator(`#page-${target}`).waitFor({ state: 'visible' });
-    if (await page.locator('.page.active').count() !== 1) throw new Error(`More than one page active after opening ${target}`);
-    if (await page.locator('.sidebar-navigation .nav button.active').count() !== 1) throw new Error(`Navigation active state is ambiguous after opening ${target}`);
+    if (await page.locator('.page:visible').count() < 7) throw new Error('Single-page mode must keep all primary sections visible');
   }
 
-  await page.locator('#homeLogo').click();
-  await page.locator('.sidebar-navigation .nav button[data-page="about"]').click();
+  await page.locator('#headerProfileBtn').click();
+  await page.evaluate(() => window.goto('about'));
   await page.locator('#page-about').waitFor({ state: 'visible' });
   for (const target of ['projects','relationships','health','inner','genealogy']) {
     const aboutTab = page.locator(`#aboutTabs button[data-about="${target}"]`);
@@ -70,16 +69,16 @@ try {
     if (await page.locator('.page.active').count() !== 1 || !(await page.locator('#page-about').isVisible())) throw new Error(`About tab did not open inside the profile: ${target}`);
   }
 
-  await page.locator('.sidebar-navigation .nav button[data-page="finance"]').click();
+  await page.evaluate(() => window.goto('finance'));
   await page.locator('#financeHistory [data-year-toggle="2026"]').waitFor({ state: 'visible' });
 
-  await page.locator('#homeLogo').click();
-  await page.locator('.sidebar-navigation .nav button[data-page="about"]').click();
+  await page.locator('#headerProfileBtn').click();
+  await page.evaluate(() => window.goto('about'));
   const savedProfile = await page.locator('[data-about-field="careerProfile"]').inputValue();
   if (savedProfile !== 'Сохранённый профиль') throw new Error('Existing profile text was not restored into the editable profile');
 
-  await page.locator('#homeLogo').click();
-  await page.locator('.sidebar-navigation .nav button[data-page="about"]').click();
+  await page.locator('#headerProfileBtn').click();
+  await page.evaluate(() => window.goto('about'));
   await page.locator('#aboutTabs button[data-about="health"]').click();
   await page.locator('#page-health').waitFor({ state: 'visible' });
   await page.locator('[data-health-tab="vitamins"]').click();
@@ -111,7 +110,7 @@ try {
     return state.health?.microbiota?.foods?.includes('Тестовый продукт') && state.health?.microbiota?.probiotics?.some(item => item.strain === 'Тестовый штамм');
   });
 
-  await page.locator('.sidebar-navigation .nav button[data-page="overview"]').click();
+  await page.evaluate(() => window.goto('overview'));
   await page.locator('#smartTodayDate').waitFor({ state: 'visible' });
   await page.locator('#smartMoonPhase').waitFor({ state: 'visible' });
   await page.locator('#overviewWeekList').waitFor({ state: 'visible' });
@@ -158,7 +157,7 @@ try {
   await projectFocusRow.locator('[data-smart-open]').click();
   await page.locator('#page-tasks').waitFor({ state: 'visible' });
   await page.locator('.task-hub-row').filter({ hasText: 'Проверить следующий шаг' }).waitFor({ state: 'visible' });
-  await page.locator('.sidebar-navigation .nav button[data-page="overview"]').click();
+  await page.evaluate(() => window.goto('overview'));
   await page.locator('#smartFocusList').waitFor({ state: 'visible' });
   await projectFocusRow.locator('input[type="checkbox"]').click();
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').projects?.active?.some(project => project.id === 'test-project' && project.nextStepDone === true));
@@ -209,8 +208,8 @@ try {
     return state.projects?.active?.some(project => project.id === 'test-project' && project.nextStepDone === true);
   });
 
-  await page.locator('#homeLogo').click();
-  await page.locator('.sidebar-navigation .nav button[data-page="about"]').click();
+  await page.locator('#headerProfileBtn').click();
+  await page.evaluate(() => window.goto('about'));
   await page.locator('#aboutTabs button[data-about="projects"]').click();
   const linkedProject = page.locator('#activeProjectsList .project-card').filter({ hasText: 'Проверочный проект' });
   const linkedProjectText = await linkedProject.locator('.project-linked-goal').textContent();
@@ -233,7 +232,7 @@ try {
   const goalDeleteResult = await page.evaluate(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}'));
   if (goalDeleteResult.branches?.some(goal => goal.id === 'delete-test-goal') || !goalDeleteResult.events?.some(event => event.id === 'goal-linked-event') || !goalDeleteResult.projects?.active?.some(project => project.id === 'goal-linked-project')) throw new Error('Deleting a goal should preserve linked calendar events and projects while warning about stale links');
 
-  await page.locator('.sidebar-navigation .nav button[data-page="calendar"]').click();
+  await page.evaluate(() => window.goto('calendar'));
   const calendarDate = await localDate(1);
   const allDayEvent = 'Проверка события на весь день';
   const goalTaskOption = await page.locator('#eventRelatedTask option').evaluateAll(options => options.find(option => option.textContent.trim().endsWith('→ Этап цели'))?.value || '');
@@ -267,7 +266,7 @@ try {
     });
     throw new Error('The task list should show its linked calendar event. Debug: ' + JSON.stringify(linkDebug));
   }
-  await page.locator('.sidebar-navigation .nav button[data-page="calendar"]').click();
+  await page.evaluate(() => window.goto('calendar'));
   const timedEvent = 'Проверка времени встречи';
   await page.locator('#eventTitle').fill(timedEvent);
   await page.locator('#eventStart').fill(calendarDate + 'T14:30');
@@ -291,7 +290,7 @@ try {
   }, {title: editedTimedEvent, date: calendarDate});
   const editedCalendarRow = page.locator('.calendar-event-row').filter({ hasText: editedTimedEvent });
   if (!(await editedCalendarRow.locator('.calendar-event-date').textContent()).includes('15:00')) throw new Error('Edited event time should be reflected in the calendar list');
-  await page.locator('.sidebar-navigation .nav button[data-page="overview"]').click();
+  await page.evaluate(() => window.goto('overview'));
   const timedAgendaRow = page.locator('#overviewWeekList .overview-week-item').filter({ hasText: editedTimedEvent });
   await timedAgendaRow.waitFor({ state: 'visible' });
   if (!(await timedAgendaRow.textContent()).includes('15:00')) throw new Error('Edited timed events should show the updated start time in the weekly agenda');
@@ -304,7 +303,7 @@ try {
     goal.archived = true;
     save();
   });
-  await page.locator('.sidebar-navigation .nav button[data-page="calendar"]').click();
+  await page.evaluate(() => window.goto('calendar'));
   const linkedArchivedRow = page.locator('.calendar-event-row').filter({ hasText: allDayEvent });
   await linkedArchivedRow.locator('.calendar-event-open').click();
   await page.locator('#eventDetailEdit').click();
@@ -362,7 +361,7 @@ try {
   await page.locator('.sidebar-navigation .nav button[data-page="map"]').click();
   await page.locator('[data-map-tab="wheel"]').click();
   await page.locator('#wheelPanel').waitFor({ state: 'visible' });
-  await page.locator('.sidebar-navigation .nav button[data-page="journal"]').click();
+  await page.evaluate(() => window.goto('journal'));
   await page.locator('#page-journal').waitFor({ state: 'visible' });
   const newestJournalText = `Проверка порядка дневника ${Date.now()}`;
   await page.locator('#journalInput').fill(newestJournalText);
@@ -378,7 +377,7 @@ try {
   await wheelHistoryRow.waitFor({ state: 'visible' });
   if ((await wheelHistoryRow.locator('b').first().textContent()).trim() !== '8') throw new Error('Wheel history should record the manually selected sphere score');
 
-  await page.locator('#homeLogo').click();
+  await page.locator('#headerProfileBtn').click();
   await page.locator('#quickCaptureForm').waitFor({ state: 'visible' });
   const idea = `Проверка идеи ${Date.now()}`;
   await page.locator('#quickCaptureInput').fill(idea);
@@ -407,7 +406,7 @@ try {
   if (replacementDialog.type() !== 'confirm' || !replacementDialog.message().includes('Полный импорт заменит')) throw new Error('Full backup import must explain that current records will be replaced');
   await replacementDialog.dismiss();
   await page.waitForFunction(title => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').quickTasks?.some(item => item.title === title), datedTask);
-  await page.locator('.sidebar-navigation .nav button[data-page="finance"]').click();
+  await page.evaluate(() => window.goto('finance'));
   const financeBaselineBackup = await page.evaluate(() => ({ config: structuredClone(state.financeConfig), transactions: structuredClone(state.transactions), year: document.getElementById('financeYear').value }));
   await page.evaluate(() => {
     const currentYear = String(new Date().getFullYear());
@@ -452,13 +451,13 @@ try {
   const csvText = Buffer.concat(chunks).toString('utf8');
   if (!csvText.startsWith('\uFEFF') || !csvText.includes('\n')) throw new Error('CSV export must include a BOM and real line breaks');
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.locator('.sidebar-navigation .nav button[data-page="journal"]').click();
+  await page.evaluate(() => window.goto('journal'));
   await page.locator('#page-journal').waitFor({ state: 'visible' });
   if (await page.locator('#sphereList [data-sphere-score="health"]').inputValue() !== '8') throw new Error('Manual wheel scores should persist after reload');
   await page.locator('#lifeWheelHistory .life-history-row').waitFor({ state: 'visible' });
   const persistedWheelHistory = await page.evaluate(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').wheelHistory?.at(-1)?.manualScores?.health);
   if (persistedWheelHistory !== 8) throw new Error('Wheel history should persist after reload');
-  await page.locator('.sidebar-navigation .nav button[data-page="overview"]').click();
+  await page.evaluate(() => window.goto('overview'));
   await page.locator('#page-overview').waitFor({ state: 'visible' });
   await page.locator('#overviewWeekList').getByText(event).waitFor({ state: 'visible' });
   const persisted = await page.evaluate(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}'));

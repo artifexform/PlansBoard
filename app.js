@@ -2554,7 +2554,6 @@ activateMapTab(state.uiSettings?.mapTab||'wheel');
 if(state.lifeNavigator?.city){const cityField=document.getElementById('lifeWeatherCity');if(cityField)cityField.value=state.lifeNavigator.city;if(Number.isFinite(Number(state.lifeNavigator.latitude))&&Number.isFinite(Number(state.lifeNavigator.longitude)))loadLifeWeather();else resolveLifeWeatherCity(state.lifeNavigator.city).then(loadLifeWeather).catch(error=>console.warn('Saved weather city could not be resolved:',error));}if(state.uiSettings?.financePrivacy)document.getElementById("page-finance").classList.add("privacy-on");document.getElementById("toggleFinancePrivacy").textContent=state.uiSettings?.financePrivacy?"Показать суммы":"Скрыть суммы";
 /* About dossier tabs and persistent personal notes */
 function embedAboutSections(){
- if(ONE_PAGE_MODE)return;
  const host=document.getElementById('aboutExtraPanels');
  const aboutPage=document.getElementById('page-about');
  if(!host||!aboutPage)return;
@@ -2584,15 +2583,22 @@ function activateAboutTab(id){
   x.setAttribute('aria-selected',String(active));
   x.setAttribute('tabindex',active?'0':'-1');
  });
+ if(ONE_PAGE_MODE){
+  document.querySelectorAll('#page-about .about-panel').forEach(x=>{x.hidden=false;x.style.display='block';x.classList.toggle('active',x===panel)});
+  panel.hidden=false;panel.style.display='block';
+  viewState.aboutTab=id;
+  if(id==='genealogy')renderGenealogy();
+  try{setLocalStorageSafely(VIEW_KEY,JSON.stringify(viewState))}catch(e){}
+  panel.scrollIntoView({behavior:'smooth',block:'start'});
+  return true;
+ }
  document.querySelectorAll('#page-about .about-panel').forEach(x=>{
   const active=x===panel;
   x.classList.toggle('active',active);
   x.hidden=!active;
   x.style.display=active?'block':'none';
  });
- panel.classList.add('active');
- panel.hidden=false;
- panel.style.display='block';
+ panel.classList.add('active');panel.hidden=false;panel.style.display='block';
  viewState.aboutTab=id;
  button.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'});
  if(id==='genealogy')renderGenealogy();
