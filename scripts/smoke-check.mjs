@@ -20,6 +20,7 @@ for (const id of ['lifeNavigatorTitle','lifeNavStats','lifeNavTaskCount','lifeNa
 assert.ok(js.includes('function renderLifeNavigatorSummary()'), 'Life navigator summary renderer missing');
 assert.ok(html.includes('id="onboardingStart"') && js.includes('function renderOnboardingStart()'), 'First-run guidance is missing');
 assert.ok(html.includes('id="healthPracticeForm"') && js.includes('function renderHealthPractices(host)'), 'User-managed health practices are missing');
+assert.ok(html.includes('id="healthVitaminForm"') && html.includes('id="healthFoodForm"') && html.includes('id="healthProbioticForm"'), 'User-managed health notes are missing');
 for (const id of ['taskHubForm','taskHubInput','taskHubDueDate','taskHubPriority','taskHubList','taskHubSearch','taskHubSummary']) {
   assert.ok(html.includes('id="' + id + '"'), 'Task hub control missing: ' + id);
 }
