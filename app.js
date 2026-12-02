@@ -317,14 +317,14 @@ function restoreSectionModalPage(){
 }
 function closeSectionModal(){
  const dialog=document.getElementById('sectionModal');
- if(dialog?.open)dialog.close();else restoreSectionModalPage();
+ if(dialog?.open){dialog.close();restoreSectionModalPage()}else restoreSectionModalPage();
 }
 function openSectionModal(p,target){
  const dialog=document.getElementById('sectionModal');
  const content=document.getElementById('sectionModalContent');
  const title=document.getElementById('sectionModalTitle');
  if(!dialog||!content||!target)return;
- if(dialog.open)dialog.close();else restoreSectionModalPage();
+ if(dialog.open)closeSectionModal();else restoreSectionModalPage();
  sectionModalPage=target;
  sectionModalPlaceholder=document.createComment('section modal placeholder');
  target.parentNode.insertBefore(sectionModalPlaceholder,target);
@@ -335,7 +335,7 @@ function openSectionModal(p,target){
  dialog.showModal();
  content.scrollTop=0;
 }
-document.getElementById('sectionModal')?.addEventListener('close',restoreSectionModalPage);
+document.getElementById('sectionModal')?.addEventListener('cancel',event=>{event.preventDefault();closeSectionModal()});
 function goto(p){
  if(ONE_PAGE_MODE){
   if(p==='overview'){closeSectionModal();viewState.page='overview';try{setLocalStorageSafely(VIEW_KEY,JSON.stringify(viewState))}catch(e){}return}
