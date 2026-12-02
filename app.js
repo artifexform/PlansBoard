@@ -1469,6 +1469,7 @@ function renderMapOriginal(){
   const score=Math.max(1,Math.min(10,Number(state.wheelScores?.[area.id]??5)));
   const wishes=(state.wishes||[]).map((w,i)=>({w,i})).filter(x=>wishAreaFor(x.w)===area.id);
   const history=(state.wheelHistory||[]).filter(x=>x.manualScores&&x.manualScores[area.id]!=null).slice(-6);
+  const wishMarkup=wishes.map(x=>'<div class="life-wish-row"><button type="button" data-life-open-wish="'+x.i+'">♡ '+esc(x.w)+'</button><select data-life-wish-area="'+x.i+'" aria-label="Сфера желания">'+areas.map(a=>'<option value="'+a.id+'" '+(wishAreaFor(x.w)===a.id?'selected':'')+'>'+a.name+'</option>').join('')+'</select><button type="button" class="life-wish-remove" data-life-wish-remove="'+x.i+'" aria-label="Удалить желание">×</button></div>').join('')||'<p class="muted small">Желаний в этой сфере пока нет.</p>';
   const goalsMarkup=active.map(branch=>{
    const done=(branch.items||[]).reduce((n,it)=>n+(it.done?1:0)+(it.subtasks||[]).filter(x=>x.done).length,0);
    const count=(branch.items||[]).reduce((n,it)=>n+1+(it.subtasks||[]).length,0),pct=count?Math.round(done/count*100):0;
