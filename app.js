@@ -2098,15 +2098,25 @@ if(m.type==='event')state.events.push({title,detail,date});
 if(m.type==='transaction')state.transactions.push({title,kind:detail||'Расход',amount:Number(date)||0,date:new Date().toLocaleDateString('ru-RU')});
 save();closeModal();renderAll()};
 document.getElementById('addEvent').onclick=()=>{goto('calendar');document.getElementById('eventTitle').focus()};
+const eventAllDayToggle=document.getElementById('eventAllDay'),eventEndField=document.getElementById('eventEndField'),eventStartLabel=document.getElementById('eventStartLabel');
+function syncCalendarAllDay(){
+ const allDay=!!eventAllDayToggle?.checked,startInput=document.getElementById('eventStart'),endInput=document.getElementById('eventEnd');
+ if(startInput)startInput.type=allDay?'date':'datetime-local';
+ if(endInput){endInput.required=!allDay;if(allDay)endInput.value=''}
+ if(eventEndField)eventEndField.hidden=allDay;
+ if(eventStartLabel)eventStartLabel.textContent=allDay?'Дата':'Начало';
+}
+eventAllDayToggle?.addEventListener('change',syncCalendarAllDay);
+syncCalendarAllDay();
 document.getElementById('calendarEventForm').onsubmit=e=>{
  e.preventDefault();
- const title=document.getElementById('eventTitle').value.trim(),detail=document.getElementById('eventDetail').value.trim(),start=document.getElementById('eventStart').value,end=document.getElementById('eventEnd').value;
- if(!title||!start||!end){toast('Заполни название, начало и окончание события');return}
- if(new Date(end)<new Date(start)){toast('Окончание не может быть раньше начала');return}
- const eventItem={id:'ev'+Date.now(),title,detail,start,end,date:start,target:'local',createdAt:Date.now()};
+ const title=document.getElementById('eventTitle').value.trim(),detail=document.getElementById('eventDetail').value.trim(),start=document.getElementById('eventStart').value,end=document.getElementById('eventEnd').value,allDay=!!eventAllDayToggle?.checked;
+ if(!title||!start||(!allDay&&!end)){toast(allDay?'Заполни название и дату события':'Заполни название, начало и окончание события');return}
+ if(!allDay&&new Date(end)<new Date(start)){toast('Окончание не может быть раньше начала');return}
+ const eventItem={id:'ev'+Date.now(),title,detail,start:allDay?'':start,end:allDay?'':end,date:start,allDay,target:'local',createdAt:Date.now()};
  state.events.push(eventItem);
  if(!save()){state.events=state.events.filter(item=>item!==eventItem);return}
- document.getElementById('calendarEventForm').reset();renderEvents();toast('Событие сохранено');
+ document.getElementById('calendarEventForm').reset();syncCalendarAllDay();renderEvents();toast('Событие сохранено');
 };
 for(const id of ['googleConnect','saveGoogleClient','googleRefresh']){const button=document.getElementById(id);if(button){button.disabled=true;button.title='Синхронизация Google Calendar пока не подключена';}}
 const googleStatus=document.getElementById('googleStatus');if(googleStatus)googleStatus.textContent='Доступен локальный календарь';
