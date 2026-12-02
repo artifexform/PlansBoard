@@ -66,10 +66,11 @@ try {
   await page.evaluate(() => window.goto('overview'));
   const quickTaskTitle = 'Проверка быстрой задачи';
   const promptEvent = page.waitForEvent('dialog');
-  await page.locator('#quickAdd').click();
+  const quickAddClick = page.locator('#quickAdd').click();
   const prompt = await promptEvent;
   if (prompt.type() !== 'prompt') throw new Error('Quick add must request a task title');
   await prompt.accept(quickTaskTitle);
+  await quickAddClick;
   await page.waitForFunction(title => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').quickTasks?.some(task => task.title === title), quickTaskTitle);
 
   await page.locator('#headerNotesBtn').click();
