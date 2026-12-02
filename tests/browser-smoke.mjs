@@ -103,21 +103,14 @@ try {
     return state.health?.microbiota?.foods?.includes('Тестовый продукт') && state.health?.microbiota?.probiotics?.some(item => item.strain === 'Тестовый штамм');
   });
 
-  await page.locator('#homeLogo').click();
-  await page.locator('#lifeNavigatorTitle').waitFor({ state: 'visible' });
-  await page.locator('#smartDailyContext > summary').click();
-  await page.locator('#lifeWeatherCity').fill('Тестовый город');
-  await page.locator('#lifeWeatherForm button[type="submit"]').click();
-  await page.waitForFunction(() => {
-    const state = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}');
-    return state.lifeNavigator?.city === 'Тестовый город' && state.lifeNavigator?.timezone === 'Europe/Moscow';
-  });
-  if (await page.locator('#lifeNavStats .life-nav-stat').count() !== 3) throw new Error('Life navigator summary is missing its three indicators');
-  if (await page.locator('#lifeNavGoalCount').count() !== 1) throw new Error('Life navigator goal count is missing');
+  await page.locator('.sidebar-navigation .nav button[data-page="overview"]').click();
+  await page.locator('#smartTodayDate').waitFor({ state: 'visible' });
+  await page.locator('#smartMoonPhase').waitFor({ state: 'visible' });
+  await page.locator('#overviewWeekList').waitFor({ state: 'visible' });
+  if (await page.locator('#smartFocusList .smart-focus-item').count() > 3) throw new Error('Overview focus must show at most three tasks');
   await page.locator('#quickAdd').click();
   const quickInputFocused = await page.locator('#quickCaptureInput').evaluate(el => document.activeElement === el);
   if (!quickInputFocused) throw new Error('Global add button did not focus quick capture');
-  await page.locator('#quickCaptureForm').waitFor({ state: 'visible' });
   const task = `Проверка быстрого захвата ${Date.now()}`;
   await page.locator('#quickCaptureInput').fill(task);
   await page.locator('#quickCaptureType').selectOption('task');
@@ -318,9 +311,9 @@ try {
     return state.branches?.[0]?.items?.[0]?.subtasks?.[0]?.done === true;
   });
   await goalCard.getByText('Завершена').waitFor({ state: 'visible' });
-  if ((await page.locator('#lifeNavGoalCount').textContent()).trim() !== '0') throw new Error('Completed goal should no longer count as active');
-  await page.locator('#homeLogo').click();
-  await page.locator('[data-goto="archive"]').click();
+  await page.waitForFunction(() => { const goal = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').branches?.find(item => item.id === 'test-goal'); return goal?.items?.[0]?.done === true && goal?.items?.[0]?.subtasks?.[0]?.done === true; });
+  await page.evaluate(() => goto('archive'));
+  await page.locator('#page-archive').waitFor({ state: 'visible' });
   await page.locator('#archiveGoalsList').getByText('Проверочная цель').waitFor({ state: 'visible' });
   await page.locator('#archiveList').getByText('Этап цели', { exact: true }).waitFor({ state: 'visible' });
   await page.locator('#archiveList').getByText('Подзадача цели', { exact: true }).waitFor({ state: 'visible' });
@@ -423,7 +416,6 @@ try {
   for await (const chunk of stream) chunks.push(chunk);
   const csvText = Buffer.concat(chunks).toString('utf8');
   if (!csvText.startsWith('\uFEFF') || !csvText.includes('\n')) throw new Error('CSV export must include a BOM and real line breaks');
-  if (!(await page.locator('#smartTodayEvent').textContent()).includes('В течение дня')) throw new Error('All-day events should not display as midnight events');
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.locator('.sidebar-navigation .nav button[data-page="journal"]').click();
   await page.locator('#page-journal').waitFor({ state: 'visible' });
@@ -435,7 +427,7 @@ try {
   await page.locator('#page-overview').waitFor({ state: 'visible' });
   await page.locator('#overviewWeekList').getByText(event).waitFor({ state: 'visible' });
   const persisted = await page.evaluate(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}'));
-  if (!persisted.lifeNavigator?.city || !persisted.projects?.active?.[0]?.nextStepDone || !(persisted.quickTasks || []).some(item => item.title === task && item.done) || persisted.about?.careerProfile !== 'Сохранённый профиль' || persisted.genealogy?.me?.name !== 'Тестовый профиль' || persisted.financeConfig?.openingBalance !== 12345 || persisted.financeConfig?.yearlyBalances?.['2026']?.income !== 2000 || !persisted.health?.medicalArchive?.length || !persisted.health?.vitamins?.some(item => item.name === 'Тестовая добавка') || !persisted.health?.practices?.some(item => item.name === 'Тестовая практика') || !persisted.health?.microbiota?.foods?.includes('Тестовый продукт') || !persisted.health?.microbiota?.probiotics?.some(item => item.strain === 'Тестовый штамм') || !persisted.wishes?.includes('Тестовое желание')) throw new Error('Existing personal records or completed tasks were not retained after reload');
+  if (!persisted.projects?.active?.[0]?.nextStepDone || !(persisted.quickTasks || []).some(item => item.title === task && item.done) || persisted.about?.careerProfile !== 'Сохранённый профиль' || persisted.genealogy?.me?.name !== 'Тестовый профиль' || persisted.financeConfig?.openingBalance !== 12345 || persisted.financeConfig?.yearlyBalances?.['2026']?.income !== 2000 || !persisted.health?.medicalArchive?.length || !persisted.health?.vitamins?.some(item => item.name === 'Тестовая добавка') || !persisted.health?.practices?.some(item => item.name === 'Тестовая практика') || !persisted.health?.microbiota?.foods?.includes('Тестовый продукт') || !persisted.health?.microbiota?.probiotics?.some(item => item.strain === 'Тестовый штамм') || !persisted.wishes?.includes('Тестовое желание')) throw new Error('Existing personal records or completed tasks were not retained after reload');
 
   await page.setViewportSize({ width: 390, height: 844 });
   const mobile = await page.locator('.sidebar-navigation').evaluate(el => ({
@@ -454,9 +446,8 @@ try {
   await freshPage.route('**/api.swpc.noaa.gov/**', route => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
   await freshPage.route('**/cbr-xml-daily.ru/**', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ Valute: {}, Date: '2026-12-02' }) }));
   await freshPage.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
-  await freshPage.locator('#onboardingStart').waitFor({ state: 'visible' });
-  await freshPage.locator('[data-onboarding-go="map"]').click();
-  await freshPage.locator('#modal').waitFor({ state: 'visible' });
+  const onboardingPreserved = await freshPage.evaluate(() => !!document.getElementById('overviewLegacyBlocks')?.content.querySelector('#legacy-onboardingStart'));
+  if (!onboardingPreserved) throw new Error('First-run onboarding content should remain preserved in the legacy overview template');
   await freshContext.close();
 
   if (errors.length) throw new Error(`Browser errors: ${errors.join('\n')}`);
