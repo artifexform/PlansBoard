@@ -304,12 +304,20 @@ function handleQuickCapture(text,type){
   state.notes ||= [];
   collection=state.notes;
   item={id:'in'+now,text:value,type:'idea',date,createdAt:now};
+ }else if(type==='journal'||(type==='event'&&isDiaryOnlyEventTitle(value))){
+  goto('journal');
+  requestAnimationFrame(()=>{
+   const journalInput=document.getElementById('journalInput');
+   if(journalInput){journalInput.value=value;journalInput.focus()}
+   toast('Текст перенесён в дневник. Добавь состояние и сохрани запись.');
+  });
+  return true;
  }else if(type==='event'){
   resetCalendarEventForm();
   goto('calendar');
   const titleInput=document.getElementById('eventTitle');
   if(titleInput){titleInput.value=value;titleInput.focus()}
-  toast('Укажи дату и время события в календаре');
+  toast('Укажи дату и время встречи, поездки или дедлайна');
   return true;
  }else{
   toast('Неизвестный тип быстрого добавления');
@@ -977,7 +985,7 @@ function renderSmartFocus(){
  if(moonIcon)moonIcon.textContent=moon.icon;
  if(moonPhase)moonPhase.textContent=moon.name;
  const todayKey=localDateKey(today);
- const todayEvents=(state.events||[]).map((event,index)=>({event,index,date:smartItemDate(event.start||event.date)})).filter(row=>row.date&&localDateKey(row.date)===todayKey&&!isDiaryOnlyEventTitle(row.event.title)).sort((a,b)=>a.date-b.date);
+ const todayEvents=(state.events||[]).map((event,index)=>({event,index,date:smartItemDate(event.start||event.date)})).filter(row=>row.date&&localDateKey(row.date)===todayKey&&!isDiaryOnlyEventTitle(row.event.title)&&!['note','journal','diary'].includes(String(row.event.kind||row.event.type||'').toLowerCase())).sort((a,b)=>a.date-b.date);
  const eventHost=document.getElementById('smartTodayEvent');
  if(eventHost)eventHost.innerHTML=todayEvents.length?todayEvents.map(({event})=>{
   const raw=String(event.start||event.date||''),time=raw.length>=16&&(raw[10]==='T'||raw[10]===' ')?raw.slice(11,16):'';
@@ -1093,7 +1101,7 @@ function renderWeekAgenda(){
  const host=document.getElementById('overviewWeekList');if(!host)return;
  const now=new Date(),todayStart=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
  const rows=(state.events||[]).map((event,index)=>{
-  if(isDiaryOnlyEventTitle(event.title))return null;
+  if(isDiaryOnlyEventTitle(event.title)||(['note','journal','diary'].includes(String(event.kind||event.type||'').toLowerCase())))return null;
   const raw=event.allDay?(event.date||event.start||''):(event.start||event.date||''),date=smartItemDate(raw);
   if(!date)return null;
   const dayStart=new Date(date.getFullYear(),date.getMonth(),date.getDate()).getTime(),dayOffset=Math.round((dayStart-todayStart)/86400000);
@@ -1145,10 +1153,7 @@ function renderOverview(){
  renderSmartFocus();
  renderDashboardSummary();
  renderWeekAgenda();
- renderLifeNavigatorSummary();
- renderOnboardingStart();
- renderLifeOverviewDashboard();
- renderGoalsPreviewEarly();
+ 
  if(document.getElementById('overviewLifeWheel')){renderLifeMapWheel('', 'overviewLifeWheel');const bs=(state.branches||[]).filter(b=>!b.archived),total=bs.reduce((n,b)=>n+b.items.length,0),done=bs.reduce((n,b)=>n+b.items.filter(i=>i.done).length,0),pct=total?Math.round(done/total*100):0;const t=document.getElementById('overviewWheelTasks'),a=document.getElementById('overviewWheelActive'),bar=document.getElementById('overviewWheelProgress'),label=document.getElementById('overviewWheelProgressLabel');if(t)t.textContent=done+'/'+total;if(a)a.textContent=bs.length;if(bar)bar.style.width=pct+'%';if(label)label.textContent='Общий прогресс целей — '+pct+'%';}const all=allItems(),doneAll=all.filter(x=>x.done).length,overall=all.length?Math.round(doneAll/all.length*100):0;const pctEl=document.getElementById('overallPct'),barEl=document.getElementById('overallBar'),countEl=document.getElementById('taskCount'),doneEl=document.getElementById('doneCount');if(pctEl)pctEl.textContent=overall+'%';if(barEl)barEl.style.width=overall+'%';if(countEl)countEl.textContent=all.length+' задач';if(doneEl)doneEl.textContent=doneAll+' выполнено';const ob=document.getElementById('overviewBalance');if(ob){const fy=String(new Date().getFullYear()),baseline=financeYearBaseline(fy),txs=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(fy+'-')),net=txs.reduce((sum,t)=>sum+((t.type==='income'||t.kind==='Доход')?1:-1)*rubValue(t),0),base=baseline.openingBalance+baseline.income-baseline.expense,saved=(state.financeConfig?.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0);ob.textContent=money(base+net-saved)}
 const wishPreview=document.getElementById('wishPreview');if(wishPreview){wishPreview.innerHTML=(state.wishes||[]).length?state.wishes.map((w,i)=>`<button type="button" class="wish-preview-item" data-open-wish="${i}" aria-label="Открыть план: ${esc(w)}"><span class="wish-preview-number">${i+1}</span><span>${esc(w)}</span><span class="wish-preview-arrow">›</span></button>`).join(''):'<div class="wish-preview-empty">Пока нет желаний — добавь первое</div>'}
 const goals=state.branches||[];
