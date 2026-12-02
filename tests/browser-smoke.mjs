@@ -141,12 +141,16 @@ try {
   await page.locator('#eventStart').fill(calendarDate);
   await page.locator('#calendarEventForm button[type="submit"]').click();
   await page.waitForFunction(({title,date}) => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').events?.some(item => item.title === title && item.allDay === true && item.date === date), {title: allDayEvent, date: calendarDate});
+  const allDayCalendarRow = page.locator('.calendar-event-row').filter({ hasText: allDayEvent });
+  if (!(await allDayCalendarRow.locator('.calendar-event-date').textContent()).includes('весь день')) throw new Error('All-day events should be labeled clearly in the calendar');
   const timedEvent = 'Проверка времени встречи';
   await page.locator('#eventTitle').fill(timedEvent);
   await page.locator('#eventStart').fill(calendarDate + 'T14:30');
   await page.locator('#eventEnd').fill(calendarDate + 'T15:00');
   await page.locator('#calendarEventForm button[type="submit"]').click();
   await page.waitForFunction(({title,date}) => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').events?.some(item => item.title === title && item.start === date + 'T14:30'), {title: timedEvent, date: calendarDate});
+  const timedCalendarRow = page.locator('.calendar-event-row').filter({ hasText: timedEvent });
+  if (!(await timedCalendarRow.locator('.calendar-event-date').textContent()).includes('14:30')) throw new Error('Calendar should show the start time of timed events');
   await page.locator('.sidebar-navigation .nav button[data-page="overview"]').click();
   const timedAgendaRow = page.locator('#overviewWeekList .overview-week-item').filter({ hasText: timedEvent });
   await timedAgendaRow.waitFor({ state: 'visible' });
