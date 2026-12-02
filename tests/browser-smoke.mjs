@@ -200,10 +200,18 @@ try {
   await page.locator('#headerQuickAddText').fill(quickCaptureEventTitle);
   await page.locator('#headerQuickAddType').selectOption('event');
   await page.locator('#headerQuickAddForm button[type="submit"]').click();
+  await page.locator('#eventTitle').waitFor({ state: 'visible' });
+  if (await page.locator('#eventTitle').inputValue() !== quickCaptureEventTitle) throw new Error('Quick event capture must hand off the title to the calendar form');
+  const eventDate = await localDate(0);
+  await page.locator('#eventStart').fill(eventDate + 'T12:00');
+  await page.locator('#eventEnd').fill(eventDate + 'T13:00');
+  await page.locator('#calendarEventForm button[type="submit"]').click();
   await page.waitForFunction(title => {
     const state = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}');
     return (state.events || []).some(item => item.title === title && item.start);
   }, quickCaptureEventTitle);
+  await page.evaluate(() => window.goto('overview'));
+  await page.locator('.overview-week-card').evaluate(details => { details.open = true; });
   const eventPreviewRow = page.locator('#overviewWeekList .overview-week-item').filter({ hasText: quickCaptureEventTitle });
   await eventPreviewRow.waitFor({ state: 'visible' });
   await eventPreviewRow.locator('[data-week-event-toggle]').click();
