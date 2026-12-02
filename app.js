@@ -1602,7 +1602,24 @@ function renderJournal(){const d=new Date();document.getElementById('journalToda
  renderLifeWheelHistory();
 }
 function renderStats(){const total=allItems().length;document.getElementById('statTotal').textContent=total+' задач';document.getElementById('branchStats').innerHTML=state.branches.map(b=>`<div class="metric-row"><span>${esc(b.title)}</span><b>${pct(b)}%</b></div><div class="progress"><i style="width:${pct(b)}%;background:${b.color}"></i></div>`).join('<div style="height:12px"></div>')}
-function renderArchive(){const done=allItems().filter(x=>x.done);document.getElementById('archiveList').innerHTML=done.length?done.map(x=>`<div class="list-row"><span><b>${esc(x.title)}</b><small>${esc(x.branch.title)}</small></span><span class="pill">Выполнено</span></div>`).join(''):'Здесь появятся отмеченные выполненными задачи.'}
+function renderArchive(){
+ const goalHost=document.getElementById('archiveGoalsList'),taskHost=document.getElementById('archiveList');
+ const goals=(state.branches||[]).filter(branch=>branch.archived||lifeBranchCompleted(branch));
+ if(goalHost){
+  goalHost.innerHTML=goals.length?goals.map(branch=>{
+   const total=(branch.items||[]).reduce((n,item)=>n+1+(item.subtasks||[]).length,0);
+   const done=(branch.items||[]).reduce((n,item)=>n+(item.done?1:0)+(item.subtasks||[]).filter(sub=>sub.done).length,0);
+   return '<article class="archive-goal-row"><div class="archive-goal-copy"><b>'+esc(goalDisplayTitle(branch.title))+'</b><small>'+(branch.archived?'Перенесена в архив':'Завершена')+' · '+done+' из '+total+' шагов</small></div><div class="archive-goal-actions">'+(branch.archived?'<button type="button" class="btn" data-archive-restore-goal="'+esc(branch.id)+'">Вернуть в активные</button>':'<button type="button" class="btn" data-archive-open-goal="'+esc(branch.id)+'">Открыть карту</button>')+'</div></article>';
+  }).join(''):'Пока нет архивированных или завершённых целей.';
+  goalHost.querySelectorAll('[data-archive-restore-goal]').forEach(button=>button.onclick=()=>{
+   const branch=state.branches.find(item=>item.id===button.dataset.archiveRestoreGoal);if(!branch)return;
+   branch.archived=false;save();renderMap();renderOverview();renderArchive();toast('Цель возвращена в активные');
+  });
+  goalHost.querySelectorAll('[data-archive-open-goal]').forEach(button=>button.onclick=()=>goto('map'));
+ }
+ const done=allItems().filter(item=>item.done);
+ if(taskHost)taskHost.innerHTML=done.length?done.map(item=>'<div class="list-row"><span><b>'+esc(item.title)+'</b><small>'+esc(item.branch.title)+'</small></span><span class="pill">Выполнено</span></div>').join(''):'Здесь появятся отмеченные выполненными задачи.';
+}
 let genealogyHealthRevealed=false;
 function genealogyConfidenceBadge(confidence){
  const badges={confirmed:'<span class="badge badge-confirmed">✅ Подтверждено</span>',genotek:'<span class="badge badge-genotek">🧬 По данным ДНК</span>',unconfirmed:'<span class="badge badge-unconfirmed">⚠️ Требует проверки</span>'};
