@@ -1378,3 +1378,121 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
 .conflict-item b{display:block;font-size:14px;color:#a94f48}
 .conflict-item small{display:block;font-size:12px;line-height:1.5}
 @media(max-width:620px){.practice-card{padding:15px}.genealogy-person-card .person-head{align-items:flex-start}.vitamin-group{padding:14px}}
+
+
+/* Compact life navigator quick capture */
+.quick-capture-form{margin:12px 0 18px;padding:13px 15px;border:1px solid var(--line);border-radius:14px;background:#fffdfa}
+.quick-capture-label{display:block;margin-bottom:8px;font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--muted)}
+.quick-capture-controls{display:grid;grid-template-columns:minmax(0,1fr) 145px auto;gap:8px;align-items:center}
+.quick-capture-controls input,.quick-capture-controls select{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:12px}
+.quick-capture-controls .btn{white-space:nowrap}
+@media(max-width:620px){.quick-capture-controls{grid-template-columns:1fr 1fr}.quick-capture-controls input{grid-column:1/-1}.quick-capture-controls .btn{grid-column:1/-1;width:100%}}
+
+
+/* Life navigator: collapsed Mind Map and quick capture */
+.collapsed-section {
+  margin-top: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+}
+.collapsed-section summary {
+  padding: 16px;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ink);
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.collapsed-section summary::after {
+  content: "⌄";
+  font-size: 20px;
+  transition: transform 0.2s;
+}
+.collapsed-section[open] summary::after {
+  transform: rotate(180deg);
+}
+.collapsed-section > *:not(summary) {
+  padding: 0 16px 16px 16px;
+}
+.quick-capture {
+  margin: 20px 0;
+  padding: 20px;
+  background: var(--forest-soft);
+  border-radius: 16px;
+}
+.quick-capture form {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.quick-capture input[type="text"] {
+  flex: 1;
+  min-width: 200px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 14px;
+}
+.quick-capture select {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+}
+.focus-task-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-left: 3px solid var(--forest);
+  background: var(--paper);
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+.focus-task-item.urgent {
+  border-left-color: #e8a5a5;
+  background: #fde8e8;
+}
+.focus-task-item.strategic {
+  border-left-color: #e8c88a;
+  background: #fdf4e3;
+}
+.priority-tag {
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 12px;
+  background: var(--forest-soft);
+  color: var(--forest);
+}
+.priority-tag.urgent {
+  background: #fde8e8;
+  color: #b8797f;
+}
+.priority-tag.strategic {
+  background: #fdf4e3;
+  color: #b89a4f;
+}
+
+/* Sidebar navigation groups */
+.sidebar-navigation{display:grid;gap:15px;min-height:0;overflow-y:auto;padding:2px 3px 12px;scrollbar-width:thin}
+.nav-group{min-width:0}
+.nav-group .nav-label{margin-top:5px}
+.nav-group .nav{gap:3px}
+.sidebar{min-height:100vh}
+
+
+/* Navigation section labels — refined hierarchy */
+.sidebar-navigation .nav-group .nav-label {
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  color: var(--muted);
+  font-weight: 800;
+  margin-top: 16px;
+  margin-bottom: 4px;
+  padding-left: 12px;
+  text-transform: uppercase;
+}

@@ -317,11 +317,10 @@ const initial={genealogyVersion:2,genealogy:structuredClone(DEFAULT_GENEALOGY),i
 let state=load(),activeModal=null,scale=Number(state.uiSettings?.mapScale)||.72,tx=Number(state.uiSettings?.mapX)||0,ty=Number(state.uiSettings?.mapY)||0;
 let cbrRates={RUB:1},cbrRateDate="",financeDisplayCurrency=state.financeConfig?.displayCurrency||"RUB",lastTransactionCurrency="RUB";
 state.financeConfig ||= {openingBalance:679611};state.financeConfig.savingsPots ||= [];state.financeConfig.savingsMoves ||= [];
-/* Keep the last confirmed state so any failed save can roll back mutations consistently. */
-let lastPersistedState=structuredClone(state);
 function normalizeState(x){
  if(!x||!Array.isArray(x.branches))return null;
  if(Number(x.genealogyVersion || 0) < 2){x.genealogy=structuredClone(DEFAULT_GENEALOGY);x.genealogyVersion=2;}else{x.genealogy=x.genealogy&&typeof x.genealogy==='object'?x.genealogy:structuredClone(DEFAULT_GENEALOGY);}
+ x.genealogy.personDetails=x.genealogy.personDetails&&typeof x.genealogy.personDetails==='object'?x.genealogy.personDetails:{};
  x.innerCore=x.innerCore&&typeof x.innerCore==='object'?x.innerCore:structuredClone(DEFAULT_INNER_CORE);
  x.innerCore.code=Array.isArray(x.innerCore.code)?x.innerCore.code:structuredClone(DEFAULT_INNER_CORE.code);
  x.innerCore.drains=Array.isArray(x.innerCore.drains)?x.innerCore.drains:structuredClone(DEFAULT_INNER_CORE.drains);
@@ -427,19 +426,56 @@ function save(){
   if(localStorage.getItem(KEY)!==serialized)throw new Error('Проверка сохранения не пройдена');
   try{setLocalStorageSafely(RECOVERY_KEY,serialized)}catch(backupError){console.warn('LIFE SPACE recovery copy unavailable',backupError)}
   try{setLocalStorageSafely('milana_life_space_finance_v1',JSON.stringify({savedAt:state._savedAt,financeConfig:state.financeConfig||{},transactions:state.transactions||[]}))}catch(financeBackupError){console.warn('LIFE SPACE finance backup unavailable',financeBackupError)}
-  lastPersistedState=structuredClone(state);
   const status=document.getElementById('saveStatus');if(status)status.textContent='Сохранено на устройстве';
  }catch(storageError){
   const status=document.getElementById('saveStatus');if(status)status.textContent='Ошибка сохранения — экспортируй резервную копию';
   if(!(storageError&&(storageError.name==='QuotaExceededError'||storageError.name==='NS_ERROR_DOM_QUOTA_REACHED'||storageError.code===22||storageError.code===1014)))toast('Не удалось записать данные в браузер. Не закрывай страницу: экспортируй резервную копию.');
-  console.error('LIFE SPACE storage error',storageError);
-  state=structuredClone(lastPersistedState);
-  return false;
+  console.error('LIFE SPACE storage error',storageError);return false;
  }
  try{renderOverview();renderStats();renderArchive();if(document.getElementById('financeIncome'))renderFinance()}catch(renderError){console.error('LIFE SPACE render after save',renderError);toast('Данные записаны, но один из блоков не обновился. Перезагрузи страницу.')}
  return true;
 }
 function toast(s){const t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
+
+function handleQuickCapture(text,type){
+ const value=String(text||'').trim();
+ if(!value)return false;
+ if(type==='expense'){
+  goto('finance');
+  requestAnimationFrame(()=>{
+   const commentInput=document.getElementById('financeComment');
+   if(commentInput){commentInput.value=value;commentInput.focus()}
+  });
+  return true;
+ }
+ const now=Date.now(),date=localISODate();
+ let collection,item;
+ if(type==='task'){
+  state.quickTasks ||= [];
+  collection=state.quickTasks;
+  item={id:'qt'+now,title:value,done:false,createdAt:now,priority:'normal'};
+ }else if(type==='idea'){
+  // The existing application stores notes in state.notes; keep its established schema.
+  state.notes ||= [];
+  collection=state.notes;
+  item={id:'in'+now,text:value,type:'idea',date,createdAt:now};
+ }else if(type==='event'){
+  state.events ||= [];
+  collection=state.events;
+  item={id:'ev'+now,title:value,detail:'',date};
+ }else{
+  toast('Неизвестный тип быстрого добавления');
+  return false;
+ }
+ collection.push(item);
+ if(!save()){
+  collection.pop();
+  return false;
+ }
+ toast('Сохранено: '+value);
+ renderAll();
+ return true;
+}
 function localISODate(date=new Date()){return date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0')}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function allItems(){return state.branches.flatMap(b=>b.items.map((it,i)=>({...it,branch:b,idx:i})))}
@@ -465,73 +501,50 @@ window.addEventListener('scroll',()=>{if(restoringView)return;clearTimeout(viewS
 /* Save the current application state before the page is hidden or closed. */
 window.addEventListener('pagehide',()=>{try{save()}catch(error){console.error('LIFE SPACE final save failed',error)}persistView()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){try{save()}catch(error){console.error('LIFE SPACE background save failed',error)}persistView()}});
-function goto(p,tab){
- if(!document.getElementById('page-'+p))return;
+function goto(p){
  persistView();
  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));
- document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p && (p!=='about' || (x.dataset.tab||'')===(tab||''))));
- const crumb=document.getElementById('crumb');
- if(crumb)crumb.textContent='LIFE SPACE / '+({overview:'ОБЗОР',map:'MIND MAP',calendar:'КАЛЕНДАРЬ',finance:'ФИНАНСЫ',notes:'ЗАМЕТКИ',wishes:'ЖЕЛАНИЯ',journal:'ДНЕВНИК',stats:'СТАТИСТИКА',archive:'АРХИВ',about:'ОБО МНЕ',relationships:'ОТНОШЕНИЯ',health:'ЗДОРОВЬЕ',projects:'ПРОЕКТЫ',inner:'ВНУТРЕННЯЯ ОПОРА',genealogy:'РОДОСЛОВНАЯ И ДНК'}[p]||p).toUpperCase();
+ document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));
+ document.getElementById('crumb').textContent='LIFE SPACE / '+({overview:'ОБЗОР',map:'КОЛЕСО ЖИЗНИ',calendar:'КАЛЕНДАРЬ',finance:'ФИНАНСЫ',notes:'ЗАМЕТКИ',wishes:'ЖЕЛАНИЯ',journal:'ДНЕВНИК',stats:'СТАТИСТИКА',archive:'АРХИВ',about:'ОБО МНЕ',relationships:'ОТНОШЕНИЯ',health:'ЗДОРОВЬЕ',projects:'ПРОЕКТЫ',inner:'ВНУТРЕННЯЯ ОПОРА',genealogy:'РОДОСЛОВНАЯ И ДНК'}[p]||p).toUpperCase();
  viewState.page=p;
- if(p==='map')drawMap();
- if(p==='journal')requestAnimationFrame(()=>renderJournal());
- if(p==='about'){
-  if(tab)activateAboutTab(tab);
-  else renderGenealogy();
- }
+ if(p==='map')drawMap();if(p==='journal')requestAnimationFrame(()=>renderJournal());if(p==='about')renderGenealogy();if(p==='relationships')renderRelationships();if(p==='health')renderHealth();if(p==='projects')renderProjects();if(p==='inner')renderInnerCore();
  try{setLocalStorageSafely(VIEW_KEY,JSON.stringify(viewState))}catch(e){}
  restoreScrollForPage(p);
 }
-document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>goto(b.dataset.page,b.dataset.tab));
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>goto(b.dataset.page));
+
 
 document.getElementById('innerTabs')?.addEventListener('click',e=>{const button=e.target.closest('[data-inner-tab]');if(button)activateInnerTab(button.dataset.innerTab)});
+document.getElementById('genealogyTabs')?.addEventListener('click',e=>{const button=e.target.closest('[data-genealogy-tab]');if(button)activateGenealogyTab(button.dataset.genealogyTab)});
 document.getElementById('genealogyFamilyContent')?.addEventListener('click',event=>{
- const button=event.target.closest('[data-person-save]');if(!button)return;
- const card=button.closest('[data-person-id]');if(!card)return;
- state.genealogy ||= structuredClone(DEFAULT_GENEALOGY);state.genealogy.personDetails ||= {};
- const values={};card.querySelectorAll('[data-person-field]').forEach(field=>{values[field.dataset.personField]=field.value.trim()});
- state.genealogy.personDetails[card.dataset.personId]={years:values.years||'',birthplace:values.birthplace||'',profession:values.profession||'',notes:values.notes||''};
+ const button=event.target.closest('[data-person-save]');
+ if(!button)return;
+ const card=button.closest('[data-person-id]');
+ if(!card)return;
+ const personId=card.dataset.personId;
+ const values={};
+ card.querySelectorAll('[data-person-field]').forEach(field=>{values[field.dataset.personField]=field.value.trim()});
+ state.genealogy ||= structuredClone(DEFAULT_GENEALOGY);
+ state.genealogy.personDetails ||= {};
+ state.genealogy.personDetails[personId]={years:values.years||'',birthplace:values.birthplace||'',profession:values.profession||'',notes:values.notes||''};
  if(save())toast('Информация о родственнике сохранена');
 });
-document.getElementById('genealogyTabs')?.addEventListener('click',e=>{const button=e.target.closest('[data-genealogy-tab]');if(button)activateGenealogyTab(button.dataset.genealogyTab)});
 document.getElementById('genealogyHealthReveal')?.addEventListener('click',()=>{genealogyHealthRevealed=!genealogyHealthRevealed;renderGenealogy()});
-document.getElementById('smartQuickTaskForm')?.addEventListener('submit',e=>{
-  e.preventDefault();
-  const input=document.getElementById('smartQuickTaskInput'),title=input?.value.trim();
-  if(!title)return;
-  state.quickTasks ||= [];
-  const task={id:'qt'+Date.now(),title,done:false,isPinned:false,createdAt:Date.now()};
-  state.quickTasks.push(task);
-  if(!save()){
-   state.quickTasks=state.quickTasks.filter(item=>item!==task);
-   renderSmartFocus();
-   return;
-  }
-  input.value='';
-  renderSmartFocus();
- });
-document.getElementById('lifeQuickTaskForm')?.addEventListener('submit',e=>{
-  e.preventDefault();
-  const input=document.getElementById('lifeQuickTaskInput'),title=input?.value.trim();
-  if(!title)return;
-  state.quickTasks ||= [];
-  const task={id:'qt'+Date.now(),title,done:false,createdAt:Date.now()};
-  state.quickTasks.push(task);
-  if(!save()){
-   state.quickTasks=state.quickTasks.filter(item=>item!==task);
-   renderLifeNavigator();
-   return;
-  }
-  input.value='';
-  renderLifeNavigator();
- });
+document.getElementById('quickCaptureForm')?.addEventListener('submit', e => {
+ e.preventDefault();
+ const input = document.getElementById('quickCaptureInput');
+ const text = input?.value.trim() || '';
+ const type = document.getElementById('quickCaptureType')?.value || 'task';
+ if (!text) return;
+ if (handleQuickCapture(text, type) !== false && type !== 'expense' && input) input.value = '';
+ if (type === 'expense' && input) input.value = '';
+});
+document.getElementById('smartQuickTaskForm')?.addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('smartQuickTaskInput'),title=input?.value.trim();if(!title)return;state.quickTasks ||= [];state.quickTasks.push({id:'qt'+Date.now(),title,done:false,isPinned:false,createdAt:Date.now()});input.value='';save();renderSmartFocus()});
+document.getElementById('lifeQuickTaskForm')?.addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('lifeQuickTaskInput'),title=input?.value.trim();if(!title)return;state.quickTasks ||= [];state.quickTasks.push({id:'qt'+Date.now(),title,done:false,createdAt:Date.now()});input.value='';save();renderLifeNavigator();});
 document.getElementById('lifeZodiac')?.addEventListener('change',e=>{state.lifeNavigator ||= {};state.lifeNavigator.zodiac=e.target.value;save();updateLifeHoroscope()});
 document.getElementById('lifeWeatherRefresh')?.addEventListener('click',loadLifeWeather);
 document.getElementById('addMainGoal')?.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();openModal('branch')});
-document.getElementById('homeLogo')?.addEventListener('click',()=>{goto('overview');window.scrollTo({top:0,behavior:'smooth'})});document.querySelectorAll('[data-goto]').forEach(b=>{
- b.onclick=e=>{if(e.defaultPrevented)return;goto(b.dataset.goto,b.dataset.tab)};
- if(b.classList.contains('dashboard-link'))b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goto(b.dataset.goto,b.dataset.tab)}};
-});
+document.getElementById('homeLogo')?.addEventListener('click',()=>{goto('overview');window.scrollTo({top:0,behavior:'smooth'})});document.querySelectorAll('[data-goto]').forEach(b=>{b.onclick=e=>{if(e.target.closest('button,input,a,label,select,textarea'))return;goto(b.dataset.goto)};if(b.classList.contains('dashboard-link'))b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goto(b.dataset.goto)}}});
 const GOAL_PLANS={
 travel:[
 ['Определить маршрут и даты',['Выбрать порядок стран и города','Сверить сезон, погоду и визовые условия','Составить календарь поездки']],
@@ -717,7 +730,7 @@ async function getDailyContextWeather() {
   try {
    const url = 'https://api.open-meteo.com/v1/forecast' +
     '?latitude=43.1155&longitude=131.8855' +
-    '&hourly=temperature_2m,pressure_msl,wind_speed_10m,relative_humidity_2m,cloud_cover' +
+    '&hourly=pressure_msl,wind_speed_10m,relative_humidity_2m,cloud_cover' +
     '&daily=sunrise,sunset&forecast_days=2&past_days=1' +
     '&wind_speed_unit=ms&timezone=Asia%2FVladivostok';
    const response = await fetch(url);
@@ -726,18 +739,6 @@ async function getDailyContextWeather() {
    if (!Array.isArray(data.hourly?.time) || !data.hourly.time.length || !Array.isArray(data.daily?.time)) {
     throw new Error('Open-Meteo returned incomplete weather data');
    }
-   const local = dailyContextLocalParts();
-   const currentIndex = data.hourly.time.findIndex(time => String(time).startsWith(local.date + 'T' + local.hour));
-   if (currentIndex >= 0) {
-    data.current = {
-     temperature_2m: data.hourly.temperature_2m?.[currentIndex] ?? null,
-     pressure_msl: data.hourly.pressure_msl?.[currentIndex] ?? null,
-     wind_speed_10m: data.hourly.wind_speed_10m?.[currentIndex] ?? null,
-     relative_humidity_2m: data.hourly.relative_humidity_2m?.[currentIndex] ?? null,
-     cloud_cover: data.hourly.cloud_cover?.[currentIndex] ?? null
-    };
-   }
-   state.weather = data;
    dailyContextWeatherFetchedAt = Date.now();
    return data;
   } catch (error) {
@@ -974,193 +975,38 @@ async function renderDailyContext() {
 function localDateKey(date){const d=new Date(date);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function smartItemDate(value){if(!value)return null;if(value instanceof Date)return Number.isNaN(value.getTime())?null:value;const raw=String(value).trim();const dateOnly=raw.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);const d=dateOnly?new Date(Number(dateOnly[1]),Number(dateOnly[2])-1,Number(dateOnly[3])):new Date(raw);return Number.isNaN(d.getTime())?null:d}
 let smartWeatherRequested=false;
-
 function renderSmartFocus(){
  if(!smartWeatherRequested){smartWeatherRequested=true;loadLifeWeather()}
- const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
- const dateEl=document.getElementById('smartTodayDate');
- if(dateEl){
-  const value=now.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
-  dateEl.textContent=value.charAt(0).toLocaleUpperCase('ru-RU')+value.slice(1);
- }
- const moon=lifeMoonInfo(now);
- const moonIcon=document.getElementById('smartMoonIcon'),moonPhase=document.getElementById('smartMoonPhase');
- if(moonIcon)moonIcon.textContent=moon.icon;
- if(moonPhase)moonPhase.textContent=moon.name;
-
- const items=[],seen=new Set();
- const add=(obj,source,index,title,tag,extra={})=>{
-  if(!obj||obj.done)return;
-  const key=source+':'+String(obj.id??index);
-  if(seen.has(key))return;
-  seen.add(key);
-  items.push({obj,source,index,title:String(title||obj.title||'Задача'),tag,...extra});
- };
- const dueOf=obj=>obj?.dueDate||obj?.deadline||obj?.plannedDate||obj?.date||obj?.start||'';
- const isOverdue=obj=>{
-  const raw=dueOf(obj);if(!raw)return false;
-  const date=smartItemDate(raw);if(!date)return false;
-  return new Date(date.getFullYear(),date.getMonth(),date.getDate())<today;
- };
-
- // Сначала закреплённые задачи из ручного списка и карты целей.
- (state.quickTasks||[]).forEach((task,index)=>{if(task.isPinned)add(task,'quick',index,task.title,'Закреплено')});
- (state.branches||[]).forEach(branch=>(branch.items||[]).forEach((task,index)=>{
-  if(task.isPinned)add(task,'branch',index,task.title,'Закреплено',{branchId:branch.id,branchTitle:branch.title});
- }));
-
- // Затем просроченные задачи — дата может храниться в любом из поддерживаемых полей.
- (state.quickTasks||[]).forEach((task,index)=>{if(!task.isPinned&&isOverdue(task))add(task,'quick',index,task.title,'Просрочено')});
- (state.branches||[]).forEach(branch=>(branch.items||[]).forEach((task,index)=>{
-  if(!task.isPinned&&isOverdue(task))add(task,'branch',index,task.title,'Просрочено',{branchId:branch.id,branchTitle:branch.title});
- }));
-
- // Первые незавершённые шаги активных проектов.
- (state.projects?.active||[]).forEach((project,index)=>{
-  if(!project)return;
-  const branch=(state.branches||[]).find(item=>item.id===project.goalId);
-  const nextTask=(branch?.items||[]).find(task=>!task.done);
-  if(nextTask)add(nextTask,'branch',branch.items.indexOf(nextTask),nextTask.title||project.nextStep||project.name,'Проект',{branchId:branch.id,branchTitle:branch.title,projectName:project.name});
-  else if(project.nextStep&&!project.nextStepDone)add(project,'project',index,project.nextStep,'Проект',{projectName:project.name});
+ const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),threeDays=new Date(today);threeDays.setDate(threeDays.getDate()+4);
+ const threeMonths=new Date(today);threeMonths.setMonth(threeMonths.getMonth()+3);
+ const dateEl=document.getElementById('smartTodayDate');if(dateEl)dateEl.textContent=now.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
+ const moon=lifeMoonInfo(now),moonIcon=document.getElementById('smartMoonIcon'),moonPhase=document.getElementById('smartMoonPhase');
+ if(moonIcon)moonIcon.textContent=moon.icon;if(moonPhase)moonPhase.textContent=moon.name;
+ const todayKey=localDateKey(today),todayEvents=(state.events||[]).map((e,i)=>({e,i,date:smartItemDate(e.start||e.date)})).filter(x=>x.date&&localDateKey(x.date)===todayKey).sort((a,b)=>a.date-b.date);
+ const eventHost=document.getElementById('smartTodayEvent');
+ if(eventHost)eventHost.innerHTML=todayEvents.length?todayEvents.map(({e,date})=>'<span class="smart-event-label">СЕГОДНЯ</span> <b>'+esc(e.title||'Событие')+'</b><small>'+date.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+'</small>').join('<span class="smart-event-separator"> · </span>'):'Событий на сегодня нет';
+ const items=[],seen=new Set(),add=(obj,source,index,title,tag,extra={})=>{if(!obj||obj.done)return;const key=source+':'+String(obj.id??((extra.branchId?extra.branchId+':':'')+index));if(seen.has(key))return;seen.add(key);items.push({obj,source,index,title:String(title||obj.title||'Задача'),tag,...extra})};
+ (state.quickTasks||[]).forEach((t,i)=>add(t,'quick',i,t.title,'Ручная'));
+ (state.events||[]).forEach((e,i)=>{const raw=e.start||e.date,d=smartItemDate(raw);if(!d||d<today||d>=threeDays)return;if(/[T ]\d{2}:\d{2}/.test(String(raw))&&d<now)return;const days=Math.max(0,Math.ceil((new Date(d.getFullYear(),d.getMonth(),d.getDate())-today)/86400000));add(e,'event',i,'До '+(e.title||'события')+' осталось '+days+' дн.','Срочно (≤ 3 дня)',{date:d})});
+ (state.branches||[]).filter(b=>!b.archived&&!lifeBranchCompleted(b)).forEach((b,bi)=>{
+  const raw=b.deadline||b.dueDate||b.targetDate||b.endDate||b.date;
+  const created=smartItemDate(b.createdAt||b.created||b.dateCreated);
+  const deadline=smartItemDate(raw)||(created?new Date(created.getTime()+90*86400000):null);
+  if(!deadline||deadline<today||deadline>threeMonths)return;
+  (b.items||[]).forEach((task,ti)=>{if(items.filter(x=>x.source==='branch'&&x.branchId===b.id).length>=2)return;add(task,'branch',ti,task.title||b.title,'Стратегия (≤ 3 мес)',{branchId:b.id,branchTitle:b.title})});
  });
-
- const priority={ 'Закреплено':0,'Просрочено':1,'Проект':2 };
- items.sort((a,b)=>(priority[a.tag]??9)-(priority[b.tag]??9));
- const visible=items.slice(0,3),host=document.getElementById('smartFocusList');
- if(!host)return;
- if(!visible.length){
-  host.innerHTML='<div class="smart-focus-empty">Срочных и закреплённых дел нет. Можно выбрать следующий шаг в активных целях.</div>';
- }else{
-  host.innerHTML=visible.map((item,index)=>'<article class="smart-focus-item '+(item.tag==='Просрочено'?'urgent':'')+(item.obj.isPinned?' pinned':'')+'">'+
-   '<input type="checkbox" data-focus-done="'+index+'" aria-label="Отметить выполненной задачу">'+
-   '<div class="smart-focus-task-copy"><b>'+esc(item.title)+'</b>'+
-   (item.projectName?'<small>'+esc(item.projectName)+'</small>':'')+
-   (item.branchTitle?'<small>'+esc(item.branchTitle)+'</small>':'')+
-   '<span class="smart-focus-tag '+(item.tag==='Просрочено'?'urgent-tag':item.tag==='Проект'?'project-tag':'manual-tag')+'">'+esc(item.tag)+'</span></div>'+
-   '<button type="button" class="smart-pin-button '+(item.obj.isPinned?'active':'')+'" data-focus-pin="'+index+'" aria-label="'+(item.obj.isPinned?'Открепить':'Закрепить')+'" title="'+(item.obj.isPinned?'Открепить':'Закрепить')+'">📌</button></article>'
-  ).join('');
-  host.querySelectorAll('[data-focus-done]').forEach(button=>button.addEventListener('change',()=>{
-   const item=visible[Number(button.dataset.focusDone)];if(!item)return;
-   if(item.source==='project')item.obj.nextStepDone=true;else item.obj.done=true;
-   if(save()){renderSmartFocus();renderOverviewActiveProjects()}
-  }));
-  host.querySelectorAll('[data-focus-pin]').forEach(button=>button.addEventListener('click',()=>{
-   const item=visible[Number(button.dataset.focusPin)];if(!item)return;
-   item.obj.isPinned=!item.obj.isPinned;
-   if(save())renderSmartFocus();
-  }));
- }
- const caption=document.getElementById('smartFocusCaption');
- if(caption)caption.textContent=items.length
-  ?'Показаны '+visible.length+' из '+items.length+' приоритетных дел.'
-  :'Все срочные дела закрыты — можно двигаться по плану.';
+ (state.quickTasks||[]).forEach((t,i)=>{if(t.isPinned&&!t.done)add(t,'quick',i,t.title,'Ручная',{pinned:true})});
+ (state.branches||[]).forEach(b=>(b.items||[]).forEach((t,i)=>{if(t.isPinned&&!t.done){add(t,'branch',i,t.title||b.title,'Ручная',{branchId:b.id,branchTitle:b.title,pinned:true});const pinned=items.find(x=>x.obj===t);if(pinned){pinned.tag='Ручная';pinned.pinned=true}}}));
+ const host=document.getElementById('smartFocusList');if(!host)return;
+ if(!items.length){host.innerHTML='<div class="smart-focus-empty">Пока нет приоритетных задач. Добавь небольшое дело, которое приблизит тебя к важному.</div>'}
+ else host.innerHTML=items.map((x,i)=>'<article class="smart-focus-item '+(x.tag.startsWith('Срочно')?'urgent':'')+(x.obj.isPinned?' pinned':'')+'"><input type="checkbox" data-smart-done="'+i+'" aria-label="Отметить выполненной задачу"><div class="smart-focus-task-copy"><b>'+esc(x.title)+'</b>'+(x.branchTitle?'<small>'+esc(x.branchTitle)+'</small>':'')+'<span class="smart-focus-tag '+(x.tag.startsWith('Срочно')?'urgent-tag':x.tag.startsWith('Стратегия')?'strategy-tag':'manual-tag')+'">'+esc(x.tag)+'</span></div><button type="button" class="smart-pin-button '+(x.obj.isPinned?'active':'')+'" data-smart-pin="'+i+'" aria-label="'+(x.obj.isPinned?'Открепить':'Закрепить')+'" title="'+(x.obj.isPinned?'Открепить':'Закрепить')+'">📌</button></article>').join('');
+ host.querySelectorAll('[data-smart-done]').forEach(el=>el.addEventListener('change',()=>{const x=items[Number(el.dataset.smartDone)];if(!x)return;x.obj.done=true;save();renderSmartFocus()}));
+ host.querySelectorAll('[data-smart-pin]').forEach(el=>el.addEventListener('click',()=>{const x=items[Number(el.dataset.smartPin)];if(!x)return;x.obj.isPinned=!x.obj.isPinned;save();renderSmartFocus()}));
+ const caption=document.getElementById('smartFocusCaption');if(caption)caption.textContent=items.length+' приоритетных задач · ручные дела, ближайшие события и стратегические шаги';
 }
-
-function renderOverviewActiveProjects(){
- const host=document.getElementById('overviewActiveProjects');if(!host)return;
- const projects=(state.projects?.active||[]).slice(0,3);
- if(!projects.length){host.innerHTML='<p class="muted small">Пока нет активных проектов.</p>';return;}
- host.innerHTML=projects.map((project,index)=>{
-  const branch=(state.branches||[]).find(item=>item.id===project.goalId);
-  const nextTask=(branch?.items||[]).find(task=>!task.done);
-  const nextStep=nextTask?.title||project.nextStep||'Следующий шаг пока не задан';
-  const complete=!!project.nextStepDone&&!nextTask;
-  return '<article class="overview-project-card" data-overview-project="'+esc(project.id||index)+'">'+
-   '<div class="eyebrow">'+esc(project.status||'АКТИВНЫЙ ПРОЕКТ')+'</div>'+
-   '<h3>'+esc(project.name||'Проект')+'</h3>'+
-   '<div class="overview-project-next">СЛЕДУЮЩИЙ ШАГ<b>'+esc(nextStep)+'</b></div>'+
-   '<button class="btn '+(complete?'':'primary')+'" type="button" data-project-step-done="'+esc(project.id||index)+'" '+(complete?'disabled':'')+'>'+(complete?'Выполнено ✓':'Выполнить')+'</button>'+
-  '</article>';
- }).join('');
- host.querySelectorAll('[data-project-step-done]').forEach(button=>button.addEventListener('click',()=>{
-  const project=(state.projects?.active||[]).find((item,index)=>String(item.id||index)===button.dataset.projectStepDone);
-  if(!project)return;
-  const branch=(state.branches||[]).find(item=>item.id===project.goalId);
-  const nextTask=(branch?.items||[]).find(task=>!task.done);
-  if(nextTask)nextTask.done=true;else project.nextStepDone=true;
-  if(save()){renderOverviewActiveProjects();renderSmartFocus();renderOverview()}
- }));
-}
-
-const cockpitCaptureForm=document.getElementById('cockpitCaptureForm');
-const cockpitCaptureType=document.getElementById('cockpitCaptureType');
-function updateQuickCaptureFields(){
- const type=cockpitCaptureType?.value;
- const eventFields=document.getElementById('captureEventFields');
- const expenseFields=document.getElementById('captureExpenseFields');
- if(eventFields)eventFields.hidden=type!=='event';
- if(expenseFields)expenseFields.hidden=type!=='expense';
-}
-cockpitCaptureType?.addEventListener('change',updateQuickCaptureFields);
-const captureExpenseCategory=document.getElementById('captureExpenseCategory');
-if(captureExpenseCategory&&typeof financeExpenseCategories==='function'){
- captureExpenseCategory.innerHTML=financeExpenseCategories().map(category=>'<option value="'+esc(category)+'">'+esc(category)+'</option>').join('');
-}
-document.getElementById('captureEventDate')?.setAttribute('value',localISODate());
-
-async function handleQuickCapture(event){
- event?.preventDefault?.();
- const input=document.getElementById('cockpitCaptureInput');
- const title=input?.value.trim();
- const type=cockpitCaptureType?.value||'task';
- if(!title){input?.focus();return false;}
- const today=localISODate();
- let created=null;
-
- if(type==='task'){
-  state.quickTasks||=[];
-  created={id:'qt'+Date.now(),title,done:false,isPinned:false,createdAt:Date.now()};
-  state.quickTasks.push(created);
- }else if(type==='idea'){
-  state.innerCore ||= structuredClone(DEFAULT_INNER_CORE);
-  state.innerCore.ideasBank||=[];
-  created={id:'idea-'+Date.now(),text:title,status:'Идея'};
-  state.innerCore.ideasBank.push(created);
- }else if(type==='event'){
-  const date=document.getElementById('captureEventDate')?.value||today;
-  if(!date){toast('Укажи дату события');return false;}
-  state.events||=[];
-  created={id:'event-'+Date.now(),title,date,detail:''};
-  state.events.push(created);
- }else if(type==='expense'){
-  const amount=Number(document.getElementById('captureExpenseAmount')?.value);
-  const category=document.getElementById('captureExpenseCategory')?.value;
-  const currency=document.getElementById('captureExpenseCurrency')?.value||'RUB';
-  if(!(amount>0)||!category){toast('Укажи сумму и категорию расхода');return false;}
-  if(currency!=='RUB'&&transactionRateForDate!==today)await refreshOperationDateRate(false);
-  const rate=currencyRate(currency);
-  if(!rate||(currency!=='RUB'&&transactionRateForDate!==today)){
-   toast('Нет подтверждённого курса ЦБ на сегодня. Расход не сохранён.');return false;
-  }
-  state.transactions||=[];
-  created={id:'tx'+Date.now(),type:'expense',category,amount,currency,rateToRub:rate,rateDate:transactionRateDate?new Date(transactionRateDate).toLocaleDateString('ru-RU'):'',date:today,comment:title};
-  state.transactions.push(created);
- }else return false;
-
- if(!save()){
-  if(type==='task')state.quickTasks=state.quickTasks.filter(item=>item!==created);
-  if(type==='idea')state.innerCore.ideasBank=state.innerCore.ideasBank.filter(item=>item!==created);
-  if(type==='event')state.events=state.events.filter(item=>item!==created);
-  if(type==='expense')state.transactions=state.transactions.filter(item=>item!==created);
-  return false;
- }
- if(input)input.value='';
- const amount=document.getElementById('captureExpenseAmount');if(amount)amount.value='';
- if(cockpitCaptureType)cockpitCaptureType.value='task';
- const eventDate=document.getElementById('captureEventDate');if(eventDate)eventDate.value=today;
- updateQuickCaptureFields();
- renderSmartFocus();renderOverviewActiveProjects();
- if(typeof renderEvents==='function')renderEvents();
- if(typeof renderFinance==='function')renderFinance();
- toast('Сохранено');
- return true;
-}
-cockpitCaptureForm?.addEventListener('submit',handleQuickCapture);
-
 
 function renderOverview(){
  renderSmartFocus();
- renderOverviewActiveProjects();
  renderLifeOverviewDashboard();
  renderGoalsPreviewEarly();
  if(document.getElementById('overviewLifeWheel')){renderLifeMapWheel('', 'overviewLifeWheel');const bs=(state.branches||[]).filter(b=>!b.archived),total=bs.reduce((n,b)=>n+b.items.length,0),done=bs.reduce((n,b)=>n+b.items.filter(i=>i.done).length,0),pct=total?Math.round(done/total*100):0;const t=document.getElementById('overviewWheelTasks'),a=document.getElementById('overviewWheelActive'),bar=document.getElementById('overviewWheelProgress'),label=document.getElementById('overviewWheelProgressLabel');if(t)t.textContent=done+'/'+total;if(a)a.textContent=bs.length;if(bar)bar.style.width=pct+'%';if(label)label.textContent='Общий прогресс целей — '+pct+'%';}const all=allItems(),doneAll=all.filter(x=>x.done).length,overall=all.length?Math.round(doneAll/all.length*100):0;const pctEl=document.getElementById('overallPct'),barEl=document.getElementById('overallBar'),countEl=document.getElementById('taskCount'),doneEl=document.getElementById('doneCount');if(pctEl)pctEl.textContent=overall+'%';if(barEl)barEl.style.width=overall+'%';if(countEl)countEl.textContent=all.length+' задач';if(doneEl)doneEl.textContent=doneAll+' выполнено';const ob=document.getElementById('overviewBalance');if(ob){const fy=String(new Date().getFullYear()),baseline=financeYearBaseline(fy),txs=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(fy+'-')),net=txs.reduce((sum,t)=>sum+((t.type==='income'||t.kind==='Доход')?1:-1)*rubValue(t),0),base=baseline.openingBalance+baseline.income-baseline.expense,saved=(state.financeConfig?.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0);ob.textContent=money(base+net-saved)}
@@ -1313,15 +1159,20 @@ function setLifeAreaScore(id,value){
  save();
  /* Do not rebuild the range input while the user is dragging it. */
  renderWheel(false);
- const sphereCompactList=document.getElementById('sphereCompactList');
- if(sphereCompactList){
-  const compact=sphereCompactList.querySelector('[data-sphere-open="'+id+'"] .sphere-score');
-  if(compact)compact.textContent=state.wheelScores[id]+'/10';
+ const list=document.getElementById('sphereList');
+ const row=list?.querySelector('[data-sphere-score="'+id+'"]')?.closest('.sphere-row');
+ if(row){
+  const score=state.wheelScores[id];
+  const output=row.querySelector('[data-sphere-value]');
+  if(output)output.textContent=score+'/10';
+  row.querySelectorAll('[data-sphere-pick]').forEach(button=>{
+   const active=Number(button.dataset.score)===score;
+   button.classList.toggle('active',active);
+   button.setAttribute('aria-pressed',String(active));
+  });
+  const hint=row.querySelector('.sphere-hint');
+  if(hint)hint.textContent=score<=3?'Сфера требует внимания':score<=6?'Есть пространство для улучшений':score<=8?'В целом устраивает':'Сейчас это твоя сильная сторона';
  }
- const detail=document.querySelector('#sphereDetailRange[data-detail-sphere="'+id+'"]');
- if(detail&&document.activeElement!==detail)detail.value=state.wheelScores[id];
- const detailValue=document.getElementById('sphereDetailValue');
- if(detailValue&&detail)detailValue.textContent=state.wheelScores[id]+'/10';
  renderMap();
  renderOverview();
 }
@@ -1350,10 +1201,9 @@ function renderLifeOverviewDashboard(){
  }
 }
 function renderLifeWheelHistory(){
- const el=document.getElementById('lifeWheelHistory');
- if(!el)return;
+ const host=document.getElementById('lifeWheelHistory');if(!host)return;
  const rows=(state.wheelHistory||[]).slice(-12).reverse();
- el.innerHTML=rows.length?'<div class="life-history-table"><div class="life-history-header"><span>Дата</span>'+LIFE_AREAS.map(a=>'<span>'+a.short+'</span>').join('')+'</div>'+rows.map(r=>'<div class="life-history-row"><time>'+esc(r.dateLabel||r.date||'')+'</time>'+LIFE_AREAS.map(a=>'<b>'+Number(r.scores?.[a.id]??5).toFixed(0)+'</b>').join('')+'</div>').join('')+'</div>':'<p class="muted small">Пока нет сохранённых измерений. Измени оценку хотя бы одной сферы — первая запись появится здесь.</p>';
+ host.innerHTML=rows.length?'<div class="life-history-table"><div class="life-history-header"><span>Дата</span>'+LIFE_AREAS.map(a=>'<span>'+a.short+'</span>').join('')+'</div>'+rows.map(r=>'<div class="life-history-row"><time>'+esc(r.dateLabel||r.date||'')+'</time>'+LIFE_AREAS.map(a=>'<b>'+Number(r.scores?.[a.id]??5).toFixed(0)+'</b>').join('')+'</div>').join('')+'</div>':'<p class="muted small">Пока нет сохранённых измерений. Измени оценку хотя бы одной сферы — первая запись появится здесь.</p>';
 }
 
 function lifeDiaryScore(){
@@ -1366,16 +1216,7 @@ function lifeDiaryScore(){
 function financeYearBaseline(year){
  const config=state.financeConfig||{},entry=config.yearlyBalances?.[String(year)];
  if(entry&&typeof entry==='object')return {income:Number(entry.income??entry.baseIncome??0),expense:Number(entry.expense??entry.baseExpense??0),openingBalance:Number(entry.openingBalance??config.openingBalance??0)};
- const imported=FINANCE_HISTORY.find(item=>String(item.year)===String(year));
- if(imported)return {income:Number(imported.income||0),expense:Number(imported.expense||0),openingBalance:Number(imported.opening||0)};
  return {income:0,expense:0,openingBalance:Number(config.openingBalance??0)};
-}
-function importedMonthlyFinance(year,month){
- if(String(year)!=='2026')return {income:0,expense:0,incomeByCategory:{},expenseByCategory:{}};
- const index=Number(month)-1,incomeByCategory={},expenseByCategory={};
- FINANCE_2026_INCOME.forEach(row=>{const value=Number(row[1]?.[index]||0);if(value)incomeByCategory[row[0]]=value});
- FINANCE_2026_EXPENSES.forEach(row=>{const value=Number(row[1]?.[index]||0);if(value)expenseByCategory[row[0]]=value});
- return {income:Object.values(incomeByCategory).reduce((a,b)=>a+b,0),expense:Object.values(expenseByCategory).reduce((a,b)=>a+b,0),incomeByCategory,expenseByCategory};
 }
 function lifeFinanceScore(){
  const year=String(new Date().getFullYear()),txs=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(year+'-'));
@@ -1433,6 +1274,7 @@ function renderMap(){
  const host=document.getElementById('lifeMapAreas');if(!host)return;
  const areas=LIFE_AREAS,selected=state.uiSettings?.selectedLifeArea||'';
  state.uiSettings ||= {};state.uiSettings.expandedLifeGoals ||= [];
+ renderLifeMapWheel(selected);
  host.innerHTML=areas.map(area=>{
   const allAreaGoals=(state.branches||[]).filter(b=>areaForBranch(b)===area.id);
   const active=allAreaGoals.filter(b=>!b.archived&&!lifeBranchCompleted(b));
@@ -1467,6 +1309,7 @@ function renderMap(){
  host.querySelectorAll('[data-life-wish-remove]').forEach(btn=>btn.onclick=()=>{const i=Number(btn.dataset.lifeWishRemove),w=state.wishes[i];if(!w)return;if(!confirm('Удалить желание «'+w+'»?'))return;state.wishes.splice(i,1);if(state.wishSphereMap)delete state.wishSphereMap[w];delete state.wishPlans[w];save();renderMap();renderOverview()});
  host.querySelectorAll('[data-life-open-wish]').forEach(btn=>btn.onclick=()=>openWishPlan(Number(btn.dataset.lifeOpenWish)));
  host.querySelectorAll('[data-life-area-select]').forEach(el=>{const select=()=>{state.uiSettings.selectedLifeArea=el.dataset.lifeAreaSelect;renderLifeMapWheel(el.dataset.lifeAreaSelect);document.querySelectorAll('.life-area-card').forEach(c=>c.classList.toggle('selected',c.id==='life-area-'+el.dataset.lifeAreaSelect))};el.onclick=select;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select()}}});
+ const wheel=document.getElementById('lifeMapWheel');if(wheel)wheel.onclick=e=>{const sector=e.target.closest('[data-life-sector]');if(!sector)return;const area=sector.dataset.lifeSector,point=wheel.createSVGPoint();point.x=e.clientX;point.y=e.clientY;const local=point.matrixTransform(wheel.getScreenCTM().inverse()),radius=Math.hypot(local.x-280,local.y-280);setLifeAreaScore(area,Math.max(1,Math.min(10,Math.round(radius/174*10))))};
  document.getElementById('addBranch').onclick=()=>openModal('branch');
 }
 function drawMap(){renderMap()}
@@ -1588,18 +1431,17 @@ document.getElementById('addIncomeCategory').onclick=()=>addFinanceCategory('inc
 function isInternalSavingsTransfer(t){return !!(t&&(t.isSavingsTransfer||t.internalTransfer||t.type==='savings_transfer'||t.kind==='Перевод в копилку'||t.category==='Перевод в копилку'||t.category==='Пополнение копилки'));}
 function renderFinance(){
  const {year,month}=financePeriod(),items=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(year+'-'+month)).sort((a,b)=>a.date.localeCompare(b.date));
- const importedMonth=importedMonthlyFinance(year,month);
- const income=importedMonth.income+items.filter(t=>t.type==='income'||t.kind==='Доход').reduce((s,t)=>s+rubValue(t),0),expense=importedMonth.expense+items.filter(t=>t.type!=='income'&&t.kind!=='Доход').reduce((s,t)=>s+rubValue(t),0);
+ const income=items.filter(t=>t.type==='income'||t.kind==='Доход').reduce((s,t)=>s+rubValue(t),0),expense=items.filter(t=>t.type!=='income'&&t.kind!=='Доход').reduce((s,t)=>s+rubValue(t),0);
  const yearItems=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(year+'-'));
  const baseline=financeYearBaseline(year),baseYearIncome=baseline.income,baseYearExpense=baseline.expense;
  const yearIncome=baseYearIncome+yearItems.filter(t=>t.type==='income'||t.kind==='Доход').reduce((s,t)=>s+rubValue(t),0),yearExpense=baseYearExpense+yearItems.filter(t=>t.type!=='income'&&t.kind!=='Доход').reduce((s,t)=>s+rubValue(t),0);
- const currentYear=String(new Date().getFullYear()),currentBaseline=financeYearBaseline(currentYear),currentYearItems=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(currentYear+'-')),currentYearIncome=currentBaseline.income+currentYearItems.filter(t=>t.type==='income'||t.kind==='Доход').reduce((sum,t)=>sum+rubValue(t),0),currentYearExpense=currentBaseline.expense+currentYearItems.filter(t=>t.type!=='income'&&t.kind!=='Доход').reduce((sum,t)=>sum+rubValue(t),0),opening=baseline.openingBalance,savingsTotal=(state.financeConfig?.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0),currentBalance=currentBaseline.openingBalance+currentYearIncome-currentYearExpense-savingsTotal;
+ const opening=baseline.openingBalance,savingsTotal=(state.financeConfig?.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0),currentBalance=opening+yearIncome-yearExpense-savingsTotal;
  if(document.getElementById('financeOpening'))document.getElementById('financeOpening').textContent=money(opening);document.getElementById('financeIncome').textContent=money(income);document.getElementById('financeExpense').textContent=money(expense);document.getElementById('financeBalance').textContent=money(currentBalance);
  document.getElementById('monthIncome').textContent=money(income);document.getElementById('monthExpense').textContent=money(expense);document.getElementById('monthNet').textContent=money(income-expense);
  document.getElementById('financePeriodLabel').textContent=document.getElementById('financeMonth').selectedOptions[0].text+' '+year;
- document.getElementById('financeMonthHint').textContent=`Включены перенесённые суммы из отчёта за ${year} год и новые операции. Итог за год: доходы ${money(yearIncome)}, расходы ${money(yearExpense)}.`;
+ document.getElementById('financeMonthHint').textContent=`За весь ${year} год внесено: доходы ${money(yearIncome)}, расходы ${money(yearExpense)}.`;
  const max=Math.max(income,expense,1);document.getElementById('financeExpenseBar').style.width=Math.min(100,expense/max*100)+'%';
- const catTotals={...importedMonth.expenseByCategory},incomeCatTotals={...importedMonth.incomeByCategory};items.filter(t=>t.type!=='income'&&t.kind!=='Доход').forEach(t=>catTotals[t.category]=(catTotals[t.category]||0)+rubValue(t));items.filter(t=>t.type==='income'||t.kind==='Доход').forEach(t=>incomeCatTotals[t.category]=(incomeCatTotals[t.category]||0)+rubValue(t));
+ const catTotals={},incomeCatTotals={};items.filter(t=>t.type!=='income'&&t.kind!=='Доход').forEach(t=>catTotals[t.category]=(catTotals[t.category]||0)+rubValue(t));items.filter(t=>t.type==='income'||t.kind==='Доход').forEach(t=>incomeCatTotals[t.category]=(incomeCatTotals[t.category]||0)+rubValue(t));
  const catRoot=document.getElementById('financeCategoryTotals'),catRows=Object.entries(catTotals).sort((a,b)=>b[1]-a[1]);catRoot.innerHTML=catRows.length?catRows.map(([c,v])=>`<div class="finance-cat-row"><span>${esc(c)}</span><b>${money(v)}</b></div>`).join(''):'<span class="muted small">В этом месяце пока нет расходов.</span>';
  const incRoot=document.getElementById('financeIncomeCategoryTotals'),incRows=Object.entries(incomeCatTotals).sort((a,b)=>b[1]-a[1]);incRoot.innerHTML=incRows.length?incRows.map(([c,v])=>`<div class="finance-cat-row"><span>${esc(c)}</span><b>${money(v)}</b></div>`).join(''):'<span class="muted small">В этом месяце пока нет доходов.</span>';
  document.getElementById('financeOperationCount').textContent=items.length+' записей';
@@ -1612,65 +1454,7 @@ document.querySelectorAll('[data-year-toggle]').forEach(row=>{const toggle=()=>{
  renderEditableCategories();
 }
 
-function renderNotes(){
- const host=document.getElementById('notesList');if(!host)return;
- const notes=Array.isArray(state.notes)?state.notes:[];
- host.innerHTML=notes.map((note,index)=>{
-  const archived=!!note.processed;
-  return '<article class="note-entry '+(archived?'note-entry-archived':'note-entry-pending')+'">'+
-   '<div class="note-entry-copy"><span class="note-entry-status">'+(archived?'✓ Сохранено как заметка':'◷ Ждёт обработки')+'</span>'+
-   '<div class="note-entry-text">'+esc(note.text||'')+'</div><small>'+esc(note.date||'')+'</small></div>'+
-   '<div class="note-entry-actions"><label class="note-convert-label" for="noteConvert-'+index+'">⚙️ Превратить в...</label>'+
-   '<select id="noteConvert-'+index+'" class="note-convert-select" data-note-convert="'+index+'" aria-label="Превратить заметку в">'+
-   '<option value="">Выбрать действие</option><option value="task">Задача на сегодня</option><option value="event">Событие в календарь</option><option value="project">Цель / Проект в Mind Map</option><option value="keep">Оставить как заметку</option></select>'+
-   '<button type="button" class="delete" data-note-delete="'+index+'" aria-label="Удалить заметку">×</button></div></article>';
- }).join('')||'<p class="muted small">Пока нет заметок. Можно наговорить мысль или написать её выше.</p>';
- host.querySelectorAll('[data-note-convert]').forEach(select=>select.addEventListener('change',()=>convertNote(Number(select.dataset.noteConvert),select.value,select)));
- host.querySelectorAll('[data-note-delete]').forEach(button=>button.addEventListener('click',()=>{
-  const index=Number(button.dataset.noteDelete);if(!state.notes[index])return;
-  if(!confirm('Удалить эту заметку?'))return;
-  state.notes.splice(index,1);if(save())renderNotes();
- }));
-}
-function convertNote(index,action,control){
- const note=state.notes?.[index];if(!note||!action)return;
- const text=String(note.text||'').trim();if(!text){toast('В заметке нет текста для преобразования');control.value='';return;}
- if(action==='keep'){
-  const previous=!!note.processed;note.processed=true;
-  if(save()){renderNotes();toast('Заметка оставлена в блокноте')}
-  else note.processed=previous;
-  return;
- }
- if(action==='event'){
-  goto('calendar');
-  const title=document.getElementById('eventTitle'),detail=document.getElementById('eventDetail');
-  const start=document.getElementById('eventStart'),end=document.getElementById('eventEnd');
-  if(title)title.value=text.slice(0,160);
-  if(detail)detail.value=text.length>160?text:'';
-  const now=new Date(),startDate=new Date(now.getTime()+60*60*1000),endDate=new Date(startDate.getTime()+60*60*1000);
-  const localDateTime=value=>{const pad=n=>String(n).padStart(2,'0');return value.getFullYear()+'-'+pad(value.getMonth()+1)+'-'+pad(value.getDate())+'T'+pad(value.getHours())+':'+pad(value.getMinutes())};
-  if(start&&!start.value)start.value=localDateTime(startDate);
-  if(end&&!end.value)end.value=localDateTime(endDate);
-  document.getElementById('calendarEventForm')?.scrollIntoView({behavior:'smooth',block:'center'});
-  title?.focus();
-  toast('Название перенесено в форму календаря. Исходная заметка сохранена.');
-  control.value='';
-  return;
- }
- const previousNotes=state.notes.slice(),previousTasks=(state.quickTasks||[]).slice(),previousBranches=(state.branches||[]).slice();
- if(action==='task'){
-  state.quickTasks||=[];
-  state.quickTasks.push({id:'qt-note-'+Date.now(),title:text,done:false,isPinned:true,createdAt:Date.now(),sourceNoteDate:note.date||null});
- }else if(action==='project'){
-  state.branches||=[];
-  const colors=['#ff4d8d','#a855f7','#f59e0b','#10b981','#3b82f6','#ec4899','#8b5cf6','#f97316'];
-  state.branches.push({id:'b'+Date.now(),n:String(state.branches.length+1).padStart(2,'0'),title:text,createdAt:Date.now(),deadline:null,color:colors[state.branches.length%colors.length],x:600,y:100+state.branches.length*125,items:makeGoalItems(text),sphere:'growth'});
- }else{control.value='';return;}
- state.notes.splice(index,1);
- if(!save()){state.notes=previousNotes;state.quickTasks=previousTasks;state.branches=previousBranches;return;}
- renderAll();
- toast(action==='task'?'Заметка превращена в задачу':'Цель добавлена в Mind Map');
-}
+function renderNotes(){document.getElementById('notesList').innerHTML=state.notes.map((n,i)=>`<div class="list-row"><span>${esc(n.text)}<small>${esc(n.date)}</small></span><button class="delete" data-note="${i}">×</button></div>`).join('');document.querySelectorAll('[data-note]').forEach(x=>x.onclick=()=>{state.notes.splice(+x.dataset.note,1);save();renderNotes()})}
 function openEventDetail(index){
  const event=state.events?.[index];if(!event)return;
  const modal=document.getElementById('eventDetailModal');if(modal.parentElement!==document.body)document.body.appendChild(modal);
@@ -1718,130 +1502,51 @@ function renderWishes(){document.getElementById('wishesList').innerHTML=state.wi
 const WHEEL_SPHERES=LIFE_AREAS;
 function renderWheel(updateControls=true){
  state.wheelScores ||= {};
- state.wheelNotes ||= {};
  const svg=document.getElementById('lifeWheel');
- const sphereCompactList=document.getElementById('sphereCompactList');
- if(!svg)return;
- const cx=200,cy=200,R=124;
+ const list=document.getElementById('sphereList');
+ if(!svg||!list)return;
+ const cx=260,cy=260,R=164;
  const angles=WHEEL_SPHERES.map((_,i)=>-Math.PI/2+i*Math.PI/4);
  const pt=(r,a)=>[cx+Math.cos(a)*r,cy+Math.sin(a)*r];
  const vals=WHEEL_SPHERES.map(sp=>Math.max(1,Math.min(10,Number(state.wheelScores[sp.id]??5))));
  let h='';
  WHEEL_SPHERES.forEach((sp,i)=>{
   const a=angles[i],p1=pt(R,a-Math.PI/8),p2=pt(R,a+Math.PI/8);
-  h+=`<path data-wheel-index="${i}" data-sphere="${sp.id}" d="M ${cx} ${cy} L ${p1[0]} ${p1[1]} A ${R} ${R} 0 0 1 ${p2[0]} ${p2[1]} Z" fill="${sp.color}" fill-opacity=".32" stroke="#fffaf6" stroke-width="2" style="cursor:pointer"><title>${sp.name}: ${vals[i]}/10 — нажми, чтобы открыть оценку</title></path>`;
+  h+=`<path data-wheel-index="${i}" d="M ${cx} ${cy} L ${p1[0]} ${p1[1]} A ${R} ${R} 0 0 1 ${p2[0]} ${p2[1]} Z" fill="${sp.color}" fill-opacity=".32" stroke="#fffaf6" stroke-width="2" style="cursor:pointer"><title>${sp.name}: ${vals[i]}/10 — нажми, чтобы оценить</title></path>`;
  });
  for(let n=1;n<=10;n++)h+=`<circle cx="${cx}" cy="${cy}" r="${R*n/10}" fill="none" stroke="#bfa9a1" stroke-opacity="${n===10?'.9':'.48'}" stroke-width="${n===10?1.8:1}" pointer-events="none"/>`;
  angles.forEach(a=>{const p=pt(R,a);h+=`<line x1="${cx}" y1="${cy}" x2="${p[0]}" y2="${p[1]}" stroke="#bfa9a1" stroke-opacity=".7" stroke-width="1" pointer-events="none"/>`});
  const poly=vals.map((v,i)=>pt(R*v/10,angles[i]));
- h+=`<polygon points="${poly.map(p=>p.join(',')).join(' ')}" fill="#b77e83" fill-opacity=".36" stroke="#a96f75" stroke-width="2.5" stroke-linejoin="round" pointer-events="none"/>`;
- poly.forEach((p,i)=>h+=`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="${WHEEL_SPHERES[i].color}" stroke="#fffaf6" stroke-width="2" pointer-events="none"/>`);
- WHEEL_SPHERES.forEach((sp,i)=>{const p=pt(R+34,angles[i]);h+=`<text x="${p[0]}" y="${p[1]}" text-anchor="middle" dominant-baseline="middle" class="wheel-label" font-size="10" pointer-events="none">${sp.short}</text>`});
- h+=`<circle cx="${cx}" cy="${cy}" r="19" fill="#fffaf6" stroke="#d9bdb5" stroke-width="1.5" pointer-events="none"/><text x="${cx}" y="${cy+4}" text-anchor="middle" class="wheel-center" pointer-events="none">Я</text>`;
+ h+=`<polygon points="${poly.map(p=>p.join(',')).join(' ')}" fill="#b77e83" fill-opacity=".36" stroke="#a96f75" stroke-width="3" stroke-linejoin="round" pointer-events="none"/>`;
+ poly.forEach((p,i)=>h+=`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="${WHEEL_SPHERES[i].color}" stroke="#fffaf6" stroke-width="2.5" pointer-events="none"/>`);
+ WHEEL_SPHERES.forEach((sp,i)=>{const p=pt(R+48,angles[i]);h+=`<text x="${p[0]}" y="${p[1]}" text-anchor="middle" dominant-baseline="middle" class="wheel-label" pointer-events="none">${sp.short}</text>`});
+ h+=`<circle cx="${cx}" cy="${cy}" r="23" fill="#fffaf6" stroke="#d9bdb5" stroke-width="1.5" pointer-events="none"/><text x="${cx}" y="${cy+4}" text-anchor="middle" class="wheel-center" pointer-events="none">Я</text>`;
  svg.innerHTML=h;
  const avg=vals.reduce((a,b)=>a+b,0)/vals.length;
  const average=document.getElementById('wheelAverage');if(average)average.textContent=avg.toFixed(1).replace('.',',')+'/10';
  const label=document.getElementById('wheelBalanceLabel');if(label)label.textContent=avg>=8?'Хороший баланс':avg>=6?'Есть точки роста':avg>=4?'Нужна поддержка сфер':'Время уделить себе внимание';
- if(sphereCompactList){
-  sphereCompactList.innerHTML=WHEEL_SPHERES.map((sp,i)=>`<button type="button" class="sphere-compact-item" data-sphere-open="${sp.id}" aria-label="Открыть оценку сферы ${sp.name}"><span class="sphere-name">${sp.name}</span><span class="sphere-score">${vals[i]}/10</span></button>`).join('');
-  const panel=document.getElementById('sphereDetailPanel');
-  const activeId=panel?.dataset.activeSphere;
-  sphereCompactList.querySelectorAll('[data-sphere-open]').forEach(item=>item.classList.toggle('active',!panel?.hidden&&item.dataset.sphereOpen===activeId));
- }
- const panel=document.getElementById('sphereDetailPanel');
- const activeId=panel?.dataset.activeSphere;
- if(activeId&&panel&&!panel.hidden){
-  const current=Number(state.wheelScores[activeId]??5);
-  const range=document.querySelector('#sphereDetailRange[data-detail-sphere="'+activeId+'"]');
-  if(range&&document.activeElement!==range)range.value=current;
-  const output=document.getElementById('sphereDetailValue');
-  if(output)output.textContent=current+'/10';
-  const hint=document.getElementById('sphereDetailHint');
-  if(hint)hint.textContent=current<=3?'Сфера требует внимания':current<=6?'Есть пространство для улучшений':current<=8?'В целом устраивает':'Сейчас это твоя сильная сторона';
+ if(updateControls){
+  list.innerHTML=WHEEL_SPHERES.map((sp,i)=>{const v=vals[i];return `<div class="sphere-row" style="--sphere-color:${sp.color}"><div class="sphere-row-top"><span class="sphere-dot" style="background:${sp.color}"></span><b>${sp.name}</b><output data-sphere-value="${sp.id}">${v}/10</output></div><div class="sphere-score-buttons" role="group" aria-label="Оценка сферы ${sp.name} от 1 до 10">${Array.from({length:10},(_,n)=>`<button type="button" data-sphere-pick="${sp.id}" data-score="${n+1}" class="${v===n+1?'active':''}" aria-pressed="${v===n+1}" aria-label="${n+1} из 10">${n+1}</button>`).join('')}</div><div class="sphere-range-wrap"><span>1</span><input type="range" min="1" max="10" step="1" value="${v}" data-sphere-score="${sp.id}" style="--sphere-color:${sp.color}" aria-label="Оценка сферы ${sp.name}"><span>10</span></div><div class="sphere-hint">${v<=3?'Сфера требует внимания':v<=6?'Есть пространство для улучшений':v<=8?'В целом устраивает':'Сейчас это твоя сильная сторона'}</div></div>`}).join('');
  }
 }
-function showSphereDetail(sphereName){
- const sp=WHEEL_SPHERES.find(x=>x.id===sphereName||x.name===sphereName);
- const panel=document.getElementById('sphereDetailPanel');
- const title=document.getElementById('sphereDetailTitle');
- const eyebrow=document.getElementById('sphereDetailEyebrow');
- const content=document.getElementById('sphereDetailContent');
- if(!sp||!panel||!title||!content)return;
- state.wheelScores ||= {};state.wheelNotes ||= {};
- const score=Math.max(1,Math.min(10,Number(state.wheelScores[sp.id]??5)));
- panel.hidden=false;panel.dataset.activeSphere=sp.id;
- title.textContent=sp.name;
- if(eyebrow)eyebrow.textContent='МОЯ ОЦЕНКА · '+sp.short.toUpperCase();
- content.innerHTML=`<div class="sphere-detail-score"><label for="sphereDetailRange">Оценка сферы</label><output id="sphereDetailValue">${score}/10</output></div><input class="sphere-detail-range" id="sphereDetailRange" type="range" min="1" max="10" step="1" value="${score}" data-detail-sphere="${sp.id}" aria-label="Оценка сферы ${sp.name} от 1 до 10"><div class="sphere-hint" id="sphereDetailHint">${score<=3?'Сфера требует внимания':score<=6?'Есть пространство для улучшений':score<=8?'В целом устраивает':'Сейчас это твоя сильная сторона'}</div><div class="field" style="margin-top:16px"><label for="sphereDetailNote">Комментарий к сфере</label><textarea class="sphere-detail-note" id="sphereDetailNote" data-detail-note="${sp.id}" maxlength="1000" placeholder="Что сейчас происходит в этой сфере? Что хотелось бы изменить?">${esc(state.wheelNotes[sp.id]||'')}</textarea></div>`;
- const sphereCompactList=document.getElementById('sphereCompactList');
- if(sphereCompactList)sphereCompactList.querySelectorAll('[data-sphere-open]').forEach(item=>item.classList.toggle('active',item.dataset.sphereOpen===sp.id));
-}
-document.getElementById('sphereDetailClose')?.addEventListener('click',()=>{
- const panel=document.getElementById('sphereDetailPanel');if(panel){panel.hidden=true;delete panel.dataset.activeSphere}
- const sphereCompactList=document.getElementById('sphereCompactList');
- if(sphereCompactList)sphereCompactList.querySelectorAll('[data-sphere-open]').forEach(item=>item.classList.remove('active'));
-});
-const sphereCompactList=document.getElementById('sphereCompactList');
-if(sphereCompactList)sphereCompactList.addEventListener('click',e=>{
- const item=e.target.closest('[data-sphere-open]');if(item)showSphereDetail(item.dataset.sphereOpen);
-});
-document.getElementById('sphereDetailContent')?.addEventListener('input',e=>{
- const range=e.target.closest('[data-detail-sphere]');
- if(range){
-  setWheelScore(range.dataset.detailSphere,range.value);
-  const output=document.getElementById('sphereDetailValue');
-  if(output)output.textContent=range.value+'/10';
-  const hint=document.getElementById('sphereDetailHint'),v=Number(range.value);
-  if(hint)hint.textContent=v<=3?'Сфера требует внимания':v<=6?'Есть пространство для улучшений':v<=8?'В целом устраивает':'Сейчас это твоя сильная сторона';
- }
- const note=e.target.closest('[data-detail-note]');
- if(note){state.wheelNotes ||= {};state.wheelNotes[note.dataset.detailNote]=note.value;save()}
-});
 function setWheelScore(id,value){setLifeAreaScore(id,value)}
 
-document.getElementById('lifeWheel')?.addEventListener('click',e=>{
- const sector=e.target.closest('[data-sphere],[data-wheel-index]');if(!sector)return;
- const sp=WHEEL_SPHERES.find(x=>x.id===sector.dataset.sphere)||WHEEL_SPHERES[Number(sector.dataset.wheelIndex)];
- if(sp)showSphereDetail(sp.id);
+document.getElementById('sphereList')?.addEventListener('input',e=>{
+ const input=e.target.closest('[data-sphere-score]');if(input)setWheelScore(input.dataset.sphereScore,input.value);
 });
-function renderJournalInsights(){
- const host=document.getElementById('journalInsights');
- if(!host)return;
- const entries=(state.journal||[]).filter(entry=>entry.weatherSnapshot&&typeof entry.weatherSnapshot==='object'&&Number.isFinite(Number(entry.energy)));
- const count=entries.length;
- if(count<10){
-  host.textContent='Аналитика включится, когда накопится 10+ записей с погодой. Сейчас записей: '+count+'. Чем больше — тем точнее видно, от чего тебе хуже и что помогает.';
-  return;
- }
- const average=items=>items.length?items.reduce((sum,item)=>sum+Number(item.energy),0)/items.length:null;
- const fmt=value=>value===null?'недостаточно данных':value.toFixed(1);
- const lines=[];
- const compare=(label,a,b,aName,bName)=>{
-  const av=average(a),bv=average(b);
-  if(av===null||bv===null){lines.push(label+': пока недостаточно записей в обеих группах.');return}
-  lines.push('Энергия '+(av<bv?'ниже':'выше')+' среднего '+label+' (среднее '+fmt(av)+' против '+fmt(bv)+' '+bName+').');
- };
- const pressures=entries.map(e=>e.weatherSnapshot.pressure).filter(v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))).map(Number).sort((a,b)=>a-b);
- if(pressures.length>=2){
-  const median=pressures[Math.floor(pressures.length/2)];
-  const pressureEntries=entries.filter(e=>e.weatherSnapshot.pressure!==null&&e.weatherSnapshot.pressure!==undefined&&e.weatherSnapshot.pressure!==''&&Number.isFinite(Number(e.weatherSnapshot.pressure)));
-  compare('при высоком давлении vs низком',pressureEntries.filter(e=>Number(e.weatherSnapshot.pressure)>=median),pressureEntries.filter(e=>Number(e.weatherSnapshot.pressure)<median),'высокое','при низком давлении');
- }else lines.push('Давление: пока недостаточно данных.');
- const windEntries=entries.filter(e=>e.weatherSnapshot.wind!==null&&e.weatherSnapshot.wind!==undefined&&e.weatherSnapshot.wind!==''&&Number.isFinite(Number(e.weatherSnapshot.wind)));
- compare('в дни с ветром >15 м/с vs в тихие',windEntries.filter(e=>Number(e.weatherSnapshot.wind)>15),windEntries.filter(e=>Number(e.weatherSnapshot.wind)<=15),'ветер','в тихие дни');
- const cloudEntries=entries.filter(e=>e.weatherSnapshot.cloud!==null&&e.weatherSnapshot.cloud!==undefined&&e.weatherSnapshot.cloud!==''&&Number.isFinite(Number(e.weatherSnapshot.cloud)));
- compare('в пасмурно vs ясно',cloudEntries.filter(e=>Number(e.weatherSnapshot.cloud)>=50),cloudEntries.filter(e=>Number(e.weatherSnapshot.cloud)<=20),'пасмурно','в ясные дни');
- compare('в дни с событиями vs без',entries.filter(e=>Array.isArray(e.eventsOnDate)&&e.eventsOnDate.length>0),entries.filter(e=>!Array.isArray(e.eventsOnDate)||e.eventsOnDate.length===0),'события','без событий');
- host.innerHTML='<div><b>Наблюдения по твоим записям</b></div><ul>'+lines.map(line=>'<li>'+esc(line)+'</li>').join('')+'</ul><p class="muted small">Это простое сравнение средних по сохранённым отметкам, не доказательство причинно-следственной связи.</p>';
-}
-function renderJournal(){
- const today=document.getElementById('journalToday');
- const list=document.getElementById('journalList');
- if(!today||!list)return;
- const d=new Date();
- today.textContent=d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
- renderWheel();
- list.innerHTML=state.journal.length?[...state.journal].reverse().map(j=>`<article class="journal-entry"><div class="journal-entry-top"><b>${esc(j.mood||'Запись')}</b><time>${esc(j.date||'')}</time></div><div class="journal-entry-meta">${j.energy?'Энергия: '+esc(j.energy)+'/10':''}</div><p>${esc(j.text||'')}</p></article>`).join(''):'<div class="journal-empty">Пока нет записей. Напиши первую.</div>';
+document.getElementById('sphereList')?.addEventListener('click',e=>{
+ const button=e.target.closest('[data-sphere-pick]');if(button)setWheelScore(button.dataset.spherePick,button.dataset.score);
+});
+document.getElementById('lifeWheel')?.addEventListener('click',e=>{
+ const sector=e.target.closest('[data-wheel-index]');if(!sector)return;
+ const i=Number(sector.dataset.wheelIndex),sp=WHEEL_SPHERES[i];if(!sp)return;
+ const svg=sector.ownerSVGElement,point=svg.createSVGPoint();point.x=e.clientX;point.y=e.clientY;
+ const local=point.matrixTransform(svg.getScreenCTM().inverse());
+ const radius=Math.hypot(local.x-260,local.y-260);
+ setWheelScore(sp.id,Math.max(1,Math.min(10,Math.round(radius/164*10))));
+});
+function renderJournal(){const d=new Date();document.getElementById('journalToday').textContent=d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});renderWheel();document.getElementById('journalList').innerHTML=state.journal.length?[...state.journal].reverse().map(j=>`<article class="journal-entry"><div class="journal-entry-top"><b>${esc(j.mood||'Запись')}</b><time>${esc(j.date||'')}</time></div><div class="journal-entry-meta">${j.energy?'Энергия: '+esc(j.energy)+'/10':''}</div><p>${esc(j.text||'')}</p></article>`).join(''):'<div class="journal-empty">Пока нет записей. Напиши первую.</div>'
+ renderLifeWheelHistory();
 }
 function renderStats(){const total=allItems().length;document.getElementById('statTotal').textContent=total+' задач';document.getElementById('branchStats').innerHTML=state.branches.map(b=>`<div class="metric-row"><span>${esc(b.title)}</span><b>${pct(b)}%</b></div><div class="progress"><i style="width:${pct(b)}%;background:${b.color}"></i></div>`).join('<div style="height:12px"></div>')}
 function renderArchive(){const done=allItems().filter(x=>x.done);document.getElementById('archiveList').innerHTML=done.length?done.map(x=>`<div class="list-row"><span><b>${esc(x.title)}</b><small>${esc(x.branch.title)}</small></span><span class="pill">Выполнено</span></div>`).join(''):'Здесь появятся отмеченные выполненными задачи.'}
@@ -1853,14 +1558,44 @@ function genealogyConfidenceBadge(confidence){
 function renderGenealogy(){
  const g=state.genealogy||DEFAULT_GENEALOGY,family=document.getElementById('genealogyFamilyContent');
  if(family){
-  const details=g.personDetails||{},slug=value=>String(value||'person').toLowerCase().replace(/[^a-zа-яё0-9]+/gi,'-').replace(/^-|-$/g,'')||'person';
-  const person=(p,group,index)=>{const personId=p.id||group+'-'+slug(p.name)+'-'+index,fields=details[personId]||{};
-   return `<article class="card genealogy-person-card" data-person-id="${esc(personId)}"><details><summary><div class="person-head"><h3>${esc(p.name||'')}</h3>${genealogyConfidenceBadge(p.confidence)}</div><div class="person-role">${esc(p.role||'')}${p.note?' · '+esc(p.note):''}</div></summary><div class="person-details">
-    <div class="field"><label>Годы жизни</label><input type="text" placeholder="Например, 1930–2005" data-person-field="years" value="${esc(fields.years||'')}"></div><div class="field"><label>Место рождения</label><input type="text" placeholder="Город, область" data-person-field="birthplace" value="${esc(fields.birthplace||'')}"></div><div class="field"><label>Профессия</label><input type="text" placeholder="Кем работал" data-person-field="profession" value="${esc(fields.profession||'')}"></div><div class="field"><label>Заметки</label><textarea rows="3" placeholder="Воспоминания, факты, источники" data-person-field="notes">${esc(fields.notes||'')}</textarea></div><button class="btn primary" type="button" data-person-save>Сохранить</button>
-   </div></details></article>`;};
-  const rawPerson=(name,group,index)=>person({id:group+'-'+slug(name)+'-'+index,name,role:'Требуется уточнение',confidence:'unconfirmed'},group,index);
-  const groups=[['Я',g.me?[g.me]:[],true,'me'],['Родители',g.parents||[],false,'parents'],['Отцовская линия',g.paternal||[],false,'paternal'],['Материнская линия',g.maternal||[],false,'maternal']];
-  family.innerHTML=groups.map(([title,people,isMe,key])=>'<section class="card genealogy-group '+(isMe?'genealogy-me-card':'')+'"><h2>'+esc(title)+'</h2>'+people.map((p,index)=>person(p,key,index)).join('')+'</section>').join('')+'<section class="card genealogy-group"><h2>Требует проверки</h2>'+(g.unconfirmed||[]).map((name,index)=>rawPerson(name,'unconfirmed',index)).join('')+'</section><section class="card genealogy-group"><h2>Ветвь Лазаревых</h2>'+(g.lazarevBranch||[]).map((name,index)=>rawPerson(name,'lazarevBranch',index)).join('')+'</section>';
+  const renderPerson=(person,group,index,defaultRole)=>{
+   const isString=typeof person==='string';
+   const name=isString?person:String(person.name||'Без имени');
+   const role=!isString&&person.role?person.role:defaultRole;
+   const rawId=!isString&&person.id?String(person.id):`${group}-${index}-${name}`;
+   const personId=rawId.toLowerCase().replace(/[^a-zа-яё0-9]+/gi,'-').replace(/^-|-$/g,'');
+   const details=g.personDetails?.[personId]||{};
+   const badge=isString||group==='unconfirmed'||group==='lazarevBranch'
+    ? genealogyConfidenceBadge('unconfirmed')
+    : genealogyConfidenceBadge(person.confidence);
+   return `<article class="card genealogy-person-card" data-person-id="${esc(personId)}">
+    <details>
+     <summary>
+      <div class="person-head"><h3>${esc(name)}</h3>${badge}</div>
+      <div class="person-role">${esc(role)}</div>
+      ${!isString&&person.note?`<div class="person-role">${esc(person.note)}</div>`:''}
+     </summary>
+     <div class="person-details">
+      <div class="field"><label>Годы жизни</label><input type="text" placeholder="Например, 1930–2005" data-person-field="years" value="${esc(details.years||'')}"></div>
+      <div class="field"><label>Место рождения</label><input type="text" placeholder="Город, область" data-person-field="birthplace" value="${esc(details.birthplace||'')}"></div>
+      <div class="field"><label>Профессия</label><input type="text" placeholder="Кем работал" data-person-field="profession" value="${esc(details.profession||'')}"></div>
+      <div class="field"><label>Заметки</label><textarea rows="3" placeholder="Воспоминания, факты, источники" data-person-field="notes">${esc(details.notes||'')}</textarea></div>
+      <button class="btn primary" type="button" data-person-save>Сохранить</button>
+     </div>
+    </details>
+   </article>`;
+  };
+  const groups=[
+   ['Я',g.me?[g.me]:[],true,'me','Я'],
+   ['Родители',g.parents||[],false,'parents','Родственник'],
+   ['Отцовская линия',g.paternal||[],false,'paternal','Родственник'],
+   ['Материнская линия',g.maternal||[],false,'maternal','Родственник']
+  ];
+  family.innerHTML=groups.map(([title,people,isMe,group,role])=>
+   `<section class="card genealogy-group ${isMe?'genealogy-me-card':''}"><h2>${esc(title)}</h2>${people.map((person,index)=>renderPerson(person,group,index,role)).join('')}</section>`
+  ).join('')+
+  `<section class="card genealogy-group"><h2>Требует проверки</h2>${(g.unconfirmed||[]).map((person,index)=>renderPerson(person,'unconfirmed',index,'Требуется уточнение')).join('')}</section>`+
+  `<section class="card genealogy-group"><h2>Ветвь Лазаревых</h2>${(g.lazarevBranch||[]).map((person,index)=>renderPerson(person,'lazarevBranch',index,'Требуется уточнение')).join('')}</section>`;
  }
  const dna=g.dna||{},host=document.getElementById('genealogyDnaContent');
  if(host){
@@ -1899,7 +1634,7 @@ function renderInnerCore(){
 function activateInnerTab(id){
  if(!['code','energy','ideas'].includes(id))return;
  document.querySelectorAll('#innerTabs [data-inner-tab]').forEach(button=>{const active=button.dataset.innerTab===id;button.classList.toggle('active',active);button.setAttribute('aria-selected',String(active))});
- document.querySelectorAll('#about-inner-tab .inner-panel').forEach(panel=>{const active=panel.id==='inner-panel-'+id;panel.classList.toggle('active',active);panel.hidden=!active});
+ document.querySelectorAll('#page-inner .inner-panel').forEach(panel=>{const active=panel.id==='inner-panel-'+id;panel.classList.toggle('active',active);panel.hidden=!active});
 }
 
 // ==========================================
@@ -1909,7 +1644,7 @@ let activeRelationshipTab = 'partner';
 const relationshipPrivateVisibility = { sexuality: false, archive: false };
 
 function renderRelationships() {
- const host = document.getElementById('about-relationships-tab');
+ const host = document.getElementById('page-relationships');
  if (!host) return;
  const data = state.relationships || (state.relationships = structuredClone(DEFAULT_RELATIONSHIPS));
  renderIpppChecklist();
@@ -1992,17 +1727,7 @@ function activateRelationshipTab(id) {
  renderRelationships();
 }
 
-const relationshipsPage = document.getElementById('about-relationships-tab');
-relationshipsPage?.addEventListener('change',event => {
- const checkbox = event.target.closest('[data-ippp-item]');
- if (!checkbox) return;
- state.health ||= structuredClone(DEFAULT_HEALTH);
- const item = checkbox.dataset.ipppItem;
- state.health.ipppDone ||= [];
- if (checkbox.checked) { if (!state.health.ipppDone.includes(item)) state.health.ipppDone.push(item); }
- else state.health.ipppDone = state.health.ipppDone.filter(value => value !== item);
- if (save()) renderHealth();
-});
+const relationshipsPage = document.getElementById('page-relationships');
 relationshipsPage?.addEventListener('click', event => {
  const tab = event.target.closest('[data-relationship-tab]');
  if (tab) {
@@ -2053,26 +1778,45 @@ relationshipsPage?.addEventListener('submit', event => {
 let activeHealthTab = 'vitamins';
 
 function renderIpppChecklist() {
- const data = state.health || (state.health = structuredClone(DEFAULT_HEALTH));
- const checklist = document.getElementById('healthIpppChecklist');
- if (checklist) checklist.innerHTML = (data.ipppChecklist || []).map(item => {
-  const checked = (data.ipppDone || []).includes(item);
+ const data=state.health||(state.health=structuredClone(DEFAULT_HEALTH));
+ const checklist=document.getElementById('healthIpppChecklist');
+ if(checklist)checklist.innerHTML=(data.ipppChecklist||[]).map(item=>{
+  const checked=(data.ipppDone||[]).includes(item);
   return `<label class="ippp-item ${checked?'is-done':''}"><input type="checkbox" data-ippp-item="${esc(item)}" ${checked?'checked':''}><span>${esc(item)}</span></label>`;
  }).join('');
- const progress = document.getElementById('relationshipIpppProgress');
- if (progress) progress.textContent = `Отмечено: ${(data.ipppDone || []).length} из ${(data.ipppChecklist || []).length}`;
+ const progress=document.getElementById('healthIpppProgress');
+ if(progress)progress.textContent=`Отмечено: ${(data.ipppDone||[]).length} из ${(data.ipppChecklist||[]).length}`;
+}
+
+function renderGroupedVitamins(host) {
+ host.innerHTML=`<div class="vitamins-grouped">
+  <section class="card vitamin-group"><div class="vitamin-group-head"><div class="eyebrow">УТРО · с едой</div><h3>Жирорастворимые</h3><p class="muted small">Принимать с едой, содержащей жиры</p></div><div class="vitamin-list">
+   <div class="vitamin-item"><b>A</b><small>Зрение, кожа, иммунитет</small></div><div class="vitamin-item"><b>D3</b><small>Кости, иммунитет, настроение</small></div><div class="vitamin-item"><b>E</b><small>Антиоксидант, кожа</small></div><div class="vitamin-item"><b>K2</b><small>Свёртываемость, кости</small></div>
+  </div></section>
+  <section class="card vitamin-group"><div class="vitamin-group-head"><div class="eyebrow">ДЕНЬ · с едой</div><h3>Водорастворимые · группа B</h3><p class="muted small">Справочная группа витаминов B</p></div><div class="vitamin-list">
+   <div class="vitamin-item"><b>B1</b><small>Нервная система, энергия</small></div><div class="vitamin-item"><b>B2</b><small>Обмен веществ, кожа</small></div><div class="vitamin-item"><b>B6</b><small>Настроение, нервная система</small></div><div class="vitamin-item"><b>B9 (фолат)</b><small>Клеточное деление, кровь</small></div><div class="vitamin-item"><b>B12</b><small>Нервы, кровь, энергия</small></div>
+  </div></section>
+  <section class="card vitamin-group"><div class="vitamin-group-head"><div class="eyebrow">ВЕЧЕР · по необходимости</div><h3>Минералы</h3><p class="muted small">Учитывать индивидуальную потребность и дозировки</p></div><div class="vitamin-list">
+   <div class="vitamin-item"><b>Магний (Mg)</b><small>Нервы, мышцы, сон</small></div><div class="vitamin-item"><b>Цинк (Zn)</b><small>Иммунитет, кожа</small></div>
+  </div></section>
+  <section class="card vitamin-group warning"><div class="vitamin-group-head"><div class="eyebrow">⚠️ ВЗАИМОДЕЙСТВИЯ</div><h3>Что важно учитывать</h3><p class="muted small">Совместимость зависит от дозы, формы и назначений</p></div><div class="vitamin-conflict-list">
+   <div class="conflict-item"><b>Железо + Кальций</b><small>Кальций может снижать всасывание железа</small></div><div class="conflict-item"><b>Цинк + Медь</b><small>Длительный приём высоких доз цинка может снижать уровень меди</small></div><div class="conflict-item"><b>B12 + Витамин C</b><small>Нет универсального запрета на совместный приём; учитывай инструкцию конкретного препарата</small></div><div class="conflict-item"><b>Кальций + Магний</b><small>Учитывай дозировки и индивидуальную переносимость</small></div>
+  </div></section>
+ </div>`;
+}
+
+function renderHealthPractices(host) {
+ host.innerHTML=`
+  <article class="card practice-card"><details><summary><div class="practice-icon">🧘</div><div class="practice-head"><div class="eyebrow">ФИЗИЧЕСКАЯ ПРАКТИКА</div><h3>Сурья Намаскар</h3><p class="muted small">Утренний ритуал, 12 положений, связь дыхания и движения</p></div></summary><div class="practice-content"><h4>Как выполнять</h4><ol><li>Пранамасана — стойка с молитвой, вдох</li><li>Хаста Уттанасана — прогиб назад, выдох</li><li>Хаста Пада Санасана — наклон вперёд, выдох</li><li>Ашва Санчаласана — выпад правой ногой назад, вдох</li><li>Дандасана — планка, задержка дыхания</li><li>Аштанга Намаскара — 8 точек касания, выдох</li><li>Бхуджангасана — кобра, вдох</li><li>Адхо Мукха Шванасана — собака мордой вниз, выдох</li><li>Ашва Санчаласана — выпад левой ногой вперёд, вдох</li><li>Хаста Пада Санасана — наклон вперёд, выдох</li><li>Хаста Уттанасана — прогиб назад, вдох</li><li>Пранамасана — стойка с молитвой, выдох</li></ol><p class="muted small">Начинай с 3–5 циклов, постепенно увеличивай до 12. Дыши носом, движение синхронно с дыханием. Практикуй в комфортном диапазоне движений.</p></div></details></article>
+  <article class="card practice-card"><details><summary><div class="practice-icon">🍽</div><div class="practice-head"><div class="eyebrow">ПИТАНИЕ</div><h3>Диета №5</h3><p class="muted small">Лечебный рацион для печени и желчевыводящей системы (по рекомендации врача)</p></div></summary><div class="practice-content"><h4>Можно</h4><ul><li>Овощные супы, крупяные на воде</li><li>Нежирное мясо (курица, индейка, говядина) — варёное или на пару</li><li>Рыба нежирных сортов</li><li>Кисломолочные продукты низкой жирности</li><li>Овощи (кроме редиса, щавеля, шпината)</li><li>Сладкие фрукты и ягоды</li><li>Хлеб вчерашний, сухари</li></ul><h4>Нельзя</h4><ul><li>Жареное, копчёное, острое</li><li>Жирное мясо и рыба</li><li>Бобовые, грибы</li><li>Свежая выпечка, сдоба</li><li>Шоколад, мороженое</li><li>Алкоголь, газировка</li><li>Кофе, какао</li></ul><p class="muted small">Режим и ограничения подбираются врачом с учётом диагноза и переносимости продуктов.</p></div></details></article>`;
 }
 
 function renderHealth() {
- const host = document.getElementById('about-health-tab');
+ const host = document.getElementById('page-health');
  if (!host) return;
  const data = state.health || (state.health = structuredClone(DEFAULT_HEALTH));
  const vitamins = document.getElementById('healthVitamins');
- if (vitamins) { vitamins.className = 'vitamins-grouped'; vitamins.innerHTML = `
-  <section class="card vitamin-group"><div class="vitamin-group-head"><div class="eyebrow">С ЕДОЙ · содержащей жиры</div><h3>Жирорастворимые</h3><p class="muted small">A, D3, E и K2 обычно принимают с пищей; индивидуальная схема зависит от показаний.</p></div><div class="vitamin-list"><div class="vitamin-item"><b>A</b><small>Зрение, кожа, иммунитет</small></div><div class="vitamin-item"><b>D3</b><small>Кости, иммунитет, настроение</small></div><div class="vitamin-item"><b>E</b><small>Антиоксидант, кожа</small></div><div class="vitamin-item"><b>K2</b><small>Свёртываемость, кости</small></div></div></section>
-  <section class="card vitamin-group"><div class="vitamin-group-head"><div class="eyebrow">ДЕНЬ · по индивидуальной схеме</div><h3>Водорастворимые · группа B</h3><p class="muted small">Потребность и дозировки зависят от питания, анализов и рекомендаций врача.</p></div><div class="vitamin-list"><div class="vitamin-item"><b>B1</b><small>Нервная система, энергия</small></div><div class="vitamin-item"><b>B2</b><small>Обмен веществ, кожа</small></div><div class="vitamin-item"><b>B6</b><small>Настроение, нервная система</small></div><div class="vitamin-item"><b>B9 (фолат)</b><small>Клеточное деление, кровь</small></div><div class="vitamin-item"><b>B12</b><small>Нервы, кровь, энергия</small></div></div></section>
-  <section class="card vitamin-group"><div class="vitamin-group-head"><div class="eyebrow">ПО ИНДИВИДУАЛЬНОЙ СХЕМЕ</div><h3>Минералы</h3><p class="muted small">Время приёма зависит от дозы, питания, лекарств и переносимости.</p></div><div class="vitamin-list"><div class="vitamin-item"><b>Магний (Mg)</b><small>Нервы, мышцы, сон</small></div><div class="vitamin-item"><b>Цинк (Zn)</b><small>Иммунитет, кожа, гормоны</small></div></div></section>
-  <section class="card vitamin-group warning"><div class="vitamin-group-head"><div class="eyebrow">⚠️ ВОЗМОЖНЫЕ ВЗАИМОДЕЙСТВИЯ</div><h3>Что обсудить с врачом</h3><p class="muted small">Не все сочетания требуют разнесения. Это зависит от дозировок и конкретных препаратов.</p></div><div class="vitamin-conflict-list"><div class="conflict-item"><b>Железо + кальций</b><small>Кальций может снижать всасывание железа при совместном приёме; интервал подбирают по схеме лечения.</small></div><div class="conflict-item"><b>Цинк + медь</b><small>Длительный приём высоких доз цинка может влиять на уровень меди.</small></div><div class="conflict-item"><b>Витамин K + варфарин</b><small>Важно сохранять согласованное с врачом потребление витамина K.</small></div><div class="conflict-item"><b>Добавки + назначенные лекарства</b><small>Проверяй взаимодействия с врачом или фармацевтом до начала приёма.</small></div></div></section>`; }
+ if (vitamins) renderGroupedVitamins(vitamins);
  const foods = document.getElementById('healthFoods');
  if (foods) foods.innerHTML = (data.microbiota?.foods || []).map(item => `<div class="health-food-item"><span aria-hidden="true">•</span><span>${esc(item)}</span></div>`).join('');
  const probiotics = document.getElementById('healthProbiotics');
@@ -2095,9 +1839,7 @@ function renderHealth() {
  }
  renderIpppChecklist();
  const practices = document.getElementById('healthPractices');
- if (practices) practices.innerHTML = `
-  <article class="card practice-card"><details><summary><div class="practice-icon">🧘</div><div class="practice-head"><div class="eyebrow">ФИЗИЧЕСКАЯ ПРАКТИКА</div><h3>Сурья Намаскар</h3><p class="muted small">Утренний ритуал, 12 положений, связь дыхания и движения</p></div></summary><div class="practice-content"><h4>Как выполнять</h4><ol><li>Пранамасана — стойка с молитвой, вдох</li><li>Хаста Уттанасана — прогиб назад, выдох</li><li>Хаста Пада Санасана — наклон вперёд, выдох</li><li>Ашва Санчаласана — выпад правой ногой назад, вдох</li><li>Дандасана — планка, задержка дыхания</li><li>Аштанга Намаскара — 8 точек касания, выдох</li><li>Бхуджангасана — кобра, вдох</li><li>Адхо Мукха Шванасана — собака мордой вниз, выдох</li><li>Ашва Санчаласана — выпад левой ногой вперёд, вдох</li><li>Хаста Пада Санасана — наклон вперёд, выдох</li><li>Хаста Уттанасана — прогиб назад, вдох</li><li>Пранамасана — стойка с молитвой, выдох</li></ol><p class="muted small">Начинай с 3–5 циклов, постепенно увеличивай до 12. Дыши носом, движение синхронно с дыханием. При боли, головокружении или ограничениях по здоровью остановись и согласуй практику со специалистом.</p></div></details></article>
-  <article class="card practice-card"><details><summary><div class="practice-icon">🍽</div><div class="practice-head"><div class="eyebrow">ПИТАНИЕ</div><h3>Диета №5</h3><p class="muted small">Лечебный рацион для печени и желчевыводящей системы (по рекомендации врача)</p></div></summary><div class="practice-content"><h4>Можно</h4><ul><li>Овощные супы, крупяные на воде</li><li>Нежирное мясо (курица, индейка, говядина) — варёное или на пару</li><li>Рыба нежирных сортов</li><li>Кисломолочные продукты низкой жирности</li><li>Овощи (кроме редиса, щавеля, шпината)</li><li>Сладкие фрукты и ягоды</li><li>Хлеб вчерашний, сухари</li></ul><h4>Нельзя</h4><ul><li>Жареное, копчёное, острое</li><li>Жирное мясо и рыба</li><li>Бобовые, грибы</li><li>Свежая выпечка, сдоба</li><li>Шоколад, мороженое</li><li>Алкоголь, газировка</li><li>Кофе, какао</li></ul><p class="muted small">Режим: 5–6 раз в день небольшими порциями. Температура еды — тёплая, не горячая и не холодная. Диету применяют по показаниям и с учётом переносимости, а не как универсальное ограничение.</p></div></details></article>`;
+ if (practices) renderHealthPractices(practices);
  host.querySelectorAll('[data-health-tab]').forEach(button => {
   const active = button.dataset.healthTab === activeHealthTab;
   button.classList.toggle('active',active);
@@ -2116,7 +1858,7 @@ function activateHealthTab(id) {
  renderHealth();
 }
 
-const healthPage = document.getElementById('about-health-tab');
+const healthPage = document.getElementById('page-health');
 healthPage?.addEventListener('click',event => {
  const tab = event.target.closest('[data-health-tab]');
  if (tab) {
@@ -2124,7 +1866,18 @@ healthPage?.addEventListener('click',event => {
   activateHealthTab(tab.dataset.healthTab);
  }
 });
-
+function handleIpppChange(event) {
+ const checkbox=event.target.closest('[data-ippp-item]');
+ if(!checkbox)return;
+ state.health ||= structuredClone(DEFAULT_HEALTH);
+ const item=checkbox.dataset.ipppItem;
+ state.health.ipppDone ||= [];
+ if(checkbox.checked){if(!state.health.ipppDone.includes(item))state.health.ipppDone.push(item)}
+ else state.health.ipppDone=state.health.ipppDone.filter(value=>value!==item);
+ if(save()){renderIpppChecklist()}
+}
+healthPage?.addEventListener('change',handleIpppChange);
+relationshipsPage?.addEventListener('change',handleIpppChange);
 healthPage?.addEventListener('submit',event => {
  if (event.target.id !== 'healthRecordForm') return;
  event.preventDefault();
@@ -2244,29 +1997,23 @@ projectsPage?.addEventListener('submit',e=>{
  }
 });
 
-function renderAll(){renderOverview();renderDailyContext();renderRelationships();renderHealth();renderProjects();renderMap();renderEvents();renderTransactions();renderNotes();renderWishes();renderStats();renderArchive();renderGenealogy();renderInnerCore()}
+function renderAll(){renderOverview();renderDailyContext();renderRelationships();renderHealth();renderProjects();renderMap();renderEvents();renderTransactions();renderNotes();renderWishes();renderJournal();renderStats();renderArchive();renderGenealogy();renderInnerCore()}
 function openModal(type,branchId,sphereId){activeModal={type,branchId,sphereId};document.getElementById('modalForm').reset();document.getElementById('modalTitle').textContent=({branch:'Новое направление',task:'Новая задача',event:'Новое событие',transaction:'Новая финансовая запись'}[type]);const dateInput=document.getElementById('modalDate');const dateLabel=document.getElementById('modalDateWrap').querySelector('label');dateInput.type=type==='transaction'?'number':'date';dateInput.placeholder=type==='transaction'?'Сумма в рублях':'';dateLabel.textContent=type==='transaction'?'Сумма в рублях': 'Дата';document.getElementById('modalDateWrap').style.display=['branch','event','transaction'].includes(type)?'grid':'none';if(type==='branch')dateLabel.textContent='Дедлайн цели (необязательно)';const sphereWrap=document.getElementById('modalSphereWrap'),sphereSelect=document.getElementById('modalSphere');if(sphereWrap&&sphereSelect){sphereSelect.innerHTML=LIFE_AREAS.map(a=>'<option value="'+a.id+'">'+a.name+'</option>').join('');sphereWrap.hidden=type!=='branch';sphereWrap.style.display=type==='branch'?'grid':'none';if(sphereId)sphereSelect.value=sphereId;}document.getElementById('modal').classList.add('show')}
 function closeModal(){document.getElementById('modal').classList.remove('show');activeModal=null}
 document.getElementById('modalCancel').onclick=closeModal;document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
-document.getElementById('modalForm').onsubmit=e=>{
- e.preventDefault();if(!activeModal)return;
- const previous=structuredClone(state);
- const title=document.getElementById('modalName').value.trim(),detail=document.getElementById('modalDetail').value.trim(),date=document.getElementById('modalDate').value;const m=activeModal;
- if(!title){toast('Укажи название');return}
- if(m.type==='branch'){const colors=['#ff4d8d','#a855f7','#f59e0b','#10b981','#3b82f6','#ec4899','#8b5cf6','#f97316'];const branch={id:'b'+Date.now(),n:String(state.branches.length+1).padStart(2,'0'),title,createdAt:Date.now(),deadline:date||null,color:colors[state.branches.length%colors.length],x:600,y:100+state.branches.length*125,items:makeGoalItems(title),sphere:m.sphereId||document.getElementById('modalSphere')?.value||'growth'};state.branches.push(branch)}
- if(m.type==='task'){const b=state.branches.find(x=>x.id===m.branchId);if(b)b.items.push({title,note:detail,done:false,subtasks:[]})}
- if(m.type==='event')state.events.push({title,detail,date});
- if(m.type==='transaction')state.transactions.push({title,kind:detail||'Расход',amount:Number(date)||0,date:new Date().toLocaleDateString('ru-RU')});
- if(!save()){state=previous;return}
- closeModal();renderAll();
-};
+document.getElementById('modalForm').onsubmit=e=>{e.preventDefault();if(!activeModal)return;const title=document.getElementById('modalName').value.trim(),detail=document.getElementById('modalDetail').value.trim(),date=document.getElementById('modalDate').value;const m=activeModal;
+if(m.type==='branch'){const colors=['#ff4d8d','#a855f7','#f59e0b','#10b981','#3b82f6','#ec4899','#8b5cf6','#f97316'];const branch={id:'b'+Date.now(),n:String(state.branches.length+1).padStart(2,'0'),title,createdAt:Date.now(),deadline:date||null,color:colors[state.branches.length%colors.length],x:600,y:100+state.branches.length*125,items:makeGoalItems(title),sphere:m.sphereId||document.getElementById('modalSphere')?.value||'growth'};state.branches.push(branch)}
+if(m.type==='task'){const b=state.branches.find(x=>x.id===m.branchId);if(b)b.items.push({title,note:detail,done:false,subtasks:[]})}
+if(m.type==='event')state.events.push({title,detail,date});
+if(m.type==='transaction')state.transactions.push({title,kind:detail||'Расход',amount:Number(date)||0,date:new Date().toLocaleDateString('ru-RU')});
+save();closeModal();renderAll()};
 document.getElementById('addEvent').onclick=()=>{goto('calendar');document.getElementById('eventTitle').focus()};
 document.getElementById('calendarEventForm').onsubmit=e=>{
  e.preventDefault();
  const title=document.getElementById('eventTitle').value.trim(),detail=document.getElementById('eventDetail').value.trim(),start=document.getElementById('eventStart').value,end=document.getElementById('eventEnd').value,target=document.getElementById('eventTarget').value;
  if(!title||!start||!end){toast('Заполни название, начало и окончание события');return}
  if(new Date(end)<new Date(start)){toast('Окончание не может быть раньше начала');return}
- const eventItem={id:'ev'+Date.now(),title,detail,start,end,date:start,target,createdAt:Date.now()};
+ const eventItem={id:'ev'+Date.now(),title,detail,start,end,date:start,target:'local',createdAt:Date.now()};
  state.events.push(eventItem);
  if(!save()){state.events=state.events.filter(item=>item!==eventItem);return}
  document.getElementById('calendarEventForm').reset();renderEvents();toast(target==='both'?'Событие сохранено в LIFE SPACE. Синхронизация Google пока не настроена.':'Событие сохранено');
@@ -2315,33 +2062,7 @@ document.getElementById('wishPlanModal').addEventListener('click',e=>{if(e.targe
 document.getElementById('wishPlanAddForm').onsubmit=e=>{e.preventDefault();const input=document.getElementById('wishPlanStepInput');addWishPlanStep(input.value);input.value='';input.focus()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('wishPlanModal').classList.contains('show'))closeWishPlan();if(e.key==='Escape'&&document.getElementById('eventDetailModal').classList.contains('show'))closeEventDetail()});
 document.getElementById('addWish').onclick=()=>{const v=document.getElementById('wishInput').value.trim();if(v){state.wishes.push(v);state.wishPlans||={};state.wishPlans[v]=wishStarterSteps(v).map(text=>({text,done:false}));document.getElementById('wishInput').value='';save();renderWishes();renderOverview()}};
-document.querySelector('.journal-history-card')?.addEventListener('toggle',event=>{if(event.currentTarget.open)renderJournalInsights()});
-document.getElementById('saveJournal').onclick=()=>{
- const input=document.getElementById('journalInput'),textValue=input.value.trim();
- if(!textValue){toast('Добавь пару слов о своём состоянии');return}
- const now=new Date(),dateKey=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
- const weather=state.weather||null,current=weather?.current||weather||{};
- const pick=(...values)=>{for(const value of values){if(value!==undefined&&value!==null&&value!=='')return value}return null};
- const weatherSnapshot=weather?{
-  temp:pick(current.temperature_2m,current.temp,current.temperature),
-  pressure:pick(current.pressure_msl,current.pressure),
-  wind:pick(current.wind_speed_10m,current.wind),
-  humidity:pick(current.relative_humidity_2m,current.humidity),
-  cloud:pick(current.cloud_cover,current.cloud)
- }:null;
- const eventsOnDate=(state.events||[]).filter(event=>{
-  const eventDate=String(event.start||event.date||'').slice(0,10);
-  return eventDate===dateKey||eventDate===now.toLocaleDateString('ru-RU');
- }).map(event=>event.title||'Событие');
- const entry={mood:document.getElementById('moodInput').value,energy:Number(document.getElementById('energyInput').value),text:textValue,date:now.toLocaleDateString('ru-RU'),createdAt:Date.now(),wheelScores:{...(state.wheelScores||{})},weatherSnapshot,eventsOnDate};
- state.journal.unshift(entry);
- if(!save()){state.journal=state.journal.filter(item=>item!==entry);return}
- input.value='';
- renderJournal();
- renderJournalInsights();
- renderDailyContext();
- toast('Запись сохранена')
-};
+document.getElementById('saveJournal').onclick=()=>{const input=document.getElementById('journalInput'),textValue=input.value.trim();if(!textValue){toast('Добавь пару слов о своём состоянии');return}const entry={mood:document.getElementById('moodInput').value,energy:Number(document.getElementById('energyInput').value),text:textValue,date:new Date().toLocaleDateString('ru-RU'),createdAt:Date.now(),wheelScores:{...(state.wheelScores||{})}};state.journal.unshift(entry);if(!save()){state.journal=state.journal.filter(item=>item!==entry);return}input.value='';renderJournal();renderDailyContext();toast('Запись сохранена')};
 document.getElementById('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='milana-life-space-backup.json';a.click();URL.revokeObjectURL(u)};
 document.getElementById('importBtn').onclick=()=>document.getElementById('fileInput').click();
 document.getElementById('fileInput').onchange=async e=>{
@@ -2350,16 +2071,8 @@ document.getElementById('fileInput').onchange=async e=>{
   const parsed=JSON.parse(await file.text());
   const imported=normalizeState(parsed);
   if(!imported){toast('Файл не похож на резервную копию LIFE SPACE');return}
-  const previousState=state;
   state=imported;
-  if(!save()){
-   state=previousState;
-   renderAll();
-   renderAboutFields();
-   return;
-  }
-  renderAll();
-  renderAboutFields();
+  save();renderAll();renderAboutFields();
   toast('Резервная копия импортирована');
  }catch(err){console.error('LIFE SPACE import error',err);toast('Не удалось прочитать резервную копию')}
  finally{e.target.value=''}
@@ -2375,7 +2088,6 @@ function activateAboutTab(id){
  document.querySelectorAll('#page-about .about-panel').forEach(x=>{const active=x===panel;x.classList.toggle('active',active);x.hidden=!active;});
  viewState.aboutTab=id;
  if(id==='genealogy')renderGenealogy();
- if(id==='journal-tab')renderJournal();
  try{setLocalStorageSafely(VIEW_KEY,JSON.stringify(viewState))}catch(e){}
 }
 
@@ -2447,90 +2159,8 @@ function renderAboutFields(){
  if(changed)save();
 }
 renderAboutFields();
-
-/* ARCHETYPE · STYLE · COLOR TYPE */
-function renderStyleProfile() {
-  state.about ||= {};
-  const style = state.about.style || {};
-  const archetypes = Array.isArray(style.archetypes) ? style.archetypes : [];
-  const measurements = style.measurements || {};
-
-  document.querySelectorAll('#about-style [data-style-field="archetype"]').forEach(input => {
-    input.checked = archetypes.includes(input.value);
-  });
-
-  document.querySelectorAll('#about-style [data-style-field="measurements"]').forEach(input => {
-    input.value = measurements[input.dataset.metric] ?? '';
-  });
-}
-
-document.getElementById('saveStyleMeasurements')?.addEventListener('click', () => {
-  state.about ||= {};
-  const archetypes = [...document.querySelectorAll('#about-style [data-style-field="archetype"]:checked')]
-    .map(input => input.value);
-  const measurements = {};
-
-  document.querySelectorAll('#about-style [data-style-field="measurements"]').forEach(input => {
-    measurements[input.dataset.metric] = input.value.trim();
-  });
-
-  state.about.style = { ...state.about.style, archetypes, measurements };
-  if (save()) toast('Мерки сохранены');
-});
-
-renderStyleProfile();
-
 if(viewState.aboutTab)activateAboutTab(viewState.aboutTab);
 document.getElementById('financeYear').value=state.uiSettings?.financeYear||String(new Date().getFullYear());document.getElementById('financeMonth').value=state.uiSettings?.financeMonth||String(new Date().getMonth()+1).padStart(2,'0');document.getElementById('financeDate').value=localISODate();financeOptions();renderFinance();if(state.uiSettings?.financePrivacy){document.getElementById('page-finance').classList.add('privacy-on');document.getElementById('toggleFinancePrivacy').textContent='Показать суммы'}document.getElementById('financeDisplayCurrency').value=financeDisplayCurrency;document.getElementById('financeBaseCurrency').textContent='Итоги в '+financeDisplayCurrency;document.getElementById('savingsCurrencyLabel').textContent=financeDisplayCurrency;lastTransactionCurrency=document.getElementById('financeTransactionCurrency').value;loadCBRRates().then(()=>refreshOperationDateRate(false));
 /* Restore the last open section, its scroll position and inner settings after the UI is ready. */
 if(viewState.aboutTab){const aboutBtn=document.querySelector('[data-about="'+viewState.aboutTab+'"]');if(aboutBtn)aboutBtn.click()}
 const rememberedPage=document.getElementById('page-'+viewState.page)?viewState.page:(viewState.page==='genealogy'?'about':'overview');document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+rememberedPage));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===rememberedPage));document.getElementById('crumb').textContent='LIFE SPACE / '+({overview:'ОБЗОР',map:'MIND MAP',calendar:'КАЛЕНДАРЬ',finance:'ФИНАНСЫ',notes:'ЗАМЕТКИ',wishes:'ЖЕЛАНИЯ',journal:'ДНЕВНИК',stats:'СТАТИСТИКА',archive:'АРХИВ',about:'ОБО МНЕ',relationships:'ОТНОШЕНИЯ',health:'ЗДОРОВЬЕ',projects:'ПРОЕКТЫ',inner:'ВНУТРЕННЯЯ ОПОРА',genealogy:'РОДОСЛОВНАЯ И ДНК'}[rememberedPage]||rememberedPage).toUpperCase();if(rememberedPage==='map')drawMap();if(viewState.financeDisplayCurrency&&cbrRates[viewState.financeDisplayCurrency]){financeDisplayCurrency=viewState.financeDisplayCurrency;document.getElementById('financeDisplayCurrency').value=financeDisplayCurrency;renderFinance()}requestAnimationFrame(()=>restoreScrollForPage(rememberedPage));
-
-
-/* PWA install prompt */
-let deferredPrompt = null;
-window.addEventListener('beforeinstallprompt', event => {
-  event.preventDefault();
-  deferredPrompt = event;
-  const installButton = document.getElementById('installAppBtn');
-  if (installButton) installButton.style.display = 'block';
-});
-window.addEventListener('appinstalled', () => {
-  deferredPrompt = null;
-  const installButton = document.getElementById('installAppBtn');
-  if (installButton) installButton.style.display = 'none';
-});
-document.getElementById('installAppBtn')?.addEventListener('click', async () => {
-  if (!deferredPrompt) return;
-  const promptEvent = deferredPrompt;
-  deferredPrompt = null;
-  await promptEvent.prompt();
-  await promptEvent.userChoice;
-  const installButton = document.getElementById('installAppBtn');
-  if (installButton) installButton.style.display = 'none';
-});
-
-/* Deliberate reset: remove LIFE SPACE-owned keys only, not unrelated site data. */
-document.getElementById('resetAllData')?.addEventListener('click', () => {
-  if (!confirm('Все данные MILANA · LIFE SPACE будут удалены. Сначала сделайте экспорт. Продолжить?')) return;
-  if (!confirm('Это действие нельзя отменить. Вы уверены?')) return;
-  const ownedKeys = [
-    'milana_life_space_v2',
-    'milana_life_space_recovery_v1',
-    'milana_life_space_corrupt_backup',
-    'milana_life_space_finance_v1',
-    'milana_life_space_view_v1',
-    'milanaCbrRates'
-  ];
-  try {
-    ownedKeys.forEach(key => localStorage.removeItem(key));
-    for (let i = localStorage.length - 1; i >= 0; i--) {
-      const key = localStorage.key(i);
-      if (key && key.startsWith('milanaCbrRates_')) localStorage.removeItem(key);
-    }
-    location.reload();
-  } catch (error) {
-    alert('Не удалось полностью сбросить данные. Проверьте настройки хранения браузера.');
-    console.error('LIFE SPACE reset failed:', error);
-  }
-});
