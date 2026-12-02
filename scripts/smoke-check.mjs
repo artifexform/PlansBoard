@@ -42,6 +42,7 @@ for (const token of ['function ensureTaskIds()', 'function taskRelationForRef(',
   assert.ok(js.includes(token), 'Unified goal, project, task and event relationship missing: ' + token);
 }
 assert.ok(js.includes('Порядок: просроченные') && js.includes('function renderSmartFocus()'), 'Life navigator priority explanation is missing');
+assert.ok(js.includes('function goalDisplayTitle(') && !js.includes("replace(/^.{1,3}/,''))"), 'Goal titles must not lose their first characters when no emoji prefix exists');
 assert.ok(js.includes("['В архиве',archived]"), 'Archive totals must not mix completed task counts with archived goals');
 assert.ok(!js.includes('<span>Цель: ${esc(goalText(p))}</span>'), 'Project goal label must not be duplicated');
 assert.ok(css.includes('.task-hub-plan-event') && css.includes('.event-detail-relation'), 'Task/event relationship styles are missing');
