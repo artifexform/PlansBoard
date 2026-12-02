@@ -304,11 +304,43 @@ window.addEventListener('scroll',()=>{if(restoringView)return;clearTimeout(viewS
 /* Save the current application state before the page is hidden or closed. */
 window.addEventListener('pagehide',()=>{try{save()}catch(error){console.error('LIFE SPACE final save failed',error)}persistView()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){try{save()}catch(error){console.error('LIFE SPACE background save failed',error)}persistView()}});
+let sectionModalPage=null,sectionModalPlaceholder=null;
+function restoreSectionModalPage(){
+ const content=document.getElementById('sectionModalContent');
+ if(sectionModalPage&&sectionModalPlaceholder?.parentNode){
+  sectionModalPage.classList.remove('section-modal-page');
+  sectionModalPlaceholder.parentNode.insertBefore(sectionModalPage,sectionModalPlaceholder);
+  sectionModalPlaceholder.remove();
+ }
+ sectionModalPage=null;sectionModalPlaceholder=null;
+ if(content)content.replaceChildren();
+}
+function closeSectionModal(){
+ const dialog=document.getElementById('sectionModal');
+ if(dialog?.open)dialog.close();else restoreSectionModalPage();
+}
+function openSectionModal(p,target){
+ const dialog=document.getElementById('sectionModal');
+ const content=document.getElementById('sectionModalContent');
+ const title=document.getElementById('sectionModalTitle');
+ if(!dialog||!content||!target)return;
+ if(dialog.open)dialog.close();else restoreSectionModalPage();
+ sectionModalPage=target;
+ sectionModalPlaceholder=document.createComment('section modal placeholder');
+ target.parentNode.insertBefore(sectionModalPlaceholder,target);
+ target.classList.add('section-modal-page');
+ content.appendChild(target);
+ const labels={map:'Цели и колесо жизни',inner:'Внутренняя опора',projects:'Проекты',tasks:'Задачи',calendar:'Календарь',finance:'Финансы',notes:'Идеи и заметки',wishes:'Желания',journal:'Дневник',stats:'Статистика',archive:'Архив',about:'Обо мне',relationships:'Отношения',health:'Состояние',genealogy:'Родословная'};
+ title.textContent=labels[p]||'Раздел';
+ dialog.showModal();
+ content.scrollTop=0;
+}
+document.getElementById('sectionModal')?.addEventListener('close',restoreSectionModalPage);
 function goto(p){
  if(ONE_PAGE_MODE){
+  if(p==='overview'){closeSectionModal();viewState.page='overview';try{setLocalStorageSafely(VIEW_KEY,JSON.stringify(viewState))}catch(e){}return}
   const target=document.getElementById('page-'+p);
   if(!target){toast('Раздел пока недоступен');return}
-  viewState.page=p;
   if(p==='tasks')renderTasks();
   if(p==='calendar')renderEvents();
   if(p==='archive')renderArchive();
@@ -319,7 +351,8 @@ function goto(p){
   if(p==='health')renderHealth();
   if(p==='projects')renderProjects();
   if(p==='inner')renderInnerCore();
-  target.scrollIntoView({behavior:'smooth',block:'start'});
+  openSectionModal(p,target);
+  viewState.page='overview';
   try{setLocalStorageSafely(VIEW_KEY,JSON.stringify(viewState))}catch(e){}
   return;
  }
@@ -334,6 +367,15 @@ function goto(p){
  restoreScrollForPage(p);
 }
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>goto(b.dataset.page));
+document.getElementById('sectionModalClose')?.addEventListener('click',closeSectionModal);
+document.getElementById('sectionModal')?.addEventListener('click',event=>{if(event.target===event.currentTarget)closeSectionModal()});
+document.getElementById('sectionModalHome')?.addEventListener('click',()=>goto('overview'));
+const overviewHome=document.getElementById('page-overview');
+const overviewEvents=overviewHome?.querySelector('.overview-week-card');
+const overviewFocus=overviewHome?.querySelector('#smartFocusBlock');
+if(overviewEvents&&overviewFocus)overviewHome.insertBefore(overviewEvents,overviewFocus);
+const profileActions=document.querySelector('#headerProfileDialog .header-dialog-actions');
+['quickAdd','exportBtn','importBtn'].forEach(id=>{const button=document.getElementById(id);if(button&&profileActions){button.classList.add('profile-data-action');profileActions.prepend(button)}});
 document.querySelectorAll('[data-map-tab-open]').forEach(button=>button.addEventListener('click',()=>setTimeout(()=>activateMapTab(button.dataset.mapTabOpen),0)));
 
 
