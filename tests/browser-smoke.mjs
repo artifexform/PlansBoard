@@ -12,7 +12,7 @@ try {
 
   const nav = page.locator('.sidebar-navigation .nav button[data-page]');
   const count = await nav.count();
-  if (count !== 15) throw new Error(`Expected 15 navigation links, found ${count}`);
+  if (count !== 16) throw new Error(`Expected 16 navigation links, found ${count}`);
 
   const targets = await nav.evaluateAll(buttons => [...new Set(buttons.map(button => button.dataset.page))]);
   for (const target of targets) {
@@ -35,6 +35,23 @@ try {
     const state = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}');
     return (state.quickTasks || []).some(item => item.title === title);
   }, task);
+
+  await page.locator('.sidebar-navigation .nav button[data-page="tasks"]').click();
+  await page.locator('#page-tasks').waitFor({ state: 'visible' });
+  const taskRow = page.locator('.task-hub-row').filter({ hasText: task });
+  await taskRow.waitFor({ state: 'visible' });
+  await taskRow.locator('input[type="checkbox"]').check();
+  await page.waitForFunction(title => {
+    const state = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}');
+    return (state.quickTasks || []).some(item => item.title === title && item.done);
+  }, task);
+
+  await page.locator('.sidebar-navigation .nav button[data-page="map"]').click();
+  await page.locator('[data-map-tab="mindmap"]').click();
+  await page.locator('#mindMapPanel').waitFor({ state: 'visible' });
+  if (await page.locator('#wheelPanel').isVisible()) throw new Error('The balance wheel should be hidden while the goals mind map is active');
+  await page.locator('[data-map-tab="wheel"]').click();
+  await page.locator('#wheelPanel').waitFor({ state: 'visible' });
 
   const idea = `Проверка идеи ${Date.now()}`;
   await page.locator('#quickCaptureInput').fill(idea);
@@ -66,7 +83,7 @@ try {
   }
 
   if (errors.length) throw new Error(`Browser errors: ${errors.join('\n')}`);
-  console.log('PASS: all navigation destinations, single active state, quick capture for tasks/ideas/events, mobile scrollable navigation; no uncaught browser errors.');
+  console.log('PASS: all navigation destinations, single active state, quick capture, unified task completion, separate wheel/mind-map tabs, mobile scrollable navigation; no uncaught browser errors.');
 } finally {
   await context.close();
   await browser.close();
