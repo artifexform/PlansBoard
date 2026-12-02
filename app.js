@@ -821,7 +821,7 @@ function renderSmartFocus(){
 
 function renderOnboardingStart(){
  const panel=document.getElementById('onboardingStart');if(!panel)return;
- const hasData=(state.branches||[]).length||(state.quickTasks||[]).length||(state.events||[]).length||(state.notes||[]).length||(state.wishes||[]).length||(state.journal||[]).length||(state.transactions||[]).length||Object.values(state.projects||{}).some(value=>Array.isArray(value)&&value.length);
+ const hasData=(state.branches||[]).length||(state.quickTasks||[]).length||(state.events||[]).length||(state.notes||[]).length||(state.wishes||[]).length||(state.journal||[]).length||(state.transactions||[]).length||['active','inDevelopment','onHold','completed'].some(key=>(state.projects?.[key]||[]).length>0);
  panel.hidden=!!hasData;
  panel.querySelectorAll('[data-onboarding-go]').forEach(button=>button.onclick=()=>goto(button.dataset.onboardingGo));
 }
