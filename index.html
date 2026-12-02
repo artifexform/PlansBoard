@@ -211,13 +211,8 @@
  <p class="task-hub-note">Задачи, созданные внутри целей, остаются привязанными к своей цели. Здесь ими удобно управлять из общего списка.</p>
 </section>
 <section class="page" id="page-calendar">
- <div class="page-head"><div><div class="eyebrow">ДАТЫ И СОБЫТИЯ</div><h1>Календарь</h1><p>Локальные события, дедлайны и ближайшие даты.</p></div><div class="form-row"><button class="btn" id="googleConnect">Подключить Google Calendar</button><button class="btn primary" id="addEvent"><img class="ui-action-icon" src="images/01_add.png" alt="">Событие</button></div></div>
- <div class="card panel">
-  <div class="card-title"><h3>Синхронизация с Google</h3><span class="pill" id="googleStatus">Не подключён</span></div>
-  <p class="muted small">События LIFE SPACE сохраняются в этом браузере. Подключение и синхронизация с Google Calendar пока не реализованы — кнопки подключения отключены, чтобы не создавать впечатление работающей интеграции.</p>
-  <div class="form-row" style="align-items:end"><div class="field" style="flex:1;min-width:220px;margin:0"><label for="googleClientId">Google OAuth Client ID</label><input id="googleClientId" placeholder="Синхронизация пока недоступна" disabled></div><button class="btn" id="saveGoogleClient">Сохранить Client ID</button><button class="btn" id="googleRefresh">Обновить события</button></div>
-  <p class="muted small">Для подключения нужен OAuth Client ID типа Web application из Google Cloud Console, включённый Google Calendar API и адрес сайта в Authorized JavaScript origins.</p>
- </div>
+ <div class="page-head"><div><div class="eyebrow">ДАТЫ И СОБЫТИЯ</div><h1>Календарь</h1><p>Встречи, личные события и сроки на ближайшее время.</p></div><div class="form-row"><button class="btn primary" id="addEvent"><img class="ui-action-icon" src="images/01_add.png" alt="">Событие</button></div></div>
+ <div class="card calendar-local-note"><div class="card-title"><h3>Локальный календарь</h3><span class="pill" id="googleStatus">Только это устройство</span></div><p class="muted small">События сохраняются в этом браузере. Синхронизация с Google Calendar пока не подключена. Чтобы перенести данные на другое устройство, используй экспорт и импорт.</p></div>
  <div class="card panel">
   <div class="card-title"><h3>Добавить событие</h3><span class="small muted">В LIFE SPACE</span></div>
   <form id="calendarEventForm" class="grid two-col">
@@ -225,7 +220,6 @@
    <div class="field"><label for="eventDetail">Описание</label><input id="eventDetail" placeholder="Место, заметка, подготовка"></div>
    <div class="field"><label for="eventStart">Начало</label><input id="eventStart" type="datetime-local" required></div>
    <div class="field"><label for="eventEnd">Окончание</label><input id="eventEnd" type="datetime-local" required></div>
-   <div class="field"><label for="eventTarget">Куда добавить</label><select id="eventTarget"><option value="local">Только LIFE SPACE</option></select></div>
    <div class="field" style="align-self:end"><button class="btn primary" type="submit">Сохранить событие</button></div>
   </form>
  </div>
