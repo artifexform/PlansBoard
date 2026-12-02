@@ -849,7 +849,7 @@ function renderLifeNavigatorSummary(){
  const activeTasks=collectTaskHubItems().filter(row=>!row.task.done).length;
  const today=new Date(),start=new Date(today.getFullYear(),today.getMonth(),today.getDate()).getTime();
  const upcoming=(state.events||[]).filter(event=>{
-  const date=smartItemDate(event.start||event.date);if(!date)return false;
+  const date=smartItemDate(event.allDay?(event.date||event.start):(event.start||event.date));if(!date)return false;
   const day=new Date(date.getFullYear(),date.getMonth(),date.getDate()).getTime();
   const offset=Math.round((day-start)/86400000);return offset>=0&&offset<=6;
  }).length;
@@ -863,7 +863,7 @@ function renderWeekAgenda(){
  const host=document.getElementById('overviewWeekList');if(!host)return;
  const now=new Date(),todayStart=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
  const rows=(state.events||[]).map((event,index)=>{
-  const raw=event.start||event.date||'',date=smartItemDate(raw);
+  const raw=event.allDay?(event.date||event.start||''):(event.start||event.date||''),date=smartItemDate(raw);
   if(!date)return null;
   const dayStart=new Date(date.getFullYear(),date.getMonth(),date.getDate()).getTime();
   const dayOffset=Math.round((dayStart-todayStart)/86400000);
