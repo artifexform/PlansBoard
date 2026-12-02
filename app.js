@@ -168,7 +168,41 @@ function load(){
  }catch(e){}
  return best||normalizeState(structuredClone(initial));
 }
+function ensureTaskIds(){
+ let changed=false;
+ const makeId=prefix=>prefix+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
+ if(Array.isArray(state.quickTasks)){
+  state.quickTasks.forEach((task,index)=>{
+   if(typeof task==='string'){state.quickTasks[index]={title:task,done:false,priority:'normal'};task=state.quickTasks[index];changed=true}
+   if(!task||typeof task!=='object')return;
+   if(!task.id){task.id=makeId('quick');changed=true}
+   if(typeof task.title!=='string')task.title=String(task.title||'Без названия');
+   task.done=!!task.done;
+   if(!['urgent','important','normal'].includes(task.priority))task.priority='normal';
+  });
+ }
+ (state.branches||[]).forEach(branch=>{
+  if(!branch.id){branch.id=makeId('goal');changed=true}
+  if(!Array.isArray(branch.items))branch.items=[];
+  branch.items.forEach((task,index)=>{
+   if(typeof task==='string'){branch.items[index]={title:task,done:false,subtasks:[]};task=branch.items[index];changed=true}
+   if(!task||typeof task!=='object')return;
+   if(!task.id){task.id=makeId('task');changed=true}
+   if(!Array.isArray(task.subtasks))task.subtasks=[];
+   task.subtasks.forEach((sub,subIndex)=>{
+    if(typeof sub==='string'){task.subtasks[subIndex]={title:sub,done:false};sub=task.subtasks[subIndex];changed=true}
+    if(sub&&typeof sub==='object'&&!sub.id){sub.id=makeId('subtask');changed=true}
+   });
+  });
+ });
+ return changed;
+}
+
+function taskPriorityLabel(priority){
+ return priority==='urgent'?'Срочно':priority==='important'?'Важно':'Обычный';
+}
 function save(){
+ ensureTaskIds();
  state.uiSettings ||= {};
  if(document.getElementById('financeYear'))state.uiSettings.financeYear=document.getElementById('financeYear').value;
  if(document.getElementById('financeMonth'))state.uiSettings.financeMonth=document.getElementById('financeMonth').value;
@@ -264,7 +298,7 @@ function goto(p){
  document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));
  document.getElementById('crumb').textContent='LIFE SPACE / '+({overview:'ОБЗОР',tasks:'ЗАДАЧИ',map:'ЦЕЛИ И БАЛАНС',calendar:'КАЛЕНДАРЬ',finance:'ФИНАНСЫ',notes:'ЗАМЕТКИ',wishes:'ЖЕЛАНИЯ',journal:'ДНЕВНИК',stats:'СТАТИСТИКА',archive:'АРХИВ',about:'ОБО МНЕ',relationships:'ОТНОШЕНИЯ',health:'ЗДОРОВЬЕ',projects:'ПРОЕКТЫ',inner:'ВНУТРЕННЯЯ ОПОРА',genealogy:'РОДОСЛОВНАЯ И ДНК'}[p]||p).toUpperCase();
  viewState.page=p;
- if(p==='tasks')renderTasks();if(p==='map')drawMap();if(p==='journal')requestAnimationFrame(()=>renderJournal());if(p==='about')renderGenealogy();if(p==='relationships')renderRelationships();if(p==='health')renderHealth();if(p==='projects')renderProjects();if(p==='inner')renderInnerCore();
+ if(p==='tasks')renderTasks();if(p==='calendar')renderEvents();if(p==='map')drawMap();if(p==='journal')requestAnimationFrame(()=>renderJournal());if(p==='about')renderGenealogy();if(p==='relationships')renderRelationships();if(p==='health')renderHealth();if(p==='projects')renderProjects();if(p==='inner')renderInnerCore();
  try{setLocalStorageSafely(VIEW_KEY,JSON.stringify(viewState))}catch(e){}
  restoreScrollForPage(p);
 }
@@ -779,55 +813,66 @@ function smartItemDate(value){if(!value)return null;if(value instanceof Date)ret
 let smartWeatherRequested=false;
 function renderSmartFocus(){
  if(!smartWeatherRequested){smartWeatherRequested=true;loadLifeWeather()}
- const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),threeDays=new Date(today);threeDays.setDate(threeDays.getDate()+4);
- const threeMonths=new Date(today);threeMonths.setMonth(threeMonths.getMonth()+3);
- const dateEl=document.getElementById('smartTodayDate');if(dateEl)dateEl.textContent=now.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
+ const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ const dateEl=document.getElementById('smartTodayDate');
+ if(dateEl)dateEl.textContent=now.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
  const moon=lifeMoonInfo(now),moonIcon=document.getElementById('smartMoonIcon'),moonPhase=document.getElementById('smartMoonPhase');
- if(moonIcon)moonIcon.textContent=moon.icon;if(moonPhase)moonPhase.textContent=moon.name;
- const todayKey=localDateKey(today),todayEvents=(state.events||[]).map((e,i)=>({e,i,date:smartItemDate(e.start||e.date)})).filter(x=>x.date&&localDateKey(x.date)===todayKey).sort((a,b)=>a.date-b.date);
+ if(moonIcon)moonIcon.textContent=moon.icon;
+ if(moonPhase)moonPhase.textContent=moon.name;
+ const todayKey=localDateKey(today);
+ const todayEvents=(state.events||[]).map((event,index)=>({event,index,date:smartItemDate(event.start||event.date)})).filter(row=>row.date&&localDateKey(row.date)===todayKey).sort((a,b)=>a.date-b.date);
  const eventHost=document.getElementById('smartTodayEvent');
- if(eventHost)eventHost.innerHTML=todayEvents.length?todayEvents.map(({e,date})=>{const raw=String(e.start||e.date||''),time=raw.length>=16&&(raw[10]==='T'||raw[10]===' ')?raw.slice(11,16):'';return '<span class="smart-event-label">СЕГОДНЯ</span> <b>'+esc(e.title||'Событие')+'</b><small>'+(time||'В течение дня')+'</small>'}).join('<span class="smart-event-separator"> · </span>'):'Событий на сегодня нет';
- const items=[],seen=new Set(),add=(obj,source,index,title,tag,extra={})=>{if(!obj||obj.done)return;const key=source+':'+String(obj.id??((extra.branchId?extra.branchId+':':'')+index));if(seen.has(key))return;seen.add(key);items.push({obj,source,index,title:String(title||obj.title||'Задача'),tag,...extra})};
- (state.quickTasks||[]).forEach((task,index)=>{
-  if(task.dueDate&&task.dueDate>localISODate()&&!task.isPinned)return;
-  const tag=task.dueDate&&task.dueDate<localISODate()?'Просрочено':task.dueDate===localISODate()?'Срок сегодня':task.isPinned?'Закреплено':'Без срока';
-  add(task,'quick',index,task.title,tag);
- });
- (state.branches||[]).filter(branch=>!branch.archived&&!lifeBranchCompleted(branch)).forEach(branch=>{
-  (branch.items||[]).forEach((task,index)=>{
-   const deadline=String(task.dueDate||branch.deadline||branch.dueDate||branch.targetDate||branch.endDate||branch.date||'').slice(0,10);
-   if(!task.isPinned&&(!deadline||deadline>localISODate(new Date(today.getTime()+90*86400000))))return;
-   if(items.filter(item=>item.source==='branch'&&item.branchId===branch.id).length>=2)return;
-   const tag=task.isPinned?'Закреплено':deadline<localISODate()?'Просрочено':deadline===localISODate()?'Срок сегодня':'Стратегия · срок цели';
-   add(task,'branch',index,task.title||branch.title,tag,{branchId:branch.id,branchTitle:branch.title});
-  });
- });
- const projects=[...(state.projects?.active||[]),...(state.projects?.inDevelopment||[])];
- projects.forEach(project=>{
-  const title=String(project.nextStep||'').trim();
-  const done=project.nextStepDone===true&&project.nextStepDoneFor===title;
-  if(!title||done)return;
-  const task={id:'project:'+project.id,title,done:false,dueDate:project.nextStepDueDate||'',priority:project.nextStepPriority||'important',isPinned:!!project.nextStepPinned};
-  if(task.dueDate&&task.dueDate>localISODate()&&!task.isPinned)return;
-  const tag=task.dueDate&&task.dueDate<localISODate()?'Просрочено':task.dueDate===localISODate()?'Срок сегодня':'Следующий шаг проекта';
-  add(task,'project',0,title,tag,{projectId:project.id,projectTitle:project.name});
- });
+ if(eventHost)eventHost.innerHTML=todayEvents.length?todayEvents.map(({event})=>{
+  const raw=String(event.start||event.date||''),time=raw.length>=16&&(raw[10]==='T'||raw[10]===' ')?raw.slice(11,16):'';
+  const relation=taskRelationLabel(event);
+  return '<span class="smart-event-label">СЕГОДНЯ</span> <b>'+esc(event.title||'Событие')+'</b><small>'+(time||'В течение дня')+'</small>'+(relation?'<small class="smart-event-link">Связано: '+esc(relation)+'</small>':'');
+ }).join('<span class="smart-event-separator"> · </span>'):'Событий на сегодня нет';
+ const todayDate=localISODate(today),horizonDate=localISODate(new Date(today.getTime()+7*86400000));
+ const priorityRank={urgent:0,important:1,normal:2},reasonRank={overdue:0,today:1,urgent:2,pinned:3,soon:4,project:5,important:6};
+ const items=collectTaskHubItems().filter(row=>!row.task.done).map(row=>{
+  const due=String(row.dueDate||'').slice(0,10),pinned=row.source==='project'?!!row.project?.nextStepPinned:!!row.task.isPinned;
+  const overdue=!!due&&due<todayDate,todayDue=due===todayDate,soon=!!due&&due>todayDate&&due<=horizonDate;
+  const urgent=row.priority==='urgent',important=row.priority==='important',isProject=row.source==='project';
+  if(!(overdue||todayDue||urgent||pinned||soon||isProject||important))return null;
+  let reasonCode,reason,rank;
+  if(overdue){reasonCode='overdue';reason='Просрочено'}
+  else if(todayDue){reasonCode='today';reason='Срок сегодня'}
+  else if(urgent){reasonCode='urgent';reason='Срочный приоритет'}
+  else if(pinned){reasonCode='pinned';reason='Закреплено'}
+  else if(soon){reasonCode='soon';reason='Ближайший срок'}
+  else if(isProject){reasonCode='project';reason='Следующий шаг проекта'}
+  else{reasonCode='important';reason='Важная задача'}
+  rank=reasonRank[reasonCode];
+  const priorityText=row.priority==='urgent'?'срочно':row.priority==='important'?'важно':'';
+  const badge=reason+(priorityText&&!['urgent','important'].includes(reasonCode)?' · '+priorityText:'');
+  return {...row,reasonCode,reason,rank,pinned,badge};
+ }).filter(Boolean).sort((a,b)=>a.rank-b.rank||(priorityRank[a.priority]??2)-(priorityRank[b.priority]??2)||String(a.dueDate||'9999-12-31').localeCompare(String(b.dueDate||'9999-12-31')));
  const host=document.getElementById('smartFocusList');if(!host)return;
- const priorityRank={urgent:0,important:1,normal:2};
- items.sort((a,b)=>{
-  const ad=String(a.obj.dueDate||'9999-12-31'),bd=String(b.obj.dueDate||'9999-12-31');
-  return (priorityRank[a.obj.priority]??2)-(priorityRank[b.obj.priority]??2)||ad.localeCompare(bd);
- });
  const visible=items.slice(0,3),remaining=Math.max(0,items.length-visible.length);
- if(!visible.length){host.innerHTML='<div class="smart-focus-empty">На сегодня пока нет обязательных дел. Добавь задачу или закрепи важную из общего списка.</div>'}
- else host.innerHTML=visible.map((x,i)=>'<article class="smart-focus-item '+(x.tag==='Срок сегодня'||x.tag==='Просрочено'?'urgent':'')+(x.obj.isPinned?' pinned':'')+'"><input type="checkbox" data-smart-done="'+i+'" aria-label="Отметить выполненной задачу"><div class="smart-focus-task-copy"><b>'+esc(x.title)+'</b>'+(x.branchTitle?'<small>'+esc(x.branchTitle)+'</small>':x.projectTitle?'<small>'+esc(x.projectTitle)+'</small>':'')+'<span class="smart-focus-tag '+(x.tag==='Срок сегодня'||x.tag==='Просрочено'?'urgent-tag':x.tag.startsWith('Стратегия')?'strategy-tag':'manual-tag')+'">'+esc(x.tag)+'</span></div><button type="button" class="smart-pin-button '+(x.obj.isPinned?'active':'')+'" data-smart-pin="'+i+'" aria-label="'+(x.obj.isPinned?'Открепить':'Закрепить')+'" title="'+(x.obj.isPinned?'Открепить':'Закрепить')+'">📌</button></article>').join('')+(remaining?'<div class="smart-focus-more">Ещё '+remaining+' дел — в общем списке задач</div>':'');
- host.querySelectorAll('[data-smart-done]').forEach(el=>el.addEventListener('change',()=>{const x=items[Number(el.dataset.smartDone)];if(!x)return;if(x.source==='project'){const project=[...(state.projects?.active||[]),...(state.projects?.inDevelopment||[])].find(item=>item.id===x.projectId);if(project){project.nextStepDone=true;project.nextStepDoneFor=String(project.nextStep||'')}}else x.obj.done=true;save();renderSmartFocus()}));
- host.querySelectorAll('[data-smart-pin]').forEach(el=>el.addEventListener('click',()=>{const x=items[Number(el.dataset.smartPin)];if(!x)return;if(x.source==='project'){const project=[...(state.projects?.active||[]),...(state.projects?.inDevelopment||[])].find(item=>item.id===x.projectId);if(project)project.nextStepPinned=!project.nextStepPinned}else x.obj.isPinned=!x.obj.isPinned;save();renderSmartFocus()}));
- const caption=document.getElementById('smartFocusCaption');if(caption)caption.textContent=visible.length+' главных дела'+(remaining?' из '+items.length:'')+' · события и встречи показаны отдельно в календаре';
+ if(!visible.length)host.innerHTML='<div class="smart-focus-empty">В фокус пока нечего выносить. Добавь срок, отметь важность или закрепи задачу — она появится здесь.</div>';
+ else host.innerHTML=visible.map((row,index)=>{
+  const urgentClass=['overdue','today','urgent'].includes(row.reasonCode)?' urgent':'',pinClass=row.pinned?' pinned':'';
+  const badgeClass=['overdue','today'].includes(row.reasonCode)?' urgent-tag':row.reasonCode==='project'?' strategy-tag':' manual-tag';
+  return '<article class="smart-focus-item'+urgentClass+pinClass+'" data-task-ref="'+esc(row.taskRef)+'"><input type="checkbox" data-smart-done="'+index+'" aria-label="Отметить выполненной задачу"><div class="smart-focus-task-copy"><b>'+esc(row.title)+'</b><small>'+esc(row.context)+'</small><span class="smart-focus-tag'+badgeClass+'">'+esc(row.badge)+'</span></div><div class="smart-focus-actions"><button type="button" class="smart-focus-open" data-smart-open="'+index+'">Открыть</button><button type="button" class="smart-pin-button '+(row.pinned?'active':'')+'" data-smart-pin="'+index+'" aria-label="'+(row.pinned?'Открепить':'Закрепить')+'" title="'+(row.pinned?'Открепить':'Закрепить')+'">📌</button></div></article>';
+ }).join('')+(remaining?'<div class="smart-focus-more">Ещё '+remaining+' дел — в общем списке задач</div>':'');
+ host.querySelectorAll('[data-smart-done]').forEach(el=>el.addEventListener('change',()=>{
+  const row=visible[Number(el.dataset.smartDone)];if(!row)return;
+  if(row.source==='project'&&row.project){row.project.nextStepDone=el.checked;row.project.nextStepDoneFor=String(row.project.nextStep||'')}
+  else row.task.done=el.checked;
+  save();
+ }));
+ host.querySelectorAll('[data-smart-pin]').forEach(el=>el.addEventListener('click',()=>{
+  const row=visible[Number(el.dataset.smartPin)];if(!row)return;
+  if(row.source==='project'&&row.project)row.project.nextStepPinned=!row.project.nextStepPinned;
+  else row.task.isPinned=!row.task.isPinned;
+  save();
+ }));
+ host.querySelectorAll('[data-smart-open]').forEach(el=>el.addEventListener('click',()=>{
+  const row=visible[Number(el.dataset.smartOpen)];if(row)openTaskByRef(row.taskRef);
+ }));
+ const caption=document.getElementById('smartFocusCaption');
+ if(caption)caption.textContent=visible.length?'Порядок: просроченные → сроки на сегодня → срочные → закреплённые → ближайшие сроки → шаги проектов → важные задачи. Показано '+visible.length+' из '+items.length+'.':'В фокус попадают просроченные, срочные, закреплённые, важные задачи, ближайшие сроки и следующие шаги проектов.';
 }
-
-
-
 
 function renderOnboardingStart(){
  const panel=document.getElementById('onboardingStart');if(!panel)return;
@@ -865,19 +910,15 @@ function renderWeekAgenda(){
  const rows=(state.events||[]).map((event,index)=>{
   const raw=event.allDay?(event.date||event.start||''):(event.start||event.date||''),date=smartItemDate(raw);
   if(!date)return null;
-  const dayStart=new Date(date.getFullYear(),date.getMonth(),date.getDate()).getTime();
-  const dayOffset=Math.round((dayStart-todayStart)/86400000);
+  const dayStart=new Date(date.getFullYear(),date.getMonth(),date.getDate()).getTime(),dayOffset=Math.round((dayStart-todayStart)/86400000);
   if(dayOffset<0||dayOffset>6)return null;
-  const time=String(raw).length>=16&&String(raw)[10]==='T'?String(raw).slice(11,16):'';;
+  const time=String(raw).length>=16&&String(raw)[10]==='T'?String(raw).slice(11,16):'';
   return {event,index,date,dayOffset,time,stamp:date.getTime()};
  }).filter(Boolean).sort((a,b)=>a.stamp-b.stamp||a.time.localeCompare(b.time));
- if(!rows.length){
-  host.innerHTML='<div class="overview-week-empty">На ближайшие 7 дней событий пока нет. Добавь встречу, запись или важную дату.</div>';
-  return;
- }
+ if(!rows.length){host.innerHTML='<div class="overview-week-empty">На ближайшие 7 дней событий пока нет. Добавь встречу, запись или важную дату.</div>';return}
  host.innerHTML=rows.map(row=>{
-  const label=row.dayOffset===0?'Сегодня':row.dayOffset===1?'Завтра':row.date.toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short'});
-  return '<article class="overview-week-item"><div class="overview-week-date"><b>'+esc(label)+'</b><small>'+esc(row.time||'В течение дня')+'</small></div><div class="overview-week-copy"><b>'+esc(row.event.title||'Событие')+'</b>'+(row.event.detail?'<small>'+esc(row.event.detail)+'</small>':'')+'</div></article>';
+  const label=row.dayOffset===0?'Сегодня':row.dayOffset===1?'Завтра':row.date.toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short'}),relation=taskRelationLabel(row.event);
+  return '<article class="overview-week-item"><div class="overview-week-date"><b>'+esc(label)+'</b><small>'+esc(row.time||'В течение дня')+'</small></div><div class="overview-week-copy"><b>'+esc(row.event.title||'Событие')+'</b>'+(row.event.detail?'<small>'+esc(row.event.detail)+'</small>':'')+(relation?'<small class="overview-week-link">Связано: '+esc(relation)+'</small>':'')+'</div></article>';
  }).join('');
 }
 
@@ -1058,9 +1099,9 @@ function setLifeAreaScore(id,value){
 
 function renderLifeOverviewDashboard(){
  const total=document.getElementById('lifeOverviewTotals'),cards=document.getElementById('overviewSphereCards');if(!total||!cards)return;
- const all=state.branches||[],items=all.flatMap(b=>(b.items||[]).flatMap(it=>[it,...(it.subtasks||[])])),done=items.filter(x=>x.done).length;
+ const all=state.branches||[],items=all.flatMap(b=>(b.items||[]).flatMap(it=>[it,...(it.subtasks||[])])),done=items.filter(x=>x.done).length,activeTasks=collectTaskHubItems().filter(row=>!row.task.done).length;
  const active=all.filter(b=>!b.archived&&!lifeBranchCompleted(b)).length,wishes=(state.wishes||[]).length,archived=all.filter(b=>b.archived||lifeBranchCompleted(b)).length;
- total.innerHTML=[['Активные цели',active],['Активные задачи',items.length-done],['Желания',wishes],['В архиве',archived+done]].map(([l,v])=>'<div class="life-overview-total"><b>'+v+'</b><span>'+l+'</span></div>').join('');
+ total.innerHTML=[['Активные цели',active],['Активные задачи',activeTasks],['Желания',wishes],['В архиве',archived+done]].map(([l,v])=>'<div class="life-overview-total"><b>'+v+'</b><span>'+l+'</span></div>').join('');
  cards.innerHTML=LIFE_AREAS.map(a=>{
   const bs=all.filter(b=>areaForBranch(b)===a.id&&!b.archived&&!lifeBranchCompleted(b)),ws=(state.wishes||[]).filter(w=>wishAreaFor(w)===a.id);
   const its=all.filter(b=>areaForBranch(b)===a.id).flatMap(b=>(b.items||[]).flatMap(it=>[it,...(it.subtasks||[])])),d=its.filter(x=>x.done).length;
@@ -1271,19 +1312,18 @@ document.querySelectorAll('[data-map-tab]').forEach(button=>button.addEventListe
 
 function drawMap(){renderMap()}
 function renderEvents(){
- const host=document.getElementById('eventsList');
- const count=document.getElementById('calendarCount');
- const events=Array.isArray(state.events)?state.events:[];
+ renderEventTaskOptions();
+ const host=document.getElementById('eventsList'),count=document.getElementById('calendarCount'),events=Array.isArray(state.events)?state.events:[];
  if(count)count.textContent=events.length+' '+(events.length===1?'событие':events.length>=2&&events.length<=4?'события':'событий');
  if(!host)return;
- if(!events.length){host.innerHTML='<div class="empty-state muted">Пока нет событий. Добавь первое событие выше.</div>';return;}
+ if(!events.length){host.innerHTML='<div class="empty-state muted">Пока нет событий. Добавь первое событие выше.</div>';return}
  const rows=events.map((event,index)=>({event,index,stamp:smartItemDate(event.start||event.date||'')?.getTime()||0})).sort((a,b)=>(a.stamp||Infinity)-(b.stamp||Infinity));
  host.innerHTML=rows.map(({event,index})=>{
   const dateValue=event.start||event.date||'',date=smartItemDate(dateValue),allDay=event.allDay||!String(dateValue).includes('T');
   const dateLabel=date?esc(date.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})+(allDay?' · весь день':' · '+date.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}))):'Дата не указана';
   const endDate=event.end?smartItemDate(event.end):null,endLabel=endDate&&!allDay?' — '+esc(endDate.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})):'';
-  const detail=event.detail||event.description||event.notes||'';
-  return '<article class="calendar-event-row"><button type="button" class="calendar-event-open" data-open-event="'+index+'"><span class="calendar-event-date">'+dateLabel+endLabel+'</span><b>'+esc(event.title||'Событие')+'</b>'+(detail?'<small>'+esc(detail)+'</small>':'')+'</button><button type="button" class="delete calendar-event-delete" data-delete-event="'+index+'" aria-label="Удалить событие">×</button></article>';
+  const detail=event.detail||event.description||event.notes||'',relation=taskRelationLabel(event);
+  return '<article class="calendar-event-row"><button type="button" class="calendar-event-open" data-open-event="'+index+'"><span class="calendar-event-date">'+dateLabel+endLabel+'</span><b>'+esc(event.title||'Событие')+'</b>'+(detail?'<small>'+esc(detail)+'</small>':'')+(relation?'<small class="calendar-event-link">Связано: '+esc(relation)+'</small>':'')+'</button><button type="button" class="delete calendar-event-delete" data-delete-event="'+index+'" aria-label="Удалить событие">×</button></article>';
  }).join('');
  host.querySelectorAll('[data-delete-event]').forEach(button=>button.addEventListener('click',()=>{
   const index=Number(button.dataset.deleteEvent);if(!Number.isInteger(index)||!state.events[index])return;
@@ -1431,6 +1471,7 @@ document.querySelectorAll('[data-year-toggle]').forEach(row=>{const toggle=()=>{
 }
 
 function renderNotes(){document.getElementById('notesList').innerHTML=state.notes.map((n,i)=>`<div class="list-row"><span>${esc(n.text)}<small>${esc(n.date)}</small></span><button class="delete" data-note="${i}">×</button></div>`).join('');document.querySelectorAll('[data-note]').forEach(x=>x.onclick=()=>{state.notes.splice(+x.dataset.note,1);save();renderNotes()})}
+let activeEventTaskRef='';
 function openEventDetail(index){
  const event=state.events?.[index];if(!event)return;
  const modal=document.getElementById('eventDetailModal');if(modal.parentElement!==document.body)document.body.appendChild(modal);
@@ -1440,8 +1481,13 @@ function openEventDetail(index){
  document.getElementById('eventDetailDescription').textContent=event.detail||event.description||event.notes||'Подробности не добавлены.';
  const extra=[];if(event.location)extra.push('Место: '+event.location);if(event.reminder)extra.push('Напоминание: '+event.reminder);if(event.target)extra.push('Календарь: '+event.target);
  document.getElementById('eventDetailExtra').textContent=extra.join(' · ');
+ const relation=taskRelationForRef(event.relatedTaskRef||''),relationText=relation?.label||taskRelationLabel(event),relationHost=document.getElementById('eventDetailRelation');
+ if(relationHost)relationHost.textContent=relationText?'Связь: '+relationText:'';
+ activeEventTaskRef=relation?.row?event.relatedTaskRef:'';
+ const openButton=document.getElementById('eventDetailOpenTask');if(openButton)openButton.hidden=!activeEventTaskRef;
  modal.classList.add('show');modal.style.display='flex';modal.style.zIndex='99999';document.body.style.overflow='hidden';
 }
+
 function closeEventDetail(){const modal=document.getElementById('eventDetailModal');modal.classList.remove('show');modal.style.display='none';document.body.style.overflow='';}
 let activeWishName=null;
 function wishStarterSteps(wish){
@@ -1968,13 +2014,22 @@ function projectMove(id,target,status){
  if(!save()){state.projects=previous;return}
  renderProjects();
 }
+function updateProjectGoalContext(){
+ const select=document.getElementById('projectGoalLink'),host=document.getElementById('projectGoalContext');if(!select||!host)return;
+ const branch=(state.branches||[]).find(item=>item.id===select.value);
+ if(!branch){host.textContent='Свяжи проект с целью, чтобы видеть его место в общей системе. Жизненная сфера определяется самой целью.';return}
+ const area=LIFE_AREAS.find(item=>item.id===areaForBranch(branch));
+ host.textContent=(area?'Жизненная сфера: '+area.name+'. ':'')+'Проект связан с целью «'+String(branch.title||'Цель').replace(/^.{1,3}/,'')+'».';
+}
+
 function renderProjects(){
  const page=document.getElementById('page-projects');if(!page)return;
  state.projects||=structuredClone(DEFAULT_PROJECTS);const data=state.projects;
  const status=document.getElementById('projectStatus');if(status){const value=status.value;status.innerHTML=data.statuses.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');if(value)status.value=value}
  const sphere=document.getElementById('projectSphere');if(sphere){const value=sphere.value;sphere.innerHTML=Object.entries(data.spheres).map(([id,label])=>`<option value="${esc(id)}">${esc(label)}</option>`).join('');if(value)sphere.value=value}
  const goal=document.getElementById('projectGoalLink');if(goal){const value=goal.value;goal.innerHTML='<option value="">Не связывать с целью</option>'+(state.branches||[]).map(b=>`<option value="${esc(b.id)}">${esc(b.title.replace(/^.{1,3}/,''))}</option>`).join('');if(value)goal.value=value}
- const goalText=p=>p.goalId?(state.branches||[]).find(b=>b.id===p.goalId)?.title.replace(/^.{1,3}/,'')||p.goalLink:p.goalLink;
+ updateProjectGoalContext();
+ const goalText=p=>{const branch=p.goalId?(state.branches||[]).find(b=>b.id===p.goalId):null;if(branch){const area=LIFE_AREAS.find(a=>a.id===areaForBranch(branch));return (area?'Жизненная сфера: '+area.name+' → ':'')+'Цель: '+branch.title.replace(/^.{1,3}/,'')}return p.goalLink?'Цель: '+p.goalLink:''};
  const active=document.getElementById('activeProjectsList');
  if(active)active.innerHTML=data.active.length?data.active.map(p=>`<article class="project-card" style="--project-sphere:${projectSphereColor(p.sphere)}" data-project-id="${esc(p.id)}">
   <div class="project-card-top"><span class="project-status-badge ${projectStatusClass(p.status)}">${esc(p.status)}</span><span class="project-sphere">${esc(data.spheres[p.sphere]||p.sphere||'Без сферы')}</span></div>
@@ -1987,7 +2042,7 @@ function renderProjects(){
   <div class="project-actions"><button class="btn" type="button" data-project-edit="${esc(p.id)}">✎ Редактировать</button><button class="btn" type="button" data-project-pause="${esc(p.id)}">⏸ Приостановить</button><button class="btn project-complete" type="button" data-project-complete="${esc(p.id)}">✓ Завершить</button></div>
  </article>`).join(''):'<div class="projects-empty">Пока нет активных проектов. Создай новый или переведи сюда проект из разработки.</div>';
  const dev=document.getElementById('developmentProjectsList');
- if(dev)dev.innerHTML=data.inDevelopment.length?data.inDevelopment.map(p=>`<article class="project-card project-card-simple" style="--project-sphere:${projectSphereColor(p.sphere)}"><div class="project-card-top"><span class="project-status-badge ${projectStatusClass(p.status)}">${esc(p.status)}</span><span class="project-sphere">${esc(data.spheres[p.sphere]||p.sphere||'Без сферы')}</span></div><h3>${esc(p.name)}</h3>${p.season?`<div class="project-meta"><span>Сезон / период</span><b>${esc(p.season)}</b></div>`:''}${p.nextStep?`<div class="project-next-step"><small>СЛЕДУЮЩИЙ ШАГ</small><b>${esc(p.nextStep)}</b></div>`:''}${p.notes?`<p class="project-notes">${esc(p.notes)}</p>`:''}<div class="project-actions"><button class="btn primary" type="button" data-project-promote="${esc(p.id)}">🚀 Перевести в активные</button><button class="btn" type="button" data-project-edit="${esc(p.id)}">✎ Редактировать</button></div></article>`).join(''):'<div class="projects-empty">Проектов в разработке пока нет.</div>';
+ if(dev)dev.innerHTML=data.inDevelopment.length?data.inDevelopment.map(p=>`<article class="project-card project-card-simple" style="--project-sphere:${projectSphereColor(p.sphere)}"><div class="project-card-top"><span class="project-status-badge ${projectStatusClass(p.status)}">${esc(p.status)}</span><span class="project-sphere">${esc(data.spheres[p.sphere]||p.sphere||'Без сферы')}</span></div><h3>${esc(p.name)}</h3>${p.season?`<div class="project-meta"><span>Сезон / период</span><b>${esc(p.season)}</b></div>`:''}${p.nextStep?`<div class="project-next-step"><small>СЛЕДУЮЩИЙ ШАГ</small><b>${esc(p.nextStep)}</b></div>`:''}${goalText(p)?`<div class="project-linked-goal"><span>${esc(goalText(p))}</span>${p.goalId?`<button class="btn project-goal-link" type="button" data-project-open-goal="${esc(p.goalId)}">→ Открыть цель</button>`:''}</div>`:''}${p.notes?`<p class="project-notes">${esc(p.notes)}</p>`:''}<div class="project-actions"><button class="btn primary" type="button" data-project-promote="${esc(p.id)}">🚀 Перевести в активные</button><button class="btn" type="button" data-project-edit="${esc(p.id)}">✎ Редактировать</button></div></article>`).join(''):'<div class="projects-empty">Проектов в разработке пока нет.</div>';
  const archive=document.getElementById('archivedProjectsList');
  if(archive){const list=[...data.onHold.map(p=>({...p,_group:'onHold'})),...data.completed.map(p=>({...p,_group:'completed'}))];archive.innerHTML=list.length?list.map(p=>`<article class="project-archive-row"><div><b>${esc(p.name)}</b><span class="project-status-badge ${projectStatusClass(p.status)}">${esc(p.status)}</span>${p.season?`<small>Сезон / период: ${esc(p.season)}</small>`:''}${p.notes?`<small>${esc(p.notes)}</small>`:''}</div><div class="project-archive-actions"><button class="btn" type="button" data-project-return="${esc(p.id)}">Вернуть в работу</button><button class="btn project-delete" type="button" data-project-delete="${esc(p.id)}">Удалить</button></div></article>`).join(''):'<div class="projects-empty">Отложенных и завершённых проектов пока нет.</div>'}
  page.querySelectorAll('[data-project-tab]').forEach(b=>{const on=b.dataset.projectTab===activeProjectsTab;b.classList.toggle('active',on);b.setAttribute('aria-selected',String(on))});
@@ -2000,10 +2055,12 @@ function openProjectForm(project=null,ideaId=''){
  if(project){f.elements.projectId.value=project.id;f.elements.name.value=project.name||'';f.elements.status.value=project.status==='Идея → В работе'?'В работе':(project.status||'В работе');f.elements.sphere.value=project.sphere||'career';f.elements.niche.value=project.niche||'';f.elements.platforms.value=(project.platforms||[]).join(', ');f.elements.season.value=project.season||'';f.elements.targetIncome.value=project.targetIncome||'';f.elements.nextStep.value=project.nextStep||'';f.elements.goalId.value=project.goalId||'';f.elements.startDate.value=project.startDate||'';f.elements.notes.value=project.notes||'';document.getElementById('projectFormTitle').textContent='Редактировать проект';document.getElementById('projectFormEyebrow').textContent='ОБНОВЛЕНИЕ ПРОЕКТА';document.getElementById('projectSaveButton').textContent='Сохранить изменения';document.querySelector('[data-project-cancel]').hidden=false}
  else if(ideaId){const idea=(state.innerCore?.ideasBank||[]).find(x=>x.id===ideaId);if(idea){f.elements.name.value=idea.text;f.elements.sourceIdeaId.value=idea.id;f.elements.status.value='Идея';document.getElementById('projectFormTitle').textContent='Превратить идею в проект';document.getElementById('projectFormEyebrow').textContent='ИЗ БАНКА ИДЕЙ';document.getElementById('projectSaveButton').textContent='Создать проект из идеи'}}
  else{f.elements.status.value='В работе';f.elements.sphere.value='career'}
+ updateProjectGoalContext();
  activeProjectsTab='new';goto('projects');renderProjects();
 }
 function openProjectFromIdea(id){openProjectForm(null,id)}
 function openProjectGoal(id){goto('map');requestAnimationFrame(()=>{const el=[...document.querySelectorAll('[data-goal-id]')].find(x=>x.dataset.goalId===id);if(!el){toast('Связанная цель не найдена в Mind Map');return}el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('project-goal-highlight');window.setTimeout(()=>el.classList.remove('project-goal-highlight'),1800);const toggle=el.querySelector('[data-life-goal-toggle]');if(toggle&&toggle.getAttribute('aria-expanded')!=='true')toggle.click()})}
+document.getElementById('projectGoalLink')?.addEventListener('change',updateProjectGoalContext);
 const projectsPage=document.getElementById('page-projects');
 projectsPage?.addEventListener('click',e=>{
  const tab=e.target.closest('[data-project-tab]');if(tab){activateProjectsTab(tab.dataset.projectTab);return}
@@ -2048,27 +2105,81 @@ projectsPage?.addEventListener('submit',e=>{
 /* Unified task hub: one view over existing quick tasks and goal tasks.
    Source records remain in their original collections to preserve compatibility. */
 let taskHubFilter='active';
-function collectTaskHubItems(){
- const rows=[];
- (state.quickTasks||[]).forEach((task,index)=>rows.push({source:'quick',index,task,title:task.title||'Без названия',context:'Быстрая задача',dueDate:task.dueDate||'',priority:task.priority||'normal'}));
- (state.branches||[]).filter(branch=>!branch.archived&&!lifeBranchCompleted(branch)).forEach(branch=>{
+function collectTaskHubItems(options={}){
+ const includeArchived=!!options.includeArchived,rows=[];
+ (state.quickTasks||[]).forEach((task,index)=>{
+  if(!task||typeof task!=='object')return;
+  rows.push({source:'quick',index,task,taskRef:'quick:'+task.id,title:task.title||'Без названия',context:'Личная задача',dueDate:task.dueDate||'',priority:task.priority||'normal'});
+ });
+ (state.branches||[]).filter(branch=>includeArchived||!branch.archived).forEach(branch=>{
+  const area=LIFE_AREAS.find(item=>item.id===areaForBranch(branch)),goalTitle=String(branch.title||'Цель').replace(/^.{1,3}/,''),goalContext=[area?.name,'Цель: '+goalTitle].filter(Boolean).join(' · ');
   (branch.items||[]).forEach((task,index)=>{
-   rows.push({source:'branch',index,branchId:branch.id,task,title:task.title||'Без названия',context:branch.title||'Цель',dueDate:task.dueDate||branch.deadline||'',priority:task.priority||'normal'});
+   if(!task||typeof task!=='object')return;
+   const taskTitle=task.title||'Без названия';
+   rows.push({source:'branch',index,branchId:branch.id,branch,task,taskRef:'goal:'+branch.id+':'+task.id,title:taskTitle,context:goalContext,dueDate:task.dueDate||branch.deadline||'',priority:task.priority||'normal',sphereId:area?.id||''});
    (task.subtasks||[]).forEach((sub,subIndex)=>{
-    const normalized=typeof sub==='string'?{title:sub,done:false}:sub;
-    rows.push({source:'subtask',index,subIndex,branchId:branch.id,task:normalized,title:normalized.title||'Подзадача',context:(branch.title||'Цель')+' · '+(task.title||'Этап'),dueDate:normalized.dueDate||task.dueDate||branch.deadline||'',priority:normalized.priority||task.priority||'normal'});
+    const normalized=typeof sub==='string'?{title:sub,done:false}:sub;if(!normalized||typeof normalized!=='object')return;
+    rows.push({source:'subtask',index,subIndex,branchId:branch.id,branch,parentTaskId:task.id,parentTaskTitle:taskTitle,task:normalized,taskRef:'subtask:'+branch.id+':'+task.id+':'+normalized.id,title:normalized.title||'Подзадача',context:goalContext+' · '+taskTitle,dueDate:normalized.dueDate||task.dueDate||branch.deadline||'',priority:normalized.priority||task.priority||'normal',sphereId:area?.id||''});
    });
   });
  });
- const projects=[...(state.projects?.active||[]),...(state.projects?.inDevelopment||[])];
- projects.forEach(project=>{
-  const title=String(project.nextStep||'').trim();
-  if(!title)return;
-  const done=project.nextStepDone===true&&project.nextStepDoneFor===title;
-  rows.push({source:'project',projectId:project.id,task:{title,done,dueDate:project.nextStepDueDate||'',priority:project.nextStepPriority||'normal'},title,context:'Следующий шаг · '+(project.name||'Проект'),dueDate:project.nextStepDueDate||'',priority:project.nextStepPriority||'normal'});
+ const groups=includeArchived?['active','inDevelopment','onHold','completed']:['active','inDevelopment'];
+ groups.flatMap(key=>state.projects?.[key]||[]).forEach(project=>{
+  const title=String(project.nextStep||'').trim();if(!title)return;
+  const done=project.nextStepDone===true&&project.nextStepDoneFor===title,goal=(state.branches||[]).find(branch=>branch.id===project.goalId),area=goal?LIFE_AREAS.find(item=>item.id===areaForBranch(goal)):null;
+  const context=[area?.name,goal?'Цель: '+String(goal.title||'Цель').replace(/^.{1,3}/,''),'Проект: '+(project.name||'Без названия')].filter(Boolean).join(' · ')||'Проект: '+(project.name||'Без названия');
+  const task={id:'project:'+project.id,title,done,dueDate:project.nextStepDueDate||'',priority:project.nextStepPriority||'important',isPinned:!!project.nextStepPinned};
+  rows.push({source:'project',projectId:project.id,project,task,taskRef:'project:'+project.id,title,context,dueDate:task.dueDate,priority:task.priority,sphereId:area?.id||'',goalId:goal?.id||'',goalTitle:goal?.title||''});
  });
  return rows;
 }
+
+function taskRelationForRef(ref){
+ if(!ref)return null;
+ const row=collectTaskHubItems({includeArchived:true}).find(item=>item.taskRef===ref);if(!row)return null;
+ const branch=row.branch||((row.project?.goalId)?(state.branches||[]).find(item=>item.id===row.project.goalId):null),project=row.project||null;
+ const area=branch?LIFE_AREAS.find(item=>item.id===areaForBranch(branch)):null,parts=[];
+ if(area)parts.push(area.name);
+ if(branch)parts.push('Цель: '+String(branch.title||'Цель').replace(/^.{1,3}/,''));
+ if(project)parts.push('Проект: '+(project.name||'Без названия'));
+ if(row.parentTaskTitle)parts.push(row.parentTaskTitle);
+ parts.push(row.title);
+ return {row,branch,project,goal:branch,sphereName:area?.name||'',label:parts.join(' → ')};
+}
+
+function taskRelationLabel(event){
+ const ref=event?.relatedTaskRef||event?.taskRef||'',relation=taskRelationForRef(ref);
+ if(relation)return relation.label;
+ return [event?.relatedSphereName,event?.relatedGoalTitle,event?.relatedProjectTitle,event?.relatedTaskTitle].filter(Boolean).join(' → ');
+}
+
+function renderEventTaskOptions(selectedValue){
+ const select=document.getElementById('eventRelatedTask');if(!select)return;
+ const keep=selectedValue===undefined?select.value:selectedValue,rows=collectTaskHubItems().sort((a,b)=>a.context.localeCompare(b.context,'ru')||a.title.localeCompare(b.title,'ru'));
+ const options=rows.map(row=>'<option value="'+esc(row.taskRef)+'">'+esc(row.context+' → '+row.title+(row.task.done?' · выполнено':''))+'</option>').join('');
+ select.innerHTML='<option value="">Без привязки</option>'+options;
+ select.value=rows.some(row=>row.taskRef===keep)?keep:'';
+}
+
+function openTaskByRef(ref){
+ const row=collectTaskHubItems().find(item=>item.taskRef===ref);
+ if(!row){toast('Эта задача больше не отображается в активном списке. Проверь архив цели или проекта.');return}
+ taskHubFilter='all';goto('tasks');renderTasks();
+ requestAnimationFrame(()=>{
+  const target=[...document.querySelectorAll('#taskHubList .task-hub-row')].find(item=>item.dataset.taskRef===ref);
+  if(!target)return;
+  target.scrollIntoView({behavior:'smooth',block:'center'});target.classList.add('is-linked-target');
+  window.setTimeout(()=>target.classList.remove('is-linked-target'),2400);
+ });
+}
+
+function openCalendarForTask(ref){
+ const row=collectTaskHubItems().find(item=>item.taskRef===ref);if(!row){toast('Задача больше не найдена');return}
+ goto('calendar');renderEventTaskOptions(ref);
+ const select=document.getElementById('eventRelatedTask');if(select)select.value=ref;
+ document.getElementById('eventTitle')?.focus();toast('Задача связана с новым событием. Укажи дату и время.');
+}
+
 function formatTaskDueDate(value){
  if(!value)return 'Без срока';
  const date=new Date(String(value).slice(0,10)+'T00:00:00');
@@ -2108,10 +2219,11 @@ function renderTasks(){
   return;
  }
  host.innerHTML=visible.map(row=>{
-  const attrs='data-task-source="'+row.source+'"'+(row.index!==undefined?' data-task-index="'+row.index+'"':'')+(row.branchId?' data-task-branch="'+esc(row.branchId)+'"':'')+(row.projectId?' data-task-project="'+esc(row.projectId)+'"':'')+(row.subIndex!==undefined?' data-task-sub="'+row.subIndex+'"':'');
+  const attrs='data-task-ref="'+esc(row.taskRef)+'" data-task-source="'+row.source+'"'+(row.index!==undefined?' data-task-index="'+row.index+'"':'')+(row.branchId?' data-task-branch="'+esc(row.branchId)+'"':'')+(row.projectId?' data-task-project="'+esc(row.projectId)+'"':'')+(row.subIndex!==undefined?' data-task-sub="'+row.subIndex+'"':'');
   const due=esc(formatTaskDueDate(row.dueDate)),priority=row.priority==='urgent'?'Срочно':row.priority==='important'?'Важно':'Обычный';
   const editControls='<details class="task-hub-edit"><summary>Изменить</summary><div class="task-hub-edit-fields"><label>Срок<input type="date" '+attrs+' data-task-field="dueDate" value="'+esc(row.dueDate||'')+'"></label><label>Приоритет<select '+attrs+' data-task-field="priority"><option value="normal" '+((row.priority||'normal')==='normal'?'selected':'')+'>Обычный</option><option value="important" '+(row.priority==='important'?'selected':'')+'>Важный</option><option value="urgent" '+(row.priority==='urgent'?'selected':'')+'>Срочный</option></select></label></div></details>';
-  return '<article class="task-hub-row '+(row.task.done?'is-done':'')+'"><label class="task-hub-check"><input type="checkbox" '+(row.task.done?'checked':'')+' '+attrs+' aria-label="Отметить задачу выполненной"><span class="task-hub-copy"><b>'+esc(row.title)+'</b><small>'+esc(row.context)+'</small></span></label><span class="task-hub-meta"><small class="task-hub-due '+(row.dueDate&&row.dueDate<localISODate()&&!row.task.done?'is-overdue':'')+'">'+due+'</small><small class="task-hub-priority priority-'+(row.priority||'normal')+'">'+priority+'</small>'+editControls+'</span><span class="task-hub-state">'+(row.task.done?'Готово':'К выполнению')+'</span></article>';
+  const linkedEvents=(state.events||[]).filter(event=>event.relatedTaskRef===row.taskRef);const eventSummary=linkedEvents.length?'<small class="task-hub-events">В календаре: '+esc(linkedEvents.map(event=>event.title||'Событие').slice(0,2).join(', '))+(linkedEvents.length>2?' и ещё '+(linkedEvents.length-2):'')+'</small>':'';
+  return '<article class="task-hub-row '+(row.task.done?'is-done':'')+'"><label class="task-hub-check"><input type="checkbox" '+(row.task.done?'checked':'')+' '+attrs+' aria-label="Отметить задачу выполненной"><span class="task-hub-copy"><b>'+esc(row.title)+'</b><small>'+esc(row.context)+'</small>'+eventSummary+'</span></label><span class="task-hub-meta"><small class="task-hub-due '+(row.dueDate&&row.dueDate<localISODate()&&!row.task.done?'is-overdue':'')+'">'+due+'</small><small class="task-hub-priority priority-'+(row.priority||'normal')+'">'+priority+'</small>'+editControls+'</span><span class="task-hub-state">'+(row.task.done?'Готово':'К выполнению')+'</span><button type="button" class="task-hub-plan-event" data-task-plan-event="'+esc(row.taskRef)+'">＋ Событие</button></article>';
  }).join('');
 }
 document.getElementById('taskHubForm')?.addEventListener('submit',event=>{
@@ -2157,7 +2269,7 @@ document.getElementById('taskHubList')?.addEventListener('change',event=>{
  }
  if(save()){renderTasks();renderSmartFocus();renderMap();renderProjects()}
 });
-document.getElementById('taskHubList')?.addEventListener('click',()=>{});
+document.getElementById('taskHubList')?.addEventListener('click',event=>{const button=event.target.closest('[data-task-plan-event]');if(button)openCalendarForTask(button.dataset.taskPlanEvent)});
 document.getElementById('taskHubSearch')?.addEventListener('input',renderTasks);
 document.querySelectorAll('[data-task-filter]').forEach(button=>button.addEventListener('click',()=>{
  taskHubFilter=button.dataset.taskFilter;
@@ -2190,10 +2302,11 @@ document.getElementById('calendarEventForm').onsubmit=e=>{
  const title=document.getElementById('eventTitle').value.trim(),detail=document.getElementById('eventDetail').value.trim(),start=document.getElementById('eventStart').value,end=document.getElementById('eventEnd').value,allDay=!!eventAllDayToggle?.checked;
  if(!title||!start||(!allDay&&!end)){toast(allDay?'Заполни название и дату события':'Заполни название, начало и окончание события');return}
  if(!allDay&&new Date(end)<new Date(start)){toast('Окончание не может быть раньше начала');return}
- const eventItem={id:'ev'+Date.now(),title,detail,start:allDay?'':start,end:allDay?'':end,date:start,allDay,target:'local',createdAt:Date.now()};
+ const relatedTaskRef=document.getElementById('eventRelatedTask')?.value||'',relation=relatedTaskRef?taskRelationForRef(relatedTaskRef):null;
+ const eventItem={id:'ev'+Date.now(),title,detail,start:allDay?'':start,end:allDay?'':end,date:start,allDay,target:'local',createdAt:Date.now(),relatedTaskRef:relatedTaskRef||'',relatedTaskTitle:relation?.row.title||'',relatedGoalId:relation?.goal?.id||'',relatedGoalTitle:relation?.goal?.title||'',relatedProjectId:relation?.project?.id||'',relatedProjectTitle:relation?.project?.name||'',relatedSphereId:relation?.goal?areaForBranch(relation.goal):'',relatedSphereName:relation?.sphereName||''};
  state.events.push(eventItem);
  if(!save()){state.events=state.events.filter(item=>item!==eventItem);return}
- document.getElementById('calendarEventForm').reset();syncCalendarAllDay();renderEvents();toast('Событие сохранено');
+ document.getElementById('calendarEventForm').reset();syncCalendarAllDay();renderEventTaskOptions('');renderEvents();toast('Событие сохранено');
 };
 for(const id of ['googleConnect','saveGoogleClient','googleRefresh']){const button=document.getElementById(id);if(button){button.disabled=true;button.title='Синхронизация Google Calendar пока не подключена';}}
 const googleStatus=document.getElementById('googleStatus');if(googleStatus)googleStatus.textContent='Доступен локальный календарь';
@@ -2232,7 +2345,7 @@ document.getElementById('clearNote').onclick=()=>{voiceInput.value='';voiceInput
 
 document.body.addEventListener('click',e=>{const trigger=e.target.closest('[data-open-wish]');if(trigger){e.preventDefault();e.stopPropagation();openWishPlan(Number(trigger.dataset.openWish))}});
 document.body.addEventListener('click',e=>{const trigger=e.target.closest('[data-open-event]');if(trigger){e.preventDefault();e.stopPropagation();openEventDetail(Number(trigger.dataset.openEvent))}});
-document.getElementById('closeEventDetail').onclick=closeEventDetail;document.getElementById('closeEventDetailBottom').onclick=closeEventDetail;document.getElementById('eventDetailModal').addEventListener('click',e=>{if(e.target.id==='eventDetailModal')closeEventDetail()});
+document.getElementById('closeEventDetail').onclick=closeEventDetail;document.getElementById('closeEventDetailBottom').onclick=closeEventDetail;document.getElementById('eventDetailOpenTask').onclick=()=>{const ref=activeEventTaskRef;closeEventDetail();if(ref)openTaskByRef(ref)};document.getElementById('eventDetailModal').addEventListener('click',e=>{if(e.target.id==='eventDetailModal')closeEventDetail()});
 document.getElementById('closeWishPlan').onclick=closeWishPlan;
 document.getElementById('closeWishPlanBottom').onclick=closeWishPlan;
 document.getElementById('wishPlanModal').addEventListener('click',e=>{if(e.target.id==='wishPlanModal')closeWishPlan()});
@@ -2268,6 +2381,7 @@ document.getElementById('fileInput').onchange=async e=>{
  }catch(err){console.error('LIFE SPACE import error',err);toast('Не удалось прочитать резервную копию')}
  finally{e.target.value=''}
 };
+if(ensureTaskIds())save();
 renderAll();
 activateMapTab(state.uiSettings?.mapTab||'wheel');
 if(state.lifeNavigator?.city){const cityField=document.getElementById('lifeWeatherCity');if(cityField)cityField.value=state.lifeNavigator.city;if(Number.isFinite(Number(state.lifeNavigator.latitude))&&Number.isFinite(Number(state.lifeNavigator.longitude)))loadLifeWeather();else resolveLifeWeatherCity(state.lifeNavigator.city).then(loadLifeWeather).catch(error=>console.warn('Saved weather city could not be resolved:',error));}if(state.uiSettings?.financePrivacy)document.getElementById("page-finance").classList.add("privacy-on");document.getElementById("toggleFinancePrivacy").textContent=state.uiSettings?.financePrivacy?"Показать суммы":"Скрыть суммы";
