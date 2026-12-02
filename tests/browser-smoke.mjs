@@ -44,12 +44,22 @@ try {
   const count = await nav.count();
   if (count !== 7) throw new Error(`Expected 7 navigation links, found ${count}`);
 
-  const targets = await nav.evaluateAll(buttons => [...new Set(buttons.map(button => button.dataset.page))]);
+  const targets = await nav.evaluateAll(buttons => buttons.map(button => button.dataset.page));
+  const expectedPrimary = ['overview','map','calendar','finance','notes','journal','about'];
+  if (JSON.stringify(targets) !== JSON.stringify(expectedPrimary)) throw new Error(`Primary navigation order is incorrect: ${JSON.stringify(targets)}`);
   for (const target of targets) {
     await page.locator(`.sidebar-navigation .nav button[data-page="${target}"]`).first().click();
     await page.locator(`#page-${target}`).waitFor({ state: 'visible' });
     if (await page.locator('.page.active').count() !== 1) throw new Error(`More than one page active after opening ${target}`);
     if (await page.locator('.sidebar-navigation .nav button.active').count() !== 1) throw new Error(`Navigation active state is ambiguous after opening ${target}`);
+  }
+
+  await page.locator('#homeLogo').click();
+  for (const target of ['tasks','projects','wishes','health','relationships','inner','stats','archive']) {
+    await page.locator(`.overview-toolbox-grid button[data-goto="${target}"]`).click();
+    await page.locator(`#page-${target}`).waitFor({ state: 'visible' });
+    if (await page.locator('.page.active').count() !== 1) throw new Error(`Secondary tool did not open a single page: ${target}`);
+    await page.locator('#homeLogo').click();
   }
 
   await page.locator('.sidebar-navigation .nav button[data-page="finance"]').click();
@@ -125,6 +135,8 @@ try {
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').projects?.active?.some(project => project.id === 'test-project' && project.nextStepDone === true));
   const activeTaskCount = await page.locator('#lifeNavTaskCount').textContent();
   if (activeTaskCount.trim() !== '3') throw new Error('Overview task count should include quick tasks, goal tasks and subtasks, but exclude the completed project step');
+  const overviewTaskTotal = await page.locator('#lifeOverviewTotals .life-overview-total').filter({ hasText: 'Активные задачи' }).locator('b').textContent();
+  if (overviewTaskTotal.trim() !== '3') throw new Error('Overview totals should use the same unified active-task count');
 
   await page.locator('.overview-toolbox-grid button[data-goto="tasks"]').click();
   await page.locator('#page-tasks').waitFor({ state: 'visible' });
