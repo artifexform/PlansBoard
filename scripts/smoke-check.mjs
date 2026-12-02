@@ -26,7 +26,7 @@ assert.ok(html.includes('id="healthVitaminForm"') && html.includes('id="healthFo
 for (const id of ['taskHubForm','taskHubInput','taskHubDueDate','taskHubPriority','taskHubList','taskHubSearch','taskHubSummary']) {
   assert.ok(html.includes('id="' + id + '"'), 'Task hub control missing: ' + id);
 }
-for (const token of ['function collectTaskHubItems()', 'function formatTaskDueDate(', 'function renderTasks()', "taskHubFilter='active'", "renderTasks();renderOverview()", "items.slice(0,3)"]) {
+for (const token of ['function collectTaskHubItems(', 'function formatTaskDueDate(', 'function renderTasks()', "taskHubFilter='active'", "renderTasks();renderOverview()", "items.slice(0,3)"]) {
   assert.ok(js.includes(token), 'Task hub implementation missing: ' + token);
 }
 assert.ok(js.includes("document.getElementById('taskHubList')?.addEventListener('change'") && js.includes("data-task-field"), 'Task completion and editing handlers missing');
