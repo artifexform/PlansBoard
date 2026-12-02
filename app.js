@@ -1617,8 +1617,12 @@ function renderArchive(){
   });
   goalHost.querySelectorAll('[data-archive-open-goal]').forEach(button=>button.onclick=()=>goto('map'));
  }
- const done=allItems().filter(item=>item.done);
- if(taskHost)taskHost.innerHTML=done.length?done.map(item=>'<div class="list-row"><span><b>'+esc(item.title)+'</b><small>'+esc(item.branch.title)+'</small></span><span class="pill">Выполнено</span></div>').join(''):'Здесь появятся отмеченные выполненными задачи.';
+ const completedSteps=[];
+ (state.branches||[]).forEach(branch=>(branch.items||[]).forEach(item=>{
+  if(item.done)completedSteps.push({title:item.title||'Задача',context:goalDisplayTitle(branch.title||'Цель')});
+  (item.subtasks||[]).forEach(sub=>{if(sub&&typeof sub==='object'&&sub.done)completedSteps.push({title:sub.title||'Подзадача',context:goalDisplayTitle(branch.title||'Цель')+' · '+(item.title||'Задача')})});
+ }));
+ if(taskHost)taskHost.innerHTML=completedSteps.length?completedSteps.map(item=>'<div class="list-row"><span><b>'+esc(item.title)+'</b><small>'+esc(item.context)+'</small></span><span class="pill">Выполнено</span></div>').join(''):'Здесь появятся отмеченные выполненными задачи и подзадачи.';
 }
 let genealogyHealthRevealed=false;
 function genealogyConfidenceBadge(confidence){
