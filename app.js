@@ -831,7 +831,7 @@ function renderSmartFocus(){
 
 function renderOnboardingStart(){
  const panel=document.getElementById('onboardingStart');if(!panel)return;
- const hasData=(state.branches||[]).length||(state.quickTasks||[]).length||(state.events||[]).length||(state.notes||[]).length||(state.wishes||[]).length||(state.journal||[]).length||(state.transactions||[]).length||['active','inDevelopment','onHold','completed'].some(key=>(state.projects?.[key]||[]).length>0);
+ const hasData=(state.branches||[]).length||(state.quickTasks||[]).length||(state.events||[]).length||(state.notes||[]).length||(state.wishes||[]).length||(state.journal||[]).length||(state.transactions||[]).length||(state.health?.vitamins||[]).length||(state.health?.medicalArchive||[]).length||(state.health?.practices||[]).length||(state.health?.microbiota?.foods||[]).length||(state.health?.microbiota?.probiotics||[]).length||Object.values(state.about||{}).some(value=>String(value||'').trim())||['active','inDevelopment','onHold','completed'].some(key=>(state.projects?.[key]||[]).length>0);
  panel.hidden=!!hasData;
  panel.querySelectorAll('[data-onboarding-go]').forEach(button=>button.onclick=()=>{
   const destination=button.dataset.onboardingGo;goto(destination);
