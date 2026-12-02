@@ -297,6 +297,11 @@ try {
   await page.locator('#archiveGoalsList').getByText('Проверочная цель').waitFor({ state: 'visible' });
   await page.locator('#archiveList').getByText('Этап цели').waitFor({ state: 'visible' });
   await page.locator('#archiveList').getByText('Подзадача цели').waitFor({ state: 'visible' });
+  await page.evaluate(() => { state.branches.find(item => item.id === 'test-goal').archived = true; save(); });
+  const restoreGoal = page.locator('#archiveGoalsList [data-archive-restore-goal="test-goal"]');
+  await restoreGoal.waitFor({ state: 'visible' });
+  await restoreGoal.click();
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').branches?.some(goal => goal.id === 'test-goal' && goal.archived === false));
   await page.locator('.sidebar-navigation .nav button[data-page="map"]').click();
   await page.locator('[data-map-tab="wheel"]').click();
   await page.locator('#wheelPanel').waitFor({ state: 'visible' });
