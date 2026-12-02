@@ -941,7 +941,7 @@ const renderGoal=branch=>{
  const progress=units?Math.round(done/units*100):0;
  return `<section class="goal-card">
   <div class="goal-heading">
-   <span class="goal-heading-main"><button type="button" class="goal-title-link" data-goto="map" title="Открыть Mind Map"><span class="goal-title">${esc(branch.title.replace(/^.{1,3}/,''))}</span></button><span class="goal-meta">${done} из ${units} шагов · ${progress}%</span><span class="goal-progress"><i style="width:${progress}%"></i></span></span>
+   <span class="goal-heading-main"><button type="button" class="goal-title-link" data-goto="map" title="Открыть Mind Map"><span class="goal-title">${esc(cleanGoalTitle(branch.title))}</span></button><span class="goal-meta">${done} из ${units} шагов · ${progress}%</span><span class="goal-progress"><i style="width:${progress}%"></i></span></span>
    <button type="button" class="goal-chevron-button" data-goal-toggle="${esc(branch.id)}" aria-expanded="${isOpen}" aria-label="Показать шаги"><span class="goal-chevron">⌄</span></button>
   </div>
   <div class="goal-task-list" data-goal-tasks="${esc(branch.id)}" ${isOpen?"":"hidden"}>
@@ -1113,7 +1113,7 @@ function renderLifeOverviewDashboard(){
  if(feed){
   const entries=[];
   LIFE_AREAS.forEach(a=>{
-   all.filter(b=>areaForBranch(b)===a.id&&!b.archived&&!lifeBranchCompleted(b)).forEach(b=>entries.push({sphere:a.name,type:'ЦЕЛЬ',title:b.title.replace(/^.{1,3}/,''),area:a.id}));
+   all.filter(b=>areaForBranch(b)===a.id&&!b.archived&&!lifeBranchCompleted(b)).forEach(b=>entries.push({sphere:a.name,type:'ЦЕЛЬ',title:cleanGoalTitle(b.title),area:a.id}));
    (state.wishes||[]).filter(w=>wishAreaFor(w)===a.id).forEach(w=>entries.push({sphere:a.name,type:'ЖЕЛАНИЕ',title:w,area:a.id}));
   });
   feed.innerHTML='<div class="life-overview-feed-title"><b>Цели и желания по всем сферам</b><span>'+entries.length+' записей</span></div>'+(entries.length?entries.map(e=>'<button type="button" class="life-overview-feed-item" data-feed-area="'+e.area+'"><span class="life-overview-feed-type">'+e.type+'</span><span class="life-overview-feed-name">'+esc(e.title)+'</span><small>'+e.sphere+'</small></button>').join(''):'<p class="muted small">Пока нет целей и желаний. Добавь их в подходящей сфере.</p>');
@@ -2019,7 +2019,7 @@ function updateProjectGoalContext(){
  const branch=(state.branches||[]).find(item=>item.id===select.value);
  if(!branch){host.textContent='Свяжи проект с целью, чтобы видеть его место в общей системе. Жизненная сфера определяется самой целью.';return}
  const area=LIFE_AREAS.find(item=>item.id===areaForBranch(branch));
- host.textContent=(area?'Жизненная сфера: '+area.name+'. ':'')+'Проект связан с целью «'+String(branch.title||'Цель').replace(/^.{1,3}/,'')+'».';
+ host.textContent=(area?'Жизненная сфера: '+area.name+'. ':'')+'Проект связан с целью «'+cleanGoalTitle(branch.title)+'».';
 }
 
 function renderProjects(){
@@ -2105,6 +2105,8 @@ projectsPage?.addEventListener('submit',e=>{
 /* Unified task hub: one view over existing quick tasks and goal tasks.
    Source records remain in their original collections to preserve compatibility. */
 let taskHubFilter='active';
+function cleanGoalTitle(value){return String(value||'Цель').trim().replace(/^\d{1,3}\s*(?:[·.)-]\s*)?/,'').trim()||'Цель'}
+
 function collectTaskHubItems(options={}){
  const includeArchived=!!options.includeArchived,rows=[];
  (state.quickTasks||[]).forEach((task,index)=>{
@@ -2112,7 +2114,7 @@ function collectTaskHubItems(options={}){
   rows.push({source:'quick',index,task,taskRef:'quick:'+task.id,title:task.title||'Без названия',context:'Личная задача',dueDate:task.dueDate||'',priority:task.priority||'normal'});
  });
  (state.branches||[]).filter(branch=>includeArchived||!branch.archived).forEach(branch=>{
-  const area=LIFE_AREAS.find(item=>item.id===areaForBranch(branch)),goalTitle=String(branch.title||'Цель').replace(/^.{1,3}/,''),goalContext=[area?.name,'Цель: '+goalTitle].filter(Boolean).join(' · ');
+  const area=LIFE_AREAS.find(item=>item.id===areaForBranch(branch)),goalTitle=cleanGoalTitle(branch.title),goalContext=[area?.name,'Цель: '+goalTitle].filter(Boolean).join(' · ');
   (branch.items||[]).forEach((task,index)=>{
    if(!task||typeof task!=='object')return;
    const taskTitle=task.title||'Без названия';
@@ -2127,7 +2129,7 @@ function collectTaskHubItems(options={}){
  groups.flatMap(key=>state.projects?.[key]||[]).forEach(project=>{
   const title=String(project.nextStep||'').trim();if(!title)return;
   const done=project.nextStepDone===true&&project.nextStepDoneFor===title,goal=(state.branches||[]).find(branch=>branch.id===project.goalId),area=goal?LIFE_AREAS.find(item=>item.id===areaForBranch(goal)):null;
-  const context=[area?.name,goal?'Цель: '+String(goal.title||'Цель').replace(/^.{1,3}/,''),'Проект: '+(project.name||'Без названия')].filter(Boolean).join(' · ')||'Проект: '+(project.name||'Без названия');
+  const context=[area?.name,goal?'Цель: '+cleanGoalTitle(goal.title),'Проект: '+(project.name||'Без названия')].filter(Boolean).join(' · ')||'Проект: '+(project.name||'Без названия');
   const task={id:'project:'+project.id,title,done,dueDate:project.nextStepDueDate||'',priority:project.nextStepPriority||'important',isPinned:!!project.nextStepPinned};
   rows.push({source:'project',projectId:project.id,project,task,taskRef:'project:'+project.id,title,context,dueDate:task.dueDate,priority:task.priority,sphereId:area?.id||'',goalId:goal?.id||'',goalTitle:goal?.title||''});
  });
