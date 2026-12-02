@@ -977,7 +977,7 @@ function renderSmartFocus(){
  if(moonIcon)moonIcon.textContent=moon.icon;
  if(moonPhase)moonPhase.textContent=moon.name;
  const todayKey=localDateKey(today);
- const todayEvents=(state.events||[]).map((event,index)=>({event,index,date:smartItemDate(event.start||event.date)})).filter(row=>row.date&&localDateKey(row.date)===todayKey).sort((a,b)=>a.date-b.date);
+ const todayEvents=(state.events||[]).map((event,index)=>({event,index,date:smartItemDate(event.start||event.date)})).filter(row=>row.date&&localDateKey(row.date)===todayKey&&!isDiaryOnlyEventTitle(row.event.title)).sort((a,b)=>a.date-b.date);
  const eventHost=document.getElementById('smartTodayEvent');
  if(eventHost)eventHost.innerHTML=todayEvents.length?todayEvents.map(({event})=>{
   const raw=String(event.start||event.date||''),time=raw.length>=16&&(raw[10]==='T'||raw[10]===' ')?raw.slice(11,16):'';
@@ -1083,10 +1083,15 @@ function renderLifeNavigatorSummary(){
  if(goalCount)goalCount.textContent=String(activeGoals);
 }
 
+function isDiaryOnlyEventTitle(title){
+ const value=String(title||'').trim().toLocaleLowerCase('ru-RU').replace(/[.!?…]+$/,'').replace(/\s+/g,' ');
+ return /^(?:я\s+)?(?:отдохнула|отдохнул|отдыхала|отдыхал|отдых|дневник|запись в дневник|заметка|мысль|чувствую себя|как я себя чувствую|состояние)$/.test(value);
+}
 function renderWeekAgenda(){
  const host=document.getElementById('overviewWeekList');if(!host)return;
  const now=new Date(),todayStart=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
  const rows=(state.events||[]).map((event,index)=>{
+  if(isDiaryOnlyEventTitle(event.title))return null;
   const raw=event.allDay?(event.date||event.start||''):(event.start||event.date||''),date=smartItemDate(raw);
   if(!date)return null;
   const dayStart=new Date(date.getFullYear(),date.getMonth(),date.getDate()).getTime(),dayOffset=Math.round((dayStart-todayStart)/86400000);
@@ -2640,7 +2645,7 @@ document.getElementById('eventEditCancel')?.addEventListener('click',resetCalend
 document.getElementById('calendarEventForm').onsubmit=e=>{
  e.preventDefault();
  const title=document.getElementById('eventTitle').value.trim(),detail=document.getElementById('eventDetail').value.trim(),start=document.getElementById('eventStart').value,end=document.getElementById('eventEnd').value,allDay=!!eventAllDayToggle?.checked;
- if(!title||!start||(!allDay&&!end)){toast(allDay?'Заполни название и дату события':'Заполни название, начало и окончание события');return}
+ if(isDiaryOnlyEventTitle(title)){const journalInput=document.getElementById('journalInput');if(journalInput)journalInput.value=[title,detail].filter(Boolean).join(' — ');goto('journal');toast('Эта запись относится к дневнику. Сохрани её в разделе «Дневник состояния».');return}if(!title||!start||(!allDay&&!end)){toast(allDay?'Заполни название и дату события':'Заполни название, начало и окончание события');return}
  if(!allDay&&new Date(end)<new Date(start)){toast('Окончание не может быть раньше начала');return}
  const relatedTaskRef=document.getElementById('eventRelatedTask')?.value||'',relation=relatedTaskRef?taskRelationForRef(relatedTaskRef):null;
  const previous=editingEventIndex!==null?state.events[editingEventIndex]:null;
@@ -2730,7 +2735,24 @@ document.getElementById('fileInput').onchange=async e=>{
  }catch(err){console.error('LIFE SPACE import error',err);toast('Не удалось прочитать резервную копию')}
  finally{e.target.value=''}
 };
-if(ensureTaskIds()||vehiclePurchaseMonthFixed)save();
+function moveDiaryOnlyEventsToJournal(){
+ const events=Array.isArray(state.events)?state.events:[],journal=Array.isArray(state.journal)?state.journal:[];
+ const candidates=events.filter(event=>isDiaryOnlyEventTitle(event?.title)&&!journal.some(entry=>entry.migratedFromEventId&&entry.migratedFromEventId===event.id));
+ if(!candidates.length)return false;
+ const backupKey='milana_life_space_diary_event_migration_backup_v1';
+ try{if(!localStorage.getItem(backupKey))localStorage.setItem(backupKey,JSON.stringify({savedAt:Date.now(),state:structuredClone(state)}));}
+ catch(error){console.warn('Diary event migration skipped: backup could not be saved',error);return false}
+ const migrated=candidates.map(event=>{
+  const raw=String(event.start||event.date||''),date=raw.slice(0,10),parsed=date?new Date(date+'T12:00:00'):new Date();
+  const diaryText=[String(event.title||'').trim(),String(event.detail||event.description||event.notes||'').trim()].filter(Boolean).join(' — ');
+  return {id:'journal-from-'+String(event.id||Date.now()),migratedFromEventId:event.id||'',mood:'Запись из календаря',energy:null,text:diaryText,date:parsed.toLocaleDateString('ru-RU'),createdAt:Number(event.createdAt)||parsed.getTime(),wheelScores:{...(state.wheelScores||{})}};
+ });
+ state.journal.unshift(...migrated);
+ state.events=events.filter(event=>!candidates.includes(event));
+ return true;
+}
+const diaryEventsMoved=moveDiaryOnlyEventsToJournal();
+if(ensureTaskIds()||vehiclePurchaseMonthFixed||diaryEventsMoved)save();
 renderAll();
 if(ONE_PAGE_MODE){
  renderTasks();renderEvents();renderArchive();renderProjects();renderRelationships();renderHealth();renderInnerCore();renderGenealogy();drawMap();renderJournal();
