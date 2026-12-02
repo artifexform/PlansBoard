@@ -42,7 +42,7 @@ try {
 
   const nav = page.locator('.sidebar-navigation .nav button[data-page]');
   const count = await nav.count();
-  if (count !== 15) throw new Error(`Expected 15 navigation links, found ${count}`);
+  if (count !== 7) throw new Error(`Expected 7 navigation links, found ${count}`);
 
   const targets = await nav.evaluateAll(buttons => [...new Set(buttons.map(button => button.dataset.page))]);
   for (const target of targets) {
