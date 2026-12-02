@@ -2739,8 +2739,8 @@ function moveDiaryOnlyEventsToJournal(){
  const events=Array.isArray(state.events)?state.events:[],journal=Array.isArray(state.journal)?state.journal:[];
  const candidates=events.filter(event=>isDiaryOnlyEventTitle(event?.title)&&!journal.some(entry=>entry.migratedFromEventId&&entry.migratedFromEventId===event.id));
  if(!candidates.length)return false;
- const backupKey='milana_life_space_diary_event_migration_backup_v1';
- try{if(!localStorage.getItem(backupKey))localStorage.setItem(backupKey,JSON.stringify({savedAt:Date.now(),state:structuredClone(state)}));}
+ const backupKey='milana_life_space_diary_event_migration_backup_v1_'+Date.now();
+ try{localStorage.setItem(backupKey,JSON.stringify({savedAt:Date.now(),state:structuredClone(state)}));}
  catch(error){console.warn('Diary event migration skipped: backup could not be saved',error);return false}
  const migrated=candidates.map(event=>{
   const raw=String(event.start||event.date||''),date=raw.slice(0,10),parsed=date?new Date(date+'T12:00:00'):new Date();
