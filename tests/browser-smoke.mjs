@@ -126,7 +126,7 @@ try {
   const activeTaskCount = await page.locator('#lifeNavTaskCount').textContent();
   if (activeTaskCount.trim() !== '3') throw new Error('Overview task count should include quick tasks, goal tasks and subtasks, but exclude the completed project step');
 
-  await page.locator('.sidebar-navigation .nav button[data-page="tasks"]').click();
+  await page.locator('[data-goto="tasks"]').click();
   await page.locator('#page-tasks').waitFor({ state: 'visible' });
   const datedTask = 'Проверка срока и приоритета';
   const tomorrow = await localDate(1);
@@ -161,7 +161,8 @@ try {
     return state.projects?.active?.some(project => project.id === 'test-project' && project.nextStepDone === true);
   });
 
-  await page.locator('.sidebar-navigation .nav button[data-page="projects"]').click();
+  await page.locator('#homeLogo').click();
+  await page.locator('[data-goto="projects"]').click();
   const linkedProject = page.locator('#activeProjectsList .project-card').filter({ hasText: 'Проверочный проект' });
   const linkedProjectText = await linkedProject.locator('.project-linked-goal').textContent();
   if (!linkedProjectText.includes('Жизненная сфера:') || !linkedProjectText.includes('Проверочная цель')) throw new Error('Project card should show its life-sphere and goal relationship without duplicate labels');
