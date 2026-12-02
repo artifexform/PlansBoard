@@ -6,22 +6,16 @@
 <script>
 /* Immediate service-worker update check before loading the application. */
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js?v=life-20261202-1005', {scope:'./', updateViaCache:'none'})
+  navigator.serviceWorker.register('./sw.js?v=life-20261202-1006', {scope:'./', updateViaCache:'none'})
     .then(registration => registration.update())
     .catch(() => {});
 }
 </script>
 <title>MILANA · LIFE SPACE</title>
-<link rel="stylesheet" href="style.css?v=life-20261202-1005">
+<link rel="stylesheet" href="style.css?v=life-20261202-1006">
 </head>
 <body>
-<div id="diagnostic-version-banner" style="display:none;position:fixed;inset:0 0 auto 0;z-index:2147483647;background:#d60000;color:#fff;text-align:center;font:900 clamp(28px,5vw,64px)/1.2 Arial,sans-serif;padding:24px 12px;box-shadow:0 8px 30px rgba(0,0,0,.45);border:8px solid #fff;box-sizing:border-box;pointer-events:none;">СТАРЫЙ HTML УДАЛЕН!</div>
-<script>
-if(new URLSearchParams(window.location.search).get('diagnostic')==='1'){
- const banner=document.getElementById('diagnostic-version-banner');
- if(banner)banner.style.display='block';
-}
-</script>
+
 
 <div class="app">
 <aside class="sidebar">
@@ -41,36 +35,10 @@ if(new URLSearchParams(window.location.search).get('diagnostic')==='1'){
   <div class="smart-date-block"><div class="eyebrow">СЕГОДНЯ</div><time id="smartTodayDate">Загружаем дату…</time></div>
   <div class="smart-weather-block"><span id="smartWeatherIcon" aria-hidden="true">☁️</span><div><b id="smartWeatherTemp">Погода загружается</b><small id="smartWeatherPressure">Город не выбран</small></div></div>
   <div class="smart-moon-block"><span id="smartMoonIcon" aria-hidden="true">🌙</span><div><b id="smartMoonPhase">Фаза Луны</b><small>Лунный цикл</small></div></div>
- </div><div class="top-actions"><button class="btn" type="button" id="headerNotesBtn" aria-haspopup="dialog" aria-controls="headerNotesDialog">Заметки</button><button class="btn" type="button" id="headerExpenseBtn" aria-haspopup="dialog" aria-controls="headerExpenseDialog">Расходы</button><button class="btn primary" id="quickAdd" type="button" aria-haspopup="dialog" aria-controls="headerQuickAddDialog"><img class="ui-action-icon" src="images/01_add.png" alt="">Быстрая запись</button><button class="btn legacy-data-action" id="exportBtn"><img class="ui-action-icon" src="images/05_export.png" alt="">Экспорт данных</button><button class="btn legacy-data-action" id="importBtn"><img class="ui-action-icon" src="images/08_import.png" alt="">Импорт</button></div></header>
-<dialog class="header-quick-dialog" id="headerNotesDialog" aria-labelledby="headerNotesTitle">
- <form id="headerQuickNoteForm">
-  <div class="header-dialog-top"><div><div class="eyebrow">ИДЕИ И ЗАМЕТКИ</div><h2 id="headerNotesTitle">Быстрая заметка</h2></div><button class="header-dialog-close" type="button" data-close-header-dialog aria-label="Закрыть">×</button></div>
-  <label for="headerQuickNoteText">Запиши мысль, чтобы не потерять</label>
-  <textarea id="headerQuickNoteText" rows="5" maxlength="2000" placeholder="Что хочется отметить о своём состоянии или дне…" required></textarea>
-  <div class="header-dialog-actions"><button class="btn" type="button" data-close-header-dialog>Отмена</button><button class="btn primary" type="submit">Сохранить в дневник</button></div>
- </form>
-</dialog>
-<dialog class="header-quick-dialog" id="headerExpenseDialog" aria-labelledby="headerExpenseTitle">
- <form id="headerQuickExpenseForm">
-  <div class="header-dialog-top"><div><div class="eyebrow">ФИНАНСЫ</div><h2 id="headerExpenseTitle">Быстрый расход</h2></div><button class="header-dialog-close" type="button" data-close-header-dialog aria-label="Закрыть">×</button></div>
-  <div class="header-dialog-grid">
-   <div class="field"><label for="headerQuickExpenseAmount">Сумма, ₽</label><input id="headerQuickExpenseAmount" type="number" min="0.01" step="0.01" placeholder="0" required></div>
-   <div class="field"><label for="headerQuickExpenseDate">Дата</label><input id="headerQuickExpenseDate" type="date" required></div>
-   <div class="field"><label for="headerQuickExpenseCategory">Категория</label><select id="headerQuickExpenseCategory" required></select></div>
-   <div class="field"><label for="headerQuickExpenseComment">Комментарий</label><input id="headerQuickExpenseComment" maxlength="180" placeholder="Покупка, место…"></div>
-  </div>
-  <div class="header-dialog-actions"><button class="btn" type="button" data-close-header-dialog>Отмена</button><button class="btn primary" type="submit">Сохранить расход</button></div>
- </form>
-</dialog>
-<dialog class="header-quick-dialog" id="headerQuickAddDialog" aria-labelledby="headerQuickAddTitle">
- <form id="headerQuickAddForm">
-  <div class="header-dialog-top"><div><div class="eyebrow">БЫСТРАЯ ЗАПИСЬ</div><h2 id="headerQuickAddTitle">Добавить в планы</h2></div><button class="header-dialog-close" type="button" data-close-header-dialog aria-label="Закрыть">×</button></div>
-  <label for="headerQuickAddText">Что нужно сохранить?</label>
-  <textarea id="headerQuickAddText" rows="4" maxlength="240" placeholder="Задача, встреча, идея или запись в дневник…" required></textarea>
-  <div class="field"><label for="headerQuickAddType">Тип записи</label><select id="headerQuickAddType"><option value="task">Задача на сегодня</option><option value="event">Встреча / поездка / дедлайн</option><option value="idea">Идея</option><option value="journal">Запись в дневник</option><option value="journal">Запись в дневник</option><option value="expense">Описание расхода</option></select></div>
-  <div class="header-dialog-actions"><button class="btn" type="button" data-close-header-dialog>Отмена</button><button class="btn primary" type="submit">Сохранить</button></div>
- </form>
-</dialog>
+ </div><div class="top-actions"><button class="btn" type="button" id="headerNotesBtn">Заметки</button><button class="btn" type="button" id="headerExpenseBtn">Расходы</button><button class="btn primary" id="quickAdd" type="button"><img class="ui-action-icon" src="images/01_add.png" alt="">Быстрая запись</button><button class="btn legacy-data-action" id="exportBtn"><img class="ui-action-icon" src="images/05_export.png" alt="">Экспорт данных</button><button class="btn legacy-data-action" id="importBtn"><img class="ui-action-icon" src="images/08_import.png" alt="">Импорт</button></div></header>
+
+
+
 
 <div class="content">
 <section class="page active" id="page-overview">
@@ -181,7 +149,7 @@ if(new URLSearchParams(window.location.search).get('diagnostic')==='1'){
   <div class="card-title"><h3 id="eventFormHeading">Добавить событие</h3><span class="small muted">В LIFE SPACE</span></div>
   <form id="calendarEventForm" class="grid two-col">
    <div class="field"><label for="eventTitle">Название</label><input id="eventTitle" required maxlength="160" placeholder="Встреча, поездка или дедлайн"></div>
-   <div class="field"><label for="eventDetail">Детали встречи</label><input id="eventDetail" placeholder="Место, участники, подготовка к встрече"><small class="field-help">Только детали события. Мысли и дневниковые записи сохраняй в дневнике.</small></div>
+   <div class="field"><label for="eventDetail">Детали встречи</label><input id="eventDetail" placeholder="Место, участники, цель встречи"><small class="field-help">Только встречи, поездки и дедлайны. Личные мысли и записи состояния сохраняй через «Заметки».</small></div>
    <label class="calendar-all-day"><input id="eventAllDay" type="checkbox"> Событие на весь день</label>
    <div class="field"><label for="eventStart" id="eventStartLabel">Начало</label><input id="eventStart" type="datetime-local" required></div>
    <div class="field" id="eventEndField"><label for="eventEnd">Окончание</label><input id="eventEnd" type="datetime-local" required></div>
@@ -429,7 +397,7 @@ if(new URLSearchParams(window.location.search).get('diagnostic')==='1'){
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="app.js?v=life-20261202-1005" defer></script>
+<script src="app.js?v=life-20261202-1006" defer></script>
 
 <!-- Компактный обзор; полные разделы открываются через модальное окно. -->
 </body></html>
