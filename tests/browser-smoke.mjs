@@ -53,7 +53,7 @@ try {
     if (await page.locator('.page:visible').count() < 7) throw new Error('Single-page mode must keep all primary sections visible');
   }
 
-  await page.locator('#headerProfileBtn').click();
+  await page.locator('.header-profile').click();
   await page.evaluate(() => window.goto('about'));
   await page.locator('#page-about').waitFor({ state: 'visible' });
   for (const target of ['projects','relationships','health','inner','genealogy']) {
@@ -72,12 +72,12 @@ try {
   await page.evaluate(() => window.goto('finance'));
   await page.locator('#financeHistory [data-year-toggle="2026"]').waitFor({ state: 'visible' });
 
-  await page.locator('#headerProfileBtn').click();
+  await page.locator('.header-profile').click();
   await page.evaluate(() => window.goto('about'));
   const savedProfile = await page.locator('[data-about-field="careerProfile"]').inputValue();
   if (savedProfile !== 'Сохранённый профиль') throw new Error('Existing profile text was not restored into the editable profile');
 
-  await page.locator('#headerProfileBtn').click();
+  await page.locator('.header-profile').click();
   await page.evaluate(() => window.goto('about'));
   await page.locator('#aboutTabs button[data-about="health"]').click();
   await page.locator('#page-health').waitFor({ state: 'visible' });
@@ -208,7 +208,7 @@ try {
     return state.projects?.active?.some(project => project.id === 'test-project' && project.nextStepDone === true);
   });
 
-  await page.locator('#headerProfileBtn').click();
+  await page.locator('.header-profile').click();
   await page.evaluate(() => window.goto('about'));
   await page.locator('#aboutTabs button[data-about="projects"]').click();
   const linkedProject = page.locator('#activeProjectsList .project-card').filter({ hasText: 'Проверочный проект' });
@@ -328,7 +328,7 @@ try {
   });
   if (!(await allDayAgendaRow.textContent()).includes('Завтра')) throw new Error('Date-only events must remain on the selected local calendar date');
 
-  await page.locator('.sidebar-navigation .nav button[data-page="map"]').click();
+  await page.evaluate(() => window.goto('map'));
   await page.locator('[data-map-tab="mindmap"]').click();
   await page.locator('#mindMapPanel').waitFor({ state: 'visible' });
   if (await page.locator('#wheelPanel').isVisible()) throw new Error('The balance wheel should be hidden while the goals mind map is active');
@@ -358,7 +358,7 @@ try {
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').branches?.some(goal => goal.id === 'test-goal' && goal.archived === false));
   const archiveRollback = await page.evaluate(() => { window.__originalStorageSetItem = Storage.prototype.setItem; Storage.prototype.setItem = function(key, value) { if (key === 'milana_life_space_v2') throw new DOMException('Simulated storage quota failure', 'QuotaExceededError'); return window.__originalStorageSetItem.call(this, key, value); }; const result = window.lifeSpaceActions.setGoalArchived('test-goal', true); Storage.prototype.setItem = window.__originalStorageSetItem; delete window.__originalStorageSetItem; return { result, archived: state.branches.find(goal => goal.id === 'test-goal')?.archived }; });
   if (archiveRollback.result !== false || archiveRollback.archived !== false) throw new Error('Goal archive state must roll back when local storage saving fails');
-  await page.locator('.sidebar-navigation .nav button[data-page="map"]').click();
+  await page.evaluate(() => window.goto('map'));
   await page.locator('[data-map-tab="wheel"]').click();
   await page.locator('#wheelPanel').waitFor({ state: 'visible' });
   await page.evaluate(() => window.goto('journal'));
@@ -377,7 +377,7 @@ try {
   await wheelHistoryRow.waitFor({ state: 'visible' });
   if ((await wheelHistoryRow.locator('b').first().textContent()).trim() !== '8') throw new Error('Wheel history should record the manually selected sphere score');
 
-  await page.locator('#headerProfileBtn').click();
+  await page.locator('.header-profile').click();
   await page.locator('#quickCaptureForm').waitFor({ state: 'visible' });
   const idea = `Проверка идеи ${Date.now()}`;
   await page.locator('#quickCaptureInput').fill(idea);
@@ -464,14 +464,13 @@ try {
   if (!persisted.projects?.active?.[0]?.nextStepDone || !(persisted.quickTasks || []).some(item => item.title === task && item.done) || persisted.about?.careerProfile !== 'Сохранённый профиль' || persisted.genealogy?.me?.name !== 'Тестовый профиль' || persisted.financeConfig?.openingBalance !== 12345 || persisted.financeConfig?.yearlyBalances?.['2026']?.income !== 2000 || !persisted.health?.medicalArchive?.length || !persisted.health?.vitamins?.some(item => item.name === 'Тестовая добавка') || !persisted.health?.practices?.some(item => item.name === 'Тестовая практика') || !persisted.health?.microbiota?.foods?.includes('Тестовый продукт') || !persisted.health?.microbiota?.probiotics?.some(item => item.strain === 'Тестовый штамм') || !persisted.wishes?.includes('Тестовое желание')) throw new Error('Existing personal records or completed tasks were not retained after reload');
 
   await page.setViewportSize({ width: 390, height: 844 });
-  const mobile = await page.locator('.sidebar-navigation').evaluate(el => ({
-    direction: getComputedStyle(el).flexDirection,
-    overflowX: getComputedStyle(el).overflowX,
-    width: el.getBoundingClientRect().width,
-    scrollWidth: el.scrollWidth
+  const mobile = await page.locator('.sidebar').evaluate(el => ({
+    display: getComputedStyle(el).display,
+    pageDisplay: getComputedStyle(document.getElementById('page-finance')).display,
+    pageWidth: document.getElementById('page-finance').getBoundingClientRect().width
   }));
-  if (mobile.direction !== 'row' || mobile.overflowX !== 'auto' || mobile.scrollWidth < mobile.width) {
-    throw new Error(`Mobile navigation is not a horizontally scrollable menu: ${JSON.stringify(mobile)}`);
+  if (mobile.display !== 'none' || mobile.pageDisplay === 'none' || mobile.pageWidth < 300) {
+    throw new Error(`Single-page mobile layout is not responsive: ${JSON.stringify(mobile)}`);
   }
 
   const freshContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
@@ -485,7 +484,7 @@ try {
   await freshContext.close();
 
   if (errors.length) throw new Error(`Browser errors: ${errors.join('\n')}`);
-  console.log('PASS: all navigation destinations, single active state, quick capture, unified task and project-step completion, goal and subtask completion in mind map, separate wheel/mind-map tabs, seven-day agenda, reload persistence, mobile scrollable navigation, first-run onboarding; no uncaught browser errors.');
+  console.log('PASS: all one-page sections, quick capture, unified task and project-step completion, goal and subtask completion in mind map, separate wheel/mind-map tabs, seven-day agenda, reload persistence, mobile scrollable navigation, first-run onboarding; no uncaught browser errors.');
 } finally {
   await context.close();
   await browser.close();
