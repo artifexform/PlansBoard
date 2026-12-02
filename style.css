@@ -1846,3 +1846,9 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
 .event-detail-modal{max-height:min(85vh,760px);max-height:min(85dvh,760px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
 .event-detail-backdrop{overflow-y:auto}
 @media(max-width:600px){.event-detail-backdrop{align-items:flex-start;padding:12px}.event-detail-modal{width:100%;padding:22px 18px;border-radius:18px;max-height:calc(100dvh - 24px)}}
+
+
+/* Life workflow: explain the inbox so it does not compete with today's tasks. */
+.quick-capture-hint{margin:7px 0 12px;color:var(--muted);font-size:10px;line-height:1.55;max-width:760px}
+.quick-capture-label{display:block;color:#9a7c7d;font-size:9px;font-weight:800;letter-spacing:.08em;line-height:1.5}
+@media(max-width:620px){.quick-capture-hint{font-size:10px}.quick-capture-label{font-size:8px}}
