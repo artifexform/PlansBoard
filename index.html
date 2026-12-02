@@ -33,8 +33,8 @@
  <form id="headerQuickNoteForm">
   <div class="header-dialog-top"><div><div class="eyebrow">ИДЕИ И ЗАМЕТКИ</div><h2 id="headerNotesTitle">Быстрая заметка</h2></div><button class="header-dialog-close" type="button" data-close-header-dialog aria-label="Закрыть">×</button></div>
   <label for="headerQuickNoteText">Запиши мысль, чтобы не потерять</label>
-  <textarea id="headerQuickNoteText" rows="5" maxlength="2000" placeholder="Идея, наблюдение или напоминание…" required></textarea>
-  <div class="header-dialog-actions"><button class="btn" type="button" data-close-header-dialog>Отмена</button><button class="btn primary" type="submit">Сохранить заметку</button></div>
+  <textarea id="headerQuickNoteText" rows="5" maxlength="2000" placeholder="Что хочется отметить о своём состоянии или дне…" required></textarea>
+  <div class="header-dialog-actions"><button class="btn" type="button" data-close-header-dialog>Отмена</button><button class="btn primary" type="submit">Сохранить в дневник</button></div>
  </form>
 </dialog>
 <dialog class="header-quick-dialog" id="headerExpenseDialog" aria-labelledby="headerExpenseTitle">
@@ -54,7 +54,7 @@
   <div class="header-dialog-top"><div><div class="eyebrow">БЫСТРАЯ ЗАПИСЬ</div><h2 id="headerQuickAddTitle">Добавить в планы</h2></div><button class="header-dialog-close" type="button" data-close-header-dialog aria-label="Закрыть">×</button></div>
   <label for="headerQuickAddText">Что нужно сохранить?</label>
   <textarea id="headerQuickAddText" rows="4" maxlength="240" placeholder="Задача, событие или идея…" required></textarea>
-  <div class="field"><label for="headerQuickAddType">Тип записи</label><select id="headerQuickAddType"><option value="task">Задача на сегодня</option><option value="event">Событие</option><option value="idea">Идея</option><option value="expense">Описание расхода</option></select></div>
+  <div class="field"><label for="headerQuickAddType">Тип записи</label><select id="headerQuickAddType"><option value="task">Задача на сегодня</option><option value="event">Встреча / событие (указать дату)</option><option value="idea">Идея</option><option value="expense">Описание расхода</option></select></div>
   <div class="header-dialog-actions"><button class="btn" type="button" data-close-header-dialog>Отмена</button><button class="btn primary" type="submit">Сохранить</button></div>
  </form>
 </dialog>
