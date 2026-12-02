@@ -206,7 +206,7 @@ try {
   const stream = await download.createReadStream(), chunks = [];
   for await (const chunk of stream) chunks.push(chunk);
   const csvText = Buffer.concat(chunks).toString('utf8');
-  if (!csvText.startsWith('\\uFEFF') || !csvText.includes('\\n')) throw new Error('CSV export must include a BOM and real line breaks');
+  if (!csvText.startsWith('\uFEFF') || !csvText.includes('\n')) throw new Error('CSV export must include a BOM and real line breaks');
   if (!(await page.locator('#smartTodayEvent').textContent()).includes('В течение дня')) throw new Error('All-day events should not display as midnight events');
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.locator('#page-overview').waitFor({ state: 'visible' });
