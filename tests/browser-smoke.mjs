@@ -155,6 +155,15 @@ try {
   await datedRow.locator('.task-hub-edit summary').click();
   await datedRow.locator('[data-task-field="priority"]').selectOption('important');
   await page.waitForFunction(title => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').quickTasks?.some(item => item.title === title && item.priority === 'important'), datedTask);
+  const deletableTitle = `Проверка удаления задачи ${Date.now()}`;
+  await page.locator('#taskHubInput').fill(deletableTitle);
+  await page.locator('#taskHubForm button[type="submit"]').click();
+  await page.waitForFunction(title => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').quickTasks?.some(item => item.title === title), deletableTitle);
+  const deletableRow = page.locator('.task-hub-row').filter({ hasText: deletableTitle });
+  await deletableRow.locator('[data-task-delete]').waitFor({ state: 'visible' });
+  page.once('dialog', dialog => dialog.accept());
+  await deletableRow.locator('[data-task-delete]').click();
+  await page.waitForFunction(title => !JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').quickTasks?.some(item => item.title === title), deletableTitle);
   const taskRow = page.locator('.task-hub-row').filter({ hasText: task });
   await taskRow.waitFor({ state: 'visible' });
   await page.locator('[data-task-filter="all"]').click();
