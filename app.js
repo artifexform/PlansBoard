@@ -1028,6 +1028,9 @@ function deleteGoalWithConfirmation(goalId){
  renderOverview();renderMap();return true;
 }
 document.querySelectorAll('[data-goal-delete]').forEach(btn=>btn.onclick=()=>deleteGoalWithConfirmation(btn.dataset.goalDelete));
+window.lifeSpaceActions ||= {};
+window.lifeSpaceActions.deleteGoal=deleteGoalWithConfirmation;
+window.lifeSpaceActions.setGoalArchived=setGoalArchived;
 document.querySelectorAll('[data-goal-toggle]').forEach(btn=>btn.onclick=()=>{
  const panel=btn.closest('.goal-card').querySelector('[data-goal-tasks]');if(!panel)return;const open=panel.hidden,id=btn.dataset.goalToggle;panel.hidden=!open;btn.setAttribute('aria-expanded',String(open));btn.classList.toggle('expanded',open);
  state.uiSettings.expandedGoalIds=state.uiSettings.expandedGoalIds.filter(x=>x!==id);if(open)state.uiSettings.expandedGoalIds.push(id);save();
