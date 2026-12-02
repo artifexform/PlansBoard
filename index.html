@@ -28,7 +28,7 @@
   <div class="smart-date-block"><div class="eyebrow">СЕГОДНЯ</div><time id="smartTodayDate">Загружаем дату…</time></div>
   <div class="smart-weather-block"><span id="smartWeatherIcon" aria-hidden="true">☁️</span><div><b id="smartWeatherTemp">Погода загружается</b><small id="smartWeatherPressure">Город не выбран</small></div></div>
   <div class="smart-moon-block"><span id="smartMoonIcon" aria-hidden="true">🌙</span><div><b id="smartMoonPhase">Фаза Луны</b><small>Лунный цикл</small></div></div>
- </div><div class="top-actions"><button class="btn" type="button" id="headerNotesBtn" aria-haspopup="dialog" aria-controls="headerNotesDialog">Заметки</button><button class="btn" type="button" id="headerExpenseBtn" aria-haspopup="dialog" aria-controls="headerExpenseDialog">Расходы</button><button class="btn primary" id="quickAdd"><img class="ui-action-icon" src="images/01_add.png" alt="">Быстрая запись</button><button class="btn legacy-data-action" id="exportBtn"><img class="ui-action-icon" src="images/05_export.png" alt="">Экспорт данных</button><button class="btn legacy-data-action" id="importBtn"><img class="ui-action-icon" src="images/08_import.png" alt="">Импорт</button></div></header>
+ </div><div class="top-actions"><button class="btn" type="button" id="headerNotesBtn" aria-haspopup="dialog" aria-controls="headerNotesDialog">Заметки</button><button class="btn" type="button" id="headerExpenseBtn" aria-haspopup="dialog" aria-controls="headerExpenseDialog">Расходы</button><button class="btn primary" id="quickAdd" type="button" aria-haspopup="dialog" aria-controls="headerQuickAddDialog"><img class="ui-action-icon" src="images/01_add.png" alt="">Быстрая запись</button><button class="btn legacy-data-action" id="exportBtn"><img class="ui-action-icon" src="images/05_export.png" alt="">Экспорт данных</button><button class="btn legacy-data-action" id="importBtn"><img class="ui-action-icon" src="images/08_import.png" alt="">Импорт</button></div></header>
 <dialog class="header-quick-dialog" id="headerNotesDialog" aria-labelledby="headerNotesTitle">
  <form id="headerQuickNoteForm">
   <div class="header-dialog-top"><div><div class="eyebrow">ИДЕИ И ЗАМЕТКИ</div><h2 id="headerNotesTitle">Быстрая заметка</h2></div><button class="header-dialog-close" type="button" data-close-header-dialog aria-label="Закрыть">×</button></div>
@@ -49,6 +49,15 @@
   <div class="header-dialog-actions"><button class="btn" type="button" data-close-header-dialog>Отмена</button><button class="btn primary" type="submit">Сохранить расход</button></div>
  </form>
 </dialog>
+<dialog class="header-quick-dialog" id="headerQuickAddDialog" aria-labelledby="headerQuickAddTitle">
+ <form id="headerQuickAddForm">
+  <div class="header-dialog-top"><div><div class="eyebrow">БЫСТРАЯ ЗАПИСЬ</div><h2 id="headerQuickAddTitle">Добавить в планы</h2></div><button class="header-dialog-close" type="button" data-close-header-dialog aria-label="Закрыть">×</button></div>
+  <label for="headerQuickAddText">Что нужно сохранить?</label>
+  <textarea id="headerQuickAddText" rows="4" maxlength="240" placeholder="Задача, событие или идея…" required></textarea>
+  <div class="field"><label for="headerQuickAddType">Тип записи</label><select id="headerQuickAddType"><option value="task">Задача на сегодня</option><option value="event">Событие</option><option value="idea">Идея</option></select></div>
+  <div class="header-dialog-actions"><button class="btn" type="button" data-close-header-dialog>Отмена</button><button class="btn primary" type="submit">Сохранить</button></div>
+ </form>
+</dialog>
 
 <div class="content">
 <section class="page active" id="page-overview">
@@ -58,7 +67,7 @@
   <div id="smartFocusList" class="smart-focus-list"></div>
   <div class="smart-focus-footer"><button class="btn" type="button" data-goto="tasks">Все задачи →</button></div>
  </section>
- <section class="quick-capture compact-quick-capture" aria-label="Быстрый захват">
+ <section class="quick-capture compact-quick-capture" aria-label="Быстрый захват" hidden>
   <h3>БЫСТРЫЙ ЗАХВАТ</h3>
   <form id="quickCaptureForm" class="quick-capture-form" aria-label="Быстрое добавление">
    <input type="text" id="quickCaptureInput" placeholder="Что нужно сделать, записать или потратить?" maxlength="200" required>
