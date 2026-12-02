@@ -88,6 +88,7 @@
  <section class="smart-focus" id="smartFocusBlock" aria-labelledby="smartFocusTitle">
   <div class="smart-focus-heading"><div class="eyebrow">ПРИОРИТЕТЫ ДНЯ</div><h2 id="smartFocusTitle">НА ЧЕМ ДЕРЖАТЬ ФОКУС СЕГОДНЯ</h2><p id="smartFocusCaption">Собираю важное из задач, календаря и целей.</p></div>
   <div id="smartFocusList" class="smart-focus-list"></div>
+  <div class="smart-focus-footer"><button class="btn" type="button" data-goto="tasks">Все задачи и следующие шаги →</button></div>
   <form id="smartQuickTaskForm" class="smart-quick-form"><input id="smartQuickTaskInput" maxlength="160" placeholder="Добавить ручную задачу на сегодня" aria-label="Новая задача на сегодня"><button class="btn primary" type="submit">＋ Добавить</button></form>
  <section class="quick-capture" aria-label="Быстрый ввод">
   <form id="quickCaptureForm" class="quick-capture-form" aria-label="Быстрое добавление">
@@ -192,6 +193,8 @@
   <form id="taskHubForm" class="task-hub-form">
    <label class="sr-only" for="taskHubInput">Новая задача</label>
    <input id="taskHubInput" maxlength="180" placeholder="Что нужно сделать?" required>
+   <label class="task-hub-field"><span>Срок</span><input id="taskHubDueDate" type="date" aria-label="Срок выполнения задачи"></label>
+   <label class="task-hub-field"><span>Приоритет</span><select id="taskHubPriority" aria-label="Приоритет задачи"><option value="normal">Обычный</option><option value="important">Важный</option><option value="urgent">Срочный</option></select></label>
    <button class="btn primary" type="submit">＋ Добавить задачу</button>
   </form>
   <div class="task-hub-toolbar">
