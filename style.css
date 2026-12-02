@@ -1852,3 +1852,14 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
 .quick-capture-hint{margin:7px 0 12px;color:var(--muted);font-size:10px;line-height:1.55;max-width:760px}
 .quick-capture-label{display:block;color:#9a7c7d;font-size:9px;font-weight:800;letter-spacing:.08em;line-height:1.5}
 @media(max-width:620px){.quick-capture-hint{font-size:10px}.quick-capture-label{font-size:8px}}
+
+
+/* A short operating guide stays near the top, while the dashboard remains action-first. */
+.navigator-howto{margin:0 0 16px;padding:0 18px;overflow:hidden;background:#fffdfa}
+.navigator-howto>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;cursor:pointer;color:#8f716d;font-size:11px;font-weight:800}
+.navigator-howto>summary::-webkit-details-marker{display:none}
+.navigator-howto>summary:after{content:"＋";display:grid;place-items:center;width:24px;height:24px;border:1px solid var(--line);border-radius:50%;font-size:15px;font-weight:500;flex:none}
+.navigator-howto[open]>summary:after{content:"−"}
+.navigator-howto>p{max-width:780px;margin:0 0 12px;color:var(--muted);font-size:11px;line-height:1.6}
+.navigator-howto .life-workflow{margin:0 0 16px}
+@media(max-width:620px){.navigator-howto{padding:0 13px}.navigator-howto>summary{font-size:10px}.navigator-howto>p{font-size:10px}}
