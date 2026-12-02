@@ -1891,7 +1891,7 @@ let taskHubFilter='active';
 function collectTaskHubItems(){
  const rows=[];
  (state.quickTasks||[]).forEach((task,index)=>rows.push({source:'quick',index,task,title:task.title||'Без названия',context:'Быстрая задача'}));
- (state.branches||[]).filter(branch=>!branch.archived).forEach(branch=>{
+ (state.branches||[]).filter(branch=>!branch.archived&&!lifeBranchCompleted(branch)).forEach(branch=>{
   (branch.items||[]).forEach((task,index)=>{
    rows.push({source:'branch',index,branchId:branch.id,task,title:task.title||'Без названия',context:branch.title||'Цель'});
    (task.subtasks||[]).forEach((sub,subIndex)=>{
@@ -1899,6 +1899,13 @@ function collectTaskHubItems(){
     rows.push({source:'subtask',index,subIndex,branchId:branch.id,task:normalized,title:normalized.title||'Подзадача',context:(branch.title||'Цель')+' · '+(task.title||'Этап')});
    });
   });
+ });
+ const projects=[...(state.projects?.active||[]),...(state.projects?.inDevelopment||[])];
+ projects.forEach(project=>{
+  const title=String(project.nextStep||'').trim();
+  if(!title)return;
+  const done=project.nextStepDone===true&&project.nextStepDoneFor===title;
+  rows.push({source:'project',projectId:project.id,task:{title,done},title,context:'Следующий шаг · '+(project.name||'Проект')});
  });
  return rows;
 }
@@ -1926,7 +1933,7 @@ function renderTasks(){
   return;
  }
  host.innerHTML=visible.map(row=>{
-  const attrs='data-task-source="'+row.source+'" data-task-index="'+row.index+'"'+(row.branchId?' data-task-branch="'+esc(row.branchId)+'"':'')+(row.subIndex!==undefined?' data-task-sub="'+row.subIndex+'"':'');
+  const attrs='data-task-source="'+row.source+'"'+(row.index!==undefined?' data-task-index="'+row.index+'"':'')+(row.branchId?' data-task-branch="'+esc(row.branchId)+'"':'')+(row.projectId?' data-task-project="'+esc(row.projectId)+'"':'')+(row.subIndex!==undefined?' data-task-sub="'+row.subIndex+'"':'');
   return '<article class="task-hub-row '+(row.task.done?'is-done':'')+'"><label class="task-hub-check"><input type="checkbox" '+(row.task.done?'checked':'')+' '+attrs+' aria-label="Отметить задачу выполненной"><span class="task-hub-copy"><b>'+esc(row.title)+'</b><small>'+esc(row.context)+'</small></span></label><span class="task-hub-state">'+(row.task.done?'Готово':'К выполнению')+'</span></article>';
  }).join('');
 }
@@ -1951,6 +1958,10 @@ document.getElementById('taskHubList')?.addEventListener('change',event=>{
  let target=null;
  if(source==='quick')target=state.quickTasks?.[index];
  if(source==='branch')target=branch?.items?.[index];
+ if(source==='project'){
+  const project=[...(state.projects?.active||[]),...(state.projects?.inDevelopment||[])].find(item=>item.id===input.dataset.taskProject);
+  if(project){project.nextStepDone=input.checked;project.nextStepDoneFor=String(project.nextStep||'')}
+ }
  if(source==='subtask'){
   const parent=branch?.items?.[index],subIndex=Number(input.dataset.taskSub);
   if(parent?.subtasks?.[subIndex]!==undefined){
