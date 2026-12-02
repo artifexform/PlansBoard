@@ -435,6 +435,45 @@ function save(){
  return true;
 }
 function toast(s){const t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
+function handleQuickCapture(value,type){
+ const text=String(value||'').trim();
+ if(!text)return false;
+ if(type==='expense'){
+  goto('finance');
+  requestAnimationFrame(()=>{const field=document.getElementById('financeComment');if(field){field.value=text;field.focus()}});
+  return true;
+ }
+ const now=Date.now(),date=localISODate();
+ let collection,item;
+ if(type==='task'){
+  state.quickTasks ||= [];collection=state.quickTasks;
+  item={id:'qt'+now,title:text,done:false,isPinned:false,createdAt:now,priority:'normal'};
+ }else if(type==='idea'){
+  state.notes ||= [];collection=state.notes;
+  item={text,date:new Date().toLocaleString('ru-RU'),type:'idea',createdAt:now};
+ }else if(type==='event'){
+  state.events ||= [];collection=state.events;
+  const start=date+'T'+String(new Date().getHours()).padStart(2,'0')+':'+String(new Date().getMinutes()).padStart(2,'0');
+  item={id:'ev'+now,title:text,detail:'',date,start};
+ }else{
+  toast('Выбери тип записи');return false;
+ }
+ collection.push(item);
+ if(!save()){collection.pop();return false}
+ if(type==='idea')renderNotes();
+ if(type==='event')renderEvents();
+ toast(type==='task'?'Задача добавлена':type==='idea'?'Заметка сохранена':'Событие добавлено');
+ return true;
+}
+document.getElementById('quickCaptureForm')?.addEventListener('submit',event=>{
+ event.preventDefault();
+ const input=document.getElementById('quickCaptureInput');
+ const type=document.getElementById('quickCaptureType')?.value||'task';
+ const value=input?.value.trim()||'';
+ if(!value)return;
+ const handled=handleQuickCapture(value,type);
+ if(handled&&input)input.value='';
+});
 function localISODate(date=new Date()){return date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0')}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function allItems(){return state.branches.flatMap(b=>b.items.map((it,i)=>({...it,branch:b,idx:i})))}
@@ -463,7 +502,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function goto(p){
  persistView();
  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));
- document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));
+ const navButtons=[...document.querySelectorAll('.nav button')];const activeNav=navButtons.find(x=>x.dataset.page===p&&(p!=='about'||(viewState.aboutTab==='genealogy'?x.dataset.goto==='about-genealogy':!x.dataset.goto)))||navButtons.find(x=>x.dataset.page===p);navButtons.forEach(x=>x.classList.toggle('active',x===activeNav));
  document.getElementById('crumb').textContent='LIFE SPACE / '+({overview:'ОБЗОР',map:'КОЛЕСО ЖИЗНИ',calendar:'КАЛЕНДАРЬ',finance:'ФИНАНСЫ',notes:'ЗАМЕТКИ',wishes:'ЖЕЛАНИЯ',journal:'ДНЕВНИК',stats:'СТАТИСТИКА',archive:'АРХИВ',about:'ОБО МНЕ',relationships:'ОТНОШЕНИЯ',health:'ЗДОРОВЬЕ',projects:'ПРОЕКТЫ',inner:'ВНУТРЕННЯЯ ОПОРА',genealogy:'РОДОСЛОВНАЯ И ДНК'}[p]||p).toUpperCase();
  viewState.page=p;
  if(p==='map')drawMap();if(p==='journal')requestAnimationFrame(()=>renderJournal());if(p==='about')renderGenealogy();if(p==='relationships')renderRelationships();if(p==='health')renderHealth();if(p==='projects')renderProjects();if(p==='inner')renderInnerCore();
@@ -2051,7 +2090,7 @@ if(viewState.aboutTab)activateAboutTab(viewState.aboutTab);
 document.getElementById('financeYear').value=state.uiSettings?.financeYear||String(new Date().getFullYear());document.getElementById('financeMonth').value=state.uiSettings?.financeMonth||String(new Date().getMonth()+1).padStart(2,'0');document.getElementById('financeDate').value=localISODate();financeOptions();renderFinance();if(state.uiSettings?.financePrivacy){document.getElementById('page-finance').classList.add('privacy-on');document.getElementById('toggleFinancePrivacy').textContent='Показать суммы'}document.getElementById('financeDisplayCurrency').value=financeDisplayCurrency;document.getElementById('financeBaseCurrency').textContent='Итоги в '+financeDisplayCurrency;document.getElementById('savingsCurrencyLabel').textContent=financeDisplayCurrency;lastTransactionCurrency=document.getElementById('financeTransactionCurrency').value;loadCBRRates().then(()=>refreshOperationDateRate(false));
 /* Restore the last open section, its scroll position and inner settings after the UI is ready. */
 if(viewState.aboutTab){const aboutBtn=document.querySelector('[data-about="'+viewState.aboutTab+'"]');if(aboutBtn)aboutBtn.click()}
-const rememberedPage=document.getElementById('page-'+viewState.page)?viewState.page:(viewState.page==='genealogy'?'about':'overview');document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+rememberedPage));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===rememberedPage));document.getElementById('crumb').textContent='LIFE SPACE / '+({overview:'ОБЗОР',map:'MIND MAP',calendar:'КАЛЕНДАРЬ',finance:'ФИНАНСЫ',notes:'ЗАМЕТКИ',wishes:'ЖЕЛАНИЯ',journal:'ДНЕВНИК',stats:'СТАТИСТИКА',archive:'АРХИВ',about:'ОБО МНЕ',relationships:'ОТНОШЕНИЯ',health:'ЗДОРОВЬЕ',projects:'ПРОЕКТЫ',inner:'ВНУТРЕННЯЯ ОПОРА',genealogy:'РОДОСЛОВНАЯ И ДНК'}[rememberedPage]||rememberedPage).toUpperCase();if(rememberedPage==='map')drawMap();if(viewState.financeDisplayCurrency&&cbrRates[viewState.financeDisplayCurrency]){financeDisplayCurrency=viewState.financeDisplayCurrency;document.getElementById('financeDisplayCurrency').value=financeDisplayCurrency;renderFinance()}requestAnimationFrame(()=>restoreScrollForPage(rememberedPage));
+const rememberedPage=document.getElementById('page-'+viewState.page)?viewState.page:(viewState.page==='genealogy'?'about':'overview');document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+rememberedPage));const rememberedNav=[...document.querySelectorAll('.nav button')];const rememberedActive=rememberedNav.find(x=>x.dataset.page===rememberedPage&&(rememberedPage!=='about'||(viewState.aboutTab==='genealogy'?x.dataset.goto==='about-genealogy':!x.dataset.goto)))||rememberedNav.find(x=>x.dataset.page===rememberedPage);rememberedNav.forEach(x=>x.classList.toggle('active',x===rememberedActive));document.getElementById('crumb').textContent='LIFE SPACE / '+({overview:'ОБЗОР',map:'MIND MAP',calendar:'КАЛЕНДАРЬ',finance:'ФИНАНСЫ',notes:'ЗАМЕТКИ',wishes:'ЖЕЛАНИЯ',journal:'ДНЕВНИК',stats:'СТАТИСТИКА',archive:'АРХИВ',about:'ОБО МНЕ',relationships:'ОТНОШЕНИЯ',health:'ЗДОРОВЬЕ',projects:'ПРОЕКТЫ',inner:'ВНУТРЕННЯЯ ОПОРА',genealogy:'РОДОСЛОВНАЯ И ДНК'}[rememberedPage]||rememberedPage).toUpperCase();if(rememberedPage==='map')drawMap();if(viewState.financeDisplayCurrency&&cbrRates[viewState.financeDisplayCurrency]){financeDisplayCurrency=viewState.financeDisplayCurrency;document.getElementById('financeDisplayCurrency').value=financeDisplayCurrency;renderFinance()}requestAnimationFrame(()=>restoreScrollForPage(rememberedPage));
 
 
 /* PWA install prompt */
