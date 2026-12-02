@@ -1134,9 +1134,6 @@ function renderOverview(){
  renderSmartFocus();
  renderDashboardSummary();
  renderWeekAgenda();
- 
- if(document.getElementById('overviewLifeWheel')){renderLifeMapWheel('', 'overviewLifeWheel');const bs=(state.branches||[]).filter(b=>!b.archived),total=bs.reduce((n,b)=>n+b.items.length,0),done=bs.reduce((n,b)=>n+b.items.filter(i=>i.done).length,0),pct=total?Math.round(done/total*100):0;const t=document.getElementById('overviewWheelTasks'),a=document.getElementById('overviewWheelActive'),bar=document.getElementById('overviewWheelProgress'),label=document.getElementById('overviewWheelProgressLabel');if(t)t.textContent=done+'/'+total;if(a)a.textContent=bs.length;if(bar)bar.style.width=pct+'%';if(label)label.textContent='Общий прогресс целей — '+pct+'%';}const all=allItems(),doneAll=all.filter(x=>x.done).length,overall=all.length?Math.round(doneAll/all.length*100):0;const pctEl=document.getElementById('overallPct'),barEl=document.getElementById('overallBar'),countEl=document.getElementById('taskCount'),doneEl=document.getElementById('doneCount');if(pctEl)pctEl.textContent=overall+'%';if(barEl)barEl.style.width=overall+'%';if(countEl)countEl.textContent=all.length+' задач';if(doneEl)doneEl.textContent=doneAll+' выполнено';const ob=document.getElementById('overviewBalance');if(ob){const fy=String(new Date().getFullYear()),baseline=financeYearBaseline(fy),txs=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(fy+'-')),net=txs.reduce((sum,t)=>sum+((t.type==='income'||t.kind==='Доход')?1:-1)*rubValue(t),0),base=baseline.openingBalance+baseline.income-baseline.expense,saved=(state.financeConfig?.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0);ob.textContent=money(base+net-saved)}
-const wishPreview=document.getElementById('wishPreview');if(wishPreview){wishPreview.innerHTML=(state.wishes||[]).length?state.wishes.map((w,i)=>`<button type="button" class="wish-preview-item" data-open-wish="${i}" aria-label="Открыть план: ${esc(w)}"><span class="wish-preview-number">${i+1}</span><span>${esc(w)}</span><span class="wish-preview-arrow">›</span></button>`).join(''):'<div class="wish-preview-empty">Пока нет желаний — добавь первое</div>'}
 const goals=state.branches||[];
 let goalsEnriched=false;goals.forEach(branch=>{if(enrichGoal(branch))goalsEnriched=true});if(goalsEnriched)save();
 state.uiSettings ||= {};state.uiSettings.expandedGoalIds=Array.isArray(state.uiSettings.expandedGoalIds)?state.uiSettings.expandedGoalIds:[];
@@ -1315,6 +1312,8 @@ function setLifeAreaScore(id,value){
 }
 
 function renderLifeOverviewDashboard(){
+ // This legacy 8-sphere feed is retained only as a callable utility for older imports; it is never mounted on the compact overview.
+
  const total=document.getElementById('lifeOverviewTotals'),cards=document.getElementById('overviewSphereCards');if(!total||!cards)return;
  const all=state.branches||[],activeTasks=collectTaskHubItems().filter(row=>!row.task.done).length;
  const active=all.filter(b=>!b.archived&&!lifeBranchCompleted(b)).length,wishes=(state.wishes||[]).length,archived=all.filter(b=>b.archived||lifeBranchCompleted(b)).length;
@@ -2913,9 +2912,7 @@ function renderMap(){
 }
 
 /* Clicking the page heading returns the life-planning page to its top. */
-document.getElementById('lifeMapPageTitle')?.addEventListener('click',()=>{
-  document.getElementById('page-map')?.scrollIntoView({behavior:'smooth',block:'start'});
-});
+// The full map is only opened inside the section dialog; there is no separate map page scroll target.
 
 // Ensure existing clients refresh the deployed app and its service-worker cache.
 if('serviceWorker' in navigator){
