@@ -6,7 +6,7 @@ const js = fs.readFileSync('app.js', 'utf8');
 const css = fs.readFileSync('style.css', 'utf8');
 const serviceWorker = fs.readFileSync('sw.js', 'utf8');
 const manifest = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
-assert.ok(html.includes('СТАРЫЙ HTML УДАЛЕН!'), 'Diagnostic banner must be present for user verification');
+assert.ok(html.includes('СТАРЫЙ HTML УДАЛЕН!') && html.includes("get('diagnostic')==='1'"), 'Diagnostic banner must be query-only and display the requested text');
 
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
 const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
@@ -86,13 +86,13 @@ assert.ok(js.includes('window.lifeSpaceActions.deleteGoal=deleteGoalWithConfirma
 assert.ok(js.includes('function populateFinanceYearOptions(selectedYear)') && js.includes('state.transactions||[]).forEach(t=>{const year=String(t.date||\'\').slice(0,4)'), 'Finance year selector must include the current year and saved transaction years');
 assert.ok(css.includes('.task-hub-row') && css.includes('@media(max-width:620px)'), 'Responsive task hub styles missing');
 assert.ok(css.includes('.sidebar{display:none!important}') && css.includes('.page{display:block!important;visibility:visible!important;'), 'Single-page dashboard must hide the sidebar and display all sections in one scroll flow');
-assert.ok(html.includes('<script src="app.js?v=life-20261202-1005" defer></script>'), 'Versioned app script must load after document parsing');
-assert.ok(html.includes('href="style.css?v=life-20261202-1005"'), 'Stylesheet URL must be versioned to avoid stale browser caches');
-assert.ok(serviceWorker.includes("const CACHE_NAME = 'life-os-v1005'"), 'Service worker cache version must change when app assets change');
+assert.ok(html.includes('<script src="app.js?v=life-20261202-1007" defer></script>'), 'Versioned app script must load after document parsing');
+assert.ok(html.includes('href="style.css?v=life-20261202-1007"'), 'Stylesheet URL must be versioned to avoid stale browser caches');
+assert.ok(serviceWorker.includes("const CACHE_NAME = 'life-os-v1007'"), 'Service worker cache version must change when app assets change');
 assert.equal(manifest.short_name, 'Навигатор', 'PWA manifest must use the Russian app name');
 assert.equal(manifest.theme_color, '#f8f3ed', 'PWA theme color must match the app');
-assert.ok(js.includes("navigator.serviceWorker.register('./sw.js?v=life-20261202-1005'") && js.includes("registration.update()"), 'App must register and update the versioned service worker');
-assert.ok(serviceWorker.includes("const ASSETS = ['./', './index.html', './style.css?v=life-20261202-1005', './app.js?v=life-20261202-1005', './manifest.json']"), 'Service worker must precache the current versioned assets');
+assert.ok(js.includes("navigator.serviceWorker.register('./sw.js?v=life-20261202-1007'") && js.includes("registration.update()"), 'App must register and update the versioned service worker');
+assert.ok(serviceWorker.includes("const ASSETS = ['./', './index.html', './style.css?v=life-20261202-1007', './app.js?v=life-20261202-1007', './manifest.json']"), 'Service worker must precache the current versioned assets');
 assert.ok(serviceWorker.includes("fetch(request, { cache: 'no-cache' })") && serviceWorker.includes("const isCoreAsset"), 'Core app assets must refresh from the network and fall back to cache offline');
 assert.ok(html.includes('id="overviewWeekList"') && js.includes('function renderWeekAgenda()'), 'Seven-day agenda is missing');
 assert.ok(html.includes('class="focus-dashboard-grid"') && html.includes('id="smartQuickTaskForm"') && html.includes('id="smartDayPlanList"') && js.includes('function renderSmartDayPlans('), 'Focus dashboard must pair priority tasks with a quick capture and untimed day plan');
