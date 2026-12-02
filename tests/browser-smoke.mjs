@@ -61,6 +61,7 @@ try {
     }
   }
 
+  await page.evaluate(() => window.goto('overview'));
   await page.locator('.header-profile').click();
   await page.evaluate(() => window.goto('about'));
   await page.locator('#page-about').waitFor({ state: 'visible' });
@@ -80,11 +81,13 @@ try {
   await page.evaluate(() => window.goto('finance'));
   await page.locator('#financeHistory [data-year-toggle="2026"]').waitFor({ state: 'visible' });
 
+  await page.evaluate(() => window.goto('overview'));
   await page.locator('.header-profile').click();
   await page.evaluate(() => window.goto('about'));
   const savedProfile = await page.locator('[data-about-field="careerProfile"]').inputValue();
   if (savedProfile !== 'Сохранённый профиль') throw new Error('Existing profile text was not restored into the editable profile');
 
+  await page.evaluate(() => window.goto('overview'));
   await page.locator('.header-profile').click();
   await page.evaluate(() => window.goto('about'));
   await page.locator('#aboutTabs button[data-about="health"]').click();
@@ -146,12 +149,14 @@ try {
   await focusTaskRow.locator('[data-smart-open]').waitFor({ state: 'visible' });
 
   const quickHeaderNote = `Быстрая заметка из шапки ${Date.now()}`;
+  await page.evaluate(() => window.goto('overview'));
   await page.locator('#headerProfileBtn').click();
   await page.locator('#headerProfileDialog[open]').waitFor({ state: 'visible' });
   await page.locator('#headerProfileSummary').getByText('Сохранённый профиль').waitFor({ state: 'visible' });
   await page.locator('#headerProfileOpenAbout').click();
   await page.locator('#page-about').waitFor({ state: 'visible' });
 
+  await page.evaluate(() => window.goto('overview'));
   await page.locator('#headerNotesBtn').click();
   await page.locator('#headerNotesDialog[open]').waitFor({ state: 'visible' });
   await page.locator('#headerQuickNoteText').fill(quickHeaderNote);
@@ -159,6 +164,7 @@ try {
   await page.waitForFunction(text => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').notes?.some(item => item.text === text && item.type === 'idea'), quickHeaderNote);
 
   const quickHeaderExpense = `Расход из шапки ${Date.now()}`;
+  await page.evaluate(() => window.goto('overview'));
   await page.locator('#headerExpenseBtn').click();
   await page.locator('#headerExpenseDialog[open]').waitFor({ state: 'visible' });
   await page.locator('#headerQuickExpenseAmount').fill('42');
@@ -253,6 +259,7 @@ try {
     return state.projects?.active?.some(project => project.id === 'test-project' && project.nextStepDone === true);
   });
 
+  await page.evaluate(() => window.goto('overview'));
   await page.locator('.header-profile').click();
   await page.evaluate(() => window.goto('about'));
   await page.locator('#aboutTabs button[data-about="projects"]').click();
@@ -421,7 +428,7 @@ try {
   await wheelHistoryRow.waitFor({ state: 'visible' });
   if ((await wheelHistoryRow.locator('b').first().textContent()).trim() !== '8') throw new Error('Wheel history should record the manually selected sphere score');
 
-  await page.locator('.header-profile').click();
+  await page.evaluate(() => { window.goto('overview'); const dialog=document.getElementById('headerProfileDialog'); if(dialog?.open)dialog.close(); });
   await page.locator('#quickCaptureForm').waitFor({ state: 'visible' });
   const idea = `Проверка идеи ${Date.now()}`;
   await page.locator('#quickCaptureInput').fill(idea);
