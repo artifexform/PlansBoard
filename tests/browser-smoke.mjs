@@ -51,6 +51,9 @@ try {
     if (await page.locator('.sidebar-navigation .nav button.active').count() !== 1) throw new Error(`Navigation active state is ambiguous after opening ${target}`);
   }
 
+  await page.locator('.sidebar-navigation .nav button[data-page="finance"]').click();
+  await page.locator('#financeHistory [data-year-toggle="2026"]').waitFor({ state: 'visible' });
+
   await page.locator('.sidebar-navigation .nav button[data-page="about"]').click();
   const savedProfile = await page.locator('[data-about-field="careerProfile"]').inputValue();
   if (savedProfile !== 'Сохранённый профиль') throw new Error('Existing profile text was not restored into the editable profile');
