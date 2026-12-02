@@ -49,6 +49,7 @@ for (const token of ['function collectTaskHubItems(', 'function formatTaskDueDat
   assert.ok(js.includes(token), 'Task hub implementation missing: ' + token);
 }
 assert.ok(js.includes("document.getElementById('taskHubList')?.addEventListener('change'") && js.includes("data-task-field"), 'Task completion and editing handlers missing');
+assert.ok(js.includes("data-task-ref=\"'+esc(row.taskRef)+'\"><label class=\"task-hub-check\">"), 'Task row must expose its stable reference for event/task linking');
 assert.ok(html.includes('data-goto="tasks"'), 'Overview needs a direct link to the complete task list');
 assert.ok(js.includes("source:'project'") && js.includes('nextStepDoneFor'), 'Project next steps are not integrated into the task hub');
 assert.ok(js.includes("LIFE_SPACE_FINANCE_MIGRATION_V1") && js.includes("legacy2026"), 'Safe finance-history migration is missing');
