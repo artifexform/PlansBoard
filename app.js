@@ -2977,3 +2977,12 @@ function renderMap(){
 document.getElementById('lifeMapPageTitle')?.addEventListener('click',()=>{
   document.getElementById('page-map')?.scrollIntoView({behavior:'smooth',block:'start'});
 });
+
+// Ensure existing clients refresh the deployed app and its service-worker cache.
+if('serviceWorker' in navigator){
+ window.addEventListener('load',()=>{
+  navigator.serviceWorker.register('./sw.js?v=life-20261202-1000',{scope:'./',updateViaCache:'none'})
+   .then(registration=>registration.update())
+   .catch(()=>{});
+ });
+}
