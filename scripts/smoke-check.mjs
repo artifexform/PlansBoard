@@ -28,6 +28,7 @@ for (const token of ['function collectTaskHubItems()', 'function formatTaskDueDa
 assert.ok(js.includes("document.getElementById('taskHubList')?.addEventListener('change'") && js.includes("data-task-field"), 'Task completion and editing handlers missing');
 assert.ok(html.includes('data-goto="tasks"'), 'Overview needs a direct link to the complete task list');
 assert.ok(js.includes("source:'project'") && js.includes('nextStepDoneFor'), 'Project next steps are not integrated into the task hub');
+assert.ok(js.includes('function financeHistoryFromState()') && js.includes('financeHistoryFromState().sort'), 'Finance history is not derived from saved transactions');
 assert.ok(css.includes('.task-hub-row') && css.includes('@media(max-width:620px)'), 'Responsive task hub styles missing');
 assert.ok(html.includes('<script src="app.js" defer></script>'), 'App script must load after document parsing');
 assert.ok(html.includes('id="overviewWeekList"') && js.includes('function renderWeekAgenda()'), 'Seven-day agenda is missing');
