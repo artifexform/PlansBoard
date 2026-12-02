@@ -1085,7 +1085,9 @@ function renderLifeNavigatorSummary(){
 
 function isDiaryOnlyEventTitle(title){
  const value=String(title||'').trim().toLocaleLowerCase('ru-RU').replace(/[.!?…]+$/,'').replace(/\s+/g,' ');
- return /^(?:я\s+)?(?:отдохнула|отдохнул|отдыхала|отдыхал|отдых|дневник|запись в дневник|заметка|мысль|чувствую себя|как я себя чувствую|состояние)$/.test(value);
+ // Diary/mood statements are not calendar appointments, even if a date was entered.
+ return /^(?:я\s+)?(?:отдохнул[а]?|отдыхал[а]?|дневник|запись в дневник|заметка(?: дня)?|мысль|чувствую себя|как я себя чувствую|состояние|мой день|итоги дня)(?:\b.*)?$/.test(value)
+  || /^(?:отдых|заметка|мысль|состояние)$/.test(value);
 }
 function renderWeekAgenda(){
  const host=document.getElementById('overviewWeekList');if(!host)return;
@@ -1099,7 +1101,7 @@ function renderWeekAgenda(){
   const time=String(raw).length>=16&&String(raw)[10]==='T'?String(raw).slice(11,16):'';
   return {event,index,date,dayOffset,time,stamp:date.getTime()};
  }).filter(Boolean).sort((a,b)=>a.stamp-b.stamp||a.time.localeCompare(b.time));
- if(!rows.length){host.innerHTML='<div class="overview-week-empty">На ближайшие 7 дней событий пока нет. Добавь встречу, запись или важную дату.</div>';return}
+ if(!rows.length){host.innerHTML='<div class="overview-week-empty">На ближайшие 7 дней встреч и важных дат пока нет. Добавь встречу, поездку или дедлайн.</div>';return}
  host.innerHTML=rows.map(row=>{
   const label=row.dayOffset===0?'Сегодня':row.dayOffset===1?'Завтра':row.date.toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short'}),relation=taskRelationLabel(row.event);
   const detail=String(row.event.detail||row.event.description||row.event.notes||'').trim(),location=String(row.event.location||'').trim();
@@ -2650,7 +2652,7 @@ document.getElementById('calendarEventForm').onsubmit=e=>{
  const relatedTaskRef=document.getElementById('eventRelatedTask')?.value||'',relation=relatedTaskRef?taskRelationForRef(relatedTaskRef):null;
  const previous=editingEventIndex!==null?state.events[editingEventIndex]:null;
  const keepPreviousRelation=!relation&&previous?.relatedTaskRef&&previous.relatedTaskRef===relatedTaskRef;
- const eventItem={...(previous||{}),id:previous?.id||'ev'+Date.now(),title,detail,start:allDay?'':start,end:allDay?'':end,date:start,allDay,target:previous?.target||'local',createdAt:previous?.createdAt||Date.now(),relatedTaskRef:relatedTaskRef||'',relatedTaskTitle:relation?.row.title||(keepPreviousRelation?previous.relatedTaskTitle:'')||'',relatedGoalId:relation?.goal?.id||(keepPreviousRelation?previous.relatedGoalId:'')||'',relatedGoalTitle:relation?.goal?cleanGoalTitle(relation.goal.title):(keepPreviousRelation?previous.relatedGoalTitle:'')||'',relatedProjectId:relation?.project?.id||(keepPreviousRelation?previous.relatedProjectId:'')||'',relatedProjectTitle:relation?.project?.name||(keepPreviousRelation?previous.relatedProjectTitle:'')||'',relatedSphereId:relation?.goal?areaForBranch(relation.goal):(keepPreviousRelation?previous.relatedSphereId:'')||'',relatedSphereName:relation?.sphereName||(keepPreviousRelation?previous.relatedSphereName:'')||''};
+ const eventItem={...(previous||{}),kind:'calendar-event',id:previous?.id||'ev'+Date.now(),title,detail,start:allDay?'':start,end:allDay?'':end,date:start,allDay,target:previous?.target||'local',createdAt:previous?.createdAt||Date.now(),relatedTaskRef:relatedTaskRef||'',relatedTaskTitle:relation?.row.title||(keepPreviousRelation?previous.relatedTaskTitle:'')||'',relatedGoalId:relation?.goal?.id||(keepPreviousRelation?previous.relatedGoalId:'')||'',relatedGoalTitle:relation?.goal?cleanGoalTitle(relation.goal.title):(keepPreviousRelation?previous.relatedGoalTitle:'')||'',relatedProjectId:relation?.project?.id||(keepPreviousRelation?previous.relatedProjectId:'')||'',relatedProjectTitle:relation?.project?.name||(keepPreviousRelation?previous.relatedProjectTitle:'')||'',relatedSphereId:relation?.goal?areaForBranch(relation.goal):(keepPreviousRelation?previous.relatedSphereId:'')||'',relatedSphereName:relation?.sphereName||(keepPreviousRelation?previous.relatedSphereName:'')||''};
  const index=editingEventIndex;
  if(index!==null&&previous)state.events[index]=eventItem;else state.events.push(eventItem);
  if(!save()){
