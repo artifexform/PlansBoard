@@ -18,7 +18,7 @@ try {
       transactions: [{ id: 'test-transaction', type: 'income', amount: 500, category: 'Тест', date: '2026-12-01' }],
       wishes: ['Тестовое желание'],
       branches: [{ id: 'test-goal', title: 'Проверочная цель', sphere: 'career', items: [{ title: 'Этап цели', done: false, subtasks: [{ title: 'Подзадача цели', done: false }] }] }],
-      projects: { active: [{ id: 'test-project', name: 'Проверочный проект', nextStep: 'Проверить следующий шаг' }] }
+      projects: { active: [{ id: 'test-project', name: 'Проверочный проект', sphere: 'career', goalId: 'test-goal', nextStep: 'Проверить следующий шаг' }] }
     }));
   });
   await page.route('**/geocoding-api.open-meteo.com/**', route => route.fulfill({
@@ -114,6 +114,11 @@ try {
   }, task);
   const projectFocusRow = page.locator('#smartFocusList .smart-focus-item').filter({ hasText: 'Проверить следующий шаг' });
   await projectFocusRow.waitFor({ state: 'visible' });
+  await projectFocusRow.locator('[data-smart-open]').click();
+  await page.locator('#page-tasks').waitFor({ state: 'visible' });
+  await page.locator('.task-hub-row').filter({ hasText: 'Проверить следующий шаг' }).waitFor({ state: 'visible' });
+  await page.locator('.sidebar-navigation .nav button[data-page="overview"]').click();
+  await page.locator('#smartFocusList').waitFor({ state: 'visible' });
   await projectFocusRow.locator('input[type="checkbox"]').click();
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').projects?.active?.some(project => project.id === 'test-project' && project.nextStepDone === true));
 
@@ -152,16 +157,36 @@ try {
     return state.projects?.active?.some(project => project.id === 'test-project' && project.nextStepDone === true);
   });
 
+  await page.locator('.sidebar-navigation .nav button[data-page="projects"]').click();
+  const linkedProject = page.locator('#activeProjectsList .project-card').filter({ hasText: 'Проверочный проект' });
+  const linkedProjectText = await linkedProject.locator('.project-linked-goal').textContent();
+  if (!linkedProjectText.includes('Жизненная сфера:') || !linkedProjectText.includes('Проверочная цель')) throw new Error('Project card should show its life-sphere and goal relationship without duplicate labels');
+
   await page.locator('.sidebar-navigation .nav button[data-page="calendar"]').click();
   const calendarDate = await localDate(1);
   const allDayEvent = 'Проверка события на весь день';
+  const goalTaskOption = await page.locator('#eventRelatedTask option').evaluateAll(options => options.find(option => option.textContent.includes('Этап цели'))?.value || '');
+  if (!goalTaskOption) throw new Error('Calendar should offer existing goal tasks for event linking');
+  await page.locator('#eventRelatedTask').selectOption(goalTaskOption);
   await page.locator('#eventAllDay').check();
   await page.locator('#eventTitle').fill(allDayEvent);
   await page.locator('#eventStart').fill(calendarDate);
   await page.locator('#calendarEventForm button[type="submit"]').click();
-  await page.waitForFunction(({title,date}) => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').events?.some(item => item.title === title && item.allDay === true && item.date === date), {title: allDayEvent, date: calendarDate});
+  await page.waitForFunction(({title,date}) => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').events?.some(item => item.title === title && item.allDay === true && item.date === date && item.relatedTaskRef), {title: allDayEvent, date: calendarDate});
+  const linkedEventRecord = await page.evaluate(title => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').events?.find(item => item.title === title), allDayEvent);
+  if (!linkedEventRecord.relatedGoalId || !linkedEventRecord.relatedSphereId) throw new Error('Calendar event should preserve the linked goal and life sphere');
   const allDayCalendarRow = page.locator('.calendar-event-row').filter({ hasText: allDayEvent });
   if (!(await allDayCalendarRow.locator('.calendar-event-date').textContent()).includes('весь день')) throw new Error('All-day events should be labeled clearly in the calendar');
+  await allDayCalendarRow.locator('.calendar-event-open').click();
+  const relationText = await page.locator('#eventDetailRelation').textContent();
+  if (!relationText.includes('Проверочная цель') || !relationText.includes('Этап цели')) throw new Error('Event details should show the full task-to-goal relationship');
+  await page.locator('#eventDetailOpenTask').click();
+  await page.locator('#page-tasks').waitFor({ state: 'visible' });
+  const linkedTaskRow = page.locator('.task-hub-row').filter({ hasText: 'Этап цели' });
+  await linkedTaskRow.waitFor({ state: 'visible' });
+  await page.waitForFunction(() => !!document.querySelector('.task-hub-row.is-linked-target'));
+  if (!(await linkedTaskRow.textContent()).includes(allDayEvent)) throw new Error('The task list should show its linked calendar event');
+  await page.locator('.sidebar-navigation .nav button[data-page="calendar"]').click();
   const timedEvent = 'Проверка времени встречи';
   await page.locator('#eventTitle').fill(timedEvent);
   await page.locator('#eventStart').fill(calendarDate + 'T14:30');
