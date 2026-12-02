@@ -14,6 +14,15 @@ assert.deepEqual([...new Set(duplicates)], [], 'HTML must not contain duplicate 
 const pages = new Set([...html.matchAll(/<section\b[^>]*class="page[^"]*"[^>]*\bid="page-([^"]+)"/g)].map(match => match[1]));
 const navPages = [...html.matchAll(/\bdata-page="([^"]+)"/g)].map(match => match[1]);
 for (const page of navPages) assert.ok(pages.has(page), 'Navigation points to missing page: ' + page);
+assert.deepEqual(navPages, ['overview','map','calendar','finance','notes','journal','about'], 'Primary navigation must stay focused on seven destinations in the agreed order');
+for (const page of ['tasks','projects','wishes','health','relationships','inner','stats','archive']) assert.ok(html.includes('data-goto="' + page + '"'), 'Secondary tool must be reachable from the overview: ' + page);
+assert.ok(js.includes("if(interactive&&interactive!==b)return") && js.includes("goto(b.dataset.goto)"), 'Button shortcuts must navigate when their own button is clicked');
+assert.ok(js.includes("if(p==='map'){drawMap();activateMapTab('mindmap')}") && js.includes("if(active)x.setAttribute('aria-current','page')"), 'Mind Map navigation and active-page accessibility must remain consistent');
+assert.ok(html.includes('class="life-workflow"') && html.includes('Цель, которую реализует проект'), 'Overview and project page must explain the goal-to-result workflow');
+assert.ok(html.includes('id="lifeOverviewTotals"') && html.includes('id="overviewSphereCards"') && html.includes('id="lifeOverviewFeed"') && js.includes('function renderLifeOverviewDashboard()'), 'Life-by-sphere overview dashboard must have its live data targets');
+assert.ok(js.includes('function goalDisplayTitle(') && !js.includes("replace(/^.{1,3}/,''))"), 'Goal titles must not lose their first characters when no emoji prefix exists');
+assert.ok(html.includes('overview-toolbox-group-label') && html.includes('Планировать') && html.includes('Забота о себе') && html.includes('Обзор и завершение'), 'Secondary tools must be grouped into understandable categories');
+
 
 for (const id of ['page-overview','page-tasks','page-calendar','page-finance','page-map']) {
   assert.ok(html.includes('id="' + id + '"'), 'Required page missing: ' + id);
@@ -46,6 +55,7 @@ assert.ok(js.includes("LIFE_SPACE_FINANCE_MIGRATION_V1") && js.includes("legacy2
 assert.ok(js.includes("Полный импорт заменит текущие записи LIFE SPACE"), 'Full backup import must confirm before replacing data');
 assert.ok(js.includes('function financeHistoryFromState()') && js.includes('financeHistoryFromState().sort'), 'Finance history is not derived from saved transactions');
 assert.ok(css.includes('.task-hub-row') && css.includes('@media(max-width:620px)'), 'Responsive task hub styles missing');
+assert.ok(css.includes('.sidebar-navigation{display:flex;flex-direction:row') && css.includes('overflow-x:auto'), 'Mobile seven-item navigation must remain horizontal and scroll-safe');
 assert.ok(html.includes('<script src="app.js" defer></script>'), 'App script must load after document parsing');
 assert.ok(serviceWorker.includes("const CACHE_NAME = 'life-os-v5'"), 'Service worker cache version must change when app assets change');
 assert.equal(manifest.short_name, 'Навигатор', 'PWA manifest must use the Russian app name');
