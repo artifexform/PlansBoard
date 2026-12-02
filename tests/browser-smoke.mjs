@@ -356,6 +356,18 @@ try {
   await replacementDialog.dismiss();
   await page.waitForFunction(title => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').quickTasks?.some(item => item.title === title), datedTask);
   await page.locator('.sidebar-navigation .nav button[data-page="finance"]').click();
+  const financeBaselineBackup = await page.evaluate(() => ({ config: structuredClone(state.financeConfig), transactions: structuredClone(state.transactions) }));
+  await page.evaluate(() => {
+    state.financeConfig = { openingBalance: 1000, yearlyBalances: { '2024': { income: 100, expense: 20 }, '2025': { income: 50, expense: 10 } } };
+    state.transactions = [
+      { id: 'carry-2024-income', type: 'income', amount: 200, rateToRub: 1, date: '2024-06-01' },
+      { id: 'carry-2024-expense', type: 'expense', amount: 30, rateToRub: 1, date: '2024-07-01' },
+      { id: 'carry-2025-expense', type: 'expense', amount: 40, rateToRub: 1, date: '2025-03-01' }
+    ];
+  });
+  const carriedBaseline = await page.evaluate(() => ({ previous: financeYearBaseline('2025'), current: financeYearBaseline('2026') }));
+  if (carriedBaseline.previous.openingBalance !== 1250 || carriedBaseline.previous.income !== 50 || carriedBaseline.previous.expense !== 10 || carriedBaseline.current.openingBalance !== 1250) throw new Error('Finance opening balance must carry forward prior-year baseline and transaction net totals exactly once');
+  await page.evaluate(backup => { state.financeConfig = backup.config; state.transactions = backup.transactions; renderFinance(); renderSavings(); }, financeBaselineBackup);
   const fundsBeforeTransfer = await page.locator('#savingsTotalSummary').innerText();
   await page.evaluate(() => {
     state.transactions.push({ id: 'test-internal-savings-transfer', type: 'expense', amount: 90000, rateToRub: 1, date: localISODate(), isSavingsTransfer: true });
