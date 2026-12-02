@@ -36,8 +36,8 @@ assert.ok(html.includes('<script src="app.js" defer></script>'), 'App script mus
 assert.ok(html.includes('id="overviewWeekList"') && js.includes('function renderWeekAgenda()'), 'Seven-day agenda is missing');
 assert.ok(html.includes('id="eventAllDay"') && js.includes('function syncCalendarAllDay()'), 'All-day calendar events are missing');
 assert.ok(js.includes("String(raw).slice(11,16)"), 'Timed event labels are not extracted correctly');
-assert.ok(js.includes(String.raw`raw.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/)`), 'Date-only events must be parsed in local time');
-assert.ok(js.includes(String.raw`csv='\\ufeff'`) && js.includes(String.raw`.join('\\n')`), 'CSV export must include a BOM and actual line breaks');
+assert.ok(js.includes('raw.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/)'), 'Date-only events must be parsed in local time');
+assert.ok(js.includes("csv='\\ufeff'") && js.includes(".join('\\n')"), 'CSV export must include a BOM and actual line breaks');
 for (const id of ['wheelPanel','mindMapPanel','mindMapBranches']) {
   assert.ok(html.includes('id="' + id + '"'), 'Mind map / wheel control missing: ' + id);
 }
