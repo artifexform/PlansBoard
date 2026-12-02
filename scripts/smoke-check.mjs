@@ -19,7 +19,7 @@ assert.deepEqual(navPages, ['overview','calendar','finance','about'], 'Primary n
 for (const page of ['projects','relationships','health','inner']) assert.ok(html.includes('data-about="' + page + '"'), 'About tab missing: ' + page);
 assert.ok(html.includes('id="page-wishes"'), 'Hidden wishes section must be preserved');
 assert.ok(!html.includes('id="page-stats"') && !html.includes('id="page-archive"'), 'Legacy stats and archive pages must be removed from HTML');
-assert.ok(html.includes('id="aboutExtraPanels"') && js.includes('function embedAboutSections()'), 'About must host the preserved sections as tabs');
+assert.ok(html.includes('id="page-genealogy"') && html.includes('id="about-genealogy"') && js.includes("if(p==='genealogy'){"), 'Genealogy must open in its dedicated section modal');
 assert.ok(js.includes("if(interactive&&interactive!==b)return") && js.includes("goto(b.dataset.goto)"), 'Button shortcuts must navigate when their own button is clicked');
 assert.ok(js.includes("if(p==='map'){drawMap();activateMapTab('mindmap')}") && js.includes("if(active)x.setAttribute('aria-current','page')"), 'Mind Map navigation and active-page accessibility must remain consistent');
 assert.ok(html.includes('Цель, которую реализует проект'), 'Project page must retain the goal-to-result workflow description');
