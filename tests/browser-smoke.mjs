@@ -221,10 +221,25 @@ try {
   await page.waitForFunction(({title,date}) => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').events?.some(item => item.title === title && item.start === date + 'T14:30'), {title: timedEvent, date: calendarDate});
   const timedCalendarRow = page.locator('.calendar-event-row').filter({ hasText: timedEvent });
   if (!(await timedCalendarRow.locator('.calendar-event-date').textContent()).includes('14:30')) throw new Error('Calendar should show the start time of timed events');
+  await timedCalendarRow.locator('.calendar-event-open').click();
+  await page.locator('#eventDetailEdit').click();
+  await page.locator('#eventFormHeading').waitFor({ state: 'visible' });
+  if (await page.locator('#eventTitle').inputValue() !== timedEvent) throw new Error('Editing should load the selected event into the calendar form');
+  const editedTimedEvent = 'Проверка изменения встречи';
+  await page.locator('#eventTitle').fill(editedTimedEvent);
+  await page.locator('#eventStart').fill(calendarDate + 'T15:00');
+  await page.locator('#eventEnd').fill(calendarDate + 'T15:30');
+  await page.locator('#eventFormSubmit').click();
+  await page.waitForFunction(({title,date}) => {
+    const events = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').events || [];
+    return events.some(item => item.title === title && item.start === date + 'T15:00' && item.end === date + 'T15:30') && !events.some(item => item.title === 'Проверка времени встречи');
+  }, {title: editedTimedEvent, date: calendarDate});
+  const editedCalendarRow = page.locator('.calendar-event-row').filter({ hasText: editedTimedEvent });
+  if (!(await editedCalendarRow.locator('.calendar-event-date').textContent()).includes('15:00')) throw new Error('Edited event time should be reflected in the calendar list');
   await page.locator('.sidebar-navigation .nav button[data-page="overview"]').click();
-  const timedAgendaRow = page.locator('#overviewWeekList .overview-week-item').filter({ hasText: timedEvent });
+  const timedAgendaRow = page.locator('#overviewWeekList .overview-week-item').filter({ hasText: editedTimedEvent });
   await timedAgendaRow.waitFor({ state: 'visible' });
-  if (!(await timedAgendaRow.textContent()).includes('14:30')) throw new Error('Timed events should show their start time in the weekly agenda');
+  if (!(await timedAgendaRow.textContent()).includes('15:00')) throw new Error('Edited timed events should show the updated start time in the weekly agenda');
   const allDayAgendaRow = page.locator('#overviewWeekList .overview-week-item').filter({ hasText: allDayEvent });
   await allDayAgendaRow.waitFor({ state: 'visible' });
   if (!(await allDayAgendaRow.textContent()).includes('Завтра')) throw new Error('Date-only events must remain on the selected local calendar date');
