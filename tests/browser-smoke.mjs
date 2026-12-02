@@ -333,9 +333,9 @@ try {
   if (!(await allDayAgendaRow.textContent()).includes('Завтра')) throw new Error('Date-only events must remain on the selected local calendar date');
 
   await page.evaluate(() => window.goto('map'));
-  await page.locator('[data-map-tab="mindmap"]').click();
   await page.locator('#mindMapPanel').waitFor({ state: 'visible' });
-  if (await page.locator('#wheelPanel').isVisible()) throw new Error('The balance wheel should be hidden while the goals mind map is active');
+  await page.locator('#wheelPanel').waitFor({ state: 'visible' });
+  if (!(await page.locator('#wheelPanel').isVisible())) throw new Error('Single-page map should show both the balance wheel and goals mind map');
   const goalCard = page.locator('.mind-goal-card').filter({ hasText: 'Проверочная цель' });
   await goalCard.locator('[data-mind-toggle]').click();
   await goalCard.locator('input[data-mind-task]').check();
@@ -363,7 +363,6 @@ try {
   const archiveRollback = await page.evaluate(() => { window.__originalStorageSetItem = Storage.prototype.setItem; Storage.prototype.setItem = function(key, value) { if (key === 'milana_life_space_v2') throw new DOMException('Simulated storage quota failure', 'QuotaExceededError'); return window.__originalStorageSetItem.call(this, key, value); }; const result = window.lifeSpaceActions.setGoalArchived('test-goal', true); Storage.prototype.setItem = window.__originalStorageSetItem; delete window.__originalStorageSetItem; return { result, archived: state.branches.find(goal => goal.id === 'test-goal')?.archived }; });
   if (archiveRollback.result !== false || archiveRollback.archived !== false) throw new Error('Goal archive state must roll back when local storage saving fails');
   await page.evaluate(() => window.goto('map'));
-  await page.locator('[data-map-tab="wheel"]').click();
   await page.locator('#wheelPanel').waitFor({ state: 'visible' });
   await page.evaluate(() => window.goto('journal'));
   await page.locator('#page-journal').waitFor({ state: 'visible' });
