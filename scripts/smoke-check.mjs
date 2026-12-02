@@ -14,6 +14,13 @@ assert.deepEqual([...new Set(duplicates)], [], 'HTML must not contain duplicate 
 const pages = new Set([...html.matchAll(/<section\b[^>]*class="page[^"]*"[^>]*\bid="page-([^"]+)"/g)].map(match => match[1]));
 const navPages = [...html.matchAll(/\bdata-page="([^"]+)"/g)].map(match => match[1]);
 for (const page of navPages) assert.ok(pages.has(page), 'Navigation points to missing page: ' + page);
+assert.deepEqual(navPages, ['overview','map','calendar','finance','notes','journal','about'], 'Primary navigation must stay focused on seven destinations in the agreed order');
+for (const page of ['tasks','projects','wishes','health','relationships','inner','stats','archive']) {
+  assert.ok(html.includes('data-goto="' + page + '"'), 'Secondary tool must be reachable from the overview: ' + page);
+}
+assert.ok(js.includes("if(interactive&&interactive!==b)return") && js.includes("goto(b.dataset.goto)"), 'Button shortcuts must navigate when their own button is clicked');
+assert.ok(html.includes('class="life-workflow"') && html.includes('Цель, которую реализует проект'), 'Overview and project page must explain the goal-to-result workflow');
+
 
 for (const id of ['page-overview','page-tasks','page-calendar','page-finance','page-map']) {
   assert.ok(html.includes('id="' + id + '"'), 'Required page missing: ' + id);
