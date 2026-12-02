@@ -465,7 +465,7 @@ const headerQuickAddDialog=document.getElementById('headerQuickAddDialog');
 document.getElementById('quickAdd')?.addEventListener('click',()=>{
  if(!headerQuickAddDialog)return;
  headerQuickAddDialog.showModal();
- requestAnimationFrame(()=>document.getElementById('headerQuickAddText')?.focus());
+ document.getElementById('headerQuickAddText')?.focus();
 });
 document.getElementById('headerQuickAddForm')?.addEventListener('submit',event=>{
  event.preventDefault();
