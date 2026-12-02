@@ -240,7 +240,7 @@
  <div class="page-head"><div><div class="eyebrow">ДАТЫ И СОБЫТИЯ</div><h1>Календарь</h1><p>Встречи, личные события и сроки на ближайшее время.</p></div><div class="form-row"><button class="btn primary" id="addEvent"><img class="ui-action-icon" src="images/01_add.png" alt="">Событие</button></div></div>
  <div class="card calendar-local-note"><div class="card-title"><h3>Локальный календарь</h3><span class="pill" id="googleStatus">Только это устройство</span></div><p class="muted small">События сохраняются в этом браузере. Синхронизация с Google Calendar пока не подключена. Чтобы перенести данные на другое устройство, используй экспорт и импорт.</p></div>
  <div class="card panel">
-  <div class="card-title"><h3>Добавить событие</h3><span class="small muted">В LIFE SPACE</span></div>
+  <div class="card-title"><h3 id="eventFormHeading">Добавить событие</h3><span class="small muted">В LIFE SPACE</span></div>
   <form id="calendarEventForm" class="grid two-col">
    <div class="field"><label for="eventTitle">Название</label><input id="eventTitle" required maxlength="160" placeholder="Например, встреча или дедлайн"></div>
    <div class="field"><label for="eventDetail">Описание</label><input id="eventDetail" placeholder="Место, заметка, подготовка"></div>
@@ -248,7 +248,7 @@
    <div class="field"><label for="eventStart" id="eventStartLabel">Начало</label><input id="eventStart" type="datetime-local" required></div>
    <div class="field" id="eventEndField"><label for="eventEnd">Окончание</label><input id="eventEnd" type="datetime-local" required></div>
    <div class="field"><label for="eventRelatedTask">Связанная задача</label><select id="eventRelatedTask"><option value="">Без привязки</option></select><small class="field-help">Можно связать событие с задачей, целью или следующим шагом проекта через общую цепочку.</small></div>
-   <div class="field" style="align-self:end"><button class="btn primary" type="submit">Сохранить событие</button></div>
+   <div class="field" style="align-self:end"><div class="form-row"><button class="btn primary" id="eventFormSubmit" type="submit">Сохранить событие</button><button class="btn" id="eventEditCancel" type="button" hidden>Отменить</button></div></div>
   </form>
  </div>
  <div class="card"><div class="card-title"><h3>События и ближайшие даты</h3><span class="pill" id="calendarCount">0 событий</span></div><div id="eventsList"></div></div>
@@ -520,7 +520,7 @@
 
 </div></main></div>
 <div class="modal-backdrop" id="modal"><form class="modal" id="modalForm"><h2 id="modalTitle">Добавить</h2><div class="field"><label>Название</label><input id="modalName" required maxlength="160"></div><div class="field"><label>Подробности</label><textarea id="modalDetail"></textarea></div><div class="field" id="modalSphereWrap" hidden><label for="modalSphere">Сфера жизни</label><select id="modalSphere"></select></div><div class="field" id="modalDateWrap"><label>Дата (если нужна)</label><input id="modalDate" type="date"></div><div class="modal-actions"><button type="button" class="btn" id="modalCancel">Отмена</button><button class="btn primary">Сохранить</button></div></form></div>
-<input type="file" id="fileInput" accept="application/json" hidden><div class="modal-backdrop event-detail-backdrop" id="eventDetailModal" role="dialog" aria-modal="true" aria-labelledby="eventDetailTitle"><div class="modal event-detail-modal"><button type="button" class="wish-plan-close" id="closeEventDetail" aria-label="Закрыть">×</button><div class="eyebrow">СОБЫТИЕ</div><h2 id="eventDetailTitle"></h2><div class="event-detail-date" id="eventDetailDate"></div><div class="event-detail-description" id="eventDetailDescription"></div><div class="event-detail-relation" id="eventDetailRelation"></div><div class="event-detail-extra" id="eventDetailExtra"></div><div class="modal-actions"><button type="button" class="btn" id="eventDetailOpenTask" hidden>Открыть связанную задачу</button><button type="button" class="btn primary" id="closeEventDetailBottom">Закрыть</button></div></div></div>
+<input type="file" id="fileInput" accept="application/json" hidden><div class="modal-backdrop event-detail-backdrop" id="eventDetailModal" role="dialog" aria-modal="true" aria-labelledby="eventDetailTitle"><div class="modal event-detail-modal"><button type="button" class="wish-plan-close" id="closeEventDetail" aria-label="Закрыть">×</button><div class="eyebrow">СОБЫТИЕ</div><h2 id="eventDetailTitle"></h2><div class="event-detail-date" id="eventDetailDate"></div><div class="event-detail-description" id="eventDetailDescription"></div><div class="event-detail-relation" id="eventDetailRelation"></div><div class="event-detail-extra" id="eventDetailExtra"></div><div class="modal-actions"><button type="button" class="btn" id="eventDetailOpenTask" hidden>Открыть связанную задачу</button><button type="button" class="btn" id="eventDetailEdit">Изменить событие</button><button type="button" class="btn primary" id="closeEventDetailBottom">Закрыть</button></div></div></div>
 <div class="modal-backdrop wish-plan-backdrop" id="wishPlanModal" role="dialog" aria-modal="true" aria-labelledby="wishPlanTitle">
  <div class="modal wish-plan-modal">
   <button type="button" class="wish-plan-close" id="closeWishPlan" aria-label="Закрыть">×</button>
