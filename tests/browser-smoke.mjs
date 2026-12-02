@@ -200,6 +200,7 @@ try {
   let goalDeleteDialog = '';
   page.once('dialog', async dialog => { goalDeleteDialog = dialog.message(); await dialog.accept(); });
   await page.locator('.sidebar-navigation .nav button[data-page="overview"]').click();
+  await page.locator('[data-goal-toggle="delete-test-goal"]').click();
   await page.locator('[data-goal-delete="delete-test-goal"]').first().click();
   if (!goalDeleteDialog.includes('Событий в календаре с этой целью: 1') || !goalDeleteDialog.includes('Проектов, связанных с целью: 1')) throw new Error('Goal deletion confirmation must warn about linked calendar events and projects');
   const goalDeleteResult = await page.evaluate(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}'));
