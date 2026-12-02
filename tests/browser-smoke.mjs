@@ -56,6 +56,8 @@ try {
   await page.locator('[data-map-tab="wheel"]').click();
   await page.locator('#wheelPanel').waitFor({ state: 'visible' });
 
+  await page.locator('#homeLogo').click();
+  await page.locator('#quickCaptureForm').waitFor({ state: 'visible' });
   const idea = `Проверка идеи ${Date.now()}`;
   await page.locator('#quickCaptureInput').fill(idea);
   await page.locator('#quickCaptureType').selectOption('idea');
