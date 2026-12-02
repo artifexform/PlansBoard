@@ -18,6 +18,7 @@ for (const id of ['page-overview','page-tasks','page-calendar','page-finance','p
 }
 for (const id of ['lifeNavigatorTitle','lifeNavStats','lifeNavTaskCount','lifeNavEventCount','lifeNavGoalCount']) assert.ok(html.includes('id="' + id + '"'), 'Life navigator summary missing: ' + id);
 assert.ok(js.includes('function renderLifeNavigatorSummary()'), 'Life navigator summary renderer missing');
+assert.ok(html.includes('id="onboardingStart"') && js.includes('function renderOnboardingStart()'), 'First-run guidance is missing');
 assert.ok(html.includes('id="healthPracticeForm"') && js.includes('function renderHealthPractices(host)'), 'User-managed health practices are missing');
 for (const id of ['taskHubForm','taskHubInput','taskHubDueDate','taskHubPriority','taskHubList','taskHubSearch','taskHubSummary']) {
   assert.ok(html.includes('id="' + id + '"'), 'Task hub control missing: ' + id);
