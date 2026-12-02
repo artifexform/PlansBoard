@@ -2552,12 +2552,23 @@ function embedAboutSections(){
 function activateAboutTab(id){
  const button=document.querySelector('#aboutTabs [data-about="'+id+'"]');
  const panel=document.getElementById('about-'+id);
- if(!button||!panel)return;
- document.querySelectorAll('#aboutTabs [data-about]').forEach(x=>{const active=x===button;x.classList.toggle('active',active);x.setAttribute('aria-selected',String(active));});
- document.querySelectorAll('#page-about .about-panel').forEach(x=>{const active=x===panel;x.classList.toggle('active',active);x.hidden=!active;});
+ if(!button||!panel)return false;
+ document.querySelectorAll('#aboutTabs [data-about]').forEach(x=>{
+  const active=x===button;
+  x.classList.toggle('active',active);
+  x.setAttribute('aria-selected',String(active));
+  x.setAttribute('tabindex',active?'0':'-1');
+ });
+ document.querySelectorAll('#page-about .about-panel').forEach(x=>{
+  const active=x===panel;
+  x.classList.toggle('active',active);
+  x.hidden=!active;
+  x.style.display=active?'block':'none';
+ });
  viewState.aboutTab=id;
  if(id==='genealogy')renderGenealogy();
  try{setLocalStorageSafely(VIEW_KEY,JSON.stringify(viewState))}catch(e){}
+ return true;
 }
 
 // Daily context shortcut: open About → Genealogy and scroll to its panel.
@@ -2578,6 +2589,9 @@ document.getElementById('aboutTabs')?.addEventListener('click',e=>{
  if(!button)return;
  e.preventDefault();e.stopPropagation();
  activateAboutTab(button.dataset.about);
+});
+document.querySelectorAll('#aboutTabs button[data-about]').forEach(button=>{
+ button.addEventListener('click',()=>activateAboutTab(button.dataset.about));
 });
 document.getElementById('aboutTabs')?.addEventListener('keydown',e=>{
  const button=e.target.closest('button[data-about]');
