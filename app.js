@@ -2005,7 +2005,8 @@ function renderTasks(){
  host.innerHTML=visible.map(row=>{
   const attrs='data-task-source="'+row.source+'"'+(row.index!==undefined?' data-task-index="'+row.index+'"':'')+(row.branchId?' data-task-branch="'+esc(row.branchId)+'"':'')+(row.projectId?' data-task-project="'+esc(row.projectId)+'"':'')+(row.subIndex!==undefined?' data-task-sub="'+row.subIndex+'"':'');
   const due=esc(formatTaskDueDate(row.dueDate)),priority=row.priority==='urgent'?'Срочно':row.priority==='important'?'Важно':'Обычный';
-  return '<article class="task-hub-row '+(row.task.done?'is-done':'')+'"><label class="task-hub-check"><input type="checkbox" '+(row.task.done?'checked':'')+' '+attrs+' aria-label="Отметить задачу выполненной"><span class="task-hub-copy"><b>'+esc(row.title)+'</b><small>'+esc(row.context)+'</small></span></label><span class="task-hub-meta"><small class="task-hub-due '+(row.dueDate&&row.dueDate<localISODate()&&!row.task.done?'is-overdue':'')+'">'+due+'</small><small class="task-hub-priority priority-'+(row.priority||'normal')+'">'+priority+'</small></span><span class="task-hub-state">'+(row.task.done?'Готово':'К выполнению')+'</span></article>';
+  const editControls='<details class="task-hub-edit"><summary>Изменить</summary><div class="task-hub-edit-fields"><label>Срок<input type="date" '+attrs+' data-task-field="dueDate" value="'+esc(row.dueDate||'')+'"></label><label>Приоритет<select '+attrs+' data-task-field="priority"><option value="normal" '+((row.priority||'normal')==='normal'?'selected':'')+'>Обычный</option><option value="important" '+(row.priority==='important'?'selected':'')+'>Важный</option><option value="urgent" '+(row.priority==='urgent'?'selected':'')+'>Срочный</option></select></label></div></details>';
+  return '<article class="task-hub-row '+(row.task.done?'is-done':'')+'"><label class="task-hub-check"><input type="checkbox" '+(row.task.done?'checked':'')+' '+attrs+' aria-label="Отметить задачу выполненной"><span class="task-hub-copy"><b>'+esc(row.title)+'</b><small>'+esc(row.context)+'</small></span></label><span class="task-hub-meta"><small class="task-hub-due '+(row.dueDate&&row.dueDate<localISODate()&&!row.task.done?'is-overdue':'')+'">'+due+'</small><small class="task-hub-priority priority-'+(row.priority||'normal')+'">'+priority+'</small>'+editControls+'</span><span class="task-hub-state">'+(row.task.done?'Готово':'К выполнению')+'</span></article>';
  }).join('');
 }
 document.getElementById('taskHubForm')?.addEventListener('submit',event=>{
@@ -2025,24 +2026,31 @@ document.getElementById('taskHubForm')?.addEventListener('submit',event=>{
  toast('Задача добавлена');
 });
 document.getElementById('taskHubList')?.addEventListener('change',event=>{
- const input=event.target.closest('input[type="checkbox"][data-task-source]');
- if(!input)return;
- const source=input.dataset.taskSource,index=Number(input.dataset.taskIndex),branch=state.branches?.find(item=>item.id===input.dataset.taskBranch);
- let target=null;
+ const control=event.target.closest('[data-task-source]');
+ if(!control)return;
+ const source=control.dataset.taskSource,index=Number(control.dataset.taskIndex),branch=state.branches?.find(item=>item.id===control.dataset.taskBranch);
+ let target=null,project=null,subtask=null;
  if(source==='quick')target=state.quickTasks?.[index];
  if(source==='branch')target=branch?.items?.[index];
- if(source==='project'){
-  const project=[...(state.projects?.active||[]),...(state.projects?.inDevelopment||[])].find(item=>item.id===input.dataset.taskProject);
-  if(project){project.nextStepDone=input.checked;project.nextStepDoneFor=String(project.nextStep||'')}
- }
+ if(source==='project')project=[...(state.projects?.active||[]),...(state.projects?.inDevelopment||[])].find(item=>item.id===control.dataset.taskProject);
  if(source==='subtask'){
-  const parent=branch?.items?.[index],subIndex=Number(input.dataset.taskSub);
+  const parent=branch?.items?.[index],subIndex=Number(control.dataset.taskSub);
   if(parent?.subtasks?.[subIndex]!==undefined){
-   if(typeof parent.subtasks[subIndex]==='string')parent.subtasks[subIndex]={title:parent.subtasks[subIndex],done:input.checked};
-   else parent.subtasks[subIndex].done=input.checked;
+   if(typeof parent.subtasks[subIndex]==='string')parent.subtasks[subIndex]={title:parent.subtasks[subIndex],done:false};
+   subtask=parent.subtasks[subIndex];
   }
- }else if(target)target.done=input.checked;
- if(save()){renderTasks();renderSmartFocus();renderMap()}
+ }
+ if(control.type==='checkbox'){
+  if(source==='project'&&project){project.nextStepDone=control.checked;project.nextStepDoneFor=String(project.nextStep||'')}
+  else if(source==='subtask'&&subtask)subtask.done=control.checked;
+  else if(target)target.done=control.checked;
+ }else if(control.dataset.taskField){
+  const field=control.dataset.taskField,value=control.value;
+  if(source==='project'&&project){if(field==='dueDate')project.nextStepDueDate=value;if(field==='priority')project.nextStepPriority=value}
+  else if(source==='subtask'&&subtask)subtask[field]=value;
+  else if(target)target[field]=value;
+ }
+ if(save()){renderTasks();renderSmartFocus();renderMap();renderProjects()}
 });
 document.getElementById('taskHubList')?.addEventListener('click',()=>{});
 document.getElementById('taskHubSearch')?.addEventListener('input',renderTasks);
