@@ -26,6 +26,16 @@ assert.ok(html.includes('id="healthVitaminForm"') && html.includes('id="healthFo
 for (const id of ['taskHubForm','taskHubInput','taskHubDueDate','taskHubPriority','taskHubList','taskHubSearch','taskHubSummary']) {
   assert.ok(html.includes('id="' + id + '"'), 'Task hub control missing: ' + id);
 }
+for (const id of ['eventRelatedTask','eventDetailRelation','eventDetailOpenTask','projectGoalContext']) {
+  assert.ok(html.includes('id="' + id + '"'), 'Goal/project/calendar relationship control missing: ' + id);
+}
+for (const token of ['function ensureTaskIds()', 'function taskRelationForRef(', 'function taskRelationLabel(', 'function renderEventTaskOptions(', 'function openTaskByRef(', 'function openCalendarForTask(', 'function cleanGoalTitle(', "taskRef:'project:'+project.id+':'+task.id"]) {
+  assert.ok(js.includes(token), 'Unified goal, project, task and event relationship missing: ' + token);
+}
+assert.ok(js.includes('Порядок: просроченные') && js.includes('function renderSmartFocus()'), 'Life navigator priority explanation is missing');
+assert.ok(js.includes("['В архиве',archived]"), 'Archive totals must not mix completed task counts with archived goals');
+assert.ok(!js.includes('<span>Цель: ${esc(goalText(p))}</span>'), 'Project goal label must not be duplicated');
+assert.ok(css.includes('.task-hub-plan-event') && css.includes('.event-detail-relation'), 'Task/event relationship styles are missing');
 for (const token of ['function collectTaskHubItems(', 'function formatTaskDueDate(', 'function renderTasks()', "taskHubFilter='active'", "renderTasks();renderOverview()", "items.slice(0,3)"]) {
   assert.ok(js.includes(token), 'Task hub implementation missing: ' + token);
 }
