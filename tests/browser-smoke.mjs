@@ -50,8 +50,15 @@ try {
   if (JSON.stringify(targets) !== JSON.stringify(expectedPrimary)) throw new Error(`Primary navigation order is incorrect: ${JSON.stringify(targets)}`);
   for (const target of targets) {
     await page.evaluate(target => window.goto(target), target);
-    await page.locator(`#page-${target}`).waitFor({ state: 'visible' });
-    if (await page.locator('.page:visible').count() < 7) throw new Error('Single-page mode must keep all primary sections visible');
+    if (target === 'overview') {
+      await page.locator('#page-overview').waitFor({ state: 'visible' });
+      if (await page.locator('#sectionModal').evaluate(dialog => dialog.open)) throw new Error('Overview must remain the only always-visible page');
+    } else {
+      await page.locator('#sectionModal').waitFor({ state: 'visible' });
+      await page.locator(`#page-${target}`).waitFor({ state: 'visible' });
+      const inModal = await page.locator(`#page-${target}`).evaluate(element => element.parentElement?.id === 'sectionModalContent');
+      if (!inModal) throw new Error(`Full section ${target} must open inside the shared modal`);
+    }
   }
 
   await page.locator('.header-profile').click();
@@ -506,9 +513,15 @@ try {
     pageDisplay: getComputedStyle(document.getElementById('page-finance')).display,
     pageWidth: document.getElementById('page-finance').getBoundingClientRect().width
   }));
-  if (mobile.display !== 'none' || mobile.pageDisplay === 'none' || mobile.pageWidth < 300) {
-    throw new Error(`Single-page mobile layout is not responsive: ${JSON.stringify(mobile)}`);
+  if (mobile.display !== 'none' || mobile.pageDisplay !== 'none' || mobile.pageWidth !== 0) {
+    throw new Error(`Non-active full sections should stay out of the mobile overview: ${JSON.stringify(mobile)}`);
   }
+  await page.evaluate(() => window.goto('finance'));
+  const modalWidth = await page.locator('#sectionModal').evaluate(dialog => dialog.getBoundingClientRect().width);
+  if (!(await page.locator('#sectionModal').evaluate(dialog => dialog.open)) || modalWidth < 300) {
+    throw new Error(`Full section modal is not responsive on mobile: width ${modalWidth}`);
+  }
+  await page.evaluate(() => window.goto('overview'));
 
   const freshContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const freshPage = await freshContext.newPage();
