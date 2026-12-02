@@ -461,7 +461,23 @@ document.getElementById('genealogyFamilyContent')?.addEventListener('click',even
  if(save())toast('Информация о родственнике сохранена');
 });
 document.getElementById('genealogyHealthReveal')?.addEventListener('click',()=>{genealogyHealthRevealed=!genealogyHealthRevealed;renderGenealogy()});
-document.getElementById('quickAdd')?.addEventListener('click',()=>{goto('overview');const capture=document.querySelector('#page-overview .compact-quick-capture');capture?.classList.toggle('quick-capture-open');const input=document.getElementById('quickCaptureInput');if(capture?.classList.contains('quick-capture-open')&&input){input.scrollIntoView({behavior:'smooth',block:'center'});input.focus()}});
+const headerQuickAddDialog=document.getElementById('headerQuickAddDialog');
+document.getElementById('quickAdd')?.addEventListener('click',()=>{
+ if(!headerQuickAddDialog)return;
+ headerQuickAddDialog.showModal();
+ requestAnimationFrame(()=>document.getElementById('headerQuickAddText')?.focus());
+});
+document.getElementById('headerQuickAddForm')?.addEventListener('submit',event=>{
+ event.preventDefault();
+ const input=document.getElementById('headerQuickAddText'),value=input?.value.trim()||'';
+ const type=document.getElementById('headerQuickAddType')?.value||'task';
+ if(!value)return;
+ if(handleQuickCapture(value,type)!==false){
+  if(input)input.value='';
+  headerQuickAddDialog?.close();
+  renderDashboardSummary();
+ }
+});
 document.getElementById('quickCaptureForm')?.addEventListener('submit', e => {
  e.preventDefault();
  const input = document.getElementById('quickCaptureInput');
@@ -1095,7 +1111,7 @@ function renderDashboardSummary(){
  }
  const ideasHost=document.getElementById('dashboardIdeasPreview');
  if(ideasHost){
-  const ideas=(state.notes||[]).filter(item=>item&&(!item.type||item.type==='idea')).slice().reverse().slice(0,5);
+  const ideas=(state.notes||[]).filter(item=>item&&(!item.type||item.type==='idea')).slice().reverse().slice(0,3);
   ideasHost.innerHTML=ideas.length?ideas.map(item=>'<div class="dashboard-idea-item">'+esc(String(item.text||'').slice(0,150))+'</div>').join(''):'<div class="dashboard-empty">Сохраняй идеи здесь — они появятся в этом списке.</div>';
  }
 }
@@ -2833,7 +2849,7 @@ document.getElementById('headerExpenseBtn')?.addEventListener('click',()=>{
  requestAnimationFrame(()=>document.getElementById('headerQuickExpenseAmount')?.focus());
 });
 document.querySelectorAll('[data-close-header-dialog]').forEach(button=>button.addEventListener('click',()=>button.closest('dialog')?.close()));
-[headerNotesDialog,headerExpenseDialog,headerProfileDialog].filter(Boolean).forEach(dialog=>dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()}));
+[headerNotesDialog,headerExpenseDialog,headerProfileDialog,headerQuickAddDialog].filter(Boolean).forEach(dialog=>dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()}));
 document.getElementById('headerQuickNoteForm')?.addEventListener('submit',event=>{
  event.preventDefault();
  const input=document.getElementById('headerQuickNoteText'),textValue=input.value.trim();
