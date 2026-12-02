@@ -239,7 +239,7 @@ try {
   const focusCount = await page.locator('#smartFocusList .smart-focus-item').count();
   if (focusCount > 3) throw new Error('Daily focus must show no more than three priority tasks');
 
-  await page.locator('.smart-focus-footer button[data-goto="tasks"]').click();
+  await page.locator('.focus-column-heading button[data-goto="tasks"]').click();
   await page.locator('#page-tasks').waitFor({ state: 'visible' });
   const datedTask = 'Проверка срока и приоритета';
   const tomorrow = await localDate(1);
