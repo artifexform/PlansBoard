@@ -1738,3 +1738,10 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
 
 .overview-toolbox-group-label{grid-column:1/-1;margin:7px 0 -3px;padding:0 2px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 @media(max-width:620px){.overview-toolbox-group-label{font-size:9px;margin:6px 0 -2px}}
+
+@media(max-width:620px){
+ .sidebar-navigation{display:flex;flex-direction:row;align-items:flex-start;overflow-x:auto;overflow-y:hidden;white-space:nowrap;width:100%;min-width:0;padding:0 2px 3px;scrollbar-width:none}
+ .sidebar-navigation::-webkit-scrollbar{display:none}
+ .sidebar-navigation>.nav{display:flex;flex:0 0 max-content;gap:3px;overflow:visible}
+ .sidebar-navigation>.nav button{flex:0 0 56px;min-width:56px;min-height:44px}
+}
