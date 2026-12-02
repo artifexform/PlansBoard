@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8f3ed">
 <title>MILANA · LIFE SPACE</title>
-<link rel="stylesheet" href="style.css?v=life-20261202-25">
+<link rel="stylesheet" href="style.css?v=life-20261202-26">
 </head>
 <body>
 <div class="app">
@@ -24,14 +24,14 @@
  <div class="sidebar-bottom"><div class="cloud"><i class="dot"></i><span id="saveStatus">Сохранено на устройстве</span></div></div>
 </aside>
 <main>
-<header class="topbar"><button class="header-profile" id="headerProfileBtn" type="button" data-goto="about" aria-label="Открыть раздел Обо мне"><img src="images/about.png" alt=""><span><b>MILANA · LIFE SPACE</b><small>МОЙ НАВИГАТОР ЖИЗНИ</small></span></button><div class="crumb" id="crumb">ЛИЧНОЕ ПРОСТРАНСТВО / ОБЗОР</div><div class="top-actions"><button class="btn" type="button" data-goto="notes">Заметки</button><button class="btn" type="button" data-goto="finance">Расходы</button><button class="btn primary" id="quickAdd"><img class="ui-action-icon" src="images/01_add.png" alt="">Быстрая запись</button><button class="btn legacy-data-action" id="exportBtn"><img class="ui-action-icon" src="images/05_export.png" alt="">Экспорт данных</button><button class="btn legacy-data-action" id="importBtn"><img class="ui-action-icon" src="images/08_import.png" alt="">Импорт</button></div></header>
-<div class="content">
-<section class="page active" id="page-overview">
- <header class="smart-top-bar compact-day-context" aria-label="Контекст дня">
+<header class="topbar"><button class="header-profile" id="headerProfileBtn" type="button" data-goto="about" aria-label="Открыть раздел Обо мне"><img src="images/about.png" alt=""><span><b>MILANA · LIFE SPACE</b><small>МОЙ НАВИГАТОР ЖИЗНИ</small></span></button><div class="crumb" id="crumb">ЛИЧНОЕ ПРОСТРАНСТВО / ОБЗОР</div><div class="smart-top-bar compact-day-context header-day-context" aria-label="Контекст дня">
   <div class="smart-date-block"><div class="eyebrow">СЕГОДНЯ</div><time id="smartTodayDate">Загружаем дату…</time></div>
   <div class="smart-weather-block"><span id="smartWeatherIcon" aria-hidden="true">☁️</span><div><b id="smartWeatherTemp">Погода загружается</b><small id="smartWeatherPressure">Город не выбран</small></div></div>
   <div class="smart-moon-block"><span id="smartMoonIcon" aria-hidden="true">🌙</span><div><b id="smartMoonPhase">Фаза Луны</b><small>Лунный цикл</small></div></div>
- </header>
+ </div><div class="top-actions"><button class="btn" type="button" data-goto="notes">Заметки</button><button class="btn" type="button" data-goto="finance">Расходы</button><button class="btn primary" id="quickAdd"><img class="ui-action-icon" src="images/01_add.png" alt="">Быстрая запись</button><button class="btn legacy-data-action" id="exportBtn"><img class="ui-action-icon" src="images/05_export.png" alt="">Экспорт данных</button><button class="btn legacy-data-action" id="importBtn"><img class="ui-action-icon" src="images/08_import.png" alt="">Импорт</button></div></header>
+<div class="content">
+<section class="page active" id="page-overview">
+ 
  <section class="smart-focus compact-focus" id="smartFocusBlock" aria-labelledby="smartFocusTitle">
   <div class="smart-focus-heading"><div class="eyebrow">ФОКУС ДНЯ</div><h2 id="smartFocusTitle">Три главных дела</h2><p id="smartFocusCaption">Приоритетные задачи на сегодня.</p></div>
   <div id="smartFocusList" class="smart-focus-list"></div>
@@ -54,7 +54,21 @@
   <div class="card-title"><div><div class="eyebrow">ПЛАНЫ И ВСТРЕЧИ</div><h3 id="overviewWeekTitle">События на неделю</h3></div><button class="btn" type="button" data-goto="calendar">Открыть календарь →</button></div>
   <div id="overviewWeekList" class="overview-week-list" aria-live="polite"></div>
  </section>
- <nav class="overview-shortcuts" aria-label="Переходы к разделам">
+ <section class="dashboard-summary-grid" aria-label="Краткая сводка">
+ <article class="card dashboard-finance-summary">
+  <div class="card-title"><div><div class="eyebrow">ДЕНЬГИ</div><h3>Финансы</h3></div><button class="btn" type="button" data-goto="finance">Подробнее ↗</button></div>
+  <div class="dashboard-finance-metrics"><div><small>Расход за месяц</small><b id="dashboardExpense">—</b></div><div><small>Доход за месяц</small><b id="dashboardIncome">—</b></div><div class="dashboard-balance"><small>Остаток без копилок</small><b id="dashboardBalance">—</b></div></div>
+ </article>
+ <article class="card dashboard-wheel-diary">
+  <div class="card-title"><div><div class="eyebrow">СОСТОЯНИЕ</div><h3>Колесо жизни и дневник</h3></div><button class="btn" type="button" data-goto="journal">Дневник ↗</button></div>
+  <div class="dashboard-wheel-diary-content"><button class="dashboard-wheel-link" type="button" data-goto="map" aria-label="Открыть колесо жизни"><svg id="dashboardLifeWheel" viewBox="0 0 560 560" role="img" aria-label="Колесо жизни"></svg></button><div class="dashboard-journal-preview" id="dashboardJournalPreview"><span class="muted small">Последняя запись появится здесь</span></div></div>
+ </article>
+ <article class="card dashboard-ideas-summary">
+  <div class="card-title"><div><div class="eyebrow">ЗАМЕТКИ НА БУДУЩЕЕ</div><h3>Идеи</h3></div><button class="btn" type="button" data-goto="notes">Все идеи ↗</button></div>
+  <div class="dashboard-ideas-list" id="dashboardIdeasPreview"></div>
+ </article>
+</section>
+<nav class="overview-shortcuts" aria-label="Переходы к разделам">
   <button type="button" data-goto="map" data-map-tab-open="wheel">Колесо жизни ↗</button>
   <button type="button" data-goto="map" data-map-tab-open="mindmap">Главные цели ↗</button>
   <button type="button" data-goto="finance">Финансы ↗</button>
@@ -575,5 +589,5 @@
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="app.js?v=life-20261202-25" defer></script>
+<script src="app.js?v=life-20261202-26" defer></script>
 </body></html>

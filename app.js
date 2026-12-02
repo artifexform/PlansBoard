@@ -954,8 +954,37 @@ function renderWeekAgenda(){
  }).join('');
 }
 
+function renderDashboardSummary(){
+ const now=new Date(),monthKey=localISODate(now).slice(0,7),yearKey=String(now.getFullYear());
+ const transactions=(state.transactions||[]).filter(item=>!isInternalSavingsTransfer(item));
+ const monthTransactions=transactions.filter(item=>String(item.date||'').slice(0,7)===monthKey);
+ const isIncome=item=>item.type==='income'||item.kind==='Доход';
+ const income=monthTransactions.filter(isIncome).reduce((sum,item)=>sum+rubValue(item),0);
+ const expense=monthTransactions.filter(item=>!isIncome(item)).reduce((sum,item)=>sum+rubValue(item),0);
+ const annual=transactions.filter(item=>String(item.date||'').startsWith(yearKey+'-'));
+ const baseline=financeYearBaseline(yearKey);
+ const net=annual.reduce((sum,item)=>sum+(isIncome(item)?1:-1)*rubValue(item),0);
+ const savings=(state.financeConfig?.savingsPots||[]).reduce((sum,pot)=>sum+Number(pot.balance||0),0);
+ const balance=Number(baseline.openingBalance||0)+Number(baseline.income||0)-Number(baseline.expense||0)+net-savings;
+ const expenseNode=document.getElementById('dashboardExpense'),incomeNode=document.getElementById('dashboardIncome'),balanceNode=document.getElementById('dashboardBalance');
+ if(expenseNode)expenseNode.textContent=money(expense);
+ if(incomeNode)incomeNode.textContent=money(income);
+ if(balanceNode)balanceNode.textContent=money(balance);
+ if(document.getElementById('dashboardLifeWheel'))renderLifeMapWheel('', 'dashboardLifeWheel');
+ const journalHost=document.getElementById('dashboardJournalPreview');
+ if(journalHost){
+  const latest=(state.journal||[]).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||Number(b.createdAt||0)-Number(a.createdAt||0))[0];
+  journalHost.innerHTML=latest?'<b>'+esc(latest.mood||'Запись в дневнике')+'</b><small>'+esc(latest.date||'')+'</small><div>'+esc(String(latest.text||'').slice(0,240))+(String(latest.text||'').length>240?'…':'')+'</div>':'<div class="dashboard-empty">Пока нет записей. Оставь короткую заметку о сегодняшнем дне.</div>';
+ }
+ const ideasHost=document.getElementById('dashboardIdeasPreview');
+ if(ideasHost){
+  const ideas=(state.notes||[]).filter(item=>item&&(!item.type||item.type==='idea')).slice().reverse().slice(0,5);
+  ideasHost.innerHTML=ideas.length?ideas.map(item=>'<div class="dashboard-idea-item">'+esc(String(item.text||'').slice(0,150))+'</div>').join(''):'<div class="dashboard-empty">Сохраняй идеи здесь — они появятся в этом списке.</div>';
+ }
+}
 function renderOverview(){
  renderSmartFocus();
+ renderDashboardSummary();
  renderWeekAgenda();
  renderLifeNavigatorSummary();
  renderOnboardingStart();

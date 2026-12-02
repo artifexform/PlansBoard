@@ -113,6 +113,9 @@ try {
   await page.evaluate(() => window.goto('overview'));
   await page.locator('#smartTodayDate').waitFor({ state: 'visible' });
   await page.locator('#smartMoonPhase').waitFor({ state: 'visible' });
+  await page.locator('#dashboardExpense').waitFor({ state: 'visible' });
+  await page.locator('#dashboardLifeWheel').waitFor({ state: 'visible' });
+  if (await page.locator('#dashboardLifeWheel').locator('path').count() < 8) throw new Error('Dashboard life wheel did not render');
   await page.locator('#overviewWeekList').waitFor({ state: 'visible' });
   if (await page.locator('#smartFocusList .smart-focus-item').count() > 3) throw new Error('Overview focus must show at most three tasks');
   await page.locator('#quickAdd').click();
@@ -135,6 +138,7 @@ try {
     const state = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}');
     return (state.notes || []).some(item => item.text === text && item.type === 'idea');
   }, quickCaptureIdea);
+  await page.locator('#dashboardIdeasPreview').getByText(quickCaptureIdea).waitFor({ state: 'visible' });
 
   const quickCaptureEventTitle = `Проверка события ${Date.now()}`;
   await page.locator('#quickCaptureInput').fill(quickCaptureEventTitle);
