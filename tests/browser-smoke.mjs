@@ -541,12 +541,12 @@ try {
   await freshPage.route('**/api.swpc.noaa.gov/**', route => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
   await freshPage.route('**/cbr-xml-daily.ru/**', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ Valute: {}, Date: '2026-12-02' }) }));
   await freshPage.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
-  const onboardingPreserved = await freshPage.evaluate(() => !!document.getElementById('overviewLegacyBlocks')?.content.querySelector('#legacy-onboardingStart'));
-  if (!onboardingPreserved) throw new Error('First-run onboarding content should remain preserved in the legacy overview template');
+  const legacyOverviewRemoved = await freshPage.evaluate(() => !document.getElementById('overviewLegacyBlocks') && !document.getElementById('quickCaptureForm') && !document.getElementById('legacy-page-overview'));
+  if (!legacyOverviewRemoved) throw new Error('Duplicate legacy overview markup and hidden quick-capture form must be removed');
   await freshContext.close();
 
   if (errors.length) throw new Error(`Browser errors: ${errors.join('\n')}`);
-  console.log('PASS: all one-page sections, quick capture, unified task and project-step completion, goal and subtask completion in mind map, separate wheel/mind-map tabs, seven-day agenda, reload persistence, mobile scrollable navigation, first-run onboarding; no uncaught browser errors.');
+  console.log('PASS: all one-page sections, quick capture, unified task and project-step completion, goal and subtask completion in mind map, separate wheel/mind-map tabs, seven-day agenda, reload persistence, mobile scrollable navigation, legacy overview removal; no uncaught browser errors.');
 } finally {
   await context.close();
   await browser.close();
