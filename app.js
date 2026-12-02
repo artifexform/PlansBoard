@@ -1,23 +1,34 @@
 /* EARLY ABOUT NAVIGATION SAFETY NET
-   Profile tabs remain local to the dossier; genealogy opens in its own modal route. */
+   Register before application initialization so dossier tabs remain usable
+   even if an unrelated widget fails during startup. */
 document.addEventListener('click',function(event){
  const button=event.target.closest('#aboutTabs button[data-about]');
- if(!button)return;
- event.preventDefault();
- const id=button.dataset.about;
- const panel=document.getElementById('about-'+id);
- if(!panel)return;
- document.querySelectorAll('#aboutTabs button[data-about]').forEach(item=>{
-  const active=item===button;
-  item.classList.toggle('active',active);
-  item.setAttribute('aria-selected',String(active));
- });
- document.querySelectorAll('#page-about .about-panel').forEach(item=>{
-  const active=item===panel;
-  item.classList.toggle('active',active);
-  item.hidden=!active;
- });
- try{localStorage.setItem('milana_life_space_view_v1',JSON.stringify({...JSON.parse(localStorage.getItem('milana_life_space_view_v1')||'{}'),aboutTab:id}))}catch(error){}
+ if(button){
+  event.preventDefault();
+  const id=button.dataset.about;
+  const panel=document.getElementById('about-'+id);
+  if(!panel)return;
+  document.querySelectorAll('#aboutTabs button[data-about]').forEach(item=>{
+   const active=item===button;
+   item.classList.toggle('active',active);
+   item.setAttribute('aria-selected',String(active));
+  });
+  document.querySelectorAll('#page-about .about-panel').forEach(item=>{
+   const active=item===panel;
+   item.classList.toggle('active',active);
+   item.hidden=!active;
+  });
+  try{localStorage.setItem('milana_life_space_view_v1',JSON.stringify({...JSON.parse(localStorage.getItem('milana_life_space_view_v1')||'{}'),aboutTab:id}))}catch(error){}
+  if(id==='genealogy'&&typeof renderGenealogy==='function'){
+   try{renderGenealogy()}catch(error){console.error('Genealogy render error:',error)}
+  }
+  return;
+ }
+ const genealogyButton=event.target.closest('#genealogyTabs button[data-genealogy-tab]');
+ if(genealogyButton&&typeof activateGenealogyTab==='function'){
+  event.preventDefault();
+  activateGenealogyTab(genealogyButton.dataset.genealogyTab);
+ }
 },true);
 document.addEventListener('keydown',function(event){
  if((event.key==='Enter'||event.key===' ')&&event.target.matches('#aboutTabs button[data-about]')){
@@ -266,7 +277,7 @@ function save(){
   if(!(storageError&&(storageError.name==='QuotaExceededError'||storageError.name==='NS_ERROR_DOM_QUOTA_REACHED'||storageError.code===22||storageError.code===1014)))toast('Не удалось записать данные в браузер. Не закрывай страницу: экспортируй резервную копию.');
   console.error('LIFE SPACE storage error',storageError);return false;
  }
- try{renderOverview();renderTasks();renderLifeWheelHistory();if(document.getElementById('financeIncome'))renderFinance()}catch(renderError){console.error('LIFE SPACE render after save',renderError);toast('Данные записаны, но один из блоков не обновился. Перезагрузи страницу.')}
+ try{renderOverview();renderStats();renderArchive();renderTasks();renderLifeWheelHistory();if(document.getElementById('financeIncome'))renderFinance()}catch(renderError){console.error('LIFE SPACE render after save',renderError);toast('Данные записаны, но один из блоков не обновился. Перезагрузи страницу.')}
  return true;
 }
 function toast(s){const t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
@@ -283,15 +294,6 @@ function handleQuickCapture(text,type){
   });
   return true;
  }
- if(type==='journal'){
-  goto('journal');
-  requestAnimationFrame(()=>{
-   const journalInput=document.getElementById('journalInput');
-   if(journalInput){journalInput.value=value;journalInput.focus()}
-   toast('Текст перенесён в дневник. Добавь состояние и сохрани запись');
-  });
-  return true;
- }
  const now=Date.now(),date=localISODate();
  let collection,item;
  if(type==='task'){
@@ -303,12 +305,10 @@ function handleQuickCapture(text,type){
   collection=state.notes;
   item={id:'in'+now,text:value,type:'idea',date,createdAt:now};
  }else if(type==='event'){
-  resetCalendarEventForm();
-  goto('calendar');
-  const titleInput=document.getElementById('eventTitle');
-  if(titleInput){titleInput.value=value;titleInput.focus()}
-  toast('Укажи дату и время встречи, поездки или дедлайна');
-  return true;
+  state.events ||= [];
+  collection=state.events;
+  const current=new Date(),time=String(current.getHours()).padStart(2,'0')+':'+String(current.getMinutes()).padStart(2,'0');
+  item={id:'ev'+now,title:value,detail:'',date,start:date+'T'+time};
  }else{
   toast('Неизвестный тип быстрого добавления');
   return false;
@@ -383,14 +383,16 @@ function openSectionModal(p,target){
  const content=document.getElementById('sectionModalContent');
  const title=document.getElementById('sectionModalTitle');
  if(!dialog||!content||!target)return;
-  if(dialog.open)closeSectionModal();else restoreSectionModalPage();
+ const profileDialog=document.getElementById('headerProfileDialog');
+ if(profileDialog?.open)profileDialog.close();
+ if(dialog.open)closeSectionModal();else restoreSectionModalPage();
  sectionModalPage=target;
  sectionModalPlaceholder=document.createComment('section modal placeholder');
  target.parentNode.insertBefore(sectionModalPlaceholder,target);
  target.classList.add('section-modal-page');
  content.appendChild(target);
  portalSectionModalOverlays(content);
- const labels={map:'Mind Map · цели',inner:'Внутренняя опора',projects:'Проекты',tasks:'Задачи',calendar:'Календарь',finance:'Полные финансы',notes:'Идеи и заметки',wishes:'Желания',journal:'Полное колесо баланса и дневник',stats:'Статистика',archive:'Архив',about:'Обо мне',relationships:'Отношения',health:'Состояние',genealogy:'Родословная'};
+ const labels={map:'Цели и колесо жизни',inner:'Внутренняя опора',projects:'Проекты',tasks:'Задачи',calendar:'Календарь',finance:'Финансы',notes:'Идеи и заметки',wishes:'Желания',journal:'Дневник',stats:'Статистика',archive:'Архив',about:'Обо мне',relationships:'Отношения',health:'Состояние',genealogy:'Родословная'};
  title.textContent=labels[p]||'Раздел';
  dialog.showModal();
  content.scrollTop=0;
@@ -399,17 +401,7 @@ document.getElementById('sectionModal')?.addEventListener('cancel',event=>{event
 function goto(p){
  if(ONE_PAGE_MODE){
   if(p==='overview'){closeSectionModal();viewState.page='overview';try{setLocalStorageSafely(VIEW_KEY,JSON.stringify(viewState))}catch(e){}return}
-  if(p==='genealogy'){
-   const genealogyPage=document.getElementById('page-genealogy');
-   if(!genealogyPage){toast('Раздел родословной пока недоступен');return}
-   renderGenealogy();
-   openSectionModal('genealogy',genealogyPage);
-   viewState.page='overview';
-   try{setLocalStorageSafely(VIEW_KEY,JSON.stringify(viewState))}catch(e){}
-   return;
-  }
- if(p==='finance')p='finance';
- const target=document.getElementById('page-'+p);
+  const target=document.getElementById('page-'+p);
   if(!target){toast('Раздел пока недоступен');return}
   if(p==='tasks')renderTasks();
   if(p==='calendar')renderEvents();
@@ -469,19 +461,10 @@ document.getElementById('genealogyFamilyContent')?.addEventListener('click',even
  if(save())toast('Информация о родственнике сохранена');
 });
 document.getElementById('genealogyHealthReveal')?.addEventListener('click',()=>{genealogyHealthRevealed=!genealogyHealthRevealed;renderGenealogy()});
-document.getElementById('quickAdd')?.addEventListener('click',()=>{
- const value=window.prompt('Что нужно добавить в планы?');
- if(value&&value.trim())handleQuickCapture(value.trim(),'task');
-});
-document.getElementById('smartQuickTaskForm')?.addEventListener('submit',e=>{
- e.preventDefault();
- const input=document.getElementById('smartQuickTaskInput'),title=input?.value.trim();if(!title)return;
- state.quickTasks ||= [];
- const item={id:'qt'+Date.now(),title,done:false,isPinned:false,createdAt:Date.now(),dueDate:'',priority:'normal'};
- state.quickTasks.push(item);
- if(!save()){state.quickTasks=state.quickTasks.filter(row=>row!==item);return}
- input.value='';renderSmartFocus();toast('Добавлено в планы на день');
-});
+function openQuickNoteDialog(){const dialog=document.getElementById('headerNotesDialog');if(!dialog)return;if(!dialog.open)dialog.showModal();requestAnimationFrame(()=>document.getElementById('headerQuickNoteText')?.focus())}
+document.getElementById('quickAdd')?.addEventListener('click',openQuickNoteDialog);
+document.getElementById('quickCaptureOpenBtn')?.addEventListener('click',openQuickNoteDialog);
+document.getElementById('smartQuickTaskForm')?.addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('smartQuickTaskInput'),title=input?.value.trim();if(!title)return;state.quickTasks ||= [];state.quickTasks.push({id:'qt'+Date.now(),title,done:false,isPinned:false,createdAt:Date.now(),dueDate:localISODate(),priority:'important'});input.value='';save();renderSmartFocus()});
 document.getElementById('lifeQuickTaskForm')?.addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('lifeQuickTaskInput'),title=input?.value.trim();if(!title)return;state.quickTasks ||= [];state.quickTasks.push({id:'qt'+Date.now(),title,done:false,createdAt:Date.now()});input.value='';save();renderLifeNavigator();});
 document.getElementById('lifeZodiac')?.addEventListener('change',e=>{state.lifeNavigator ||= {};state.lifeNavigator.zodiac=e.target.value;save();updateLifeHoroscope()});
 document.getElementById('lifeWeatherForm')?.addEventListener('submit',async event=>{
@@ -570,6 +553,26 @@ function enrichGoal(branch){
   return it;
  });
  return false;
+}
+
+function renderGoalsPreviewEarly(){
+ const host=document.getElementById('upcomingList');if(!host)return;
+ const branches=(state.branches||[]).filter(b=>!b.archived);
+ if(!branches.length){host.innerHTML='<p class="muted small">Пока нет активных целей. Добавь цель в Mind Map.</p>';return;}
+ host.innerHTML=branches.map((b)=>{
+  const items=Array.isArray(b.items)?b.items:[];
+  const total=items.reduce((n,x)=>n+1+(Array.isArray(x.subtasks)?x.subtasks.length:0),0);
+  const done=items.reduce((n,x)=>n+(x.done?1:0)+(Array.isArray(x.subtasks)?x.subtasks.filter(y=>y&&typeof y==='object'&&y.done).length:0),0);
+  const pct=total?Math.round(done/total*100):0;
+  const tasks=items.map((x,i)=>{
+   const subs=Array.isArray(x.subtasks)?x.subtasks:[];
+   return '<div class="goal-preview-task"><label><input type="checkbox" data-goal-task="'+esc(b.id)+':'+i+'" '+(x.done?'checked':'')+'><span>'+esc(x.title||'Новая задача')+'</span></label><button type="button" class="goal-edit-task" data-task-edit="'+esc(b.id)+':'+i+'" aria-label="Изменить задачу">✎</button>'+
+    (x.note?'<small>'+esc(x.note)+'</small>':'')+
+    (subs.length?'<div class="goal-preview-subtasks">'+subs.map((y,j)=>'<div class="goal-preview-subrow"><label><input type="checkbox" data-goal-subtask="'+esc(b.id)+':'+i+':'+j+'" '+(y&&typeof y==='object'&&y.done?'checked':'')+'><span>'+esc(typeof y==='string'?y:(y.title||'Подзадача'))+'</span></label><button type="button" class="goal-edit-subtask" data-subtask-edit="'+esc(b.id)+':'+i+':'+j+'" aria-label="Изменить подзадачу">✎</button></div>').join('')+'</div>':'')+
+    '<button type="button" class="goal-add-subtask" data-subtask-add="'+esc(b.id)+':'+i+'">＋ Добавить подзадачу</button><form class="goal-subtask-form" data-subtask-form="'+esc(b.id)+':'+i+'" hidden><input type="text" maxlength="180" placeholder="Название подзадачи" required><button type="submit">Добавить</button></form></div>';
+  }).join('');
+  return '<section class="goal-preview-item"><div class="goal-preview-top"><button type="button" class="goal-preview-name" data-goal-open="'+esc(b.id)+'">'+esc(goalDisplayTitle(b.title||'Новая цель'))+'</button><button type="button" class="goal-preview-toggle" data-goal-preview-toggle="'+esc(b.id)+'" aria-expanded="false">⌄</button></div><div class="goal-preview-meta">'+done+' из '+total+' шагов · '+pct+'%</div><span class="goal-preview-progress"><i style="width:'+pct+'%"></i></span><div class="goal-preview-tasks" data-goal-preview-tasks="'+esc(b.id)+'" hidden>'+(tasks||'<p class="muted small">Для этой цели пока нет шагов.</p>')+'</div></section>';
+ }).join('');
 }
 
 const LIFE_ZODIAC_MESSAGES=[
@@ -950,7 +953,7 @@ function renderSmartFocus(){
  if(moonIcon)moonIcon.textContent=moon.icon;
  if(moonPhase)moonPhase.textContent=moon.name;
  const todayKey=localDateKey(today);
- const todayEvents=(state.events||[]).map((event,index)=>({event,index,date:smartItemDate(event.start||event.date)})).filter(row=>row.date&&localDateKey(row.date)===todayKey&&!isDiaryOnlyEventTitle(row.event.title)&&!['note','journal','diary'].includes(String(row.event.kind||row.event.type||'').toLowerCase())).sort((a,b)=>a.date-b.date);
+ const todayEvents=(state.events||[]).map((event,index)=>({event,index,date:smartItemDate(event.start||event.date)})).filter(row=>row.date&&localDateKey(row.date)===todayKey).sort((a,b)=>a.date-b.date);
  const eventHost=document.getElementById('smartTodayEvent');
  if(eventHost)eventHost.innerHTML=todayEvents.length?todayEvents.map(({event})=>{
   const raw=String(event.start||event.date||''),time=raw.length>=16&&(raw[10]==='T'||raw[10]===' ')?raw.slice(11,16):'';
@@ -1005,25 +1008,7 @@ function renderSmartFocus(){
   detail.hidden=!detail.hidden;button.setAttribute('aria-expanded',String(!detail.hidden));button.closest('.smart-focus-item')?.classList.toggle('expanded',!detail.hidden);
  }));
  const caption=document.getElementById('smartFocusCaption');
- if(caption)caption.textContent=visible.length?'Сначала важное и срочное. Показано '+visible.length+' из '+items.length+'.':'Здесь появятся важные, срочные и ближайшие дела.';
- renderSmartDayPlans(visible);
-}
-function renderSmartDayPlans(focusRows=[]){
- const host=document.getElementById('smartDayPlanList'),count=document.getElementById('smartDayPlanCount');if(!host)return;
- const today=localISODate(),focusTitles=new Set(focusRows.map(row=>String(row.title||'').trim().toLocaleLowerCase('ru-RU')));
- const plans=(state.quickTasks||[]).filter(task=>{
-  if(!task||task.done)return false;
-  const due=String(task.dueDate||'').slice(0,10),created=task.createdAt?localISODate(new Date(Number(task.createdAt))):'';
-  if(due!==today&&!( !due&&created===today))return false;
-  return !focusTitles.has(String(task.title||'').trim().toLocaleLowerCase('ru-RU'));
- }).slice(0,6);
- if(count)count.textContent=String(plans.length);
- host.innerHTML=plans.length?plans.map(task=>'<label class="smart-day-plan-item"><input type="checkbox" data-smart-day-done="'+esc(task.id||'')+'"><span>'+esc(task.title||'Без названия')+'</span></label>').join(''):'<p class="smart-day-plan-empty">Пока нет дополнительных планов. Добавь дело выше — оно появится здесь.</p>';
- host.querySelectorAll('[data-smart-day-done]').forEach(input=>input.addEventListener('change',()=>{
-  const task=(state.quickTasks||[]).find(item=>String(item.id||'')===input.dataset.smartDayDone);if(!task)return;
-  task.done=input.checked;if(!save()){task.done=!input.checked;input.checked=!input.checked;return}
-  renderSmartFocus();
- }));
+ if(caption)caption.textContent=visible.length?'Порядок: просроченные → сроки на сегодня → срочные → закреплённые → ближайшие сроки → шаги проектов → важные задачи. Показано '+visible.length+' из '+items.length+'.':'В фокус попадают просроченные, срочные, закреплённые, важные задачи, ближайшие сроки и следующие шаги проектов.';
 }
 
 function renderOnboardingStart(){
@@ -1056,29 +1041,30 @@ function renderLifeNavigatorSummary(){
  if(goalCount)goalCount.textContent=String(activeGoals);
 }
 
-function isDiaryOnlyEventTitle(title){
- const value=String(title||'').trim().toLocaleLowerCase('ru-RU').replace(/[.!?…]+$/,'').replace(/\s+/g,' ');
- // Diary/mood statements are not calendar appointments, even if a date was entered.
- return /^(?:я\s+)?(?:отдохнул[а]?|отдыхал[а]?|дневник|запись в дневник|заметка(?: дня)?|мысль|чувствую себя|как я себя чувствую|состояние|мой день|итоги дня)(?:\b.*)?$/.test(value)
-  || /^(?:отдых|заметка|мысль|состояние)$/.test(value);
-}
 function renderWeekAgenda(){
  const host=document.getElementById('overviewWeekList');if(!host)return;
  const now=new Date(),todayStart=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
+ const eligibleTitle=/встреч|созвон|переговор|собеседован|при[её]м\b|консультац|дедлайн|срок\b|экзамен|поездк|путешеств|вылет|рейс|поезд\b|автобус|подач[аи]|запись к/i;
+ const diaryWords=/отдохнул|отдыхал|отдыхала|отдохнула|отдых|дневник|самочувств|настроение|рефлекси|мысль дня|заметк/i;
  const rows=(state.events||[]).map((event,index)=>{
-  if(isDiaryOnlyEventTitle(event.title)||(['note','journal','diary'].includes(String(event.kind||event.type||'').toLowerCase())))return null;
-  const raw=event.allDay?(event.date||event.start||''):(event.start||event.date||''),date=smartItemDate(raw);
-  if(!date)return null;
+  if(!event||event.allDay)return null;
+  const raw=String(event.start||'');
+  if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(raw))return null;
+  const title=String(event.title||'').trim(),detail=String(event.detail||event.description||event.notes||'');
+  const kind=String(event.type||event.category||event.kind||'');
+  const searchable=title+' '+detail+' '+kind;
+  if(diaryWords.test(searchable))return null;
+  if(!eligibleTitle.test(title)&&!/meeting|deadline|appointment|trip|travel/i.test(kind))return null;
+  const date=smartItemDate(raw);if(!date)return null;
   const dayStart=new Date(date.getFullYear(),date.getMonth(),date.getDate()).getTime(),dayOffset=Math.round((dayStart-todayStart)/86400000);
   if(dayOffset<0||dayOffset>6)return null;
-  const time=String(raw).length>=16&&String(raw)[10]==='T'?String(raw).slice(11,16):'';
-  return {event,index,date,dayOffset,time,stamp:date.getTime()};
+  return {event,index,date,dayOffset,time:raw.slice(11,16),stamp:date.getTime()};
  }).filter(Boolean).sort((a,b)=>a.stamp-b.stamp||a.time.localeCompare(b.time));
- if(!rows.length){host.innerHTML='<div class="overview-week-empty">На ближайшие 7 дней встреч и важных дат пока нет. Добавь встречу, поездку или дедлайн.</div>';return}
+ if(!rows.length){host.innerHTML='<div class="overview-week-empty">На ближайшие 7 дней встреч, дедлайнов и поездок с указанным временем нет.</div>';return}
  host.innerHTML=rows.map(row=>{
   const label=row.dayOffset===0?'Сегодня':row.dayOffset===1?'Завтра':row.date.toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short'}),relation=taskRelationLabel(row.event);
   const detail=String(row.event.detail||row.event.description||row.event.notes||'').trim(),location=String(row.event.location||'').trim();
-  return '<article class="overview-week-item" data-week-event="'+row.index+'"><div class="overview-week-date"><b>'+esc(label)+'</b><small>'+esc(row.time||'В течение дня')+'</small></div><div class="overview-week-copy"><button type="button" class="overview-week-title" data-week-event-toggle="'+row.index+'" aria-expanded="false">'+esc(row.event.title||'Событие')+'</button><div class="overview-week-event-details" data-week-event-details="'+row.index+'" hidden>'+(detail?'<p>'+esc(detail)+'</p>':'<p>Подробности события не добавлены.</p>')+(location?'<small>Место: '+esc(location)+'</small>':'')+(relation?'<small class="overview-week-link">Связано: '+esc(relation)+'</small>':'')+'</div></div><button type="button" class="overview-week-edit" data-week-event-edit="'+row.index+'" aria-label="Редактировать событие" title="Редактировать событие">✎</button></article>';
+  return '<article class="overview-week-item" data-week-event="'+row.index+'"><div class="overview-week-date"><b>'+esc(label)+'</b><small>'+esc(row.time)+'</small></div><div class="overview-week-copy"><button type="button" class="overview-week-title" data-week-event-toggle="'+row.index+'" aria-expanded="false">'+esc(row.event.title||'Событие')+'</button><div class="overview-week-event-details" data-week-event-details="'+row.index+'" hidden>'+(detail?'<p>'+esc(detail)+'</p>':'<p>Подробности события не добавлены.</p>')+(location?'<small>Место: '+esc(location)+'</small>':'')+(relation?'<small class="overview-week-link">Связано: '+esc(relation)+'</small>':'')+'</div></div><button type="button" class="overview-week-edit" data-week-event-edit="'+row.index+'" aria-label="Редактировать событие" title="Редактировать событие">✎</button></article>';
  }).join('');
  host.querySelectorAll('[data-week-event-toggle]').forEach(button=>button.addEventListener('click',()=>{
   const details=host.querySelector('[data-week-event-details="'+button.dataset.weekEventToggle+'"]');if(!details)return;
@@ -1118,26 +1104,122 @@ function renderOverview(){
  renderSmartFocus();
  renderDashboardSummary();
  renderWeekAgenda();
+ renderLifeNavigatorSummary();
+ renderOnboardingStart();
+ renderLifeOverviewDashboard();
+ renderGoalsPreviewEarly();
+ if(document.getElementById('overviewLifeWheel')){renderLifeMapWheel('', 'overviewLifeWheel');const bs=(state.branches||[]).filter(b=>!b.archived),total=bs.reduce((n,b)=>n+b.items.length,0),done=bs.reduce((n,b)=>n+b.items.filter(i=>i.done).length,0),pct=total?Math.round(done/total*100):0;const t=document.getElementById('overviewWheelTasks'),a=document.getElementById('overviewWheelActive'),bar=document.getElementById('overviewWheelProgress'),label=document.getElementById('overviewWheelProgressLabel');if(t)t.textContent=done+'/'+total;if(a)a.textContent=bs.length;if(bar)bar.style.width=pct+'%';if(label)label.textContent='Общий прогресс целей — '+pct+'%';}const all=allItems(),doneAll=all.filter(x=>x.done).length,overall=all.length?Math.round(doneAll/all.length*100):0;const pctEl=document.getElementById('overallPct'),barEl=document.getElementById('overallBar'),countEl=document.getElementById('taskCount'),doneEl=document.getElementById('doneCount');if(pctEl)pctEl.textContent=overall+'%';if(barEl)barEl.style.width=overall+'%';if(countEl)countEl.textContent=all.length+' задач';if(doneEl)doneEl.textContent=doneAll+' выполнено';const ob=document.getElementById('overviewBalance');if(ob){const fy=String(new Date().getFullYear()),baseline=financeYearBaseline(fy),txs=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(fy+'-')),net=txs.reduce((sum,t)=>sum+((t.type==='income'||t.kind==='Доход')?1:-1)*rubValue(t),0),base=baseline.openingBalance+baseline.income-baseline.expense,saved=(state.financeConfig?.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0);ob.textContent=money(base+net-saved)}
+const wishPreview=document.getElementById('wishPreview');if(wishPreview){wishPreview.innerHTML=(state.wishes||[]).length?state.wishes.map((w,i)=>`<button type="button" class="wish-preview-item" data-open-wish="${i}" aria-label="Открыть план: ${esc(w)}"><span class="wish-preview-number">${i+1}</span><span>${esc(w)}</span><span class="wish-preview-arrow">›</span></button>`).join(''):'<div class="wish-preview-empty">Пока нет желаний — добавь первое</div>'}
+const goals=state.branches||[];
+let goalsEnriched=false;goals.forEach(branch=>{if(enrichGoal(branch))goalsEnriched=true});if(goalsEnriched)save();
+state.uiSettings ||= {};state.uiSettings.expandedGoalIds=Array.isArray(state.uiSettings.expandedGoalIds)?state.uiSettings.expandedGoalIds:[];
+const renderGoal=branch=>{
+ const isOpen=state.uiSettings.expandedGoalIds.includes(branch.id);
+ const units=branch.items.reduce((n,item)=>n+1+(item.subtasks||[]).length,0);
+ const done=branch.items.reduce((n,item)=>n+(item.done?1:0)+(item.subtasks||[]).filter(x=>x.done).length,0);
+ const progress=units?Math.round(done/units*100):0;
+ return `<section class="goal-card">
+  <div class="goal-heading">
+   <span class="goal-heading-main"><button type="button" class="goal-title-link" data-goto="map" title="Открыть Mind Map"><span class="goal-title">${esc(cleanGoalTitle(branch.title))}</span></button><span class="goal-meta">${done} из ${units} шагов · ${progress}%</span><span class="goal-progress"><i style="width:${progress}%"></i></span></span>
+   <button type="button" class="goal-chevron-button" data-goal-toggle="${esc(branch.id)}" aria-expanded="${isOpen}" aria-label="Показать шаги"><span class="goal-chevron">⌄</span></button>
+  </div>
+  <div class="goal-task-list" data-goal-tasks="${esc(branch.id)}" ${isOpen?"":"hidden"}>
+   ${branch.items.length?branch.items.map((item,i)=>`<div class="goal-task-group">
+    <label class="goal-task ${item.done?'done':''}"><input type="checkbox" data-goal-task="${esc(branch.id)}:${i}" ${item.done?'checked':''}><span class="goal-task-copy"><b>${esc(item.title||'Новая задача')}</b>${item.note?`<small>${esc(item.note)}</small>`:''}</span><button type="button" class="goal-edit-task" data-task-edit="${esc(branch.id)}:${i}" aria-label="Изменить задачу">✎</button></label>
+    <div class="goal-subtasks">
+     ${(item.subtasks||[]).map((sub,si)=>`<label class="goal-subtask ${sub.done?'done':''}"><input type="checkbox" data-goal-subtask="${esc(branch.id)}:${i}:${si}" ${sub.done?'checked':''}><span>${esc(typeof sub==='string'?sub:sub.title||'Подзадача')}</span><button type="button" class="goal-edit-subtask" data-subtask-edit="${esc(branch.id)}:${i}:${si}" aria-label="Изменить подзадачу">✎</button></label>`).join('')}
+     <button type="button" class="goal-add-subtask" data-subtask-add="${esc(branch.id)}:${i}">＋ Добавить подзадачу</button>
+     <form class="goal-subtask-form" data-subtask-form="${esc(branch.id)}:${i}" hidden><input type="text" maxlength="180" placeholder="Название подзадачи" required><button type="submit">Добавить</button></form>
+    </div>
+   </div>`).join(''):'<div class="muted small">Пока нет задач. Добавь их в Mind Map.</div>'}
+   <div class="goal-management-actions">
+    ${branch.archived?'<button type="button" class="goal-restore-button" data-goal-restore="'+esc(branch.id)+'">Вернуть в активные</button>':'<button type="button" class="goal-archive-button" data-goal-archive="'+esc(branch.id)+'">Перенести в архив</button>'}
+    <button type="button" class="goal-delete-button" data-goal-delete="${esc(branch.id)}">Удалить цель</button>
+   </div>
+  </div>
+ </section>`;
+};
+const isGoalCompleted=branch=>branch.items.length>0&&branch.items.every(item=>item.done&&(item.subtasks||[]).every(sub=>sub.done));
+const activeGoals=goals.filter(branch=>!branch.archived&&!isGoalCompleted(branch));
+const archivedGoals=goals.filter(branch=>!!branch.archived||isGoalCompleted(branch));
+const goalsPreview=document.getElementById('upcomingList');
+if(goalsPreview){
+ goalsPreview.innerHTML=activeGoals.length?activeGoals.map(branch=>{
+  const items=Array.isArray(branch.items)?branch.items:[];
+  const units=items.reduce((n,item)=>n+1+(Array.isArray(item.subtasks)?item.subtasks.length:0),0);
+  const done=items.reduce((n,item)=>n+(item.done?1:0)+(Array.isArray(item.subtasks)?item.subtasks.filter(x=>typeof x==='object'&&x.done).length:0),0);
+  const pct=units?Math.round(done/units*100):0;
+  const taskMarkup=items.length?items.map((item,i)=>{
+   const subs=Array.isArray(item.subtasks)?item.subtasks:[];
+   return '<div class="goal-preview-task"><label><input type="checkbox" data-goal-task="'+esc(branch.id)+':'+i+'" '+(item.done?'checked':'')+'><span>'+esc(item.title||'Без названия')+'</span></label><button type="button" class="goal-edit-task" data-task-edit="'+esc(branch.id)+':'+i+'" aria-label="Изменить задачу">✎</button>'+
+    (item.note?'<small>'+esc(item.note)+'</small>':'')+
+    (subs.length?'<div class="goal-preview-subtasks">'+subs.map((sub,j)=>{
+      const subTitle=typeof sub==='string'?sub:(sub.title||'Подзадача');
+      return '<label><input type="checkbox" data-goal-subtask="'+esc(branch.id)+':'+i+':'+j+'" '+(typeof sub==='object'&&sub.done?'checked':'')+'><span>'+esc(subTitle)+'</span></label><button type="button" class="goal-edit-subtask" data-subtask-edit="'+esc(branch.id)+':'+i+':'+j+'" aria-label="Изменить подзадачу">✎</button>';
+    }).join('')+'</div>':'')+
+    '<button type="button" class="goal-add-subtask" data-subtask-add="'+esc(branch.id)+':'+i+'">＋ Добавить подзадачу</button><form class="goal-subtask-form" data-subtask-form="'+esc(branch.id)+':'+i+'" hidden><input type="text" maxlength="180" placeholder="Название подзадачи" required><button type="submit">Добавить</button></form></div>';
+  }).join(''):'<p class="muted small">Задачи пока не добавлены. Их можно записать в Mind Map.</p>';
+  return '<section class="goal-preview-item"><div class="goal-preview-top"><button type="button" class="goal-preview-name" data-goal-open="'+esc(branch.id)+'">'+esc(goalDisplayTitle(branch.title))+'</button><button type="button" class="goal-preview-toggle" data-goal-preview-toggle="'+esc(branch.id)+'" aria-expanded="false" aria-label="Показать шаги">⌄</button></div><div class="goal-preview-meta">'+done+' из '+units+' шагов · '+pct+'%</div><span class="goal-preview-progress"><i style="width:'+pct+'%"></i></span><div class="goal-preview-tasks" data-goal-preview-tasks="'+esc(branch.id)+'" hidden>'+taskMarkup+'</div></section>';
+ }).join(''):'<span class="muted small">Пока нет активных целей. Добавь цель в разделе Mind Map.</span>';
 }
+document.getElementById('openAllGoals')?.addEventListener('click',()=>goto('map'));
+document.querySelectorAll('[data-goal-open]').forEach(btn=>btn.addEventListener('click',()=>goto('map')));
+document.querySelectorAll('[data-goal-preview-toggle]').forEach(btn=>btn.addEventListener('click',()=>{
+ const panel=document.querySelector('[data-goal-preview-tasks="'+CSS.escape(btn.dataset.goalPreviewToggle)+'"]');
+ if(!panel)return;panel.hidden=!panel.hidden;btn.setAttribute('aria-expanded',String(!panel.hidden));btn.classList.toggle('expanded',!panel.hidden);
+}));
+const goalsCountEl=document.getElementById('goalsCount');
+if(goalsCountEl)goalsCountEl.textContent=activeGoals.length+' активных целей';
+const priorityListEl=document.getElementById('priorityList');
+if(priorityListEl)priorityListEl.innerHTML=activeGoals.map(renderGoal).join('')+(archivedGoals.length?`<details class="goals-archive"><summary>Архив выполненных целей <span>${archivedGoals.length}</span></summary><div class="goals-archive-list">${archivedGoals.map(renderGoal).join('')}</div></details>`:'');
+const priorityAddRowEl=document.getElementById('priorityAddRow');
+if(priorityAddRowEl)priorityAddRowEl.innerHTML='';
 function setGoalArchived(goalId,archived){
  const branch=state.branches.find(b=>b.id===goalId);if(!branch)return false;
  const previous=!!branch.archived;branch.archived=!!archived;
  if(!save()){branch.archived=previous;renderOverview();renderMap();return false}
  renderOverview();renderMap();return true;
 }
+document.querySelectorAll('[data-goal-archive]').forEach(btn=>btn.onclick=()=>setGoalArchived(btn.dataset.goalArchive,true));
+document.querySelectorAll('[data-goal-restore]').forEach(btn=>btn.onclick=()=>setGoalArchived(btn.dataset.goalRestore,false));
 function deleteGoalWithConfirmation(goalId){
  const branch=state.branches.find(b=>b.id===goalId);if(!branch)return false;
  const linkedEvents=(state.events||[]).filter(event=>event.relatedGoalId===branch.id).length;
  const linkedProjects=['active','inDevelopment','onHold','completed'].flatMap(group=>state.projects?.[group]||[]).filter(project=>project.goalId===branch.id).length;
- const impact=(linkedEvents?'\\nСобытий в календаре с этой целью: '+linkedEvents+'. События останутся, но связь с удалённой целью станет недействительной.':'')+(linkedProjects?'\\nПроектов, связанных с целью: '+linkedProjects+'. Проекты останутся, но связь с удалённой целью станет недействительной.':'');
+ const impact=(linkedEvents?'\nСобытий в календаре с этой целью: '+linkedEvents+'. События останутся, но связь с удалённой целью станет недействительной.':'')+(linkedProjects?'\nПроектов, связанных с целью: '+linkedProjects+'. Проекты останутся, но связь с удалённой целью станет недействительной.':'');
  if(!confirm('Удалить цель «'+branch.title+'» вместе со всеми задачами и подзадачами? Это действие нельзя отменить.'+impact))return false;
  const previous=state.branches;state.branches=state.branches.filter(b=>b.id!==branch.id);
  if(!save()){state.branches=previous;renderOverview();renderMap();return false}
  renderOverview();renderMap();return true;
 }
+document.querySelectorAll('[data-goal-delete]').forEach(btn=>btn.onclick=()=>deleteGoalWithConfirmation(btn.dataset.goalDelete));
 window.lifeSpaceActions ||= {};
 window.lifeSpaceActions.deleteGoal=deleteGoalWithConfirmation;
 window.lifeSpaceActions.setGoalArchived=setGoalArchived;
+document.querySelectorAll('[data-goal-toggle]').forEach(btn=>btn.onclick=()=>{
+ const panel=btn.closest('.goal-card').querySelector('[data-goal-tasks]');if(!panel)return;const open=panel.hidden,id=btn.dataset.goalToggle;panel.hidden=!open;btn.setAttribute('aria-expanded',String(open));btn.classList.toggle('expanded',open);
+ state.uiSettings.expandedGoalIds=state.uiSettings.expandedGoalIds.filter(x=>x!==id);if(open)state.uiSettings.expandedGoalIds.push(id);save();
+});
+document.querySelectorAll('[data-goal-task]').forEach(input=>input.onchange=()=>{
+ const [id,index]=input.dataset.goalTask.split(':'),branch=state.branches.find(b=>b.id===id),item=branch?.items[+index];if(!item)return;
+ item.done=input.checked;save();renderOverview();renderMap();
+});
+document.querySelectorAll('[data-task-edit]').forEach(btn=>btn.onclick=()=>{const [id,index]=btn.dataset.taskEdit.split(':'),branch=state.branches.find(b=>b.id===id),item=branch?.items[+index];if(!item)return;const title=prompt('Название задачи',item.title||'');if(title===null)return;const note=prompt('Дополнение или описание',item.note||'');if(note===null)return;item.title=title.trim()||item.title;item.note=note.trim();save();renderOverview();renderMap()});
+document.querySelectorAll('[data-goal-subtask]').forEach(input=>input.onchange=()=>{
+ const [id,index,subIndex]=input.dataset.goalSubtask.split(':'),branch=state.branches.find(b=>b.id===id),sub=branch?.items[+index]?.subtasks?.[+subIndex];if(!sub)return;
+ if(typeof sub==='string')branch.items[+index].subtasks[+subIndex]={title:sub,done:input.checked};else sub.done=input.checked;
+ save();renderOverview();renderMap();
+});
+document.querySelectorAll('[data-subtask-edit]').forEach(btn=>btn.onclick=()=>{const [id,index,si]=btn.dataset.subtaskEdit.split(':'),branch=state.branches.find(b=>b.id===id),item=branch?.items[+index],sub=item?.subtasks?.[+si];if(!sub)return;const current=typeof sub==='string'?sub:sub.title||'';const title=prompt('Название подзадачи',current);if(title===null)return;if(typeof sub==='string')item.subtasks[+si]={title:title.trim(),done:false};else sub.title=title.trim()||current;save();renderOverview();renderMap()});
+document.querySelectorAll('[data-subtask-add]').forEach(btn=>btn.onclick=()=>{
+ const form=btn.parentElement.querySelector('[data-subtask-form]');if(form){form.hidden=false;form.querySelector('input').focus();btn.hidden=true}
+});
+document.querySelectorAll('[data-subtask-form]').forEach(form=>form.onsubmit=e=>{
+ e.preventDefault();const [id,index]=form.dataset.subtaskForm.split(':'),branch=state.branches.find(b=>b.id===id),item=branch?.items[+index],title=form.querySelector('input').value.trim();if(!item||!title)return;
+ if(!Array.isArray(item.subtasks))item.subtasks=[];item.subtasks.push({title,done:false});save();renderOverview();renderMap();
+ const panel=document.querySelector('[data-goal-tasks="'+CSS.escape(id)+'"]'),heading=panel?.parentElement.querySelector('[data-goal-toggle]');if(panel)panel.hidden=false;if(heading){heading.classList.add('expanded');heading.setAttribute('aria-expanded','true')}
+});
+}
 const LIFE_AREAS=[
 {id:'health',name:'Здоровье',short:'Здоровье',color:'#b8cdb2'},
 {id:'finance',name:'Финансы',short:'Финансы',color:'#b9c5dc'},
@@ -1205,7 +1287,29 @@ function setLifeAreaScore(id,value){
  renderOverview();
 }
 
-/* Legacy 8-sphere overview feed removed. Full life balance is available in its dedicated modal. */
+function renderLifeOverviewDashboard(){
+ const total=document.getElementById('lifeOverviewTotals'),cards=document.getElementById('overviewSphereCards');if(!total||!cards)return;
+ const all=state.branches||[],activeTasks=collectTaskHubItems().filter(row=>!row.task.done).length;
+ const active=all.filter(b=>!b.archived&&!lifeBranchCompleted(b)).length,wishes=(state.wishes||[]).length,archived=all.filter(b=>b.archived||lifeBranchCompleted(b)).length;
+ total.innerHTML=[['Активные цели',active],['Активные задачи',activeTasks],['Желания',wishes],['В архиве',archived]].map(([l,v])=>'<div class="life-overview-total"><b>'+v+'</b><span>'+l+'</span></div>').join('');
+ cards.innerHTML=LIFE_AREAS.map(a=>{
+  const bs=all.filter(b=>areaForBranch(b)===a.id&&!b.archived&&!lifeBranchCompleted(b)),ws=(state.wishes||[]).filter(w=>wishAreaFor(w)===a.id);
+  const its=all.filter(b=>areaForBranch(b)===a.id).flatMap(b=>(b.items||[]).flatMap(it=>[it,...(it.subtasks||[])])),d=its.filter(x=>x.done).length;
+  const score=Number(computedLifeScores().find(x=>x.id===a.id)?.score||5);
+  return '<button type="button" class="life-overview-sphere" data-overview-sphere="'+a.id+'"><span class="life-overview-sphere-top"><b>'+a.name+'</b><strong>'+score.toFixed(1)+'/10</strong></span><small>'+bs.length+' целей · '+ws.length+' желаний · '+d+'/'+its.length+' шагов</small><i><em style="width:'+(its.length?Math.round(d/its.length*100):0)+'%"></em></i></button>';
+ }).join('');
+ cards.querySelectorAll('[data-overview-sphere]').forEach(b=>b.onclick=()=>{goto('map');setTimeout(()=>document.getElementById('life-area-'+b.dataset.overviewSphere)?.scrollIntoView({behavior:'smooth',block:'start'}),80)});
+ const feed=document.getElementById('lifeOverviewFeed');
+ if(feed){
+  const entries=[];
+  LIFE_AREAS.forEach(a=>{
+   all.filter(b=>areaForBranch(b)===a.id&&!b.archived&&!lifeBranchCompleted(b)).forEach(b=>entries.push({sphere:a.name,type:'ЦЕЛЬ',title:cleanGoalTitle(b.title),area:a.id}));
+   (state.wishes||[]).filter(w=>wishAreaFor(w)===a.id).forEach(w=>entries.push({sphere:a.name,type:'ЖЕЛАНИЕ',title:w,area:a.id}));
+  });
+  feed.innerHTML='<div class="life-overview-feed-title"><b>Цели и желания по всем сферам</b><span>'+entries.length+' записей</span></div>'+(entries.length?entries.map(e=>'<button type="button" class="life-overview-feed-item" data-feed-area="'+e.area+'"><span class="life-overview-feed-type">'+e.type+'</span><span class="life-overview-feed-name">'+esc(e.title)+'</span><small>'+e.sphere+'</small></button>').join(''):'<p class="muted small">Пока нет целей и желаний. Добавь их в подходящей сфере.</p>');
+  feed.querySelectorAll('[data-feed-area]').forEach(b=>b.onclick=()=>{goto('map');setTimeout(()=>document.getElementById('life-area-'+b.dataset.feedArea)?.scrollIntoView({behavior:'smooth',block:'start'}),80)});
+ }
+}
 function renderLifeWheelHistory(){
  const host=document.getElementById('lifeWheelHistory');if(!host)return;
  const rows=(state.wheelHistory||[]).slice(-12).reverse();
@@ -1304,7 +1408,50 @@ function renderLifeMapWheel(selected,targetId='lifeMapWheel'){
  const details=document.getElementById('overviewWheelDetails');
  if(details){const diary=lifeDiaryScore(),fin=lifeFinanceScore();details.innerHTML=`<div class="overview-wheel-stat"><b>${calculated.reduce((n,a)=>n+a.goal.done,0)}/${calculated.reduce((n,a)=>n+a.goal.total,0)}</b><span>задач выполнено</span></div><div class="overview-wheel-stat"><b>${state.branches.filter(b=>!b.archived).length}</b><span>активных целей</span></div><div class="overview-wheel-stat"><b>${diary===null?'Нет записей':diary.toFixed(1).replace('.',',')+'/10'}</b><span>самочувствие · дневник</span></div><div class="overview-wheel-stat"><b>${fin===null?'Нет данных':fin.toFixed(1).replace('.',',')+'/10'}</b><span>финансовая устойчивость</span></div><small>Личные оценки выставляются вручную. Задачи, дневник и финансы используются только в отдельных показателях.</small><button type="button" class="btn" data-goto="map">Открыть все сферы и цели</button>`;}
 }
-/* Legacy wheel-and-list map renderer removed; retained UI uses renderMindMap(). */
+function renderMap(){
+ const host=document.getElementById('lifeMapAreas');if(!host)return;
+ const areas=LIFE_AREAS,selected=state.uiSettings?.selectedLifeArea||'';
+ state.uiSettings ||= {};state.uiSettings.expandedLifeGoals ||= [];
+ renderLifeMapWheel(selected);
+ host.innerHTML=areas.map(area=>{
+  const allAreaGoals=(state.branches||[]).filter(b=>areaForBranch(b)===area.id);
+  const active=allAreaGoals.filter(b=>!b.archived&&!lifeBranchCompleted(b));
+  const archived=allAreaGoals.filter(b=>!!b.archived||lifeBranchCompleted(b));
+  const allItems=allAreaGoals.flatMap(b=>(b.items||[]).flatMap(it=>[it,...(it.subtasks||[])]));
+  const completed=allItems.filter(x=>x.done).length,total=allItems.length;
+  const score=Math.max(1,Math.min(10,Number(state.wheelScores?.[area.id]??5)));
+  const wishes=(state.wishes||[]).map((w,i)=>({w,i})).filter(x=>wishAreaFor(x.w)===area.id);
+  const history=(state.wheelHistory||[]).filter(x=>x.manualScores&&x.manualScores[area.id]!=null).slice(-6);
+  const goalsMarkup=active.map(branch=>{
+   const done=(branch.items||[]).reduce((n,it)=>n+(it.done?1:0)+(it.subtasks||[]).filter(x=>x.done).length,0);
+   const count=(branch.items||[]).reduce((n,it)=>n+1+(it.subtasks||[]).length,0),pct=count?Math.round(done/count*100):0;
+   const open=state.uiSettings.expandedLifeGoals.includes(branch.id);
+   const tasks=(branch.items||[]).map((item,i)=>'<label class="'+(item.done?'done':'')+'"><input type="checkbox" data-life-task="'+esc(branch.id)+':'+i+'" '+(item.done?'checked':'')+'><span>'+esc(item.title)+'</span></label>'+(item.subtasks||[]).map((sub,si)=>'<label class="'+(sub.done?'done':'')+'" style="padding-left:18px"><input type="checkbox" data-life-subtask="'+esc(branch.id)+':'+i+':'+si+'" '+(sub.done?'checked':'')+'><span>'+esc(typeof sub==='string'?sub:sub.title||'Подзадача')+'</span></label>').join('')).join('');
+   return '<article class="life-area-goal" data-goal-id="'+esc(branch.id)+'"><div class="life-area-goal-top"><b>'+esc(goalDisplayTitle(branch.title))+'</b><button type="button" class="goal-chevron-button '+(open?'expanded':'')+'" data-life-goal-toggle="'+esc(branch.id)+'" aria-expanded="'+String(open)+'" aria-label="Показать задачи">⌄</button></div><div class="life-area-meta">'+done+' из '+count+' шагов · '+pct+'%</div><div class="life-area-goal-progress"><i style="width:'+pct+'%"></i></div><div class="life-area-goal-tasks" data-life-goal-tasks="'+esc(branch.id)+'" '+(open?'':'hidden')+'>'+tasks+'<div class="life-goal-actions"><button type="button" data-life-goal-archive="'+esc(branch.id)+'">В архив</button><button type="button" data-life-goal-add-task="'+esc(branch.id)+'">＋ Задача</button></div></div></article>';
+  }).join('')||'<div class="life-area-empty">Активных целей пока нет</div>';
+  const archivedTaskRows=allAreaGoals.flatMap(b=>(b.items||[]).flatMap(it=>[...(it.done?['<div class="life-archive-row"><span>✓ '+esc(it.title)+' <small>· '+esc(goalDisplayTitle(b.title))+'</small></span></div>']:[]),...(it.subtasks||[]).filter(sub=>sub.done).map(sub=>'<div class="life-archive-row"><span>✓ '+esc(sub.title||'Подзадача')+' <small>· '+esc(it.title)+'</small></span></div>')])).join('');
+  const archiveMarkup=(archived.map(b=>'<div class="life-archive-row"><span>'+esc(goalDisplayTitle(b.title))+'</span><button type="button" data-life-goal-restore="'+esc(b.id)+'">Вернуть</button></div>').join('')+archivedTaskRows)||'<p class="muted small">Завершённых или архивных целей пока нет.</p>';
+  const wishMarkup=wishes.map(x=>'<div class="life-wish-row"><button type="button" data-life-open-wish="'+x.i+'">♡ '+esc(x.w)+'</button><select data-life-wish-area="'+x.i+'" aria-label="Сфера желания">'+areas.map(a=>'<option value="'+a.id+'" '+(wishAreaFor(x.w)===a.id?'selected':'')+'>'+a.name+'</option>').join('')+'</select><button type="button" class="life-wish-remove" data-life-wish-remove="'+x.i+'" aria-label="Удалить желание">×</button></div>').join('')||'<p class="muted small">Желаний в этой сфере пока нет.</p>';
+  const historyMarkup=history.length?history.map(h=>'<div><time>'+esc(h.dateLabel||h.date||'')+'</time><b>'+Number(h.manualScores[area.id]).toFixed(0)+'/10</b></div>').join(''):'<p class="muted small">История оценок появится после изменения оценки.</p>';
+  return '<section class="life-area-card" id="life-area-'+area.id+'" style="--area-color:'+area.color+'"><div class="life-area-head" data-life-area-select="'+area.id+'" role="button" tabindex="0"><span class="life-area-dot" style="background:'+area.color+'"></span><span class="life-area-head-main"><h3>'+area.name+'</h3><span class="life-area-meta">'+active.length+' активных целей · '+completed+'/'+total+' шагов выполнено</span></span><span class="life-area-score">'+score.toFixed(1)+'/10</span></div><div class="life-area-goals">'+goalsMarkup+'</div><div class="life-area-create"><button type="button" data-life-add="'+area.id+'">＋ Добавить цель в эту сферу</button></div><section class="life-area-inner"><h4>Желания · '+wishes.length+'</h4>'+wishMarkup+'<form class="life-add-wish" data-life-wish-form="'+area.id+'"><input name="wish" maxlength="160" placeholder="Добавить желание в эту сферу…" required><button type="submit">＋ Добавить</button></form></section><details class="life-area-inner life-area-archive"><summary>Архив и завершённые цели <span>'+archived.length+'</span></summary>'+archiveMarkup+'</details><details class="life-area-inner life-area-statistics"><summary>Статистика и история сферы</summary><div class="life-area-stats"><span><b>'+active.length+'</b> активных целей</span><span><b>'+wishes.length+'</b> желаний</span><span><b>'+completed+'</b> выполнено шагов</span><span><b>'+score.toFixed(1)+'/10</b> текущая оценка</span></div><div class="life-score-history">'+historyMarkup+'</div></details></section>';
+ }).join('');
+ host.querySelectorAll('[data-life-add]').forEach(btn=>btn.onclick=()=>openModal('branch',null,btn.dataset.lifeAdd));
+ host.querySelectorAll('[data-life-goal-toggle]').forEach(btn=>btn.onclick=()=>{const id=btn.dataset.lifeGoalToggle,panel=btn.closest('.life-area-goal').querySelector('[data-life-goal-tasks]'),open=panel.hidden;panel.hidden=!open;btn.setAttribute('aria-expanded',String(open));btn.classList.toggle('expanded',open);state.uiSettings.expandedLifeGoals=state.uiSettings.expandedLifeGoals.filter(x=>x!==id);if(open)state.uiSettings.expandedLifeGoals.push(id);save()});
+ host.querySelectorAll('[data-life-task]').forEach(input=>input.onchange=()=>{const [id,i]=input.dataset.lifeTask.split(':'),b=state.branches.find(x=>x.id===id);if(!b?.items[+i])return;b.items[+i].done=input.checked;save();renderMap()});
+ host.querySelectorAll('[data-life-subtask]').forEach(input=>input.onchange=()=>{const [id,i,j]=input.dataset.lifeSubtask.split(':'),sub=state.branches.find(x=>x.id===id)?.items[+i]?.subtasks?.[+j];if(!sub||typeof sub==='string')return;sub.done=input.checked;save();renderMap()});
+ host.querySelectorAll('[data-life-goal-archive]').forEach(btn=>btn.onclick=()=>{const b=state.branches.find(x=>x.id===btn.dataset.lifeGoalArchive);if(b){b.archived=true;save();renderMap();renderOverview()}});
+ host.querySelectorAll('[data-life-goal-restore]').forEach(btn=>btn.onclick=()=>{const b=state.branches.find(x=>x.id===btn.dataset.lifeGoalRestore);if(b){b.archived=false;b.items.forEach(it=>{it.done=false;(it.subtasks||[]).forEach(sub=>{sub.done=false})});save();renderMap();renderOverview()}});
+ host.querySelectorAll('[data-life-goal-add-task]').forEach(btn=>btn.onclick=()=>{const b=state.branches.find(x=>x.id===btn.dataset.lifeGoalAddTask);if(!b)return;const title=prompt('Название новой задачи');if(!title?.trim())return;b.items.push({title:title.trim(),note:'',done:false,subtasks:[]});state.uiSettings.expandedLifeGoals=[...new Set([...(state.uiSettings.expandedLifeGoals||[]),b.id])];save();renderMap()});
+ host.querySelectorAll('[data-life-wish-form]').forEach(form=>form.onsubmit=e=>{e.preventDefault();const input=form.elements.wish,w=input.value.trim();if(!w)return;state.wishes||=[];state.wishes.push(w);state.wishSphereMap||={};state.wishSphereMap[w]=form.dataset.lifeWishForm;save();renderMap();renderOverview()});
+ host.querySelectorAll('[data-life-wish-area]').forEach(sel=>sel.onchange=()=>{const w=state.wishes[Number(sel.dataset.lifeWishArea)];if(!w)return;state.wishSphereMap||={};state.wishSphereMap[w]=sel.value;save();renderMap();renderOverview()});
+ host.querySelectorAll('[data-life-wish-remove]').forEach(btn=>btn.onclick=()=>{const i=Number(btn.dataset.lifeWishRemove),w=state.wishes[i];if(!w)return;if(!confirm('Удалить желание «'+w+'»?'))return;state.wishes.splice(i,1);if(state.wishSphereMap)delete state.wishSphereMap[w];delete state.wishPlans[w];save();renderMap();renderOverview()});
+ host.querySelectorAll('[data-life-open-wish]').forEach(btn=>btn.onclick=()=>openWishPlan(Number(btn.dataset.lifeOpenWish)));
+ host.querySelectorAll('[data-life-area-select]').forEach(el=>{const select=()=>{state.uiSettings.selectedLifeArea=el.dataset.lifeAreaSelect;renderLifeMapWheel(el.dataset.lifeAreaSelect);document.querySelectorAll('.life-area-card').forEach(c=>c.classList.toggle('selected',c.id==='life-area-'+el.dataset.lifeAreaSelect))};el.onclick=select;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select()}}});
+ const wheel=document.getElementById('lifeMapWheel');if(wheel)wheel.onclick=e=>{const sector=e.target.closest('[data-life-sector]');if(!sector)return;const area=sector.dataset.lifeSector,point=wheel.createSVGPoint();state.uiSettings.selectedLifeArea=area;point.x=e.clientX;point.y=e.clientY;const local=point.matrixTransform(wheel.getScreenCTM().inverse()),radius=Math.hypot(local.x-280,local.y-280);setLifeAreaScore(area,Math.max(1,Math.min(10,Math.round(radius/174*10))))};
+ document.getElementById('addBranch').onclick=()=>openModal('branch');
+ renderMindMap();
+}
+
 function renderMindMap(){
  const host=document.getElementById('mindMapBranches');if(!host)return;
  state.uiSettings ||= {};
@@ -1363,12 +1510,10 @@ function activateMapTab(id,shouldSave=false){
 }
 document.querySelectorAll('[data-map-tab]').forEach(button=>button.addEventListener('click',()=>activateMapTab(button.dataset.mapTab,true)));
 
-function drawMap(){
- if(document.getElementById('sectionModal')?.open&&sectionModalPage?.id==='page-map')renderMap();
-}
+function drawMap(){renderMap()}
 function renderEvents(){
  renderEventTaskOptions();
- const host=document.getElementById('eventsList'),count=document.getElementById('calendarCount'),events=Array.isArray(state.events)?state.events.filter(event=>!isDiaryOnlyEventTitle(event.title)&&!['note','journal','diary'].includes(String(event.kind||event.type||'').toLowerCase())):[];
+ const host=document.getElementById('eventsList'),count=document.getElementById('calendarCount'),events=Array.isArray(state.events)?state.events:[];
  if(count)count.textContent=events.length+' '+(events.length===1?'событие':events.length>=2&&events.length<=4?'события':'событий');
  if(!host)return;
  if(!events.length){host.innerHTML='<div class="empty-state muted">Пока нет событий. Добавь первое событие выше.</div>';return}
@@ -2403,7 +2548,7 @@ document.querySelectorAll('[data-task-filter]').forEach(button=>button.addEventL
  renderTasks();
 }));
 
-function renderAll(){renderTasks();renderOverview();renderDailyContext();renderRelationships();renderHealth();renderProjects();renderEvents();renderTransactions();renderNotes();renderWishes();renderJournal();renderGenealogy();renderInnerCore();if(document.getElementById('sectionModal')?.open&&sectionModalPage?.id==='page-map')renderMap()}
+function renderAll(){renderTasks();renderOverview();renderDailyContext();renderRelationships();renderHealth();renderProjects();renderMap();renderEvents();renderTransactions();renderNotes();renderWishes();renderJournal();renderStats();renderArchive();renderGenealogy();renderInnerCore()}
 function openModal(type,branchId,sphereId){activeModal={type,branchId,sphereId};document.getElementById('modalForm').reset();document.getElementById('modalTitle').textContent=({branch:'Новое направление',task:'Новая задача',event:'Новое событие',transaction:'Новая финансовая запись'}[type]);const dateInput=document.getElementById('modalDate');const dateLabel=document.getElementById('modalDateWrap').querySelector('label');dateInput.type=type==='transaction'?'number':'date';dateInput.placeholder=type==='transaction'?'Сумма в рублях':'';dateLabel.textContent=type==='transaction'?'Сумма в рублях': 'Дата';document.getElementById('modalDateWrap').style.display=['branch','event','transaction'].includes(type)?'grid':'none';if(type==='branch')dateLabel.textContent='Дедлайн цели (необязательно)';const sphereWrap=document.getElementById('modalSphereWrap'),sphereSelect=document.getElementById('modalSphere');if(sphereWrap&&sphereSelect){sphereSelect.innerHTML=LIFE_AREAS.map(a=>'<option value="'+a.id+'">'+a.name+'</option>').join('');sphereWrap.hidden=type!=='branch';sphereWrap.style.display=type==='branch'?'grid':'none';if(sphereId)sphereSelect.value=sphereId;}document.getElementById('modal').classList.add('show')}
 function closeModal(){document.getElementById('modal').classList.remove('show');activeModal=null}
 document.getElementById('modalCancel').onclick=closeModal;document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
@@ -2461,12 +2606,12 @@ document.getElementById('eventEditCancel')?.addEventListener('click',resetCalend
 document.getElementById('calendarEventForm').onsubmit=e=>{
  e.preventDefault();
  const title=document.getElementById('eventTitle').value.trim(),detail=document.getElementById('eventDetail').value.trim(),start=document.getElementById('eventStart').value,end=document.getElementById('eventEnd').value,allDay=!!eventAllDayToggle?.checked;
- if(isDiaryOnlyEventTitle(title)){toast('Это похоже на дневниковую запись. Сохрани её через «Заметки» — в календаре только встречи и дедлайны.');document.getElementById('eventTitle')?.focus();return}if(!title||!start||(!allDay&&!end)){toast(allDay?'Заполни название и дату события':'Заполни название, начало и окончание события');return}
+ if(!title||!start||(!allDay&&!end)){toast(allDay?'Заполни название и дату события':'Заполни название, начало и окончание события');return}
  if(!allDay&&new Date(end)<new Date(start)){toast('Окончание не может быть раньше начала');return}
  const relatedTaskRef=document.getElementById('eventRelatedTask')?.value||'',relation=relatedTaskRef?taskRelationForRef(relatedTaskRef):null;
  const previous=editingEventIndex!==null?state.events[editingEventIndex]:null;
  const keepPreviousRelation=!relation&&previous?.relatedTaskRef&&previous.relatedTaskRef===relatedTaskRef;
- const eventItem={...(previous||{}),kind:'calendar-event',type:'event',id:previous?.id||'ev'+Date.now(),title,detail,start:allDay?'':start,end:allDay?'':end,date:start,allDay,target:previous?.target||'local',createdAt:previous?.createdAt||Date.now(),relatedTaskRef:relatedTaskRef||'',relatedTaskTitle:relation?.row.title||(keepPreviousRelation?previous.relatedTaskTitle:'')||'',relatedGoalId:relation?.goal?.id||(keepPreviousRelation?previous.relatedGoalId:'')||'',relatedGoalTitle:relation?.goal?cleanGoalTitle(relation.goal.title):(keepPreviousRelation?previous.relatedGoalTitle:'')||'',relatedProjectId:relation?.project?.id||(keepPreviousRelation?previous.relatedProjectId:'')||'',relatedProjectTitle:relation?.project?.name||(keepPreviousRelation?previous.relatedProjectTitle:'')||'',relatedSphereId:relation?.goal?areaForBranch(relation.goal):(keepPreviousRelation?previous.relatedSphereId:'')||'',relatedSphereName:relation?.sphereName||(keepPreviousRelation?previous.relatedSphereName:'')||''};
+ const eventItem={...(previous||{}),id:previous?.id||'ev'+Date.now(),title,detail,start:allDay?'':start,end:allDay?'':end,date:start,allDay,target:previous?.target||'local',createdAt:previous?.createdAt||Date.now(),relatedTaskRef:relatedTaskRef||'',relatedTaskTitle:relation?.row.title||(keepPreviousRelation?previous.relatedTaskTitle:'')||'',relatedGoalId:relation?.goal?.id||(keepPreviousRelation?previous.relatedGoalId:'')||'',relatedGoalTitle:relation?.goal?cleanGoalTitle(relation.goal.title):(keepPreviousRelation?previous.relatedGoalTitle:'')||'',relatedProjectId:relation?.project?.id||(keepPreviousRelation?previous.relatedProjectId:'')||'',relatedProjectTitle:relation?.project?.name||(keepPreviousRelation?previous.relatedProjectTitle:'')||'',relatedSphereId:relation?.goal?areaForBranch(relation.goal):(keepPreviousRelation?previous.relatedSphereId:'')||'',relatedSphereName:relation?.sphereName||(keepPreviousRelation?previous.relatedSphereName:'')||''};
  const index=editingEventIndex;
  if(index!==null&&previous)state.events[index]=eventItem;else state.events.push(eventItem);
  if(!save()){
@@ -2551,28 +2696,10 @@ document.getElementById('fileInput').onchange=async e=>{
  }catch(err){console.error('LIFE SPACE import error',err);toast('Не удалось прочитать резервную копию')}
  finally{e.target.value=''}
 };
-function moveDiaryOnlyEventsToJournal(){
- const events=Array.isArray(state.events)?state.events:[],journal=Array.isArray(state.journal)?state.journal:[];
- const candidates=events.filter(event=>isDiaryOnlyEventTitle(event?.title)&&!journal.some(entry=>entry.migratedFromEventId&&entry.migratedFromEventId===event.id));
- if(!candidates.length)return false;
- const backupKey='milana_life_space_diary_event_migration_backup_v1_'+Date.now();
- try{localStorage.setItem(backupKey,JSON.stringify({savedAt:Date.now(),state:structuredClone(state)}));}
- catch(error){console.warn('Diary event migration skipped: backup could not be saved',error);return false}
- const migrated=candidates.map(event=>{
-  const raw=String(event.start||event.date||''),date=raw.slice(0,10),parsed=date?new Date(date+'T12:00:00'):new Date();
-  const diaryText=[String(event.title||'').trim(),String(event.detail||event.description||event.notes||'').trim()].filter(Boolean).join(' — ');
-  return {id:'journal-from-'+String(event.id||Date.now()),migratedFromEventId:event.id||'',mood:'Запись из календаря',energy:null,text:diaryText,date:parsed.toLocaleDateString('ru-RU'),createdAt:Number(event.createdAt)||parsed.getTime(),wheelScores:{...(state.wheelScores||{})}};
- });
- state.journal.unshift(...migrated);
- state.events=events.filter(event=>!candidates.includes(event));
- return true;
-}
-const previousDiaryEvents=structuredClone(state.events||[]),previousDiaryEntries=structuredClone(state.journal||[]);
-const diaryEventsMoved=moveDiaryOnlyEventsToJournal();
-if(ensureTaskIds()||vehiclePurchaseMonthFixed||diaryEventsMoved){if(!save()&&diaryEventsMoved){state.events=previousDiaryEvents;state.journal=previousDiaryEntries;}}
+if(ensureTaskIds()||vehiclePurchaseMonthFixed)save();
 renderAll();
 if(ONE_PAGE_MODE){
- renderTasks();renderEvents();renderArchive();renderProjects();renderRelationships();renderHealth();renderInnerCore();
+ renderTasks();renderEvents();renderArchive();renderProjects();renderRelationships();renderHealth();renderInnerCore();renderGenealogy();drawMap();renderJournal();
 }
 activateMapTab(state.uiSettings?.mapTab||'wheel');
 if(state.lifeNavigator?.city){const cityField=document.getElementById('lifeWeatherCity');if(cityField)cityField.value=state.lifeNavigator.city;if(Number.isFinite(Number(state.lifeNavigator.latitude))&&Number.isFinite(Number(state.lifeNavigator.longitude)))loadLifeWeather();else resolveLifeWeatherCity(state.lifeNavigator.city).then(loadLifeWeather).catch(error=>console.warn('Saved weather city could not be resolved:',error));}if(state.uiSettings?.financePrivacy)document.getElementById("page-finance").classList.add("privacy-on");document.getElementById("toggleFinancePrivacy").textContent=state.uiSettings?.financePrivacy?"Показать суммы":"Скрыть суммы";
@@ -2678,40 +2805,54 @@ renderAboutFields();
 embedAboutSections();if(viewState.aboutTab)activateAboutTab(viewState.aboutTab);
 populateFinanceYearOptions(state.uiSettings?.financeYear||String(new Date().getFullYear()));document.getElementById('financeYear').value=state.uiSettings?.financeYear||String(new Date().getFullYear());document.getElementById('financeMonth').value=state.uiSettings?.financeMonth||String(new Date().getMonth()+1).padStart(2,'0');document.getElementById('financeDate').value=localISODate();financeOptions();renderFinance();if(state.uiSettings?.financePrivacy){document.getElementById('page-finance').classList.add('privacy-on');document.getElementById('toggleFinancePrivacy').textContent='Показать суммы'}document.getElementById('financeDisplayCurrency').value=financeDisplayCurrency;document.getElementById('financeBaseCurrency').textContent='Итоги в '+financeDisplayCurrency;document.getElementById('savingsCurrencyLabel').textContent=financeDisplayCurrency;lastTransactionCurrency=document.getElementById('financeTransactionCurrency').value;loadCBRRates().then(()=>refreshOperationDateRate(false));
 /* Restore the last open section, its scroll position and inner settings after the UI is ready. */
-/* Keep the application on the compact overview after every reload. */
-const rememberedPage='overview';viewState.page='overview';try{setLocalStorageSafely(VIEW_KEY,JSON.stringify(viewState))}catch(e){}
-document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-overview'));
-document.querySelectorAll('.nav button').forEach(x=>{const active=x.dataset.page==='overview';x.classList.toggle('active',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
-document.getElementById('crumb').textContent='LIFE SPACE / ОБЗОР';
+if(viewState.aboutTab){const aboutBtn=document.querySelector('[data-about="'+viewState.aboutTab+'"]');if(aboutBtn)aboutBtn.click()}
+const rememberedPage=['projects','relationships','health','inner'].includes(viewState.page)?'about':(document.getElementById('page-'+viewState.page)?viewState.page:(viewState.page==='genealogy'?'about':'overview'));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+rememberedPage));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===rememberedPage));document.getElementById('crumb').textContent='LIFE SPACE / '+({overview:'ОБЗОР',map:'ЦЕЛИ И БАЛАНС',calendar:'КАЛЕНДАРЬ',finance:'ФИНАНСЫ',notes:'ЗАМЕТКИ',wishes:'ЖЕЛАНИЯ',journal:'ДНЕВНИК',stats:'СТАТИСТИКА',archive:'АРХИВ',about:'ОБО МНЕ',relationships:'ОТНОШЕНИЯ',health:'ЗДОРОВЬЕ',projects:'ПРОЕКТЫ',inner:'ВНУТРЕННЯЯ ОПОРА',genealogy:'РОДОСЛОВНАЯ И ДНК'}[rememberedPage]||rememberedPage).toUpperCase();if(rememberedPage==='map')drawMap();if(viewState.financeDisplayCurrency&&cbrRates[viewState.financeDisplayCurrency]){financeDisplayCurrency=viewState.financeDisplayCurrency;document.getElementById('financeDisplayCurrency').value=financeDisplayCurrency;renderFinance()}
 /* Header quick actions use the existing LIFE SPACE data model and finance form. */
-// Быстрые действия используют основные разделы и их существующие формы.
-document.addEventListener('click',event=>{
- const button=event.target?.closest?.('[data-open-genealogy]');
- if(!button)return;
- event.preventDefault();
- goto('genealogy');
+const headerNotesDialog=document.getElementById('headerNotesDialog');
+const headerExpenseDialog=document.getElementById('headerExpenseDialog');
+const headerProfileDialog=document.getElementById('headerProfileDialog');
+const headerProfileSummary=document.getElementById('headerProfileSummary');
+document.getElementById('headerProfileBtn')?.addEventListener('click',()=>{
+ if(headerProfileDialog?.open)headerProfileDialog.close();
+ goto('about');
 });
-document.getElementById('headerProfileBtn')?.addEventListener('click',()=>goto('about'));
+document.getElementById('headerProfileOpenAbout')?.addEventListener('click',()=>{
+ headerProfileDialog?.close();goto('about');
+});
 
-document.getElementById('headerNotesBtn')?.addEventListener('click',()=>goto('journal'));
+document.getElementById('headerNotesBtn')?.addEventListener('click',()=>{
+ if(!headerNotesDialog)return;
+ headerNotesDialog.showModal();
+ requestAnimationFrame(()=>document.getElementById('headerQuickNoteText')?.focus());
+});
 document.getElementById('headerExpenseBtn')?.addEventListener('click',()=>{
- goto('finance');
- requestAnimationFrame(()=>document.getElementById('financeAmount')?.focus());
+ if(!headerExpenseDialog)return;
+ const source=document.getElementById('financeCategory'),target=document.getElementById('headerQuickExpenseCategory');
+ if(source&&target){target.innerHTML=source.innerHTML;target.value=source.value;if(!target.options.length)target.add(new Option('Прочее','Прочее'))}
+ document.getElementById('headerQuickExpenseDate').value=localISODate();
+ headerExpenseDialog.showModal();
+ requestAnimationFrame(()=>document.getElementById('headerQuickExpenseAmount')?.focus());
+});
+document.querySelectorAll('[data-close-header-dialog]').forEach(button=>button.addEventListener('click',()=>button.closest('dialog')?.close()));
+[headerNotesDialog,headerExpenseDialog,headerProfileDialog].filter(Boolean).forEach(dialog=>dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()}));
+document.getElementById('headerQuickNoteForm')?.addEventListener('submit',event=>{
+ event.preventDefault();
+ const input=document.getElementById('headerQuickNoteText'),textValue=input.value.trim();
+ if(!textValue)return;
+ const note={text:textValue,date:localISODate(),type:'idea'};
+ state.notes.push(note);
+ if(!save()){state.notes.pop();return}
+ renderNotes();renderDashboardSummary();input.value='';headerNotesDialog.close();toast('Заметка сохранена');
+});
+document.getElementById('headerQuickExpenseForm')?.addEventListener('submit',event=>{
+ event.preventDefault();
+ const amount=Number(document.getElementById('headerQuickExpenseAmount').value),date=document.getElementById('headerQuickExpenseDate').value;
+ if(!(amount>0)||!date)return;
+ const type=document.getElementById('financeType'),category=document.getElementById('financeCategory'),currency=document.getElementById('financeTransactionCurrency'),amountField=document.getElementById('financeAmount'),dateField=document.getElementById('financeDate'),comment=document.getElementById('financeComment');
+ type.value='expense';
+ if(category&&[...category.options].some(option=>option.value===document.getElementById('headerQuickExpenseCategory').value))category.value=document.getElementById('headerQuickExpenseCategory').value;
+ amountField.value=String(amount);dateField.value=date;comment.value=document.getElementById('headerQuickExpenseComment').value.trim();currency.value='RUB';lastTransactionCurrency='RUB';
+ headerExpenseDialog.close();
+ document.getElementById('financeForm').requestSubmit();
 });
 requestAnimationFrame(()=>restoreScrollForPage(rememberedPage));
-
-/* Legacy life-area renderer disabled: the map now renders only the goal grid. */
-function renderMap(){
-  renderMindMap();
-}
-
-/* Full Mind Map remains available only through the dedicated modal route. */
-
-// Ensure existing clients refresh the deployed app and its service-worker cache.
-if('serviceWorker' in navigator){
- window.addEventListener('load',()=>{
-  navigator.serviceWorker.register('./sw.js?v=life-20261202-1007',{scope:'./',updateViaCache:'none'})
-   .then(registration=>registration.update())
-   .catch(()=>{});
- });
-}
