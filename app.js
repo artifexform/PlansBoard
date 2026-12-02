@@ -402,8 +402,8 @@ function goto(p){
   if(p==='genealogy'){
    const genealogyPage=document.getElementById('page-genealogy');
    if(!genealogyPage){toast('Раздел родословной пока недоступен');return}
-   if(genealogyPage.parentElement!==document.getElementById('sectionModalContent'))openSectionModal('genealogy',genealogyPage);
-   else openSectionModal('genealogy',genealogyPage);
+   renderGenealogy();
+   openSectionModal('genealogy',genealogyPage);
    viewState.page='overview';
    try{setLocalStorageSafely(VIEW_KEY,JSON.stringify(viewState))}catch(e){}
    return;
