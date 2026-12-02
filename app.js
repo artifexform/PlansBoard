@@ -2281,7 +2281,8 @@ function renderTasks(){
   const due=esc(formatTaskDueDate(row.dueDate)),priority=row.priority==='urgent'?'Срочно':row.priority==='important'?'Важно':'Обычный';
   const editControls='<details class="task-hub-edit"><summary>Изменить</summary><div class="task-hub-edit-fields"><label>Срок<input type="date" '+attrs+' data-task-field="dueDate" value="'+esc(row.dueDate||'')+'"></label><label>Приоритет<select '+attrs+' data-task-field="priority"><option value="normal" '+((row.priority||'normal')==='normal'?'selected':'')+'>Обычный</option><option value="important" '+(row.priority==='important'?'selected':'')+'>Важный</option><option value="urgent" '+(row.priority==='urgent'?'selected':'')+'>Срочный</option></select></label></div></details>';
   const linkedEvents=(state.events||[]).filter(event=>event.relatedTaskRef===row.taskRef);const eventSummary=linkedEvents.length?'<small class="task-hub-events">В календаре: '+esc(linkedEvents.map(event=>event.title||'Событие').slice(0,2).join(', '))+(linkedEvents.length>2?' и ещё '+(linkedEvents.length-2):'')+'</small>':'';
-  return '<article class="task-hub-row '+(row.task.done?'is-done':'')+'" data-task-ref="'+esc(row.taskRef)+'"><label class="task-hub-check"><input type="checkbox" '+(row.task.done?'checked':'')+' '+attrs+' aria-label="Отметить задачу выполненной"><span class="task-hub-copy"><b>'+esc(row.title)+'</b><small>'+esc(row.context)+'</small>'+eventSummary+'</span></label><span class="task-hub-meta"><small class="task-hub-due '+(row.dueDate&&row.dueDate<localISODate()&&!row.task.done?'is-overdue':'')+'">'+due+'</small><small class="task-hub-priority priority-'+(row.priority||'normal')+'">'+priority+'</small>'+editControls+'</span><span class="task-hub-state">'+(row.task.done?'Готово':'К выполнению')+'</span><button type="button" class="task-hub-plan-event" data-task-plan-event="'+esc(row.taskRef)+'">＋ Событие</button></article>';
+  const deleteControl=row.source==='quick'?'<button type="button" class="task-hub-plan-event task-hub-delete" data-task-delete="'+esc(row.taskRef)+'" aria-label="Удалить задачу">Удалить</button>':'';
+  return '<article class="task-hub-row '+(row.task.done?'is-done':'')+'" data-task-ref="'+esc(row.taskRef)+'"><label class="task-hub-check"><input type="checkbox" '+(row.task.done?'checked':'')+' '+attrs+' aria-label="Отметить задачу выполненной"><span class="task-hub-copy"><b>'+esc(row.title)+'</b><small>'+esc(row.context)+'</small>'+eventSummary+'</span></label><span class="task-hub-meta"><small class="task-hub-due '+(row.dueDate&&row.dueDate<localISODate()&&!row.task.done?'is-overdue':'')+'">'+due+'</small><small class="task-hub-priority priority-'+(row.priority||'normal')+'">'+priority+'</small>'+editControls+'</span><span class="task-hub-state">'+(row.task.done?'Готово':'К выполнению')+'</span><button type="button" class="task-hub-plan-event" data-task-plan-event="'+esc(row.taskRef)+'">＋ Событие</button>'+deleteControl+'</article>';
  }).join('');
 }
 document.getElementById('taskHubForm')?.addEventListener('submit',event=>{
@@ -2327,7 +2328,18 @@ document.getElementById('taskHubList')?.addEventListener('change',event=>{
  }
  if(save()){renderTasks();renderSmartFocus();renderMap();renderProjects()}
 });
-document.getElementById('taskHubList')?.addEventListener('click',event=>{const button=event.target.closest('[data-task-plan-event]');if(button)openCalendarForTask(button.dataset.taskPlanEvent)});
+document.getElementById('taskHubList')?.addEventListener('click',event=>{
+ const remove=event.target.closest('[data-task-delete]');
+ if(remove){
+  const row=collectTaskHubItems().find(item=>item.taskRef===remove.dataset.taskDelete&&item.source==='quick');if(!row)return;
+  const linked=(state.events||[]).filter(item=>item.relatedTaskRef===row.taskRef).length,warning=linked?'\\nС этой задачей связано событий в календаре: '+linked+'. Их записи останутся в календаре.':'';
+  if(!confirm('Удалить задачу «'+row.title+'»?'+warning))return;
+  const index=(state.quickTasks||[]).findIndex(item=>item.id===row.task.id);if(index<0)return;
+  const deleted=state.quickTasks.splice(index,1)[0];if(!save()){state.quickTasks.splice(index,0,deleted);return}
+  renderTasks();toast('Задача удалена');return;
+ }
+ const button=event.target.closest('[data-task-plan-event]');if(button)openCalendarForTask(button.dataset.taskPlanEvent);
+});
 document.getElementById('taskHubSearch')?.addEventListener('input',renderTasks);
 document.querySelectorAll('[data-task-filter]').forEach(button=>button.addEventListener('click',()=>{
  taskHubFilter=button.dataset.taskFilter;
