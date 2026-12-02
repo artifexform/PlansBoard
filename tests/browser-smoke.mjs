@@ -362,14 +362,22 @@ try {
   await page.locator('.sidebar-navigation .nav button[data-page="finance"]').click();
   const financeBaselineBackup = await page.evaluate(() => ({ config: structuredClone(state.financeConfig), transactions: structuredClone(state.transactions), year: document.getElementById('financeYear').value }));
   await page.evaluate(() => {
-    state.financeConfig = { openingBalance: 1000, yearlyBalances: { '2024': { income: 100, expense: 20 }, '2025': { income: 50, expense: 10 } } };
+    const currentYear = String(new Date().getFullYear());
+    state.financeConfig = { openingBalance: 1000, yearlyBalances: { '2024': { income: 100, expense: 20 }, '2025': { income: 50, expense: 10 }, [currentYear]: { income: 500, expense: 100 } }, savingsPots: [{ id: 'carry-pot', name: 'Проверочная копилка', balance: 100 }] };
     state.transactions = [
       { id: 'carry-2024-income', type: 'income', amount: 200, rateToRub: 1, date: '2024-06-01' },
       { id: 'carry-2024-expense', type: 'expense', amount: 30, rateToRub: 1, date: '2024-07-01' },
-      { id: 'carry-2025-expense', type: 'expense', amount: 40, rateToRub: 1, date: '2025-03-01' }
+      { id: 'carry-2025-expense', type: 'expense', amount: 40, rateToRub: 1, date: '2025-03-01' },
+      { id: 'carry-current-income', type: 'income', amount: 50, rateToRub: 1, date: currentYear + '-04-01' },
+      { id: 'carry-current-expense', type: 'expense', amount: 20, rateToRub: 1, date: currentYear + '-05-01' }
     ];
   });
-  const carriedBaseline = await page.evaluate(() => ({ previous: financeYearBaseline('2025'), current: financeYearBaseline('2026') }));
+  const carriedBaseline = await page.evaluate(() => ({ previous: financeYearBaseline('2025'), current: financeYearBaseline(String(new Date().getFullYear())) }));
+  await page.evaluate(() => renderFinance());
+  const currentBalanceBeforeYearFilter = await page.locator('#financeBalance').innerText();
+  await page.evaluate(() => { document.getElementById('financeYear').value = '2024'; renderFinance(); });
+  const currentBalanceAfterYearFilter = await page.locator('#financeBalance').innerText();
+  if (currentBalanceAfterYearFilter !== currentBalanceBeforeYearFilter) throw new Error('Current available balance must not change when viewing a historical year');
   await page.evaluate(() => { state.transactions.push({ id: 'carry-future-year', type: 'income', amount: 10, rateToRub: 1, date: '2030-01-01' }); populateFinanceYearOptions('2026'); });
   const financeYears = await page.locator('#financeYear option').evaluateAll(options => options.map(option => option.value));
   if (!financeYears.includes('2030') || !financeYears.includes(String(new Date().getFullYear() + 1))) throw new Error('Finance year selector should include saved future records and next year');
