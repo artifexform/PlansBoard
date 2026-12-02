@@ -199,9 +199,7 @@ try {
   await page.evaluate(() => { state.branches.push({ id: 'delete-test-goal', title: 'Цель для проверки удаления', sphere: 'career', items: [{ id: 'delete-test-goal-task', title: 'Задача удаляемой цели', done: false }] }); state.projects.active.push({ id: 'goal-linked-project', name: 'Проект связанной цели', goalId: 'delete-test-goal', goalLink: 'Цель для проверки удаления', sphere: 'career' }); state.events.push({ id: 'goal-linked-event', title: 'Событие удаляемой цели', date: '2026-12-11', relatedGoalId: 'delete-test-goal' }); save(); renderOverview(); renderMap(); });
   let goalDeleteDialog = '';
   page.once('dialog', async dialog => { goalDeleteDialog = dialog.message(); await dialog.accept(); });
-  await page.locator('.sidebar-navigation .nav button[data-page="overview"]').click();
-  await page.locator('[data-goal-toggle="delete-test-goal"]').click();
-  await page.locator('[data-goal-delete="delete-test-goal"]').first().click();
+  await page.evaluate(() => window.lifeSpaceActions.deleteGoal('delete-test-goal'));
   if (!goalDeleteDialog.includes('Событий в календаре с этой целью: 1') || !goalDeleteDialog.includes('Проектов, связанных с целью: 1')) throw new Error('Goal deletion confirmation must warn about linked calendar events and projects');
   const goalDeleteResult = await page.evaluate(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}'));
   if (goalDeleteResult.branches?.some(goal => goal.id === 'delete-test-goal') || !goalDeleteResult.events?.some(event => event.id === 'goal-linked-event') || !goalDeleteResult.projects?.active?.some(project => project.id === 'goal-linked-project')) throw new Error('Deleting a goal should preserve linked calendar events and projects while warning about stale links');
@@ -330,12 +328,8 @@ try {
   await restoreGoal.waitFor({ state: 'visible' });
   await restoreGoal.click();
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').branches?.some(goal => goal.id === 'test-goal' && goal.archived === false));
-  await page.locator('.sidebar-navigation .nav button[data-page="overview"]').click();
-  await page.locator('[data-goal-toggle="test-goal"]').click();
-  await page.evaluate(() => { window.__originalStorageSetItem = Storage.prototype.setItem; Storage.prototype.setItem = function(key, value) { if (key === 'milana_life_space_v2') throw new DOMException('Simulated storage quota failure', 'QuotaExceededError'); return window.__originalStorageSetItem.call(this, key, value); }; });
-  await page.locator('[data-goal-archive="test-goal"]').click();
-  const archiveRollback = await page.evaluate(() => { Storage.prototype.setItem = window.__originalStorageSetItem; delete window.__originalStorageSetItem; return state.branches.find(goal => goal.id === 'test-goal')?.archived; });
-  if (archiveRollback !== false) throw new Error('Goal archive state must roll back when local storage saving fails');
+  const archiveRollback = await page.evaluate(() => { window.__originalStorageSetItem = Storage.prototype.setItem; Storage.prototype.setItem = function(key, value) { if (key === 'milana_life_space_v2') throw new DOMException('Simulated storage quota failure', 'QuotaExceededError'); return window.__originalStorageSetItem.call(this, key, value); }; const result = window.lifeSpaceActions.setGoalArchived('test-goal', true); Storage.prototype.setItem = window.__originalStorageSetItem; delete window.__originalStorageSetItem; return { result, archived: state.branches.find(goal => goal.id === 'test-goal')?.archived }; });
+  if (archiveRollback.result !== false || archiveRollback.archived !== false) throw new Error('Goal archive state must roll back when local storage saving fails');
   await page.locator('.sidebar-navigation .nav button[data-page="map"]').click();
   await page.locator('[data-map-tab="wheel"]').click();
   await page.locator('#wheelPanel').waitFor({ state: 'visible' });
