@@ -810,6 +810,23 @@ function renderSmartFocus(){
 }
 
 
+
+function renderLifeNavigatorSummary(){
+ const taskCount=document.getElementById('lifeNavTaskCount'),eventCount=document.getElementById('lifeNavEventCount'),goalCount=document.getElementById('lifeNavGoalCount');
+ if(!taskCount&&!eventCount&&!goalCount)return;
+ const activeTasks=collectTaskHubItems().filter(row=>!row.task.done).length;
+ const today=new Date(),start=new Date(today.getFullYear(),today.getMonth(),today.getDate()).getTime();
+ const upcoming=(state.events||[]).filter(event=>{
+  const date=smartItemDate(event.start||event.date);if(!date)return false;
+  const day=new Date(date.getFullYear(),date.getMonth(),date.getDate()).getTime();
+  const offset=Math.round((day-start)/86400000);return offset>=0&&offset<=6;
+ }).length;
+ const activeGoals=(state.branches||[]).filter(branch=>!branch.archived&&!lifeBranchCompleted(branch)).length;
+ if(taskCount)taskCount.textContent=String(activeTasks);
+ if(eventCount)eventCount.textContent=String(upcoming);
+ if(goalCount)goalCount.textContent=String(activeGoals);
+}
+
 function renderWeekAgenda(){
  const host=document.getElementById('overviewWeekList');if(!host)return;
  const now=new Date(),todayStart=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
@@ -835,6 +852,7 @@ function renderWeekAgenda(){
 function renderOverview(){
  renderSmartFocus();
  renderWeekAgenda();
+ renderLifeNavigatorSummary();
  renderLifeOverviewDashboard();
  renderGoalsPreviewEarly();
  if(document.getElementById('overviewLifeWheel')){renderLifeMapWheel('', 'overviewLifeWheel');const bs=(state.branches||[]).filter(b=>!b.archived),total=bs.reduce((n,b)=>n+b.items.length,0),done=bs.reduce((n,b)=>n+b.items.filter(i=>i.done).length,0),pct=total?Math.round(done/total*100):0;const t=document.getElementById('overviewWheelTasks'),a=document.getElementById('overviewWheelActive'),bar=document.getElementById('overviewWheelProgress'),label=document.getElementById('overviewWheelProgressLabel');if(t)t.textContent=done+'/'+total;if(a)a.textContent=bs.length;if(bar)bar.style.width=pct+'%';if(label)label.textContent='Общий прогресс целей — '+pct+'%';}const all=allItems(),doneAll=all.filter(x=>x.done).length,overall=all.length?Math.round(doneAll/all.length*100):0;const pctEl=document.getElementById('overallPct'),barEl=document.getElementById('overallBar'),countEl=document.getElementById('taskCount'),doneEl=document.getElementById('doneCount');if(pctEl)pctEl.textContent=overall+'%';if(barEl)barEl.style.width=overall+'%';if(countEl)countEl.textContent=all.length+' задач';if(doneEl)doneEl.textContent=doneAll+' выполнено';const ob=document.getElementById('overviewBalance');if(ob){const fy=String(new Date().getFullYear()),baseline=financeYearBaseline(fy),txs=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(fy+'-')),net=txs.reduce((sum,t)=>sum+((t.type==='income'||t.kind==='Доход')?1:-1)*rubValue(t),0),base=baseline.openingBalance+baseline.income-baseline.expense,saved=(state.financeConfig?.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0);ob.textContent=money(base+net-saved)}
