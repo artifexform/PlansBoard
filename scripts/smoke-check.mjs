@@ -59,7 +59,7 @@ assert.ok(js.includes('renderLifeWheelHistory();if(document.getElementById(\'fin
 assert.ok(js.includes("yearOps=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(year+'-'))"), 'Internal savings transfers must not inflate total funds');
 assert.ok(js.includes('const keepArchivedRelation='), 'Calendar editing must retain a selected relation to an archived task');
 assert.ok(js.includes('const keepPreviousRelation='), 'Saving an event must preserve metadata for a task relation no longer in the active list');
-assert.ok(js.includes("['В архиве',archived]"), 'Archive totals must not mix completed task counts with archived goals');
+assert.ok(!js.includes("['В архиве',archived]"), 'Legacy archive totals must not return to the compact overview');
 assert.ok(js.includes('const completedSteps=[];') && js.includes("Здесь появятся отмеченные выполненными задачи и подзадачи."), 'Archive must include completed subtasks as well as parent tasks');
 assert.ok(!js.includes('<span>Цель: ${esc(goalText(p))}</span>'), 'Project goal label must not be duplicated');
 assert.ok(css.includes('.task-hub-plan-event') && css.includes('.event-detail-relation'), 'Task/event relationship styles are missing');
