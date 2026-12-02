@@ -1893,3 +1893,8 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
 #aboutExtraPanels .about-panel{padding-top:2px}
 #aboutExtraPanels .page-head{margin-top:0}
 @media(max-width:720px){.compact-day-context{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:12px;gap:8px}.compact-day-context .smart-weather-block,.compact-day-context .smart-moon-block{gap:6px}.compact-day-context .smart-weather-block small,.compact-day-context .smart-moon-block small{font-size:10px}.compact-quick-capture .quick-capture-form{grid-template-columns:1fr}.overview-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Keep the extended profile tab bar reachable while browsing long embedded sections. */
+#page-about #aboutTabs{position:sticky;top:58px;z-index:40;background:var(--paper,#fbf7f1);padding:8px 0;margin-bottom:16px;align-content:flex-start}
+#page-about #aboutTabs button[data-about]{display:inline-flex;visibility:visible;opacity:1}
+@media(max-width:700px){#page-about #aboutTabs{top:52px;gap:6px;padding:7px 0}#page-about #aboutTabs button[data-about]{font-size:10px;padding:7px 10px}}
