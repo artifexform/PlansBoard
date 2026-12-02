@@ -1863,3 +1863,14 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
 .navigator-howto>p{max-width:780px;margin:0 0 12px;color:var(--muted);font-size:11px;line-height:1.6}
 .navigator-howto .life-workflow{margin:0 0 16px}
 @media(max-width:620px){.navigator-howto{padding:0 13px}.navigator-howto>summary{font-size:10px}.navigator-howto>p{font-size:10px}}
+
+
+/* Archive view groups finished goals and finished task steps without mixing them. */
+.archive-goals-list{display:grid;gap:8px}
+.archive-goal-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--paper)}
+.archive-goal-copy{display:grid;gap:5px;min-width:0}
+.archive-goal-copy b{font-size:12px;line-height:1.45;overflow-wrap:anywhere;color:var(--ink)}
+.archive-goal-copy small{font-size:10px;color:var(--muted);line-height:1.4}
+.archive-goal-actions{flex:none}
+.archive-tasks-card{margin-top:16px}
+@media(max-width:620px){.archive-goal-row{align-items:flex-start;flex-direction:column;gap:8px}.archive-goal-actions .btn{width:100%}}
