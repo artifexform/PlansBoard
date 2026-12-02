@@ -128,30 +128,30 @@ try {
     return (state.quickTasks || []).some(item => item.title === title);
   }, task);
 
-  const idea = `Проверка идеи ${Date.now()}`;
-  await page.locator('#quickCaptureInput').fill(idea);
-  await page.locator('#quickCaptureType').selectOption('idea');
+  const quickCaptureIdea = `Проверка идеи ${Date.now()}`;
+  await page.locator('#quickCaptureInput').fill(quickCaptureIdea);
+  await page.locator('#quickCaptureType').selectOption('quickCaptureIdea');
   await page.locator('#quickCaptureForm button[type="submit"]').click();
   await page.waitForFunction(text => {
     const state = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}');
-    return (state.notes || []).some(item => item.text === text && item.type === 'idea');
-  }, idea);
+    return (state.notes || []).some(item => item.text === text && item.type === 'quickCaptureIdea');
+  }, quickCaptureIdea);
 
-  const eventTitle = `Проверка события ${Date.now()}`;
-  await page.locator('#quickCaptureInput').fill(eventTitle);
+  const quickCaptureEventTitle = `Проверка события ${Date.now()}`;
+  await page.locator('#quickCaptureInput').fill(quickCaptureEventTitle);
   await page.locator('#quickCaptureType').selectOption('event');
   await page.locator('#quickCaptureForm button[type="submit"]').click();
   await page.waitForFunction(title => {
     const state = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}');
     return (state.events || []).some(item => item.title === title && item.start);
-  }, eventTitle);
+  }, quickCaptureEventTitle);
 
-  const expenseComment = `Проверка расхода ${Date.now()}`;
-  await page.locator('#quickCaptureInput').fill(expenseComment);
+  const quickCaptureExpenseComment = `Проверка расхода ${Date.now()}`;
+  await page.locator('#quickCaptureInput').fill(quickCaptureExpenseComment);
   await page.locator('#quickCaptureType').selectOption('expense');
   await page.locator('#quickCaptureForm button[type="submit"]').click();
   await page.locator('#page-finance').waitFor({ state: 'visible' });
-  await page.waitForFunction(comment => document.getElementById('financeComment')?.value === comment, expenseComment);
+  await page.waitForFunction(comment => document.getElementById('financeComment')?.value === comment, quickCaptureExpenseComment);
 
   const projectFocusRow = page.locator('#smartFocusList .smart-focus-item').filter({ hasText: 'Проверить следующий шаг' });
   await projectFocusRow.waitFor({ state: 'visible' });
