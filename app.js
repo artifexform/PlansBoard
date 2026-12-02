@@ -2332,7 +2332,7 @@ document.getElementById('taskHubList')?.addEventListener('click',event=>{
  const remove=event.target.closest('[data-task-delete]');
  if(remove){
   const row=collectTaskHubItems().find(item=>item.taskRef===remove.dataset.taskDelete&&item.source==='quick');if(!row)return;
-  const linked=(state.events||[]).filter(item=>item.relatedTaskRef===row.taskRef).length,warning=linked?'\\nС этой задачей связано событий в календаре: '+linked+'. Их записи останутся в календаре.':'';
+  const linked=(state.events||[]).filter(item=>item.relatedTaskRef===row.taskRef).length,warning=linked?' Связанных событий в календаре: '+linked+'. Записи останутся в календаре.':'';
   if(!confirm('Удалить задачу «'+row.title+'»?'+warning))return;
   const index=(state.quickTasks||[]).findIndex(item=>item.id===row.task.id);if(index<0)return;
   const deleted=state.quickTasks.splice(index,1)[0];if(!save()){state.quickTasks.splice(index,0,deleted);return}
