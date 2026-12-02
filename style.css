@@ -1995,3 +1995,29 @@ main{width:100%;min-width:0}
 .header-profile-field b{display:block;font-size:12px;color:var(--ink);margin-bottom:6px}
 .header-profile-field p,.header-profile-empty{margin:0;color:var(--muted);font-size:12px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
 .header-profile-empty{padding:12px 0}
+
+/* LIFE SPACE — компактная главная и полноэкранные разделы по запросу */
+.sidebar{display:none!important}
+.app{grid-template-columns:minmax(0,1fr)!important}
+main{min-width:0!important}
+.content{max-width:1480px;margin-inline:auto;width:100%}
+.topbar{align-items:center;gap:12px;flex-wrap:wrap}
+.crumb{display:none!important}
+.top-actions .profile-data-action{display:none!important}
+#page-overview .compact-quick-capture,#page-overview .overview-shortcuts{display:none!important}
+#page-overview .overview-week-card{margin-bottom:18px}
+#page-overview .compact-focus{margin-bottom:18px}
+#page-overview .dashboard-summary-grid{margin-top:0}
+main>.content>.page:not(#page-overview){display:none!important}
+.section-modal-dialog{width:min(1320px,calc(100vw - 28px));height:min(92vh,1000px);max-width:none;max-height:92vh;padding:0;border:1px solid var(--line);border-radius:24px;background:var(--paper,#fffdfa);color:var(--ink);box-shadow:0 28px 100px #30242d45;overflow:hidden}
+.section-modal-dialog::backdrop{background:#211923a8;backdrop-filter:blur(5px)}
+.section-modal-shell{height:100%;display:flex;flex-direction:column;min-height:0}
+.section-modal-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 24px;border-bottom:1px solid var(--line);background:var(--paper,#fffdfa);flex:none}
+.section-modal-header h2{margin:4px 0 0;font:600 25px 'Playfair Display',serif;color:var(--ink)}
+.section-modal-header-actions{display:flex;align-items:center;gap:8px}
+.section-modal-content{overflow:auto;overscroll-behavior:contain;padding:22px 24px 28px;flex:1;min-height:0}
+.section-modal-content>.page{display:block!important;visibility:visible!important;width:100%;min-height:0;margin:0;padding:0}
+.section-modal-content>.page.section-modal-page{display:block!important}
+.profile-data-action{margin:4px 0!important}
+#headerProfileDialog .header-dialog-actions{justify-content:flex-start;flex-wrap:wrap}
+@media(max-width:700px){.section-modal-dialog{width:calc(100vw - 12px);height:calc(100dvh - 12px);max-height:calc(100dvh - 12px);border-radius:16px}.section-modal-header{padding:14px 16px}.section-modal-header h2{font-size:21px}.section-modal-content{padding:14px 14px 22px}.section-modal-home{display:none}}
