@@ -135,7 +135,7 @@
    <button type="button" data-goto="inner"><span>🧭</span><b>Внутренняя опора</b><small>Ценности, энергия и ориентиры</small></button>
    <h4 class="overview-toolbox-group-label">Обзор и завершение</h4>
    <button type="button" data-goto="stats"><span>▥</span><b>Статистика</b><small>Динамика и завершённое</small></button>
-   <button type="button" data-goto="archive"><span>▤</span><b>Архив</b><small>Завершённые и отложенные цели</small></button>
+   <button type="button" data-goto="archive"><span>▤</span><b>Архив</b><small>Цели и задачи, которые уже завершены</small></button>
    <h4 class="overview-toolbox-group-label">Личное пространство</h4>
    <button type="button" data-goto="notes"><span>✎</span><b>Заметки</b><small>Голосовые и текстовые записи</small></button>
    <button type="button" data-goto="about"><span>♙</span><b>Мой профиль</b><small>Личная база и ориентиры</small></button>
@@ -351,8 +351,9 @@
 
 </section>
 <section class="page" id="page-archive">
- <div class="page-head"><div><div class="eyebrow">УЖЕ СДЕЛАНО</div><h1>Архив целей</h1><p>Завершённые задачи остаются частью твоего пути.</p></div></div>
- <div class="card"><div id="archiveList" class="muted small">Здесь появятся отмеченные выполненными задачи.</div></div>
+ <div class="page-head"><div><div class="eyebrow">ЗАВЕРШЁННОЕ И СОХРАНЁННОЕ</div><h1>Архив и завершённое</h1><p>Архивированные и завершённые цели, а также выполненные задачи. Ничего не удаляется автоматически.</p></div></div>
+ <section class="card archive-goals-card"><div class="card-title"><h3>Цели</h3><span class="small muted">Архив и завершённые</span></div><div id="archiveGoalsList" class="archive-goals-list muted small">Здесь появятся архивированные и завершённые цели.</div></section>
+ <section class="card archive-tasks-card"><div class="card-title"><h3>Выполненные задачи</h3><span class="small muted">Отмеченные шаги</span></div><div id="archiveList" class="muted small">Здесь появятся отмеченные выполненными задачи.</div></section>
 </section>
 <section class="page" id="page-about">
  <div class="page-head"><div><div class="eyebrow">ЛИЧНОЕ ДОСЬЕ</div><h1>Обо мне</h1><p>Личная база, которую ты заполняешь сама. Здесь нет заранее опубликованных биографических сведений.</p></div></div>
