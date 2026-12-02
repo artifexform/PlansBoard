@@ -1032,7 +1032,25 @@ function renderSmartFocus(){
   detail.hidden=!detail.hidden;button.setAttribute('aria-expanded',String(!detail.hidden));button.closest('.smart-focus-item')?.classList.toggle('expanded',!detail.hidden);
  }));
  const caption=document.getElementById('smartFocusCaption');
- if(caption)caption.textContent=visible.length?'Порядок: просроченные → сроки на сегодня → срочные → закреплённые → ближайшие сроки → шаги проектов → важные задачи. Показано '+visible.length+' из '+items.length+'.':'В фокус попадают просроченные, срочные, закреплённые, важные задачи, ближайшие сроки и следующие шаги проектов.';
+ if(caption)caption.textContent=visible.length?'Сначала важное и срочное. Показано '+visible.length+' из '+items.length+'.':'Здесь появятся важные, срочные и ближайшие дела.';
+ renderSmartDayPlans(visible);
+}
+function renderSmartDayPlans(focusRows=[]){
+ const host=document.getElementById('smartDayPlanList'),count=document.getElementById('smartDayPlanCount');if(!host)return;
+ const today=localISODate(),focusTitles=new Set(focusRows.map(row=>String(row.title||'').trim().toLocaleLowerCase('ru-RU')));
+ const plans=(state.quickTasks||[]).filter(task=>{
+  if(!task||task.done)return false;
+  const due=String(task.dueDate||'').slice(0,10),created=task.createdAt?localISODate(new Date(Number(task.createdAt))):'';
+  if(due!==today&&!( !due&&created===today))return false;
+  return !focusTitles.has(String(task.title||'').trim().toLocaleLowerCase('ru-RU'));
+ }).slice(0,6);
+ if(count)count.textContent=String(plans.length);
+ host.innerHTML=plans.length?plans.map(task=>'<label class="smart-day-plan-item"><input type="checkbox" data-smart-day-done="'+esc(task.id||'')+'"><span>'+esc(task.title||'Без названия')+'</span></label>').join(''):'<p class="smart-day-plan-empty">Пока нет дополнительных планов. Добавь дело выше — оно появится здесь.</p>';
+ host.querySelectorAll('[data-smart-day-done]').forEach(input=>input.addEventListener('change',()=>{
+  const task=(state.quickTasks||[]).find(item=>String(item.id||'')===input.dataset.smartDayDone);if(!task)return;
+  task.done=input.checked;if(!save()){task.done=!input.checked;input.checked=!input.checked;return}
+  renderSmartFocus();
+ }));
 }
 
 function renderOnboardingStart(){
