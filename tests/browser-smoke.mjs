@@ -296,6 +296,7 @@ try {
   await page.locator('[data-goto="archive"]').click();
   await page.locator('#archiveGoalsList').getByText('Проверочная цель').waitFor({ state: 'visible' });
   await page.locator('#archiveList').getByText('Этап цели').waitFor({ state: 'visible' });
+  await page.locator('#archiveList').getByText('Подзадача цели').waitFor({ state: 'visible' });
   await page.locator('.sidebar-navigation .nav button[data-page="map"]').click();
   await page.locator('[data-map-tab="wheel"]').click();
   await page.locator('#wheelPanel').waitFor({ state: 'visible' });
