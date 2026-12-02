@@ -2208,8 +2208,11 @@ function renderEventTaskOptions(selectedValue){
  const select=document.getElementById('eventRelatedTask');if(!select)return;
  const keep=selectedValue===undefined?select.value:selectedValue,rows=collectTaskHubItems().sort((a,b)=>a.context.localeCompare(b.context,'ru')||a.title.localeCompare(b.title,'ru'));
  const options=rows.map(row=>'<option value="'+esc(row.taskRef)+'">'+esc(row.context+' → '+row.title+(row.task.done?' · выполнено':''))+'</option>').join('');
- select.innerHTML='<option value="">Без привязки</option>'+options;
- select.value=rows.some(row=>row.taskRef===keep)?keep:'';
+ const editingEvent=editingEventIndex!==null?state.events?.[editingEventIndex]:null;
+ const keepArchivedRelation=keep&&editingEvent?.relatedTaskRef===keep&&!rows.some(row=>row.taskRef===keep);
+ const archivedOption=keepArchivedRelation?'<option value="'+esc(keep)+'">'+esc(taskRelationLabel(editingEvent)||editingEvent.relatedTaskTitle||'Связанная задача')+' · вне активного списка</option>':'';
+ select.innerHTML='<option value="">Без привязки</option>'+options+archivedOption;
+ select.value=rows.some(row=>row.taskRef===keep)||keepArchivedRelation?keep:'';
 }
 
 function openTaskByRef(ref){
@@ -2389,7 +2392,8 @@ document.getElementById('calendarEventForm').onsubmit=e=>{
  if(!allDay&&new Date(end)<new Date(start)){toast('Окончание не может быть раньше начала');return}
  const relatedTaskRef=document.getElementById('eventRelatedTask')?.value||'',relation=relatedTaskRef?taskRelationForRef(relatedTaskRef):null;
  const previous=editingEventIndex!==null?state.events[editingEventIndex]:null;
- const eventItem={...(previous||{}),id:previous?.id||'ev'+Date.now(),title,detail,start:allDay?'':start,end:allDay?'':end,date:start,allDay,target:previous?.target||'local',createdAt:previous?.createdAt||Date.now(),relatedTaskRef:relatedTaskRef||'',relatedTaskTitle:relation?.row.title||'',relatedGoalId:relation?.goal?.id||'',relatedGoalTitle:relation?.goal?cleanGoalTitle(relation.goal.title):'',relatedProjectId:relation?.project?.id||'',relatedProjectTitle:relation?.project?.name||'',relatedSphereId:relation?.goal?areaForBranch(relation.goal):'',relatedSphereName:relation?.sphereName||''};
+ const keepPreviousRelation=!relation&&previous?.relatedTaskRef&&previous.relatedTaskRef===relatedTaskRef;
+ const eventItem={...(previous||{}),id:previous?.id||'ev'+Date.now(),title,detail,start:allDay?'':start,end:allDay?'':end,date:start,allDay,target:previous?.target||'local',createdAt:previous?.createdAt||Date.now(),relatedTaskRef:relatedTaskRef||'',relatedTaskTitle:relation?.row.title||(keepPreviousRelation?previous.relatedTaskTitle:'')||'',relatedGoalId:relation?.goal?.id||(keepPreviousRelation?previous.relatedGoalId:'')||'',relatedGoalTitle:relation?.goal?cleanGoalTitle(relation.goal.title):(keepPreviousRelation?previous.relatedGoalTitle:'')||'',relatedProjectId:relation?.project?.id||(keepPreviousRelation?previous.relatedProjectId:'')||'',relatedProjectTitle:relation?.project?.name||(keepPreviousRelation?previous.relatedProjectTitle:'')||'',relatedSphereId:relation?.goal?areaForBranch(relation.goal):(keepPreviousRelation?previous.relatedSphereId:'')||'',relatedSphereName:relation?.sphereName||(keepPreviousRelation?previous.relatedSphereName:'')||''};
  const index=editingEventIndex;
  if(index!==null&&previous)state.events[index]=eventItem;else state.events.push(eventItem);
  if(!save()){
