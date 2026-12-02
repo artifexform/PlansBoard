@@ -55,5 +55,6 @@ for (const token of ['const branches=[];', 'const ABOUT_PROFILE_DEFAULTS={};']) 
 assert.ok(!js.includes('FINANCE_HISTORY') && !js.includes('FINANCE_2026_EXPENSES') && !js.includes('FINANCE_2026_INCOME'), 'Static personal finance tables must not return to public source');
 assert.ok(!/Владивосток|@milana|159 см/.test(html + js), 'Public source contains personal profile or location data');
 assert.ok(!js.includes('679611'), 'Public source contains a personal financial balance');
+for (const marker of ['Сабельников', 'Терещенко', 'Диета №5', 'Сурья Намаскар', 'Lactobacillus', 'Ишемическая болезнь', '159 см']) assert.ok(!(html + js).includes(marker), 'Public source contains a private family or health record: ' + marker);
 
 console.log('LIFE SPACE structural smoke checks passed.');
