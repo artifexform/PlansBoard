@@ -132,6 +132,11 @@ try {
   const overviewBalanceDigits = await page.locator('#dashboardBalance').textContent().then(value => value.replace(/\D/g, ''));
   if (overviewBalanceDigits !== '984500') throw new Error('Overview balance must match finance balance after excluding savings pots: ' + overviewBalanceDigits);
   if (await page.locator('#smartFocusList .smart-focus-item').count() > 3) throw new Error('Overview focus must show at most three tasks');
+  const dayPlanTitle = `Проверка плана дня ${Date.now()}`;
+  await page.locator('#smartQuickTaskInput').fill(dayPlanTitle);
+  await page.locator('#smartQuickTaskForm button[type="submit"]').click();
+  await page.waitForFunction(title => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').quickTasks?.some(item => item.title === title && !item.dueDate), dayPlanTitle);
+  await page.locator('#smartDayPlanList').getByText(dayPlanTitle).waitFor({ state: 'visible' });
   await page.locator('#quickAdd').click();
   if (!await page.locator('#headerQuickAddDialog').evaluate(dialog => dialog.open)) throw new Error('Global add button did not open quick-capture dialog');
   const quickInputFocused = await page.locator('#headerQuickAddText').evaluate(el => document.activeElement === el);
