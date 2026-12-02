@@ -2202,10 +2202,14 @@ document.getElementById('fileInput').onchange=async e=>{
  try{
   const parsed=JSON.parse(await file.text());
   if(parsed?.type==='LIFE_SPACE_FINANCE_MIGRATION_V1'&&parsed.financeConfig){
+   const config=parsed.financeConfig,balances=config.yearlyBalances||{},legacy=config.legacy2026;
+   const validRows=rows=>Array.isArray(rows)&&rows.every(row=>row&&typeof row.category==='string'&&Array.isArray(row.months)&&row.months.length===12&&row.months.every(value=>Number.isFinite(Number(value)))&&Number.isFinite(Number(row.total)));
+   if(!balances||typeof balances!=='object'||Array.isArray(balances)||Object.entries(balances).some(([year,value])=>!/^\\d{4}$/.test(year)||!value||!Number.isFinite(Number(value.openingBalance))||!Number.isFinite(Number(value.income))||!Number.isFinite(Number(value.expense)))||(legacy&&(!validRows(legacy.expenses)||!validRows(legacy.income)))){toast('Файл финансовой миграции повреждён или имеет неверный формат');return}
+   const previous=structuredClone(state.financeConfig||{});
    state.financeConfig ||= {};
-   state.financeConfig.yearlyBalances={...(state.financeConfig.yearlyBalances||{}),...(parsed.financeConfig.yearlyBalances||{})};
-   if(parsed.financeConfig.legacy2026)state.financeConfig.legacy2026=parsed.financeConfig.legacy2026;
-   if(!save()){toast('Не удалось сохранить финансовую историю');return}
+   state.financeConfig.yearlyBalances={...(state.financeConfig.yearlyBalances||{}),...balances};
+   if(legacy)state.financeConfig.legacy2026=legacy;
+   if(!save()){state.financeConfig=previous;toast('Не удалось сохранить финансовую историю');return}
    renderFinance();toast('Историческая финансовая сводка восстановлена. Остальные данные не изменены.');return;
   }
   const imported=normalizeState(parsed);
