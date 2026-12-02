@@ -1697,3 +1697,18 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
 
 .task-hub-check{flex:1 1 auto}
 .task-hub-meta{flex:0 0 auto}
+
+
+/* Clearer life navigation: seven primary destinations, secondary tools on overview */
+.sidebar-navigation{gap:0}
+.sidebar-navigation>.nav{display:grid;gap:5px}
+.sidebar-navigation>.nav button{min-height:44px}
+.overview-toolbox{margin-top:18px;padding:clamp(16px,2.2vw,24px)}
+.overview-toolbox-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:15px}
+.overview-toolbox-grid button{display:grid;grid-template-columns:28px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;gap:3px 9px;min-width:0;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);text-align:left;cursor:pointer;transition:border-color .18s ease,transform .18s ease,background .18s ease}
+.overview-toolbox-grid button:hover{border-color:var(--gold);background:#fffaf2;transform:translateY(-1px)}
+.overview-toolbox-grid button>span{grid-row:1/3;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:#f0e7dc;color:#8f6e70;font-size:16px}
+.overview-toolbox-grid button b{font-size:11px;line-height:1.35}
+.overview-toolbox-grid button small{color:var(--muted);font-size:9px;line-height:1.45}
+@media(max-width:1050px){.overview-toolbox-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.overview-toolbox-grid{grid-template-columns:1fr 1fr;gap:7px}.overview-toolbox-grid button{padding:10px;grid-template-columns:24px minmax(0,1fr);gap:3px 7px}.overview-toolbox-grid button>span{width:24px;height:24px;font-size:14px}.overview-toolbox-grid button b{font-size:10px}.overview-toolbox-grid button small{font-size:8px}}
