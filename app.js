@@ -2751,8 +2751,8 @@ function moveDiaryOnlyEventsToJournal(){
  state.events=events.filter(event=>!candidates.includes(event));
  return true;
 }
-const diaryEventsMoved=moveDiaryOnlyEventsToJournal();
-if(ensureTaskIds()||vehiclePurchaseMonthFixed||diaryEventsMoved)save();
+const previousDiaryEvents=diaryEventsMoved?structuredClone(state.events):null,previousDiaryEntries=diaryEventsMoved?structuredClone(state.journal):null;
+if(ensureTaskIds()||vehiclePurchaseMonthFixed||diaryEventsMoved){if(!save()&&diaryEventsMoved){state.events=previousDiaryEvents;state.journal=previousDiaryEntries;}}
 renderAll();
 if(ONE_PAGE_MODE){
  renderTasks();renderEvents();renderArchive();renderProjects();renderRelationships();renderHealth();renderInnerCore();renderGenealogy();drawMap();renderJournal();
