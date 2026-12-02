@@ -121,6 +121,10 @@ try {
   await page.locator('#smartFocusList').waitFor({ state: 'visible' });
   await projectFocusRow.locator('input[type="checkbox"]').click();
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').projects?.active?.some(project => project.id === 'test-project' && project.nextStepDone === true));
+  const activeTaskCount = await page.locator('#lifeNavTaskCount').textContent();
+  if (activeTaskCount.trim() !== '3') throw new Error('Overview task count should include quick tasks, goal tasks and subtasks, but exclude the completed project step');
+  const overviewTaskTotal = await page.locator('#lifeOverviewTotals .life-overview-total').filter({ hasText: 'Активные задачи' }).locator('b').textContent();
+  if (overviewTaskTotal.trim() !== '3') throw new Error('Overview totals should use the same unified active-task count');
 
   await page.locator('.sidebar-navigation .nav button[data-page="tasks"]').click();
   await page.locator('#page-tasks').waitFor({ state: 'visible' });
