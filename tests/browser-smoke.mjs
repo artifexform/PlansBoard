@@ -295,8 +295,8 @@ try {
   await page.locator('#homeLogo').click();
   await page.locator('[data-goto="archive"]').click();
   await page.locator('#archiveGoalsList').getByText('Проверочная цель').waitFor({ state: 'visible' });
-  await page.locator('#archiveList').getByText('Этап цели').waitFor({ state: 'visible' });
-  await page.locator('#archiveList').getByText('Подзадача цели').waitFor({ state: 'visible' });
+  await page.locator('#archiveList').getByText('Этап цели', { exact: true }).waitFor({ state: 'visible' });
+  await page.locator('#archiveList').getByText('Подзадача цели', { exact: true }).waitFor({ state: 'visible' });
   await page.evaluate(() => { state.branches.find(item => item.id === 'test-goal').archived = true; save(); });
   const restoreGoal = page.locator('#archiveGoalsList [data-archive-restore-goal="test-goal"]');
   await restoreGoal.waitFor({ state: 'visible' });
