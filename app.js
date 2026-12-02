@@ -2779,7 +2779,7 @@ function renderMap(){
 // Ensure existing clients refresh the deployed app and its service-worker cache.
 if('serviceWorker' in navigator){
  window.addEventListener('load',()=>{
-  navigator.serviceWorker.register('./sw.js?v=life-20261202-1003',{scope:'./',updateViaCache:'none'})
+  navigator.serviceWorker.register('./sw.js?v=life-20261202-1005',{scope:'./',updateViaCache:'none'})
    .then(registration=>registration.update())
    .catch(()=>{});
  });

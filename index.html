@@ -6,15 +6,22 @@
 <script>
 /* Immediate service-worker update check before loading the application. */
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js?v=life-20261202-1004', {scope:'./', updateViaCache:'none'})
+  navigator.serviceWorker.register('./sw.js?v=life-20261202-1005', {scope:'./', updateViaCache:'none'})
     .then(registration => registration.update())
     .catch(() => {});
 }
 </script>
 <title>MILANA · LIFE SPACE</title>
-<link rel="stylesheet" href="style.css?v=life-20261202-1004">
+<link rel="stylesheet" href="style.css?v=life-20261202-1005">
 </head>
 <body>
+<div id="diagnostic-version-banner" style="display:none;position:fixed;inset:0 0 auto 0;z-index:2147483647;background:#d60000;color:#fff;text-align:center;font:900 clamp(28px,5vw,64px)/1.2 Arial,sans-serif;padding:24px 12px;box-shadow:0 8px 30px rgba(0,0,0,.45);border:8px solid #fff;box-sizing:border-box;pointer-events:none;">СТАРЫЙ HTML УДАЛЕН!</div>
+<script>
+if(new URLSearchParams(window.location.search).get('diagnostic')==='1'){
+ const banner=document.getElementById('diagnostic-version-banner');
+ if(banner)banner.style.display='block';
+}
+</script>
 
 <div class="app">
 <aside class="sidebar">
@@ -422,7 +429,7 @@ if ('serviceWorker' in navigator) {
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="app.js?v=life-20261202-1004" defer></script>
+<script src="app.js?v=life-20261202-1005" defer></script>
 
 <!-- Компактный обзор; полные разделы открываются через модальное окно. -->
 </body></html>
