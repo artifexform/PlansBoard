@@ -70,6 +70,17 @@ try {
     return state.health?.practices?.some(item => item.name === 'Тестовая практика');
   });
 
+  await page.locator('[data-health-tab="microbiota"]').click();
+  await page.locator('#healthFoodForm [name="item"]').fill('Тестовый продукт');
+  await page.locator('#healthFoodForm button[type="submit"]').click();
+  await page.locator('#healthProbioticForm [name="strain"]').fill('Тестовый штамм');
+  await page.locator('#healthProbioticForm [name="effect"]').fill('Личная заметка');
+  await page.locator('#healthProbioticForm button[type="submit"]').click();
+  await page.waitForFunction(() => {
+    const state = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}');
+    return state.health?.microbiota?.foods?.includes('Тестовый продукт') && state.health?.microbiota?.probiotics?.some(item => item.strain === 'Тестовый штамм');
+  });
+
   await page.locator('#homeLogo').click();
   await page.locator('#lifeNavigatorTitle').waitFor({ state: 'visible' });
   await page.locator('#smartDailyContext > summary').click();
@@ -216,7 +227,7 @@ try {
   await page.locator('#page-overview').waitFor({ state: 'visible' });
   await page.locator('#overviewWeekList').getByText(event).waitFor({ state: 'visible' });
   const persisted = await page.evaluate(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}'));
-  if (!persisted.lifeNavigator?.city || !persisted.projects?.active?.[0]?.nextStepDone || !(persisted.quickTasks || []).some(item => item.title === task && item.done) || persisted.about?.careerProfile !== 'Сохранённый профиль' || persisted.genealogy?.me?.name !== 'Тестовый профиль' || persisted.financeConfig?.openingBalance !== 12345 || persisted.financeConfig?.yearlyBalances?.['2026']?.income !== 2000 || !persisted.health?.medicalArchive?.length || !persisted.health?.practices?.some(item => item.name === 'Тестовая практика') || !persisted.wishes?.includes('Тестовое желание')) throw new Error('Existing personal records or completed tasks were not retained after reload');
+  if (!persisted.lifeNavigator?.city || !persisted.projects?.active?.[0]?.nextStepDone || !(persisted.quickTasks || []).some(item => item.title === task && item.done) || persisted.about?.careerProfile !== 'Сохранённый профиль' || persisted.genealogy?.me?.name !== 'Тестовый профиль' || persisted.financeConfig?.openingBalance !== 12345 || persisted.financeConfig?.yearlyBalances?.['2026']?.income !== 2000 || !persisted.health?.medicalArchive?.length || !persisted.health?.practices?.some(item => item.name === 'Тестовая практика') || !persisted.health?.microbiota?.foods?.includes('Тестовый продукт') || !persisted.health?.microbiota?.probiotics?.some(item => item.strain === 'Тестовый штамм') || !persisted.wishes?.includes('Тестовое желание')) throw new Error('Existing personal records or completed tasks were not retained after reload');
 
   await page.setViewportSize({ width: 390, height: 844 });
   const mobile = await page.locator('.sidebar-navigation').evaluate(el => ({
