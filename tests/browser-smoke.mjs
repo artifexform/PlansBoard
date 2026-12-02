@@ -127,6 +127,32 @@ try {
     const state = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}');
     return (state.quickTasks || []).some(item => item.title === title);
   }, task);
+
+  const idea = `Проверка идеи ${Date.now()}`;
+  await page.locator('#quickCaptureInput').fill(idea);
+  await page.locator('#quickCaptureType').selectOption('idea');
+  await page.locator('#quickCaptureForm button[type="submit"]').click();
+  await page.waitForFunction(text => {
+    const state = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}');
+    return (state.notes || []).some(item => item.text === text && item.type === 'idea');
+  }, idea);
+
+  const eventTitle = `Проверка события ${Date.now()}`;
+  await page.locator('#quickCaptureInput').fill(eventTitle);
+  await page.locator('#quickCaptureType').selectOption('event');
+  await page.locator('#quickCaptureForm button[type="submit"]').click();
+  await page.waitForFunction(title => {
+    const state = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}');
+    return (state.events || []).some(item => item.title === title && item.start);
+  }, eventTitle);
+
+  const expenseComment = `Проверка расхода ${Date.now()}`;
+  await page.locator('#quickCaptureInput').fill(expenseComment);
+  await page.locator('#quickCaptureType').selectOption('expense');
+  await page.locator('#quickCaptureForm button[type="submit"]').click();
+  await page.locator('#page-finance').waitFor({ state: 'visible' });
+  await page.waitForFunction(comment => document.getElementById('financeComment')?.value === comment, expenseComment);
+
   const projectFocusRow = page.locator('#smartFocusList .smart-focus-item').filter({ hasText: 'Проверить следующий шаг' });
   await projectFocusRow.waitFor({ state: 'visible' });
   await projectFocusRow.locator('[data-smart-open]').click();

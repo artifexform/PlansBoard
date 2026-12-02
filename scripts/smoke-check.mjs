@@ -23,7 +23,10 @@ assert.ok(js.includes("if(p==='map'){drawMap();activateMapTab('mindmap')}") && j
 assert.ok(html.includes('class="life-workflow"') && html.includes('Цель, которую реализует проект'), 'Overview and project page must explain the goal-to-result workflow');
 assert.ok(html.includes('id="legacy-lifeOverviewTotals"') && html.includes('id="legacy-overviewSphereCards"') && html.includes('id="legacy-lifeOverviewFeed"') && html.includes('id="overviewLegacyBlocks"') && js.includes('function renderLifeOverviewDashboard()'), 'Removed overview blocks must remain in the legacy template and renderer');
 assert.ok(js.includes('function goalDisplayTitle(') && !js.includes("replace(/^.{1,3}/,''))"), 'Goal titles must not lose their first characters when no emoji prefix exists');
-assert.ok(html.includes('overview-toolbox-group-label') && html.includes('Планировать') && html.includes('Забота о себе') && html.includes('Обзор и завершение'), 'Secondary tools must be grouped into understandable categories');
+const sidebar = html.slice(html.indexOf('<nav class="nav"'), html.indexOf('</nav>', html.indexOf('<nav class="nav"')) + 6);
+assert.ok(!/ДЕЙСТВИЯ|РЕФЛЕКСИЯ|БАЗА ЗНАНИЙ|ДОПОЛНИТЕЛЬНО/.test(sidebar), 'Sidebar must not show group headings');
+assert.deepEqual([...sidebar.matchAll(/<button[^>]*data-page="([^"]+)"/g)].map(match => match[1]), ['overview','map','calendar','finance','notes','journal','about'], 'Sidebar must contain exactly the seven requested destinations');
+assert.ok(html.includes('id="quickCaptureForm"') && ['task','idea','event','expense'].every(type => html.includes('value="'+type+'"')), 'Quick capture must offer all four supported record types');
 
 
 for (const id of ['page-overview','page-tasks','page-calendar','page-finance','page-map']) {
