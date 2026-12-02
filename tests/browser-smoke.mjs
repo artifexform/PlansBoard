@@ -1,7 +1,7 @@
 import { chromium } from 'playwright';
 
 const browser = await chromium.launch({ headless: true });
-const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, timezoneId: 'Europe/Vladivostok' });
+const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, timezoneId: 'Asia/Vladivostok' });
 const page = await context.newPage();
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
