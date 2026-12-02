@@ -55,6 +55,7 @@ assert.ok(js.includes("LIFE_SPACE_FINANCE_MIGRATION_V1") && js.includes("legacy2
 assert.ok(js.includes("Полный импорт заменит текущие записи LIFE SPACE"), 'Full backup import must confirm before replacing data');
 assert.ok(js.includes('function financeHistoryFromState()') && js.includes('financeHistoryFromState().sort'), 'Finance history is not derived from saved transactions');
 assert.ok(css.includes('.task-hub-row') && css.includes('@media(max-width:620px)'), 'Responsive task hub styles missing');
+assert.ok(css.includes('.sidebar-navigation>.nav{display:flex') && css.includes('overflow-x:auto'), 'Mobile seven-item navigation must remain horizontal and scroll-safe');
 assert.ok(html.includes('<script src="app.js" defer></script>'), 'App script must load after document parsing');
 assert.ok(serviceWorker.includes("const CACHE_NAME = 'life-os-v5'"), 'Service worker cache version must change when app assets change');
 assert.equal(manifest.short_name, 'Навигатор', 'PWA manifest must use the Russian app name');
