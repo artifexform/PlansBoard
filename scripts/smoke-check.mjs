@@ -76,7 +76,7 @@ assert.ok(js.includes("csv='\\ufeff'") && js.includes(".join('\\n')"), 'CSV expo
 for (const id of ['wheelPanel','mindMapPanel','mindMapBranches']) {
   assert.ok(html.includes('id="' + id + '"'), 'Mind map / wheel control missing: ' + id);
 }
-for (const token of ['function renderMindMap()', 'function activateMapTab(', "data-mind-toggle", "renderTasks();if(document.getElementById('financeIncome'))"]) {
+for (const token of ['function renderMindMap()', 'function activateMapTab(', "data-mind-toggle", "renderTasks();renderLifeWheelHistory();if(document.getElementById('financeIncome'))"]) {
   assert.ok(js.includes(token), 'Life planning integration missing: ' + token);
 }
 for (const token of ['const branches=[];', 'const ABOUT_PROFILE_DEFAULTS={};']) {
