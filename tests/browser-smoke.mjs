@@ -33,6 +33,7 @@ try {
       daily: { time: [], sunrise: [], sunset: [] }
     })
   }));
+  await page.route('**/cbr-xml-daily.ru/**', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ Valute: {}, Date: '2026-12-02' }) }));
   await page.route('**/api.swpc.noaa.gov/**', route => route.fulfill({
     status: 200, contentType: 'application/json',
     body: JSON.stringify([{ time_tag: '2026-12-02T00:00:00Z', kp_index: 2 }])
@@ -136,6 +137,21 @@ try {
   await focusTaskRow.locator('[data-smart-details]').click();
   await focusTaskRow.locator('.smart-focus-detail').waitFor({ state: 'visible' });
   await focusTaskRow.locator('[data-smart-open]').waitFor({ state: 'visible' });
+
+  const quickHeaderNote = `Быстрая заметка из шапки ${Date.now()}`;
+  await page.locator('#headerNotesBtn').click();
+  await page.locator('#headerNotesDialog[open]').waitFor({ state: 'visible' });
+  await page.locator('#headerQuickNoteText').fill(quickHeaderNote);
+  await page.locator('#headerQuickNoteForm button[type="submit"]').click();
+  await page.waitForFunction(text => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').notes?.some(item => item.text === text && item.type === 'idea'), quickHeaderNote);
+
+  const quickHeaderExpense = `Расход из шапки ${Date.now()}`;
+  await page.locator('#headerExpenseBtn').click();
+  await page.locator('#headerExpenseDialog[open]').waitFor({ state: 'visible' });
+  await page.locator('#headerQuickExpenseAmount').fill('42');
+  await page.locator('#headerQuickExpenseComment').fill(quickHeaderExpense);
+  await page.locator('#headerQuickExpenseForm button[type="submit"]').click();
+  await page.waitForFunction(comment => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').transactions?.some(item => item.type === 'expense' && item.amount === 42 && item.comment === comment), quickHeaderExpense);
 
   const quickCaptureIdea = `Проверка идеи ${Date.now()}`;
   await page.locator('#quickCaptureInput').fill(quickCaptureIdea);
