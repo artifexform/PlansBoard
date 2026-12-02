@@ -2790,7 +2790,6 @@ document.getElementById('headerQuickExpenseForm')?.addEventListener('submit',eve
  if(category&&[...category.options].some(option=>option.value===document.getElementById('headerQuickExpenseCategory').value))category.value=document.getElementById('headerQuickExpenseCategory').value;
  amountField.value=String(amount);dateField.value=date;comment.value=document.getElementById('headerQuickExpenseComment').value.trim();currency.value='RUB';lastTransactionCurrency='RUB';
  headerExpenseDialog.close();
- goto('finance');
  document.getElementById('financeForm').requestSubmit();
 });
 requestAnimationFrame(()=>restoreScrollForPage(rememberedPage));
