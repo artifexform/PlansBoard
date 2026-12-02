@@ -173,9 +173,10 @@ try {
   await page.waitForFunction(comment => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').transactions?.some(item => item.type === 'expense' && item.amount === 42 && item.comment === comment), quickHeaderExpense);
 
   const quickCaptureIdea = `Проверка идеи ${Date.now()}`;
-  await page.locator('#quickCaptureInput').fill(quickCaptureIdea);
-  await page.locator('#quickCaptureType').selectOption('idea');
-  await page.locator('#quickCaptureForm button[type="submit"]').click();
+  await page.locator('#quickAdd').click();
+  await page.locator('#headerQuickAddText').fill(quickCaptureIdea);
+  await page.locator('#headerQuickAddType').selectOption('idea');
+  await page.locator('#headerQuickAddForm button[type="submit"]').click();
   await page.waitForFunction(text => {
     const state = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}');
     return (state.notes || []).some(item => item.text === text && item.type === 'idea');
@@ -183,9 +184,10 @@ try {
   await page.locator('#dashboardIdeasPreview').getByText(quickCaptureIdea).waitFor({ state: 'visible' });
 
   const quickCaptureEventTitle = `Проверка события ${Date.now()}`;
-  await page.locator('#quickCaptureInput').fill(quickCaptureEventTitle);
-  await page.locator('#quickCaptureType').selectOption('event');
-  await page.locator('#quickCaptureForm button[type="submit"]').click();
+  await page.locator('#quickAdd').click();
+  await page.locator('#headerQuickAddText').fill(quickCaptureEventTitle);
+  await page.locator('#headerQuickAddType').selectOption('event');
+  await page.locator('#headerQuickAddForm button[type="submit"]').click();
   await page.waitForFunction(title => {
     const state = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}');
     return (state.events || []).some(item => item.title === title && item.start);
