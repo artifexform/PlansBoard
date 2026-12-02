@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8f3ed">
 <title>MILANA · LIFE SPACE</title>
-<link rel="stylesheet" href="style.css?v=life-20261202-28">
+<link rel="stylesheet" href="style.css?v=life-20261202-29">
 </head>
 <body>
 <div class="app">
@@ -597,7 +597,16 @@
  </section>
 </section>
 
-</div></main></div>
+</div><dialog class="section-modal-dialog" id="sectionModal" aria-labelledby="sectionModalTitle">
+ <div class="section-modal-shell">
+  <header class="section-modal-header">
+   <div><div class="eyebrow">ПОЛНЫЙ РАЗДЕЛ</div><h2 id="sectionModalTitle">Раздел</h2></div>
+   <div class="section-modal-header-actions"><button class="btn section-modal-home" id="sectionModalHome" type="button" aria-label="На главную">⌂ Главная</button><button class="header-dialog-close" id="sectionModalClose" type="button" aria-label="Закрыть">×</button></div>
+  </header>
+  <div class="section-modal-content" id="sectionModalContent"></div>
+ </div>
+</dialog>
+</main></div>
 <div class="modal-backdrop" id="modal"><form class="modal" id="modalForm"><h2 id="modalTitle">Добавить</h2><div class="field"><label>Название</label><input id="modalName" required maxlength="160"></div><div class="field"><label>Подробности</label><textarea id="modalDetail"></textarea></div><div class="field" id="modalSphereWrap" hidden><label for="modalSphere">Сфера жизни</label><select id="modalSphere"></select></div><div class="field" id="modalDateWrap"><label>Дата (если нужна)</label><input id="modalDate" type="date"></div><div class="modal-actions"><button type="button" class="btn" id="modalCancel">Отмена</button><button class="btn primary">Сохранить</button></div></form></div>
 <input type="file" id="fileInput" accept="application/json" hidden><div class="modal-backdrop event-detail-backdrop" id="eventDetailModal" role="dialog" aria-modal="true" aria-labelledby="eventDetailTitle"><div class="modal event-detail-modal"><button type="button" class="wish-plan-close" id="closeEventDetail" aria-label="Закрыть">×</button><div class="eyebrow">СОБЫТИЕ</div><h2 id="eventDetailTitle"></h2><div class="event-detail-date" id="eventDetailDate"></div><div class="event-detail-description" id="eventDetailDescription"></div><div class="event-detail-relation" id="eventDetailRelation"></div><div class="event-detail-extra" id="eventDetailExtra"></div><div class="modal-actions"><button type="button" class="btn" id="eventDetailOpenTask" hidden>Открыть связанную задачу</button><button type="button" class="btn" id="eventDetailEdit">Изменить событие</button><button type="button" class="btn primary" id="closeEventDetailBottom">Закрыть</button></div></div></div>
 <div class="modal-backdrop wish-plan-backdrop" id="wishPlanModal" role="dialog" aria-modal="true" aria-labelledby="wishPlanTitle">
@@ -614,5 +623,5 @@
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="app.js?v=life-20261202-30" defer></script>
+<script src="app.js?v=life-20261202-31" defer></script>
 </body></html>
