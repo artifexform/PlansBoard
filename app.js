@@ -1100,8 +1100,8 @@ function financeYearBaseline(year){
 function financeHistoryFromState(){
  const config=state.financeConfig||{},yearly=config.yearlyBalances||{};
  const years=new Set([
-  ...(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&/^\\d{4}-/.test(String(t.date||''))).map(t=>String(t.date).slice(0,4)),
-  ...Object.keys(yearly).filter(year=>/^\\d{4}$/.test(year))
+  ...(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&/^\d{4}-/.test(String(t.date||''))).map(t=>String(t.date).slice(0,4)),
+  ...Object.keys(yearly).filter(year=>/^\d{4}$/.test(year))
  ]);
  const ordered=[...years].sort((a,b)=>Number(a)-Number(b));
  let carry=Number(config.openingBalance||0);
