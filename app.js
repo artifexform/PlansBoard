@@ -1487,9 +1487,10 @@ document.querySelectorAll('[data-year-toggle]').forEach(row=>{const toggle=()=>{
 }
 
 function renderNotes(){document.getElementById('notesList').innerHTML=state.notes.map((n,i)=>`<div class="list-row"><span>${esc(n.text)}<small>${esc(n.date)}</small></span><button class="delete" data-note="${i}">×</button></div>`).join('');document.querySelectorAll('[data-note]').forEach(x=>x.onclick=()=>{state.notes.splice(+x.dataset.note,1);save();renderNotes()})}
-let activeEventTaskRef='';
+let activeEventTaskRef='',activeEventTrigger=null;
 function openEventDetail(index){
  const event=state.events?.[index];if(!event)return;
+ activeEventTrigger=document.querySelector('[data-open-event="'+index+'"]');
  const modal=document.getElementById('eventDetailModal');if(modal.parentElement!==document.body)document.body.appendChild(modal);
  document.getElementById('eventDetailTitle').textContent=event.title||'Событие';
  const startValue=event.start||event.date||event.startDate||'',endValue=event.end||event.endDate||'';
@@ -1517,7 +1518,7 @@ function openEventDetail(index){
  modal.classList.add('show');modal.style.display='flex';modal.style.zIndex='99999';document.body.style.overflow='hidden';
  document.getElementById('closeEventDetail')?.focus();
 }
-function closeEventDetail(){const modal=document.getElementById('eventDetailModal');modal.classList.remove('show');modal.style.display='none';document.body.style.overflow='';}
+function closeEventDetail(){const modal=document.getElementById('eventDetailModal');modal.classList.remove('show');modal.style.display='none';document.body.style.overflow='';const trigger=activeEventTrigger;activeEventTrigger=null;if(trigger?.isConnected)trigger.focus();}
 let activeWishName=null;
 function wishStarterSteps(wish){
  const t=String(wish||'').toLowerCase();
