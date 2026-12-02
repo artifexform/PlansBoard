@@ -210,8 +210,19 @@ try {
     throw new Error(`Mobile navigation is not a horizontally scrollable menu: ${JSON.stringify(mobile)}`);
   }
 
+  const freshContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const freshPage = await freshContext.newPage();
+  freshPage.on('pageerror', error => errors.push('fresh workspace: ' + error.message));
+  await freshPage.route('**/api.swpc.noaa.gov/**', route => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+  await freshPage.route('**/cbr-xml-daily.ru/**', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ Valute: {}, Date: '2026-12-02' }) }));
+  await freshPage.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+  await freshPage.locator('#onboardingStart').waitFor({ state: 'visible' });
+  await freshPage.locator('[data-onboarding-go="map"]').click();
+  await freshPage.locator('#modal').waitFor({ state: 'visible' });
+  await freshContext.close();
+
   if (errors.length) throw new Error(`Browser errors: ${errors.join('\n')}`);
-  console.log('PASS: all navigation destinations, single active state, quick capture, unified task and project-step completion, goal and subtask completion in mind map, separate wheel/mind-map tabs, seven-day agenda, reload persistence, mobile scrollable navigation; no uncaught browser errors.');
+  console.log('PASS: all navigation destinations, single active state, quick capture, unified task and project-step completion, goal and subtask completion in mind map, separate wheel/mind-map tabs, seven-day agenda, reload persistence, mobile scrollable navigation, first-run onboarding; no uncaught browser errors.');
 } finally {
   await context.close();
   await browser.close();
