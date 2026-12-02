@@ -1722,9 +1722,13 @@ function renderGroupedVitamins(host) {
 }
 
 function renderHealthPractices(host) {
- host.innerHTML=`
-  <article class="card practice-card"><details><summary><div class="practice-icon">🧘</div><div class="practice-head"><div class="eyebrow">ФИЗИЧЕСКАЯ ПРАКТИКА</div><h3>Сурья Намаскар</h3><p class="muted small">Утренний ритуал, 12 положений, связь дыхания и движения</p></div></summary><div class="practice-content"><h4>Как выполнять</h4><ol><li>Пранамасана — стойка с молитвой, вдох</li><li>Хаста Уттанасана — прогиб назад, выдох</li><li>Хаста Пада Санасана — наклон вперёд, выдох</li><li>Ашва Санчаласана — выпад правой ногой назад, вдох</li><li>Дандасана — планка, задержка дыхания</li><li>Аштанга Намаскара — 8 точек касания, выдох</li><li>Бхуджангасана — кобра, вдох</li><li>Адхо Мукха Шванасана — собака мордой вниз, выдох</li><li>Ашва Санчаласана — выпад левой ногой вперёд, вдох</li><li>Хаста Пада Санасана — наклон вперёд, выдох</li><li>Хаста Уттанасана — прогиб назад, вдох</li><li>Пранамасана — стойка с молитвой, выдох</li></ol><p class="muted small">Начинай с 3–5 циклов, постепенно увеличивай до 12. Дыши носом, движение синхронно с дыханием. Практикуй в комфортном диапазоне движений.</p></div></details></article>
-  <article class="card practice-card"><details><summary><div class="practice-icon">🍽</div><div class="practice-head"><div class="eyebrow">ПИТАНИЕ</div><h3>Диета №5</h3><p class="muted small">Лечебный рацион для печени и желчевыводящей системы (по рекомендации врача)</p></div></summary><div class="practice-content"><h4>Можно</h4><ul><li>Овощные супы, крупяные на воде</li><li>Нежирное мясо (курица, индейка, говядина) — варёное или на пару</li><li>Рыба нежирных сортов</li><li>Кисломолочные продукты низкой жирности</li><li>Овощи (кроме редиса, щавеля, шпината)</li><li>Сладкие фрукты и ягоды</li><li>Хлеб вчерашний, сухари</li></ul><h4>Нельзя</h4><ul><li>Жареное, копчёное, острое</li><li>Жирное мясо и рыба</li><li>Бобовые, грибы</li><li>Свежая выпечка, сдоба</li><li>Шоколад, мороженое</li><li>Алкоголь, газировка</li><li>Кофе, какао</li></ul><p class="muted small">Режим и ограничения подбираются врачом с учётом диагноза и переносимости продуктов.</p></div></details></article>`;
+ const practices=Array.isArray(state.health?.practices)?state.health.practices:[];
+ host.innerHTML=practices.length?practices.map((item,index)=>`
+  <article class="card practice-card">
+   <div class="practice-head"><div class="eyebrow">${esc(item.type||'ПРАКТИКА')}</div><h3>${esc(item.name||'Практика')}</h3></div>
+   <p class="muted small">${esc(item.description||'Описание не добавлено.')}</p>
+   <button type="button" class="btn" data-health-practice-delete="${index}">Удалить запись</button>
+  </article>`).join(''):'<p class="muted small">Практик пока нет. Добавь свою запись ниже — готовые медицинские схемы здесь не предлагаются.</p>';
 }
 
 function renderHealth() {
@@ -1775,6 +1779,28 @@ function activateHealthTab(id) {
 }
 
 const healthPage = document.getElementById('page-health');
+healthPage?.addEventListener('click',event=>{
+ const button=event.target.closest('[data-health-practice-delete]');
+ if(!button)return;
+ const index=Number(button.dataset.healthPracticeDelete);
+ if(!Array.isArray(state.health?.practices)||!state.health.practices[index])return;
+ state.health.practices.splice(index,1);
+ if(save())renderHealth();
+});
+healthPage?.addEventListener('submit',event=>{
+ if(event.target.id!=='healthPracticeForm')return;
+ event.preventDefault();
+ const form=event.target,name=form.querySelector('[name="name"]')?.value.trim()||'';
+ if(!name)return;
+ state.health ||= structuredClone(DEFAULT_HEALTH);
+ state.health.practices ||= [];
+ state.health.practices.push({
+  name,
+  type:form.querySelector('[name="type"]')?.value||'Практика',
+  description:form.querySelector('[name="description"]')?.value.trim()||''
+ });
+ if(save()){form.reset();activeHealthTab='practices';renderHealth();toast('Практика сохранена')}
+});
 healthPage?.addEventListener('click',event => {
  const tab = event.target.closest('[data-health-tab]');
  if (tab) {
