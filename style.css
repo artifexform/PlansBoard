@@ -1608,3 +1608,15 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
 .smart-daily-context[open] .smart-daily-context-summary{border-bottom:1px solid var(--line)}
 .smart-daily-context-body{padding:18px 20px 20px}
 @media(max-width:620px){.smart-daily-context-summary{padding:14px;align-items:flex-start}.smart-daily-context-body{padding:14px}}
+
+
+/* Life navigator header and live overview counters */
+.life-navigator-heading{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(280px,1fr);align-items:end;gap:22px;margin:20px 0 16px}
+.life-navigator-intro h1{font:600 clamp(28px,3vw,38px) 'Playfair Display';margin:5px 0 7px;color:var(--ink)}
+.life-navigator-intro p{margin:0;color:var(--muted);font-size:12px;line-height:1.55}
+.life-nav-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.life-nav-stat{display:grid;gap:5px;align-content:center;min-height:70px;padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--paper);box-shadow:var(--shadow)}
+.life-nav-stat b{font:600 24px 'Playfair Display';color:var(--ink);font-variant-numeric:tabular-nums}
+.life-nav-stat small{font-size:9px;color:var(--muted);line-height:1.35}
+@media(max-width:850px){.life-navigator-heading{grid-template-columns:1fr;gap:13px}}
+@media(max-width:620px){.life-navigator-heading{margin:15px 0}.life-nav-stats{gap:6px}.life-nav-stat{min-height:62px;padding:9px}.life-nav-stat b{font-size:20px}.life-nav-stat small{font-size:8px}}
