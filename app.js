@@ -1110,9 +1110,9 @@ function setLifeAreaScore(id,value){
 
 function renderLifeOverviewDashboard(){
  const total=document.getElementById('lifeOverviewTotals'),cards=document.getElementById('overviewSphereCards');if(!total||!cards)return;
- const all=state.branches||[],items=all.flatMap(b=>(b.items||[]).flatMap(it=>[it,...(it.subtasks||[])])),done=items.filter(x=>x.done).length,activeTasks=collectTaskHubItems().filter(row=>!row.task.done).length;
+ const all=state.branches||[],activeTasks=collectTaskHubItems().filter(row=>!row.task.done).length;
  const active=all.filter(b=>!b.archived&&!lifeBranchCompleted(b)).length,wishes=(state.wishes||[]).length,archived=all.filter(b=>b.archived||lifeBranchCompleted(b)).length;
- total.innerHTML=[['Активные цели',active],['Активные задачи',activeTasks],['Желания',wishes],['В архиве',archived+done]].map(([l,v])=>'<div class="life-overview-total"><b>'+v+'</b><span>'+l+'</span></div>').join('');
+ total.innerHTML=[['Активные цели',active],['Активные задачи',activeTasks],['Желания',wishes],['В архиве',archived]].map(([l,v])=>'<div class="life-overview-total"><b>'+v+'</b><span>'+l+'</span></div>').join('');
  cards.innerHTML=LIFE_AREAS.map(a=>{
   const bs=all.filter(b=>areaForBranch(b)===a.id&&!b.archived&&!lifeBranchCompleted(b)),ws=(state.wishes||[]).filter(w=>wishAreaFor(w)===a.id);
   const its=all.filter(b=>areaForBranch(b)===a.id).flatMap(b=>(b.items||[]).flatMap(it=>[it,...(it.subtasks||[])])),d=its.filter(x=>x.done).length;
