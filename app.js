@@ -302,7 +302,19 @@ document.getElementById('quickCaptureForm')?.addEventListener('submit', e => {
 document.getElementById('smartQuickTaskForm')?.addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('smartQuickTaskInput'),title=input?.value.trim();if(!title)return;state.quickTasks ||= [];state.quickTasks.push({id:'qt'+Date.now(),title,done:false,isPinned:false,createdAt:Date.now()});input.value='';save();renderSmartFocus()});
 document.getElementById('lifeQuickTaskForm')?.addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('lifeQuickTaskInput'),title=input?.value.trim();if(!title)return;state.quickTasks ||= [];state.quickTasks.push({id:'qt'+Date.now(),title,done:false,createdAt:Date.now()});input.value='';save();renderLifeNavigator();});
 document.getElementById('lifeZodiac')?.addEventListener('change',e=>{state.lifeNavigator ||= {};state.lifeNavigator.zodiac=e.target.value;save();updateLifeHoroscope()});
-document.getElementById('lifeWeatherRefresh')?.addEventListener('click',loadLifeWeather);
+document.getElementById('lifeWeatherForm')?.addEventListener('submit',async event=>{
+ event.preventDefault();
+ const input=document.getElementById('lifeWeatherCity'),button=document.getElementById('lifeWeatherRefresh'),city=input?.value.trim();
+ if(!city)return;
+ if(button)button.disabled=true;
+ try{
+  await resolveLifeWeatherCity(city);
+  await loadLifeWeather();
+  renderDailyContext();
+  toast('Город сохранён');
+ }catch(error){toast(error.message||'Не удалось обновить погоду')}
+ finally{if(button)button.disabled=false}
+});
 document.getElementById('addMainGoal')?.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();openModal('branch')});
 document.getElementById('homeLogo')?.addEventListener('click',()=>{goto('overview');window.scrollTo({top:0,behavior:'smooth'})});document.querySelectorAll('[data-goto]').forEach(b=>{b.onclick=e=>{if(e.target.closest('button,input,a,label,select,textarea'))return;goto(b.dataset.goto)};if(b.classList.contains('dashboard-link'))b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goto(b.dataset.goto)}}});
 const GOAL_PLANS={
@@ -434,19 +446,52 @@ function updateLifeHoroscope(){
  const day=Math.floor(Date.now()/86400000),idx=(day+Array.from(sign).reduce((a,c)=>a+c.charCodeAt(0),0))%LIFE_ZODIAC_MESSAGES.length;
  out.textContent=LIFE_ZODIAC_MESSAGES[idx]+' Это развлекательная подсказка, а не достоверное предсказание.';
 }
+async function resolveLifeWeatherCity(city){
+ const query=String(city||'').trim();
+ if(!query)throw new Error('Укажи город');
+ const url='https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(query)+'&count=1&language=ru&format=json';
+ const response=await fetch(url);
+ if(!response.ok)throw new Error('Не удалось найти город');
+ const result=(await response.json()).results?.[0];
+ if(!result)throw new Error('Город не найден. Проверь написание.');
+ state.lifeNavigator ||= {};
+ state.lifeNavigator.city=result.name;
+ state.lifeNavigator.country=result.country||'';
+ state.lifeNavigator.latitude=Number(result.latitude);
+ state.lifeNavigator.longitude=Number(result.longitude);
+ state.lifeNavigator.timezone=result.timezone||'auto';
+ if(!Number.isFinite(state.lifeNavigator.latitude)||!Number.isFinite(state.lifeNavigator.longitude))throw new Error('Для города не найдены координаты');
+ if(!save())throw new Error('Не удалось сохранить город');
+ return state.lifeNavigator;
+}
 async function loadLifeWeather(){
  const temp=document.getElementById('smartWeatherTemp'),desc=document.getElementById('smartWeatherPressure'),icon=document.getElementById('smartWeatherIcon'),status=document.getElementById('lifeWeatherStatus');
+ const location=state.lifeNavigator||{};
+ if(!Number.isFinite(Number(location.latitude))||!Number.isFinite(Number(location.longitude))){
+  if(temp)temp.textContent='Город не выбран';
+  if(desc)desc.textContent='Укажи город ниже';
+  if(icon)icon.textContent='🌤️';
+  if(status)status.textContent='Погода не настроена';
+  return;
+ }
  try{
   if(temp)temp.textContent='Загружаем погоду…';
-  const response=await fetch('https://api.open-meteo.com/v1/forecast?latitude=43.1056&longitude=131.8735&current=temperature_2m,weather_code,pressure_msl&timezone=Asia%2FVladivostok');
+  const params=new URLSearchParams({latitude:String(location.latitude),longitude:String(location.longitude),current:'temperature_2m,weather_code,pressure_msl',timezone:'auto'});
+  const response=await fetch('https://api.open-meteo.com/v1/forecast?'+params.toString());
   if(!response.ok)throw new Error('Погода временно недоступна');
   const current=(await response.json()).current,code=Number(current.weather_code);
   const labels=code===0?'Ясно':code<=3?'Облачность':code<=48?'Туман':code<=67?'Дождь':code<=77?'Снег':code<=82?'Ливень':code<=86?'Снегопад':'Гроза';
   const symbols=code===0?'☀️':code<=3?'⛅':code<=48?'🌫️':code<=67?'🌧️':code<=77?'❄️':code<=82?'🌦️':code<=86?'🌨️':'⛈️';
+  const place=[location.city,location.country].filter(Boolean).join(', ');
   if(temp)temp.textContent=Math.round(current.temperature_2m)+'°C · '+labels;
-  if(desc)desc.textContent='Владивосток · '+Math.round(current.pressure_msl)+' гПа';
+  if(desc)desc.textContent=place+' · '+Math.round(current.pressure_msl)+' гПа';
   if(icon)icon.textContent=symbols;if(status)status.textContent='Текущая погода · Open-Meteo';
- }catch(error){if(temp)temp.textContent='Погода недоступна';if(desc)desc.textContent='Владивосток · ошибка загрузки';if(icon)icon.textContent='☁️';if(status)status.textContent='Проверь подключение к интернету.'}
+ }catch(error){
+  if(temp)temp.textContent='Погода недоступна';
+  if(desc)desc.textContent=[location.city,location.country].filter(Boolean).join(', ')+' · ошибка загрузки';
+  if(icon)icon.textContent='☁️';if(status)status.textContent='Проверь подключение к интернету.';
+  console.warn('Life Space weather unavailable:',error);
+ }
 }
 
 
@@ -465,7 +510,7 @@ const DAILY_CONTEXT_KP_TTL = 10 * 60 * 1000;
 
 function dailyContextLocalParts(date = new Date()) {
  const parts = new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'Asia/Vladivostok',
+  timeZone: state.lifeNavigator?.timezone || 'UTC',
   year: 'numeric', month: '2-digit', day: '2-digit',
   hour: '2-digit', hourCycle: 'h23'
  }).formatToParts(date);
@@ -488,11 +533,10 @@ async function getDailyContextWeather() {
 
  dailyContextWeatherPromise = (async () => {
   try {
-   const url = 'https://api.open-meteo.com/v1/forecast' +
-    '?latitude=43.1155&longitude=131.8855' +
-    '&hourly=pressure_msl,wind_speed_10m,relative_humidity_2m,cloud_cover' +
-    '&daily=sunrise,sunset&forecast_days=2&past_days=1' +
-    '&wind_speed_unit=ms&timezone=Asia%2FVladivostok';
+   const location=state.lifeNavigator||{};
+   if(!Number.isFinite(Number(location.latitude))||!Number.isFinite(Number(location.longitude)))return null;
+   const params=new URLSearchParams({latitude:String(location.latitude),longitude:String(location.longitude),hourly:'pressure_msl,wind_speed_10m,relative_humidity_2m,cloud_cover',daily:'sunrise,sunset',forecast_days:'2',past_days:'1',wind_speed_unit:'ms',timezone:'auto'});
+   const url='https://api.open-meteo.com/v1/forecast?'+params.toString();
    const response = await fetch(url);
    if (!response.ok) throw new Error(`Open-Meteo HTTP ${response.status}`);
    const data = await response.json();
