@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8f3ed">
 <title>MILANA · LIFE SPACE</title>
-<link rel="stylesheet" href="style.css?v=life-20261202-10">
+<link rel="stylesheet" href="style.css?v=life-20261202-11">
 </head>
 <body>
 <div class="app">
@@ -303,8 +303,8 @@
   <div class="finance-table-wrap"><table class="data-table finance-table"><thead><tr><th>Дата</th><th>Тип</th><th>Категория</th><th>Комментарий</th><th>Сумма</th><th></th></tr></thead><tbody id="financeOperations"></tbody></table></div>
  </div>
  <div class="card panel">
-  <div class="card-title"><h3>История по годам из Excel</h3><span class="pill">Данные перенесены из файла</span></div>
-  <p class="muted small">Годовые итоги показаны так, как записаны в таблице. Это исторические сводные суммы, а не новые операции. Они не добавляются повторно к текущему остатку.</p>
+  <div class="card-title"><h3>История финансов по годам</h3><span class="pill">Операции + исторические итоги</span></div>
+  <p class="muted small">Годовые строки объединяют сохранённые операции и перенесённые сводные данные. Перенесённые суммы учитываются в расчёте один раз и не создают дубликаты записей в списке операций.</p>
   <div class="finance-table-wrap"><table class="data-table finance-table"><thead><tr><th>Год</th><th>Остаток на начало</th><th>Доходы за год</th><th>Расходы за год</th><th>Остаток на конец</th></tr></thead><tbody id="financeHistory"></tbody></table></div>
  </div>
  <div class="card panel">
@@ -536,5 +536,5 @@
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="app.js?v=life-20261202-10" defer></script>
+<script src="app.js?v=life-20261202-11" defer></script>
 </body></html>
