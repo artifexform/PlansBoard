@@ -2259,8 +2259,11 @@ document.getElementById('fileInput').onchange=async e=>{
   }
   const imported=normalizeState(parsed);
   if(!imported){toast('Файл не похож на резервную копию LIFE SPACE');return}
+  if(!confirm('Полный импорт заменит текущие записи LIFE SPACE. Перед продолжением убедись, что у тебя есть свежая резервная копия. Продолжить?'))return;
+  const previous=state;
   state=imported;
-  save();renderAll();renderAboutFields();
+  if(!save()){state=previous;renderAll();return}
+  renderAll();renderAboutFields();
   toast('Резервная копия импортирована');
  }catch(err){console.error('LIFE SPACE import error',err);toast('Не удалось прочитать резервную копию')}
  finally{e.target.value=''}
