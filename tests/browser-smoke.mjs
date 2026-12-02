@@ -129,6 +129,11 @@ try {
     const state = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}');
     return (state.quickTasks || []).some(item => item.title === title);
   }, task);
+  const focusTaskRow = page.locator('#smartFocusList .smart-focus-item').filter({ hasText: task });
+  await focusTaskRow.waitFor({ state: 'visible' });
+  await focusTaskRow.locator('[data-smart-details]').click();
+  await focusTaskRow.locator('.smart-focus-detail').waitFor({ state: 'visible' });
+  await focusTaskRow.locator('[data-smart-open]').waitFor({ state: 'visible' });
 
   const quickCaptureIdea = `Проверка идеи ${Date.now()}`;
   await page.locator('#quickCaptureInput').fill(quickCaptureIdea);
@@ -148,6 +153,11 @@ try {
     const state = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}');
     return (state.events || []).some(item => item.title === title && item.start);
   }, quickCaptureEventTitle);
+  const eventPreviewRow = page.locator('#overviewWeekList .overview-week-item').filter({ hasText: quickCaptureEventTitle });
+  await eventPreviewRow.waitFor({ state: 'visible' });
+  await eventPreviewRow.locator('[data-week-event-toggle]').click();
+  await eventPreviewRow.locator('.overview-week-event-details').waitFor({ state: 'visible' });
+  await eventPreviewRow.locator('[data-week-event-edit]').waitFor({ state: 'visible' });
 
   const quickCaptureExpenseComment = `Проверка расхода ${Date.now()}`;
   await page.locator('#quickCaptureInput').fill(quickCaptureExpenseComment);

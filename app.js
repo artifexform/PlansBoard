@@ -885,7 +885,7 @@ function renderSmartFocus(){
  else host.innerHTML=visible.map((row,index)=>{
   const urgentClass=['overdue','today','urgent'].includes(row.reasonCode)?' urgent':'',pinClass=row.pinned?' pinned':'';
   const badgeClass=['overdue','today'].includes(row.reasonCode)?' urgent-tag':row.reasonCode==='project'?' strategy-tag':' manual-tag';
-  return '<article class="smart-focus-item'+urgentClass+pinClass+'" data-task-ref="'+esc(row.taskRef)+'"><input type="checkbox" data-smart-done="'+index+'" aria-label="Отметить выполненной задачу"><div class="smart-focus-task-copy"><b>'+esc(row.title)+'</b><small>'+esc(row.context)+'</small><span class="smart-focus-tag'+badgeClass+'">'+esc(row.badge)+'</span></div><div class="smart-focus-actions"><button type="button" class="smart-focus-open" data-smart-open="'+index+'">Открыть</button><button type="button" class="smart-pin-button '+(row.pinned?'active':'')+'" data-smart-pin="'+index+'" aria-label="'+(row.pinned?'Открепить':'Закрепить')+'" title="'+(row.pinned?'Открепить':'Закрепить')+'">📌</button></div></article>';
+  return '<article class="smart-focus-item'+urgentClass+pinClass+'" data-task-ref="'+esc(row.taskRef)+'"><input type="checkbox" data-smart-done="'+index+'" aria-label="Отметить выполненной задачу"><div class="smart-focus-task-copy"><button type="button" class="smart-focus-title" data-smart-details="'+index+'" aria-expanded="false">'+esc(row.title)+'</button><small>'+esc(row.context)+'</small><span class="smart-focus-tag'+badgeClass+'">'+esc(row.badge)+'</span><div class="smart-focus-detail" id="smartFocusDetail-'+index+'" hidden><p>'+esc(String(row.task?.note||row.task?.description||row.project?.notes||row.context||''))+'</p><small>'+esc(row.badge)+'</small></div></div><div class="smart-focus-actions"><button type="button" class="smart-focus-open" data-smart-open="'+index+'" aria-label="Редактировать задачу" title="Редактировать задачу">✎</button><button type="button" class="smart-pin-button '+(row.pinned?'active':'')+'" data-smart-pin="'+index+'" aria-label="'+(row.pinned?'Открепить':'Закрепить')+'" title="'+(row.pinned?'Открепить':'Закрепить')+'">📌</button></div></article>';
  }).join('')+(remaining?'<div class="smart-focus-more">Ещё '+remaining+' дел — в общем списке задач</div>':'');
  host.querySelectorAll('[data-smart-done]').forEach(el=>el.addEventListener('change',()=>{
   const row=visible[Number(el.dataset.smartDone)];if(!row)return;
@@ -901,6 +901,10 @@ function renderSmartFocus(){
  }));
  host.querySelectorAll('[data-smart-open]').forEach(el=>el.addEventListener('click',()=>{
   const row=visible[Number(el.dataset.smartOpen)];if(row)openTaskByRef(row.taskRef);
+ }));
+ host.querySelectorAll('[data-smart-details]').forEach(button=>button.addEventListener('click',()=>{
+  const detail=document.getElementById('smartFocusDetail-'+button.dataset.smartDetails);if(!detail)return;
+  detail.hidden=!detail.hidden;button.setAttribute('aria-expanded',String(!detail.hidden));button.closest('.smart-focus-item')?.classList.toggle('expanded',!detail.hidden);
  }));
  const caption=document.getElementById('smartFocusCaption');
  if(caption)caption.textContent=visible.length?'Порядок: просроченные → сроки на сегодня → срочные → закреплённые → ближайшие сроки → шаги проектов → важные задачи. Показано '+visible.length+' из '+items.length+'.':'В фокус попадают просроченные, срочные, закреплённые, важные задачи, ближайшие сроки и следующие шаги проектов.';
@@ -950,10 +954,15 @@ function renderWeekAgenda(){
  if(!rows.length){host.innerHTML='<div class="overview-week-empty">На ближайшие 7 дней событий пока нет. Добавь встречу, запись или важную дату.</div>';return}
  host.innerHTML=rows.map(row=>{
   const label=row.dayOffset===0?'Сегодня':row.dayOffset===1?'Завтра':row.date.toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short'}),relation=taskRelationLabel(row.event);
-  return '<article class="overview-week-item"><div class="overview-week-date"><b>'+esc(label)+'</b><small>'+esc(row.time||'В течение дня')+'</small></div><div class="overview-week-copy"><b>'+esc(row.event.title||'Событие')+'</b>'+(row.event.detail?'<small>'+esc(row.event.detail)+'</small>':'')+(relation?'<small class="overview-week-link">Связано: '+esc(relation)+'</small>':'')+'</div></article>';
+  const detail=String(row.event.detail||row.event.description||row.event.notes||'').trim(),location=String(row.event.location||'').trim();
+  return '<article class="overview-week-item" data-week-event="'+row.index+'"><div class="overview-week-date"><b>'+esc(label)+'</b><small>'+esc(row.time||'В течение дня')+'</small></div><div class="overview-week-copy"><button type="button" class="overview-week-title" data-week-event-toggle="'+row.index+'" aria-expanded="false">'+esc(row.event.title||'Событие')+'</button><div class="overview-week-event-details" data-week-event-details="'+row.index+'" hidden>'+(detail?'<p>'+esc(detail)+'</p>':'<p>Подробности события не добавлены.</p>')+(location?'<small>Место: '+esc(location)+'</small>':'')+(relation?'<small class="overview-week-link">Связано: '+esc(relation)+'</small>':'')+'</div></div><button type="button" class="overview-week-edit" data-week-event-edit="'+row.index+'" aria-label="Редактировать событие" title="Редактировать событие">✎</button></article>';
  }).join('');
+ host.querySelectorAll('[data-week-event-toggle]').forEach(button=>button.addEventListener('click',()=>{
+  const details=host.querySelector('[data-week-event-details="'+button.dataset.weekEventToggle+'"]');if(!details)return;
+  details.hidden=!details.hidden;button.setAttribute('aria-expanded',String(!details.hidden));button.closest('.overview-week-item')?.classList.toggle('expanded',!details.hidden);
+ }));
+ host.querySelectorAll('[data-week-event-edit]').forEach(button=>button.addEventListener('click',()=>openEventDetail(Number(button.dataset.weekEventEdit))));
 }
-
 function renderDashboardSummary(){
  const now=new Date(),monthKey=localISODate(now).slice(0,7),yearKey=String(now.getFullYear());
  const transactions=(state.transactions||[]).filter(item=>!isInternalSavingsTransfer(item));

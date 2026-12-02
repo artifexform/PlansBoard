@@ -1957,3 +1957,19 @@ main{width:100%;min-width:0}
 .dashboard-empty{font-size:11px;color:var(--muted);line-height:1.6;padding:10px 0}
 @media(max-width:1050px){.header-day-context{order:3;flex:1 1 100%;justify-content:space-between}.dashboard-summary-grid{grid-template-columns:1fr 1fr}.dashboard-ideas-summary{grid-column:span 2}}
 @media(max-width:700px){.header-day-context{min-width:0;gap:7px}.header-day-context .smart-date-block time{font-size:13px}.header-day-context .smart-weather-block,.header-day-context .smart-moon-block{gap:5px}.header-day-context .smart-weather-block small,.header-day-context .smart-moon-block small{font-size:9px}.dashboard-summary-grid{grid-template-columns:1fr}.dashboard-ideas-summary{grid-column:auto}.dashboard-wheel-diary-content{grid-template-columns:minmax(95px,.55fr) 1fr}.dashboard-finance-metrics b{font-size:19px}}
+
+/* Click-to-expand details for the compact event and daily-focus rows */
+.overview-week-copy{align-content:start}
+.overview-week-title,.smart-focus-title{display:block;width:100%;padding:0;border:0;background:transparent;color:var(--ink);font:inherit;font-weight:750;text-align:left;line-height:1.5;cursor:pointer;overflow-wrap:anywhere}
+.overview-week-title:hover,.smart-focus-title:hover{color:#9f6372}
+.overview-week-event-details,.smart-focus-detail{margin-top:8px;padding:10px 12px;border-left:3px solid #d6a5ad;border-radius:0 10px 10px 0;background:#fbf4f1;color:#786d73;font-size:11px;line-height:1.6}
+.overview-week-event-details[hidden],.smart-focus-detail[hidden]{display:none!important}
+.overview-week-event-details p,.smart-focus-detail p{margin:0 0 6px}
+.overview-week-event-details p:last-child,.smart-focus-detail p:last-child{margin-bottom:0}
+.overview-week-event-details small,.smart-focus-detail small{display:block;margin-top:5px;font-size:10px;color:var(--muted)}
+.overview-week-edit{align-self:start;width:30px;height:30px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:#9d7a80;font-size:17px;cursor:pointer}
+.overview-week-item.expanded{border-color:#d8b8b8;background:#fffdfa}
+.smart-focus-title{font-size:13px;font-weight:800}
+.smart-focus-detail{margin-top:6px}
+.smart-focus-open{width:32px;height:32px;display:grid;place-items:center;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:#9d7a80;font-size:17px;cursor:pointer}
+.smart-focus-item.expanded{align-items:flex-start;border-color:#d8b8b8}
