@@ -1150,9 +1150,19 @@ function lifeDiaryScore(){
  return scores.reduce((a,b)=>a+b,0)/scores.length;
 }
 function financeYearBaseline(year){
- const config=state.financeConfig||{},entry=config.yearlyBalances?.[String(year)];
- if(entry&&typeof entry==='object')return {income:Number(entry.income??entry.baseIncome??0),expense:Number(entry.expense??entry.baseExpense??0),openingBalance:Number(entry.openingBalance??config.openingBalance??0)};
- return {income:0,expense:0,openingBalance:Number(config.openingBalance??0)};
+ const target=String(year),config=state.financeConfig||{},yearly=config.yearlyBalances||{};
+ const years=new Set([
+  ...Object.keys(yearly).filter(value=>/^\\d{4}$/.test(value)&&Number(value)<=Number(target)),
+  ...(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&/^\\d{4}-/.test(String(t.date||''))&&Number(String(t.date).slice(0,4))<=Number(target)).map(t=>String(t.date).slice(0,4))
+ ]);
+ let carry=Number(config.openingBalance||0);
+ for(const currentYear of [...years].sort((a,b)=>Number(a)-Number(b))){
+  const entry=yearly[currentYear]||{},items=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(currentYear+'-'));
+  const opening=Number(entry.openingBalance??carry),income=Number(entry.income??entry.baseIncome??0)+items.filter(t=>t.type==='income'||t.kind==='Доход').reduce((sum,t)=>sum+rubValue(t),0),expense=Number(entry.expense??entry.baseExpense??0)+items.filter(t=>t.type!=='income'&&t.kind!=='Доход').reduce((sum,t)=>sum+rubValue(t),0);
+  carry=opening+income-expense;
+  if(currentYear===target)return {income:Number(entry.income??entry.baseIncome??0),expense:Number(entry.expense??entry.baseExpense??0),openingBalance:opening};
+ }
+ return {income:0,expense:0,openingBalance:carry};
 }
 function financeHistoryFromState(){
  const config=state.financeConfig||{},yearly=config.yearlyBalances||{};
