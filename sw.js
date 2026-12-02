@@ -1,5 +1,5 @@
-const CACHE_NAME = 'life-os-v21';
-const ASSETS = ['./', './index.html', './style.css?v=life-20261202-16', './app.js?v=life-20261202-16', './manifest.json'];
+const CACHE_NAME = 'life-os-v22';
+const ASSETS = ['./', './index.html', './style.css?v=life-20261202-17', './app.js?v=life-20261202-17', './manifest.json'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
