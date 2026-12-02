@@ -2109,3 +2109,52 @@ main>.content>.page:not(#page-overview){display:none!important}
 #page-overview .dashboard-empty{font-size:10px;line-height:1.5}
 @media(max-width:980px){#page-overview .dashboard-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#page-overview .dashboard-summary-grid>.dashboard-ideas-summary{grid-column:1/-1}#page-overview .focus-dashboard-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(max-width:640px){#page-overview .focus-dashboard-grid{grid-template-columns:minmax(0,1fr)}#page-overview .dashboard-summary-grid{grid-template-columns:minmax(0,1fr)}#page-overview .dashboard-summary-grid>.dashboard-ideas-summary{grid-column:auto}#page-overview .dashboard-wheel-link{width:132px}#page-overview .overview-accordion-body{padding:0 12px 12px}}
+
+/* UX density pass: no fixed card height or vertical stretching on the overview. */
+#page-overview .overview-week-card{margin-bottom:8px}
+#page-overview .compact-focus{margin-bottom:10px}
+#page-overview .compact-focus>.overview-accordion-body{padding:0 12px 12px}
+#page-overview .focus-dashboard-grid{grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);align-items:start;gap:12px}
+#page-overview .focus-dashboard-main,#page-overview .focus-dashboard-side{align-self:start;min-width:0}
+#page-overview .focus-dashboard-side{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:10px}
+#page-overview .focus-quick-capture{padding:10px 11px;margin:0;border:1px solid var(--line);border-radius:12px;background:var(--surface-soft,#faf7f2)}
+#page-overview .focus-quick-capture>label{display:block;margin:0 0 7px;font-size:11px;font-weight:750}
+#page-overview .focus-quick-capture-row{display:grid;grid-template-columns:minmax(0,1fr) 36px;gap:6px}
+#page-overview .focus-quick-capture-row input{min-width:0;width:100%;padding:9px 10px;font-size:11px}
+#page-overview .focus-quick-capture>small{display:block;margin-top:5px;font-size:9px;line-height:1.35}
+#page-overview .focus-day-plans{min-width:0;padding:10px 11px;border:1px solid var(--line);border-radius:12px}
+#page-overview .focus-day-plans .focus-column-heading{margin-bottom:7px}
+#page-overview .focus-day-plans .focus-column-heading h3{font-size:12px}
+#page-overview .smart-day-plan-list{display:grid;gap:5px;max-height:150px;overflow:auto;align-content:start}
+#page-overview .dashboard-summary-grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:12px;margin:10px 0 0}
+#page-overview .dashboard-summary-grid>.card{align-self:start;min-width:0;min-height:0;height:auto;display:flex;flex-direction:column;padding:14px;overflow:hidden}
+#page-overview .dashboard-summary-grid>.card .card-title{margin-bottom:8px;gap:8px}
+#page-overview .dashboard-summary-grid>.card .card-title h3{font-size:14px;line-height:1.3}
+#page-overview .dashboard-summary-grid>.card .card-title .btn{font-size:9px;padding:6px 8px;white-space:nowrap}
+#page-overview .dashboard-finance-metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0 0}
+#page-overview .dashboard-finance-metrics>div{padding:8px 7px;gap:4px;min-width:0}
+#page-overview .dashboard-finance-metrics small{font-size:9px;line-height:1.3}
+#page-overview .dashboard-finance-metrics b{font-size:13px;line-height:1.25;overflow-wrap:anywhere}
+#page-overview .dashboard-summary-grid>.dashboard-finance-summary .dashboard-finance-metrics{margin-top:0}
+#page-overview .dashboard-wheel-diary-content{flex:0 0 auto;min-height:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+#page-overview .dashboard-wheel-link{width:min(100%,108px);max-width:108px;padding:0;line-height:0}
+#page-overview #dashboardLifeWheel{width:100%;max-height:108px}
+#page-overview .dashboard-journal-preview{width:100%;margin-top:2px;font-size:10px;line-height:1.45;text-align:left}
+#page-overview .dashboard-journal-preview>div{margin-top:4px;-webkit-line-clamp:2}
+#page-overview .dashboard-ideas-list{flex:0 0 auto;max-height:104px;overflow:hidden;align-content:start;gap:5px}
+#page-overview .dashboard-idea-item{padding:6px 8px;font-size:10px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#page-overview .dashboard-empty{font-size:10px;line-height:1.45}
+#page-overview .overview-week-empty{padding:10px 12px}
+@media(max-width:980px){
+ #page-overview .dashboard-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #page-overview .dashboard-summary-grid>.dashboard-ideas-summary{grid-column:1/-1}
+ #page-overview .focus-dashboard-grid{grid-template-columns:minmax(0,1.05fr) minmax(260px,.95fr)}
+}
+@media(max-width:680px){
+ #page-overview .focus-dashboard-grid{grid-template-columns:minmax(0,1fr)}
+ #page-overview .focus-dashboard-side{grid-template-columns:minmax(0,1fr)}
+ #page-overview .dashboard-summary-grid{grid-template-columns:minmax(0,1fr)}
+ #page-overview .dashboard-summary-grid>.dashboard-ideas-summary{grid-column:auto}
+ #page-overview .dashboard-summary-grid>.card{padding:13px}
+ #page-overview .dashboard-finance-metrics b{font-size:12px}
+}
