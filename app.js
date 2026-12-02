@@ -306,7 +306,7 @@ window.addEventListener('pagehide',()=>{try{save()}catch(error){console.error('L
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){try{save()}catch(error){console.error('LIFE SPACE background save failed',error)}persistView()}});
 let sectionModalPage=null,sectionModalPlaceholder=null,sectionModalPortals=[];
 function portalSectionModalOverlays(content){
- for(const id of ['modal','eventDetailModal','wishPlanModal']){
+ for(const id of ['modal','wishPlanModal']){
   const node=document.getElementById(id);
   if(!node||node.parentElement===content)continue;
   const placeholder=document.createComment('section modal overlay placeholder');
@@ -1645,9 +1645,7 @@ function openEventDetail(index){
  const event=state.events?.[index];if(!event)return;
  activeEventTrigger=document.querySelector('[data-open-event="'+index+'"]');
  const modal=document.getElementById('eventDetailModal');
- const sectionDialog=document.getElementById('sectionModal'),sectionContent=document.getElementById('sectionModalContent');
- if(sectionDialog?.open&&sectionContent){if(modal.parentElement!==sectionContent)sectionContent.appendChild(modal)}
- else if(modal.parentElement!==document.body)document.body.appendChild(modal);
+ if(modal.parentElement!==document.body)document.body.appendChild(modal);
  document.getElementById('eventDetailTitle').textContent=event.title||'Событие';
  const startValue=event.start||event.date||event.startDate||'',endValue=event.end||event.endDate||'';
  const startDate=smartItemDate(startValue),endDate=smartItemDate(endValue),allDay=!!event.allDay||!String(startValue).includes('T');
@@ -1672,10 +1670,10 @@ function openEventDetail(index){
  activeEventTaskRef=relation?.row?event.relatedTaskRef:'';
  const openButton=document.getElementById('eventDetailOpenTask');if(openButton)openButton.hidden=!activeEventTaskRef;
  const editButton=document.getElementById('eventDetailEdit');if(editButton)editButton.dataset.eventIndex=String(index);
- modal.classList.add('show');modal.style.display='flex';modal.style.zIndex='99999';document.body.style.overflow='hidden';
+ if(!modal.open)modal.showModal();document.body.style.overflow='hidden';
  document.getElementById('closeEventDetail')?.focus();
 }
-function closeEventDetail(){const modal=document.getElementById('eventDetailModal');modal.classList.remove('show');modal.style.display='none';document.body.style.overflow='';const trigger=activeEventTrigger;activeEventTrigger=null;if(trigger?.isConnected)trigger.focus();}
+function closeEventDetail(){const modal=document.getElementById('eventDetailModal');if(modal?.open)modal.close();document.body.style.overflow='';const trigger=activeEventTrigger;activeEventTrigger=null;if(trigger?.isConnected)trigger.focus();}
 let activeWishName=null;
 function wishStarterSteps(wish){
  const t=String(wish||'').toLowerCase();
