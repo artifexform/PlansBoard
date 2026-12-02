@@ -119,7 +119,7 @@ try {
   if (await page.locator('#dashboardLifeWheel').locator('path').count() < 8) throw new Error('Dashboard life wheel did not render');
   await page.locator('#overviewWeekList').waitFor({ state: 'visible' });
   const overviewBalanceDigits = await page.locator('#dashboardBalance').textContent().then(value => value.replace(/\D/g, ''));
-  if (overviewBalanceDigits !== '1284500') throw new Error('Overview balance must include income and exclude savings pots: ' + overviewBalanceDigits);
+  if (overviewBalanceDigits !== '984500') throw new Error('Overview balance must match finance balance after excluding savings pots: ' + overviewBalanceDigits);
   if (await page.locator('#smartFocusList .smart-focus-item').count() > 3) throw new Error('Overview focus must show at most three tasks');
   await page.locator('#quickAdd').click();
   const quickInputFocused = await page.locator('#quickCaptureInput').evaluate(el => document.activeElement === el);

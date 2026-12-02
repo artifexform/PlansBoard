@@ -973,7 +973,8 @@ function renderDashboardSummary(){
  const annual=transactions.filter(item=>String(item.date||'').startsWith(yearKey+'-'));
  const baseline=financeYearBaseline(yearKey);
  const net=annual.reduce((sum,item)=>sum+(isIncome(item)?1:-1)*rubValue(item),0);
- const balance=Number(baseline.openingBalance||0)+Number(baseline.income||0)-Number(baseline.expense||0)+net;
+ const savingsTotal=(state.financeConfig?.savingsPots||[]).reduce((sum,pot)=>sum+Number(pot.balance||0),0);
+ const balance=Number(baseline.openingBalance||0)+Number(baseline.income||0)-Number(baseline.expense||0)+net-savingsTotal;
  const expenseNode=document.getElementById('dashboardExpense'),incomeNode=document.getElementById('dashboardIncome'),balanceNode=document.getElementById('dashboardBalance');
  if(expenseNode)expenseNode.textContent=money(expense);
  if(incomeNode)incomeNode.textContent=money(income);
