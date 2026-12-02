@@ -1,5 +1,5 @@
 // Увеличивай версию при каждом выпуске HTML/CSS/JS, чтобы браузер не оставался на старом кеше.
-const CACHE_NAME = 'life-os-v8';
+const CACHE_NAME = 'life-os-v9';
 const ASSETS = ['./', './index.html', './style.css', './app.js', './manifest.json'];
 
 self.addEventListener('install', event => {
