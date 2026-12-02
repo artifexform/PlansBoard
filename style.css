@@ -1712,3 +1712,13 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
 .overview-toolbox-grid button small{color:var(--muted);font-size:9px;line-height:1.45}
 @media(max-width:1050px){.overview-toolbox-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.overview-toolbox-grid{grid-template-columns:1fr 1fr;gap:7px}.overview-toolbox-grid button{padding:10px;grid-template-columns:24px minmax(0,1fr);gap:3px 7px}.overview-toolbox-grid button>span{width:24px;height:24px;font-size:14px}.overview-toolbox-grid button b{font-size:10px}.overview-toolbox-grid button small{font-size:8px}}
+
+
+.life-workflow{display:flex;align-items:stretch;gap:8px;margin:14px 0 16px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fcf8f2}
+.life-workflow>div{display:grid;grid-template-columns:20px minmax(0,1fr);align-content:center;gap:2px 6px;flex:1;min-width:0}
+.life-workflow>div small{grid-row:1/3;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#eadcc9;color:#725c48;font-size:9px;font-weight:800}
+.life-workflow>div b{font-size:10px;line-height:1.35}
+.life-workflow>div span{color:var(--muted);font-size:8px;line-height:1.4}
+.life-workflow>i{align-self:center;color:#b29a7a;font-style:normal;font-size:13px}
+@media(max-width:850px){.life-workflow{gap:5px;padding:9px}.life-workflow>div{grid-template-columns:18px minmax(0,1fr);gap:2px 4px}.life-workflow>div small{width:18px;height:18px}.life-workflow>div b{font-size:9px}.life-workflow>div span{font-size:7px}}
+@media(max-width:620px){.life-workflow{display:grid;grid-template-columns:1fr;gap:5px}.life-workflow>i{display:none}.life-workflow>div{grid-template-columns:22px minmax(0,1fr);padding:4px 2px}.life-workflow>div small{width:20px;height:20px}.life-workflow>div span{font-size:9px}}
