@@ -2181,7 +2181,7 @@ function renderEventTaskOptions(selectedValue){
 function openTaskByRef(ref){
  const row=collectTaskHubItems().find(item=>item.taskRef===ref);
  if(!row){toast('Эта задача больше не отображается в активном списке. Проверь архив цели или проекта.');return}
- taskHubFilter='all';goto('tasks');renderTasks();
+ taskHubFilter='all';const search=document.getElementById('taskHubSearch');if(search)search.value='';goto('tasks');renderTasks();
  requestAnimationFrame(()=>{
   const target=[...document.querySelectorAll('#taskHubList .task-hub-row')].find(item=>item.dataset.taskRef===ref);
   if(!target)return;
