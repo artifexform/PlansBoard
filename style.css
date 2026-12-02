@@ -1670,3 +1670,27 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
 .health-food-item>span{display:grid;gap:4px;min-width:0}
 .health-food-item small{color:var(--muted);font-size:10px}
 .health-food-item .btn{flex:none;padding:4px 8px}
+
+
+/* Unified navigation: task ↔ calendar event relationships */
+.smart-focus-actions{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.smart-focus-open{padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:#fffdfa;color:var(--muted);font:700 10px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.smart-focus-open:hover,.task-hub-plan-event:hover{border-color:#c9a7a0;color:#875f63;background:#fff8f5}
+.smart-event-link,.overview-week-link,.calendar-event-link{display:block!important;margin-top:4px;color:#987276!important;font-size:10px!important;line-height:1.45}
+.task-hub-plan-event{flex:0 0 auto;align-self:center;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fffdfa;color:#8f6e70;font:700 9px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.task-hub-events{color:#987276!important}
+.task-hub-row.is-linked-target{outline:2px solid #c9a961;outline-offset:2px;background:#fffaf0;transition:background .2s ease}
+.event-detail-relation{margin-top:13px;padding:11px 12px;border:1px solid #eadbd2;border-radius:10px;background:#fbf5f0;color:#795652;font-size:11px;line-height:1.6;overflow-wrap:anywhere}
+.event-detail-relation:empty{display:none}
+.field-help{display:block;margin-top:6px;color:var(--muted);font-size:10px;line-height:1.5}
+.project-linked-goal{overflow-wrap:anywhere}
+@media(max-width:620px){
+ .smart-focus-item{align-items:flex-start}
+ .smart-focus-actions{flex-direction:column;align-items:stretch}
+ .smart-focus-open{padding:6px 7px}
+ .task-hub-row{flex-wrap:wrap;align-items:flex-start}
+ .task-hub-check{flex:1 1 100%}
+ .task-hub-meta{margin-left:27px}
+ .task-hub-plan-event{margin-left:auto}
+ .event-detail-relation{font-size:10px}
+}
