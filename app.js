@@ -1455,7 +1455,7 @@ function renderLifeMapWheel(selected,targetId='lifeMapWheel'){
  const details=document.getElementById('overviewWheelDetails');
  if(details){const diary=lifeDiaryScore(),fin=lifeFinanceScore();details.innerHTML=`<div class="overview-wheel-stat"><b>${calculated.reduce((n,a)=>n+a.goal.done,0)}/${calculated.reduce((n,a)=>n+a.goal.total,0)}</b><span>задач выполнено</span></div><div class="overview-wheel-stat"><b>${state.branches.filter(b=>!b.archived).length}</b><span>активных целей</span></div><div class="overview-wheel-stat"><b>${diary===null?'Нет записей':diary.toFixed(1).replace('.',',')+'/10'}</b><span>самочувствие · дневник</span></div><div class="overview-wheel-stat"><b>${fin===null?'Нет данных':fin.toFixed(1).replace('.',',')+'/10'}</b><span>финансовая устойчивость</span></div><small>Личные оценки выставляются вручную. Задачи, дневник и финансы используются только в отдельных показателях.</small><button type="button" class="btn" data-goto="map">Открыть все сферы и цели</button>`;}
 }
-function renderMapOriginal(){
+function renderMapCompactBase(){
  const host=document.getElementById('lifeMapAreas');if(!host)return;
  const areas=LIFE_AREAS,selected=state.uiSettings?.selectedLifeArea||'';
  state.uiSettings ||= {};state.uiSettings.expandedLifeGoals ||= [];
@@ -1463,12 +1463,10 @@ function renderMapOriginal(){
  host.innerHTML=areas.map(area=>{
   const allAreaGoals=(state.branches||[]).filter(b=>areaForBranch(b)===area.id);
   const active=allAreaGoals.filter(b=>!b.archived&&!lifeBranchCompleted(b));
-  const archived=allAreaGoals.filter(b=>!!b.archived||lifeBranchCompleted(b));
   const allItems=allAreaGoals.flatMap(b=>(b.items||[]).flatMap(it=>[it,...(it.subtasks||[])]));
   const completed=allItems.filter(x=>x.done).length,total=allItems.length;
   const score=Math.max(1,Math.min(10,Number(state.wheelScores?.[area.id]??5)));
   const wishes=(state.wishes||[]).map((w,i)=>({w,i})).filter(x=>wishAreaFor(x.w)===area.id);
-  const history=(state.wheelHistory||[]).filter(x=>x.manualScores&&x.manualScores[area.id]!=null).slice(-6);
   const wishMarkup=wishes.map(x=>'<div class="life-wish-row"><button type="button" data-life-open-wish="'+x.i+'">♡ '+esc(x.w)+'</button><select data-life-wish-area="'+x.i+'" aria-label="Сфера желания">'+areas.map(a=>'<option value="'+a.id+'" '+(wishAreaFor(x.w)===a.id?'selected':'')+'>'+a.name+'</option>').join('')+'</select><button type="button" class="life-wish-remove" data-life-wish-remove="'+x.i+'" aria-label="Удалить желание">×</button></div>').join('')||'<p class="muted small">Желаний в этой сфере пока нет.</p>';
   const goalsMarkup=active.map(branch=>{
    const done=(branch.items||[]).reduce((n,it)=>n+(it.done?1:0)+(it.subtasks||[]).filter(x=>x.done).length,0);
@@ -2930,7 +2928,7 @@ requestAnimationFrame(()=>restoreScrollForPage(rememberedPage));
 
 /* LifeGoalsModal compact layout patch — renders existing state, keeps existing save(). */
 function renderMap(){
-  renderMapOriginal();
+  renderMapCompactBase();
   const host=document.getElementById('lifeMapAreas');
   if(!host)return;
   state.uiSettings ||= {};
