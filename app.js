@@ -2319,7 +2319,7 @@ document.getElementById('calendarEventForm').onsubmit=e=>{
  if(!title||!start||(!allDay&&!end)){toast(allDay?'Заполни название и дату события':'Заполни название, начало и окончание события');return}
  if(!allDay&&new Date(end)<new Date(start)){toast('Окончание не может быть раньше начала');return}
  const relatedTaskRef=document.getElementById('eventRelatedTask')?.value||'',relation=relatedTaskRef?taskRelationForRef(relatedTaskRef):null;
- const eventItem={id:'ev'+Date.now(),title,detail,start:allDay?'':start,end:allDay?'':end,date:start,allDay,target:'local',createdAt:Date.now(),relatedTaskRef:relatedTaskRef||'',relatedTaskTitle:relation?.row.title||'',relatedGoalId:relation?.goal?.id||'',relatedGoalTitle:relation?.goal?.title||'',relatedProjectId:relation?.project?.id||'',relatedProjectTitle:relation?.project?.name||'',relatedSphereId:relation?.goal?areaForBranch(relation.goal):'',relatedSphereName:relation?.sphereName||''};
+ const eventItem={id:'ev'+Date.now(),title,detail,start:allDay?'':start,end:allDay?'':end,date:start,allDay,target:'local',createdAt:Date.now(),relatedTaskRef:relatedTaskRef||'',relatedTaskTitle:relation?.row.title||'',relatedGoalId:relation?.goal?.id||'',relatedGoalTitle:relation?.goal?cleanGoalTitle(relation.goal.title):'',relatedProjectId:relation?.project?.id||'',relatedProjectTitle:relation?.project?.name||'',relatedSphereId:relation?.goal?areaForBranch(relation.goal):'',relatedSphereName:relation?.sphereName||''};
  state.events.push(eventItem);
  if(!save()){state.events=state.events.filter(item=>item!==eventItem);return}
  document.getElementById('calendarEventForm').reset();syncCalendarAllDay();renderEventTaskOptions('');renderEvents();toast('Событие сохранено');
