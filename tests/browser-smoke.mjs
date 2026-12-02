@@ -196,6 +196,14 @@ try {
   const projectDeleteResult = await page.evaluate(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}'));
   if (projectDeleteResult.projects?.completed?.some(project => project.id === 'delete-test-project') || !projectDeleteResult.events?.some(event => event.id === 'project-linked-event')) throw new Error('Deleting project should remove project data but preserve linked calendar event');
 
+  await page.evaluate(() => { state.branches.push({ id: 'delete-test-goal', title: 'Цель для проверки удаления', sphere: 'career', items: [{ id: 'delete-test-goal-task', title: 'Задача удаляемой цели', done: false }] }); state.projects.active.push({ id: 'goal-linked-project', name: 'Проект связанной цели', goalId: 'delete-test-goal', goalLink: 'Цель для проверки удаления', sphere: 'career' }); state.events.push({ id: 'goal-linked-event', title: 'Событие удаляемой цели', date: '2026-12-11', relatedGoalId: 'delete-test-goal' }); save(); renderOverview(); renderMap(); });
+  let goalDeleteDialog = '';
+  page.once('dialog', async dialog => { goalDeleteDialog = dialog.message(); await dialog.accept(); });
+  await page.locator('[data-goal-delete="delete-test-goal"]').first().click({ force: true });
+  if (!goalDeleteDialog.includes('Событий в календаре с этой целью: 1') || !goalDeleteDialog.includes('Проектов, связанных с целью: 1')) throw new Error('Goal deletion confirmation must warn about linked calendar events and projects');
+  const goalDeleteResult = await page.evaluate(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}'));
+  if (goalDeleteResult.branches?.some(goal => goal.id === 'delete-test-goal') || !goalDeleteResult.events?.some(event => event.id === 'goal-linked-event') || !goalDeleteResult.projects?.active?.some(project => project.id === 'goal-linked-project')) throw new Error('Deleting a goal should preserve linked calendar events and projects while warning about stale links');
+
   await page.locator('.sidebar-navigation .nav button[data-page="calendar"]').click();
   const calendarDate = await localDate(1);
   const allDayEvent = 'Проверка события на весь день';
