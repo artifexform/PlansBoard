@@ -236,7 +236,7 @@ function save(){
   if(!(storageError&&(storageError.name==='QuotaExceededError'||storageError.name==='NS_ERROR_DOM_QUOTA_REACHED'||storageError.code===22||storageError.code===1014)))toast('Не удалось записать данные в браузер. Не закрывай страницу: экспортируй резервную копию.');
   console.error('LIFE SPACE storage error',storageError);return false;
  }
- try{renderOverview();renderStats();renderArchive();renderTasks();if(document.getElementById('financeIncome'))renderFinance()}catch(renderError){console.error('LIFE SPACE render after save',renderError);toast('Данные записаны, но один из блоков не обновился. Перезагрузи страницу.')}
+ try{renderOverview();renderStats();renderArchive();renderTasks();renderLifeWheelHistory();if(document.getElementById('financeIncome'))renderFinance()}catch(renderError){console.error('LIFE SPACE render after save',renderError);toast('Данные записаны, но один из блоков не обновился. Перезагрузи страницу.')}
  return true;
 }
 function toast(s){const t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
@@ -1082,9 +1082,10 @@ function captureLifeWheelSnapshot(){
  state.wheelHistory ||= [];
  const date=new Date(),dateKey=[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
  const scores=Object.fromEntries(computedLifeScores().map(a=>[a.id,Number(a.score.toFixed(1))]));
+ const manualScores=Object.fromEntries(LIFE_AREAS.map(a=>[a.id,Math.max(1,Math.min(10,Number(state.wheelScores?.[a.id]??5)))]));
  const last=state.wheelHistory[state.wheelHistory.length-1],dateLabel=date.toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'});
- if(last&&last.date===dateKey){last.scores=scores;last.updatedAt=Date.now();last.dateLabel=dateLabel}
- else state.wheelHistory.push({date:dateKey,dateLabel,updatedAt:Date.now(),scores});
+ if(last&&last.date===dateKey){last.scores=scores;last.manualScores=manualScores;last.updatedAt=Date.now();last.dateLabel=dateLabel}
+ else state.wheelHistory.push({date:dateKey,dateLabel,updatedAt:Date.now(),scores,manualScores});
  if(state.wheelHistory.length>180)state.wheelHistory=state.wheelHistory.slice(-180);
 }
 function setLifeAreaScore(id,value){
@@ -1099,6 +1100,7 @@ function setLifeAreaScore(id,value){
   const score=state.wheelScores[id];
   const output=row.querySelector('[data-sphere-value]');
   if(output)output.textContent=score+'/10';
+  const range=row.querySelector('[data-sphere-score]');if(range)range.value=String(score);
   row.querySelectorAll('[data-sphere-pick]').forEach(button=>{
    const active=Number(button.dataset.score)===score;
    button.classList.toggle('active',active);
@@ -1137,7 +1139,7 @@ function renderLifeOverviewDashboard(){
 function renderLifeWheelHistory(){
  const host=document.getElementById('lifeWheelHistory');if(!host)return;
  const rows=(state.wheelHistory||[]).slice(-12).reverse();
- host.innerHTML=rows.length?'<div class="life-history-table"><div class="life-history-header"><span>Дата</span>'+LIFE_AREAS.map(a=>'<span>'+a.short+'</span>').join('')+'</div>'+rows.map(r=>'<div class="life-history-row"><time>'+esc(r.dateLabel||r.date||'')+'</time>'+LIFE_AREAS.map(a=>'<b>'+Number(r.scores?.[a.id]??5).toFixed(0)+'</b>').join('')+'</div>').join('')+'</div>':'<p class="muted small">Пока нет сохранённых измерений. Измени оценку хотя бы одной сферы — первая запись появится здесь.</p>';
+ host.innerHTML=rows.length?'<div class="life-history-table"><div class="life-history-header"><span>Дата</span>'+LIFE_AREAS.map(a=>'<span>'+a.short+'</span>').join('')+'</div>'+rows.map(r=>'<div class="life-history-row"><time>'+esc(r.dateLabel||r.date||'')+'</time>'+LIFE_AREAS.map(a=>'<b>'+Number(r.manualScores?.[a.id]??r.scores?.[a.id]??5).toFixed(0)+'</b>').join('')+'</div>').join('')+'</div>':'<p class="muted small">Пока нет сохранённых измерений. Измени оценку хотя бы одной сферы — первая запись появится здесь.</p>';
 }
 
 function lifeDiaryScore(){
