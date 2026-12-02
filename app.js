@@ -305,10 +305,12 @@ function handleQuickCapture(text,type){
   collection=state.notes;
   item={id:'in'+now,text:value,type:'idea',date,createdAt:now};
  }else if(type==='event'){
-  state.events ||= [];
-  collection=state.events;
-  const current=new Date(),time=String(current.getHours()).padStart(2,'0')+':'+String(current.getMinutes()).padStart(2,'0');
-  item={id:'ev'+now,title:value,detail:'',date,start:date+'T'+time};
+  resetCalendarEventForm();
+  goto('calendar');
+  const titleInput=document.getElementById('eventTitle');
+  if(titleInput){titleInput.value=value;titleInput.focus()}
+  toast('Укажи дату и время события в календаре');
+  return true;
  }else{
   toast('Неизвестный тип быстрого добавления');
   return false;
@@ -478,7 +480,15 @@ document.getElementById('headerQuickAddForm')?.addEventListener('submit',event=>
   renderDashboardSummary();
  }
 });
-document.getElementById('smartQuickTaskForm')?.addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('smartQuickTaskInput'),title=input?.value.trim();if(!title)return;state.quickTasks ||= [];state.quickTasks.push({id:'qt'+Date.now(),title,done:false,isPinned:false,createdAt:Date.now(),dueDate:localISODate(),priority:'important'});input.value='';save();renderSmartFocus()});
+document.getElementById('smartQuickTaskForm')?.addEventListener('submit',e=>{
+ e.preventDefault();
+ const input=document.getElementById('smartQuickTaskInput'),title=input?.value.trim();if(!title)return;
+ state.quickTasks ||= [];
+ const item={id:'qt'+Date.now(),title,done:false,isPinned:false,createdAt:Date.now(),dueDate:localISODate(),priority:'normal'};
+ state.quickTasks.push(item);
+ if(!save()){state.quickTasks=state.quickTasks.filter(row=>row!==item);return}
+ input.value='';renderSmartFocus();toast('Добавлено в планы на день');
+});
 document.getElementById('lifeQuickTaskForm')?.addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('lifeQuickTaskInput'),title=input?.value.trim();if(!title)return;state.quickTasks ||= [];state.quickTasks.push({id:'qt'+Date.now(),title,done:false,createdAt:Date.now()});input.value='';save();renderLifeNavigator();});
 document.getElementById('lifeZodiac')?.addEventListener('change',e=>{state.lifeNavigator ||= {};state.lifeNavigator.zodiac=e.target.value;save();updateLifeHoroscope()});
 document.getElementById('lifeWeatherForm')?.addEventListener('submit',async event=>{
