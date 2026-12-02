@@ -2533,7 +2533,9 @@ if(state.lifeNavigator?.city){const cityField=document.getElementById('lifeWeath
 /* About dossier tabs and persistent personal notes */
 function embedAboutSections(){
  const host=document.getElementById('aboutExtraPanels');
- if(!host)return;
+ const aboutPage=document.getElementById('page-about');
+ if(!host||!aboutPage)return;
+ if(host.parentElement!==aboutPage)aboutPage.appendChild(host);
  ['projects','relationships','health','inner'].forEach(id=>{
   const page=document.getElementById('page-'+id);
   if(!page||page.dataset.aboutEmbedded==='true')return;
@@ -2565,6 +2567,9 @@ function activateAboutTab(id){
   x.hidden=!active;
   x.style.display=active?'block':'none';
  });
+ panel.classList.add('active');
+ panel.hidden=false;
+ panel.style.display='block';
  viewState.aboutTab=id;
  if(id==='genealogy')renderGenealogy();
  try{setLocalStorageSafely(VIEW_KEY,JSON.stringify(viewState))}catch(e){}
