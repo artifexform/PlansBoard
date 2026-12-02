@@ -126,7 +126,7 @@ try {
   const activeTaskCount = await page.locator('#lifeNavTaskCount').textContent();
   if (activeTaskCount.trim() !== '3') throw new Error('Overview task count should include quick tasks, goal tasks and subtasks, but exclude the completed project step');
 
-  await page.locator('[data-goto="tasks"]').click();
+  await page.locator('.overview-toolbox-grid button[data-goto="tasks"]').click();
   await page.locator('#page-tasks').waitFor({ state: 'visible' });
   const datedTask = 'Проверка срока и приоритета';
   const tomorrow = await localDate(1);
