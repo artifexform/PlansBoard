@@ -45,7 +45,7 @@ try {
   if (count !== 7) throw new Error(`Expected 7 navigation links, found ${count}`);
 
   const targets = await nav.evaluateAll(buttons => buttons.map(button => button.dataset.page));
-  const expectedPrimary = ['overview','map','calendar','finance','notes','journal','about'];
+  const expectedPrimary = ['overview','map','projects','tasks','calendar','finance','journal'];
   if (JSON.stringify(targets) !== JSON.stringify(expectedPrimary)) throw new Error(`Primary navigation order is incorrect: ${JSON.stringify(targets)}`);
   for (const target of targets) {
     await page.locator(`.sidebar-navigation .nav button[data-page="${target}"]`).first().click();
@@ -55,7 +55,7 @@ try {
   }
 
   await page.locator('#homeLogo').click();
-  for (const target of ['tasks','projects','wishes','health','relationships','inner','stats','archive']) {
+  for (const target of ['tasks','projects','wishes','health','relationships','inner','stats','archive','notes','about']) {
     await page.locator(`.overview-toolbox-grid button[data-goto="${target}"]`).click();
     await page.locator(`#page-${target}`).waitFor({ state: 'visible' });
     if (await page.locator('.page.active').count() !== 1) throw new Error(`Secondary tool did not open a single page: ${target}`);
@@ -65,7 +65,7 @@ try {
   await page.locator('.sidebar-navigation .nav button[data-page="finance"]').click();
   await page.locator('#financeHistory [data-year-toggle="2026"]').waitFor({ state: 'visible' });
 
-  await page.locator('.sidebar-navigation .nav button[data-page="about"]').click();
+  await page.locator('.overview-toolbox-grid button[data-goto="about"]').click();
   const savedProfile = await page.locator('[data-about-field="careerProfile"]').inputValue();
   if (savedProfile !== 'Сохранённый профиль') throw new Error('Existing profile text was not restored into the editable profile');
 
