@@ -1165,16 +1165,17 @@ function renderMindMap(){
  const host=document.getElementById('mindMapBranches');if(!host)return;
  state.uiSettings ||= {};
  state.uiSettings.expandedMindGoals=Array.isArray(state.uiSettings.expandedMindGoals)?state.uiSettings.expandedMindGoals:[];
- const active=(state.branches||[]).filter(branch=>!branch.archived&&!lifeBranchCompleted(branch));
- const count=document.getElementById('mindMapCount');if(count)count.textContent=active.length+' активных '+(active.length===1?'цель':active.length>=2&&active.length<=4?'цели':'целей');
+ const branches=(state.branches||[]).filter(branch=>!branch.archived);
+ const activeCount=branches.filter(branch=>!lifeBranchCompleted(branch)).length;
+ const count=document.getElementById('mindMapCount');if(count)count.textContent=activeCount+' активных '+(activeCount===1?'цель':activeCount>=2&&activeCount<=4?'цели':'целей');
  host.innerHTML=LIFE_AREAS.map(area=>{
-  const goals=active.filter(branch=>areaForBranch(branch)===area.id);
+  const goals=branches.filter(branch=>areaForBranch(branch)===area.id);
   const cards=goals.map(branch=>{
    const open=state.uiSettings.expandedMindGoals.includes(branch.id);
    const items=branch.items||[];
    const total=items.reduce((n,item)=>n+1+(item.subtasks||[]).length,0);
    const done=items.reduce((n,item)=>n+(item.done?1:0)+(item.subtasks||[]).filter(sub=>sub.done).length,0);
-   const percent=total?Math.round(done/total*100):0;
+   const percent=total?Math.round(done/total*100):0,completed=lifeBranchCompleted(branch);
    const tasks=items.map((item,index)=>{
     const subs=(item.subtasks||[]).map((sub,subIndex)=>{
      const subTitle=typeof sub==='string'?sub:(sub.title||'Подзадача');
@@ -1182,7 +1183,7 @@ function renderMindMap(){
     }).join('');
     return '<div class="mind-map-task-group"><label class="mind-map-task '+(item.done?'done':'')+'"><input type="checkbox" data-mind-task="'+esc(branch.id)+':'+index+'" '+(item.done?'checked':'')+'><span>'+esc(item.title||'Новый этап')+'</span></label>'+subs+'</div>';
    }).join('');
-   return '<article class="mind-goal-card" style="--goal-color:'+esc(area.color)+'"><button type="button" class="mind-goal-head" data-mind-toggle="'+esc(branch.id)+'" aria-expanded="'+String(open)+'"><span class="mind-goal-copy"><b>'+esc(branch.title||'Цель')+'</b><small>'+esc(area.name)+' · '+done+'/'+total+' шагов</small></span><span class="mind-goal-percent">'+percent+'%</span><span class="mind-goal-chevron">'+(open?'−':'+')+'</span></button><div class="mind-goal-progress"><i style="width:'+percent+'%"></i></div><div class="mind-goal-details" '+(open?'':'hidden')+'>'+ (tasks||'<p class="muted small">Пока нет этапов у этой цели.</p>') +'<button type="button" class="mind-add-task" data-mind-add-task="'+esc(branch.id)+'">＋ Добавить задачу</button></div></article>';
+   return '<article class="mind-goal-card '+(completed?'is-complete':'')+'" style="--goal-color:'+esc(area.color)+'"><button type="button" class="mind-goal-head" data-mind-toggle="'+esc(branch.id)+'" aria-expanded="'+String(open)+'"><span class="mind-goal-copy"><b>'+esc(branch.title||'Цель')+'</b><small>'+esc(area.name)+' · '+done+'/'+total+' шагов</small></span><span class="mind-goal-percent">'+percent+'%</span><span class="mind-goal-chevron">'+(open?'−':'+')+'</span></button><div class="mind-goal-progress"><i style="width:'+percent+'%"></i></div><div class="mind-goal-details" '+(open?'':'hidden')+'>'+ (tasks||'<p class="muted small">Пока нет этапов у этой цели.</p>') +'<button type="button" class="mind-add-task" data-mind-add-task="'+esc(branch.id)+'">＋ Добавить задачу</button></div></article>';
   }).join('');
   return '<section class="mind-area" style="--area-color:'+area.color+'"><header class="mind-area-head"><span class="mind-area-dot"></span><div><b>'+esc(area.name)+'</b><small>'+goals.length+' '+(goals.length===1?'цель':goals.length>=2&&goals.length<=4?'цели':'целей')+'</small></div><button type="button" class="mind-area-add" data-mind-add-goal="'+area.id+'">＋ Цель</button></header><div class="mind-area-goals">'+(cards||'<p class="mind-area-empty">Пока нет целей в этой сфере.</p>')+'</div></section>';
  }).join('');
