@@ -2025,3 +2025,7 @@ main>.content>.page:not(#page-overview){display:none!important}
 /* Quick capture is collapsed until explicitly requested from the header */
 .page#page-overview .compact-quick-capture{display:none!important}
 .page#page-overview .compact-quick-capture.quick-capture-open{display:block!important}
+
+/* Data backup tools live in the full profile, not the dashboard header */
+.about-data-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.about-data-actions .btn{white-space:nowrap}
