@@ -139,6 +139,12 @@ try {
   await focusTaskRow.locator('[data-smart-open]').waitFor({ state: 'visible' });
 
   const quickHeaderNote = `Быстрая заметка из шапки ${Date.now()}`;
+  await page.locator('#headerProfileBtn').click();
+  await page.locator('#headerProfileDialog[open]').waitFor({ state: 'visible' });
+  await page.locator('#headerProfileSummary').getByText('Сохранённый профиль').waitFor({ state: 'visible' });
+  await page.locator('#headerProfileOpenAbout').click();
+  await page.locator('#page-about').waitFor({ state: 'visible' });
+
   await page.locator('#headerNotesBtn').click();
   await page.locator('#headerNotesDialog[open]').waitFor({ state: 'visible' });
   await page.locator('#headerQuickNoteText').fill(quickHeaderNote);

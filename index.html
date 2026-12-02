@@ -24,7 +24,7 @@
  <div class="sidebar-bottom"><div class="cloud"><i class="dot"></i><span id="saveStatus">Сохранено на устройстве</span></div></div>
 </aside>
 <main>
-<header class="topbar"><button class="header-profile" id="headerProfileBtn" type="button" data-goto="about" aria-label="Открыть раздел Обо мне"><img src="images/about.png" alt=""><span><b>MILANA · LIFE SPACE</b><small>МОЙ НАВИГАТОР ЖИЗНИ</small></span></button><div class="crumb" id="crumb">ЛИЧНОЕ ПРОСТРАНСТВО / ОБЗОР</div><div class="smart-top-bar compact-day-context header-day-context" aria-label="Контекст дня">
+<header class="topbar"><button class="header-profile" id="headerProfileBtn" type="button" aria-haspopup="dialog" aria-controls="headerProfileDialog" aria-label="Открыть краткий профиль"><img src="images/about.png" alt=""><span><b>MILANA · LIFE SPACE</b><small>МОЙ НАВИГАТОР ЖИЗНИ</small></span></button><div class="crumb" id="crumb">ЛИЧНОЕ ПРОСТРАНСТВО / ОБЗОР</div><div class="smart-top-bar compact-day-context header-day-context" aria-label="Контекст дня">
   <div class="smart-date-block"><div class="eyebrow">СЕГОДНЯ</div><time id="smartTodayDate">Загружаем дату…</time></div>
   <div class="smart-weather-block"><span id="smartWeatherIcon" aria-hidden="true">☁️</span><div><b id="smartWeatherTemp">Погода загружается</b><small id="smartWeatherPressure">Город не выбран</small></div></div>
   <div class="smart-moon-block"><span id="smartMoonIcon" aria-hidden="true">🌙</span><div><b id="smartMoonPhase">Фаза Луны</b><small>Лунный цикл</small></div></div>
@@ -48,6 +48,11 @@
   </div>
   <div class="header-dialog-actions"><button class="btn" type="button" data-close-header-dialog>Отмена</button><button class="btn primary" type="submit">Сохранить расход</button></div>
  </form>
+</dialog>
+<dialog class="header-quick-dialog header-profile-dialog" id="headerProfileDialog" aria-labelledby="headerProfileTitle">
+ <div class="header-dialog-top"><div><div class="eyebrow">ЛИЧНОЕ ДОСЬЕ</div><h2 id="headerProfileTitle">Обо мне</h2></div><button class="header-dialog-close" type="button" data-close-header-dialog aria-label="Закрыть">×</button></div>
+ <div class="header-profile-summary" id="headerProfileSummary"></div>
+ <div class="header-dialog-actions"><button class="btn" type="button" data-close-header-dialog>Закрыть</button><button class="btn primary" type="button" id="headerProfileOpenAbout">Открыть профиль ↗</button></div>
 </dialog>
 <div class="content">
 <section class="page active" id="page-overview">
@@ -609,5 +614,5 @@
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="app.js?v=life-20261202-29" defer></script>
+<script src="app.js?v=life-20261202-30" defer></script>
 </body></html>

@@ -1987,3 +1987,11 @@ main{width:100%;min-width:0}
 .header-dialog-grid .field{min-width:0}
 .header-dialog-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:18px}
 @media(max-width:500px){.header-quick-dialog{padding:18px}.header-dialog-grid{grid-template-columns:1fr}.header-dialog-top h2{font-size:22px}}
+
+/* Header profile dialog */
+.header-profile-dialog{width:min(600px,calc(100vw - 28px))}
+.header-profile-summary{display:grid;gap:12px;max-height:min(55vh,480px);overflow:auto}
+.header-profile-field{padding:13px 15px;border:1px solid var(--line);border-radius:13px;background:#fffdfa}
+.header-profile-field b{display:block;font-size:12px;color:var(--ink);margin-bottom:6px}
+.header-profile-field p,.header-profile-empty{margin:0;color:var(--muted);font-size:12px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.header-profile-empty{padding:12px 0}

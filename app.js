@@ -2699,6 +2699,19 @@ const rememberedPage=['projects','relationships','health','inner'].includes(view
 /* Header quick actions use the existing LIFE SPACE data model and finance form. */
 const headerNotesDialog=document.getElementById('headerNotesDialog');
 const headerExpenseDialog=document.getElementById('headerExpenseDialog');
+const headerProfileDialog=document.getElementById('headerProfileDialog');
+const headerProfileSummary=document.getElementById('headerProfileSummary');
+document.getElementById('headerProfileBtn')?.addEventListener('click',()=>{
+ if(!headerProfileDialog)return;
+ const about=state.about||{},profileFields=[['careerProfile','Профессиональный путь'],['careerSkills','Навыки и инструменты'],['valuesCore','Мои ценности'],['visionYear','Ориентир на этот год']];
+ const filled=profileFields.filter(([key])=>String(about[key]||'').trim());
+ if(headerProfileSummary)headerProfileSummary.innerHTML=filled.length?filled.map(([key,label])=>'<section class="header-profile-field"><b>'+esc(label)+'</b><p>'+esc(String(about[key]).trim())+'</p></section>').join(''):'<p class="header-profile-empty">Профиль пока не заполнен. Можно добавить опыт, навыки, ценности и личные ориентиры в разделе «Обо мне».</p>';
+ headerProfileDialog.showModal();
+});
+document.getElementById('headerProfileOpenAbout')?.addEventListener('click',()=>{
+ headerProfileDialog?.close();goto('about');
+});
+
 document.getElementById('headerNotesBtn')?.addEventListener('click',()=>{
  if(!headerNotesDialog)return;
  headerNotesDialog.showModal();
@@ -2713,7 +2726,7 @@ document.getElementById('headerExpenseBtn')?.addEventListener('click',()=>{
  requestAnimationFrame(()=>document.getElementById('headerQuickExpenseAmount')?.focus());
 });
 document.querySelectorAll('[data-close-header-dialog]').forEach(button=>button.addEventListener('click',()=>button.closest('dialog')?.close()));
-[headerNotesDialog,headerExpenseDialog].filter(Boolean).forEach(dialog=>dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()}));
+[headerNotesDialog,headerExpenseDialog,headerProfileDialog].filter(Boolean).forEach(dialog=>dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()}));
 document.getElementById('headerQuickNoteForm')?.addEventListener('submit',event=>{
  event.preventDefault();
  const input=document.getElementById('headerQuickNoteText'),textValue=input.value.trim();
