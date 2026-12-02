@@ -2721,14 +2721,23 @@ renderAboutFields();
 embedAboutSections();if(viewState.aboutTab)activateAboutTab(viewState.aboutTab);
 populateFinanceYearOptions(state.uiSettings?.financeYear||String(new Date().getFullYear()));document.getElementById('financeYear').value=state.uiSettings?.financeYear||String(new Date().getFullYear());document.getElementById('financeMonth').value=state.uiSettings?.financeMonth||String(new Date().getMonth()+1).padStart(2,'0');document.getElementById('financeDate').value=localISODate();financeOptions();renderFinance();if(state.uiSettings?.financePrivacy){document.getElementById('page-finance').classList.add('privacy-on');document.getElementById('toggleFinancePrivacy').textContent='Показать суммы'}document.getElementById('financeDisplayCurrency').value=financeDisplayCurrency;document.getElementById('financeBaseCurrency').textContent='Итоги в '+financeDisplayCurrency;document.getElementById('savingsCurrencyLabel').textContent=financeDisplayCurrency;lastTransactionCurrency=document.getElementById('financeTransactionCurrency').value;loadCBRRates().then(()=>refreshOperationDateRate(false));
 /* Restore the last open section, its scroll position and inner settings after the UI is ready. */
-/* Full profile panels remain closed until the user opens the dossier. */
-const rememberedPage='overview';viewState.page='overview';try{setLocalStorageSafely(VIEW_KEY,JSON.stringify(viewState))}catch(e){}document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-overview'));document.querySelectorAll('.nav button').forEach(x=>{const active=x.dataset.page==='overview';x.classList.toggle('active',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});document.getElementById('crumb').textContent='LIFE SPACE / '+({overview:'ОБЗОР',map:'ЦЕЛИ И БАЛАНС',calendar:'КАЛЕНДАРЬ',finance:'ФИНАНСЫ',notes:'ЗАМЕТКИ',wishes:'ЖЕЛАНИЯ',journal:'ДНЕВНИК',stats:'СТАТИСТИКА',archive:'АРХИВ',about:'ОБО МНЕ',relationships:'ОТНОШЕНИЯ',health:'ЗДОРОВЬЕ',projects:'ПРОЕКТЫ',inner:'ВНУТРЕННЯЯ ОПОРА',genealogy:'РОДОСЛОВНАЯ И ДНК'}[rememberedPage]||rememberedPage).toUpperCase();if(rememberedPage==='map')drawMap();if(viewState.financeDisplayCurrency&&cbrRates[viewState.financeDisplayCurrency]){financeDisplayCurrency=viewState.financeDisplayCurrency;document.getElementById('financeDisplayCurrency').value=financeDisplayCurrency;renderFinance()}
+/* Keep the application on the compact overview after every reload. */
+const rememberedPage='overview';viewState.page='overview';try{setLocalStorageSafely(VIEW_KEY,JSON.stringify(viewState))}catch(e){}
+document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-overview'));
+document.querySelectorAll('.nav button').forEach(x=>{const active=x.dataset.page==='overview';x.classList.toggle('active',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
+document.getElementById('crumb').textContent='LIFE SPACE / ОБЗОР';
 /* Header quick actions use the existing LIFE SPACE data model and finance form. */
 const headerNotesDialog=document.getElementById('headerNotesDialog');
 const headerExpenseDialog=document.getElementById('headerExpenseDialog');
 const headerProfileDialog=document.getElementById('headerProfileDialog');
 const headerProfileSummary=document.getElementById('headerProfileSummary');
 document.addEventListener('click',event=>{
+ const button=event.target?.closest?.('[data-open-genealogy]');
+ if(!button)return;
+ event.preventDefault();
+ goto('genealogy');
+});
+document.addEventListener('click',function genealogyOpenButtonHandler(event){
  const button=event.target?.closest?.('[data-open-genealogy]');
  if(!button)return;
  event.preventDefault();
