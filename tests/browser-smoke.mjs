@@ -341,6 +341,17 @@ try {
   await replacementDialog.dismiss();
   await page.waitForFunction(title => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').quickTasks?.some(item => item.title === title), datedTask);
   await page.locator('.sidebar-navigation .nav button[data-page="finance"]').click();
+  const fundsBeforeTransfer = await page.locator('#savingsTotalSummary').innerText();
+  await page.evaluate(() => {
+    state.transactions.push({ id: 'test-internal-savings-transfer', type: 'expense', amount: 90000, rateToRub: 1, date: localISODate(), isSavingsTransfer: true });
+    renderSavings();
+  });
+  const fundsAfterTransfer = await page.locator('#savingsTotalSummary').innerText();
+  if (fundsAfterTransfer !== fundsBeforeTransfer) throw new Error('Internal savings transfers must not change the total amount of funds');
+  await page.evaluate(() => {
+    state.transactions = state.transactions.filter(item => item.id !== 'test-internal-savings-transfer');
+    renderSavings();
+  });
   const downloadPromise = page.waitForEvent('download');
   await page.locator('#financeExport').click();
   const download = await downloadPromise;
