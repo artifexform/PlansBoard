@@ -23,6 +23,9 @@ try {
   }
 
   await page.locator('#homeLogo').click();
+  await page.locator('#lifeNavigatorTitle').waitFor({ state: 'visible' });
+  if (await page.locator('#lifeNavStats .life-nav-stat').count() !== 3) throw new Error('Life navigator summary is missing its three indicators');
+  if (await page.locator('#lifeNavGoalCount').count() !== 1) throw new Error('Life navigator goal count is missing');
   await page.locator('#quickCaptureForm').waitFor({ state: 'visible' });
   const task = `Проверка быстрого захвата ${Date.now()}`;
   await page.locator('#quickCaptureInput').fill(task);
