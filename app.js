@@ -2895,10 +2895,11 @@ document.getElementById('headerQuickNoteForm')?.addEventListener('submit',event=
  event.preventDefault();
  const input=document.getElementById('headerQuickNoteText'),textValue=input.value.trim();
  if(!textValue)return;
- const note={text:textValue,date:localISODate(),type:'idea'};
- state.notes.push(note);
- if(!save()){state.notes.pop();return}
- renderNotes();renderDashboardSummary();input.value='';headerNotesDialog.close();toast('Заметка сохранена');
+ const entry={id:'journal-note-'+Date.now(),mood:'Заметка',energy:null,text:textValue,date:new Date().toLocaleDateString('ru-RU'),createdAt:Date.now(),wheelScores:{...(state.wheelScores||{})}};
+ state.journal ||= [];
+ state.journal.unshift(entry);
+ if(!save()){state.journal=state.journal.filter(item=>item!==entry);return}
+ renderJournal();renderDashboardSummary();input.value='';headerNotesDialog.close();toast('Запись добавлена в дневник');
 });
 document.getElementById('headerQuickExpenseForm')?.addEventListener('submit',event=>{
  event.preventDefault();
