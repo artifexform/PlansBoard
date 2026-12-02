@@ -77,6 +77,15 @@ try {
 
   await page.locator('.sidebar-navigation .nav button[data-page="tasks"]').click();
   await page.locator('#page-tasks').waitFor({ state: 'visible' });
+  const datedTask = 'Проверка срока и приоритета';
+  const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  await page.locator('#taskHubInput').fill(datedTask);
+  await page.locator('#taskHubDueDate').fill(tomorrow);
+  await page.locator('#taskHubPriority').selectOption('urgent');
+  await page.locator('#taskHubForm button[type="submit"]').click();
+  await page.waitForFunction(title => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').quickTasks?.some(item => item.title === title && item.priority === 'urgent' && item.dueDate), datedTask);
+  const datedRow = page.locator('.task-hub-row').filter({ hasText: datedTask });
+  if ((await datedRow.locator('.task-hub-priority').textContent()).trim() !== 'Срочно') throw new Error('Task priority is not shown in the task list');
   const taskRow = page.locator('.task-hub-row').filter({ hasText: task });
   await taskRow.waitFor({ state: 'visible' });
   await page.locator('[data-task-filter="all"]').click();
