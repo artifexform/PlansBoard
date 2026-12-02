@@ -72,7 +72,48 @@ const DEFAULT_PROJECTS={
 const initial={genealogyVersion:2,genealogy:structuredClone(DEFAULT_GENEALOGY),innerCore:structuredClone(DEFAULT_INNER_CORE),relationships:structuredClone(DEFAULT_RELATIONSHIPS),health:structuredClone(DEFAULT_HEALTH),projects:structuredClone(DEFAULT_PROJECTS),branches:[],events:[],notes:[],wishes:[],journal:[],transactions:[],financeConfig:{openingBalance:0},done:[]};
 let state=load(),activeModal=null,scale=Number(state.uiSettings?.mapScale)||.72,tx=Number(state.uiSettings?.mapX)||0,ty=Number(state.uiSettings?.mapY)||0;
 let cbrRates={RUB:1},cbrRateDate="",financeDisplayCurrency=state.financeConfig?.displayCurrency||"RUB",lastTransactionCurrency="RUB";
+
 state.financeConfig ||= {openingBalance:0};state.financeConfig.savingsPots ||= [];state.financeConfig.savingsMoves ||= [];
+const VEHICLE_MONTH_FIX_BACKUP_KEY='milana_life_space_vehicle_month_fix_backup_20261202';
+function repairVehiclePurchaseMonth(){
+ const legacy=state.financeConfig?.legacy2026;
+ const legacyTargets=(Array.isArray(legacy?.expenses)?legacy.expenses:[]).filter(item=>
+  /машин|автомобил/i.test(String(item.category||''))&&
+  Number(item.total)===570000&&Array.isArray(item.months)&&item.months.length===12&&
+  Number(item.months[11])===570000&&Number(item.months[1])===0
+ );
+ const transactionTargets=(Array.isArray(state.transactions)?state.transactions:[]).filter(item=>
+  String(item.date||'').startsWith('2026-12-')&&
+  /машин|автомобил/i.test(String(item.category||''))&&
+  Number(item.amount)===570000&&Number(item.rateToRub||1)===1&&
+  String(item.currency||'RUB').toUpperCase()==='RUB'&&
+  item.type!=='income'&&item.kind!=='Доход'
+ );
+ if(!legacyTargets.length&&!transactionTargets.length)return false;
+ try{
+  if(!localStorage.getItem(VEHICLE_MONTH_FIX_BACKUP_KEY)){
+   setLocalStorageSafely(VEHICLE_MONTH_FIX_BACKUP_KEY,JSON.stringify({
+    savedAt:Date.now(),financeConfig:structuredClone(state.financeConfig||{}),
+    transactions:structuredClone(state.transactions||[])
+   }));
+  }
+ }catch(error){
+  console.warn('Vehicle month correction skipped: finance backup could not be saved',error);
+  return false;
+ }
+ legacyTargets.forEach(item=>{item.months[11]=0;item.months[1]=570000;});
+ transactionTargets.forEach(item=>{
+  item.date='2026-02-01';
+  item.datePrecision='month';
+  item.fundingSource='Остаток предыдущего года (2025)';
+  const note='Покупка автомобиля — февраль 2026; день месяца не уточнён. Источник средств: остаток 2025.';
+  item.comment=item.comment?String(item.comment)+' · '+note:note;
+ });
+ state.financeConfig.vehiclePurchaseMonthFixVersion=1;
+ return true;
+}
+const vehiclePurchaseMonthFixed=repairVehiclePurchaseMonth();
+
 function normalizeState(x){
  if(!x||!Array.isArray(x.branches))return null;
  if(Number(x.genealogyVersion || 0) < 2){x.genealogy=structuredClone(DEFAULT_GENEALOGY);x.genealogyVersion=2;}else{x.genealogy=x.genealogy&&typeof x.genealogy==='object'?x.genealogy:structuredClone(DEFAULT_GENEALOGY);}
@@ -2653,7 +2694,7 @@ document.getElementById('fileInput').onchange=async e=>{
  }catch(err){console.error('LIFE SPACE import error',err);toast('Не удалось прочитать резервную копию')}
  finally{e.target.value=''}
 };
-if(ensureTaskIds())save();
+if(ensureTaskIds()||vehiclePurchaseMonthFixed)save();
 renderAll();
 if(ONE_PAGE_MODE){
  renderTasks();renderEvents();renderArchive();renderProjects();renderRelationships();renderHealth();renderInnerCore();renderGenealogy();drawMap();renderJournal();
