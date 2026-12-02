@@ -809,8 +809,32 @@ function renderSmartFocus(){
  const caption=document.getElementById('smartFocusCaption');if(caption)caption.textContent=items.length+' приоритетных задач · ручные дела, ближайшие события и стратегические шаги';
 }
 
+
+function renderWeekAgenda(){
+ const host=document.getElementById('overviewWeekList');if(!host)return;
+ const now=new Date(),todayStart=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
+ const rows=(state.events||[]).map((event,index)=>{
+  const raw=event.start||event.date||'',date=smartItemDate(raw);
+  if(!date)return null;
+  const dayStart=new Date(date.getFullYear(),date.getMonth(),date.getDate()).getTime();
+  const dayOffset=Math.round((dayStart-todayStart)/86400000);
+  if(dayOffset<0||dayOffset>6)return null;
+  const time=String(raw).match(/T(\\d{2}:\\d{2})/)?.[1]||'';
+  return {event,index,date,dayOffset,time,stamp:date.getTime()};
+ }).filter(Boolean).sort((a,b)=>a.stamp-b.stamp||a.time.localeCompare(b.time));
+ if(!rows.length){
+  host.innerHTML='<div class="overview-week-empty">На ближайшие 7 дней событий пока нет. Добавь встречу, запись или важную дату.</div>';
+  return;
+ }
+ host.innerHTML=rows.map(row=>{
+  const label=row.dayOffset===0?'Сегодня':row.dayOffset===1?'Завтра':row.date.toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short'});
+  return '<article class="overview-week-item"><div class="overview-week-date"><b>'+esc(label)+'</b><small>'+esc(row.time||'В течение дня')+'</small></div><div class="overview-week-copy"><b>'+esc(row.event.title||'Событие')+'</b>'+(row.event.detail?'<small>'+esc(row.event.detail)+'</small>':'')+'</div></article>';
+ }).join('');
+}
+
 function renderOverview(){
  renderSmartFocus();
+ renderWeekAgenda();
  renderLifeOverviewDashboard();
  renderGoalsPreviewEarly();
  if(document.getElementById('overviewLifeWheel')){renderLifeMapWheel('', 'overviewLifeWheel');const bs=(state.branches||[]).filter(b=>!b.archived),total=bs.reduce((n,b)=>n+b.items.length,0),done=bs.reduce((n,b)=>n+b.items.filter(i=>i.done).length,0),pct=total?Math.round(done/total*100):0;const t=document.getElementById('overviewWheelTasks'),a=document.getElementById('overviewWheelActive'),bar=document.getElementById('overviewWheelProgress'),label=document.getElementById('overviewWheelProgressLabel');if(t)t.textContent=done+'/'+total;if(a)a.textContent=bs.length;if(bar)bar.style.width=pct+'%';if(label)label.textContent='Общий прогресс целей — '+pct+'%';}const all=allItems(),doneAll=all.filter(x=>x.done).length,overall=all.length?Math.round(doneAll/all.length*100):0;const pctEl=document.getElementById('overallPct'),barEl=document.getElementById('overallBar'),countEl=document.getElementById('taskCount'),doneEl=document.getElementById('doneCount');if(pctEl)pctEl.textContent=overall+'%';if(barEl)barEl.style.width=overall+'%';if(countEl)countEl.textContent=all.length+' задач';if(doneEl)doneEl.textContent=doneAll+' выполнено';const ob=document.getElementById('overviewBalance');if(ob){const fy=String(new Date().getFullYear()),baseline=financeYearBaseline(fy),txs=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(fy+'-')),net=txs.reduce((sum,t)=>sum+((t.type==='income'||t.kind==='Доход')?1:-1)*rubValue(t),0),base=baseline.openingBalance+baseline.income-baseline.expense,saved=(state.financeConfig?.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0);ob.textContent=money(base+net-saved)}
