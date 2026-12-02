@@ -9,6 +9,13 @@ page.on('pageerror', error => errors.push(error.message));
 try {
   await page.addInitScript(() => {
     if (!localStorage.getItem('milana_life_space_v2')) localStorage.setItem('milana_life_space_v2', JSON.stringify({
+      genealogyVersion: 2,
+      genealogy: { me: { name: 'Тестовый профиль' }, parents: [], paternal: [], maternal: [], unconfirmed: [], lazarevBranch: [], dna: {} },
+      about: { careerProfile: 'Сохранённый профиль' },
+      health: { medicalArchive: [{ type: 'Тест', items: ['Запись сохранена'], date: '2026-12-01' }] },
+      financeConfig: { openingBalance: 12345 },
+      transactions: [{ id: 'test-transaction', type: 'income', amount: 500, category: 'Тест', date: '2026-12-01' }],
+      wishes: ['Тестовое желание'],
       branches: [{ id: 'test-goal', title: 'Проверочная цель', sphere: 'career', items: [{ title: 'Этап цели', done: false, subtasks: [{ title: 'Подзадача цели', done: false }] }] }],
       projects: { active: [{ id: 'test-project', name: 'Проверочный проект', nextStep: 'Проверить следующий шаг' }] }
     }));
@@ -129,7 +136,7 @@ try {
   await page.locator('#page-overview').waitFor({ state: 'visible' });
   await page.locator('#overviewWeekList').getByText(event).waitFor({ state: 'visible' });
   const persisted = await page.evaluate(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}'));
-  if (!persisted.lifeNavigator?.city || !persisted.projects?.active?.[0]?.nextStepDone || !(persisted.quickTasks || []).some(item => item.title === task && item.done)) throw new Error('Saved city or completed tasks were not retained after reload');
+  if (!persisted.lifeNavigator?.city || !persisted.projects?.active?.[0]?.nextStepDone || !(persisted.quickTasks || []).some(item => item.title === task && item.done) || persisted.about?.careerProfile !== 'Сохранённый профиль' || persisted.genealogy?.me?.name !== 'Тестовый профиль' || persisted.financeConfig?.openingBalance !== 12345 || !persisted.health?.medicalArchive?.length || !persisted.wishes?.includes('Тестовое желание')) throw new Error('Existing personal records or completed tasks were not retained after reload');
 
   await page.setViewportSize({ width: 390, height: 844 });
   const mobile = await page.locator('.sidebar-navigation').evaluate(el => ({
