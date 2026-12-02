@@ -2011,6 +2011,7 @@ main{min-width:0!important}
 .crumb{display:none!important}
 .top-actions .profile-data-action{display:none!important}
 #page-overview .compact-quick-capture,#page-overview .overview-shortcuts{display:none!important}
+#page-overview #legacy-smartFocusBlock{display:none!important}
 #page-overview .overview-week-card{margin-bottom:18px}
 #page-overview .compact-focus{margin-bottom:18px}
 #page-overview .dashboard-summary-grid{margin-top:0}
