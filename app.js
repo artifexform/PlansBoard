@@ -462,7 +462,8 @@ function handleQuickCapture(text,type){
  }else if(type==='event'){
   state.events ||= [];
   collection=state.events;
-  item={id:'ev'+now,title:value,detail:'',date,start:new Date().toISOString().slice(0,16)};
+  const localStart=date+'T'+String(new Date().getHours()).padStart(2,'0')+':'+String(new Date().getMinutes()).padStart(2,'0');
+  item={id:'ev'+now,title:value,detail:'',date,start:localStart};
  }else{
   toast('Неизвестный тип быстрого добавления');
   return false;
