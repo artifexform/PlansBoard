@@ -484,7 +484,7 @@ document.getElementById('smartQuickTaskForm')?.addEventListener('submit',e=>{
  e.preventDefault();
  const input=document.getElementById('smartQuickTaskInput'),title=input?.value.trim();if(!title)return;
  state.quickTasks ||= [];
- const item={id:'qt'+Date.now(),title,done:false,isPinned:false,createdAt:Date.now(),dueDate:localISODate(),priority:'normal'};
+ const item={id:'qt'+Date.now(),title,done:false,isPinned:false,createdAt:Date.now(),dueDate:'',priority:'normal'};
  state.quickTasks.push(item);
  if(!save()){state.quickTasks=state.quickTasks.filter(row=>row!==item);return}
  input.value='';renderSmartFocus();toast('Добавлено в планы на день');
