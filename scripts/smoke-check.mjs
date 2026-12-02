@@ -42,6 +42,10 @@ for (const token of ['function ensureTaskIds()', 'function taskRelationForRef(',
   assert.ok(js.includes(token), 'Unified goal, project, task and event relationship missing: ' + token);
 }
 assert.ok(js.includes('Порядок: просроченные') && js.includes('function renderSmartFocus()'), 'Life navigator priority explanation is missing');
+assert.ok(js.includes('manualScores=Object.fromEntries(LIFE_AREAS.map'), 'Manual balance-wheel history must be stored separately from calculated scores');
+assert.ok(js.includes("const range=row.querySelector('[data-sphere-score]');if(range)range.value=String(score)"), 'Wheel rating buttons must synchronize the range slider');
+assert.ok(js.includes('renderLifeWheelHistory();if(document.getElementById(\'financeIncome\'))renderFinance()'), 'Wheel history must refresh after saves');
+
 assert.ok(js.includes("['В архиве',archived]"), 'Archive totals must not mix completed task counts with archived goals');
 assert.ok(!js.includes('<span>Цель: ${esc(goalText(p))}</span>'), 'Project goal label must not be duplicated');
 assert.ok(css.includes('.task-hub-plan-event') && css.includes('.event-detail-relation'), 'Task/event relationship styles are missing');
