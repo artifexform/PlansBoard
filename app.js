@@ -383,9 +383,7 @@ function openSectionModal(p,target){
  const content=document.getElementById('sectionModalContent');
  const title=document.getElementById('sectionModalTitle');
  if(!dialog||!content||!target)return;
- const profileDialog=document.getElementById('headerProfileDialog');
- if(profileDialog?.open)profileDialog.close();
- if(dialog.open)closeSectionModal();else restoreSectionModalPage();
+  if(dialog.open)closeSectionModal();else restoreSectionModalPage();
  sectionModalPage=target;
  sectionModalPlaceholder=document.createComment('section modal placeholder');
  target.parentNode.insertBefore(sectionModalPlaceholder,target);
@@ -471,7 +469,6 @@ document.getElementById('genealogyFamilyContent')?.addEventListener('click',even
  if(save())toast('Информация о родственнике сохранена');
 });
 document.getElementById('genealogyHealthReveal')?.addEventListener('click',()=>{genealogyHealthRevealed=!genealogyHealthRevealed;renderGenealogy()});
-const headerQuickAddDialog=document.getElementById('headerQuickAddDialog');
 document.getElementById('quickAdd')?.addEventListener('click',()=>{
  const value=window.prompt('Что нужно добавить в планы?');
  if(value&&value.trim())handleQuickCapture(value.trim(),'task');
@@ -2700,16 +2697,6 @@ document.getElementById('headerNotesBtn')?.addEventListener('click',()=>goto('jo
 document.getElementById('headerExpenseBtn')?.addEventListener('click',()=>{
  goto('finance');
  requestAnimationFrame(()=>document.getElementById('financeAmount')?.focus());
-});
-document.getElementById('headerQuickNoteForm')?.addEventListener('submit',event=>{
- event.preventDefault();
- const input=document.getElementById('headerQuickNoteText'),textValue=input.value.trim();
- if(!textValue)return;
- const entry={id:'journal-note-'+Date.now(),mood:'Заметка',energy:null,text:textValue,date:new Date().toLocaleDateString('ru-RU'),createdAt:Date.now(),wheelScores:{...(state.wheelScores||{})}};
- state.journal ||= [];
- state.journal.unshift(entry);
- if(!save()){state.journal=state.journal.filter(item=>item!==entry);return}
- renderJournal();renderDashboardSummary();input.value='';headerNotesDialog.close();toast('Запись добавлена в дневник');
 });
 requestAnimationFrame(()=>restoreScrollForPage(rememberedPage));
 
