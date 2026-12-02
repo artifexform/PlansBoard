@@ -14,12 +14,14 @@ assert.deepEqual([...new Set(duplicates)], [], 'HTML must not contain duplicate 
 const pages = new Set([...html.matchAll(/<section\b[^>]*class="page[^"]*"[^>]*\bid="page-([^"]+)"/g)].map(match => match[1]));
 const navPages = [...html.matchAll(/\bdata-page="([^"]+)"/g)].map(match => match[1]);
 for (const page of navPages) assert.ok(pages.has(page), 'Navigation points to missing page: ' + page);
-assert.deepEqual(navPages, ['overview','map','projects','tasks','calendar','finance','journal'], 'Primary navigation must follow the daily life workflow');
-for (const page of ['tasks','projects','wishes','health','relationships','inner','stats','archive']) assert.ok(html.includes('data-goto="' + page + '"'), 'Secondary tool must be reachable from the overview: ' + page);
+assert.deepEqual(navPages, ['overview','map','calendar','finance','notes','journal','about'], 'Primary navigation must follow the requested seven-item menu');
+for (const page of ['projects','relationships','health','inner']) assert.ok(html.includes('data-about="' + page + '"'), 'About tab missing: ' + page);
+for (const page of ['wishes','stats','archive']) assert.ok(html.includes('id="page-' + page + '"'), 'Hidden secondary section must be preserved: ' + page);
+assert.ok(html.includes('id="aboutExtraPanels"') && js.includes('function embedAboutSections()'), 'About must host the preserved sections as tabs');
 assert.ok(js.includes("if(interactive&&interactive!==b)return") && js.includes("goto(b.dataset.goto)"), 'Button shortcuts must navigate when their own button is clicked');
 assert.ok(js.includes("if(p==='map'){drawMap();activateMapTab('mindmap')}") && js.includes("if(active)x.setAttribute('aria-current','page')"), 'Mind Map navigation and active-page accessibility must remain consistent');
 assert.ok(html.includes('class="life-workflow"') && html.includes('Цель, которую реализует проект'), 'Overview and project page must explain the goal-to-result workflow');
-assert.ok(html.includes('id="lifeOverviewTotals"') && html.includes('id="overviewSphereCards"') && html.includes('id="lifeOverviewFeed"') && js.includes('function renderLifeOverviewDashboard()'), 'Life-by-sphere overview dashboard must have its live data targets');
+assert.ok(html.includes('id="legacy-lifeOverviewTotals"') && html.includes('id="legacy-overviewSphereCards"') && html.includes('id="legacy-lifeOverviewFeed"') && html.includes('id="overviewLegacyBlocks"') && js.includes('function renderLifeOverviewDashboard()'), 'Removed overview blocks must remain in the legacy template and renderer');
 assert.ok(js.includes('function goalDisplayTitle(') && !js.includes("replace(/^.{1,3}/,''))"), 'Goal titles must not lose their first characters when no emoji prefix exists');
 assert.ok(html.includes('overview-toolbox-group-label') && html.includes('Планировать') && html.includes('Забота о себе') && html.includes('Обзор и завершение'), 'Secondary tools must be grouped into understandable categories');
 
@@ -27,9 +29,9 @@ assert.ok(html.includes('overview-toolbox-group-label') && html.includes('Пла
 for (const id of ['page-overview','page-tasks','page-calendar','page-finance','page-map']) {
   assert.ok(html.includes('id="' + id + '"'), 'Required page missing: ' + id);
 }
-for (const id of ['lifeNavigatorTitle','lifeNavStats','lifeNavTaskCount','lifeNavEventCount','lifeNavGoalCount']) assert.ok(html.includes('id="' + id + '"'), 'Life navigator summary missing: ' + id);
+for (const id of ['smartTodayDate','smartWeatherTemp','smartMoonPhase','smartFocusList','overviewWeekList','quickCaptureForm','quickCaptureInput','quickCaptureType']) assert.ok(html.includes('id="' + id + '"'), 'Compact overview control missing: ' + id);
 assert.ok(js.includes('function renderLifeNavigatorSummary()'), 'Life navigator summary renderer missing');
-assert.ok(html.includes('id="onboardingStart"') && js.includes('function renderOnboardingStart()'), 'First-run guidance is missing');
+assert.ok(html.includes('id="legacy-onboardingStart"') && js.includes('function renderOnboardingStart()'), 'First-run guidance must remain in the legacy overview template');
 assert.ok(html.includes('id="healthPracticeForm"') && js.includes('function renderHealthPractices(host)'), 'User-managed health practices are missing');
 assert.ok(html.includes('id="healthVitaminForm"') && html.includes('id="healthFoodForm"') && html.includes('id="healthProbioticForm"'), 'User-managed health notes are missing');
 for (const id of ['taskHubForm','taskHubInput','taskHubDueDate','taskHubPriority','taskHubList','taskHubSearch','taskHubSummary']) {
@@ -77,9 +79,9 @@ assert.ok(js.includes('window.lifeSpaceActions.deleteGoal=deleteGoalWithConfirma
 assert.ok(js.includes('function populateFinanceYearOptions(selectedYear)') && js.includes('state.transactions||[]).forEach(t=>{const year=String(t.date||\'\').slice(0,4)'), 'Finance year selector must include the current year and saved transaction years');
 assert.ok(css.includes('.task-hub-row') && css.includes('@media(max-width:620px)'), 'Responsive task hub styles missing');
 assert.ok(css.includes('.sidebar-navigation{display:flex;flex-direction:row') && css.includes('overflow-x:auto'), 'Mobile seven-item navigation must remain horizontal and scroll-safe');
-assert.ok(html.includes('<script src="app.js?v=life-20261202-18" defer></script>'), 'Versioned app script must load after document parsing');
-assert.ok(html.includes('href="style.css?v=life-20261202-18"'), 'Stylesheet URL must be versioned to avoid stale browser caches');
-assert.ok(serviceWorker.includes("const CACHE_NAME = 'life-os-v23'"), 'Service worker cache version must change when app assets change');
+assert.ok(html.includes('<script src="app.js?v=life-20261202-19" defer></script>'), 'Versioned app script must load after document parsing');
+assert.ok(html.includes('href="style.css?v=life-20261202-19"'), 'Stylesheet URL must be versioned to avoid stale browser caches');
+assert.ok(serviceWorker.includes("const CACHE_NAME = 'life-os-v24'"), 'Service worker cache version must change when app assets change');
 assert.equal(manifest.short_name, 'Навигатор', 'PWA manifest must use the Russian app name');
 assert.equal(manifest.theme_color, '#f8f3ed', 'PWA theme color must match the app');
 assert.ok(serviceWorker.includes("fetch(request, { cache: 'no-cache' })") && serviceWorker.includes("const isCoreAsset"), 'Core app assets must refresh from the network and fall back to cache offline');

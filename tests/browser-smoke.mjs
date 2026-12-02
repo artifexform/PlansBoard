@@ -45,7 +45,7 @@ try {
   if (count !== 7) throw new Error(`Expected 7 navigation links, found ${count}`);
 
   const targets = await nav.evaluateAll(buttons => buttons.map(button => button.dataset.page));
-  const expectedPrimary = ['overview','map','projects','tasks','calendar','finance','journal'];
+  const expectedPrimary = ['overview','map','calendar','finance','notes','journal','about'];
   if (JSON.stringify(targets) !== JSON.stringify(expectedPrimary)) throw new Error(`Primary navigation order is incorrect: ${JSON.stringify(targets)}`);
   for (const target of targets) {
     await page.locator(`.sidebar-navigation .nav button[data-page="${target}"]`).first().click();
@@ -55,23 +55,22 @@ try {
   }
 
   await page.locator('#homeLogo').click();
-  for (const target of ['tasks','projects','wishes','health','relationships','inner','stats','archive','notes','about']) {
-    await page.locator(`.overview-toolbox-grid button[data-goto="${target}"]`).click();
-    await page.locator(`#page-${target}`).waitFor({ state: 'visible' });
-    if (await page.locator('.page.active').count() !== 1) throw new Error(`Secondary tool did not open a single page: ${target}`);
-    await page.locator('#homeLogo').click();
+  for (const target of ['projects','relationships','health','inner','genealogy']) {
+    await page.locator(`#aboutTabs button[data-about="${target}"]`).click();
+    await page.locator(`#about-${target}`).waitFor({ state: 'visible' });
+    if (await page.locator('.page.active').count() !== 1 || !(await page.locator('#page-about').isVisible())) throw new Error(`About tab did not open inside the profile: ${target}`);
   }
 
   await page.locator('.sidebar-navigation .nav button[data-page="finance"]').click();
   await page.locator('#financeHistory [data-year-toggle="2026"]').waitFor({ state: 'visible' });
 
   await page.locator('#homeLogo').click();
-  await page.locator('.overview-toolbox-grid button[data-goto="about"]').click();
+  await page.locator('.sidebar-navigation .nav button[data-page="about"]').click();
   const savedProfile = await page.locator('[data-about-field="careerProfile"]').inputValue();
   if (savedProfile !== 'Сохранённый профиль') throw new Error('Existing profile text was not restored into the editable profile');
 
   await page.locator('#homeLogo').click();
-  await page.locator('[data-goto="health"]').click();
+  await page.locator('#aboutTabs button[data-about="health"]').click();
   await page.locator('#page-health').waitFor({ state: 'visible' });
   await page.locator('[data-health-tab="vitamins"]').click();
   await page.locator('#healthVitaminName').fill('Тестовая добавка');
@@ -134,10 +133,10 @@ try {
   await page.locator('#smartFocusList').waitFor({ state: 'visible' });
   await projectFocusRow.locator('input[type="checkbox"]').click();
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').projects?.active?.some(project => project.id === 'test-project' && project.nextStepDone === true));
-  const activeTaskCount = await page.locator('#lifeNavTaskCount').textContent();
-  if (activeTaskCount.trim() !== '3') throw new Error('Overview task count should include quick tasks, goal tasks and subtasks, but exclude the completed project step');
+  const focusCount = await page.locator('#smartFocusList .smart-focus-item').count();
+  if (focusCount > 3) throw new Error('Daily focus must show no more than three priority tasks');
 
-  await page.locator('.overview-toolbox-grid button[data-goto="tasks"]').click();
+  await page.locator('.smart-focus-footer button[data-goto="tasks"]').click();
   await page.locator('#page-tasks').waitFor({ state: 'visible' });
   const datedTask = 'Проверка срока и приоритета';
   const tomorrow = await localDate(1);
@@ -182,7 +181,7 @@ try {
   });
 
   await page.locator('#homeLogo').click();
-  await page.locator('[data-goto="projects"]').click();
+  await page.locator('#aboutTabs button[data-about="projects"]').click();
   const linkedProject = page.locator('#activeProjectsList .project-card').filter({ hasText: 'Проверочный проект' });
   const linkedProjectText = await linkedProject.locator('.project-linked-goal').textContent();
   if (!linkedProjectText.includes('Жизненная сфера:') || !linkedProjectText.includes('Проверочная цель')) throw new Error('Project card should show its life-sphere and goal relationship without duplicate labels');
