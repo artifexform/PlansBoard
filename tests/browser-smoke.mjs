@@ -199,9 +199,10 @@ try {
   await eventPreviewRow.locator('[data-week-event-edit]').waitFor({ state: 'visible' });
 
   const quickCaptureExpenseComment = `Проверка расхода ${Date.now()}`;
-  await page.locator('#quickCaptureInput').fill(quickCaptureExpenseComment);
-  await page.locator('#quickCaptureType').selectOption('expense');
-  await page.locator('#quickCaptureForm button[type="submit"]').click();
+  await page.locator('#quickAdd').click();
+  await page.locator('#headerQuickAddText').fill(quickCaptureExpenseComment);
+  await page.locator('#headerQuickAddType').selectOption('expense');
+  await page.locator('#headerQuickAddForm button[type="submit"]').click();
   await page.locator('#page-finance').waitFor({ state: 'visible' });
   await page.waitForFunction(comment => document.getElementById('financeComment')?.value === comment, quickCaptureExpenseComment);
   await page.evaluate(() => window.goto('overview'));
