@@ -1311,31 +1311,7 @@ function setLifeAreaScore(id,value){
  renderOverview();
 }
 
-function renderLifeOverviewDashboard(){
- // This legacy 8-sphere feed is retained only as a callable utility for older imports; it is never mounted on the compact overview.
-
- const total=document.getElementById('lifeOverviewTotals'),cards=document.getElementById('overviewSphereCards');if(!total||!cards)return;
- const all=state.branches||[],activeTasks=collectTaskHubItems().filter(row=>!row.task.done).length;
- const active=all.filter(b=>!b.archived&&!lifeBranchCompleted(b)).length,wishes=(state.wishes||[]).length,archived=all.filter(b=>b.archived||lifeBranchCompleted(b)).length;
- total.innerHTML=[['Активные цели',active],['Активные задачи',activeTasks],['Желания',wishes],['В архиве',archived]].map(([l,v])=>'<div class="life-overview-total"><b>'+v+'</b><span>'+l+'</span></div>').join('');
- cards.innerHTML=LIFE_AREAS.map(a=>{
-  const bs=all.filter(b=>areaForBranch(b)===a.id&&!b.archived&&!lifeBranchCompleted(b)),ws=(state.wishes||[]).filter(w=>wishAreaFor(w)===a.id);
-  const its=all.filter(b=>areaForBranch(b)===a.id).flatMap(b=>(b.items||[]).flatMap(it=>[it,...(it.subtasks||[])])),d=its.filter(x=>x.done).length;
-  const score=Number(computedLifeScores().find(x=>x.id===a.id)?.score||5);
-  return '<button type="button" class="life-overview-sphere" data-overview-sphere="'+a.id+'"><span class="life-overview-sphere-top"><b>'+a.name+'</b><strong>'+score.toFixed(1)+'/10</strong></span><small>'+bs.length+' целей · '+ws.length+' желаний · '+d+'/'+its.length+' шагов</small><i><em style="width:'+(its.length?Math.round(d/its.length*100):0)+'%"></em></i></button>';
- }).join('');
- cards.querySelectorAll('[data-overview-sphere]').forEach(b=>b.onclick=()=>{goto('map');setTimeout(()=>document.getElementById('life-area-'+b.dataset.overviewSphere)?.scrollIntoView({behavior:'smooth',block:'start'}),80)});
- const feed=document.getElementById('lifeOverviewFeed');
- if(feed){
-  const entries=[];
-  LIFE_AREAS.forEach(a=>{
-   all.filter(b=>areaForBranch(b)===a.id&&!b.archived&&!lifeBranchCompleted(b)).forEach(b=>entries.push({sphere:a.name,type:'ЦЕЛЬ',title:cleanGoalTitle(b.title),area:a.id}));
-   (state.wishes||[]).filter(w=>wishAreaFor(w)===a.id).forEach(w=>entries.push({sphere:a.name,type:'ЖЕЛАНИЕ',title:w,area:a.id}));
-  });
-  feed.innerHTML='<div class="life-overview-feed-title"><b>Цели и желания по всем сферам</b><span>'+entries.length+' записей</span></div>'+(entries.length?entries.map(e=>'<button type="button" class="life-overview-feed-item" data-feed-area="'+e.area+'"><span class="life-overview-feed-type">'+e.type+'</span><span class="life-overview-feed-name">'+esc(e.title)+'</span><small>'+e.sphere+'</small></button>').join(''):'<p class="muted small">Пока нет целей и желаний. Добавь их в подходящей сфере.</p>');
-  feed.querySelectorAll('[data-feed-area]').forEach(b=>b.onclick=()=>{goto('map');setTimeout(()=>document.getElementById('life-area-'+b.dataset.feedArea)?.scrollIntoView({behavior:'smooth',block:'start'}),80)});
- }
-}
+/* Legacy 8-sphere overview feed removed. Full life balance is available in its dedicated modal. */
 function renderLifeWheelHistory(){
  const host=document.getElementById('lifeWheelHistory');if(!host)return;
  const rows=(state.wheelHistory||[]).slice(-12).reverse();
@@ -1434,45 +1410,7 @@ function renderLifeMapWheel(selected,targetId='lifeMapWheel'){
  const details=document.getElementById('overviewWheelDetails');
  if(details){const diary=lifeDiaryScore(),fin=lifeFinanceScore();details.innerHTML=`<div class="overview-wheel-stat"><b>${calculated.reduce((n,a)=>n+a.goal.done,0)}/${calculated.reduce((n,a)=>n+a.goal.total,0)}</b><span>задач выполнено</span></div><div class="overview-wheel-stat"><b>${state.branches.filter(b=>!b.archived).length}</b><span>активных целей</span></div><div class="overview-wheel-stat"><b>${diary===null?'Нет записей':diary.toFixed(1).replace('.',',')+'/10'}</b><span>самочувствие · дневник</span></div><div class="overview-wheel-stat"><b>${fin===null?'Нет данных':fin.toFixed(1).replace('.',',')+'/10'}</b><span>финансовая устойчивость</span></div><small>Личные оценки выставляются вручную. Задачи, дневник и финансы используются только в отдельных показателях.</small><button type="button" class="btn" data-goto="map">Открыть все сферы и цели</button>`;}
 }
-function renderMapCompactBase(){
- const host=document.getElementById('lifeMapAreas');if(!host)return;
- const areas=LIFE_AREAS,selected=state.uiSettings?.selectedLifeArea||'';
- state.uiSettings ||= {};state.uiSettings.expandedLifeGoals ||= [];
- renderLifeMapWheel(selected);
- host.innerHTML=areas.map(area=>{
-  const allAreaGoals=(state.branches||[]).filter(b=>areaForBranch(b)===area.id);
-  const active=allAreaGoals.filter(b=>!b.archived&&!lifeBranchCompleted(b));
-  const allItems=allAreaGoals.flatMap(b=>(b.items||[]).flatMap(it=>[it,...(it.subtasks||[])]));
-  const completed=allItems.filter(x=>x.done).length,total=allItems.length;
-  const score=Math.max(1,Math.min(10,Number(state.wheelScores?.[area.id]??5)));
-  const wishes=(state.wishes||[]).map((w,i)=>({w,i})).filter(x=>wishAreaFor(x.w)===area.id);
-  const wishMarkup=wishes.map(x=>'<div class="life-wish-row"><button type="button" data-life-open-wish="'+x.i+'">♡ '+esc(x.w)+'</button><select data-life-wish-area="'+x.i+'" aria-label="Сфера желания">'+areas.map(a=>'<option value="'+a.id+'" '+(wishAreaFor(x.w)===a.id?'selected':'')+'>'+a.name+'</option>').join('')+'</select><button type="button" class="life-wish-remove" data-life-wish-remove="'+x.i+'" aria-label="Удалить желание">×</button></div>').join('')||'<p class="muted small">Желаний в этой сфере пока нет.</p>';
-  const goalsMarkup=active.map(branch=>{
-   const done=(branch.items||[]).reduce((n,it)=>n+(it.done?1:0)+(it.subtasks||[]).filter(x=>x.done).length,0);
-   const count=(branch.items||[]).reduce((n,it)=>n+1+(it.subtasks||[]).length,0),pct=count?Math.round(done/count*100):0;
-   const open=state.uiSettings.expandedLifeGoals.includes(branch.id);
-   const tasks=(branch.items||[]).map((item,i)=>'<label class="'+(item.done?'done':'')+'"><input type="checkbox" data-life-task="'+esc(branch.id)+':'+i+'" '+(item.done?'checked':'')+'><span>'+esc(item.title)+'</span></label>'+(item.subtasks||[]).map((sub,si)=>'<label class="'+(sub.done?'done':'')+'" style="padding-left:18px"><input type="checkbox" data-life-subtask="'+esc(branch.id)+':'+i+':'+si+'" '+(sub.done?'checked':'')+'><span>'+esc(typeof sub==='string'?sub:sub.title||'Подзадача')+'</span></label>').join('')).join('');
-   return '<article class="life-area-goal" data-goal-id="'+esc(branch.id)+'"><div class="life-area-goal-top"><b>'+esc(goalDisplayTitle(branch.title))+'</b><button type="button" class="goal-chevron-button '+(open?'expanded':'')+'" data-life-goal-toggle="'+esc(branch.id)+'" aria-expanded="'+String(open)+'" aria-label="Показать задачи">⌄</button></div><div class="life-area-meta">'+done+' из '+count+' шагов · '+pct+'%</div><div class="life-area-goal-progress"><i style="width:'+pct+'%"></i></div><div class="life-area-goal-tasks" data-life-goal-tasks="'+esc(branch.id)+'" '+(open?'':'hidden')+'>'+tasks+'<div class="life-goal-actions"><button type="button" data-life-goal-archive="'+esc(branch.id)+'">В архив</button><button type="button" data-life-goal-add-task="'+esc(branch.id)+'">＋ Задача</button></div></div></article>';
-  }).join('');
-  return '<section class="life-area-card" id="life-area-'+area.id+'" style="--area-color:'+area.color+'"><div class="life-area-head" data-life-area-select="'+area.id+'" role="button" tabindex="0" aria-expanded="false"><span class="life-area-dot" style="background:'+area.color+'"></span><span class="life-area-head-main"><h3>'+area.name+'</h3><span class="life-area-meta">'+active.length+' активных целей · '+completed+'/'+total+' шагов выполнено</span></span><span class="life-area-score">'+score.toFixed(1)+'/10</span></div><div class="life-area-goals">'+goalsMarkup+'</div><div class="life-area-create"><button type="button" data-life-add="'+area.id+'">＋ Добавить цель</button></div><section class="life-area-inner"><h4>Желания · '+wishes.length+'</h4>'+wishMarkup+'<form class="life-add-wish" data-life-wish-form="'+area.id+'"><input name="wish" maxlength="160" placeholder="Добавить желание…" required><button type="submit">＋</button></form></section></section>';
- }).join('');
- host.querySelectorAll('[data-life-add]').forEach(btn=>btn.onclick=()=>openModal('branch',null,btn.dataset.lifeAdd));
- host.querySelectorAll('[data-life-goal-toggle]').forEach(btn=>btn.onclick=()=>{const id=btn.dataset.lifeGoalToggle,panel=btn.closest('.life-area-goal').querySelector('[data-life-goal-tasks]'),open=panel.hidden;panel.hidden=!open;btn.setAttribute('aria-expanded',String(open));btn.classList.toggle('expanded',open);state.uiSettings.expandedLifeGoals=state.uiSettings.expandedLifeGoals.filter(x=>x!==id);if(open)state.uiSettings.expandedLifeGoals.push(id);save()});
- host.querySelectorAll('[data-life-task]').forEach(input=>input.onchange=()=>{const [id,i]=input.dataset.lifeTask.split(':'),b=state.branches.find(x=>x.id===id);if(!b?.items[+i])return;b.items[+i].done=input.checked;save();renderMap()});
- host.querySelectorAll('[data-life-subtask]').forEach(input=>input.onchange=()=>{const [id,i,j]=input.dataset.lifeSubtask.split(':'),sub=state.branches.find(x=>x.id===id)?.items[+i]?.subtasks?.[+j];if(!sub||typeof sub==='string')return;sub.done=input.checked;save();renderMap()});
- host.querySelectorAll('[data-life-goal-archive]').forEach(btn=>btn.onclick=()=>{const b=state.branches.find(x=>x.id===btn.dataset.lifeGoalArchive);if(b){b.archived=true;save();renderMap();renderOverview()}});
- host.querySelectorAll('[data-life-goal-restore]').forEach(btn=>btn.onclick=()=>{const b=state.branches.find(x=>x.id===btn.dataset.lifeGoalRestore);if(b){b.archived=false;b.items.forEach(it=>{it.done=false;(it.subtasks||[]).forEach(sub=>{sub.done=false})});save();renderMap();renderOverview()}});
- host.querySelectorAll('[data-life-goal-add-task]').forEach(btn=>btn.onclick=()=>{const b=state.branches.find(x=>x.id===btn.dataset.lifeGoalAddTask);if(!b)return;const title=prompt('Название новой задачи');if(!title?.trim())return;b.items.push({title:title.trim(),note:'',done:false,subtasks:[]});state.uiSettings.expandedLifeGoals=[...new Set([...(state.uiSettings.expandedLifeGoals||[]),b.id])];save();renderMap()});
- host.querySelectorAll('[data-life-wish-form]').forEach(form=>form.onsubmit=e=>{e.preventDefault();const input=form.elements.wish,w=input.value.trim();if(!w)return;state.wishes||=[];state.wishes.push(w);state.wishSphereMap||={};state.wishSphereMap[w]=form.dataset.lifeWishForm;save();renderMap();renderOverview()});
- host.querySelectorAll('[data-life-wish-area]').forEach(sel=>sel.onchange=()=>{const w=state.wishes[Number(sel.dataset.lifeWishArea)];if(!w)return;state.wishSphereMap||={};state.wishSphereMap[w]=sel.value;save();renderMap();renderOverview()});
- host.querySelectorAll('[data-life-wish-remove]').forEach(btn=>btn.onclick=()=>{const i=Number(btn.dataset.lifeWishRemove),w=state.wishes[i];if(!w)return;if(!confirm('Удалить желание «'+w+'»?'))return;state.wishes.splice(i,1);if(state.wishSphereMap)delete state.wishSphereMap[w];delete state.wishPlans[w];save();renderMap();renderOverview()});
- host.querySelectorAll('[data-life-open-wish]').forEach(btn=>btn.onclick=()=>openWishPlan(Number(btn.dataset.lifeOpenWish)));
- host.querySelectorAll('[data-life-area-select]').forEach(el=>{const select=()=>{state.uiSettings.selectedLifeArea=el.dataset.lifeAreaSelect;renderLifeMapWheel(el.dataset.lifeAreaSelect);document.querySelectorAll('.life-area-card').forEach(c=>c.classList.toggle('selected',c.id==='life-area-'+el.dataset.lifeAreaSelect))};el.onclick=select;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select()}}});
- const wheel=document.getElementById('lifeMapWheel');if(wheel)wheel.onclick=e=>{const sector=e.target.closest('[data-life-sector]');if(!sector)return;const area=sector.dataset.lifeSector,point=wheel.createSVGPoint();state.uiSettings.selectedLifeArea=area;state.uiSettings.openLifeAreaId=area;point.x=e.clientX;point.y=e.clientY;const local=point.matrixTransform(wheel.getScreenCTM().inverse()),radius=Math.hypot(local.x-280,local.y-280);setLifeAreaScore(area,Math.max(1,Math.min(10,Math.round(radius/174*10))))};
- document.getElementById('addBranch')?.addEventListener('click',()=>openModal('branch'));
- renderMindMap();
-}
-
+/* Legacy wheel-and-list map renderer removed; retained UI uses renderMindMap(). */
 function renderMindMap(){
  const host=document.getElementById('mindMapBranches');if(!host)return;
  state.uiSettings ||= {};
@@ -1531,7 +1469,11 @@ function activateMapTab(id,shouldSave=false){
 }
 document.querySelectorAll('[data-map-tab]').forEach(button=>button.addEventListener('click',()=>activateMapTab(button.dataset.mapTab,true)));
 
-function drawMap(){renderMap()}
+function drawMap(){
+ const mapDialog=document.getElementById('sectionModal');
+ const mapPage=document.getElementById('page-map');
+ if(mapDialog?.open&&mapPage&&mapPage.parentElement===document.getElementById('sectionModalContent'))renderMap();
+}
 function renderEvents(){
  renderEventTaskOptions();
  const host=document.getElementById('eventsList'),count=document.getElementById('calendarCount'),events=Array.isArray(state.events)?state.events:[];
@@ -2907,7 +2849,6 @@ requestAnimationFrame(()=>restoreScrollForPage(rememberedPage));
 
 /* Legacy life-area renderer disabled: the map now renders only the goal grid. */
 function renderMap(){
-  // renderMapCompactBase(); // old wheel-and-list renderer intentionally disabled
   renderMindMap();
 }
 
