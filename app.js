@@ -2981,7 +2981,7 @@ document.getElementById('lifeMapPageTitle')?.addEventListener('click',()=>{
 // Ensure existing clients refresh the deployed app and its service-worker cache.
 if('serviceWorker' in navigator){
  window.addEventListener('load',()=>{
-  navigator.serviceWorker.register('./sw.js?v=life-20261202-1000',{scope:'./',updateViaCache:'none'})
+  navigator.serviceWorker.register('./sw.js?v=life-20261202-1001',{scope:'./',updateViaCache:'none'})
    .then(registration=>registration.update())
    .catch(()=>{});
  });
