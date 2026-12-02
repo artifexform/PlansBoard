@@ -432,7 +432,7 @@ function renderLifeNavigator(){
  if(goalsHost)goalsHost.innerHTML=branches.length?branches.slice(0,6).map(b=>{const n=(b.items||[]).length,d=(b.items||[]).filter(x=>x.done).length,p=n?Math.round(d/n*100):0;return '<button type="button" class="life-nav-goal" data-life-goal="'+esc(b.id)+'"><b>'+esc(String(b.title||'Цель').replace(/^.{1,3}/,''))+'</b><small>'+p+'% · '+d+'/'+n+'</small></button>'}).join(''):'<div class="life-nav-empty">Добавь цели в разделе «Колесо жизни».</div>';
  if(goalsHost)goalsHost.querySelectorAll('[data-life-goal]').forEach(el=>el.addEventListener('click',()=>goto('map')));
  const eventsHost=document.getElementById('lifeNavEvents'),start=new Date(now.getFullYear(),now.getMonth(),now.getDate()),end=new Date(start);end.setDate(end.getDate()+7);
- const upcoming=(state.events||[]).map((e,i)=>({e,i,date:new Date(e.start||e.date||'')})).filter(x=>!isNaN(x.date)&&x.date>=start&&x.date<end).sort((a,b)=>a.date-b.date);
+ const upcoming=(state.events||[]).map((e,i)=>({e,i,date:smartItemDate(e.start||e.date||'')})).filter(x=>x.date&&x.date>=start&&x.date<end).sort((a,b)=>a.date-b.date);
  if(eventsHost)eventsHost.innerHTML=upcoming.length?upcoming.map(({e,i,date})=>'<div class="life-nav-event"><time>'+date.toLocaleDateString('ru-RU',{day:'2-digit',month:'short'})+'</time><div><b>'+esc(e.title||'Событие')+'</b>'+(e.detail?'<small>'+esc(e.detail)+'</small>':'')+'</div></div>').join(''):'<div class="life-nav-empty">На ближайшие 7 дней событий нет.</div>';
  const city=document.getElementById('lifeWeatherCity'),zodiac=document.getElementById('lifeZodiac');
  if(city&&state.lifeNavigator?.city)city.value=state.lifeNavigator.city;if(zodiac&&state.lifeNavigator?.zodiac)zodiac.value=state.lifeNavigator.zodiac;
@@ -1277,11 +1277,11 @@ function renderEvents(){
  if(count)count.textContent=events.length+' '+(events.length===1?'событие':events.length>=2&&events.length<=4?'события':'событий');
  if(!host)return;
  if(!events.length){host.innerHTML='<div class="empty-state muted">Пока нет событий. Добавь первое событие выше.</div>';return;}
- const rows=events.map((event,index)=>({event,index,stamp:Date.parse(event.start||event.date||'')||0})).sort((a,b)=>(a.stamp||Infinity)-(b.stamp||Infinity));
+ const rows=events.map((event,index)=>({event,index,stamp:smartItemDate(event.start||event.date||'')?.getTime()||0})).sort((a,b)=>(a.stamp||Infinity)-(b.stamp||Infinity));
  host.innerHTML=rows.map(({event,index})=>{
-  const dateValue=event.start||event.date||'';
-  const dateLabel=dateValue?esc(dateValue.replace('T',' ')):'Дата не указана';
-  const endLabel=event.end?' — '+esc(event.end.replace('T',' ')):'';
+  const dateValue=event.start||event.date||'',date=smartItemDate(dateValue),allDay=event.allDay||!String(dateValue).includes('T');
+  const dateLabel=date?esc(date.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})+(allDay?' · весь день':' · '+date.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}))):'Дата не указана';
+  const endDate=event.end?smartItemDate(event.end):null,endLabel=endDate&&!allDay?' — '+esc(endDate.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})):'';
   const detail=event.detail||event.description||event.notes||'';
   return '<article class="calendar-event-row"><button type="button" class="calendar-event-open" data-open-event="'+index+'"><span class="calendar-event-date">'+dateLabel+endLabel+'</span><b>'+esc(event.title||'Событие')+'</b>'+(detail?'<small>'+esc(detail)+'</small>':'')+'</button><button type="button" class="delete calendar-event-delete" data-delete-event="'+index+'" aria-label="Удалить событие">×</button></article>';
  }).join('');
