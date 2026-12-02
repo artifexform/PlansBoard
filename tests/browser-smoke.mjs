@@ -24,6 +24,28 @@ try {
 
   await page.locator('#homeLogo').click();
   await page.locator('#lifeNavigatorTitle').waitFor({ state: 'visible' });
+  await page.route('**/geocoding-api.open-meteo.com/**', route => route.fulfill({
+    status: 200, contentType: 'application/json',
+    body: JSON.stringify({ results: [{ name: 'Тестовый город', country: 'Тест', latitude: 55.75, longitude: 37.61, timezone: 'Europe/Moscow' }] })
+  }));
+  await page.route('**/api.open-meteo.com/**', route => route.fulfill({
+    status: 200, contentType: 'application/json',
+    body: JSON.stringify({
+      current: { temperature_2m: 18, weather_code: 0, pressure_msl: 1012 },
+      hourly: { time: [], pressure_msl: [], wind_speed_10m: [], relative_humidity_2m: [], cloud_cover: [] },
+      daily: { time: [], sunrise: [], sunset: [] }
+    })
+  }));
+  await page.route('**/api.swpc.noaa.gov/**', route => route.fulfill({
+    status: 200, contentType: 'application/json',
+    body: JSON.stringify([{ time_tag: '2026-12-02T00:00:00Z', kp_index: 2 }])
+  }));
+  await page.locator('#lifeWeatherCity').fill('Тестовый город');
+  await page.locator('#lifeWeatherForm button[type="submit"]').click();
+  await page.waitForFunction(() => {
+    const state = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}');
+    return state.lifeNavigator?.city === 'Тестовый город' && state.lifeNavigator?.timezone === 'Europe/Moscow';
+  });
   if (await page.locator('#lifeNavStats .life-nav-stat').count() !== 3) throw new Error('Life navigator summary is missing its three indicators');
   if (await page.locator('#lifeNavGoalCount').count() !== 1) throw new Error('Life navigator goal count is missing');
   await page.locator('#quickAdd').click();
