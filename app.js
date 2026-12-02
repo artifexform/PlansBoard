@@ -505,9 +505,9 @@ function goto(p){
  persistView();
  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));
  document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));
- document.getElementById('crumb').textContent='LIFE SPACE / '+({overview:'ОБЗОР',map:'КОЛЕСО ЖИЗНИ',calendar:'КАЛЕНДАРЬ',finance:'ФИНАНСЫ',notes:'ЗАМЕТКИ',wishes:'ЖЕЛАНИЯ',journal:'ДНЕВНИК',stats:'СТАТИСТИКА',archive:'АРХИВ',about:'ОБО МНЕ',relationships:'ОТНОШЕНИЯ',health:'ЗДОРОВЬЕ',projects:'ПРОЕКТЫ',inner:'ВНУТРЕННЯЯ ОПОРА',genealogy:'РОДОСЛОВНАЯ И ДНК'}[p]||p).toUpperCase();
+ document.getElementById('crumb').textContent='LIFE SPACE / '+({overview:'ОБЗОР',tasks:'ЗАДАЧИ',map:'КОЛЕСО ЖИЗНИ',calendar:'КАЛЕНДАРЬ',finance:'ФИНАНСЫ',notes:'ЗАМЕТКИ',wishes:'ЖЕЛАНИЯ',journal:'ДНЕВНИК',stats:'СТАТИСТИКА',archive:'АРХИВ',about:'ОБО МНЕ',relationships:'ОТНОШЕНИЯ',health:'ЗДОРОВЬЕ',projects:'ПРОЕКТЫ',inner:'ВНУТРЕННЯЯ ОПОРА',genealogy:'РОДОСЛОВНАЯ И ДНК'}[p]||p).toUpperCase();
  viewState.page=p;
- if(p==='map')drawMap();if(p==='journal')requestAnimationFrame(()=>renderJournal());if(p==='about')renderGenealogy();if(p==='relationships')renderRelationships();if(p==='health')renderHealth();if(p==='projects')renderProjects();if(p==='inner')renderInnerCore();
+ if(p==='tasks')renderTasks();if(p==='map')drawMap();if(p==='journal')requestAnimationFrame(()=>renderJournal());if(p==='about')renderGenealogy();if(p==='relationships')renderRelationships();if(p==='health')renderHealth();if(p==='projects')renderProjects();if(p==='inner')renderInnerCore();
  try{setLocalStorageSafely(VIEW_KEY,JSON.stringify(viewState))}catch(e){}
  restoreScrollForPage(p);
 }
@@ -1997,7 +1997,90 @@ projectsPage?.addEventListener('submit',e=>{
  }
 });
 
-function renderAll(){renderOverview();renderDailyContext();renderRelationships();renderHealth();renderProjects();renderMap();renderEvents();renderTransactions();renderNotes();renderWishes();renderJournal();renderStats();renderArchive();renderGenealogy();renderInnerCore()}
+
+/* Unified task hub: one view over existing quick tasks and goal tasks.
+   Source records remain in their original collections to preserve compatibility. */
+let taskHubFilter='active';
+function collectTaskHubItems(){
+ const rows=[];
+ (state.quickTasks||[]).forEach((task,index)=>rows.push({source:'quick',index,task,title:task.title||'Без названия',context:'Быстрая задача'}));
+ (state.branches||[]).filter(branch=>!branch.archived).forEach(branch=>{
+  (branch.items||[]).forEach((task,index)=>{
+   rows.push({source:'branch',index,branchId:branch.id,task,title:task.title||'Без названия',context:branch.title||'Цель'});
+   (task.subtasks||[]).forEach((sub,subIndex)=>{
+    const normalized=typeof sub==='string'?{title:sub,done:false}:sub;
+    rows.push({source:'subtask',index,subIndex,branchId:branch.id,task:normalized,title:normalized.title||'Подзадача',context:(branch.title||'Цель')+' · '+(task.title||'Этап')});
+   });
+  });
+ });
+ return rows;
+}
+function renderTasks(){
+ const host=document.getElementById('taskHubList');
+ if(!host)return;
+ const search=(document.getElementById('taskHubSearch')?.value||'').trim().toLocaleLowerCase('ru');
+ const all=collectTaskHubItems();
+ const active=all.filter(row=>!row.task.done);
+ const done=all.filter(row=>row.task.done);
+ const visible=all.filter(row=>{
+  if(taskHubFilter==='active'&&row.task.done)return false;
+  if(taskHubFilter==='done'&&!row.task.done)return false;
+  return !search||(row.title+' '+row.context).toLocaleLowerCase('ru').includes(search);
+ });
+ const summary=document.getElementById('taskHubSummary');
+ if(summary)summary.textContent=active.length+' активных · '+done.length+' выполнено';
+ document.querySelectorAll('[data-task-filter]').forEach(button=>{
+  const selected=button.dataset.taskFilter===taskHubFilter;
+  button.classList.toggle('active',selected);
+  button.setAttribute('aria-pressed',String(selected));
+ });
+ if(!visible.length){
+  host.innerHTML='<div class="task-hub-empty">'+(search?'Ничего не найдено. Попробуй изменить запрос.':taskHubFilter==='done'?'Здесь появятся выполненные задачи.':taskHubFilter==='all'?'Пока нет задач. Добавь первую выше или создай её внутри цели.':'Все задачи выполнены. Можно выдохнуть или добавить следующее дело.')+'</div>';
+  return;
+ }
+ host.innerHTML=visible.map(row=>{
+  const attrs='data-task-source="'+row.source+'" data-task-index="'+row.index+'"'+(row.branchId?' data-task-branch="'+esc(row.branchId)+'"':'')+(row.subIndex!==undefined?' data-task-sub="'+row.subIndex+'"':'');
+  return '<article class="task-hub-row '+(row.task.done?'is-done':'')+'"><label class="task-hub-check"><input type="checkbox" '+(row.task.done?'checked':'')+' '+attrs+' aria-label="Отметить задачу выполненной"><span class="task-hub-copy"><b>'+esc(row.title)+'</b><small>'+esc(row.context)+'</small></span></label><span class="task-hub-state">'+(row.task.done?'Готово':'К выполнению')+'</span></article>';
+ }).join('');
+}
+document.getElementById('taskHubForm')?.addEventListener('submit',event=>{
+ event.preventDefault();
+ const input=document.getElementById('taskHubInput');
+ const title=input?.value.trim();
+ if(!title)return;
+ state.quickTasks ||= [];
+ const item={id:'qt'+Date.now(),title,done:false,isPinned:false,createdAt:Date.now(),priority:'normal'};
+ state.quickTasks.push(item);
+ if(!save()){state.quickTasks=state.quickTasks.filter(task=>task!==item);return}
+ input.value='';
+ taskHubFilter='active';
+ renderTasks();
+ toast('Задача добавлена');
+});
+document.getElementById('taskHubList')?.addEventListener('change',event=>{
+ const input=event.target.closest('input[type="checkbox"][data-task-source]');
+ if(!input)return;
+ const source=input.dataset.taskSource,index=Number(input.dataset.taskIndex),branch=state.branches?.find(item=>item.id===input.dataset.taskBranch);
+ let target=null;
+ if(source==='quick')target=state.quickTasks?.[index];
+ if(source==='branch')target=branch?.items?.[index];
+ if(source==='subtask'){
+  const parent=branch?.items?.[index],subIndex=Number(input.dataset.taskSub);
+  if(parent?.subtasks?.[subIndex]!==undefined){
+   if(typeof parent.subtasks[subIndex]==='string')parent.subtasks[subIndex]={title:parent.subtasks[subIndex],done:input.checked};
+   else parent.subtasks[subIndex].done=input.checked;
+  }
+ }else if(target)target.done=input.checked;
+ if(save()){renderTasks();renderSmartFocus();renderMap()}
+});
+document.getElementById('taskHubList')?.addEventListener('click',()=>{});
+document.getElementById('taskHubSearch')?.addEventListener('input',renderTasks);
+document.querySelectorAll('[data-task-filter]').forEach(button=>button.addEventListener('click',()=>{
+ taskHubFilter=button.dataset.taskFilter;
+ renderTasks();
+}));
+
+function renderAll(){renderTasks();renderOverview();renderDailyContext();renderRelationships();renderHealth();renderProjects();renderMap();renderEvents();renderTransactions();renderNotes();renderWishes();renderJournal();renderStats();renderArchive();renderGenealogy();renderInnerCore()}
 function openModal(type,branchId,sphereId){activeModal={type,branchId,sphereId};document.getElementById('modalForm').reset();document.getElementById('modalTitle').textContent=({branch:'Новое направление',task:'Новая задача',event:'Новое событие',transaction:'Новая финансовая запись'}[type]);const dateInput=document.getElementById('modalDate');const dateLabel=document.getElementById('modalDateWrap').querySelector('label');dateInput.type=type==='transaction'?'number':'date';dateInput.placeholder=type==='transaction'?'Сумма в рублях':'';dateLabel.textContent=type==='transaction'?'Сумма в рублях': 'Дата';document.getElementById('modalDateWrap').style.display=['branch','event','transaction'].includes(type)?'grid':'none';if(type==='branch')dateLabel.textContent='Дедлайн цели (необязательно)';const sphereWrap=document.getElementById('modalSphereWrap'),sphereSelect=document.getElementById('modalSphere');if(sphereWrap&&sphereSelect){sphereSelect.innerHTML=LIFE_AREAS.map(a=>'<option value="'+a.id+'">'+a.name+'</option>').join('');sphereWrap.hidden=type!=='branch';sphereWrap.style.display=type==='branch'?'grid':'none';if(sphereId)sphereSelect.value=sphereId;}document.getElementById('modal').classList.add('show')}
 function closeModal(){document.getElementById('modal').classList.remove('show');activeModal=null}
 document.getElementById('modalCancel').onclick=closeModal;document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
