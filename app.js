@@ -19,8 +19,10 @@ document.addEventListener('click',function(event){
    item.hidden=!active;
   });
   try{localStorage.setItem('milana_life_space_view_v1',JSON.stringify({...JSON.parse(localStorage.getItem('milana_life_space_view_v1')||'{}'),aboutTab:id}))}catch(error){}
-  if(id==='genealogy'&&typeof renderGenealogy==='function'){
-   try{renderGenealogy()}catch(error){console.error('Genealogy render error:',error)}
+  if(id==='genealogy'){
+   const modal=document.getElementById('sectionModal');
+   if(modal?.open)closeSectionModal();
+   if(typeof goto==='function')goto('genealogy');
   }
   return;
  }
@@ -412,7 +414,15 @@ document.getElementById('sectionModal')?.addEventListener('cancel',event=>{event
 function goto(p){
  if(ONE_PAGE_MODE){
   if(p==='overview'){closeSectionModal();viewState.page='overview';try{setLocalStorageSafely(VIEW_KEY,JSON.stringify(viewState))}catch(e){}return}
-  if(p==='genealogy')p='about';
+  if(p==='genealogy'){
+   const genealogyPage=document.getElementById('page-genealogy');
+   if(!genealogyPage){toast('Раздел родословной пока недоступен');return}
+   if(genealogyPage.parentElement!==document.getElementById('sectionModalContent'))openSectionModal('genealogy',genealogyPage);
+   else openSectionModal('genealogy',genealogyPage);
+   viewState.page='overview';
+   try{setLocalStorageSafely(VIEW_KEY,JSON.stringify(viewState))}catch(e){}
+   return;
+  }
  const target=document.getElementById('page-'+p);
   if(!target){toast('Раздел пока недоступен');return}
   if(p==='tasks')renderTasks();
