@@ -197,7 +197,7 @@ try {
   if (!relationText.includes('Проверочная цель') || !relationText.includes('Этап цели')) throw new Error('Event details should show the full task-to-goal relationship');
   await page.locator('#eventDetailOpenTask').click();
   await page.locator('#page-tasks').waitFor({ state: 'visible' });
-  const linkedTaskRow = page.locator('.task-hub-row').filter({ hasText: 'Этап цели' }).first();
+  const linkedTaskRow = page.locator('.task-hub-row[data-task-ref="' + linkedEventRecord.relatedTaskRef + '"]');
   await linkedTaskRow.waitFor({ state: 'visible' });
   await page.waitForFunction(() => !!document.querySelector('.task-hub-row.is-linked-target'));
   if (!(await linkedTaskRow.textContent()).includes(allDayEvent)) throw new Error('The task list should show its linked calendar event');
