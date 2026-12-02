@@ -20,21 +20,21 @@ for (const page of ['wishes','stats','archive']) assert.ok(html.includes('id="pa
 assert.ok(html.includes('id="aboutExtraPanels"') && js.includes('function embedAboutSections()'), 'About must host the preserved sections as tabs');
 assert.ok(js.includes("if(interactive&&interactive!==b)return") && js.includes("goto(b.dataset.goto)"), 'Button shortcuts must navigate when their own button is clicked');
 assert.ok(js.includes("if(p==='map'){drawMap();activateMapTab('mindmap')}") && js.includes("if(active)x.setAttribute('aria-current','page')"), 'Mind Map navigation and active-page accessibility must remain consistent');
-assert.ok(html.includes('class="life-workflow"') && html.includes('Цель, которую реализует проект'), 'Overview and project page must explain the goal-to-result workflow');
-assert.ok(html.includes('id="legacy-lifeOverviewTotals"') && html.includes('id="legacy-overviewSphereCards"') && html.includes('id="legacy-lifeOverviewFeed"') && html.includes('id="overviewLegacyBlocks"') && js.includes('function renderLifeOverviewDashboard()'), 'Removed overview blocks must remain in the legacy template and renderer');
+assert.ok(html.includes('Цель, которую реализует проект'), 'Project page must retain the goal-to-result workflow description');
+assert.ok(!html.includes('overviewLegacyBlocks') && !html.includes('legacy-page-overview') && !html.includes('Моя жизнь по сферам') && !html.includes('ПРИОРИТЕТЫ ДНЯ'), 'Duplicate legacy overview markup must be removed from HTML');
 assert.ok(js.includes('function goalDisplayTitle(') && !js.includes("replace(/^.{1,3}/,''))"), 'Goal titles must not lose their first characters when no emoji prefix exists');
 const sidebar = html.slice(html.indexOf('<nav class="nav"'), html.indexOf('</nav>', html.indexOf('<nav class="nav"')) + 6);
 assert.ok(!/ДЕЙСТВИЯ|РЕФЛЕКСИЯ|БАЗА ЗНАНИЙ|ДОПОЛНИТЕЛЬНО/.test(sidebar), 'Sidebar must not show group headings');
 assert.deepEqual([...sidebar.matchAll(/<button[^>]*data-page="([^"]+)"/g)].map(match => match[1]), ['overview','map','calendar','finance','notes','journal','about'], 'Sidebar must contain exactly the seven requested destinations');
-assert.ok(html.includes('id="quickCaptureForm"') && ['task','idea','event','expense'].every(type => html.includes('value="'+type+'"')), 'Quick capture must offer all four supported record types');
+assert.ok(html.includes('id="headerQuickAddForm"') && ['task','idea','event','expense'].every(type => html.includes('value="'+type+'"')) && !html.includes('id="quickCaptureForm"') && !js.includes("getElementById('quickCaptureForm')"), 'Quick capture must use only the header modal');
 
 
 for (const id of ['page-overview','page-tasks','page-calendar','page-finance','page-map']) {
   assert.ok(html.includes('id="' + id + '"'), 'Required page missing: ' + id);
 }
-for (const id of ['smartTodayDate','smartWeatherTemp','smartMoonPhase','smartFocusList','overviewWeekList','quickCaptureForm','quickCaptureInput','quickCaptureType']) assert.ok(html.includes('id="' + id + '"'), 'Compact overview control missing: ' + id);
+for (const id of ['smartTodayDate','smartWeatherTemp','smartMoonPhase','smartFocusList','overviewWeekList']) assert.ok(html.includes('id="' + id + '"'), 'Compact overview control missing: ' + id);
 assert.ok(js.includes('function renderLifeNavigatorSummary()'), 'Life navigator summary renderer missing');
-assert.ok(html.includes('id="legacy-onboardingStart"') && js.includes('function renderOnboardingStart()'), 'First-run guidance must remain in the legacy overview template');
+assert.ok(!html.includes('legacy-onboardingStart') && !html.includes('legacy-smartFocusBlock'), 'Legacy onboarding and focus markup must not remain in the DOM');
 assert.ok(html.includes('id="healthPracticeForm"') && js.includes('function renderHealthPractices(host)'), 'User-managed health practices are missing');
 assert.ok(html.includes('id="healthVitaminForm"') && html.includes('id="healthFoodForm"') && html.includes('id="healthProbioticForm"'), 'User-managed health notes are missing');
 for (const id of ['taskHubForm','taskHubInput','taskHubDueDate','taskHubPriority','taskHubList','taskHubSearch','taskHubSummary']) {
