@@ -92,6 +92,18 @@
   <div class="card-title"><div><div class="eyebrow">ПЛАНЫ И ВСТРЕЧИ</div><h3 id="overviewWeekTitle">Ближайшие 7 дней</h3></div><button class="btn" type="button" data-goto="calendar">Открыть календарь →</button></div>
   <div id="overviewWeekList" class="overview-week-list" aria-live="polite"></div>
  </section>
+ <section class="life-overview-dashboard card" aria-labelledby="lifeOverviewHeading">
+  <div class="life-overview-heading">
+   <div><div class="eyebrow">ОБЩАЯ КАРТИНА</div><h2 id="lifeOverviewHeading">Моя жизнь по сферам</h2><p>Смотри на направления целиком и переходи к целям одним нажатием.</p></div>
+   <button class="btn" type="button" data-goto="map">Открыть Mind Map →</button>
+  </div>
+  <div id="lifeOverviewTotals" class="life-overview-totals" aria-label="Сводка целей и задач"></div>
+  <div id="overviewSphereCards" class="life-overview-spheres" aria-label="Сферы жизни"></div>
+  <details class="life-overview-feed-details">
+   <summary>Все цели и желания по сферам</summary>
+   <div id="lifeOverviewFeed" class="life-overview-feed"></div>
+  </details>
+ </section>
  <div class="smart-collapsible-grid">
   <details class="collapsible-block"><summary>Колесо баланса ↗</summary><div class="collapsible-content"><p>Оценки сфер и история изменений находятся в разделе «Колесо жизни».</p><button class="btn" type="button" data-goto="map">Перейти в раздел →</button></div></details>
   <details class="collapsible-block collapsed-section"><summary>Карта целей ↗</summary><div class="collapsible-content collapsed-content"><p>Полная карта целей, задач и желаний — в разделе <a href="#" data-goto="map">Карта целей</a>.</p></div></details>
