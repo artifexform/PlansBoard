@@ -60,12 +60,9 @@
   <div class="smart-today-event" id="smartTodayEvent" aria-live="polite">Событий на сегодня нет</div>
  </header>
 
- <section class="smart-daily-context" id="smartDailyContext" aria-label="Контекст дня">
-  <div class="smart-daily-context-head">
-   <div class="eyebrow">КОНТЕКСТ ДНЯ</div>
-   <h2>Что учесть сегодня</h2>
-   <p class="muted small">Сигналы погоды, здоровья и астрономического контекста.</p>
-  </div>
+ <details class="smart-daily-context" id="smartDailyContext">
+  <summary class="smart-daily-context-summary"><span><span class="eyebrow">ДОПОЛНИТЕЛЬНЫЙ КОНТЕКСТ</span><strong>Что учесть сегодня</strong><small>Погода, самочувствие и настройки города</small></span><span class="smart-context-action">Открыть</span></summary>
+  <div class="smart-daily-context-body">
   <div id="dailyContextSignals" class="daily-context-signals">
    <div class="muted small">Загружаем контекст дня…</div>
   </div>
@@ -78,7 +75,8 @@
    <summary>Астрономический контекст <span class="muted small">(для рефлексии, не диагноз)</span></summary>
    <div id="dailyContextAstroContent" class="daily-context-astro-content"></div>
   </details>
- </section>
+  </div>
+ </details>
  <section class="smart-focus" id="smartFocusBlock" aria-labelledby="smartFocusTitle">
   <div class="smart-focus-heading"><div class="eyebrow">ПРИОРИТЕТЫ ДНЯ</div><h2 id="smartFocusTitle">НА ЧЕМ ДЕРЖАТЬ ФОКУС СЕГОДНЯ</h2><p id="smartFocusCaption">Собираю важное из задач, календаря и целей.</p></div>
   <div id="smartFocusList" class="smart-focus-list"></div>
