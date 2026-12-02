@@ -403,7 +403,7 @@ function openSectionModal(p,target){
  target.classList.add('section-modal-page');
  content.appendChild(target);
  portalSectionModalOverlays(content);
- const labels={map:'Цели и колесо жизни',inner:'Внутренняя опора',projects:'Проекты',tasks:'Задачи',calendar:'Календарь',finance:'Финансы',notes:'Идеи и заметки',wishes:'Желания',journal:'Дневник',stats:'Статистика',archive:'Архив',about:'Обо мне',relationships:'Отношения',health:'Состояние',genealogy:'Родословная'};
+ const labels={map:'Mind Map · цели',inner:'Внутренняя опора',projects:'Проекты',tasks:'Задачи',calendar:'Календарь',finance:'Полные финансы',notes:'Идеи и заметки',wishes:'Желания',journal:'Полное колесо баланса и дневник',stats:'Статистика',archive:'Архив',about:'Обо мне',relationships:'Отношения',health:'Состояние',genealogy:'Родословная'};
  title.textContent=labels[p]||'Раздел';
  dialog.showModal();
  content.scrollTop=0;
@@ -2569,7 +2569,7 @@ document.querySelectorAll('[data-task-filter]').forEach(button=>button.addEventL
  renderTasks();
 }));
 
-function renderAll(){renderTasks();renderOverview();renderDailyContext();renderRelationships();renderHealth();renderProjects();renderMap();renderEvents();renderTransactions();renderNotes();renderWishes();renderJournal();renderGenealogy();renderInnerCore()}
+function renderAll(){renderTasks();renderOverview();renderDailyContext();renderRelationships();renderHealth();renderProjects();renderEvents();renderTransactions();renderNotes();renderWishes();renderJournal();renderGenealogy();renderInnerCore();if(document.getElementById('sectionModal')?.open&&sectionModalPage?.id==='page-map')renderMap()}
 function openModal(type,branchId,sphereId){activeModal={type,branchId,sphereId};document.getElementById('modalForm').reset();document.getElementById('modalTitle').textContent=({branch:'Новое направление',task:'Новая задача',event:'Новое событие',transaction:'Новая финансовая запись'}[type]);const dateInput=document.getElementById('modalDate');const dateLabel=document.getElementById('modalDateWrap').querySelector('label');dateInput.type=type==='transaction'?'number':'date';dateInput.placeholder=type==='transaction'?'Сумма в рублях':'';dateLabel.textContent=type==='transaction'?'Сумма в рублях': 'Дата';document.getElementById('modalDateWrap').style.display=['branch','event','transaction'].includes(type)?'grid':'none';if(type==='branch')dateLabel.textContent='Дедлайн цели (необязательно)';const sphereWrap=document.getElementById('modalSphereWrap'),sphereSelect=document.getElementById('modalSphere');if(sphereWrap&&sphereSelect){sphereSelect.innerHTML=LIFE_AREAS.map(a=>'<option value="'+a.id+'">'+a.name+'</option>').join('');sphereWrap.hidden=type!=='branch';sphereWrap.style.display=type==='branch'?'grid':'none';if(sphereId)sphereSelect.value=sphereId;}document.getElementById('modal').classList.add('show')}
 function closeModal(){document.getElementById('modal').classList.remove('show');activeModal=null}
 document.getElementById('modalCancel').onclick=closeModal;document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
@@ -2911,8 +2911,7 @@ function renderMap(){
   renderMindMap();
 }
 
-/* Clicking the page heading returns the life-planning page to its top. */
-// The full map is only opened inside the section dialog; there is no separate map page scroll target.
+/* Full Mind Map remains available only through the dedicated modal route. */
 
 // Ensure existing clients refresh the deployed app and its service-worker cache.
 if('serviceWorker' in navigator){
