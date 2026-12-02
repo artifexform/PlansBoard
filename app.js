@@ -2793,6 +2793,12 @@ const headerNotesDialog=document.getElementById('headerNotesDialog');
 const headerExpenseDialog=document.getElementById('headerExpenseDialog');
 const headerProfileDialog=document.getElementById('headerProfileDialog');
 const headerProfileSummary=document.getElementById('headerProfileSummary');
+document.addEventListener('click',event=>{
+ const button=event.target?.closest?.('[data-open-genealogy]');
+ if(!button)return;
+ event.preventDefault();
+ goto('genealogy');
+});
 document.getElementById('headerProfileBtn')?.addEventListener('click',()=>{
  if(headerProfileDialog?.open)headerProfileDialog.close();
  goto('about');
