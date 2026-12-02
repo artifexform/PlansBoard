@@ -1735,3 +1735,6 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
  .sidebar-navigation>.nav button .nav-text{display:block;text-align:center;white-space:normal;overflow-wrap:anywhere;font-size:7px;line-height:1.15}
  .sidebar-navigation>.nav button .ico{width:30px;height:30px;flex:0 0 30px}
 }
+
+.overview-toolbox-group-label{grid-column:1/-1;margin:7px 0 -3px;padding:0 2px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+@media(max-width:620px){.overview-toolbox-group-label{font-size:9px;margin:6px 0 -2px}}
