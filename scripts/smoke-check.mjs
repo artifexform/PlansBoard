@@ -32,6 +32,7 @@ assert.ok(js.includes("document.getElementById('taskHubList')?.addEventListener(
 assert.ok(html.includes('data-goto="tasks"'), 'Overview needs a direct link to the complete task list');
 assert.ok(js.includes("source:'project'") && js.includes('nextStepDoneFor'), 'Project next steps are not integrated into the task hub');
 assert.ok(js.includes("LIFE_SPACE_FINANCE_MIGRATION_V1") && js.includes("legacy2026"), 'Safe finance-history migration is missing');
+assert.ok(js.includes("Полный импорт заменит текущие записи LIFE SPACE"), 'Full backup import must confirm before replacing data');
 assert.ok(js.includes('function financeHistoryFromState()') && js.includes('financeHistoryFromState().sort'), 'Finance history is not derived from saved transactions');
 assert.ok(css.includes('.task-hub-row') && css.includes('@media(max-width:620px)'), 'Responsive task hub styles missing');
 assert.ok(html.includes('<script src="app.js" defer></script>'), 'App script must load after document parsing');
