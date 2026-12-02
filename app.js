@@ -1430,9 +1430,9 @@ function populateFinanceYearOptions(selectedYear){
  const select=document.getElementById('financeYear');if(!select)return;
  const current=new Date().getFullYear(),years=new Set();
  for(let year=current-5;year<=current+1;year++)years.add(String(year));
- (state.transactions||[]).forEach(t=>{const year=String(t.date||'').slice(0,4);if(/^\\d{4}$/.test(year))years.add(year)});
- Object.keys(state.financeConfig?.yearlyBalances||{}).forEach(year=>{if(/^\\d{4}$/.test(year))years.add(year)});
- const selected=String(selectedYear||state.uiSettings?.financeYear||current);if(/^\\d{4}$/.test(selected))years.add(selected);
+ (state.transactions||[]).forEach(t=>{const year=String(t.date||'').slice(0,4);if(/^\d{4}$/.test(year))years.add(year)});
+ Object.keys(state.financeConfig?.yearlyBalances||{}).forEach(year=>{if(/^\d{4}$/.test(year))years.add(year)});
+ const selected=String(selectedYear||state.uiSettings?.financeYear||current);if(/^\d{4}$/.test(selected))years.add(selected);
  select.innerHTML=[...years].sort((a,b)=>Number(b)-Number(a)).map(year=>'<option value="'+year+'">'+year+'</option>').join('');
  select.value=years.has(selected)?selected:String(current);
 }
