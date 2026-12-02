@@ -1,0 +1,65 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+
+const html = fs.readFileSync('index.html', 'utf8');
+const js = fs.readFileSync('app.js', 'utf8');
+const css = fs.readFileSync('style.css', 'utf8');
+const serviceWorker = fs.readFileSync('sw.js', 'utf8');
+const manifest = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
+
+const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
+const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+assert.deepEqual([...new Set(duplicates)], [], 'HTML must not contain duplicate IDs');
+
+const pages = new Set([...html.matchAll(/<section\b[^>]*class="page[^"]*"[^>]*\bid="page-([^"]+)"/g)].map(match => match[1]));
+const navPages = [...html.matchAll(/\bdata-page="([^"]+)"/g)].map(match => match[1]);
+for (const page of navPages) assert.ok(pages.has(page), 'Navigation points to missing page: ' + page);
+
+for (const id of ['page-overview','page-tasks','page-calendar','page-finance','page-map']) {
+  assert.ok(html.includes('id="' + id + '"'), 'Required page missing: ' + id);
+}
+for (const id of ['lifeNavigatorTitle','lifeNavStats','lifeNavTaskCount','lifeNavEventCount','lifeNavGoalCount']) assert.ok(html.includes('id="' + id + '"'), 'Life navigator summary missing: ' + id);
+assert.ok(js.includes('function renderLifeNavigatorSummary()'), 'Life navigator summary renderer missing');
+assert.ok(html.includes('id="onboardingStart"') && js.includes('function renderOnboardingStart()'), 'First-run guidance is missing');
+assert.ok(html.includes('id="healthPracticeForm"') && js.includes('function renderHealthPractices(host)'), 'User-managed health practices are missing');
+assert.ok(html.includes('id="healthVitaminForm"') && html.includes('id="healthFoodForm"') && html.includes('id="healthProbioticForm"'), 'User-managed health notes are missing');
+for (const id of ['taskHubForm','taskHubInput','taskHubDueDate','taskHubPriority','taskHubList','taskHubSearch','taskHubSummary']) {
+  assert.ok(html.includes('id="' + id + '"'), 'Task hub control missing: ' + id);
+}
+for (const token of ['function collectTaskHubItems()', 'function formatTaskDueDate(', 'function renderTasks()', "taskHubFilter='active'", "renderTasks();renderOverview()", "items.slice(0,3)"]) {
+  assert.ok(js.includes(token), 'Task hub implementation missing: ' + token);
+}
+assert.ok(js.includes("document.getElementById('taskHubList')?.addEventListener('change'") && js.includes("data-task-field"), 'Task completion and editing handlers missing');
+assert.ok(html.includes('data-goto="tasks"'), 'Overview needs a direct link to the complete task list');
+assert.ok(js.includes("source:'project'") && js.includes('nextStepDoneFor'), 'Project next steps are not integrated into the task hub');
+assert.ok(js.includes("LIFE_SPACE_FINANCE_MIGRATION_V1") && js.includes("legacy2026"), 'Safe finance-history migration is missing');
+assert.ok(js.includes("Полный импорт заменит текущие записи LIFE SPACE"), 'Full backup import must confirm before replacing data');
+assert.ok(js.includes('function financeHistoryFromState()') && js.includes('financeHistoryFromState().sort'), 'Finance history is not derived from saved transactions');
+assert.ok(css.includes('.task-hub-row') && css.includes('@media(max-width:620px)'), 'Responsive task hub styles missing');
+assert.ok(html.includes('<script src="app.js" defer></script>'), 'App script must load after document parsing');
+assert.ok(serviceWorker.includes("const CACHE_NAME = 'life-os-v4'"), 'Service worker cache version must change when app assets change');
+assert.equal(manifest.short_name, 'Навигатор', 'PWA manifest must use the Russian app name');
+assert.equal(manifest.theme_color, '#f8f3ed', 'PWA theme color must match the app');
+assert.ok(serviceWorker.includes("fetch(request, { cache: 'no-cache' })") && serviceWorker.includes("const isCoreAsset"), 'Core app assets must refresh from the network and fall back to cache offline');
+assert.ok(html.includes('id="overviewWeekList"') && js.includes('function renderWeekAgenda()'), 'Seven-day agenda is missing');
+assert.ok(html.includes('id="eventAllDay"') && js.includes('function syncCalendarAllDay()'), 'All-day calendar events are missing');
+assert.ok(js.includes("String(raw).slice(11,16)"), 'Timed event labels are not extracted correctly');
+assert.ok(js.includes("date:smartItemDate(e.start||e.date||'')"), 'Life navigator must use local calendar dates');
+assert.ok(js.includes("allDay?' · весь день'"), 'Calendar must clearly distinguish all-day events');
+assert.ok(js.includes('raw.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/)'), 'Date-only events must be parsed in local time');
+assert.ok(js.includes("csv='\\ufeff'") && js.includes(".join('\\n')"), 'CSV export must include a BOM and actual line breaks');
+for (const id of ['wheelPanel','mindMapPanel','mindMapBranches']) {
+  assert.ok(html.includes('id="' + id + '"'), 'Mind map / wheel control missing: ' + id);
+}
+for (const token of ['function renderMindMap()', 'function activateMapTab(', "data-mind-toggle", "renderTasks();if(document.getElementById('financeIncome'))"]) {
+  assert.ok(js.includes(token), 'Life planning integration missing: ' + token);
+}
+for (const token of ['const branches=[];', 'const ABOUT_PROFILE_DEFAULTS={};']) {
+  assert.ok(js.includes(token), 'Public source must not contain personal starter data: ' + token);
+}
+assert.ok(!js.includes('FINANCE_HISTORY') && !js.includes('FINANCE_2026_EXPENSES') && !js.includes('FINANCE_2026_INCOME'), 'Static personal finance tables must not return to public source');
+assert.ok(!/Владивосток|@milana|159 см/.test(html + js), 'Public source contains personal profile or location data');
+assert.ok(!js.includes('679611'), 'Public source contains a personal financial balance');
+for (const marker of ['Сабельников', 'Терещенко', 'Диета №5', 'Сурья Намаскар', 'Lactobacillus', 'Ишемическая болезнь', '159 см']) assert.ok(!(html + js).includes(marker), 'Public source contains a private family or health record: ' + marker);
+
+console.log('LIFE SPACE structural smoke checks passed.');

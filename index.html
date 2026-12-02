@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8f3ed">
-<script src="https://accounts.google.com/gsi/client" async defer></script>
 <title>MILANA · LIFE SPACE</title>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -13,36 +12,36 @@
  <div class="logo"><button class="logo-mark logo-home" id="homeLogo" type="button" aria-label="На главную" title="Вернуться на главную"><img src="images/about.png" alt=""></button><div><strong>MILANA · LIFE SPACE</strong><small>PERSONAL LIFE OS</small></div></div>
  <div class="sidebar-navigation">
   <div class="nav-group">
-   <div class="nav-label">ДЕЙСТВИЯ</div>
-   <nav class="nav" aria-label="Действия">
+   <div class="nav-label">ПЛАНИРОВАНИЕ</div>
+   <nav class="nav" aria-label="Планирование">
     <button class="active" data-page="overview"><span class="ico"><img src="images/overview.png" alt=""></span><span class="nav-text">Обзор</span></button>
+    <button data-page="tasks"><span class="ico">☑</span><span class="nav-text">Задачи</span></button>
     <button data-page="calendar"><span class="ico"><img src="images/calendar.png" alt=""></span><span class="nav-text">Календарь</span></button>
-    <button data-page="finance"><span class="ico"><img src="images/finance.png" alt=""></span><span class="nav-text">Финансы</span></button>
+    <button data-page="map"><span class="ico"><img src="images/mind-map.png" alt=""></span><span class="nav-text">Цели и баланс</span></button>
     <button data-page="projects"><span class="ico">🚀</span><span class="nav-text">Проекты</span></button>
-   </nav>
-  </div>
-  <div class="nav-group">
-   <div class="nav-label">РЕФЛЕКСИЯ</div>
-   <nav class="nav" aria-label="Рефлексия">
-    <button data-page="journal"><span class="ico"><img src="images/journal.png" alt=""></span><span class="nav-text">Дневник</span></button>
-    <button data-page="inner"><span class="ico">🧭</span><span class="nav-text">Внутренняя опора</span></button>
-    <button data-page="relationships"><span class="ico">💞</span><span class="nav-text">Отношения</span></button>
-   </nav>
-  </div>
-  <div class="nav-group">
-   <div class="nav-label">БАЗА ЗНАНИЙ</div>
-   <nav class="nav" aria-label="База знаний">
-    <button data-page="map"><span class="ico"><img src="images/mind-map.png" alt=""></span><span class="nav-text">Mind Map</span></button>
-    <button data-page="health"><span class="ico">🌿</span><span class="nav-text">Здоровье</span></button>
-    <button data-page="about" data-goto="about-genealogy"><span class="ico">🌳</span><span class="nav-text">Родословная</span></button>
-    <button data-page="about"><span class="ico"><img src="images/about.png" alt=""></span><span class="nav-text">Обо мне</span></button>
-    <button data-page="notes"><span class="ico"><img src="images/notes.png" alt=""></span><span class="nav-text">Идеи и заметки</span></button>
-   </nav>
-  </div>
-  <div class="nav-group">
-   <div class="nav-label">ДОПОЛНИТЕЛЬНО</div>
-   <nav class="nav" aria-label="Дополнительные разделы">
     <button data-page="wishes"><span class="ico">✨</span><span class="nav-text">Желания</span></button>
+   </nav>
+  </div>
+  <div class="nav-group">
+   <div class="nav-label">ФИНАНСЫ</div>
+   <nav class="nav" aria-label="Финансы">
+    <button data-page="finance"><span class="ico"><img src="images/finance.png" alt=""></span><span class="nav-text">Деньги и бюджет</span></button>
+   </nav>
+  </div>
+  <div class="nav-group">
+   <div class="nav-label">ЛИЧНОЕ</div>
+   <nav class="nav" aria-label="Личное">
+    <button data-page="journal"><span class="ico"><img src="images/journal.png" alt=""></span><span class="nav-text">Дневник</span></button>
+    <button data-page="health"><span class="ico">🌿</span><span class="nav-text">Здоровье</span></button>
+    <button data-page="relationships"><span class="ico">💞</span><span class="nav-text">Отношения</span></button>
+    <button data-page="inner"><span class="ico">🧭</span><span class="nav-text">Внутренняя опора</span></button>
+    <button data-page="about"><span class="ico"><img src="images/about.png" alt=""></span><span class="nav-text">Обо мне</span></button>
+   </nav>
+  </div>
+  <div class="nav-group">
+   <div class="nav-label">ЗАПИСИ И АНАЛИТИКА</div>
+   <nav class="nav" aria-label="Записи и аналитика">
+    <button data-page="notes"><span class="ico"><img src="images/notes.png" alt=""></span><span class="nav-text">Идеи и заметки</span></button>
     <button data-page="stats"><span class="ico">📊</span><span class="nav-text">Статистика</span></button>
     <button data-page="archive"><span class="ico">🗂️</span><span class="nav-text">Архив</span></button>
    </nav>
@@ -56,58 +55,83 @@
 <section class="page active" id="page-overview">
  <header class="smart-top-bar" aria-label="Контекст дня">
   <div class="smart-date-block"><div class="eyebrow">СЕГОДНЯ</div><time id="smartTodayDate">Загружаем дату…</time></div>
-  <div class="smart-weather-block"><span id="smartWeatherIcon" aria-hidden="true">☁️</span><div><b id="smartWeatherTemp">Погода загружается</b><small id="smartWeatherPressure">Владивосток · Open-Meteo</small></div></div>
+  <div class="smart-weather-block"><span id="smartWeatherIcon" aria-hidden="true">☁️</span><div><b id="smartWeatherTemp">Погода загружается</b><small id="smartWeatherPressure">Город не выбран · Open-Meteo</small></div></div>
   <div class="smart-moon-block"><span id="smartMoonIcon" aria-hidden="true">🌙</span><div><b id="smartMoonPhase">Фаза Луны</b><small>Лунный цикл</small></div></div>
   <div class="smart-today-event" id="smartTodayEvent" aria-live="polite">Событий на сегодня нет</div>
  </header>
-
- <section class="smart-daily-context" id="smartDailyContext" aria-label="Контекст дня">
-  <div class="smart-daily-context-head">
-   <div class="eyebrow">КОНТЕКСТ ДНЯ</div>
-   <h2>Что учесть сегодня</h2>
-   <p class="muted small">Сигналы погоды, здоровья и астрономического контекста.</p>
+ <section class="life-navigator-heading" aria-labelledby="lifeNavigatorTitle">
+  <div class="life-navigator-intro"><div class="eyebrow">ТВОЙ ПЕРСОНАЛЬНЫЙ НАВИГАТОР</div><h1 id="lifeNavigatorTitle">Навигатор жизни</h1><p>Один экран, чтобы понимать, что происходит сегодня и куда направить внимание дальше.</p></div>
+  <div class="life-nav-stats" id="lifeNavStats" aria-label="Сводка текущих дел">
+   <div class="life-nav-stat"><b id="lifeNavTaskCount">0</b><small>Активных задач</small></div>
+   <div class="life-nav-stat"><b id="lifeNavEventCount">0</b><small>Событий за 7 дней</small></div>
+   <div class="life-nav-stat"><b id="lifeNavGoalCount">0</b><small>Активных целей</small></div>
   </div>
+ </section>
+ <section class="card onboarding-start" id="onboardingStart" hidden>
+  <div class="eyebrow">НАЧНИ С МАЛОГО</div><h2>Собери свой навигатор</h2><p>Не нужно заполнять всё сразу. Добавь одну важную цель, ближайшее действие и событие — остальное можно настроить позже.</p>
+  <div class="onboarding-actions">
+   <button class="btn primary" type="button" data-onboarding-go="map">＋ Добавить цель</button>
+   <button class="btn" type="button" data-onboarding-go="tasks">Добавить задачу</button>
+   <button class="btn" type="button" data-onboarding-go="calendar">Запланировать событие</button>
+  </div>
+ </section>
+
+ <details class="smart-daily-context" id="smartDailyContext">
+  <summary class="smart-daily-context-summary"><span><span class="eyebrow">ДОПОЛНИТЕЛЬНЫЙ КОНТЕКСТ</span><strong>Что учесть сегодня</strong><small>Погода, самочувствие и настройки города</small></span><span class="smart-context-action">Открыть</span></summary>
+  <div class="smart-daily-context-body">
   <div id="dailyContextSignals" class="daily-context-signals">
    <div class="muted small">Загружаем контекст дня…</div>
   </div>
+  <form id="lifeWeatherForm" class="life-weather-form">
+   <label for="lifeWeatherCity">Город для погоды</label>
+   <input id="lifeWeatherCity" name="city" maxlength="80" placeholder="Укажи город" autocomplete="address-level2">
+   <button class="btn" id="lifeWeatherRefresh" type="submit">Сохранить и обновить</button>
+  </form>
   <details class="daily-context-astro" id="dailyContextAstro">
    <summary>Астрономический контекст <span class="muted small">(для рефлексии, не диагноз)</span></summary>
    <div id="dailyContextAstroContent" class="daily-context-astro-content"></div>
   </details>
-  <div class="daily-context-health-chip">
-   <span class="muted small">Твои ДНК-предрасположенности: сердце, дефициты B6/B9/A/E. Это не диагноз, а повод держать анализы в поле зрения.</span>
-   <button class="btn" type="button" data-goto="about-genealogy">Открыть раздел →</button>
   </div>
- </section>
+ </details>
  <section class="smart-focus" id="smartFocusBlock" aria-labelledby="smartFocusTitle">
   <div class="smart-focus-heading"><div class="eyebrow">ПРИОРИТЕТЫ ДНЯ</div><h2 id="smartFocusTitle">НА ЧЕМ ДЕРЖАТЬ ФОКУС СЕГОДНЯ</h2><p id="smartFocusCaption">Собираю важное из задач, календаря и целей.</p></div>
   <div id="smartFocusList" class="smart-focus-list"></div>
+  <div class="smart-focus-footer"><button class="btn" type="button" data-goto="tasks">Все задачи и следующие шаги →</button></div>
   <form id="smartQuickTaskForm" class="smart-quick-form"><input id="smartQuickTaskInput" maxlength="160" placeholder="Добавить ручную задачу на сегодня" aria-label="Новая задача на сегодня"><button class="btn primary" type="submit">＋ Добавить</button></form>
  <section class="quick-capture" aria-label="Быстрый ввод">
   <form id="quickCaptureForm" class="quick-capture-form" aria-label="Быстрое добавление">
   <label class="quick-capture-label" for="quickCaptureInput">БЫСТРО ДОБАВИТЬ</label>
   <div class="quick-capture-controls">
-   <input id="quickCaptureInput" maxlength="240" placeholder="Записать задачу, идею, событие или расход…" aria-label="Текст быстрого добавления">
+   <input id="quickCaptureInput" maxlength="240" placeholder="Записать задачу, идею, событие или описание расхода…" aria-label="Текст быстрого добавления">
    <select id="quickCaptureType" aria-label="Тип записи">
     <option value="task">Задача</option>
     <option value="idea">Идея</option>
     <option value="event">Событие</option>
-    <option value="expense">Расход</option>
+    <option value="expense">Описание расхода</option>
    </select>
    <button class="btn primary" type="submit">＋ Добавить</button>
   </div>
  </form>
  </section>
  </section>
+ <section class="card overview-week-card" aria-labelledby="overviewWeekTitle">
+  <div class="card-title"><div><div class="eyebrow">ПЛАНЫ И ВСТРЕЧИ</div><h3 id="overviewWeekTitle">Ближайшие 7 дней</h3></div><button class="btn" type="button" data-goto="calendar">Открыть календарь →</button></div>
+  <div id="overviewWeekList" class="overview-week-list" aria-live="polite"></div>
+ </section>
  <div class="smart-collapsible-grid">
-  <details class="collapsible-block"><summary>Колесо жизни ↗</summary><div class="collapsible-content"><p>Оценки сфер и история изменений находятся в разделе «Колесо жизни».</p><button class="btn" type="button" data-goto="map">Перейти в раздел →</button></div></details>
-  <details class="collapsible-block collapsed-section"><summary>Цели по сферам (Mind Map) ↗</summary><div class="collapsible-content collapsed-content"><p>Полная карта целей, задач и желаний — в разделе <a href="#" data-goto="map">Mind Map</a>.</p></div></details>
+  <details class="collapsible-block"><summary>Колесо баланса ↗</summary><div class="collapsible-content"><p>Оценки сфер и история изменений находятся в разделе «Колесо жизни».</p><button class="btn" type="button" data-goto="map">Перейти в раздел →</button></div></details>
+  <details class="collapsible-block collapsed-section"><summary>Карта целей ↗</summary><div class="collapsible-content collapsed-content"><p>Полная карта целей, задач и желаний — в разделе <a href="#" data-goto="map">Карта целей</a>.</p></div></details>
   <details class="collapsible-block"><summary>Финансы ↗</summary><div class="collapsible-content"><p>Баланс, операции и накопления доступны только в финансовом разделе.</p><button class="btn" type="button" data-goto="finance">Перейти в раздел →</button></div></details>
   <details class="collapsible-block"><summary>Дневник ↗</summary><div class="collapsible-content"><p>Записи, настроение и самочувствие — в личном дневнике.</p><button class="btn" type="button" data-goto="journal">Перейти в раздел →</button></div></details>
  </div>
 </section>
 <section class="page" id="page-map">
- <div class="page-head"><div><div class="eyebrow">МОЁ КОЛЕСО ЖИЗНИ</div><h1>Баланс сфер и мои цели</h1><p>Распредели цели по важным сферам жизни. Оцени каждую сферу от 1 до 10 и отслеживай движение.</p></div><div class="form-row"><button class="btn primary" id="addBranch">＋ Новая цель</button></div></div>
+ <div class="page-head"><div><div class="eyebrow">МОЯ ЖИЗНЬ · МОИ НАПРАВЛЕНИЯ</div><h1>Цели и баланс</h1><p>Оцени состояние жизненных сфер и превращай важные направления в конкретные шаги.</p></div><div class="form-row"><button class="btn primary" id="addBranch">＋ Новая цель</button></div></div>
+ <div class="map-section-tabs" role="tablist" aria-label="Инструменты планирования">
+  <button type="button" class="active" data-map-tab="wheel" role="tab" aria-selected="true">Колесо баланса</button>
+  <button type="button" data-map-tab="mindmap" role="tab" aria-selected="false">Карта целей</button>
+ </div>
+ <div id="wheelPanel" class="map-tab-panel">
  <div class="life-map-layout">
   <section class="card life-map-wheel-card">
    <div class="journal-section-head"><div><div class="eyebrow">ТВОЯ КАРТИНА СЕЙЧАС</div><h2>Колесо жизненного баланса</h2><p>Нажми на сектор, чтобы выбрать сферу и посмотреть связанные с ней цели.</p></div></div>
@@ -120,6 +144,13 @@
    <div id="lifeMapAreas" class="life-map-areas"></div>
   </section>
  </div>
+ </div>
+ <section id="mindMapPanel" class="map-tab-panel" hidden>
+  <div class="mind-map-intro"><div><b>От большой картины — к следующему шагу</b><p>Каждая карточка — самостоятельная цель. Открой её, чтобы увидеть этапы, отметить выполнение или добавить задачу.</p></div><span id="mindMapCount">0 направлений</span></div>
+  <div class="mind-map-root"><span class="mind-map-root-icon">✦</span><b>МОЯ ЖИЗНЬ</b><small>Сферы, цели и действия</small></div>
+  <div class="mind-map-connector" aria-hidden="true"></div>
+  <div id="mindMapBranches" class="mind-map-branches"></div>
+ </section>
 </section>
 <section class="page" id="page-inner">
  <div class="page-head"><div><div class="eyebrow">ЛИЧНЫЕ ОРИЕНТИРЫ</div><h1>Внутренняя опора</h1><p>Мои принципы, источники энергии и идеи, к которым я хочу возвращаться.</p></div></div>
@@ -164,22 +195,40 @@
   </div>
  </section>
 </section>
+<section class="page" id="page-tasks">
+ <div class="page-head"><div><div class="eyebrow">ЕДИНЫЙ СПИСОК ДЕЙСТВИЙ</div><h1>Задачи</h1><p>Задачи из быстрых записей, целей и следующих шагов проектов собраны в одном месте. Изменения отражаются в исходном разделе.</p></div></div>
+ <section class="card task-hub-card">
+  <form id="taskHubForm" class="task-hub-form">
+   <label class="sr-only" for="taskHubInput">Новая задача</label>
+   <input id="taskHubInput" maxlength="180" placeholder="Что нужно сделать?" required>
+   <label class="task-hub-field"><span>Срок</span><input id="taskHubDueDate" type="date" aria-label="Срок выполнения задачи"></label>
+   <label class="task-hub-field"><span>Приоритет</span><select id="taskHubPriority" aria-label="Приоритет задачи"><option value="normal">Обычный</option><option value="important">Важный</option><option value="urgent">Срочный</option></select></label>
+   <button class="btn primary" type="submit">＋ Добавить задачу</button>
+  </form>
+  <div class="task-hub-toolbar">
+   <div class="task-hub-filters" role="group" aria-label="Фильтр задач">
+    <button type="button" class="active" data-task-filter="active">К выполнению</button>
+    <button type="button" data-task-filter="all">Все</button>
+    <button type="button" data-task-filter="done">Выполненные</button>
+   </div>
+   <label class="task-hub-search"><span>Поиск</span><input id="taskHubSearch" type="search" placeholder="Найти задачу…"></label>
+  </div>
+  <div class="task-hub-summary" id="taskHubSummary" aria-live="polite"></div>
+  <div id="taskHubList" class="task-hub-list"></div>
+ </section>
+ <p class="task-hub-note">Задачи, созданные внутри целей, остаются привязанными к своей цели. Здесь ими удобно управлять из общего списка.</p>
+</section>
 <section class="page" id="page-calendar">
- <div class="page-head"><div><div class="eyebrow">ДАТЫ И СОБЫТИЯ</div><h1>Календарь</h1><p>События LIFE SPACE и Google Calendar в одном месте.</p></div><div class="form-row"><button class="btn" id="googleConnect">Подключить Google Calendar</button><button class="btn primary" id="addEvent"><img class="ui-action-icon" src="images/01_add.png" alt="">Событие</button></div></div>
+ <div class="page-head"><div><div class="eyebrow">ДАТЫ И СОБЫТИЯ</div><h1>Календарь</h1><p>Встречи, личные события и сроки на ближайшее время.</p></div><div class="form-row"><button class="btn primary" id="addEvent"><img class="ui-action-icon" src="images/01_add.png" alt="">Событие</button></div></div>
+ <div class="card calendar-local-note"><div class="card-title"><h3>Локальный календарь</h3><span class="pill" id="googleStatus">Только это устройство</span></div><p class="muted small">События сохраняются в этом браузере. Синхронизация с Google Calendar пока не подключена. Чтобы перенести данные на другое устройство, используй экспорт и импорт.</p></div>
  <div class="card panel">
-  <div class="card-title"><h3>Синхронизация с Google</h3><span class="pill" id="googleStatus">Не подключён</span></div>
-  <p class="muted small">События LIFE SPACE сохраняются в этом браузере. Подключение и синхронизация с Google Calendar пока не реализованы — кнопки подключения отключены, чтобы не создавать впечатление работающей интеграции.</p>
-  <div class="form-row" style="align-items:end"><div class="field" style="flex:1;min-width:220px;margin:0"><label for="googleClientId">Google OAuth Client ID</label><input id="googleClientId" placeholder="Синхронизация пока недоступна" disabled></div><button class="btn" id="saveGoogleClient">Сохранить Client ID</button><button class="btn" id="googleRefresh">Обновить события</button></div>
-  <p class="muted small">Для подключения нужен OAuth Client ID типа Web application из Google Cloud Console, включённый Google Calendar API и адрес сайта в Authorized JavaScript origins.</p>
- </div>
- <div class="card panel">
-  <div class="card-title"><h3>Добавить событие</h3><span class="small muted">В LIFE SPACE и Google</span></div>
+  <div class="card-title"><h3>Добавить событие</h3><span class="small muted">В LIFE SPACE</span></div>
   <form id="calendarEventForm" class="grid two-col">
    <div class="field"><label for="eventTitle">Название</label><input id="eventTitle" required maxlength="160" placeholder="Например, встреча или дедлайн"></div>
    <div class="field"><label for="eventDetail">Описание</label><input id="eventDetail" placeholder="Место, заметка, подготовка"></div>
-   <div class="field"><label for="eventStart">Начало</label><input id="eventStart" type="datetime-local" required></div>
-   <div class="field"><label for="eventEnd">Окончание</label><input id="eventEnd" type="datetime-local" required></div>
-   <div class="field"><label for="eventTarget">Куда добавить</label><select id="eventTarget"><option value="local">Только LIFE SPACE</option></select></div>
+   <label class="calendar-all-day"><input id="eventAllDay" type="checkbox"> Событие на весь день</label>
+   <div class="field"><label for="eventStart" id="eventStartLabel">Начало</label><input id="eventStart" type="datetime-local" required></div>
+   <div class="field" id="eventEndField"><label for="eventEnd">Окончание</label><input id="eventEnd" type="datetime-local" required></div>
    <div class="field" style="align-self:end"><button class="btn primary" type="submit">Сохранить событие</button></div>
   </form>
  </div>
@@ -287,51 +336,50 @@
  <div class="card"><div id="archiveList" class="muted small">Здесь появятся отмеченные выполненными задачи.</div></div>
 </section>
 <section class="page" id="page-about">
- <div class="page-head"><div><div class="eyebrow">ЛИЧНОЕ ДОСЬЕ</div><h1>Обо мне</h1><p>Моя история, особенности, стиль, ценности и то, куда я иду.</p></div></div>
- <div class="profile-hero"><div class="avatar">М</div><div><h2>Милана · @milana</h2><div class="muted small">Владивосток · удалённая работа · самозанятость · рост 159 см</div><div class="chips"><span class="chip">Дизайн</span><span class="chip">Фотография</span><span class="chip">Кондитерское дело</span><span class="chip">Маркетплейсы</span></div></div></div>
+ <div class="page-head"><div><div class="eyebrow">ЛИЧНОЕ ДОСЬЕ</div><h1>Обо мне</h1><p>Личная база, которую ты заполняешь сама. Здесь нет заранее опубликованных биографических сведений.</p></div></div>
+ <div class="profile-hero"><div class="avatar">Я</div><div><h2>Мой профиль</h2><div class="muted small">Личные сведения хранятся в этом браузере</div><div class="muted small">Локальное хранилище не зашифровано: не используй сайт на чужом или общедоступном устройстве.</div><div class="chips"><span class="chip">Профиль</span><span class="chip">Ценности</span><span class="chip">Развитие</span></div></div></div>
  <div class="about-tabs" id="aboutTabs">
-  <button class="active" data-about="career">Карьера</button><button data-about="character">Психотип и характер</button><button data-about="style">Архетип · стиль · цветотип</button><button data-about="relationships">Отношения</button><button data-about="values">Принципы и ценности</button><button data-about="life">Образ жизни</button><button data-about="interests">Интересы и развитие</button><button data-about="vision">Моё будущее</button><button data-about="genealogy">🧬 Родословная и ДНК</button>
+  <button class="active" data-about="career">Профиль и карьера</button><button data-about="character">Характер</button><button data-about="style">Стиль</button><button data-about="relationships">Отношения</button><button data-about="values">Ценности</button><button data-about="life">Образ жизни</button><button data-about="interests">Интересы и развитие</button><button data-about="vision">Будущее</button><button data-about="genealogy">Родословная</button>
  </div>
  <div class="about-panel active" id="about-career">
   <div class="grid two-col">
-   <div class="card"><h3>Профессиональный профиль</h3><p class="muted small" style="line-height:1.8">У меня около 10 лет суммарного опыта в кондитерском деле, включая работу старшим кондитером. Я самостоятельно составляла технологические карты, организовывала процессы и обучала сотрудников; в управлении — команда до 5 человек. Также около 5 лет занималась фотографией, ретушью и работой с печатью. Сейчас развиваю удалённое направление — дизайн карточек товаров для маркетплейсов.</p><h3>Цели карьеры</h3><ul class="muted small"><li>Получать стабильный доход удалённо и работать с русскоязычными клиентами.</li><li>Развивать дизайн карточек товаров для Ozon и других маркетплейсов.</li><li>Собрать сильное портфолио и выйти на постоянных заказчиков.</li><li>Автоматизировать часть работы с помощью Canva, Figma, Photoshop и AI-инструментов.</li><li>В перспективе развивать собственную дизайн-студию и линейку шаблонов.</li></ul></div>
-   <div class="card"><h3>Навыки</h3><div class="chips"><span class="chip">Adobe Photoshop</span><span class="chip">Figma</span><span class="chip">Canva</span><span class="chip">HTML / CSS</span><span class="chip">Фотография</span><span class="chip">Ретушь</span><span class="chip">Реставрация фото</span><span class="chip">Инфографика</span><span class="chip">SEO-контент</span><span class="chip">Анализ конкурентов</span><span class="chip">Google Таблицы</span><span class="chip">Полиграфия</span><span class="chip">Технологические карты</span><span class="chip">Организация команды</span></div></div>
+   <div class="card"><h3>Мой профессиональный профиль</h3><div class="field"><label>Опыт и профессиональный путь</label><textarea data-about-field="careerProfile" rows="6" placeholder="Опиши опыт, роли, задачи и результаты..."></textarea></div><div class="field"><label>Образование и обучение</label><textarea data-about-field="careerEducation" rows="3" placeholder="Учебные заведения, специальности, курсы..."></textarea></div></div>
+   <div class="card"><h3>Навыки и направления</h3><div class="field"><label>Мои навыки и инструменты</label><textarea data-about-field="careerSkills" rows="5" placeholder="Программы, профессиональные навыки, сильные стороны..."></textarea></div><div class="field"><label>Куда хочу развиваться</label><textarea data-about-field="careerGoals" rows="4" placeholder="Профессиональные цели и интересующие направления..."></textarea></div></div>
   </div>
-  <div class="card" style="margin-top:16px"><h3>Образование</h3><div class="list-row"><span><b>Среднее профессиональное образование</b><small>Колледж, специальность «повар-кондитер».</small></span></div><p class="muted small">Другие учебные заведения и даты здесь не указываю: в доступных подтверждённых сведениях их нет.</p></div>
-  <div class="card" style="margin-top:16px"><h3>Опыт и профессиональный путь</h3><div class="list-row"><span><b>Кондитерское дело</b><small>Около 10 лет суммарного опыта с перерывами. Старший кондитер; самостоятельная разработка технологических карт, организация работы и обучение команды до 5 человек.</small></span></div><div class="list-row"><span><b>Фотомастерская «СЮЖЕТ», Владивосток</b><small>Фотограф-дизайнер: печать, ретушь, реставрация, макеты, фотокниги, сувенирная продукция и ведение заказа.</small></span><b>2009–2013</b></div><div class="list-row"><span><b>Копи-центры и фотостудии</b><small>Печать, фото на документы, дизайн полиграфии, обслуживание клиентов, администрирование.</small></span><b>2009–2016</b></div><div class="list-row"><span><b>Фриланс-фотограф и ретушёр</b><small>Портретная, репортажная и предметная съёмка, ретушь и реставрация.</small></span><b>2015–2019</b></div><div class="list-row"><span><b>Администратор, «Тяга к спорту»</b><small>Бронирование, комплектация оборудования, касса и общение с заказчиками.</small></span><b>2024–2025</b></div><div class="list-row"><span><b>Дизайн карточек маркетплейсов</b><small>Практика, инфографика, обработка фото, контент для WB, Ozon и Яндекс Маркета.</small></span><b>2026</b></div></div>
+  <div class="card" style="margin-top:16px"><h3>Хронология опыта</h3><div class="field"><label>Работа, проекты и важные этапы</label><textarea data-about-field="careerHistory" rows="6" placeholder="Название места или проекта · роль · период · результаты..."></textarea></div></div>
  </div>
  <div class="about-panel" id="about-character"><div class="grid two-col">
-  <div class="card"><h3>Что уже известно о моём характере</h3><p class="muted small">По тому, что ты рассказывала о работе, можно уверенно отметить практичность и ориентацию на результат: тебе нравилось обучать сотрудников, выстраивать процессы и самостоятельно создавать технологические карты. Ты осваиваешь новые цифровые инструменты и последовательно дорабатываешь проекты. Это наблюдения по твоему опыту, а не психологический тест или диагноз.</p><h3>Устойчивые особенности</h3><p class="muted small">Здесь фиксируем то, что ты считаешь относительно постоянным: темперамент, естественный ритм, чувствительность к шуму/хаосу, потребность в уединении, стиль принятия решений и общения. Не нужно насильно «исправлять» особенности, которые можно учитывать.</p></div>
-  <div class="card"><h3>Моя карта характера</h3><div class="field"><label>Что во мне неизменно и что я принимаю</label><textarea data-about-field="characterCore" placeholder="Напиши своими словами..."></textarea></div><div class="field"><label>Что меня истощает</label><textarea data-about-field="characterDrains" placeholder="Например, постоянный шум, давление, неопределённость..."></textarea></div><div class="field"><label>Что меня восстанавливает</label><textarea data-about-field="characterRestores" placeholder="Уединение, движение, творчество, общение..."></textarea></div></div>
+  <div class="card"><h3>Мои наблюдения о характере</h3><p class="muted small">Записывай только то, что действительно замечаешь за собой. Это личные наблюдения, а не психологический диагноз.</p><div class="field"><label>Что во мне устойчиво и что я принимаю</label><textarea data-about-field="characterCore" placeholder="Мои особенности..."></textarea></div></div>
+  <div class="card"><h3>Энергия и восстановление</h3><div class="field"><label>Что меня истощает</label><textarea data-about-field="characterDrains" placeholder="Ситуации, нагрузки, окружение..."></textarea></div><div class="field"><label>Что меня восстанавливает</label><textarea data-about-field="characterRestores" placeholder="Отдых, занятия, люди, пространство..."></textarea></div></div>
  </div></div>
  <div class="about-panel" id="about-style"><div class="grid two-col">
-  <div class="card"><h3>Архетип и визуальный образ</h3><p class="muted small">Пока не присваиваю тебе архетип, цветотип или тип фигуры без визуальных данных и ответов. Можно собрать несколько стилевых гипотез, а затем проверить их на фотографиях и примерках.</p><div class="field"><label>Какие образы мне близки</label><textarea data-about-field="styleLikes" placeholder="Минимализм, романтика, гранж, классика, бохо..."></textarea></div><div class="field"><label>Что точно не моё</label><textarea data-about-field="styleDislikes" placeholder="Цвета, фасоны, ткани, детали..."></textarea></div><div class="field"><label>Любимые цвета и украшения</label><textarea data-about-field="styleColors" placeholder="Заполним после анализа внешности..."></textarea></div></div>
-  <div class="card"><h3>Пропорции и посадка · рост 159 см</h3><p class="muted small">Рост относится к petite-диапазону в распространённой стилистической классификации. Это ориентир для подбора длины и пропорций, а не ограничение.</p><div class="list-row"><span><b>Брюки</b><small>Проверять длину по обуви; часто удобны укороченные модели или подгонка по внутреннему шву.</small></span></div><div class="list-row"><span><b>Юбки и платья</b><small>Сравнивать мини, чуть выше колена и миди; важна точка окончания относительно колена и икры.</small></span></div><div class="list-row"><span><b>Жакеты и верх</b><small>Смотреть на линию плеча, длину рукава и положение талии; компактные пропорции часто легче балансировать укороченными или точно подогнанными моделями.</small></span></div><div class="list-row"><span><b>Размеры одежды</b><small>Размер нельзя достоверно определить по росту. Нужны обхваты груди, талии, бёдер и параметры посадки любимой одежды.</small></span></div><p class="muted small">Для точной персональной капсулы понадобятся фото при дневном свете без фильтров и мерки: ОГ, ОТ, ОБ, длина ноги/внутренний шов, ширина плеч. Цветотип по одному росту не определяется.</p></div>
+  <div class="card"><h3>Мой визуальный стиль</h3><div class="field"><label>Какие образы мне близки</label><textarea data-about-field="styleLikes" placeholder="Стиль, силуэты, ткани, образы..."></textarea></div><div class="field"><label>Что точно не моё</label><textarea data-about-field="styleDislikes" placeholder="Цвета, фасоны, детали..."></textarea></div></div>
+  <div class="card"><h3>Цвета и предпочтения</h3><div class="field"><label>Любимые цвета и украшения</label><textarea data-about-field="styleColors" placeholder="Цвета, металлы, фактуры, аксессуары..."></textarea></div><p class="muted small">Цветотип и рекомендации по внешности можно добавить после отдельного анализа, а не угадывать по неполным данным.</p></div>
  </div></div>
  <div class="about-panel" id="about-relationships"><div class="grid two-col">
-  <div class="card"><h3>Какой партнёр может мне подойти</h3><p class="muted small">Черновик для проверки тобой, а не вывод о твоей личной жизни: надёжный и последовательный человек, который уважает личное пространство, умеет разговаривать прямо, не играет в эмоциональные качели, поддерживает самостоятельность и готов договариваться.</p><div class="field"><label>Что для меня обязательно в отношениях</label><textarea data-about-field="partnerMust" placeholder="Мои обязательные качества..."></textarea></div><div class="field"><label>Что для меня неприемлемо</label><textarea data-about-field="partnerNo" placeholder="Границы и красные флаги..."></textarea></div></div>
-  <div class="card"><h3>Моя модель отношений</h3><div class="field"><label>Как я хочу чувствовать себя рядом с партнёром</label><textarea data-about-field="relationshipFeel" placeholder="Спокойствие, безопасность, интерес, свобода..."></textarea></div><div class="field"><label>Как я проявляю любовь и заботу</label><textarea data-about-field="relationshipGive" placeholder="Что я даю в отношениях..."></textarea></div><div class="field"><label>Какую совместную жизнь хочу</label><textarea data-about-field="relationshipLife" placeholder="Быт, путешествия, финансы, личное пространство..."></textarea></div></div>
+  <div class="card"><h3>Мои ожидания и границы</h3><div class="field"><label>Что для меня обязательно в отношениях</label><textarea data-about-field="partnerMust" placeholder="Мои потребности и важные качества..."></textarea></div><div class="field"><label>Что для меня неприемлемо</label><textarea data-about-field="partnerNo" placeholder="Границы и красные флаги..."></textarea></div></div>
+  <div class="card"><h3>Моя модель отношений</h3><div class="field"><label>Как я хочу чувствовать себя рядом с партнёром</label><textarea data-about-field="relationshipFeel" placeholder="Мои ощущения и потребности..."></textarea></div><div class="field"><label>Как я проявляю любовь и заботу</label><textarea data-about-field="relationshipGive" placeholder="Что я хочу давать и получать..."></textarea></div><div class="field"><label>Какую совместную жизнь хочу</label><textarea data-about-field="relationshipLife" placeholder="Быт, планы, финансы, личное пространство..."></textarea></div></div>
  </div></div>
  <div class="about-panel" id="about-values"><div class="grid two-col">
-  <div class="card"><h3>Мои принципы и ценности</h3><p class="muted small">Из уже описанного тобой можно выделить предварительные ориентиры: самостоятельность, развитие, честность, спокойствие без драм, личное пространство, уважение, ответственность и любопытство к новому. Отметь, что действительно твоё.</p><div class="chips"><span class="chip">Свобода</span><span class="chip">Развитие</span><span class="chip">Спокойствие</span><span class="chip">Честность</span><span class="chip">Уважение</span><span class="chip">Самостоятельность</span></div></div>
-  <div class="card"><h3>Мой личный кодекс</h3><div class="field"><label>Что для меня важно в жизни</label><textarea data-about-field="valuesCore" placeholder="Мои главные ценности..."></textarea></div><div class="field"><label>На что я не согласна ради чужого одобрения</label><textarea data-about-field="valuesBoundaries" placeholder="Мои принципы и границы..."></textarea></div><div class="field"><label>Что означает для меня хорошая жизнь</label><textarea data-about-field="valuesLife" placeholder="Моё собственное определение..."></textarea></div></div>
+  <div class="card"><h3>Мои ценности</h3><p class="muted small">Отметь собственные ориентиры. Необязательно выбирать готовые формулировки — можно записать свои.</p><div class="field"><label>Что для меня важно в жизни</label><textarea data-about-field="valuesCore" placeholder="Главные ценности..."></textarea></div></div>
+  <div class="card"><h3>Мой личный кодекс</h3><div class="field"><label>На что я не согласна ради чужого одобрения</label><textarea data-about-field="valuesBoundaries" placeholder="Мои принципы и границы..."></textarea></div><div class="field"><label>Что означает для меня хорошая жизнь</label><textarea data-about-field="valuesLife" placeholder="Моё собственное определение..."></textarea></div></div>
  </div></div>
  <div class="about-panel" id="about-life"><div class="grid two-col">
-  <div class="card"><h3>Образ жизни и пространство</h3><p class="muted small">Важная тема из твоих планов — возможность иметь собственное личное пространство, спокойный быт и свободу перемещения.</p><div class="field"><label>Мой идеальный дом и личное пространство</label><textarea data-about-field="homeSpace" placeholder="Как должно быть устроено моё место..."></textarea></div><div class="field"><label>Ритм жизни, который мне подходит</label><textarea data-about-field="lifeRhythm" placeholder="Работа, отдых, поездки, сон, социум..."></textarea></div></div>
-  <div class="card"><h3>Мои опоры</h3><div class="field"><label>Что помогает чувствовать устойчивость</label><textarea data-about-field="lifeSupports" placeholder="Люди, привычки, занятия, финансовая опора..."></textarea></div><div class="field"><label>Что я хочу изменить постепенно</label><textarea data-about-field="lifeChanges" placeholder="Без давления и гонки..."></textarea></div></div>
+  <div class="card"><h3>Мой образ жизни и пространство</h3><div class="field"><label>Мой идеальный дом и личное пространство</label><textarea data-about-field="homeSpace" placeholder="Как должно быть устроено моё место..."></textarea></div><div class="field"><label>Ритм жизни, который мне подходит</label><textarea data-about-field="lifeRhythm" placeholder="Работа, отдых, поездки, сон, общение..."></textarea></div></div>
+  <div class="card"><h3>Мои опоры</h3><div class="field"><label>Что помогает чувствовать устойчивость</label><textarea data-about-field="lifeSupports" placeholder="Люди, привычки, занятия, финансовая опора..."></textarea></div><div class="field"><label>Что я хочу изменить постепенно</label><textarea data-about-field="lifeChanges" placeholder="Изменения без давления и гонки..."></textarea></div></div>
  </div></div>
  <div class="about-panel" id="about-interests"><div class="grid two-col">
-  <div class="card"><h3>Интересы</h3><p class="muted small">Кулинария и кондитерское дело, фотография и ретушь, визуальный дизайн, маркетплейсы и AI-инструменты, путешествия, психология и саморазвитие, красота и уход за собой.</p><div class="field"><label>Что хочу исследовать глубже</label><textarea data-about-field="interestsExplore" placeholder="Темы, навыки, занятия..."></textarea></div></div>
+  <div class="card"><h3>Интересы</h3><div class="field"><label>Что хочу исследовать глубже</label><textarea data-about-field="interestsExplore" placeholder="Темы, навыки, занятия..."></textarea></div></div>
   <div class="card"><h3>Обучение и развитие</h3><div class="field"><label>Чему учусь сейчас</label><textarea data-about-field="learningNow" placeholder="Инструменты, программы, навыки..."></textarea></div><div class="field"><label>Какие навыки хочу освоить</label><textarea data-about-field="learningNext" placeholder="Следующие направления..."></textarea></div></div>
  </div></div>
  <div class="about-panel" id="about-vision"><div class="grid two-col">
-  <div class="card"><h3>Моё будущее</h3><div class="field"><label>Через год</label><textarea data-about-field="visionYear" placeholder="Где живу, чем занимаюсь, как себя чувствую..."></textarea></div><div class="field"><label>Через три года</label><textarea data-about-field="visionThree" placeholder="Моя работа, доход, отношения, путешествия..."></textarea></div></div>
+  <div class="card"><h3>Моё будущее</h3><div class="field"><label>Через год</label><textarea data-about-field="visionYear" placeholder="Какие изменения хочу увидеть..."></textarea></div><div class="field"><label>Через три года</label><textarea data-about-field="visionThree" placeholder="Мои долгосрочные ориентиры..."></textarea></div></div>
   <div class="card"><h3>Мои ориентиры</h3><div class="field"><label>Что я хочу сохранить в себе</label><textarea data-about-field="visionKeep" placeholder="Качества и интересы..."></textarea></div><div class="field"><label>Какой жизнью хочу жить</label><textarea data-about-field="visionLife" placeholder="Моя личная формула хорошей жизни..."></textarea></div></div>
  </div></div>
-<div class="about-panel" id="about-genealogy" hidden>
+ <div class="about-panel" id="about-genealogy" hidden>
   <div class="page-head"><div><div class="eyebrow">СЕМЕЙНАЯ ИСТОРИЯ И ГЕНЕТИЧЕСКИЙ АРХИВ</div><h2>Родословная и ДНК</h2><p>Семейные линии, результаты ДНК-теста и сведения, которые требуют проверки.</p></div></div>
   <div class="genealogy-tabs" id="genealogyTabs" role="tablist" aria-label="Разделы родословной">
-   <button class="active" type="button" data-genealogy-tab="family" role="tab" aria-selected="true">Семья и Архив</button>
+   <button class="active" type="button" data-genealogy-tab="family" role="tab" aria-selected="true">Семья и архив</button>
    <button type="button" data-genealogy-tab="dna" role="tab" aria-selected="false">Результаты ДНК</button>
    <button type="button" data-genealogy-tab="health" role="tab" aria-selected="false">Генетическое здоровье</button>
   </div>
@@ -340,10 +388,6 @@
   <div class="genealogy-panel" id="genealogy-health" role="tabpanel" hidden><div class="card genealogy-health-card"><div class="genealogy-health-head"><div><div class="eyebrow">ПЕРСОНАЛЬНЫЕ ДАННЫЕ</div><h2>Генетические предрасположенности</h2><p class="muted small">Информация скрыта от случайного просмотра. Нажми кнопку, чтобы раскрыть список.</p></div><button class="btn primary" id="genealogyHealthReveal" type="button" aria-pressed="false">🔒 Показать данные</button></div><div id="genealogyHealthContent" class="genealogy-health-sensitive is-blurred"></div></div></div>
  </div>
 </section>
-
-
-
-
 <section class="page" id="page-relationships">
  <div class="page-head">
   <div><div class="eyebrow">ЛИЧНОЕ ПРОСТРАНСТВО</div><h1>Отношения</h1><p>Мои ориентиры, потребности, границы и личные заметки.</p></div>
@@ -401,22 +445,29 @@
   <div><div class="eyebrow">ЛИЧНОЕ ПРОСТРАНСТВО</div><h1>Здоровье</h1><p>Медицинские записи, справочные материалы и практики заботы о себе.</p></div>
  </div>
  <div class="health-disclaimer" role="note"><span aria-hidden="true">ⓘ</span><p>Этот раздел содержит справочную информацию и личные медицинские данные. Они не заменяют консультацию врача.</p></div>
+ <p class="local-data-note">Медицинские записи сохраняются только в этом браузере и не шифруются приложением. Не используй раздел на общедоступном устройстве.</p>
  <div class="health-tabs" id="healthTabs" role="tablist" aria-label="Разделы здоровья">
-  <button class="active" type="button" data-health-tab="vitamins" role="tab" aria-selected="true">Витамины и минералы</button>
-  <button type="button" data-health-tab="microbiota" role="tab" aria-selected="false">Микробиота</button>
+  <button class="active" type="button" data-health-tab="vitamins" role="tab" aria-selected="true">Мои добавки</button>
+  <button type="button" data-health-tab="microbiota" role="tab" aria-selected="false">Питание и микробиота</button>
   <button type="button" data-health-tab="archive" role="tab" aria-selected="false">Мой медархив</button>
   <button type="button" data-health-tab="practices" role="tab" aria-selected="false">Практики</button>
   <button type="button" data-health-tab="add" role="tab" aria-selected="false">Добавить запись</button>
  </div>
  <section class="health-panel active" id="health-panel-vitamins" role="tabpanel">
-  <div class="health-section-head"><div class="eyebrow">СПРАВОЧНАЯ БАЗА</div><h2>Витамины и минералы</h2><p class="muted small">Пометки сохранены как справочная информация; индивидуальную схему приёма и совместимость уточняй у врача.</p></div>
+  <div class="health-section-head"><div class="eyebrow">МОИ ЗАПИСИ</div><h2>Добавки и препараты</h2><p class="muted small">Записывай только то, что принимаешь или что назначил специалист. Этот список не подбирает лечение и не рассчитывает дозировки.</p></div>
   <div id="healthVitamins" class="health-vitamins-grid"></div>
+  <form id="healthVitaminForm" class="card health-practice-form">
+   <h3>Добавить запись</h3>
+   <div class="field"><label for="healthVitaminName">Название</label><input id="healthVitaminName" name="name" maxlength="140" required placeholder="Название добавки или препарата"></div>
+   <div class="field"><label for="healthVitaminNote">Дозировка и заметки (по назначению специалиста)</label><textarea id="healthVitaminNote" name="note" rows="2" maxlength="800" placeholder="Только личные заметки, не рекомендация по приёму"></textarea></div>
+   <button class="btn primary" type="submit">＋ Сохранить запись</button>
+  </form>
  </section>
  <section class="health-panel" id="health-panel-microbiota" role="tabpanel" hidden>
-  <div class="health-section-head"><div class="eyebrow">ПИТАНИЕ И МИКРОБИОТА</div><h2>Микробиота</h2><p class="muted small">Справочные списки продуктов и штаммов из твоей базы.</p></div>
+  <div class="health-section-head"><div class="eyebrow">ЛИЧНЫЕ НАБЛЮДЕНИЯ</div><h2>Питание и микробиота</h2><p class="muted small">Храни здесь собственные наблюдения и записи. Это не список продуктов или штаммов, которые нужно обязательно принимать.</p></div>
   <div class="microbiota-grid">
-   <article class="card microbiota-column"><h3>🥬 Продукты</h3><div id="healthFoods" class="health-food-list"></div></article>
-   <article class="card microbiota-column"><h3>🧫 Пробиотики</h3><div class="probiotic-table-wrap"><table class="probiotic-table"><thead><tr><th>Штамм</th><th>Действие</th></tr></thead><tbody id="healthProbiotics"></tbody></table></div></article>
+   <article class="card microbiota-column"><h3>Мои заметки о продуктах</h3><div id="healthFoods" class="health-food-list"></div><form id="healthFoodForm" class="health-mini-form"><input name="item" maxlength="160" required placeholder="Добавить продукт или наблюдение"><button class="btn" type="submit">Добавить</button></form></article>
+   <article class="card microbiota-column"><h3>Мои записи о пробиотиках</h3><div id="healthProbiotics" class="health-food-list"></div><form id="healthProbioticForm" class="health-mini-form"><input name="strain" maxlength="160" required placeholder="Название или штамм"><textarea name="effect" maxlength="500" rows="2" placeholder="Личная заметка или назначение специалиста"></textarea><button class="btn" type="submit">Добавить запись</button></form></article>
   </div>
  </section>
  <section class="health-panel" id="health-panel-archive" role="tabpanel" hidden>
@@ -424,8 +475,15 @@
   <div id="healthMedicalArchive" class="health-medical-list"></div>
  </section>
  <section class="health-panel" id="health-panel-practices" role="tabpanel" hidden>
-  <div class="health-section-head"><div class="eyebrow">ПОВСЕДНЕВНАЯ ЗАБОТА</div><h2>Практики</h2><p class="muted small">Личные практики и заметки о питании.</p></div>
+  <div class="health-section-head"><div class="eyebrow">ПОВСЕДНЕВНАЯ ЗАБОТА</div><h2>Мои практики</h2><p class="muted small">Добавляй только те практики, которые подходят тебе и согласованы со специалистом, если это необходимо.</p></div>
   <div id="healthPractices" class="health-practices-grid"></div>
+  <form id="healthPracticeForm" class="card health-practice-form">
+   <h3>Добавить практику</h3>
+   <div class="field"><label for="healthPracticeName">Название</label><input id="healthPracticeName" name="name" maxlength="140" required placeholder="Название практики"></div>
+   <div class="field"><label for="healthPracticeType">Тип</label><select id="healthPracticeType" name="type"><option value="Практика">Практика</option><option value="Питание">Питание</option><option value="Движение">Движение</option><option value="Восстановление">Восстановление</option><option value="Другое">Другое</option></select></div>
+   <div class="field"><label for="healthPracticeDescription">Описание и личные заметки</label><textarea id="healthPracticeDescription" name="description" rows="3" maxlength="1200" placeholder="Как выполнять, частота, заметки..."></textarea></div>
+   <button class="btn primary" type="submit">＋ Сохранить практику</button>
+  </form>
  </section>
  <section class="health-panel" id="health-panel-add" role="tabpanel" hidden>
   <div class="card health-add-card">

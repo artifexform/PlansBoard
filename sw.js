@@ -1,4 +1,4 @@
-const CACHE_NAME = 'life-os-v2';
+const CACHE_NAME = 'life-os-v4';
 const ASSETS = ['./', './index.html', './style.css', './app.js', './manifest.json'];
 
 self.addEventListener('install', event => {
@@ -29,6 +29,20 @@ self.addEventListener('fetch', event => {
         caches.open(CACHE_NAME).then(cache => cache.put('./index.html', copy));
         return response;
       }).catch(() => caches.match('./index.html'))
+    );
+    return;
+  }
+
+  const isCoreAsset = url.pathname.endsWith('/app.js') || url.pathname.endsWith('/style.css') || url.pathname.endsWith('/manifest.json');
+  if (isCoreAsset) {
+    event.respondWith(
+      fetch(request, { cache: 'no-cache' }).then(response => {
+        if (response && response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+        }
+        return response;
+      }).catch(() => caches.match(request))
     );
     return;
   }
