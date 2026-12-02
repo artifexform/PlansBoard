@@ -1898,3 +1898,35 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
 #page-about #aboutTabs{position:sticky;top:58px;z-index:40;background:var(--paper,#fbf7f1);padding:8px 0;margin-bottom:16px;align-content:flex-start}
 #page-about #aboutTabs button[data-about]{display:inline-flex;visibility:visible;opacity:1}
 @media(max-width:700px){#page-about #aboutTabs{top:52px;gap:6px;padding:7px 0}#page-about #aboutTabs button[data-about]{font-size:10px;padding:7px 10px}}
+
+/* LIFE SPACE · single-page life dashboard */
+.app{display:block;min-height:100vh}
+.sidebar{display:none!important}
+main{width:100%;min-width:0}
+.content{max-width:1680px;padding:24px clamp(14px,3vw,42px) 72px}
+.page{display:block!important;visibility:visible!important;position:relative;padding:0;margin:0 0 clamp(32px,5vw,64px);scroll-margin-top:88px}
+.page.active{display:block!important}
+.page:not(#page-overview){padding-top:clamp(22px,3vw,40px);border-top:1px solid var(--line)}
+.page-head{margin-bottom:20px}
+.topbar{height:auto;min-height:72px;padding:12px clamp(14px,3vw,42px);gap:18px;flex-wrap:wrap}
+.header-profile{display:flex;align-items:center;gap:11px;border:0;background:transparent;padding:0;text-align:left;color:var(--ink);cursor:pointer;min-width:0}
+.header-profile img{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#ead9d8;border:1px solid var(--line)}
+.header-profile b{display:block;font:600 14px 'Playfair Display',serif;letter-spacing:.03em}
+.header-profile small{display:block;margin-top:3px;color:var(--muted);font-size:9px;letter-spacing:.14em}
+.topbar .crumb{display:none}
+.top-actions{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end}
+.legacy-data-action{display:none!important}
+.overview-week-card,.overview-shortcuts{margin-top:20px}
+#page-map .map-tab-panel{display:block!important;visibility:visible!important}
+#page-map .map-tab-panel[hidden]{display:block!important}
+#page-map .map-section-tabs{display:none!important}
+#page-inner .inner-panel,#page-inner .inner-panel[hidden]{display:block!important;visibility:visible!important;margin:18px 0;padding-top:20px;border-top:1px solid var(--line)}
+#page-inner .inner-tabs{display:none!important}
+#page-projects .projects-panel,#page-projects .projects-panel[hidden]{display:block!important;visibility:visible!important;margin:18px 0;padding-top:18px;border-top:1px solid var(--line)}
+#page-projects .projects-tabs{display:none!important}
+#page-about .about-panel,#page-about .about-panel[hidden]{display:block!important;visibility:visible!important}
+#page-about #aboutTabs{display:none!important}
+#page-relationships .relationships-panel,#page-relationships .relationships-panel[hidden],
+#page-health .health-panel,#page-health .health-panel[hidden]{display:block!important;visibility:visible!important;margin:18px 0;padding-top:18px;border-top:1px solid var(--line)}
+@media(max-width:900px){.topbar{align-items:flex-start}.top-actions{margin-left:0;width:100%;justify-content:flex-start}.page{scroll-margin-top:120px}}
+@media(max-width:620px){.content{padding:18px 12px 48px}.topbar{padding:12px}.header-profile img{width:36px;height:36px}.header-profile b{font-size:12px}.top-actions .btn{padding:8px 10px}.page:not(#page-overview){padding-top:20px}}

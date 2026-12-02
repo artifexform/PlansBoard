@@ -282,6 +282,7 @@ function localISODate(date=new Date()){return date.getFullYear()+'-'+String(date
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function allItems(){return state.branches.flatMap(b=>b.items.map((it,i)=>({...it,branch:b,idx:i})))}
 function pct(b){return b.items.length?Math.round(b.items.filter(i=>i.done).length/b.items.length*100):0}
+const ONE_PAGE_MODE=true;
 const VIEW_KEY='milana_life_space_view_v1';
 let viewState={page:'overview',scrollByPage:{},aboutTab:'',financeDisplayCurrency:'RUB'};
 try{const savedView=JSON.parse(localStorage.getItem(VIEW_KEY)||'null');if(savedView&&typeof savedView==='object')viewState={...viewState,...savedView,scrollByPage:savedView.scrollByPage||{}}}catch(e){}
@@ -304,6 +305,24 @@ window.addEventListener('scroll',()=>{if(restoringView)return;clearTimeout(viewS
 window.addEventListener('pagehide',()=>{try{save()}catch(error){console.error('LIFE SPACE final save failed',error)}persistView()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){try{save()}catch(error){console.error('LIFE SPACE background save failed',error)}persistView()}});
 function goto(p){
+ if(ONE_PAGE_MODE){
+  const target=document.getElementById('page-'+p);
+  if(!target){toast('Раздел пока недоступен');return}
+  viewState.page=p;
+  if(p==='tasks')renderTasks();
+  if(p==='calendar')renderEvents();
+  if(p==='archive')renderArchive();
+  if(p==='map'){drawMap();activateMapTab('mindmap')}
+  if(p==='journal')requestAnimationFrame(()=>renderJournal());
+  if(p==='about')renderGenealogy();
+  if(p==='relationships')renderRelationships();
+  if(p==='health')renderHealth();
+  if(p==='projects')renderProjects();
+  if(p==='inner')renderInnerCore();
+  target.scrollIntoView({behavior:'smooth',block:'start'});
+  try{setLocalStorageSafely(VIEW_KEY,JSON.stringify(viewState))}catch(e){}
+  return;
+ }
  if(['projects','relationships','health','inner'].includes(p)){goto('about');activateAboutTab(p);return}
  persistView();
  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));
@@ -2528,10 +2547,14 @@ document.getElementById('fileInput').onchange=async e=>{
 };
 if(ensureTaskIds())save();
 renderAll();
+if(ONE_PAGE_MODE){
+ renderTasks();renderEvents();renderArchive();renderProjects();renderRelationships();renderHealth();renderInnerCore();renderGenealogy();drawMap();renderJournal();
+}
 activateMapTab(state.uiSettings?.mapTab||'wheel');
 if(state.lifeNavigator?.city){const cityField=document.getElementById('lifeWeatherCity');if(cityField)cityField.value=state.lifeNavigator.city;if(Number.isFinite(Number(state.lifeNavigator.latitude))&&Number.isFinite(Number(state.lifeNavigator.longitude)))loadLifeWeather();else resolveLifeWeatherCity(state.lifeNavigator.city).then(loadLifeWeather).catch(error=>console.warn('Saved weather city could not be resolved:',error));}if(state.uiSettings?.financePrivacy)document.getElementById("page-finance").classList.add("privacy-on");document.getElementById("toggleFinancePrivacy").textContent=state.uiSettings?.financePrivacy?"Показать суммы":"Скрыть суммы";
 /* About dossier tabs and persistent personal notes */
 function embedAboutSections(){
+ if(ONE_PAGE_MODE)return;
  const host=document.getElementById('aboutExtraPanels');
  const aboutPage=document.getElementById('page-about');
  if(!host||!aboutPage)return;
