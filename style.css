@@ -1655,3 +1655,10 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
 
 .calendar-all-day{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:11px;font-weight:700}
 .calendar-all-day input{accent-color:#9b7480;width:16px;height:16px}
+
+
+.onboarding-start{margin:0 0 16px;padding:20px 22px;background:linear-gradient(135deg,#fffdfa,#f7efea)}
+.onboarding-start h2{margin:6px 0;font:600 21px 'Playfair Display'}
+.onboarding-start p{max-width:680px;margin:0;color:var(--muted);font-size:11px;line-height:1.6}
+.onboarding-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+@media(max-width:620px){.onboarding-start{padding:16px}.onboarding-actions{display:grid}.onboarding-actions .btn{width:100%}}
