@@ -1487,7 +1487,7 @@ document.querySelectorAll('[data-year-toggle]').forEach(row=>{const toggle=()=>{
 }
 
 function renderNotes(){document.getElementById('notesList').innerHTML=state.notes.map((n,i)=>`<div class="list-row"><span>${esc(n.text)}<small>${esc(n.date)}</small></span><button class="delete" data-note="${i}">×</button></div>`).join('');document.querySelectorAll('[data-note]').forEach(x=>x.onclick=()=>{state.notes.splice(+x.dataset.note,1);save();renderNotes()})}
-let activeEventTaskRef='',activeEventTrigger=null;
+let activeEventTaskRef='',activeEventTrigger=null,editingEventIndex=null;
 function openEventDetail(index){
  const event=state.events?.[index];if(!event)return;
  activeEventTrigger=document.querySelector('[data-open-event="'+index+'"]');
@@ -1515,6 +1515,7 @@ function openEventDetail(index){
  if(relationHost)relationHost.textContent=relationText?'Связь: '+relationText:'';
  activeEventTaskRef=relation?.row?event.relatedTaskRef:'';
  const openButton=document.getElementById('eventDetailOpenTask');if(openButton)openButton.hidden=!activeEventTaskRef;
+ const editButton=document.getElementById('eventDetailEdit');if(editButton)editButton.dataset.eventIndex=String(index);
  modal.classList.add('show');modal.style.display='flex';modal.style.zIndex='99999';document.body.style.overflow='hidden';
  document.getElementById('closeEventDetail')?.focus();
 }
@@ -2319,7 +2320,7 @@ if(m.type==='task'){const b=state.branches.find(x=>x.id===m.branchId);if(b)b.ite
 if(m.type==='event')state.events.push({title,detail,date});
 if(m.type==='transaction')state.transactions.push({title,kind:detail||'Расход',amount:Number(date)||0,date:new Date().toLocaleDateString('ru-RU')});
 save();closeModal();renderAll()};
-document.getElementById('addEvent').onclick=()=>{goto('calendar');document.getElementById('eventTitle').focus()};
+document.getElementById('addEvent').onclick=()=>{if(editingEventIndex!==null)resetCalendarEventForm();goto('calendar');document.getElementById('eventTitle').focus()};
 const eventAllDayToggle=document.getElementById('eventAllDay'),eventEndField=document.getElementById('eventEndField'),eventStartLabel=document.getElementById('eventStartLabel');
 function syncCalendarAllDay(){
  const allDay=!!eventAllDayToggle?.checked,startInput=document.getElementById('eventStart'),endInput=document.getElementById('eventEnd');
@@ -2330,16 +2331,55 @@ function syncCalendarAllDay(){
 }
 eventAllDayToggle?.addEventListener('change',syncCalendarAllDay);
 syncCalendarAllDay();
+function resetCalendarEventForm(){
+ const form=document.getElementById('calendarEventForm');form?.reset();
+ editingEventIndex=null;
+ const heading=document.getElementById('eventFormHeading'),submit=document.getElementById('eventFormSubmit'),cancel=document.getElementById('eventEditCancel');
+ if(heading)heading.textContent='Добавить событие';
+ if(submit)submit.textContent='Сохранить событие';
+ if(cancel)cancel.hidden=true;
+ if(eventAllDayToggle)eventAllDayToggle.checked=false;
+ syncCalendarAllDay();
+ renderEventTaskOptions('');
+}
+function beginEventEdit(index){
+ const event=state.events?.[index];if(!event)return;
+ editingEventIndex=index;
+ closeEventDetail();
+ goto('calendar');
+ const title=document.getElementById('eventTitle'),detail=document.getElementById('eventDetail'),startInput=document.getElementById('eventStart'),endInput=document.getElementById('eventEnd');
+ const rawStart=String(event.start||event.date||event.startDate||''),rawEnd=String(event.end||event.endDate||'');
+ const allDay=!!event.allDay||!rawStart.includes('T');
+ if(title)title.value=event.title||'';
+ if(detail)detail.value=event.detail||event.description||event.notes||'';
+ if(eventAllDayToggle)eventAllDayToggle.checked=allDay;
+ syncCalendarAllDay();
+ if(startInput)startInput.value=allDay?rawStart.slice(0,10):rawStart.slice(0,16);
+ if(endInput)endInput.value=allDay?'':rawEnd.slice(0,16);
+ renderEventTaskOptions(event.relatedTaskRef||'');
+ const heading=document.getElementById('eventFormHeading'),submit=document.getElementById('eventFormSubmit'),cancel=document.getElementById('eventEditCancel');
+ if(heading)heading.textContent='Редактировать событие';
+ if(submit)submit.textContent='Сохранить изменения';
+ if(cancel)cancel.hidden=false;
+ document.getElementById('calendarEventForm')?.scrollIntoView({behavior:'smooth',block:'start'});
+ title?.focus({preventScroll:true});
+}
+document.getElementById('eventEditCancel')?.addEventListener('click',resetCalendarEventForm);
 document.getElementById('calendarEventForm').onsubmit=e=>{
  e.preventDefault();
  const title=document.getElementById('eventTitle').value.trim(),detail=document.getElementById('eventDetail').value.trim(),start=document.getElementById('eventStart').value,end=document.getElementById('eventEnd').value,allDay=!!eventAllDayToggle?.checked;
  if(!title||!start||(!allDay&&!end)){toast(allDay?'Заполни название и дату события':'Заполни название, начало и окончание события');return}
  if(!allDay&&new Date(end)<new Date(start)){toast('Окончание не может быть раньше начала');return}
  const relatedTaskRef=document.getElementById('eventRelatedTask')?.value||'',relation=relatedTaskRef?taskRelationForRef(relatedTaskRef):null;
- const eventItem={id:'ev'+Date.now(),title,detail,start:allDay?'':start,end:allDay?'':end,date:start,allDay,target:'local',createdAt:Date.now(),relatedTaskRef:relatedTaskRef||'',relatedTaskTitle:relation?.row.title||'',relatedGoalId:relation?.goal?.id||'',relatedGoalTitle:relation?.goal?cleanGoalTitle(relation.goal.title):'',relatedProjectId:relation?.project?.id||'',relatedProjectTitle:relation?.project?.name||'',relatedSphereId:relation?.goal?areaForBranch(relation.goal):'',relatedSphereName:relation?.sphereName||''};
- state.events.push(eventItem);
- if(!save()){state.events=state.events.filter(item=>item!==eventItem);return}
- document.getElementById('calendarEventForm').reset();syncCalendarAllDay();renderEventTaskOptions('');renderEvents();toast('Событие сохранено');
+ const previous=editingEventIndex!==null?state.events[editingEventIndex]:null;
+ const eventItem={...(previous||{}),id:previous?.id||'ev'+Date.now(),title,detail,start:allDay?'':start,end:allDay?'':end,date:start,allDay,target:previous?.target||'local',createdAt:previous?.createdAt||Date.now(),relatedTaskRef:relatedTaskRef||'',relatedTaskTitle:relation?.row.title||'',relatedGoalId:relation?.goal?.id||'',relatedGoalTitle:relation?.goal?cleanGoalTitle(relation.goal.title):'',relatedProjectId:relation?.project?.id||'',relatedProjectTitle:relation?.project?.name||'',relatedSphereId:relation?.goal?areaForBranch(relation.goal):'',relatedSphereName:relation?.sphereName||''};
+ const index=editingEventIndex;
+ if(index!==null&&previous)state.events[index]=eventItem;else state.events.push(eventItem);
+ if(!save()){
+  if(index!==null&&previous)state.events[index]=previous;else state.events=state.events.filter(item=>item!==eventItem);
+  return;
+ }
+ resetCalendarEventForm();renderEventTaskOptions('');renderEvents();toast(index!==null?'Изменения события сохранены':'Событие сохранено');
 };
 for(const id of ['googleConnect','saveGoogleClient','googleRefresh']){const button=document.getElementById(id);if(button){button.disabled=true;button.title='Синхронизация Google Calendar пока не подключена';}}
 const googleStatus=document.getElementById('googleStatus');if(googleStatus)googleStatus.textContent='Доступен локальный календарь';
@@ -2378,7 +2418,8 @@ document.getElementById('clearNote').onclick=()=>{voiceInput.value='';voiceInput
 
 document.body.addEventListener('click',e=>{const trigger=e.target.closest('[data-open-wish]');if(trigger){e.preventDefault();e.stopPropagation();openWishPlan(Number(trigger.dataset.openWish))}});
 document.body.addEventListener('click',e=>{const trigger=e.target.closest('[data-open-event]');if(trigger){e.preventDefault();e.stopPropagation();openEventDetail(Number(trigger.dataset.openEvent))}});
-document.getElementById('closeEventDetail').onclick=closeEventDetail;document.getElementById('closeEventDetailBottom').onclick=closeEventDetail;document.getElementById('eventDetailOpenTask').onclick=()=>{const ref=activeEventTaskRef;closeEventDetail();if(ref)openTaskByRef(ref)};document.getElementById('eventDetailModal').addEventListener('click',e=>{if(e.target.id==='eventDetailModal')closeEventDetail()});
+document.getElementById('closeEventDetail').onclick=closeEventDetail;document.getElementById('closeEventDetailBottom').onclick=closeEventDetail;document.getElementById('eventDetailOpenTask').onclick=()=>{const ref=activeEventTaskRef;closeEventDetail();if(ref)openTaskByRef(ref)};
+document.getElementById('eventDetailEdit').onclick=()=>beginEventEdit(Number(document.getElementById('eventDetailEdit').dataset.eventIndex));document.getElementById('eventDetailModal').addEventListener('click',e=>{if(e.target.id==='eventDetailModal')closeEventDetail()});
 document.getElementById('closeWishPlan').onclick=closeWishPlan;
 document.getElementById('closeWishPlanBottom').onclick=closeWishPlan;
 document.getElementById('wishPlanModal').addEventListener('click',e=>{if(e.target.id==='wishPlanModal')closeWishPlan()});
