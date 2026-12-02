@@ -453,16 +453,16 @@ function handleQuickCapture(text,type){
  if(type==='task'){
   state.quickTasks ||= [];
   collection=state.quickTasks;
-  item={id:'qt'+now,title:value,done:false,createdAt:now,priority:'normal'};
+  item={id:'qt'+now,title:value,text:value,done:false,createdAt:now,priority:'normal'};
  }else if(type==='idea'){
-  // The existing application stores notes in state.notes; keep its established schema.
+  // Notes are the app's established persisted inbox; do not create a parallel state.inbox store.
   state.notes ||= [];
   collection=state.notes;
   item={id:'in'+now,text:value,type:'idea',date,createdAt:now};
  }else if(type==='event'){
   state.events ||= [];
   collection=state.events;
-  item={id:'ev'+now,title:value,detail:'',date};
+  item={id:'ev'+now,title:value,detail:'',date,start:new Date().toISOString().slice(0,16)};
  }else{
   toast('Неизвестный тип быстрого добавления');
   return false;
@@ -997,16 +997,29 @@ function renderSmartFocus(){
  });
  (state.quickTasks||[]).forEach((t,i)=>{if(t.isPinned&&!t.done)add(t,'quick',i,t.title,'Ручная',{pinned:true})});
  (state.branches||[]).forEach(b=>(b.items||[]).forEach((t,i)=>{if(t.isPinned&&!t.done){add(t,'branch',i,t.title||b.title,'Ручная',{branchId:b.id,branchTitle:b.title,pinned:true});const pinned=items.find(x=>x.obj===t);if(pinned){pinned.tag='Ручная';pinned.pinned=true}}}));
+ const visibleItems=items.slice(0,3);
  const host=document.getElementById('smartFocusList');if(!host)return;
  if(!items.length){host.innerHTML='<div class="smart-focus-empty">Пока нет приоритетных задач. Добавь небольшое дело, которое приблизит тебя к важному.</div>'}
- else host.innerHTML=items.map((x,i)=>'<article class="smart-focus-item '+(x.tag.startsWith('Срочно')?'urgent':'')+(x.obj.isPinned?' pinned':'')+'"><input type="checkbox" data-smart-done="'+i+'" aria-label="Отметить выполненной задачу"><div class="smart-focus-task-copy"><b>'+esc(x.title)+'</b>'+(x.branchTitle?'<small>'+esc(x.branchTitle)+'</small>':'')+'<span class="smart-focus-tag '+(x.tag.startsWith('Срочно')?'urgent-tag':x.tag.startsWith('Стратегия')?'strategy-tag':'manual-tag')+'">'+esc(x.tag)+'</span></div><button type="button" class="smart-pin-button '+(x.obj.isPinned?'active':'')+'" data-smart-pin="'+i+'" aria-label="'+(x.obj.isPinned?'Открепить':'Закрепить')+'" title="'+(x.obj.isPinned?'Открепить':'Закрепить')+'">📌</button></article>').join('');
- host.querySelectorAll('[data-smart-done]').forEach(el=>el.addEventListener('change',()=>{const x=items[Number(el.dataset.smartDone)];if(!x)return;x.obj.done=true;save();renderSmartFocus()}));
- host.querySelectorAll('[data-smart-pin]').forEach(el=>el.addEventListener('click',()=>{const x=items[Number(el.dataset.smartPin)];if(!x)return;x.obj.isPinned=!x.obj.isPinned;save();renderSmartFocus()}));
- const caption=document.getElementById('smartFocusCaption');if(caption)caption.textContent=items.length+' приоритетных задач · ручные дела, ближайшие события и стратегические шаги';
+ else host.innerHTML=visibleItems.map((x,i)=>'<article class="smart-focus-item '+(x.tag.startsWith('Срочно')?'urgent':'')+(x.obj.isPinned?' pinned':'')+'"><input type="checkbox" data-smart-done="'+i+'" aria-label="Отметить выполненной задачу"><div class="smart-focus-task-copy"><b>'+esc(x.title)+'</b>'+(x.branchTitle?'<small>'+esc(x.branchTitle)+'</small>':'')+'<span class="smart-focus-tag '+(x.tag.startsWith('Срочно')?'urgent-tag':x.tag.startsWith('Стратегия')?'strategy-tag':'manual-tag')+'">'+esc(x.tag)+'</span></div><button type="button" class="smart-pin-button '+(x.obj.isPinned?'active':'')+'" data-smart-pin="'+i+'" aria-label="'+(x.obj.isPinned?'Открепить':'Закрепить')+'" title="'+(x.obj.isPinned?'Открепить':'Закрепить')+'">📌</button></article>').join('');
+ host.querySelectorAll('[data-smart-done]').forEach(el=>el.addEventListener('change',()=>{const x=visibleItems[Number(el.dataset.smartDone)];if(!x)return;x.obj.done=true;save();renderSmartFocus()}));
+ host.querySelectorAll('[data-smart-pin]').forEach(el=>el.addEventListener('click',()=>{const x=visibleItems[Number(el.dataset.smartPin)];if(!x)return;x.obj.isPinned=!x.obj.isPinned;save();renderSmartFocus()}));
+ const caption=document.getElementById('smartFocusCaption');if(caption)caption.textContent=Math.min(items.length,3)+' из '+items.length+' задач в фокусе · показаны три главных';
 }
 
+function renderOverviewWeekEvents(){
+ const host=document.getElementById('overviewUpcomingEvents');if(!host)return;
+ const now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),now.getDate()),end=new Date(start);end.setDate(end.getDate()+7);
+ const events=(state.events||[]).map(event=>({event,date:smartItemDate(event.start||event.date)}))
+  .filter(x=>x.date&&x.date>=start&&x.date<end)
+  .sort((x,y)=>x.date-y.date).slice(0,5);
+ host.innerHTML=events.length?events.map(({event,date})=>{
+  const time=String(event.start||'').match(/[T ](\\d{2}:\\d{2})/);
+  return '<div class="overview-week-event"><time>'+date.toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short'})+(time?' · '+time[1]:'')+'</time><b>'+esc(event.title||'Событие')+'</b></div>';
+ }).join(''):'<p class="overview-week-empty">На ближайшие 7 дней событий нет.</p>';
+}
 function renderOverview(){
  renderSmartFocus();
+ renderOverviewWeekEvents();
  renderLifeOverviewDashboard();
  renderGoalsPreviewEarly();
  if(document.getElementById('overviewLifeWheel')){renderLifeMapWheel('', 'overviewLifeWheel');const bs=(state.branches||[]).filter(b=>!b.archived),total=bs.reduce((n,b)=>n+b.items.length,0),done=bs.reduce((n,b)=>n+b.items.filter(i=>i.done).length,0),pct=total?Math.round(done/total*100):0;const t=document.getElementById('overviewWheelTasks'),a=document.getElementById('overviewWheelActive'),bar=document.getElementById('overviewWheelProgress'),label=document.getElementById('overviewWheelProgressLabel');if(t)t.textContent=done+'/'+total;if(a)a.textContent=bs.length;if(bar)bar.style.width=pct+'%';if(label)label.textContent='Общий прогресс целей — '+pct+'%';}const all=allItems(),doneAll=all.filter(x=>x.done).length,overall=all.length?Math.round(doneAll/all.length*100):0;const pctEl=document.getElementById('overallPct'),barEl=document.getElementById('overallBar'),countEl=document.getElementById('taskCount'),doneEl=document.getElementById('doneCount');if(pctEl)pctEl.textContent=overall+'%';if(barEl)barEl.style.width=overall+'%';if(countEl)countEl.textContent=all.length+' задач';if(doneEl)doneEl.textContent=doneAll+' выполнено';const ob=document.getElementById('overviewBalance');if(ob){const fy=String(new Date().getFullYear()),baseline=financeYearBaseline(fy),txs=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(fy+'-')),net=txs.reduce((sum,t)=>sum+((t.type==='income'||t.kind==='Доход')?1:-1)*rubValue(t),0),base=baseline.openingBalance+baseline.income-baseline.expense,saved=(state.financeConfig?.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0);ob.textContent=money(base+net-saved)}
