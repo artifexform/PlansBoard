@@ -1728,3 +1728,10 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
 .life-overview-feed-details[open]>summary{margin-bottom:4px}
 .life-overview-dashboard .life-overview-heading .btn{flex:none}
 @media(max-width:620px){.life-overview-dashboard .life-overview-heading h2{font-size:22px}.life-overview-totals{gap:7px}.life-overview-total{padding:9px}.life-overview-total b{font-size:19px}}
+
+@media(max-width:620px){
+ .sidebar-navigation>.nav{display:flex;justify-content:space-between;gap:2px;overflow-x:auto}
+ .sidebar-navigation>.nav button{flex:1;min-width:0;display:grid;justify-items:center;justify-content:center;gap:2px;padding:4px 1px}
+ .sidebar-navigation>.nav button .nav-text{display:block;text-align:center;white-space:normal;overflow-wrap:anywhere;font-size:7px;line-height:1.15}
+ .sidebar-navigation>.nav button .ico{width:30px;height:30px;flex:0 0 30px}
+}
