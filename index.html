@@ -181,13 +181,13 @@
     <input type="hidden" name="projectId"><input type="hidden" name="sourceIdeaId">
     <div class="field"><label for="projectName">Название</label><input id="projectName" name="name" required maxlength="180"></div>
     <div class="field"><label for="projectStatus">Статус</label><select id="projectStatus" name="status" required></select></div>
-    <div class="field"><label for="projectSphere">Сфера</label><select id="projectSphere" name="sphere" required></select></div>
+    <div class="field"><label for="projectSphere">Категория проекта</label><select id="projectSphere" name="sphere" required></select></div>
     <div class="field"><label for="projectNiche">Ниша</label><input id="projectNiche" name="niche" maxlength="240"></div>
     <div class="field"><label for="projectPlatforms">Платформы</label><input id="projectPlatforms" name="platforms" maxlength="240" placeholder="Telegram, Kwork, сайт"></div>
     <div class="field"><label for="projectSeason">Сезон / период</label><input id="projectSeason" name="season" maxlength="120" placeholder="Например, июнь — сентябрь"></div>
     <div class="field"><label for="projectIncome">Целевой доход</label><input id="projectIncome" name="targetIncome" maxlength="120"></div>
     <div class="field"><label for="projectNextStep">Следующий шаг</label><input id="projectNextStep" name="nextStep" maxlength="240"></div>
-    <div class="field"><label for="projectGoalLink">Связь с целью из Mind Map</label><select id="projectGoalLink" name="goalId"><option value="">Не связывать с целью</option></select></div>
+    <div class="field"><label for="projectGoalLink">Связь с целью из Mind Map</label><select id="projectGoalLink" name="goalId"><option value="">Не связывать с целью</option></select><small class="field-help" id="projectGoalContext">Свяжи проект с целью, чтобы видеть его место в общей системе. Жизненная сфера определяется самой целью.</small></div>
     <div class="field"><label for="projectStartDate">Дата старта</label><input id="projectStartDate" name="startDate" maxlength="40" placeholder="2026 или 01.12.2026"></div>
     <div class="field project-notes-field"><label for="projectNotes">Заметки</label><textarea id="projectNotes" name="notes" rows="3" maxlength="2000"></textarea></div>
     <div class="project-form-actions"><button class="btn primary" type="submit" id="projectSaveButton">Сохранить проект</button><button class="btn" type="button" data-project-cancel hidden>Отмена</button></div>
@@ -229,6 +229,7 @@
    <label class="calendar-all-day"><input id="eventAllDay" type="checkbox"> Событие на весь день</label>
    <div class="field"><label for="eventStart" id="eventStartLabel">Начало</label><input id="eventStart" type="datetime-local" required></div>
    <div class="field" id="eventEndField"><label for="eventEnd">Окончание</label><input id="eventEnd" type="datetime-local" required></div>
+   <div class="field"><label for="eventRelatedTask">Связанная задача</label><select id="eventRelatedTask"><option value="">Без привязки</option></select><small class="field-help">Можно связать событие с задачей, целью или следующим шагом проекта через общую цепочку.</small></div>
    <div class="field" style="align-self:end"><button class="btn primary" type="submit">Сохранить событие</button></div>
   </form>
  </div>
@@ -501,7 +502,7 @@
 
 </div></main></div>
 <div class="modal-backdrop" id="modal"><form class="modal" id="modalForm"><h2 id="modalTitle">Добавить</h2><div class="field"><label>Название</label><input id="modalName" required maxlength="160"></div><div class="field"><label>Подробности</label><textarea id="modalDetail"></textarea></div><div class="field" id="modalSphereWrap" hidden><label for="modalSphere">Сфера жизни</label><select id="modalSphere"></select></div><div class="field" id="modalDateWrap"><label>Дата (если нужна)</label><input id="modalDate" type="date"></div><div class="modal-actions"><button type="button" class="btn" id="modalCancel">Отмена</button><button class="btn primary">Сохранить</button></div></form></div>
-<input type="file" id="fileInput" accept="application/json" hidden><div class="modal-backdrop event-detail-backdrop" id="eventDetailModal" role="dialog" aria-modal="true" aria-labelledby="eventDetailTitle"><div class="modal event-detail-modal"><button type="button" class="wish-plan-close" id="closeEventDetail" aria-label="Закрыть">×</button><div class="eyebrow">СОБЫТИЕ</div><h2 id="eventDetailTitle"></h2><div class="event-detail-date" id="eventDetailDate"></div><div class="event-detail-description" id="eventDetailDescription"></div><div class="event-detail-extra" id="eventDetailExtra"></div><div class="modal-actions"><button type="button" class="btn primary" id="closeEventDetailBottom">Закрыть</button></div></div></div>
+<input type="file" id="fileInput" accept="application/json" hidden><div class="modal-backdrop event-detail-backdrop" id="eventDetailModal" role="dialog" aria-modal="true" aria-labelledby="eventDetailTitle"><div class="modal event-detail-modal"><button type="button" class="wish-plan-close" id="closeEventDetail" aria-label="Закрыть">×</button><div class="eyebrow">СОБЫТИЕ</div><h2 id="eventDetailTitle"></h2><div class="event-detail-date" id="eventDetailDate"></div><div class="event-detail-description" id="eventDetailDescription"></div><div class="event-detail-relation" id="eventDetailRelation"></div><div class="event-detail-extra" id="eventDetailExtra"></div><div class="modal-actions"><button type="button" class="btn" id="eventDetailOpenTask" hidden>Открыть связанную задачу</button><button type="button" class="btn primary" id="closeEventDetailBottom">Закрыть</button></div></div></div>
 <div class="modal-backdrop wish-plan-backdrop" id="wishPlanModal" role="dialog" aria-modal="true" aria-labelledby="wishPlanTitle">
  <div class="modal wish-plan-modal">
   <button type="button" class="wish-plan-close" id="closeWishPlan" aria-label="Закрыть">×</button>
