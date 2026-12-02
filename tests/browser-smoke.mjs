@@ -33,7 +33,7 @@ try {
       daily: { time: [], sunrise: [], sunset: [] }
     })
   }));
-  await page.route('**/cbr-xml-daily.ru/**', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ Valute: {}, Date: '2026-12-02' }) }));
+  await page.route('**/cbr-xml-daily.ru/**', route => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ Valute: {}, Date: '2026-12-02' }) }));
   await page.route('**/api.swpc.noaa.gov/**', route => route.fulfill({
     status: 200, contentType: 'application/json',
     body: JSON.stringify([{ time_tag: '2026-12-02T00:00:00Z', kp_index: 2 }])
