@@ -46,7 +46,7 @@ for (const id of ['eventRelatedTask','eventDetailRelation','eventDetailOpenTask'
 for (const token of ['function ensureTaskIds()', 'function taskRelationForRef(', 'function taskRelationLabel(', 'function renderEventTaskOptions(', 'function openTaskByRef(', 'function openCalendarForTask(', 'function cleanGoalTitle(', "taskRef:'project:'+project.id+':'+task.id"]) {
   assert.ok(js.includes(token), 'Unified goal, project, task and event relationship missing: ' + token);
 }
-assert.ok(js.includes('Порядок: просроченные') && js.includes('function renderSmartFocus()'), 'Life navigator priority explanation is missing');
+assert.ok(js.includes('Сначала важное и срочное') && js.includes('function renderSmartFocus()'), 'Life navigator priority explanation is missing');
 assert.ok(js.includes('manualScores=Object.fromEntries(LIFE_AREAS.map'), 'Manual balance-wheel history must be stored separately from calculated scores');
 assert.ok(js.includes('state.journal.length?state.journal.map(j=>`<article class="journal-entry">') && !js.includes('[...state.journal].reverse().map(j=>`<article class="journal-entry">'), 'Journal history must display the newest saved entry first');
 assert.ok(js.includes("const range=row.querySelector('[data-sphere-score]');if(range)range.value=String(score)"), 'Wheel rating buttons must synchronize the range slider');
