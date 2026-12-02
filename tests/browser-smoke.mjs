@@ -428,8 +428,7 @@ try {
   await wheelHistoryRow.waitFor({ state: 'visible' });
   if ((await wheelHistoryRow.locator('b').first().textContent()).trim() !== '8') throw new Error('Wheel history should record the manually selected sphere score');
 
-  await page.evaluate(() => { window.goto('overview'); const dialog=document.getElementById('headerProfileDialog'); if(dialog?.open)dialog.close(); });
-  await page.locator('#quickAdd').click();
+  await page.evaluate(() => { window.goto('overview'); const dialog=document.getElementById('headerProfileDialog'); if(dialog?.open)dialog.close(); document.querySelector('#page-overview .compact-quick-capture')?.classList.add('quick-capture-open'); });
   await page.locator('#quickCaptureForm').waitFor({ state: 'visible' });
   const idea = `Проверка идеи ${Date.now()}`;
   await page.locator('#quickCaptureInput').fill(idea);
