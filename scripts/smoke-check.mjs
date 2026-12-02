@@ -50,6 +50,7 @@ assert.ok(js.includes("yearOps=(state.transactions||[]).filter(t=>!isInternalSav
 assert.ok(js.includes('const keepArchivedRelation='), 'Calendar editing must retain a selected relation to an archived task');
 assert.ok(js.includes('const keepPreviousRelation='), 'Saving an event must preserve metadata for a task relation no longer in the active list');
 assert.ok(js.includes("['В архиве',archived]"), 'Archive totals must not mix completed task counts with archived goals');
+assert.ok(js.includes('const completedSteps=[];') && js.includes("Здесь появятся отмеченные выполненными задачи и подзадачи."), 'Archive must include completed subtasks as well as parent tasks');
 assert.ok(!js.includes('<span>Цель: ${esc(goalText(p))}</span>'), 'Project goal label must not be duplicated');
 assert.ok(css.includes('.task-hub-plan-event') && css.includes('.event-detail-relation'), 'Task/event relationship styles are missing');
 for (const token of ['function collectTaskHubItems(', 'function formatTaskDueDate(', 'function renderTasks()', "taskHubFilter='active'", "renderTasks();renderOverview()", "items.slice(0,3)"]) {
