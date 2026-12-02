@@ -58,7 +58,9 @@ try {
   await page.locator('.sidebar-navigation .nav button[data-page="about"]').click();
   await page.locator('#page-about').waitFor({ state: 'visible' });
   for (const target of ['projects','relationships','health','inner','genealogy']) {
-    await page.locator(`#aboutTabs button[data-about="${target}"]`).click();
+    const aboutTab = page.locator(`#aboutTabs button[data-about="${target}"]`);
+    await aboutTab.evaluate(element => element.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
+    await aboutTab.click();
     await page.locator(`#about-${target}`).waitFor({ state: 'visible' });
     if (await page.locator('.page.active').count() !== 1 || !(await page.locator('#page-about').isVisible())) throw new Error(`About tab did not open inside the profile: ${target}`);
   }

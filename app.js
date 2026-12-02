@@ -2571,6 +2571,7 @@ function activateAboutTab(id){
  panel.hidden=false;
  panel.style.display='block';
  viewState.aboutTab=id;
+ button.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'});
  if(id==='genealogy')renderGenealogy();
  try{setLocalStorageSafely(VIEW_KEY,JSON.stringify(viewState))}catch(e){}
  return true;
