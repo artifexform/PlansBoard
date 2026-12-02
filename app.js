@@ -2847,11 +2847,18 @@ document.getElementById('headerQuickExpenseForm')?.addEventListener('submit',eve
  event.preventDefault();
  const amount=Number(document.getElementById('headerQuickExpenseAmount').value),date=document.getElementById('headerQuickExpenseDate').value;
  if(!(amount>0)||!date)return;
- const type=document.getElementById('financeType'),category=document.getElementById('financeCategory'),currency=document.getElementById('financeTransactionCurrency'),amountField=document.getElementById('financeAmount'),dateField=document.getElementById('financeDate'),comment=document.getElementById('financeComment');
- type.value='expense';
- if(category&&[...category.options].some(option=>option.value===document.getElementById('headerQuickExpenseCategory').value))category.value=document.getElementById('headerQuickExpenseCategory').value;
- amountField.value=String(amount);dateField.value=date;comment.value=document.getElementById('headerQuickExpenseComment').value.trim();currency.value='RUB';lastTransactionCurrency='RUB';
+ const category=document.getElementById('headerQuickExpenseCategory').value||'Прочее';
+ const comment=document.getElementById('headerQuickExpenseComment').value.trim();
+ const transaction={id:'tx'+Date.now(),type:'expense',category,amount,currency:'RUB',rateToRub:1,rateDate:'RUB — фиксированный курс',date,comment};
+ state.transactions.push(transaction);
+ populateFinanceYearOptions(date.slice(0,4));
+ document.getElementById('financeYear').value=date.slice(0,4);
+ document.getElementById('financeMonth').value=date.slice(5,7);
+ if(!save()){state.transactions=state.transactions.filter(item=>item!==transaction);return}
  headerExpenseDialog.close();
- document.getElementById('financeForm').requestSubmit();
+ document.getElementById('headerQuickExpenseForm').reset();
+ document.getElementById('headerQuickExpenseDate').value=localISODate();
+ renderFinance();
+ toast('Расход сохранён');
 });
 requestAnimationFrame(()=>restoreScrollForPage(rememberedPage));
