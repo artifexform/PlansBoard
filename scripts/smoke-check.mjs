@@ -16,6 +16,8 @@ for (const page of navPages) assert.ok(pages.has(page), 'Navigation points to mi
 for (const id of ['page-overview','page-tasks','page-calendar','page-finance','page-map']) {
   assert.ok(html.includes('id="' + id + '"'), 'Required page missing: ' + id);
 }
+for (const id of ['lifeNavigatorTitle','lifeNavStats','lifeNavTaskCount','lifeNavEventCount','lifeNavGoalCount']) assert.ok(html.includes('id="' + id + '"'), 'Life navigator summary missing: ' + id);
+assert.ok(js.includes('function renderLifeNavigatorSummary()'), 'Life navigator summary renderer missing');
 for (const id of ['taskHubForm','taskHubInput','taskHubList','taskHubSearch','taskHubSummary']) {
   assert.ok(html.includes('id="' + id + '"'), 'Task hub control missing: ' + id);
 }
