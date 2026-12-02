@@ -478,15 +478,6 @@ document.getElementById('headerQuickAddForm')?.addEventListener('submit',event=>
   renderDashboardSummary();
  }
 });
-document.getElementById('quickCaptureForm')?.addEventListener('submit', e => {
- e.preventDefault();
- const input = document.getElementById('quickCaptureInput');
- const text = input?.value.trim() || '';
- const type = document.getElementById('quickCaptureType')?.value || 'task';
- if (!text) return;
- if (handleQuickCapture(text, type) !== false && type !== 'expense' && input) input.value = '';
- if (type === 'expense' && input) input.value = '';
-});
 document.getElementById('smartQuickTaskForm')?.addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('smartQuickTaskInput'),title=input?.value.trim();if(!title)return;state.quickTasks ||= [];state.quickTasks.push({id:'qt'+Date.now(),title,done:false,isPinned:false,createdAt:Date.now(),dueDate:localISODate(),priority:'important'});input.value='';save();renderSmartFocus()});
 document.getElementById('lifeQuickTaskForm')?.addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('lifeQuickTaskInput'),title=input?.value.trim();if(!title)return;state.quickTasks ||= [];state.quickTasks.push({id:'qt'+Date.now(),title,done:false,createdAt:Date.now()});input.value='';save();renderLifeNavigator();});
 document.getElementById('lifeZodiac')?.addEventListener('change',e=>{state.lifeNavigator ||= {};state.lifeNavigator.zodiac=e.target.value;save();updateLifeHoroscope()});
