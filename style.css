@@ -1334,192 +1334,33 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
 
 
 /* ==========================================
-   MILANA LIFE OS · requested UI refinements
+   NAVIGATION — VISUAL GROUPING
+   MILANA · LIFE OS
 ========================================== */
-.practice-card{display:block;padding:19px;border:1px solid var(--line);border-radius:15px;background:var(--paper);box-shadow:0 4px 14px rgba(40,54,46,.06)}
-.practice-card details{cursor:pointer}
-.practice-card summary{display:flex;gap:16px;align-items:flex-start;list-style:none}
-.practice-card summary::-webkit-details-marker{display:none}
-.practice-card .practice-icon{font-size:32px;flex-shrink:0;line-height:1.2}
-.practice-card .practice-head{flex:1;min-width:0}
-.practice-card .practice-head h3{margin:5px 0 7px;font-size:16px}
-.practice-card .practice-content{margin-top:16px;padding-top:16px;border-top:1px solid var(--line,#e8e4df)}
-.practice-card .practice-content h4{font-size:14px;margin:12px 0 8px}
-.practice-card .practice-content ul,.practice-card .practice-content ol{padding-left:20px;margin:8px 0}
-.practice-card .practice-content li{margin:4px 0;font-size:14px;line-height:1.55}
-.practice-card .practice-content p{margin:12px 0 0;color:var(--muted);font-size:12px;line-height:1.6}
-.practice-card details[open] summary{margin-bottom:4px}
-
-.genealogy-person-card{padding:15px;margin:0 0 10px;min-width:0}
-.genealogy-person-card details{cursor:pointer}
-.genealogy-person-card summary{list-style:none;display:flex;flex-direction:column;gap:4px}
-.genealogy-person-card summary::-webkit-details-marker{display:none}
-.genealogy-person-card .person-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.genealogy-person-card .person-head h3{margin:0;font-size:15px;overflow-wrap:anywhere}
-.genealogy-person-card .person-role{font-size:13px;color:var(--muted);line-height:1.45}
-.genealogy-person-card .person-details{margin-top:16px;padding-top:16px;border-top:1px solid var(--line);display:grid;gap:12px}
-.genealogy-person-card .person-details .field{display:flex;flex-direction:column;gap:4px;margin:0}
-.genealogy-person-card .person-details input,.genealogy-person-card .person-details textarea{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;font-size:14px;font-family:inherit;background:var(--paper);color:var(--ink);box-sizing:border-box}
-.genealogy-person-card .person-details textarea{resize:vertical}
-.genealogy-person-card .person-details button{justify-self:start}
-
-.vitamins-grouped{display:grid;grid-template-columns:1fr;gap:16px}
-@media(min-width:768px){.vitamins-grouped{grid-template-columns:1fr 1fr}}
-.vitamin-group{padding:16px}
-.vitamin-group.warning{border-left:3px solid #e0a09a}
-.vitamin-group-head{margin-bottom:12px}
-.vitamin-group-head h3{margin:6px 0;font-size:17px}
-.vitamin-list{display:grid;gap:8px}
-.vitamin-item{padding:8px 12px;background:var(--bg-soft,var(--cream));border-radius:8px}
-.vitamin-item b{display:block;font-size:15px}
-.vitamin-item small{display:block;font-size:12px;color:var(--muted);line-height:1.5}
-.vitamin-conflict-list{display:grid;gap:8px}
-.conflict-item{padding:8px 12px;background:#fbf1ef;border-radius:8px;border-left:2px solid #d88d84}
-.conflict-item b{display:block;font-size:14px;color:#a94f48}
-.conflict-item small{display:block;font-size:12px;line-height:1.5}
-@media(max-width:620px){.practice-card{padding:15px}.genealogy-person-card .person-head{align-items:flex-start}.vitamin-group{padding:14px}}
-
-
-/* Compact life navigator quick capture */
-.quick-capture-form{margin:12px 0 18px;padding:13px 15px;border:1px solid var(--line);border-radius:14px;background:#fffdfa}
-.quick-capture-label{display:block;margin-bottom:8px;font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--muted)}
-.quick-capture-controls{display:grid;grid-template-columns:minmax(0,1fr) 145px auto;gap:8px;align-items:center}
-.quick-capture-controls input,.quick-capture-controls select{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:12px}
-.quick-capture-controls .btn{white-space:nowrap}
-@media(max-width:620px){.quick-capture-controls{grid-template-columns:1fr 1fr}.quick-capture-controls input{grid-column:1/-1}.quick-capture-controls .btn{grid-column:1/-1;width:100%}}
-
-
-/* Life navigator: collapsed Mind Map and quick capture */
-.collapsed-section {
-  margin-top: 16px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--paper);
-}
-.collapsed-section summary {
-  padding: 16px;
-  cursor: pointer;
-  font-weight: 600;
-  color: var(--ink);
-  list-style: none;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.collapsed-section summary::after {
-  content: "⌄";
-  font-size: 20px;
-  transition: transform 0.2s;
-}
-.collapsed-section[open] summary::after {
-  transform: rotate(180deg);
-}
-.collapsed-section > *:not(summary) {
-  padding: 0 16px 16px 16px;
-}
-.quick-capture {
-  margin: 20px 0;
-  padding: 20px;
-  background: var(--forest-soft);
-  border-radius: 16px;
-}
-.quick-capture form {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-top: 12px;
-}
-.quick-capture input[type="text"] {
-  flex: 1;
-  min-width: 200px;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  font-size: 14px;
-}
-.quick-capture select {
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--paper);
-}
-.focus-task-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px;
-  border-left: 3px solid var(--forest);
-  background: var(--paper);
-  border-radius: 8px;
+.nav-group {
+  display: grid;
+  gap: 5px;
   margin-bottom: 8px;
 }
-.focus-task-item.urgent {
-  border-left-color: #e8a5a5;
-  background: #fde8e8;
+.nav-divider {
+  height: 1px;
+  background: var(--line);
+  margin: 12px 0;
+  opacity: 0.5;
 }
-.focus-task-item.strategic {
-  border-left-color: #e8c88a;
-  background: #fdf4e3;
-}
-.priority-tag {
-  font-size: 10px;
-  padding: 3px 8px;
-  border-radius: 12px;
-  background: var(--forest-soft);
-  color: var(--forest);
-}
-.priority-tag.urgent {
-  background: #fde8e8;
-  color: #b8797f;
-}
-.priority-tag.strategic {
-  background: #fdf4e3;
-  color: #b89a4f;
-}
-
-/* Sidebar navigation groups */
-.sidebar-navigation{display:grid;gap:15px;min-height:0;overflow-y:auto;padding:2px 3px 12px;scrollbar-width:thin}
-.nav-group{min-width:0}
-.nav-group .nav-label{margin-top:5px}
-.nav-group .nav{gap:3px}
-.sidebar{min-height:100vh}
-
-
-/* Navigation section labels — refined hierarchy */
-.sidebar-navigation .nav-group .nav-label {
-  font-size: 9px;
-  letter-spacing: 0.15em;
+.nav-label {
+  font-size: 11px;
+  letter-spacing: 0.05em;
   color: var(--muted);
-  font-weight: 800;
-  margin-top: 16px;
-  margin-bottom: 4px;
+  margin-bottom: 8px;
   padding-left: 12px;
-  text-transform: uppercase;
 }
-
-
-/* Compact life cockpit overview */
-.compact-day-context{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:13px 16px;margin-bottom:14px}
-.compact-day-context .smart-today-event{display:none}
-.compact-day-context .smart-date-block time{font-size:20px}
-.compact-focus{margin:0 0 14px;padding:15px 17px}
-.compact-focus .smart-focus-heading h2{font-size:19px;margin:3px 0}
-.compact-focus .smart-focus-heading p{margin:3px 0 9px}
-.compact-focus .smart-focus-list{display:grid;gap:6px}
-.compact-focus .smart-focus-item{padding:9px 11px}
-.overview-week-events{margin:14px 0;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
-.overview-section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
-.overview-section-heading h2{font:600 17px "Playfair Display",Georgia,serif;margin:0;color:var(--ink)}
-.overview-week-list{display:grid;gap:5px}
-.overview-week-event{display:grid;grid-template-columns:115px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:12px}
-.overview-week-event time{color:var(--muted);font-size:10px;text-transform:capitalize}
-.overview-week-empty{margin:3px 0;color:var(--muted);font-size:11px}
-.quick-capture{margin:14px 0;padding:14px 16px;background:var(--forest-soft);border-radius:14px}
-.quick-capture h3{margin:0;font-size:10px;letter-spacing:.13em;color:var(--forest)}
-.quick-capture form{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
-.quick-capture input[type="text"]{flex:1;min-width:190px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font:inherit;font-size:12px}
-.quick-capture select{padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font:inherit;font-size:12px}
-.overview-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 22px}
-.overview-shortcut{display:grid;gap:4px;text-align:left;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--paper);color:var(--ink);cursor:pointer}
-.overview-shortcut b{font-size:11px}.overview-shortcut span{font-size:10px;color:var(--muted)}
-@media(max-width:680px){.compact-day-context{grid-template-columns:1fr 1fr}.compact-day-context .smart-date-block{grid-column:1/-1}.overview-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}.quick-capture form{display:grid;grid-template-columns:1fr}.quick-capture form>*{width:100%}}
+.nav-group:first-child .nav-label {
+  display: none;
+}
+.nav-group > button {
+  width: 100%;
+}
+.nav-group:last-child {
+  margin-bottom: 0;
+}

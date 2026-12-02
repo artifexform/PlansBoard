@@ -320,7 +320,6 @@ state.financeConfig ||= {openingBalance:679611};state.financeConfig.savingsPots 
 function normalizeState(x){
  if(!x||!Array.isArray(x.branches))return null;
  if(Number(x.genealogyVersion || 0) < 2){x.genealogy=structuredClone(DEFAULT_GENEALOGY);x.genealogyVersion=2;}else{x.genealogy=x.genealogy&&typeof x.genealogy==='object'?x.genealogy:structuredClone(DEFAULT_GENEALOGY);}
- x.genealogy.personDetails=x.genealogy.personDetails&&typeof x.genealogy.personDetails==='object'?x.genealogy.personDetails:{};
  x.innerCore=x.innerCore&&typeof x.innerCore==='object'?x.innerCore:structuredClone(DEFAULT_INNER_CORE);
  x.innerCore.code=Array.isArray(x.innerCore.code)?x.innerCore.code:structuredClone(DEFAULT_INNER_CORE.code);
  x.innerCore.drains=Array.isArray(x.innerCore.drains)?x.innerCore.drains:structuredClone(DEFAULT_INNER_CORE.drains);
@@ -436,47 +435,6 @@ function save(){
  return true;
 }
 function toast(s){const t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
-
-function handleQuickCapture(text,type){
- const value=String(text||'').trim();
- if(!value)return false;
- if(type==='expense'){
-  goto('finance');
-  requestAnimationFrame(()=>{
-   const commentInput=document.getElementById('financeComment');
-   if(commentInput){commentInput.value=value;commentInput.focus()}
-  });
-  return true;
- }
- const now=Date.now(),date=localISODate();
- let collection,item;
- if(type==='task'){
-  state.quickTasks ||= [];
-  collection=state.quickTasks;
-  item={id:'qt'+now,title:value,text:value,done:false,createdAt:now,priority:'normal'};
- }else if(type==='idea'){
-  // Notes are the app's established persisted inbox; do not create a parallel state.inbox store.
-  state.notes ||= [];
-  collection=state.notes;
-  item={id:'in'+now,text:value,type:'idea',date,createdAt:now};
- }else if(type==='event'){
-  state.events ||= [];
-  collection=state.events;
-  const localStart=date+'T'+String(new Date().getHours()).padStart(2,'0')+':'+String(new Date().getMinutes()).padStart(2,'0');
-  item={id:'ev'+now,title:value,detail:'',date,start:localStart};
- }else{
-  toast('Неизвестный тип быстрого добавления');
-  return false;
- }
- collection.push(item);
- if(!save()){
-  collection.pop();
-  return false;
- }
- toast('Сохранено: '+value);
- renderAll();
- return true;
-}
 function localISODate(date=new Date()){return date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0')}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function allItems(){return state.branches.flatMap(b=>b.items.map((it,i)=>({...it,branch:b,idx:i})))}
@@ -517,29 +475,7 @@ document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>goto(b.dataset
 
 document.getElementById('innerTabs')?.addEventListener('click',e=>{const button=e.target.closest('[data-inner-tab]');if(button)activateInnerTab(button.dataset.innerTab)});
 document.getElementById('genealogyTabs')?.addEventListener('click',e=>{const button=e.target.closest('[data-genealogy-tab]');if(button)activateGenealogyTab(button.dataset.genealogyTab)});
-document.getElementById('genealogyFamilyContent')?.addEventListener('click',event=>{
- const button=event.target.closest('[data-person-save]');
- if(!button)return;
- const card=button.closest('[data-person-id]');
- if(!card)return;
- const personId=card.dataset.personId;
- const values={};
- card.querySelectorAll('[data-person-field]').forEach(field=>{values[field.dataset.personField]=field.value.trim()});
- state.genealogy ||= structuredClone(DEFAULT_GENEALOGY);
- state.genealogy.personDetails ||= {};
- state.genealogy.personDetails[personId]={years:values.years||'',birthplace:values.birthplace||'',profession:values.profession||'',notes:values.notes||''};
- if(save())toast('Информация о родственнике сохранена');
-});
 document.getElementById('genealogyHealthReveal')?.addEventListener('click',()=>{genealogyHealthRevealed=!genealogyHealthRevealed;renderGenealogy()});
-document.getElementById('quickCaptureForm')?.addEventListener('submit', e => {
- e.preventDefault();
- const input = document.getElementById('quickCaptureInput');
- const text = input?.value.trim() || '';
- const type = document.getElementById('quickCaptureType')?.value || 'task';
- if (!text) return;
- if (handleQuickCapture(text, type) !== false && type !== 'expense' && input) input.value = '';
- if (type === 'expense' && input) input.value = '';
-});
 document.getElementById('smartQuickTaskForm')?.addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('smartQuickTaskInput'),title=input?.value.trim();if(!title)return;state.quickTasks ||= [];state.quickTasks.push({id:'qt'+Date.now(),title,done:false,isPinned:false,createdAt:Date.now()});input.value='';save();renderSmartFocus()});
 document.getElementById('lifeQuickTaskForm')?.addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('lifeQuickTaskInput'),title=input?.value.trim();if(!title)return;state.quickTasks ||= [];state.quickTasks.push({id:'qt'+Date.now(),title,done:false,createdAt:Date.now()});input.value='';save();renderLifeNavigator();});
 document.getElementById('lifeZodiac')?.addEventListener('change',e=>{state.lifeNavigator ||= {};state.lifeNavigator.zodiac=e.target.value;save();updateLifeHoroscope()});
@@ -998,29 +934,16 @@ function renderSmartFocus(){
  });
  (state.quickTasks||[]).forEach((t,i)=>{if(t.isPinned&&!t.done)add(t,'quick',i,t.title,'Ручная',{pinned:true})});
  (state.branches||[]).forEach(b=>(b.items||[]).forEach((t,i)=>{if(t.isPinned&&!t.done){add(t,'branch',i,t.title||b.title,'Ручная',{branchId:b.id,branchTitle:b.title,pinned:true});const pinned=items.find(x=>x.obj===t);if(pinned){pinned.tag='Ручная';pinned.pinned=true}}}));
- const visibleItems=items.slice(0,3);
  const host=document.getElementById('smartFocusList');if(!host)return;
  if(!items.length){host.innerHTML='<div class="smart-focus-empty">Пока нет приоритетных задач. Добавь небольшое дело, которое приблизит тебя к важному.</div>'}
- else host.innerHTML=visibleItems.map((x,i)=>'<article class="smart-focus-item '+(x.tag.startsWith('Срочно')?'urgent':'')+(x.obj.isPinned?' pinned':'')+'"><input type="checkbox" data-smart-done="'+i+'" aria-label="Отметить выполненной задачу"><div class="smart-focus-task-copy"><b>'+esc(x.title)+'</b>'+(x.branchTitle?'<small>'+esc(x.branchTitle)+'</small>':'')+'<span class="smart-focus-tag '+(x.tag.startsWith('Срочно')?'urgent-tag':x.tag.startsWith('Стратегия')?'strategy-tag':'manual-tag')+'">'+esc(x.tag)+'</span></div><button type="button" class="smart-pin-button '+(x.obj.isPinned?'active':'')+'" data-smart-pin="'+i+'" aria-label="'+(x.obj.isPinned?'Открепить':'Закрепить')+'" title="'+(x.obj.isPinned?'Открепить':'Закрепить')+'">📌</button></article>').join('');
- host.querySelectorAll('[data-smart-done]').forEach(el=>el.addEventListener('change',()=>{const x=visibleItems[Number(el.dataset.smartDone)];if(!x)return;x.obj.done=true;save();renderSmartFocus()}));
- host.querySelectorAll('[data-smart-pin]').forEach(el=>el.addEventListener('click',()=>{const x=visibleItems[Number(el.dataset.smartPin)];if(!x)return;x.obj.isPinned=!x.obj.isPinned;save();renderSmartFocus()}));
- const caption=document.getElementById('smartFocusCaption');if(caption)caption.textContent=Math.min(items.length,3)+' из '+items.length+' задач в фокусе · показаны три главных';
+ else host.innerHTML=items.map((x,i)=>'<article class="smart-focus-item '+(x.tag.startsWith('Срочно')?'urgent':'')+(x.obj.isPinned?' pinned':'')+'"><input type="checkbox" data-smart-done="'+i+'" aria-label="Отметить выполненной задачу"><div class="smart-focus-task-copy"><b>'+esc(x.title)+'</b>'+(x.branchTitle?'<small>'+esc(x.branchTitle)+'</small>':'')+'<span class="smart-focus-tag '+(x.tag.startsWith('Срочно')?'urgent-tag':x.tag.startsWith('Стратегия')?'strategy-tag':'manual-tag')+'">'+esc(x.tag)+'</span></div><button type="button" class="smart-pin-button '+(x.obj.isPinned?'active':'')+'" data-smart-pin="'+i+'" aria-label="'+(x.obj.isPinned?'Открепить':'Закрепить')+'" title="'+(x.obj.isPinned?'Открепить':'Закрепить')+'">📌</button></article>').join('');
+ host.querySelectorAll('[data-smart-done]').forEach(el=>el.addEventListener('change',()=>{const x=items[Number(el.dataset.smartDone)];if(!x)return;x.obj.done=true;save();renderSmartFocus()}));
+ host.querySelectorAll('[data-smart-pin]').forEach(el=>el.addEventListener('click',()=>{const x=items[Number(el.dataset.smartPin)];if(!x)return;x.obj.isPinned=!x.obj.isPinned;save();renderSmartFocus()}));
+ const caption=document.getElementById('smartFocusCaption');if(caption)caption.textContent=items.length+' приоритетных задач · ручные дела, ближайшие события и стратегические шаги';
 }
 
-function renderOverviewWeekEvents(){
- const host=document.getElementById('overviewUpcomingEvents');if(!host)return;
- const now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),now.getDate()),end=new Date(start);end.setDate(end.getDate()+7);
- const events=(state.events||[]).map(event=>({event,date:smartItemDate(event.start||event.date)}))
-  .filter(x=>x.date&&x.date>=start&&x.date<end)
-  .sort((x,y)=>x.date-y.date).slice(0,5);
- host.innerHTML=events.length?events.map(({event,date})=>{
-  const time=String(event.start||'').match(/[T ](\\d{2}:\\d{2})/);
-  return '<div class="overview-week-event"><time>'+date.toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short'})+(time?' · '+time[1]:'')+'</time><b>'+esc(event.title||'Событие')+'</b></div>';
- }).join(''):'<p class="overview-week-empty">На ближайшие 7 дней событий нет.</p>';
-}
 function renderOverview(){
  renderSmartFocus();
- renderOverviewWeekEvents();
  renderLifeOverviewDashboard();
  renderGoalsPreviewEarly();
  if(document.getElementById('overviewLifeWheel')){renderLifeMapWheel('', 'overviewLifeWheel');const bs=(state.branches||[]).filter(b=>!b.archived),total=bs.reduce((n,b)=>n+b.items.length,0),done=bs.reduce((n,b)=>n+b.items.filter(i=>i.done).length,0),pct=total?Math.round(done/total*100):0;const t=document.getElementById('overviewWheelTasks'),a=document.getElementById('overviewWheelActive'),bar=document.getElementById('overviewWheelProgress'),label=document.getElementById('overviewWheelProgressLabel');if(t)t.textContent=done+'/'+total;if(a)a.textContent=bs.length;if(bar)bar.style.width=pct+'%';if(label)label.textContent='Общий прогресс целей — '+pct+'%';}const all=allItems(),doneAll=all.filter(x=>x.done).length,overall=all.length?Math.round(doneAll/all.length*100):0;const pctEl=document.getElementById('overallPct'),barEl=document.getElementById('overallBar'),countEl=document.getElementById('taskCount'),doneEl=document.getElementById('doneCount');if(pctEl)pctEl.textContent=overall+'%';if(barEl)barEl.style.width=overall+'%';if(countEl)countEl.textContent=all.length+' задач';if(doneEl)doneEl.textContent=doneAll+' выполнено';const ob=document.getElementById('overviewBalance');if(ob){const fy=String(new Date().getFullYear()),baseline=financeYearBaseline(fy),txs=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(fy+'-')),net=txs.reduce((sum,t)=>sum+((t.type==='income'||t.kind==='Доход')?1:-1)*rubValue(t),0),base=baseline.openingBalance+baseline.income-baseline.expense,saved=(state.financeConfig?.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0);ob.textContent=money(base+net-saved)}
@@ -1572,44 +1495,10 @@ function genealogyConfidenceBadge(confidence){
 function renderGenealogy(){
  const g=state.genealogy||DEFAULT_GENEALOGY,family=document.getElementById('genealogyFamilyContent');
  if(family){
-  const renderPerson=(person,group,index,defaultRole)=>{
-   const isString=typeof person==='string';
-   const name=isString?person:String(person.name||'Без имени');
-   const role=!isString&&person.role?person.role:defaultRole;
-   const rawId=!isString&&person.id?String(person.id):`${group}-${index}-${name}`;
-   const personId=rawId.toLowerCase().replace(/[^a-zа-яё0-9]+/gi,'-').replace(/^-|-$/g,'');
-   const details=g.personDetails?.[personId]||{};
-   const badge=isString||group==='unconfirmed'||group==='lazarevBranch'
-    ? genealogyConfidenceBadge('unconfirmed')
-    : genealogyConfidenceBadge(person.confidence);
-   return `<article class="card genealogy-person-card" data-person-id="${esc(personId)}">
-    <details>
-     <summary>
-      <div class="person-head"><h3>${esc(name)}</h3>${badge}</div>
-      <div class="person-role">${esc(role)}</div>
-      ${!isString&&person.note?`<div class="person-role">${esc(person.note)}</div>`:''}
-     </summary>
-     <div class="person-details">
-      <div class="field"><label>Годы жизни</label><input type="text" placeholder="Например, 1930–2005" data-person-field="years" value="${esc(details.years||'')}"></div>
-      <div class="field"><label>Место рождения</label><input type="text" placeholder="Город, область" data-person-field="birthplace" value="${esc(details.birthplace||'')}"></div>
-      <div class="field"><label>Профессия</label><input type="text" placeholder="Кем работал" data-person-field="profession" value="${esc(details.profession||'')}"></div>
-      <div class="field"><label>Заметки</label><textarea rows="3" placeholder="Воспоминания, факты, источники" data-person-field="notes">${esc(details.notes||'')}</textarea></div>
-      <button class="btn primary" type="button" data-person-save>Сохранить</button>
-     </div>
-    </details>
-   </article>`;
-  };
-  const groups=[
-   ['Я',g.me?[g.me]:[],true,'me','Я'],
-   ['Родители',g.parents||[],false,'parents','Родственник'],
-   ['Отцовская линия',g.paternal||[],false,'paternal','Родственник'],
-   ['Материнская линия',g.maternal||[],false,'maternal','Родственник']
-  ];
-  family.innerHTML=groups.map(([title,people,isMe,group,role])=>
-   `<section class="card genealogy-group ${isMe?'genealogy-me-card':''}"><h2>${esc(title)}</h2>${people.map((person,index)=>renderPerson(person,group,index,role)).join('')}</section>`
-  ).join('')+
-  `<section class="card genealogy-group"><h2>Требует проверки</h2>${(g.unconfirmed||[]).map((person,index)=>renderPerson(person,'unconfirmed',index,'Требуется уточнение')).join('')}</section>`+
-  `<section class="card genealogy-group"><h2>Ветвь Лазаревых</h2>${(g.lazarevBranch||[]).map((person,index)=>renderPerson(person,'lazarevBranch',index,'Требуется уточнение')).join('')}</section>`;
+  const person=p=>'<div class="genealogy-person"><div><b>'+esc(p.name||'')+'</b><small>'+esc(p.role||'')+(p.note?' · '+esc(p.note):'')+'</small></div>'+genealogyConfidenceBadge(p.confidence)+'</div>';
+  const item=n=>'<div class="genealogy-person"><b>'+esc(n)+'</b>'+genealogyConfidenceBadge('unconfirmed')+'</div>';
+  const groups=[['Я',g.me?[g.me]:[],true],['Родители',g.parents||[]],['Отцовская линия',g.paternal||[]],['Материнская линия',g.maternal||[]]];
+  family.innerHTML=groups.map(([t,people,me])=>'<section class="card genealogy-group '+(me?'genealogy-me-card':'')+'"><h2>'+esc(t)+'</h2>'+people.map(person).join('')+'</section>').join('')+'<section class="card genealogy-group"><h2>Требует проверки</h2>'+(g.unconfirmed||[]).map(item).join('')+'</section><section class="card genealogy-group"><h2>Ветвь Лазаревых</h2>'+(g.lazarevBranch||[]).map(item).join('')+'</section>';
  }
  const dna=g.dna||{},host=document.getElementById('genealogyDnaContent');
  if(host){
@@ -1661,7 +1550,6 @@ function renderRelationships() {
  const host = document.getElementById('page-relationships');
  if (!host) return;
  const data = state.relationships || (state.relationships = structuredClone(DEFAULT_RELATIONSHIPS));
- renderIpppChecklist();
  const fillList = (items, icon, className) => (Array.isArray(items) ? items : []).map(item =>
   `<li><span class="relationship-list-icon" aria-hidden="true">${icon}</span><span>${esc(item)}</span></li>`
  ).join('');
@@ -1736,7 +1624,7 @@ function applyRelationshipPrivacy() {
 }
 
 function activateRelationshipTab(id) {
- if (!['partner','needs','boundaries','rules','ippp','private'].includes(id)) return;
+ if (!['partner','needs','boundaries','rules','private'].includes(id)) return;
  activeRelationshipTab = id;
  renderRelationships();
 }
@@ -1791,46 +1679,16 @@ relationshipsPage?.addEventListener('submit', event => {
 // ==========================================
 let activeHealthTab = 'vitamins';
 
-function renderIpppChecklist() {
- const data=state.health||(state.health=structuredClone(DEFAULT_HEALTH));
- const checklist=document.getElementById('healthIpppChecklist');
- if(checklist)checklist.innerHTML=(data.ipppChecklist||[]).map(item=>{
-  const checked=(data.ipppDone||[]).includes(item);
-  return `<label class="ippp-item ${checked?'is-done':''}"><input type="checkbox" data-ippp-item="${esc(item)}" ${checked?'checked':''}><span>${esc(item)}</span></label>`;
- }).join('');
- const progress=document.getElementById('healthIpppProgress');
- if(progress)progress.textContent=`Отмечено: ${(data.ipppDone||[]).length} из ${(data.ipppChecklist||[]).length}`;
-}
-
-function renderGroupedVitamins(host) {
- host.innerHTML=`<div class="vitamins-grouped">
-  <section class="card vitamin-group"><div class="vitamin-group-head"><div class="eyebrow">УТРО · с едой</div><h3>Жирорастворимые</h3><p class="muted small">Принимать с едой, содержащей жиры</p></div><div class="vitamin-list">
-   <div class="vitamin-item"><b>A</b><small>Зрение, кожа, иммунитет</small></div><div class="vitamin-item"><b>D3</b><small>Кости, иммунитет, настроение</small></div><div class="vitamin-item"><b>E</b><small>Антиоксидант, кожа</small></div><div class="vitamin-item"><b>K2</b><small>Свёртываемость, кости</small></div>
-  </div></section>
-  <section class="card vitamin-group"><div class="vitamin-group-head"><div class="eyebrow">ДЕНЬ · с едой</div><h3>Водорастворимые · группа B</h3><p class="muted small">Справочная группа витаминов B</p></div><div class="vitamin-list">
-   <div class="vitamin-item"><b>B1</b><small>Нервная система, энергия</small></div><div class="vitamin-item"><b>B2</b><small>Обмен веществ, кожа</small></div><div class="vitamin-item"><b>B6</b><small>Настроение, нервная система</small></div><div class="vitamin-item"><b>B9 (фолат)</b><small>Клеточное деление, кровь</small></div><div class="vitamin-item"><b>B12</b><small>Нервы, кровь, энергия</small></div>
-  </div></section>
-  <section class="card vitamin-group"><div class="vitamin-group-head"><div class="eyebrow">ВЕЧЕР · по необходимости</div><h3>Минералы</h3><p class="muted small">Учитывать индивидуальную потребность и дозировки</p></div><div class="vitamin-list">
-   <div class="vitamin-item"><b>Магний (Mg)</b><small>Нервы, мышцы, сон</small></div><div class="vitamin-item"><b>Цинк (Zn)</b><small>Иммунитет, кожа</small></div>
-  </div></section>
-  <section class="card vitamin-group warning"><div class="vitamin-group-head"><div class="eyebrow">⚠️ ВЗАИМОДЕЙСТВИЯ</div><h3>Что важно учитывать</h3><p class="muted small">Совместимость зависит от дозы, формы и назначений</p></div><div class="vitamin-conflict-list">
-   <div class="conflict-item"><b>Железо + Кальций</b><small>Кальций может снижать всасывание железа</small></div><div class="conflict-item"><b>Цинк + Медь</b><small>Длительный приём высоких доз цинка может снижать уровень меди</small></div><div class="conflict-item"><b>B12 + Витамин C</b><small>Нет универсального запрета на совместный приём; учитывай инструкцию конкретного препарата</small></div><div class="conflict-item"><b>Кальций + Магний</b><small>Учитывай дозировки и индивидуальную переносимость</small></div>
-  </div></section>
- </div>`;
-}
-
-function renderHealthPractices(host) {
- host.innerHTML=`
-  <article class="card practice-card"><details><summary><div class="practice-icon">🧘</div><div class="practice-head"><div class="eyebrow">ФИЗИЧЕСКАЯ ПРАКТИКА</div><h3>Сурья Намаскар</h3><p class="muted small">Утренний ритуал, 12 положений, связь дыхания и движения</p></div></summary><div class="practice-content"><h4>Как выполнять</h4><ol><li>Пранамасана — стойка с молитвой, вдох</li><li>Хаста Уттанасана — прогиб назад, выдох</li><li>Хаста Пада Санасана — наклон вперёд, выдох</li><li>Ашва Санчаласана — выпад правой ногой назад, вдох</li><li>Дандасана — планка, задержка дыхания</li><li>Аштанга Намаскара — 8 точек касания, выдох</li><li>Бхуджангасана — кобра, вдох</li><li>Адхо Мукха Шванасана — собака мордой вниз, выдох</li><li>Ашва Санчаласана — выпад левой ногой вперёд, вдох</li><li>Хаста Пада Санасана — наклон вперёд, выдох</li><li>Хаста Уттанасана — прогиб назад, вдох</li><li>Пранамасана — стойка с молитвой, выдох</li></ol><p class="muted small">Начинай с 3–5 циклов, постепенно увеличивай до 12. Дыши носом, движение синхронно с дыханием. Практикуй в комфортном диапазоне движений.</p></div></details></article>
-  <article class="card practice-card"><details><summary><div class="practice-icon">🍽</div><div class="practice-head"><div class="eyebrow">ПИТАНИЕ</div><h3>Диета №5</h3><p class="muted small">Лечебный рацион для печени и желчевыводящей системы (по рекомендации врача)</p></div></summary><div class="practice-content"><h4>Можно</h4><ul><li>Овощные супы, крупяные на воде</li><li>Нежирное мясо (курица, индейка, говядина) — варёное или на пару</li><li>Рыба нежирных сортов</li><li>Кисломолочные продукты низкой жирности</li><li>Овощи (кроме редиса, щавеля, шпината)</li><li>Сладкие фрукты и ягоды</li><li>Хлеб вчерашний, сухари</li></ul><h4>Нельзя</h4><ul><li>Жареное, копчёное, острое</li><li>Жирное мясо и рыба</li><li>Бобовые, грибы</li><li>Свежая выпечка, сдоба</li><li>Шоколад, мороженое</li><li>Алкоголь, газировка</li><li>Кофе, какао</li></ul><p class="muted small">Режим и ограничения подбираются врачом с учётом диагноза и переносимости продуктов.</p></div></details></article>`;
-}
-
 function renderHealth() {
  const host = document.getElementById('page-health');
  if (!host) return;
  const data = state.health || (state.health = structuredClone(DEFAULT_HEALTH));
  const vitamins = document.getElementById('healthVitamins');
- if (vitamins) renderGroupedVitamins(vitamins);
+ if (vitamins) vitamins.innerHTML = (data.vitamins || []).map(item => {
+  const note = esc(item.note || '');
+  const emphasized = note.replace(/(Разделять с кальцием(?: на 4-6 часов)?|Разделять с железом)/gi, '<strong>$1</strong>');
+  return `<article class="vitamin-card"><h3>${esc(item.name)}</h3><p>${emphasized}</p></article>`;
+ }).join('');
  const foods = document.getElementById('healthFoods');
  if (foods) foods.innerHTML = (data.microbiota?.foods || []).map(item => `<div class="health-food-item"><span aria-hidden="true">•</span><span>${esc(item)}</span></div>`).join('');
  const probiotics = document.getElementById('healthProbiotics');
@@ -1851,9 +1709,18 @@ function renderHealth() {
     <div class="medical-record-body"><ul>${(item.items || []).map(value => `<li>${esc(value)}</li>`).join('')}</ul>${item.note?`<p>${esc(item.note)}</p>`:''}</div>
    </details>`).join('') : '<p class="muted small">Записей пока нет.</p>';
  }
- renderIpppChecklist();
+ const checklist = document.getElementById('healthIpppChecklist');
+ if (checklist) checklist.innerHTML = (data.ipppChecklist || []).map((item,index) => {
+  const checked = (data.ipppDone || []).includes(item);
+  return `<label class="ippp-item ${checked?'is-done':''}"><input type="checkbox" data-ippp-item="${esc(item)}" ${checked?'checked':''}><span>${esc(item)}</span></label>`;
+ }).join('');
+ const progress = document.getElementById('healthIpppProgress');
+ if (progress) progress.textContent = `Отмечено: ${(data.ipppDone || []).length} из ${(data.ipppChecklist || []).length}`;
  const practices = document.getElementById('healthPractices');
- if (practices) renderHealthPractices(practices);
+ if (practices) practices.innerHTML = (data.practices || []).map(item => {
+  const food = item.type === 'Питание';
+  return `<article class="practice-card"><div class="practice-card-icon" aria-hidden="true">${food?'🍽':'🧘'}</div><div><span class="practice-type">${esc(item.type)}</span><h3>${esc(item.name)}</h3><p>${esc(item.description)}</p></div></article>`;
+ }).join('');
  host.querySelectorAll('[data-health-tab]').forEach(button => {
   const active = button.dataset.healthTab === activeHealthTab;
   button.classList.toggle('active',active);
@@ -1867,7 +1734,7 @@ function renderHealth() {
 }
 
 function activateHealthTab(id) {
- if (!['vitamins','microbiota','archive','practices','add'].includes(id)) return;
+ if (!['vitamins','microbiota','archive','ippp','practices','add'].includes(id)) return;
  activeHealthTab = id;
  renderHealth();
 }
@@ -1880,18 +1747,19 @@ healthPage?.addEventListener('click',event => {
   activateHealthTab(tab.dataset.healthTab);
  }
 });
-function handleIpppChange(event) {
- const checkbox=event.target.closest('[data-ippp-item]');
- if(!checkbox)return;
+healthPage?.addEventListener('change',event => {
+ const checkbox = event.target.closest('[data-ippp-item]');
+ if (!checkbox) return;
  state.health ||= structuredClone(DEFAULT_HEALTH);
- const item=checkbox.dataset.ipppItem;
+ const item = checkbox.dataset.ipppItem;
  state.health.ipppDone ||= [];
- if(checkbox.checked){if(!state.health.ipppDone.includes(item))state.health.ipppDone.push(item)}
- else state.health.ipppDone=state.health.ipppDone.filter(value=>value!==item);
- if(save()){renderIpppChecklist()}
-}
-healthPage?.addEventListener('change',handleIpppChange);
-relationshipsPage?.addEventListener('change',handleIpppChange);
+ if (checkbox.checked) {
+  if (!state.health.ipppDone.includes(item)) state.health.ipppDone.push(item);
+ } else {
+  state.health.ipppDone = state.health.ipppDone.filter(value => value !== item);
+ }
+ if (save()) renderHealth();
+});
 healthPage?.addEventListener('submit',event => {
  if (event.target.id !== 'healthRecordForm') return;
  event.preventDefault();
@@ -2015,19 +1883,25 @@ function renderAll(){renderOverview();renderDailyContext();renderRelationships()
 function openModal(type,branchId,sphereId){activeModal={type,branchId,sphereId};document.getElementById('modalForm').reset();document.getElementById('modalTitle').textContent=({branch:'Новое направление',task:'Новая задача',event:'Новое событие',transaction:'Новая финансовая запись'}[type]);const dateInput=document.getElementById('modalDate');const dateLabel=document.getElementById('modalDateWrap').querySelector('label');dateInput.type=type==='transaction'?'number':'date';dateInput.placeholder=type==='transaction'?'Сумма в рублях':'';dateLabel.textContent=type==='transaction'?'Сумма в рублях': 'Дата';document.getElementById('modalDateWrap').style.display=['branch','event','transaction'].includes(type)?'grid':'none';if(type==='branch')dateLabel.textContent='Дедлайн цели (необязательно)';const sphereWrap=document.getElementById('modalSphereWrap'),sphereSelect=document.getElementById('modalSphere');if(sphereWrap&&sphereSelect){sphereSelect.innerHTML=LIFE_AREAS.map(a=>'<option value="'+a.id+'">'+a.name+'</option>').join('');sphereWrap.hidden=type!=='branch';sphereWrap.style.display=type==='branch'?'grid':'none';if(sphereId)sphereSelect.value=sphereId;}document.getElementById('modal').classList.add('show')}
 function closeModal(){document.getElementById('modal').classList.remove('show');activeModal=null}
 document.getElementById('modalCancel').onclick=closeModal;document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
-document.getElementById('modalForm').onsubmit=e=>{e.preventDefault();if(!activeModal)return;const title=document.getElementById('modalName').value.trim(),detail=document.getElementById('modalDetail').value.trim(),date=document.getElementById('modalDate').value;const m=activeModal;
-if(m.type==='branch'){const colors=['#ff4d8d','#a855f7','#f59e0b','#10b981','#3b82f6','#ec4899','#8b5cf6','#f97316'];const branch={id:'b'+Date.now(),n:String(state.branches.length+1).padStart(2,'0'),title,createdAt:Date.now(),deadline:date||null,color:colors[state.branches.length%colors.length],x:600,y:100+state.branches.length*125,items:makeGoalItems(title),sphere:m.sphereId||document.getElementById('modalSphere')?.value||'growth'};state.branches.push(branch)}
-if(m.type==='task'){const b=state.branches.find(x=>x.id===m.branchId);if(b)b.items.push({title,note:detail,done:false,subtasks:[]})}
-if(m.type==='event')state.events.push({title,detail,date});
-if(m.type==='transaction')state.transactions.push({title,kind:detail||'Расход',amount:Number(date)||0,date:new Date().toLocaleDateString('ru-RU')});
-save();closeModal();renderAll()};
+document.getElementById('modalForm').onsubmit=e=>{
+ e.preventDefault();if(!activeModal)return;
+ const previous=structuredClone(state);
+ const title=document.getElementById('modalName').value.trim(),detail=document.getElementById('modalDetail').value.trim(),date=document.getElementById('modalDate').value;const m=activeModal;
+ if(!title){toast('Укажи название');return}
+ if(m.type==='branch'){const colors=['#ff4d8d','#a855f7','#f59e0b','#10b981','#3b82f6','#ec4899','#8b5cf6','#f97316'];const branch={id:'b'+Date.now(),n:String(state.branches.length+1).padStart(2,'0'),title,createdAt:Date.now(),deadline:date||null,color:colors[state.branches.length%colors.length],x:600,y:100+state.branches.length*125,items:makeGoalItems(title),sphere:m.sphereId||document.getElementById('modalSphere')?.value||'growth'};state.branches.push(branch)}
+ if(m.type==='task'){const b=state.branches.find(x=>x.id===m.branchId);if(b)b.items.push({title,note:detail,done:false,subtasks:[]})}
+ if(m.type==='event')state.events.push({title,detail,date});
+ if(m.type==='transaction')state.transactions.push({title,kind:detail||'Расход',amount:Number(date)||0,date:new Date().toLocaleDateString('ru-RU')});
+ if(!save()){state=previous;return}
+ closeModal();renderAll();
+};
 document.getElementById('addEvent').onclick=()=>{goto('calendar');document.getElementById('eventTitle').focus()};
 document.getElementById('calendarEventForm').onsubmit=e=>{
  e.preventDefault();
  const title=document.getElementById('eventTitle').value.trim(),detail=document.getElementById('eventDetail').value.trim(),start=document.getElementById('eventStart').value,end=document.getElementById('eventEnd').value,target=document.getElementById('eventTarget').value;
  if(!title||!start||!end){toast('Заполни название, начало и окончание события');return}
  if(new Date(end)<new Date(start)){toast('Окончание не может быть раньше начала');return}
- const eventItem={id:'ev'+Date.now(),title,detail,start,end,date:start,target:'local',createdAt:Date.now()};
+ const eventItem={id:'ev'+Date.now(),title,detail,start,end,date:start,target,createdAt:Date.now()};
  state.events.push(eventItem);
  if(!save()){state.events=state.events.filter(item=>item!==eventItem);return}
  document.getElementById('calendarEventForm').reset();renderEvents();toast(target==='both'?'Событие сохранено в LIFE SPACE. Синхронизация Google пока не настроена.':'Событие сохранено');
@@ -2178,3 +2052,52 @@ document.getElementById('financeYear').value=state.uiSettings?.financeYear||Stri
 /* Restore the last open section, its scroll position and inner settings after the UI is ready. */
 if(viewState.aboutTab){const aboutBtn=document.querySelector('[data-about="'+viewState.aboutTab+'"]');if(aboutBtn)aboutBtn.click()}
 const rememberedPage=document.getElementById('page-'+viewState.page)?viewState.page:(viewState.page==='genealogy'?'about':'overview');document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+rememberedPage));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===rememberedPage));document.getElementById('crumb').textContent='LIFE SPACE / '+({overview:'ОБЗОР',map:'MIND MAP',calendar:'КАЛЕНДАРЬ',finance:'ФИНАНСЫ',notes:'ЗАМЕТКИ',wishes:'ЖЕЛАНИЯ',journal:'ДНЕВНИК',stats:'СТАТИСТИКА',archive:'АРХИВ',about:'ОБО МНЕ',relationships:'ОТНОШЕНИЯ',health:'ЗДОРОВЬЕ',projects:'ПРОЕКТЫ',inner:'ВНУТРЕННЯЯ ОПОРА',genealogy:'РОДОСЛОВНАЯ И ДНК'}[rememberedPage]||rememberedPage).toUpperCase();if(rememberedPage==='map')drawMap();if(viewState.financeDisplayCurrency&&cbrRates[viewState.financeDisplayCurrency]){financeDisplayCurrency=viewState.financeDisplayCurrency;document.getElementById('financeDisplayCurrency').value=financeDisplayCurrency;renderFinance()}requestAnimationFrame(()=>restoreScrollForPage(rememberedPage));
+
+
+/* PWA install prompt */
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  deferredPrompt = event;
+  const installButton = document.getElementById('installAppBtn');
+  if (installButton) installButton.style.display = 'block';
+});
+window.addEventListener('appinstalled', () => {
+  deferredPrompt = null;
+  const installButton = document.getElementById('installAppBtn');
+  if (installButton) installButton.style.display = 'none';
+});
+document.getElementById('installAppBtn')?.addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  const promptEvent = deferredPrompt;
+  deferredPrompt = null;
+  await promptEvent.prompt();
+  await promptEvent.userChoice;
+  const installButton = document.getElementById('installAppBtn');
+  if (installButton) installButton.style.display = 'none';
+});
+
+/* Deliberate reset: remove LIFE SPACE-owned keys only, not unrelated site data. */
+document.getElementById('resetAllData')?.addEventListener('click', () => {
+  if (!confirm('Все данные MILANA · LIFE SPACE будут удалены. Сначала сделайте экспорт. Продолжить?')) return;
+  if (!confirm('Это действие нельзя отменить. Вы уверены?')) return;
+  const ownedKeys = [
+    'milana_life_space_v2',
+    'milana_life_space_recovery_v1',
+    'milana_life_space_corrupt_backup',
+    'milana_life_space_finance_v1',
+    'milana_life_space_view_v1',
+    'milanaCbrRates'
+  ];
+  try {
+    ownedKeys.forEach(key => localStorage.removeItem(key));
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith('milanaCbrRates_')) localStorage.removeItem(key);
+    }
+    location.reload();
+  } catch (error) {
+    alert('Не удалось полностью сбросить данные. Проверьте настройки хранения браузера.');
+    console.error('LIFE SPACE reset failed:', error);
+  }
+});
