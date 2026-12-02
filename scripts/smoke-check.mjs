@@ -36,7 +36,8 @@ assert.ok(js.includes("Полный импорт заменит текущие �
 assert.ok(js.includes('function financeHistoryFromState()') && js.includes('financeHistoryFromState().sort'), 'Finance history is not derived from saved transactions');
 assert.ok(css.includes('.task-hub-row') && css.includes('@media(max-width:620px)'), 'Responsive task hub styles missing');
 assert.ok(html.includes('<script src="app.js" defer></script>'), 'App script must load after document parsing');
-assert.ok(serviceWorker.includes("const CACHE_NAME = 'life-os-v3'"), 'Service worker cache version must change when app assets change');
+assert.ok(serviceWorker.includes("const CACHE_NAME = 'life-os-v4'"), 'Service worker cache version must change when app assets change');
+assert.ok(serviceWorker.includes("fetch(request, { cache: 'no-cache' })") && serviceWorker.includes("const isCoreAsset"), 'Core app assets must refresh from the network and fall back to cache offline');
 assert.ok(html.includes('id="overviewWeekList"') && js.includes('function renderWeekAgenda()'), 'Seven-day agenda is missing');
 assert.ok(html.includes('id="eventAllDay"') && js.includes('function syncCalendarAllDay()'), 'All-day calendar events are missing');
 assert.ok(js.includes("String(raw).slice(11,16)"), 'Timed event labels are not extracted correctly');
