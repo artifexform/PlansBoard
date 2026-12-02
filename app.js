@@ -304,9 +304,27 @@ window.addEventListener('scroll',()=>{if(restoringView)return;clearTimeout(viewS
 /* Save the current application state before the page is hidden or closed. */
 window.addEventListener('pagehide',()=>{try{save()}catch(error){console.error('LIFE SPACE final save failed',error)}persistView()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){try{save()}catch(error){console.error('LIFE SPACE background save failed',error)}persistView()}});
-let sectionModalPage=null,sectionModalPlaceholder=null;
+let sectionModalPage=null,sectionModalPlaceholder=null,sectionModalPortals=[];
+function portalSectionModalOverlays(content){
+ for(const id of ['modal','eventDetailModal','wishPlanModal']){
+  const node=document.getElementById(id);
+  if(!node||node.parentElement===content)continue;
+  const placeholder=document.createComment('section modal overlay placeholder');
+  node.parentNode.insertBefore(placeholder,node);
+  content.appendChild(node);
+  sectionModalPortals.push({node,placeholder});
+ }
+}
+function restoreSectionModalPortals(){
+ for(const item of [...sectionModalPortals].reverse()){
+  if(item.placeholder.parentNode)item.placeholder.parentNode.insertBefore(item.node,item.placeholder);
+  item.placeholder.remove();
+ }
+ sectionModalPortals=[];
+}
 function restoreSectionModalPage(){
  const content=document.getElementById('sectionModalContent');
+ restoreSectionModalPortals();
  if(sectionModalPage&&sectionModalPlaceholder?.parentNode){
   sectionModalPage.classList.remove('section-modal-page');
   sectionModalPlaceholder.parentNode.insertBefore(sectionModalPage,sectionModalPlaceholder);
@@ -332,6 +350,7 @@ function openSectionModal(p,target){
  target.parentNode.insertBefore(sectionModalPlaceholder,target);
  target.classList.add('section-modal-page');
  content.appendChild(target);
+ portalSectionModalOverlays(content);
  const labels={map:'Цели и колесо жизни',inner:'Внутренняя опора',projects:'Проекты',tasks:'Задачи',calendar:'Календарь',finance:'Финансы',notes:'Идеи и заметки',wishes:'Желания',journal:'Дневник',stats:'Статистика',archive:'Архив',about:'Обо мне',relationships:'Отношения',health:'Состояние',genealogy:'Родословная'};
  title.textContent=labels[p]||'Раздел';
  dialog.showModal();
