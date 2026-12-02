@@ -114,7 +114,7 @@ try {
   }, task);
   const projectFocusRow = page.locator('#smartFocusList .smart-focus-item').filter({ hasText: 'Проверить следующий шаг' });
   await projectFocusRow.waitFor({ state: 'visible' });
-  await projectFocusRow.locator('input[type="checkbox"]').check();
+  await projectFocusRow.locator('input[type="checkbox"]').click();
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').projects?.active?.some(project => project.id === 'test-project' && project.nextStepDone === true));
 
   await page.locator('.sidebar-navigation .nav button[data-page="tasks"]').click();
