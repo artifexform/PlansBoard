@@ -1111,7 +1111,7 @@ function renderMindMap(){
  });
  host.querySelectorAll('[data-mind-subtask]').forEach(input=>input.onchange=()=>{
   const [id,index,subIndex]=input.dataset.mindSubtask.split(':'),branch=state.branches.find(item=>item.id===id),task=branch?.items?.[Number(index)];
-  if(!task?.subtasks?.[Number(subIndex)]===undefined)return;
+  if(!task||task.subtasks?.[Number(subIndex)]===undefined)return;
   const sub=task.subtasks[Number(subIndex)];
   if(typeof sub==='string')task.subtasks[Number(subIndex)]={title:sub,done:input.checked};else sub.done=input.checked;
   if(save()){renderMindMap();renderTasks();renderSmartFocus();renderLifeMapWheel(state.uiSettings.selectedLifeArea||'')}
@@ -1979,6 +1979,7 @@ document.getElementById('fileInput').onchange=async e=>{
  finally{e.target.value=''}
 };
 renderAll();
+activateMapTab(state.uiSettings?.mapTab||'wheel');
 if(state.lifeNavigator?.city){const cityField=document.getElementById('lifeWeatherCity');if(cityField)cityField.value=state.lifeNavigator.city;loadLifeWeather();}if(state.uiSettings?.financePrivacy)document.getElementById("page-finance").classList.add("privacy-on");document.getElementById("toggleFinancePrivacy").textContent=state.uiSettings?.financePrivacy?"Показать суммы":"Скрыть суммы";
 /* About dossier tabs and persistent personal notes */
 function activateAboutTab(id){
