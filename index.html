@@ -104,7 +104,12 @@
  </div>
 </section>
 <section class="page" id="page-map">
- <div class="page-head"><div><div class="eyebrow">МОЁ КОЛЕСО ЖИЗНИ</div><h1>Баланс сфер и мои цели</h1><p>Распредели цели по важным сферам жизни. Оцени каждую сферу от 1 до 10 и отслеживай движение.</p></div><div class="form-row"><button class="btn primary" id="addBranch">＋ Новая цель</button></div></div>
+ <div class="page-head"><div><div class="eyebrow">МОЯ ЖИЗНЬ · МОИ НАПРАВЛЕНИЯ</div><h1>Цели и баланс</h1><p>Оцени состояние жизненных сфер и превращай важные направления в конкретные шаги.</p></div><div class="form-row"><button class="btn primary" id="addBranch">＋ Новая цель</button></div></div>
+ <div class="map-section-tabs" role="tablist" aria-label="Инструменты планирования">
+  <button type="button" class="active" data-map-tab="wheel" role="tab" aria-selected="true">Колесо баланса</button>
+  <button type="button" data-map-tab="mindmap" role="tab" aria-selected="false">Карта целей</button>
+ </div>
+ <div id="wheelPanel" class="map-tab-panel">
  <div class="life-map-layout">
   <section class="card life-map-wheel-card">
    <div class="journal-section-head"><div><div class="eyebrow">ТВОЯ КАРТИНА СЕЙЧАС</div><h2>Колесо жизненного баланса</h2><p>Нажми на сектор, чтобы выбрать сферу и посмотреть связанные с ней цели.</p></div></div>
@@ -117,6 +122,13 @@
    <div id="lifeMapAreas" class="life-map-areas"></div>
   </section>
  </div>
+ </div>
+ <section id="mindMapPanel" class="map-tab-panel" hidden>
+  <div class="mind-map-intro"><div><b>От большой картины — к следующему шагу</b><p>Каждая карточка — самостоятельная цель. Открой её, чтобы увидеть этапы, отметить выполнение или добавить задачу.</p></div><span id="mindMapCount">0 направлений</span></div>
+  <div class="mind-map-root"><span class="mind-map-root-icon">✦</span><b>МОЯ ЖИЗНЬ</b><small>Сферы, цели и действия</small></div>
+  <div class="mind-map-connector" aria-hidden="true"></div>
+  <div id="mindMapBranches" class="mind-map-branches"></div>
+ </section>
 </section>
 <section class="page" id="page-inner">
  <div class="page-head"><div><div class="eyebrow">ЛИЧНЫЕ ОРИЕНТИРЫ</div><h1>Внутренняя опора</h1><p>Мои принципы, источники энергии и идеи, к которым я хочу возвращаться.</p></div></div>
