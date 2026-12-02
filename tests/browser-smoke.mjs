@@ -14,7 +14,7 @@ try {
       genealogy: { me: { name: 'Тестовый профиль' }, parents: [], paternal: [], maternal: [], unconfirmed: [], lazarevBranch: [], dna: {} },
       about: { careerProfile: 'Сохранённый профиль' },
       health: { medicalArchive: [{ type: 'Тест', items: ['Запись сохранена'], date: '2026-12-01' }] },
-      financeConfig: { openingBalance: 12345 },
+      financeConfig: { openingBalance: 12345, savingsPots: [{ id: 'summary-test-pot', name: 'Проверочная копилка', balance: 3000 }] },
       transactions: [{ id: 'test-transaction', type: 'income', amount: 500, category: 'Тест', date: '2026-12-01' }],
       wishes: ['Тестовое желание'],
       branches: [{ id: 'test-goal', title: 'Проверочная цель', sphere: 'career', items: [{ title: 'Этап цели', done: false, subtasks: [{ title: 'Подзадача цели', done: false }] }] }],
@@ -117,6 +117,8 @@ try {
   await page.locator('#dashboardLifeWheel').waitFor({ state: 'visible' });
   if (await page.locator('#dashboardLifeWheel').locator('path').count() < 8) throw new Error('Dashboard life wheel did not render');
   await page.locator('#overviewWeekList').waitFor({ state: 'visible' });
+  const overviewBalanceDigits = await page.locator('#dashboardBalance').textContent().then(value => value.replace(/\D/g, ''));
+  if (overviewBalanceDigits !== '12845') throw new Error('Overview balance must include income and exclude savings pots: ' + overviewBalanceDigits);
   if (await page.locator('#smartFocusList .smart-focus-item').count() > 3) throw new Error('Overview focus must show at most three tasks');
   await page.locator('#quickAdd').click();
   const quickInputFocused = await page.locator('#quickCaptureInput').evaluate(el => document.activeElement === el);
