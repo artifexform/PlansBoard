@@ -7,6 +7,12 @@ const errors = [];
 page.on('pageerror', error => errors.push(error.message));
 
 try {
+  await page.addInitScript(() => {
+    localStorage.setItem('milana_life_space_v2', JSON.stringify({
+      branches: [],
+      projects: { active: [{ id: 'test-project', name: 'Проверочный проект', nextStep: 'Проверить следующий шаг' }] }
+    }));
+  });
   await page.route('**/geocoding-api.open-meteo.com/**', route => route.fulfill({
     status: 200, contentType: 'application/json',
     body: JSON.stringify({ results: [{ name: 'Тестовый город', country: 'Тест', latitude: 55.75, longitude: 37.61, timezone: 'Europe/Moscow' }] })
@@ -72,6 +78,14 @@ try {
     return (state.quickTasks || []).some(item => item.title === title && item.done);
   }, task);
 
+  const projectTask = page.locator('.task-hub-row').filter({ hasText: 'Проверить следующий шаг' });
+  await projectTask.waitFor({ state: 'visible' });
+  await projectTask.locator('input[type="checkbox"]').check();
+  await page.waitForFunction(() => {
+    const state = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}');
+    return state.projects?.active?.some(project => project.id === 'test-project' && project.nextStepDone === true);
+  });
+
   await page.locator('.sidebar-navigation .nav button[data-page="map"]').click();
   await page.locator('[data-map-tab="mindmap"]').click();
   await page.locator('#mindMapPanel').waitFor({ state: 'visible' });
@@ -112,7 +126,7 @@ try {
   }
 
   if (errors.length) throw new Error(`Browser errors: ${errors.join('\n')}`);
-  console.log('PASS: all navigation destinations, single active state, quick capture, unified task completion, separate wheel/mind-map tabs, mobile scrollable navigation; no uncaught browser errors.');
+  console.log('PASS: all navigation destinations, single active state, quick capture, unified task and project-step completion, separate wheel/mind-map tabs, mobile scrollable navigation; no uncaught browser errors.');
 } finally {
   await context.close();
   await browser.close();
