@@ -117,7 +117,7 @@ try {
   await page.locator('#page-overview').waitFor({ state: 'visible' });
   await page.locator('#overviewWeekList').getByText(event).waitFor({ state: 'visible' });
   const persisted = await page.evaluate(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}'));
-  if (!persisted.lifeNavigator?.city || !persisted.projects?.active?.[0]?.nextStepDone) throw new Error('Saved city or project task was not retained after reload');
+  if (!persisted.lifeNavigator?.city || !persisted.projects?.active?.[0]?.nextStepDone || !(persisted.quickTasks || []).some(item => item.title === task && item.done)) throw new Error('Saved city or completed tasks were not retained after reload');
 
   await page.setViewportSize({ width: 390, height: 844 });
   const mobile = await page.locator('.sidebar-navigation').evaluate(el => ({
