@@ -25,5 +25,14 @@ for (const token of ['function collectTaskHubItems()', 'function renderTasks()',
 assert.ok(js.includes("document.getElementById('taskHubList')?.addEventListener('change'"), 'Task completion handler missing');
 assert.ok(css.includes('.task-hub-row') && css.includes('@media(max-width:620px)'), 'Responsive task hub styles missing');
 assert.ok(html.includes('<script src="app.js" defer></script>'), 'App script must load after document parsing');
+for (const id of ['wheelPanel','mindMapPanel','mindMapBranches']) {
+  assert.ok(html.includes('id="' + id + '"'), 'Mind map / wheel control missing: ' + id);
+}
+for (const token of ['function renderMindMap()', 'function activateMapTab(', "data-mind-toggle", "renderTasks();if(document.getElementById('financeIncome'))"]) {
+  assert.ok(js.includes(token), 'Life planning integration missing: ' + token);
+}
+for (const token of ['const branches=[];', 'const FINANCE_HISTORY=[];', 'const FINANCE_2026_EXPENSES=[];', 'const ABOUT_PROFILE_DEFAULTS={};']) {
+  assert.ok(js.includes(token), 'Public source must not contain personal starter data: ' + token);
+}
 
 console.log('LIFE SPACE structural smoke checks passed.');
