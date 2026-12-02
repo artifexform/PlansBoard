@@ -167,7 +167,7 @@ try {
   await page.locator('#headerNotesDialog[open]').waitFor({ state: 'visible' });
   await page.locator('#headerQuickNoteText').fill(quickHeaderNote);
   await page.locator('#headerQuickNoteForm button[type="submit"]').click();
-  await page.waitForFunction(text => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').notes?.some(item => item.text === text && item.type === 'idea'), quickHeaderNote);
+  await page.waitForFunction(text => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').journal?.some(item => item.text === text && item.mood === 'Заметка'), quickHeaderNote);
 
   const quickHeaderExpense = `Расход из шапки ${Date.now()}`;
   await page.evaluate(() => window.goto('overview'));
