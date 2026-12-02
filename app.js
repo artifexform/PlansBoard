@@ -410,6 +410,7 @@ function goto(p){
    try{setLocalStorageSafely(VIEW_KEY,JSON.stringify(viewState))}catch(e){}
    return;
   }
+ if(p==='finance')p='finance';
  const target=document.getElementById('page-'+p);
   if(!target){toast('Раздел пока недоступен');return}
   if(p==='tasks')renderTasks();
