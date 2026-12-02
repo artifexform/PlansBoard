@@ -40,6 +40,7 @@ try {
 
   await page.locator('#homeLogo').click();
   await page.locator('#lifeNavigatorTitle').waitFor({ state: 'visible' });
+  await page.locator('#smartDailyContext > summary').click();
   await page.locator('#lifeWeatherCity').fill('Тестовый город');
   await page.locator('#lifeWeatherForm button[type="submit"]').click();
   await page.waitForFunction(() => {
