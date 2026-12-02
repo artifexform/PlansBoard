@@ -192,12 +192,15 @@ try {
     return (state.events || []).some(item => item.title === title);
   }, event);
   await page.locator('#overviewWeekList').getByText(event).waitFor({ state: 'visible' });
+  const migration = { type: 'LIFE_SPACE_FINANCE_MIGRATION_V1', financeConfig: { yearlyBalances: { '2026': { openingBalance: 1000, income: 2000, expense: 500 } }, legacy2026: { expenses: [{ category: 'Тестовая категория', months: Array(12).fill(1), total: 12 }], income: [] } } };
+  await page.locator('#fileInput').setInputFiles({ name: 'finance-migration.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(migration)) });
+  await page.waitForFunction(() => { const state = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}'); return state.financeConfig?.yearlyBalances?.['2026']?.income === 2000 && state.financeConfig?.legacy2026?.expenses?.[0]?.category === 'Тестовая категория' && state.about?.careerProfile === 'Сохранённый профиль'; });
   if (!(await page.locator('#smartTodayEvent').textContent()).includes('В течение дня')) throw new Error('All-day events should not display as midnight events');
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.locator('#page-overview').waitFor({ state: 'visible' });
   await page.locator('#overviewWeekList').getByText(event).waitFor({ state: 'visible' });
   const persisted = await page.evaluate(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}'));
-  if (!persisted.lifeNavigator?.city || !persisted.projects?.active?.[0]?.nextStepDone || !(persisted.quickTasks || []).some(item => item.title === task && item.done) || persisted.about?.careerProfile !== 'Сохранённый профиль' || persisted.genealogy?.me?.name !== 'Тестовый профиль' || persisted.financeConfig?.openingBalance !== 12345 || !persisted.health?.medicalArchive?.length || !persisted.health?.practices?.some(item => item.name === 'Тестовая практика') || !persisted.wishes?.includes('Тестовое желание')) throw new Error('Existing personal records or completed tasks were not retained after reload');
+  if (!persisted.lifeNavigator?.city || !persisted.projects?.active?.[0]?.nextStepDone || !(persisted.quickTasks || []).some(item => item.title === task && item.done) || persisted.about?.careerProfile !== 'Сохранённый профиль' || persisted.genealogy?.me?.name !== 'Тестовый профиль' || persisted.financeConfig?.openingBalance !== 12345 || persisted.financeConfig?.yearlyBalances?.['2026']?.income !== 2000 || !persisted.health?.medicalArchive?.length || !persisted.health?.practices?.some(item => item.name === 'Тестовая практика') || !persisted.wishes?.includes('Тестовое желание')) throw new Error('Existing personal records or completed tasks were not retained after reload');
 
   await page.setViewportSize({ width: 390, height: 844 });
   const mobile = await page.locator('.sidebar-navigation').evaluate(el => ({
