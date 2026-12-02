@@ -1694,3 +1694,6 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
  .task-hub-plan-event{margin-left:auto}
  .event-detail-relation{font-size:10px}
 }
+
+.task-hub-check{flex:1 1 auto}
+.task-hub-meta{flex:0 0 auto}
