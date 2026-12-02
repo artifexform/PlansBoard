@@ -42,9 +42,11 @@ try {
 
   const nav = page.locator('.sidebar-navigation .nav button[data-page]');
   const count = await nav.count();
-  if (count !== 15) throw new Error(`Expected 15 navigation links, found ${count}`);
+  if (count !== 7) throw new Error(`Expected seven primary navigation links, found ${count}`);
 
-  const targets = await nav.evaluateAll(buttons => [...new Set(buttons.map(button => button.dataset.page))]);
+  const targets = await nav.evaluateAll(buttons => buttons.map(button => button.dataset.page));
+  const expectedPrimary = ['overview','map','calendar','finance','notes','journal','about'];
+  if (JSON.stringify(targets) !== JSON.stringify(expectedPrimary)) throw new Error(`Primary navigation order is incorrect: ${JSON.stringify(targets)}`);
   for (const target of targets) {
     await page.locator(`.sidebar-navigation .nav button[data-page="${target}"]`).first().click();
     await page.locator(`#page-${target}`).waitFor({ state: 'visible' });
@@ -52,6 +54,13 @@ try {
     if (await page.locator('.sidebar-navigation .nav button.active').count() !== 1) throw new Error(`Navigation active state is ambiguous after opening ${target}`);
   }
 
+  await page.locator('#homeLogo').click();
+  for (const target of ['tasks','projects','wishes','health','relationships','inner','stats','archive']) {
+    await page.locator(`.overview-toolbox-grid button[data-goto="${target}"]`).click();
+    await page.locator(`#page-${target}`).waitFor({ state: 'visible' });
+    if (await page.locator('.page.active').count() !== 1) throw new Error(`Secondary tool did not open a single page: ${target}`);
+    await page.locator('#homeLogo').click();
+  }
   await page.locator('.sidebar-navigation .nav button[data-page="finance"]').click();
   await page.locator('#financeHistory [data-year-toggle="2026"]').waitFor({ state: 'visible' });
 
@@ -59,7 +68,8 @@ try {
   const savedProfile = await page.locator('[data-about-field="careerProfile"]').inputValue();
   if (savedProfile !== 'Сохранённый профиль') throw new Error('Existing profile text was not restored into the editable profile');
 
-  await page.locator('.sidebar-navigation .nav button[data-page="health"]').click();
+  await page.locator('#homeLogo').click();
+  await page.locator('.overview-toolbox-grid button[data-goto="health"]').click();
   await page.locator('[data-health-tab="vitamins"]').click();
   await page.locator('#healthVitaminName').fill('Тестовая добавка');
   await page.locator('#healthVitaminNote').fill('Тестовая личная запись');
@@ -126,7 +136,8 @@ try {
   const overviewTaskTotal = await page.locator('#lifeOverviewTotals .life-overview-total').filter({ hasText: 'Активные задачи' }).locator('b').textContent();
   if (overviewTaskTotal.trim() !== '3') throw new Error('Overview totals should use the same unified active-task count');
 
-  await page.locator('.sidebar-navigation .nav button[data-page="tasks"]').click();
+  await page.locator('#homeLogo').click();
+  await page.locator('.overview-toolbox-grid button[data-goto="tasks"]').click();
   await page.locator('#page-tasks').waitFor({ state: 'visible' });
   const datedTask = 'Проверка срока и приоритета';
   const tomorrow = await localDate(1);
@@ -161,7 +172,8 @@ try {
     return state.projects?.active?.some(project => project.id === 'test-project' && project.nextStepDone === true);
   });
 
-  await page.locator('.sidebar-navigation .nav button[data-page="projects"]').click();
+  await page.locator('#homeLogo').click();
+  await page.locator('.overview-toolbox-grid button[data-goto="projects"]').click();
   const linkedProject = page.locator('#activeProjectsList .project-card').filter({ hasText: 'Проверочный проект' });
   const linkedProjectText = await linkedProject.locator('.project-linked-goal').textContent();
   if (!linkedProjectText.includes('Жизненная сфера:') || !linkedProjectText.includes('Проверочная цель')) throw new Error('Project card should show its life-sphere and goal relationship without duplicate labels');
@@ -274,14 +286,14 @@ try {
   if (!persisted.lifeNavigator?.city || !persisted.projects?.active?.[0]?.nextStepDone || !(persisted.quickTasks || []).some(item => item.title === task && item.done) || persisted.about?.careerProfile !== 'Сохранённый профиль' || persisted.genealogy?.me?.name !== 'Тестовый профиль' || persisted.financeConfig?.openingBalance !== 12345 || persisted.financeConfig?.yearlyBalances?.['2026']?.income !== 2000 || !persisted.health?.medicalArchive?.length || !persisted.health?.vitamins?.some(item => item.name === 'Тестовая добавка') || !persisted.health?.practices?.some(item => item.name === 'Тестовая практика') || !persisted.health?.microbiota?.foods?.includes('Тестовый продукт') || !persisted.health?.microbiota?.probiotics?.some(item => item.strain === 'Тестовый штамм') || !persisted.wishes?.includes('Тестовое желание')) throw new Error('Existing personal records or completed tasks were not retained after reload');
 
   await page.setViewportSize({ width: 390, height: 844 });
-  const mobile = await page.locator('.sidebar-navigation').evaluate(el => ({
-    direction: getComputedStyle(el).flexDirection,
-    overflowX: getComputedStyle(el).overflowX,
+  const mobile = await page.locator('.sidebar-navigation .nav').evaluate(el => ({
+    display: getComputedStyle(el).display,
     width: el.getBoundingClientRect().width,
-    scrollWidth: el.scrollWidth
+    scrollWidth: el.scrollWidth,
+    count: el.querySelectorAll('button[data-page]').length
   }));
-  if (mobile.direction !== 'row' || mobile.overflowX !== 'auto' || mobile.scrollWidth < mobile.width) {
-    throw new Error(`Mobile navigation is not a horizontally scrollable menu: ${JSON.stringify(mobile)}`);
+  if (mobile.display !== 'flex' || mobile.count !== 7 || mobile.scrollWidth > mobile.width + 2) {
+    throw new Error(`Mobile primary navigation should show seven destinations without horizontal overflow: ${JSON.stringify(mobile)}`);
   }
 
   const freshContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
@@ -296,7 +308,7 @@ try {
   await freshContext.close();
 
   if (errors.length) throw new Error(`Browser errors: ${errors.join('\n')}`);
-  console.log('PASS: all navigation destinations, single active state, quick capture, unified task and project-step completion, goal and subtask completion in mind map, separate wheel/mind-map tabs, seven-day agenda, reload persistence, mobile scrollable navigation, first-run onboarding; no uncaught browser errors.');
+  console.log('PASS: seven primary navigation destinations, reachable secondary tools, single active state, quick capture, unified task and project-step completion, goal and subtask completion in mind map, separate wheel/mind-map tabs, seven-day agenda, reload persistence, mobile scrollable navigation, first-run onboarding; no uncaught browser errors.');
 } finally {
   await context.close();
   await browser.close();
