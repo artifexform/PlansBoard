@@ -67,12 +67,13 @@ assert.ok(js.includes("Полный импорт заменит текущие �
 assert.ok(js.includes('function financeHistoryFromState()') && js.includes('financeHistoryFromState().sort'), 'Finance history is not derived from saved transactions');
 assert.ok(html.includes('История финансов по годам') && html.includes('Операции + исторические итоги') && !html.includes('История по годам из Excel'), 'Finance history label must describe both imported summaries and saved operations');
 assert.ok(js.includes('function financeYearBaseline(year)') && js.includes('Number(value)<=Number(target)') && js.includes('carry=opening+income-expense'), 'Finance year opening balance must carry forward prior-year net totals');
+assert.ok(js.includes("balanceYear=String(new Date().getFullYear())") && js.includes('balanceBaseline.openingBalance') && js.includes('balanceOps.reduce'), 'Current available balance must use the actual current year, not the selected history filter');
 assert.ok(js.includes('function populateFinanceYearOptions(selectedYear)') && js.includes('state.transactions||[]).forEach(t=>{const year=String(t.date||\'\').slice(0,4)'), 'Finance year selector must include the current year and saved transaction years');
 assert.ok(css.includes('.task-hub-row') && css.includes('@media(max-width:620px)'), 'Responsive task hub styles missing');
 assert.ok(css.includes('.sidebar-navigation{display:flex;flex-direction:row') && css.includes('overflow-x:auto'), 'Mobile seven-item navigation must remain horizontal and scroll-safe');
-assert.ok(html.includes('<script src="app.js?v=life-20261202-12" defer></script>'), 'Versioned app script must load after document parsing');
-assert.ok(html.includes('href="style.css?v=life-20261202-12"'), 'Stylesheet URL must be versioned to avoid stale browser caches');
-assert.ok(serviceWorker.includes("const CACHE_NAME = 'life-os-v17'"), 'Service worker cache version must change when app assets change');
+assert.ok(html.includes('<script src="app.js?v=life-20261202-13" defer></script>'), 'Versioned app script must load after document parsing');
+assert.ok(html.includes('href="style.css?v=life-20261202-13"'), 'Stylesheet URL must be versioned to avoid stale browser caches');
+assert.ok(serviceWorker.includes("const CACHE_NAME = 'life-os-v18'"), 'Service worker cache version must change when app assets change');
 assert.equal(manifest.short_name, 'Навигатор', 'PWA manifest must use the Russian app name');
 assert.equal(manifest.theme_color, '#f8f3ed', 'PWA theme color must match the app');
 assert.ok(serviceWorker.includes("fetch(request, { cache: 'no-cache' })") && serviceWorker.includes("const isCoreAsset"), 'Core app assets must refresh from the network and fall back to cache offline');
