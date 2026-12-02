@@ -1152,8 +1152,8 @@ function lifeDiaryScore(){
 function financeYearBaseline(year){
  const target=String(year),config=state.financeConfig||{},yearly=config.yearlyBalances||{};
  const years=new Set([
-  ...Object.keys(yearly).filter(value=>/^\\d{4}$/.test(value)&&Number(value)<=Number(target)),
-  ...(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&/^\\d{4}-/.test(String(t.date||''))&&Number(String(t.date).slice(0,4))<=Number(target)).map(t=>String(t.date).slice(0,4))
+  ...Object.keys(yearly).filter(value=>/^\d{4}$/.test(value)&&Number(value)<=Number(target)),
+  ...(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&/^\d{4}-/.test(String(t.date||''))&&Number(String(t.date).slice(0,4))<=Number(target)).map(t=>String(t.date).slice(0,4))
  ]);
  let carry=Number(config.openingBalance||0);
  for(const currentYear of [...years].sort((a,b)=>Number(a)-Number(b))){
