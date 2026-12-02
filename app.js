@@ -1765,20 +1765,14 @@ function renderIpppChecklist() {
 }
 
 function renderGroupedVitamins(host) {
- host.innerHTML=`<div class="vitamins-grouped">
-  <section class="card vitamin-group"><div class="vitamin-group-head"><div class="eyebrow">УТРО · с едой</div><h3>Жирорастворимые</h3><p class="muted small">Принимать с едой, содержащей жиры</p></div><div class="vitamin-list">
-   <div class="vitamin-item"><b>A</b><small>Зрение, кожа, иммунитет</small></div><div class="vitamin-item"><b>D3</b><small>Кости, иммунитет, настроение</small></div><div class="vitamin-item"><b>E</b><small>Антиоксидант, кожа</small></div><div class="vitamin-item"><b>K2</b><small>Свёртываемость, кости</small></div>
-  </div></section>
-  <section class="card vitamin-group"><div class="vitamin-group-head"><div class="eyebrow">ДЕНЬ · с едой</div><h3>Водорастворимые · группа B</h3><p class="muted small">Справочная группа витаминов B</p></div><div class="vitamin-list">
-   <div class="vitamin-item"><b>B1</b><small>Нервная система, энергия</small></div><div class="vitamin-item"><b>B2</b><small>Обмен веществ, кожа</small></div><div class="vitamin-item"><b>B6</b><small>Настроение, нервная система</small></div><div class="vitamin-item"><b>B9 (фолат)</b><small>Клеточное деление, кровь</small></div><div class="vitamin-item"><b>B12</b><small>Нервы, кровь, энергия</small></div>
-  </div></section>
-  <section class="card vitamin-group"><div class="vitamin-group-head"><div class="eyebrow">ВЕЧЕР · по необходимости</div><h3>Минералы</h3><p class="muted small">Учитывать индивидуальную потребность и дозировки</p></div><div class="vitamin-list">
-   <div class="vitamin-item"><b>Магний (Mg)</b><small>Нервы, мышцы, сон</small></div><div class="vitamin-item"><b>Цинк (Zn)</b><small>Иммунитет, кожа</small></div>
-  </div></section>
-  <section class="card vitamin-group warning"><div class="vitamin-group-head"><div class="eyebrow">⚠️ ВЗАИМОДЕЙСТВИЯ</div><h3>Что важно учитывать</h3><p class="muted small">Совместимость зависит от дозы, формы и назначений</p></div><div class="vitamin-conflict-list">
-   <div class="conflict-item"><b>Железо + Кальций</b><small>Кальций может снижать всасывание железа</small></div><div class="conflict-item"><b>Цинк + Медь</b><small>Длительный приём высоких доз цинка может снижать уровень меди</small></div><div class="conflict-item"><b>B12 + Витамин C</b><small>Нет универсального запрета на совместный приём; учитывай инструкцию конкретного препарата</small></div><div class="conflict-item"><b>Кальций + Магний</b><small>Учитывай дозировки и индивидуальную переносимость</small></div>
-  </div></section>
- </div>`;
+ const vitamins=Array.isArray(state.health?.vitamins)?state.health.vitamins:[];
+ host.innerHTML=vitamins.length?vitamins.map((item,index)=>`
+  <article class="card vitamin-item-card">
+   <div class="eyebrow">ЛИЧНАЯ ЗАПИСЬ</div>
+   <h3>${esc(item.name||'Добавка')}</h3>
+   <p class="muted small">${esc(item.note||'Заметки не добавлены.')}</p>
+   <button type="button" class="btn" data-health-vitamin-delete="${index}">Удалить запись</button>
+  </article>`).join(''):'<p class="muted small">Записей пока нет. Добавь свои назначения или препараты ниже, если хочешь хранить их в личном архиве.</p>';
 }
 
 function renderHealthPractices(host) {
@@ -1840,12 +1834,31 @@ function activateHealthTab(id) {
 
 const healthPage = document.getElementById('page-health');
 healthPage?.addEventListener('click',event=>{
- const button=event.target.closest('[data-health-practice-delete]');
- if(!button)return;
- const index=Number(button.dataset.healthPracticeDelete);
- if(!Array.isArray(state.health?.practices)||!state.health.practices[index])return;
- state.health.practices.splice(index,1);
- if(save())renderHealth();
+ const practiceButton=event.target.closest('[data-health-practice-delete]');
+ const vitaminButton=event.target.closest('[data-health-vitamin-delete]');
+ if(practiceButton){
+  const index=Number(practiceButton.dataset.healthPracticeDelete);
+  if(!Array.isArray(state.health?.practices)||!state.health.practices[index])return;
+  state.health.practices.splice(index,1);
+  if(save())renderHealth();
+  return;
+ }
+ if(vitaminButton){
+  const index=Number(vitaminButton.dataset.healthVitaminDelete);
+  if(!Array.isArray(state.health?.vitamins)||!state.health.vitamins[index])return;
+  state.health.vitamins.splice(index,1);
+  if(save())renderHealth();
+ }
+});
+healthPage?.addEventListener('submit',event=>{
+ if(event.target.id!=='healthVitaminForm')return;
+ event.preventDefault();
+ const form=event.target,name=form.querySelector('[name="name"]')?.value.trim()||'';
+ if(!name)return;
+ state.health ||= structuredClone(DEFAULT_HEALTH);
+ state.health.vitamins ||= [];
+ state.health.vitamins.push({name,note:form.querySelector('[name="note"]')?.value.trim()||''});
+ if(save()){form.reset();activeHealthTab='vitamins';renderHealth();toast('Запись сохранена')}
 });
 healthPage?.addEventListener('submit',event=>{
  if(event.target.id!=='healthPracticeForm')return;
