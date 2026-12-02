@@ -101,6 +101,13 @@ try {
   await page.waitForFunction(title => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').quickTasks?.some(item => item.title === title && item.priority === 'urgent' && item.dueDate), datedTask);
   const datedRow = page.locator('.task-hub-row').filter({ hasText: datedTask });
   if ((await datedRow.locator('.task-hub-priority').textContent()).trim() !== 'Срочно') throw new Error('Task priority is not shown in the task list');
+  await datedRow.locator('.task-hub-edit summary').click();
+  const revisedDate = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
+  await datedRow.locator('[data-task-field="dueDate"]').fill(revisedDate);
+  await page.waitForFunction(({title,date}) => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').quickTasks?.some(item => item.title === title && item.dueDate === date), {title: datedTask, date: revisedDate});
+  await datedRow.locator('.task-hub-edit summary').click();
+  await datedRow.locator('[data-task-field="priority"]').selectOption('important');
+  await page.waitForFunction(title => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').quickTasks?.some(item => item.title === title && item.priority === 'important'), datedTask);
   const taskRow = page.locator('.task-hub-row').filter({ hasText: task });
   await taskRow.waitFor({ state: 'visible' });
   await page.locator('[data-task-filter="all"]').click();
