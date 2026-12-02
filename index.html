@@ -70,6 +70,11 @@
   <div id="dailyContextSignals" class="daily-context-signals">
    <div class="muted small">Загружаем контекст дня…</div>
   </div>
+  <form id="lifeWeatherForm" class="life-weather-form">
+   <label for="lifeWeatherCity">Город для погоды</label>
+   <input id="lifeWeatherCity" name="city" maxlength="80" placeholder="Укажи город" autocomplete="address-level2">
+   <button class="btn" id="lifeWeatherRefresh" type="submit">Сохранить и обновить</button>
+  </form>
   <details class="daily-context-astro" id="dailyContextAstro">
    <summary>Астрономический контекст <span class="muted small">(для рефлексии, не диагноз)</span></summary>
    <div id="dailyContextAstroContent" class="daily-context-astro-content"></div>
