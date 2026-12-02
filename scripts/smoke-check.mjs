@@ -38,9 +38,10 @@ for (const id of ['wheelPanel','mindMapPanel','mindMapBranches']) {
 for (const token of ['function renderMindMap()', 'function activateMapTab(', "data-mind-toggle", "renderTasks();if(document.getElementById('financeIncome'))"]) {
   assert.ok(js.includes(token), 'Life planning integration missing: ' + token);
 }
-for (const token of ['const branches=[];', 'const FINANCE_HISTORY=[];', 'const FINANCE_2026_EXPENSES=[];', 'const ABOUT_PROFILE_DEFAULTS={};']) {
+for (const token of ['const branches=[];', 'const ABOUT_PROFILE_DEFAULTS={};']) {
   assert.ok(js.includes(token), 'Public source must not contain personal starter data: ' + token);
 }
+assert.ok(!js.includes('FINANCE_HISTORY') && !js.includes('FINANCE_2026_EXPENSES') && !js.includes('FINANCE_2026_INCOME'), 'Static personal finance tables must not return to public source');
 assert.ok(!/Владивосток|@milana|159 см/.test(html + js), 'Public source contains personal profile or location data');
 assert.ok(!js.includes('679611'), 'Public source contains a personal financial balance');
 
