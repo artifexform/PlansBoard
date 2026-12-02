@@ -151,10 +151,9 @@ try {
   const quickHeaderNote = `Быстрая заметка из шапки ${Date.now()}`;
   await page.evaluate(() => window.goto('overview'));
   await page.locator('#headerProfileBtn').click();
-  await page.locator('#headerProfileDialog[open]').waitFor({ state: 'visible' });
-  await page.locator('#headerProfileSummary').getByText('Сохранённый профиль').waitFor({ state: 'visible' });
-  await page.locator('#headerProfileOpenAbout').click();
+  await page.locator('#sectionModal[open]').waitFor({ state: 'visible' });
   await page.locator('#page-about').waitFor({ state: 'visible' });
+  await page.locator('[data-about-field="careerProfile"]').waitFor({ state: 'visible' });
 
   await page.evaluate(() => window.goto('overview'));
   await page.locator('#headerNotesBtn').click();
