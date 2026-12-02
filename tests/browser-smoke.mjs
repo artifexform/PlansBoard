@@ -416,9 +416,9 @@ try {
   if (!(await allDayAgendaRow.textContent()).includes('Завтра')) throw new Error('Date-only events must remain on the selected local calendar date');
 
   await page.evaluate(() => window.goto('map'));
-  await page.locator('#mindMapPanel').waitFor({ state: 'visible' });
-  await page.locator('#wheelPanel').waitFor({ state: 'visible' });
-  if (!(await page.locator('#wheelPanel').isVisible())) throw new Error('Single-page map should show both the balance wheel and goals mind map');
+  await page.locator('#page-map').waitFor({ state: 'visible' });
+  await page.locator('#mindMapBranches').waitFor({ state: 'visible' });
+  if (await page.locator('#page-archive').count() !== 0) throw new Error('Legacy archive page must not be present in the DOM');
   const goalCard = page.locator('.mind-goal-card').filter({ hasText: 'Проверочная цель' });
   await goalCard.locator('[data-mind-toggle]').click();
   await goalCard.locator('input[data-mind-task]').check();
@@ -432,21 +432,43 @@ try {
     return state.branches?.[0]?.items?.[0]?.subtasks?.[0]?.done === true;
   });
   await goalCard.getByText('Завершена').waitFor({ state: 'visible' });
-  await page.waitForFunction(() => { const goal = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').branches?.find(item => item.id === 'test-goal'); return goal?.items?.[0]?.done === true && goal?.items?.[0]?.subtasks?.[0]?.done === true; });
-  await page.evaluate(() => goto('archive'));
-  await page.locator('#page-archive').waitFor({ state: 'visible' });
-  await page.locator('#archiveGoalsList').getByText('Проверочная цель').waitFor({ state: 'visible' });
-  await page.locator('#archiveList').getByText('Этап цели', { exact: true }).waitFor({ state: 'visible' });
-  await page.locator('#archiveList').getByText('Подзадача цели', { exact: true }).waitFor({ state: 'visible' });
-  await page.evaluate(() => { state.branches.find(item => item.id === 'test-goal').archived = true; save(); });
-  const restoreGoal = page.locator('#archiveGoalsList [data-archive-restore-goal="test-goal"]');
-  await restoreGoal.waitFor({ state: 'visible' });
-  await restoreGoal.click();
-  await page.waitForFunction(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').branches?.some(goal => goal.id === 'test-goal' && goal.archived === false));
-  const archiveRollback = await page.evaluate(() => { window.__originalStorageSetItem = Storage.prototype.setItem; Storage.prototype.setItem = function(key, value) { if (key === 'milana_life_space_v2') throw new DOMException('Simulated storage quota failure', 'QuotaExceededError'); return window.__originalStorageSetItem.call(this, key, value); }; const result = window.lifeSpaceActions.setGoalArchived('test-goal', true); Storage.prototype.setItem = window.__originalStorageSetItem; delete window.__originalStorageSetItem; return { result, archived: state.branches.find(goal => goal.id === 'test-goal')?.archived }; });
+  await page.waitForFunction(() => {
+    const goal = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').branches?.find(item => item.id === 'test-goal');
+    return goal?.items?.[0]?.done === true && goal?.items?.[0]?.subtasks?.[0]?.done === true;
+  });
+  await page.evaluate(() => {
+    const goal = state.branches.find(item => item.id === 'test-goal');
+    goal.archived = true;
+    save();
+    renderMap();
+  });
+  await goalCard.waitFor({ state: 'detached' });
+  const archivedGoalState = await page.evaluate(() => {
+    const goal = state.branches.find(item => item.id === 'test-goal');
+    return { archived: goal?.archived, taskDone: goal?.items?.[0]?.done, subtaskDone: goal?.items?.[0]?.subtasks?.[0]?.done };
+  });
+  if (!archivedGoalState.archived || !archivedGoalState.taskDone || !archivedGoalState.subtaskDone) throw new Error('Archiving a goal must preserve its completed steps in local storage');
+  await page.evaluate(() => {
+    const goal = state.branches.find(item => item.id === 'test-goal');
+    goal.archived = false;
+    save();
+    renderMap();
+  });
+  await goalCard.waitFor({ state: 'visible' });
+  const archiveRollback = await page.evaluate(() => {
+    window.__originalStorageSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function(key, value) {
+      if (key === 'milana_life_space_v2') throw new DOMException('Simulated storage quota failure', 'QuotaExceededError');
+      return window.__originalStorageSetItem.call(this, key, value);
+    };
+    const result = window.lifeSpaceActions.setGoalArchived('test-goal', true);
+    Storage.prototype.setItem = window.__originalStorageSetItem;
+    delete window.__originalStorageSetItem;
+    return { result, archived: state.branches.find(goal => goal.id === 'test-goal')?.archived };
+  });
   if (archiveRollback.result !== false || archiveRollback.archived !== false) throw new Error('Goal archive state must roll back when local storage saving fails');
   await page.evaluate(() => window.goto('map'));
-  await page.locator('#wheelPanel').waitFor({ state: 'visible' });
+  await page.locator('#page-map').waitFor({ state: 'visible' });
   await page.evaluate(() => window.goto('journal'));
   await page.locator('#page-journal').waitFor({ state: 'visible' });
   const newestJournalText = `Проверка порядка дневника ${Date.now()}`;
@@ -584,7 +606,7 @@ try {
   await freshContext.close();
 
   if (errors.length) throw new Error(`Browser errors: ${errors.join('\n')}`);
-  console.log('PASS: all one-page sections, quick capture, unified task and project-step completion, goal and subtask completion in mind map, separate wheel/mind-map tabs, seven-day agenda, reload persistence, mobile scrollable navigation, legacy overview removal; no uncaught browser errors.');
+  console.log('PASS: all one-page sections, quick capture, unified task and project-step completion, goal and subtask completion in mind map, compact goal grid and archive-state persistence, seven-day agenda, reload persistence, mobile scrollable navigation, legacy overview removal; no uncaught browser errors.');
 } finally {
   await context.close();
   await browser.close();
