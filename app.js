@@ -1455,7 +1455,7 @@ function renderLifeMapWheel(selected,targetId='lifeMapWheel'){
  const details=document.getElementById('overviewWheelDetails');
  if(details){const diary=lifeDiaryScore(),fin=lifeFinanceScore();details.innerHTML=`<div class="overview-wheel-stat"><b>${calculated.reduce((n,a)=>n+a.goal.done,0)}/${calculated.reduce((n,a)=>n+a.goal.total,0)}</b><span>задач выполнено</span></div><div class="overview-wheel-stat"><b>${state.branches.filter(b=>!b.archived).length}</b><span>активных целей</span></div><div class="overview-wheel-stat"><b>${diary===null?'Нет записей':diary.toFixed(1).replace('.',',')+'/10'}</b><span>самочувствие · дневник</span></div><div class="overview-wheel-stat"><b>${fin===null?'Нет данных':fin.toFixed(1).replace('.',',')+'/10'}</b><span>финансовая устойчивость</span></div><small>Личные оценки выставляются вручную. Задачи, дневник и финансы используются только в отдельных показателях.</small><button type="button" class="btn" data-goto="map">Открыть все сферы и цели</button>`;}
 }
-function renderMap(){
+function renderMapOriginal(){
  const host=document.getElementById('lifeMapAreas');if(!host)return;
  const areas=LIFE_AREAS,selected=state.uiSettings?.selectedLifeArea||'';
  state.uiSettings ||= {};state.uiSettings.expandedLifeGoals ||= [];
@@ -1494,7 +1494,7 @@ function renderMap(){
  host.querySelectorAll('[data-life-wish-remove]').forEach(btn=>btn.onclick=()=>{const i=Number(btn.dataset.lifeWishRemove),w=state.wishes[i];if(!w)return;if(!confirm('Удалить желание «'+w+'»?'))return;state.wishes.splice(i,1);if(state.wishSphereMap)delete state.wishSphereMap[w];delete state.wishPlans[w];save();renderMap();renderOverview()});
  host.querySelectorAll('[data-life-open-wish]').forEach(btn=>btn.onclick=()=>openWishPlan(Number(btn.dataset.lifeOpenWish)));
  host.querySelectorAll('[data-life-area-select]').forEach(el=>{const select=()=>{state.uiSettings.selectedLifeArea=el.dataset.lifeAreaSelect;renderLifeMapWheel(el.dataset.lifeAreaSelect);document.querySelectorAll('.life-area-card').forEach(c=>c.classList.toggle('selected',c.id==='life-area-'+el.dataset.lifeAreaSelect))};el.onclick=select;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select()}}});
- const wheel=document.getElementById('lifeMapWheel');if(wheel)wheel.onclick=e=>{const sector=e.target.closest('[data-life-sector]');if(!sector)return;const area=sector.dataset.lifeSector,point=wheel.createSVGPoint();state.uiSettings.selectedLifeArea=area;point.x=e.clientX;point.y=e.clientY;const local=point.matrixTransform(wheel.getScreenCTM().inverse()),radius=Math.hypot(local.x-280,local.y-280);setLifeAreaScore(area,Math.max(1,Math.min(10,Math.round(radius/174*10))))};
+ const wheel=document.getElementById('lifeMapWheel');if(wheel)wheel.onclick=e=>{const sector=e.target.closest('[data-life-sector]');if(!sector)return;const area=sector.dataset.lifeSector,point=wheel.createSVGPoint();state.uiSettings.selectedLifeArea=area;state.uiSettings.openLifeAreaId=area;point.x=e.clientX;point.y=e.clientY;const local=point.matrixTransform(wheel.getScreenCTM().inverse()),radius=Math.hypot(local.x-280,local.y-280);setLifeAreaScore(area,Math.max(1,Math.min(10,Math.round(radius/174*10))))};
  document.getElementById('addBranch').onclick=()=>openModal('branch');
  renderMindMap();
 }
@@ -2929,3 +2929,56 @@ document.getElementById('headerQuickExpenseForm')?.addEventListener('submit',eve
  toast('Расход сохранён');
 });
 requestAnimationFrame(()=>restoreScrollForPage(rememberedPage));
+
+
+/* LifeGoalsModal compact layout patch — renders existing state, keeps existing save(). */
+function renderMap(){
+  renderMapOriginal();
+  const host=document.getElementById('lifeMapAreas');
+  if(!host)return;
+  state.uiSettings ||= {};
+  const openId=state.uiSettings.openLifeAreaId || '';
+  host.querySelectorAll('.life-area-card').forEach(card=>{
+    const id=card.id.replace(/^life-area-/,'');
+    const expanded=id===openId;
+    card.classList.toggle('expanded',expanded);
+    const head=card.querySelector('[data-life-area-select]');
+    if(head){
+      head.setAttribute('aria-expanded',String(expanded));
+      head.setAttribute('role','button');
+      head.setAttribute('tabindex','0');
+      const toggle=()=>{
+        state.uiSettings.selectedLifeArea=id;
+        state.uiSettings.openLifeAreaId=expanded?'':id;
+        renderMap();
+      };
+      head.onclick=toggle;
+      head.onkeydown=e=>{
+        if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}
+      };
+    }
+    card.querySelectorAll('.life-area-empty').forEach(el=>el.remove());
+    const goals=card.querySelector('.life-area-goals');
+    if(goals)goals.hidden=!expanded||!goals.querySelector('.life-area-goal');
+    const create=card.querySelector('.life-area-create');
+    if(create)create.hidden=!expanded;
+    card.querySelectorAll('.life-area-inner').forEach(section=>{
+      if(!expanded){section.hidden=true;return;}
+      section.hidden=false;
+      if(section.classList.contains('life-area-archive')){
+        const empty=section.querySelector('p.muted.small');
+        if(empty&&!section.querySelector('.life-archive-row'))empty.remove();
+      }
+      if(section.querySelector('h4')&&!section.querySelector('.life-wish-row')){
+        const empty=section.querySelector('p.muted.small');
+        if(empty)empty.remove();
+      }
+    });
+    card.querySelectorAll('.life-area-statistics').forEach(section=>section.hidden=!expanded);
+  });
+}
+
+/* Clicking the page heading returns the life-planning page to its top. */
+document.getElementById('lifeMapPageTitle')?.addEventListener('click',()=>{
+  document.getElementById('page-map')?.scrollIntoView({behavior:'smooth',block:'start'});
+});
