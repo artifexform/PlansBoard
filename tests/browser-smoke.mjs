@@ -180,7 +180,7 @@ try {
   await page.locator('.sidebar-navigation .nav button[data-page="calendar"]').click();
   const calendarDate = await localDate(1);
   const allDayEvent = 'Проверка события на весь день';
-  const goalTaskOption = await page.locator('#eventRelatedTask option').evaluateAll(options => options.find(option => option.textContent.includes('Этап цели'))?.value || '');
+  const goalTaskOption = await page.locator('#eventRelatedTask option').evaluateAll(options => options.find(option => option.textContent.trim().endsWith('→ Этап цели'))?.value || '');
   if (!goalTaskOption) throw new Error('Calendar should offer existing goal tasks for event linking');
   await page.locator('#eventRelatedTask').selectOption(goalTaskOption);
   await page.locator('#eventAllDay').check();
@@ -200,7 +200,17 @@ try {
   const linkedTaskRow = page.locator('.task-hub-row[data-task-ref="' + linkedEventRecord.relatedTaskRef + '"]');
   await linkedTaskRow.waitFor({ state: 'visible' });
   await page.waitForFunction(() => !!document.querySelector('.task-hub-row.is-linked-target'));
-  if (!(await linkedTaskRow.textContent()).includes(allDayEvent)) throw new Error('The task list should show its linked calendar event');
+  const linkedTaskText = await linkedTaskRow.textContent();
+  if (!linkedTaskText.includes(allDayEvent)) {
+    const linkDebug = await page.evaluate(() => {
+      const data = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}');
+      return {
+        events: (data.events || []).map(event => ({ title: event.title, relatedTaskRef: event.relatedTaskRef })),
+        rows: [...document.querySelectorAll('#taskHubList .task-hub-row')].map(row => ({ ref: row.dataset.taskRef, text: row.innerText }))
+      };
+    });
+    throw new Error('The task list should show its linked calendar event. Debug: ' + JSON.stringify(linkDebug));
+  }
   await page.locator('.sidebar-navigation .nav button[data-page="calendar"]').click();
   const timedEvent = 'Проверка времени встречи';
   await page.locator('#eventTitle').fill(timedEvent);
