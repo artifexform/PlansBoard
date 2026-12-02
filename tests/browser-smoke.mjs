@@ -187,7 +187,7 @@ try {
   const linkedProjectText = await linkedProject.locator('.project-linked-goal').textContent();
   if (!linkedProjectText.includes('Жизненная сфера:') || !linkedProjectText.includes('Проверочная цель')) throw new Error('Project card should show its life-sphere and goal relationship without duplicate labels');
 
-  await page.evaluate(() => { state.projects.completed.push({ id: 'delete-test-project', name: 'Проект для проверки удаления', status: 'Завершён', sphere: 'career', nextStep: 'Проверить удаление проекта', nextStepDone: false }); state.events.push({ id: 'project-linked-event', title: 'Событие проекта', date: '2026-12-10', relatedProjectId: 'delete-test-project' }); save(); renderProjects(); });
+  await page.evaluate(() => { state.projects.completed.push({ id: 'delete-test-project', name: 'Проект для проверки удаления', status: 'Завершён', sphere: 'career', nextStep: 'Проверить удаление проекта', nextStepDone: false }); state.events.push({ id: 'project-linked-event', title: 'Событие проекта', date: '2026-12-10', relatedProjectId: 'delete-test-project' }); save(); activeProjectsTab = 'archive'; renderProjects(); });
   const archivedProject = page.locator('#archivedProjectsList .project-archive-row').filter({ hasText: 'Проект для проверки удаления' });
   let projectDeleteDialog = '';
   page.once('dialog', async dialog => { projectDeleteDialog = dialog.message(); await dialog.accept(); });
