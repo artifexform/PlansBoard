@@ -141,7 +141,7 @@ function normalizeState(x){
 
  x.transactions=Array.isArray(x.transactions)?x.transactions:[];
  x.done=Array.isArray(x.done)?x.done:[];
- x.financeConfig=x.financeConfig&&typeof x.financeConfig==='object'?x.financeConfig:{openingBalance:679611};
+ x.financeConfig=x.financeConfig&&typeof x.financeConfig==='object'?x.financeConfig:{openingBalance:0};
  x.financeConfig.savingsPots=Array.isArray(x.financeConfig.savingsPots)?x.financeConfig.savingsPots:[];
  x.financeConfig.savingsMoves=Array.isArray(x.financeConfig.savingsMoves)?x.financeConfig.savingsMoves:[];
  return x;
