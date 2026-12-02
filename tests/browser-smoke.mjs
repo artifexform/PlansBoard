@@ -201,6 +201,7 @@ try {
   await page.locator('#quickCaptureForm button[type="submit"]').click();
   await page.locator('#page-finance').waitFor({ state: 'visible' });
   await page.waitForFunction(comment => document.getElementById('financeComment')?.value === comment, quickCaptureExpenseComment);
+  await page.evaluate(() => window.goto('overview'));
 
   const projectFocusRow = page.locator('#smartFocusList .smart-focus-item').filter({ hasText: 'Проверить следующий шаг' });
   await projectFocusRow.waitFor({ state: 'visible' });
