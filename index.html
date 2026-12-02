@@ -67,7 +67,10 @@
   </details>
   <details class="card overview-accordion smart-focus compact-focus" id="smartFocusBlock" aria-labelledby="smartFocusTitle" open>
    <summary class="overview-accordion-summary"><span><span class="eyebrow">ФОКУС ДНЯ</span><strong id="smartFocusTitle">Три главных дела</strong><small id="smartFocusCaption">Приоритетные задачи на сегодня.</small></span><span class="overview-accordion-hint">Свернуть</span></summary>
-   <div class="overview-accordion-body"><div id="smartFocusList" class="smart-focus-list"></div><div class="smart-focus-footer"><button class="btn" type="button" data-goto="tasks">Все задачи →</button></div></div>
+   <div class="overview-accordion-body"><div class="focus-dashboard-grid">
+    <section class="focus-dashboard-main" aria-labelledby="focusMainTitle"><div class="focus-column-heading"><h3 id="focusMainTitle">Главные дела на сегодня</h3><button class="btn btn-compact" type="button" data-goto="tasks">Все задачи →</button></div><div id="smartFocusList" class="smart-focus-list"></div></section>
+    <aside class="focus-dashboard-side"><form id="smartQuickTaskForm" class="focus-quick-capture"><label for="smartQuickTaskInput">Быстрый захват</label><div class="focus-quick-capture-row"><input id="smartQuickTaskInput" maxlength="180" placeholder="Добавить дело на сегодня…" required><button class="btn primary" type="submit" aria-label="Добавить план">＋</button></div><small>Без времени — просто в план дня</small></form><section class="focus-day-plans" aria-labelledby="focusDayPlansTitle"><div class="focus-column-heading"><h3 id="focusDayPlansTitle">Планы на день</h3><span class="focus-day-count" id="smartDayPlanCount">0</span></div><div id="smartDayPlanList" class="smart-day-plan-list"></div></section></aside>
+   </div></div>
   </details>
   <section class="dashboard-summary-grid" aria-label="Краткая сводка">
    <article class="card dashboard-finance-summary">
@@ -185,8 +188,8 @@
  <div class="card panel">
   <div class="card-title"><h3 id="eventFormHeading">Добавить событие</h3><span class="small muted">В LIFE SPACE</span></div>
   <form id="calendarEventForm" class="grid two-col">
-   <div class="field"><label for="eventTitle">Название</label><input id="eventTitle" required maxlength="160" placeholder="Например, встреча или дедлайн"></div>
-   <div class="field"><label for="eventDetail">Описание</label><input id="eventDetail" placeholder="Место, заметка, подготовка"></div>
+   <div class="field"><label for="eventTitle">Название</label><input id="eventTitle" required maxlength="160" placeholder="Например, встреча, поездка или дедлайн"></div>
+   <div class="field"><label for="eventDetail">Детали встречи</label><input id="eventDetail" placeholder="Место, участники, подготовка"><small class="field-help">Только детали события. Мысли и дневниковые записи сохраняй в дневнике.</small></div>
    <label class="calendar-all-day"><input id="eventAllDay" type="checkbox"> Событие на весь день</label>
    <div class="field"><label for="eventStart" id="eventStartLabel">Начало</label><input id="eventStart" type="datetime-local" required></div>
    <div class="field" id="eventEndField"><label for="eventEnd">Окончание</label><input id="eventEnd" type="datetime-local" required></div>
