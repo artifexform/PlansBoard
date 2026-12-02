@@ -312,7 +312,7 @@ function goto(p){
  document.querySelectorAll('.nav button').forEach(x=>{const active=x.dataset.page===p;x.classList.toggle('active',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
  document.getElementById('crumb').textContent='НАВИГАТОР ЖИЗНИ / '+({overview:'ОБЗОР',tasks:'ЗАДАЧИ',map:'ЦЕЛИ И БАЛАНС',calendar:'КАЛЕНДАРЬ',finance:'ФИНАНСЫ',notes:'ЗАМЕТКИ',wishes:'ЖЕЛАНИЯ',journal:'ДНЕВНИК',stats:'СТАТИСТИКА',archive:'АРХИВ',about:'ОБО МНЕ',relationships:'ОТНОШЕНИЯ',health:'ЗДОРОВЬЕ',projects:'ПРОЕКТЫ',inner:'ВНУТРЕННЯЯ ОПОРА',genealogy:'РОДОСЛОВНАЯ И ДНК'}[p]||p).toUpperCase();
  viewState.page=p;
- if(p==='tasks')renderTasks();if(p==='calendar')renderEvents();if(p==='map'){drawMap();activateMapTab('mindmap')}if(p==='journal')requestAnimationFrame(()=>renderJournal());if(p==='about')renderGenealogy();if(p==='relationships')renderRelationships();if(p==='health')renderHealth();if(p==='projects')renderProjects();if(p==='inner')renderInnerCore();
+ if(p==='tasks')renderTasks();if(p==='calendar')renderEvents();if(p==='archive')renderArchive();if(p==='map'){drawMap();activateMapTab('mindmap')}if(p==='journal')requestAnimationFrame(()=>renderJournal());if(p==='about')renderGenealogy();if(p==='relationships')renderRelationships();if(p==='health')renderHealth();if(p==='projects')renderProjects();if(p==='inner')renderInnerCore();
  try{setLocalStorageSafely(VIEW_KEY,JSON.stringify(viewState))}catch(e){}
  restoreScrollForPage(p);
 }
