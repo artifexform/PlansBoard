@@ -2021,3 +2021,7 @@ main>.content>.page:not(#page-overview){display:none!important}
 .profile-data-action{margin:4px 0!important}
 #headerProfileDialog .header-dialog-actions{justify-content:flex-start;flex-wrap:wrap}
 @media(max-width:700px){.section-modal-dialog{width:calc(100vw - 12px);height:calc(100dvh - 12px);max-height:calc(100dvh - 12px);border-radius:16px}.section-modal-header{padding:14px 16px}.section-modal-header h2{font-size:21px}.section-modal-content{padding:14px 14px 22px}.section-modal-home{display:none}}
+
+/* Quick capture is collapsed until explicitly requested from the header */
+.page#page-overview .compact-quick-capture{display:none!important}
+.page#page-overview .compact-quick-capture.quick-capture-open{display:block!important}
