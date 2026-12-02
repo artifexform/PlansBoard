@@ -775,7 +775,7 @@ async function renderDailyContext() {
 }
 
 function localDateKey(date){const d=new Date(date);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
-function smartItemDate(value){if(!value)return null;if(value instanceof Date)return Number.isNaN(value.getTime())?null:value;const raw=String(value).trim();const dateOnly=raw.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);const d=dateOnly?new Date(Number(dateOnly[1]),Number(dateOnly[2])-1,Number(dateOnly[3])):new Date(raw);return Number.isNaN(d.getTime())?null:d}
+function smartItemDate(value){if(!value)return null;if(value instanceof Date)return Number.isNaN(value.getTime())?null:value;const raw=String(value).trim();const dateOnly=raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);const d=dateOnly?new Date(Number(dateOnly[1]),Number(dateOnly[2])-1,Number(dateOnly[3])):new Date(raw);return Number.isNaN(d.getTime())?null:d}
 let smartWeatherRequested=false;
 function renderSmartFocus(){
  if(!smartWeatherRequested){smartWeatherRequested=true;loadLifeWeather()}
@@ -2175,7 +2175,7 @@ document.getElementById('financeForm').onsubmit=async e=>{
  document.getElementById('financeTransactionCurrency').value='RUB';
  lastTransactionCurrency='RUB';transactionRateForDate='';updateTransactionRateInfo();refreshOperationDateRate(false);financeOptions();renderFinance();toast('Операция добавлена');
 };
-document.getElementById('financeExport').onclick=()=>{const rows=[['Дата','Тип','Категория','Сумма','Валюта','Курс ЦБ (₽ за единицу)','Сумма в RUB','Дата курса','Комментарий'],...(state.transactions||[]).map(t=>[t.date,t.type==='income'?'Доход':'Расход',t.category,t.amount,t.currency||'RUB',t.rateToRub||1,rubValue(t),t.rateDate||'',t.comment||''])];const csv='\\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='milana-finance.csv';a.click();URL.revokeObjectURL(u)};
+document.getElementById('financeExport').onclick=()=>{const rows=[['Дата','Тип','Категория','Сумма','Валюта','Курс ЦБ (₽ за единицу)','Сумма в RUB','Дата курса','Комментарий'],...(state.transactions||[]).map(t=>[t.date,t.type==='income'?'Доход':'Расход',t.category,t.amount,t.currency||'RUB',t.rateToRub||1,rubValue(t),t.rateDate||'',t.comment||''])];const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='milana-finance.csv';a.click();URL.revokeObjectURL(u)};
 document.getElementById('saveNote').onclick=()=>{const input=document.getElementById('noteInput'),text=input.value.trim();if(text){const note={text,date:new Date().toLocaleString('ru-RU')};state.notes.unshift(note);if(!save()){state.notes=state.notes.filter(item=>item!==note);return}input.value='';input.dataset.voiceBase='';renderNotes();toast('Заметка сохранена')}};
 
 /* Voice notebook speech-to-text */
