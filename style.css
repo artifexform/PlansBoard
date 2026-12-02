@@ -1937,8 +1937,14 @@ main{width:100%;min-width:0}
 .header-day-context .smart-weather-block,.header-day-context .smart-moon-block{display:flex;align-items:center;gap:8px}
 .header-day-context .smart-weather-block b,.header-day-context .smart-moon-block b{font-size:11px}
 .header-day-context .smart-weather-block small,.header-day-context .smart-moon-block small{font-size:9px}
-.dashboard-summary-grid{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:16px;margin:20px 0}
-.dashboard-summary-grid>.card{min-width:0}
+.dashboard-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:16px;margin:20px 0}
+.dashboard-summary-grid>.card{min-width:0;min-height:286px;height:100%;display:flex;flex-direction:column;overflow:hidden}
+.dashboard-summary-grid>.card .card-title{flex:0 0 auto}
+.dashboard-summary-grid>.dashboard-finance-summary .dashboard-finance-metrics{margin-top:auto}
+.dashboard-summary-grid>.dashboard-wheel-diary .dashboard-wheel-diary-content{flex:1;min-height:0}
+.dashboard-summary-grid>.dashboard-ideas-summary .dashboard-ideas-list{flex:1;align-content:start;overflow:hidden}
+.compact-quick-capture[hidden]{display:none!important}
+.overview-shortcuts{display:none!important}
 .dashboard-finance-metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 6px}
 .dashboard-finance-metrics>div{display:grid;gap:6px;padding:12px;border-radius:13px;background:#f8f1ed}
 .dashboard-finance-metrics small{font-size:10px;color:var(--muted)}
@@ -1955,8 +1961,8 @@ main{width:100%;min-width:0}
 .dashboard-idea-item:last-child{border-bottom:0}
 .dashboard-idea-item:before{content:"✦";color:var(--gold);flex:none}
 .dashboard-empty{font-size:11px;color:var(--muted);line-height:1.6;padding:10px 0}
-@media(max-width:1050px){.header-day-context{order:3;flex:1 1 100%;justify-content:space-between}.dashboard-summary-grid{grid-template-columns:1fr 1fr}.dashboard-ideas-summary{grid-column:span 2}}
-@media(max-width:700px){.header-day-context{min-width:0;gap:7px}.header-day-context .smart-date-block time{font-size:13px}.header-day-context .smart-weather-block,.header-day-context .smart-moon-block{gap:5px}.header-day-context .smart-weather-block small,.header-day-context .smart-moon-block small{font-size:9px}.dashboard-summary-grid{grid-template-columns:1fr}.dashboard-ideas-summary{grid-column:auto}.dashboard-wheel-diary-content{grid-template-columns:minmax(95px,.55fr) 1fr}.dashboard-finance-metrics b{font-size:19px}}
+@media(max-width:1050px){.header-day-context{order:3;flex:1 1 100%;justify-content:space-between}.dashboard-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-ideas-summary{grid-column:span 2}}
+@media(max-width:700px){.header-day-context{min-width:0;gap:7px}.header-day-context .smart-date-block time{font-size:13px}.header-day-context .smart-weather-block,.header-day-context .smart-moon-block{gap:5px}.header-day-context .smart-weather-block small,.header-day-context .smart-moon-block small{font-size:9px}.dashboard-summary-grid{grid-template-columns:1fr}.dashboard-summary-grid>.card{min-height:0;height:auto}.dashboard-ideas-summary{grid-column:auto}.dashboard-wheel-diary-content{grid-template-columns:minmax(95px,.55fr) 1fr}.dashboard-finance-metrics b{font-size:19px}}
 
 /* Click-to-expand details for the compact event and daily-focus rows */
 .overview-week-copy{align-content:start}
