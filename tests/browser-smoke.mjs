@@ -49,10 +49,10 @@ try {
 
   const nav = page.locator('.sidebar-navigation .nav button[data-page]');
   const count = await nav.count();
-  if (count !== 7) throw new Error(`Expected 7 navigation links, found ${count}`);
+  if (count !== 4) throw new Error(`Expected 4 compact navigation links, found ${count}`);
 
   const targets = await nav.evaluateAll(buttons => buttons.map(button => button.dataset.page));
-  const expectedPrimary = ['overview','map','calendar','finance','notes','journal','about'];
+  const expectedPrimary = ['overview','calendar','finance','about'];
   if (JSON.stringify(targets) !== JSON.stringify(expectedPrimary)) throw new Error(`Primary navigation order is incorrect: ${JSON.stringify(targets)}`);
   for (const target of targets) {
     await page.evaluate(target => window.goto(target), target);

@@ -1139,46 +1139,19 @@ function setGoalArchived(goalId,archived){
  if(!save()){branch.archived=previous;renderOverview();renderMap();return false}
  renderOverview();renderMap();return true;
 }
-document.querySelectorAll('[data-goal-archive]').forEach(btn=>btn.onclick=()=>setGoalArchived(btn.dataset.goalArchive,true));
-document.querySelectorAll('[data-goal-restore]').forEach(btn=>btn.onclick=()=>setGoalArchived(btn.dataset.goalRestore,false));
 function deleteGoalWithConfirmation(goalId){
  const branch=state.branches.find(b=>b.id===goalId);if(!branch)return false;
  const linkedEvents=(state.events||[]).filter(event=>event.relatedGoalId===branch.id).length;
  const linkedProjects=['active','inDevelopment','onHold','completed'].flatMap(group=>state.projects?.[group]||[]).filter(project=>project.goalId===branch.id).length;
- const impact=(linkedEvents?'\nСобытий в календаре с этой целью: '+linkedEvents+'. События останутся, но связь с удалённой целью станет недействительной.':'')+(linkedProjects?'\nПроектов, связанных с целью: '+linkedProjects+'. Проекты останутся, но связь с удалённой целью станет недействительной.':'');
+ const impact=(linkedEvents?'\\nСобытий в календаре с этой целью: '+linkedEvents+'. События останутся, но связь с удалённой целью станет недействительной.':'')+(linkedProjects?'\\nПроектов, связанных с целью: '+linkedProjects+'. Проекты останутся, но связь с удалённой целью станет недействительной.':'');
  if(!confirm('Удалить цель «'+branch.title+'» вместе со всеми задачами и подзадачами? Это действие нельзя отменить.'+impact))return false;
  const previous=state.branches;state.branches=state.branches.filter(b=>b.id!==branch.id);
  if(!save()){state.branches=previous;renderOverview();renderMap();return false}
  renderOverview();renderMap();return true;
 }
-document.querySelectorAll('[data-goal-delete]').forEach(btn=>btn.onclick=()=>deleteGoalWithConfirmation(btn.dataset.goalDelete));
 window.lifeSpaceActions ||= {};
 window.lifeSpaceActions.deleteGoal=deleteGoalWithConfirmation;
 window.lifeSpaceActions.setGoalArchived=setGoalArchived;
-document.querySelectorAll('[data-goal-toggle]').forEach(btn=>btn.onclick=()=>{
- const panel=btn.closest('.goal-card').querySelector('[data-goal-tasks]');if(!panel)return;const open=panel.hidden,id=btn.dataset.goalToggle;panel.hidden=!open;btn.setAttribute('aria-expanded',String(open));btn.classList.toggle('expanded',open);
- state.uiSettings.expandedGoalIds=state.uiSettings.expandedGoalIds.filter(x=>x!==id);if(open)state.uiSettings.expandedGoalIds.push(id);save();
-});
-document.querySelectorAll('[data-goal-task]').forEach(input=>input.onchange=()=>{
- const [id,index]=input.dataset.goalTask.split(':'),branch=state.branches.find(b=>b.id===id),item=branch?.items[+index];if(!item)return;
- item.done=input.checked;save();renderOverview();renderMap();
-});
-document.querySelectorAll('[data-task-edit]').forEach(btn=>btn.onclick=()=>{const [id,index]=btn.dataset.taskEdit.split(':'),branch=state.branches.find(b=>b.id===id),item=branch?.items[+index];if(!item)return;const title=prompt('Название задачи',item.title||'');if(title===null)return;const note=prompt('Дополнение или описание',item.note||'');if(note===null)return;item.title=title.trim()||item.title;item.note=note.trim();save();renderOverview();renderMap()});
-document.querySelectorAll('[data-goal-subtask]').forEach(input=>input.onchange=()=>{
- const [id,index,subIndex]=input.dataset.goalSubtask.split(':'),branch=state.branches.find(b=>b.id===id),sub=branch?.items[+index]?.subtasks?.[+subIndex];if(!sub)return;
- if(typeof sub==='string')branch.items[+index].subtasks[+subIndex]={title:sub,done:input.checked};else sub.done=input.checked;
- save();renderOverview();renderMap();
-});
-document.querySelectorAll('[data-subtask-edit]').forEach(btn=>btn.onclick=()=>{const [id,index,si]=btn.dataset.subtaskEdit.split(':'),branch=state.branches.find(b=>b.id===id),item=branch?.items[+index],sub=item?.subtasks?.[+si];if(!sub)return;const current=typeof sub==='string'?sub:sub.title||'';const title=prompt('Название подзадачи',current);if(title===null)return;if(typeof sub==='string')item.subtasks[+si]={title:title.trim(),done:false};else sub.title=title.trim()||current;save();renderOverview();renderMap()});
-document.querySelectorAll('[data-subtask-add]').forEach(btn=>btn.onclick=()=>{
- const form=btn.parentElement.querySelector('[data-subtask-form]');if(form){form.hidden=false;form.querySelector('input').focus();btn.hidden=true}
-});
-document.querySelectorAll('[data-subtask-form]').forEach(form=>form.onsubmit=e=>{
- e.preventDefault();const [id,index]=form.dataset.subtaskForm.split(':'),branch=state.branches.find(b=>b.id===id),item=branch?.items[+index],title=form.querySelector('input').value.trim();if(!item||!title)return;
- if(!Array.isArray(item.subtasks))item.subtasks=[];item.subtasks.push({title,done:false});save();renderOverview();renderMap();
- const panel=document.querySelector('[data-goal-tasks="'+CSS.escape(id)+'"]'),heading=panel?.parentElement.querySelector('[data-goal-toggle]');if(panel)panel.hidden=false;if(heading){heading.classList.add('expanded');heading.setAttribute('aria-expanded','true')}
-});
-}
 const LIFE_AREAS=[
 {id:'health',name:'Здоровье',short:'Здоровье',color:'#b8cdb2'},
 {id:'finance',name:'Финансы',short:'Финансы',color:'#b9c5dc'},
@@ -2805,7 +2778,7 @@ function renderMap(){
 // Ensure existing clients refresh the deployed app and its service-worker cache.
 if('serviceWorker' in navigator){
  window.addEventListener('load',()=>{
-  navigator.serviceWorker.register('./sw.js?v=life-20261202-1002',{scope:'./',updateViaCache:'none'})
+  navigator.serviceWorker.register('./sw.js?v=life-20261202-1003',{scope:'./',updateViaCache:'none'})
    .then(registration=>registration.update())
    .catch(()=>{});
  });
