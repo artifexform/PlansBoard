@@ -128,6 +128,25 @@ try {
     return state.projects?.active?.some(project => project.id === 'test-project' && project.nextStepDone === true);
   });
 
+  await page.locator('.sidebar-navigation .nav button[data-page="calendar"]').click();
+  const calendarDate = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  const allDayEvent = 'Проверка события на весь день';
+  await page.locator('#eventAllDay').check();
+  await page.locator('#eventTitle').fill(allDayEvent);
+  await page.locator('#eventStart').fill(calendarDate);
+  await page.locator('#calendarEventForm button[type="submit"]').click();
+  await page.waitForFunction(({title,date}) => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').events?.some(item => item.title === title && item.allDay === true && item.date === date), {title: allDayEvent, date: calendarDate});
+  const timedEvent = 'Проверка времени встречи';
+  await page.locator('#eventTitle').fill(timedEvent);
+  await page.locator('#eventStart').fill(calendarDate + 'T14:30');
+  await page.locator('#eventEnd').fill(calendarDate + 'T15:00');
+  await page.locator('#calendarEventForm button[type="submit"]').click();
+  await page.waitForFunction(({title,date}) => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').events?.some(item => item.title === title && item.start === date + 'T14:30'), {title: timedEvent, date: calendarDate});
+  await page.locator('.sidebar-navigation .nav button[data-page="overview"]').click();
+  const timedAgendaRow = page.locator('#overviewWeekList .overview-week-item').filter({ hasText: timedEvent });
+  await timedAgendaRow.waitFor({ state: 'visible' });
+  if (!(await timedAgendaRow.textContent()).includes('14:30')) throw new Error('Timed events should show their start time in the weekly agenda');
+
   await page.locator('.sidebar-navigation .nav button[data-page="map"]').click();
   await page.locator('[data-map-tab="mindmap"]').click();
   await page.locator('#mindMapPanel').waitFor({ state: 'visible' });
