@@ -132,12 +132,13 @@ try {
   if (overviewBalanceDigits !== '984500') throw new Error('Overview balance must match finance balance after excluding savings pots: ' + overviewBalanceDigits);
   if (await page.locator('#smartFocusList .smart-focus-item').count() > 3) throw new Error('Overview focus must show at most three tasks');
   await page.locator('#quickAdd').click();
-  const quickInputFocused = await page.locator('#quickCaptureInput').evaluate(el => document.activeElement === el);
-  if (!quickInputFocused) throw new Error('Global add button did not focus quick capture');
+  if (!await page.locator('#headerQuickAddDialog').evaluate(dialog => dialog.open)) throw new Error('Global add button did not open quick-capture dialog');
+  const quickInputFocused = await page.locator('#headerQuickAddText').evaluate(el => document.activeElement === el);
+  if (!quickInputFocused) throw new Error('Quick-capture dialog did not focus its input');
   const task = `Проверка быстрого захвата ${Date.now()}`;
-  await page.locator('#quickCaptureInput').fill(task);
-  await page.locator('#quickCaptureType').selectOption('task');
-  await page.locator('#quickCaptureForm button[type="submit"]').click();
+  await page.locator('#headerQuickAddText').fill(task);
+  await page.locator('#headerQuickAddType').selectOption('task');
+  await page.locator('#headerQuickAddForm button[type="submit"]').click();
   await page.waitForFunction(title => {
     const state = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}');
     return (state.quickTasks || []).some(item => item.title === title);
@@ -428,21 +429,22 @@ try {
   await wheelHistoryRow.waitFor({ state: 'visible' });
   if ((await wheelHistoryRow.locator('b').first().textContent()).trim() !== '8') throw new Error('Wheel history should record the manually selected sphere score');
 
-  await page.evaluate(() => { window.goto('overview'); const dialog=document.getElementById('headerProfileDialog'); if(dialog?.open)dialog.close(); document.querySelector('#page-overview .compact-quick-capture')?.classList.add('quick-capture-open'); });
-  await page.locator('#quickCaptureForm').waitFor({ state: 'visible' });
+  await page.evaluate(() => window.goto('overview'));
   const idea = `Проверка идеи ${Date.now()}`;
-  await page.locator('#quickCaptureInput').fill(idea);
-  await page.locator('#quickCaptureType').selectOption('idea');
-  await page.locator('#quickCaptureForm button[type="submit"]').click();
+  await page.locator('#quickAdd').click();
+  await page.locator('#headerQuickAddText').fill(idea);
+  await page.locator('#headerQuickAddType').selectOption('idea');
+  await page.locator('#headerQuickAddForm button[type="submit"]').click();
   await page.waitForFunction(title => {
     const state = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}');
     return (state.notes || []).some(item => item.text === title);
   }, idea);
 
   const event = `Проверка события ${Date.now()}`;
-  await page.locator('#quickCaptureInput').fill(event);
-  await page.locator('#quickCaptureType').selectOption('event');
-  await page.locator('#quickCaptureForm button[type="submit"]').click();
+  await page.locator('#quickAdd').click();
+  await page.locator('#headerQuickAddText').fill(event);
+  await page.locator('#headerQuickAddType').selectOption('event');
+  await page.locator('#headerQuickAddForm button[type="submit"]').click();
   await page.waitForFunction(title => {
     const state = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}');
     return (state.events || []).some(item => item.title === title);
