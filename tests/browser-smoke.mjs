@@ -235,6 +235,7 @@ try {
   if (!csvText.startsWith('\uFEFF') || !csvText.includes('\n')) throw new Error('CSV export must include a BOM and real line breaks');
   if (!(await page.locator('#smartTodayEvent').textContent()).includes('В течение дня')) throw new Error('All-day events should not display as midnight events');
   await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('.sidebar-navigation .nav button[data-page="overview"]').click();
   await page.locator('#page-overview').waitFor({ state: 'visible' });
   await page.locator('#overviewWeekList').getByText(event).waitFor({ state: 'visible' });
   const persisted = await page.evaluate(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}'));
