@@ -36,5 +36,7 @@ for (const token of ['function renderMindMap()', 'function activateMapTab(', "da
 for (const token of ['const branches=[];', 'const FINANCE_HISTORY=[];', 'const FINANCE_2026_EXPENSES=[];', 'const ABOUT_PROFILE_DEFAULTS={};']) {
   assert.ok(js.includes(token), 'Public source must not contain personal starter data: ' + token);
 }
+assert.ok(!/Владивосток|@milana|159 см/.test(html + js), 'Public source contains personal profile or location data');
+assert.ok(!js.includes('679611'), 'Public source contains a personal financial balance');
 
 console.log('LIFE SPACE structural smoke checks passed.');
