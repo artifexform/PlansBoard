@@ -1009,14 +1009,14 @@ const priorityListEl=document.getElementById('priorityList');
 if(priorityListEl)priorityListEl.innerHTML=activeGoals.map(renderGoal).join('')+(archivedGoals.length?`<details class="goals-archive"><summary>Архив выполненных целей <span>${archivedGoals.length}</span></summary><div class="goals-archive-list">${archivedGoals.map(renderGoal).join('')}</div></details>`:'');
 const priorityAddRowEl=document.getElementById('priorityAddRow');
 if(priorityAddRowEl)priorityAddRowEl.innerHTML='';
-document.querySelectorAll('[data-goal-archive]').forEach(btn=>btn.onclick=()=>{
- const branch=state.branches.find(b=>b.id===btn.dataset.goalArchive);if(!branch)return;
- branch.archived=true;save();renderOverview();renderMap();
-});
-document.querySelectorAll('[data-goal-restore]').forEach(btn=>btn.onclick=()=>{
- const branch=state.branches.find(b=>b.id===btn.dataset.goalRestore);if(!branch)return;
- branch.archived=false;save();renderOverview();renderMap();
-});
+function setGoalArchived(goalId,archived){
+ const branch=state.branches.find(b=>b.id===goalId);if(!branch)return false;
+ const previous=!!branch.archived;branch.archived=!!archived;
+ if(!save()){branch.archived=previous;renderOverview();renderMap();return false}
+ renderOverview();renderMap();return true;
+}
+document.querySelectorAll('[data-goal-archive]').forEach(btn=>btn.onclick=()=>setGoalArchived(btn.dataset.goalArchive,true));
+document.querySelectorAll('[data-goal-restore]').forEach(btn=>btn.onclick=()=>setGoalArchived(btn.dataset.goalRestore,false));
 function deleteGoalWithConfirmation(goalId){
  const branch=state.branches.find(b=>b.id===goalId);if(!branch)return false;
  const linkedEvents=(state.events||[]).filter(event=>event.relatedGoalId===branch.id).length;
