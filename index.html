@@ -447,15 +447,21 @@
  <div class="health-disclaimer" role="note"><span aria-hidden="true">ⓘ</span><p>Этот раздел содержит справочную информацию и личные медицинские данные. Они не заменяют консультацию врача.</p></div>
  <p class="local-data-note">Медицинские записи сохраняются только в этом браузере и не шифруются приложением. Не используй раздел на общедоступном устройстве.</p>
  <div class="health-tabs" id="healthTabs" role="tablist" aria-label="Разделы здоровья">
-  <button class="active" type="button" data-health-tab="vitamins" role="tab" aria-selected="true">Витамины и минералы</button>
+  <button class="active" type="button" data-health-tab="vitamins" role="tab" aria-selected="true">Мои добавки</button>
   <button type="button" data-health-tab="microbiota" role="tab" aria-selected="false">Микробиота</button>
   <button type="button" data-health-tab="archive" role="tab" aria-selected="false">Мой медархив</button>
   <button type="button" data-health-tab="practices" role="tab" aria-selected="false">Практики</button>
   <button type="button" data-health-tab="add" role="tab" aria-selected="false">Добавить запись</button>
  </div>
  <section class="health-panel active" id="health-panel-vitamins" role="tabpanel">
-  <div class="health-section-head"><div class="eyebrow">СПРАВОЧНАЯ БАЗА</div><h2>Витамины и минералы</h2><p class="muted small">Пометки сохранены как справочная информация; индивидуальную схему приёма и совместимость уточняй у врача.</p></div>
+  <div class="health-section-head"><div class="eyebrow">МОИ ЗАПИСИ</div><h2>Добавки и препараты</h2><p class="muted small">Записывай только то, что принимаешь или что назначил специалист. Этот список не подбирает лечение и не рассчитывает дозировки.</p></div>
   <div id="healthVitamins" class="health-vitamins-grid"></div>
+  <form id="healthVitaminForm" class="card health-practice-form">
+   <h3>Добавить запись</h3>
+   <div class="field"><label for="healthVitaminName">Название</label><input id="healthVitaminName" name="name" maxlength="140" required placeholder="Название добавки или препарата"></div>
+   <div class="field"><label for="healthVitaminNote">Дозировка и заметки (по назначению специалиста)</label><textarea id="healthVitaminNote" name="note" rows="2" maxlength="800" placeholder="Только личные заметки, не рекомендация по приёму"></textarea></div>
+   <button class="btn primary" type="submit">＋ Сохранить запись</button>
+  </form>
  </section>
  <section class="health-panel" id="health-panel-microbiota" role="tabpanel" hidden>
   <div class="health-section-head"><div class="eyebrow">ПИТАНИЕ И МИКРОБИОТА</div><h2>Микробиота</h2><p class="muted small">Справочные списки продуктов и штаммов из твоей базы.</p></div>
