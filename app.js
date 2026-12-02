@@ -1364,7 +1364,13 @@ function financePeriod(){return {year:document.getElementById('financeYear').val
 function financeExpenseCategories(){return state.financeConfig.expenseCategories||FINANCE_EXPENSE_CATEGORIES}function financeIncomeCategories(){return state.financeConfig.incomeCategories||FINANCE_INCOME_CATEGORIES}
 function financeOptions(){const type=document.getElementById('financeType').value,arr=type==='income'?financeIncomeCategories():financeExpenseCategories(),sel=document.getElementById('financeCategory'),prev=sel.value;sel.innerHTML=arr.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');if(arr.includes(prev))sel.value=prev}
 function renderAnnualDetail(summary){
- const year=String(summary.year),items=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(year+'-'));
+ const year=String(summary.year),legacy=state.financeConfig?.legacy2026;
+ if(year==='2026'&&legacy&&Array.isArray(legacy.expenses)&&Array.isArray(legacy.income)){
+  const rows=[...legacy.income.map(item=>({...item,type:'Доход'})),...legacy.expenses.map(item=>({...item,type:'Расход'}))].filter(item=>Number(item.total)!==0);
+  const months=['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
+  return '<div class="finance-detail-box"><b>Историческая детализация 2026</b><p>Перенесённые суммы по категориям и месяцам. Это сводные значения, а не отдельные покупки или поступления.</p><div style="overflow:auto"><table><thead><tr><th>Тип</th><th>Категория</th><th>За год</th></tr></thead><tbody>'+rows.map(item=>'<tr><td>'+item.type+'</td><td>'+esc(item.category)+'</td><td>'+money(item.total)+'</td></tr>').join('')+'</tbody></table></div><b>Помесячные суммы</b><div style="overflow:auto"><table><thead><tr><th>Тип / категория</th>'+months.map(month=>'<th>'+month+'</th>').join('')+'</tr></thead><tbody>'+rows.map(item=>'<tr><td>'+item.type+' · '+esc(item.category)+'</td>'+item.months.map(value=>'<td>'+(Number(value)?money(value):'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></div>';
+ }
+ const items=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(year+'-'));
  const groups=new Map();
  items.forEach(item=>{
   const income=item.type==='income'||item.kind==='Доход',type=income?'Доход':'Расход',category=String(item.category||'Без категории'),key=type+'|'+category;
@@ -2195,6 +2201,13 @@ document.getElementById('fileInput').onchange=async e=>{
  const file=e.target.files?.[0];if(!file)return;
  try{
   const parsed=JSON.parse(await file.text());
+  if(parsed?.type==='LIFE_SPACE_FINANCE_MIGRATION_V1'&&parsed.financeConfig){
+   state.financeConfig ||= {};
+   state.financeConfig.yearlyBalances={...(state.financeConfig.yearlyBalances||{}),...(parsed.financeConfig.yearlyBalances||{})};
+   if(parsed.financeConfig.legacy2026)state.financeConfig.legacy2026=parsed.financeConfig.legacy2026;
+   if(!save()){toast('Не удалось сохранить финансовую историю');return}
+   renderFinance();toast('Историческая финансовая сводка восстановлена. Остальные данные не изменены.');return;
+  }
   const imported=normalizeState(parsed);
   if(!imported){toast('Файл не похож на резервную копию LIFE SPACE');return}
   state=imported;
