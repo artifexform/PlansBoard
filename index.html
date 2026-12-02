@@ -6,16 +6,16 @@
 <script>
 /* Immediate service-worker update check before loading the application. */
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js?v=life-20261202-1001', {scope:'./', updateViaCache:'none'})
+  navigator.serviceWorker.register('./sw.js?v=life-20261202-1002', {scope:'./', updateViaCache:'none'})
     .then(registration => registration.update())
     .catch(() => {});
 }
 </script>
 <title>MILANA · LIFE SPACE</title>
-<link rel="stylesheet" href="style.css?v=life-20261202-1001">
+<link rel="stylesheet" href="style.css?v=life-20261202-1002">
 </head>
 <body>
-<div id="diagnostic-version-banner" style="position:fixed;inset:0 0 auto 0;z-index:2147483647;background:#d60000;color:#fff;text-align:center;font:900 clamp(28px,5vw,64px)/1.2 Arial,sans-serif;padding:24px 12px;box-shadow:0 8px 30px rgba(0,0,0,.45);border:8px solid #fff;box-sizing:border-box;pointer-events:none;">ВЕРСИЯ 1000! КОД ОБНОВЛЕН!</div>
+<div id="diagnostic-version-banner" style="position:fixed;inset:0 0 auto 0;z-index:2147483647;background:#d60000;color:#fff;text-align:center;font:900 clamp(28px,5vw,64px)/1.2 Arial,sans-serif;padding:24px 12px;box-shadow:0 8px 30px rgba(0,0,0,.45);border:8px solid #fff;box-sizing:border-box;pointer-events:none;">СТАРЫЙ HTML УДАЛЕН!</div>
 <div class="app">
 <aside class="sidebar">
  <div class="logo"><button class="logo-mark logo-home" id="homeLogo" type="button" aria-label="На главную" title="Вернуться на главную"><img src="images/about.png" alt=""></button><div><strong>MILANA · LIFE SPACE</strong><small>МОЯ СИСТЕМА ЖИЗНИ</small></div></div>
@@ -99,31 +99,7 @@ if ('serviceWorker' in navigator) {
 
  
 <section class="page" id="page-map">
- <div class="page-head"><div><div class="eyebrow">МОЯ ЖИЗНЬ · МОИ НАПРАВЛЕНИЯ</div><h1 id="lifeMapPageTitle" title="Прокрутить к началу">Цели и баланс</h1><p>Оцени состояние жизненных сфер и превращай важные направления в конкретные шаги.</p></div><div class="form-row"><button class="btn primary" id="addBranch">＋ Новая цель</button></div></div>
- <div class="map-section-tabs" role="tablist" aria-label="Инструменты планирования">
-  <button type="button" class="active" data-map-tab="wheel" role="tab" aria-selected="true">Колесо баланса</button>
-  <button type="button" data-map-tab="mindmap" role="tab" aria-selected="false">Карта целей</button>
- </div>
- <div id="wheelPanel" class="map-tab-panel">
- <div class="life-map-layout">
-  <section class="card life-map-wheel-card">
-   <div class="life-wheel-heading"><span>Колесо жизненного баланса</span></div>
-   <div class="life-map-wheel-wrap"><svg id="lifeMapWheel" viewBox="0 0 560 560" role="img" aria-label="Интерактивное колесо жизненного баланса"></svg></div>
-   <div class="life-map-wheel-footer"><span>1 — требует внимания</span><span>10 — полностью устраивает</span></div>
-   <div class="wheel-overall"><div><span>Средняя оценка сфер</span><small id="lifeMapAverageLabel">Твоя общая картина</small></div><b id="lifeMapAverage">—</b></div>
-  </section>
-  <section class="card life-map-areas-card">
-   <div class="journal-section-head life-areas-heading"><h2>Сферы жизни</h2></div>
-   <div id="lifeMapAreas" class="life-map-areas"></div>
-  </section>
- </div>
- </div>
- <section id="mindMapPanel" class="map-tab-panel" hidden>
-  <div class="mind-map-intro"><div><b>От большой картины — к следующему шагу</b><p>Каждая карточка — самостоятельная цель. Открой её, чтобы увидеть этапы, отметить выполнение или добавить задачу.</p></div><span id="mindMapCount">0 направлений</span></div>
-  <div class="mind-map-root"><span class="mind-map-root-icon">✦</span><b>МОЯ ЖИЗНЬ</b><small>Сферы, цели и действия</small></div>
-  <div class="mind-map-connector" aria-hidden="true"></div>
-  <div id="mindMapBranches" class="mind-map-branches"></div>
- </section>
+ <div id="mindMapBranches" class="mind-map-branches"></div>
 </section>
 <section class="page" id="page-inner">
  <div class="page-head"><div><div class="eyebrow">ЛИЧНЫЕ ОРИЕНТИРЫ</div><h1>Внутренняя опора</h1><p>Мои принципы, источники энергии и идеи, к которым я хочу возвращаться.</p></div></div>
@@ -299,16 +275,6 @@ if ('serviceWorker' in navigator) {
  <section class="card life-wheel-history-card"><div class="journal-section-head"><div><div class="eyebrow">ДИНАМИКА</div><h2>История колеса баланса</h2><p>Сравнивай оценки сфер по датам. Запись обновляется при изменении оценки.</p></div></div><div id="lifeWheelHistory"></div></section>
  <section class="card journal-checkin-card"><div class="journal-section-head"><div><div class="eyebrow">СЕГОДНЯ</div><h2>Как я себя чувствую?</h2><p>Небольшая отметка о состоянии — без правильных и неправильных ответов.</p></div><span class="journal-round-icon">♡</span></div><div class="journal-checkin-grid"><div class="field"><label for="moodInput">Настроение</label><select id="moodInput"><option>Спокойно</option><option>Воодушевлённо</option><option>Радостно</option><option>Устала</option><option>Тревожно</option><option>Грустно</option><option>По-разному</option></select></div><div class="field"><label for="energyInput">Уровень энергии</label><select id="energyInput"><option value="5">Средний</option><option value="1">Очень низкий</option><option value="2">Низкий</option><option value="3">Ниже среднего</option><option value="4">Пониженный</option><option value="6">Выше среднего</option><option value="7">Хороший</option><option value="8">Высокий</option><option value="9">Очень высокий</option><option value="10">Максимальный</option></select></div></div><div class="field"><label for="journalInput">Что сегодня важно отметить?</label><textarea id="journalInput" placeholder="Что меня поддержало? Что забрало силы? Чего мне сейчас хочется?"></textarea></div><div class="journal-form-footer"><span class="muted small">Запись останется в твоей личной истории</span><button class="btn primary" id="saveJournal">Сохранить запись</button></div></section>
  <section class="card journal-history-card"><div class="journal-section-head"><div><div class="eyebrow">МОИ ЗАМЕТКИ</div><h2>История состояния</h2><p>Возвращайся к записям и замечай изменения со временем.</p></div></div><div id="journalList" class="journal-history-list"></div></section>
-</section>
-<section class="page" id="page-stats">
- <div class="page-head"><div><div class="eyebrow">ДВИЖЕНИЕ ВПЕРЁД</div><h1>Статистика прогресса</h1><p>Выполненные шаги и динамика по направлениям.</p></div></div>
- <div class="card"><div class="card-title"><h3>Прогресс направлений</h3><span id="statTotal" class="pill">0 задач</span></div><div id="branchStats"></div></div>
-
-</section>
-<section class="page" id="page-archive">
- <div class="page-head"><div><div class="eyebrow">ЗАВЕРШЁННОЕ И СОХРАНЁННОЕ</div><h1>Архив и завершённое</h1><p>Архивированные и завершённые цели, а также выполненные задачи. Ничего не удаляется автоматически.</p></div></div>
- <section class="card archive-goals-card"><div class="card-title"><h3>Цели</h3><span class="small muted">Архив и завершённые</span></div><div id="archiveGoalsList" class="archive-goals-list muted small">Здесь появятся архивированные и завершённые цели.</div></section>
- <section class="card archive-tasks-card"><div class="card-title"><h3>Выполненные задачи</h3><span class="small muted">Отмеченные шаги</span></div><div id="archiveList" class="muted small">Здесь появятся отмеченные выполненными задачи.</div></section>
 </section>
 <section class="page" id="page-about">
  <div class="page-head"><div><div class="eyebrow">ЛИЧНОЕ ДОСЬЕ</div><h1>Обо мне</h1><p>Личная база, которую ты заполняешь сама. Здесь нет заранее опубликованных биографических сведений.</p></div></div>
@@ -502,5 +468,5 @@ if ('serviceWorker' in navigator) {
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="app.js?v=life-20261202-1001" defer></script>
+<script src="app.js?v=life-20261202-1002" defer></script>
 </body></html>

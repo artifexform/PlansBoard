@@ -277,7 +277,7 @@ function save(){
   if(!(storageError&&(storageError.name==='QuotaExceededError'||storageError.name==='NS_ERROR_DOM_QUOTA_REACHED'||storageError.code===22||storageError.code===1014)))toast('Не удалось записать данные в браузер. Не закрывай страницу: экспортируй резервную копию.');
   console.error('LIFE SPACE storage error',storageError);return false;
  }
- try{renderOverview();renderStats();renderArchive();renderTasks();renderLifeWheelHistory();if(document.getElementById('financeIncome'))renderFinance()}catch(renderError){console.error('LIFE SPACE render after save',renderError);toast('Данные записаны, но один из блоков не обновился. Перезагрузи страницу.')}
+ try{renderOverview();renderTasks();renderLifeWheelHistory();if(document.getElementById('financeIncome'))renderFinance()}catch(renderError){console.error('LIFE SPACE render after save',renderError);toast('Данные записаны, но один из блоков не обновился. Перезагрузи страницу.')}
  return true;
 }
 function toast(s){const t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
@@ -588,33 +588,6 @@ function enrichGoal(branch){
  return false;
 }
 
-function renderGoalsPreviewEarly(){
- const host=document.getElementById('upcomingList');if(!host)return;
- const branches=(state.branches||[]).filter(b=>!b.archived);
- if(!branches.length){host.innerHTML='<p class="muted small">Пока нет активных целей. Добавь цель в Mind Map.</p>';return;}
- host.innerHTML=branches.map((b)=>{
-  const items=Array.isArray(b.items)?b.items:[];
-  const total=items.reduce((n,x)=>n+1+(Array.isArray(x.subtasks)?x.subtasks.length:0),0);
-  const done=items.reduce((n,x)=>n+(x.done?1:0)+(Array.isArray(x.subtasks)?x.subtasks.filter(y=>y&&typeof y==='object'&&y.done).length:0),0);
-  const pct=total?Math.round(done/total*100):0;
-  const tasks=items.map((x,i)=>{
-   const subs=Array.isArray(x.subtasks)?x.subtasks:[];
-   return '<div class="goal-preview-task"><label><input type="checkbox" data-goal-task="'+esc(b.id)+':'+i+'" '+(x.done?'checked':'')+'><span>'+esc(x.title||'Новая задача')+'</span></label><button type="button" class="goal-edit-task" data-task-edit="'+esc(b.id)+':'+i+'" aria-label="Изменить задачу">✎</button>'+
-    (x.note?'<small>'+esc(x.note)+'</small>':'')+
-    (subs.length?'<div class="goal-preview-subtasks">'+subs.map((y,j)=>'<div class="goal-preview-subrow"><label><input type="checkbox" data-goal-subtask="'+esc(b.id)+':'+i+':'+j+'" '+(y&&typeof y==='object'&&y.done?'checked':'')+'><span>'+esc(typeof y==='string'?y:(y.title||'Подзадача'))+'</span></label><button type="button" class="goal-edit-subtask" data-subtask-edit="'+esc(b.id)+':'+i+':'+j+'" aria-label="Изменить подзадачу">✎</button></div>').join('')+'</div>':'')+
-    '<button type="button" class="goal-add-subtask" data-subtask-add="'+esc(b.id)+':'+i+'">＋ Добавить подзадачу</button><form class="goal-subtask-form" data-subtask-form="'+esc(b.id)+':'+i+'" hidden><input type="text" maxlength="180" placeholder="Название подзадачи" required><button type="submit">Добавить</button></form></div>';
-  }).join('');
-  return '<section class="goal-preview-item"><div class="goal-preview-top"><button type="button" class="goal-preview-name" data-goal-open="'+esc(b.id)+'">'+esc(goalDisplayTitle(b.title||'Новая цель'))+'</button><button type="button" class="goal-preview-toggle" data-goal-preview-toggle="'+esc(b.id)+'" aria-expanded="false">⌄</button></div><div class="goal-preview-meta">'+done+' из '+total+' шагов · '+pct+'%</div><span class="goal-preview-progress"><i style="width:'+pct+'%"></i></span><div class="goal-preview-tasks" data-goal-preview-tasks="'+esc(b.id)+'" hidden>'+(tasks||'<p class="muted small">Для этой цели пока нет шагов.</p>')+'</div></section>';
- }).join('');
-}
-
-const LIFE_ZODIAC_MESSAGES=[
- 'День подходит, чтобы спокойно расставить приоритеты и завершить одно важное дело.',
- 'Не торопись с решениями: небольшая пауза поможет увидеть больше вариантов.',
- 'Обрати внимание на общение — честный разговор может многое прояснить.',
- 'Хороший момент, чтобы позаботиться о себе и восстановить силы.',
- 'Смелая идея заслуживает маленького первого шага. Не обязательно делать всё сразу.'
-];
 function lifeMoonInfo(date){
  const synodic=29.530588853,known=Date.UTC(2000,0,6,18,14),days=(date.getTime()-known)/86400000,age=((days%synodic)+synodic)%synodic,illum=(1-Math.cos(2*Math.PI*age/synodic))/2;
  const phases=[['Новолуние','🌑'],['Молодая Луна','🌒'],['Первая четверть','🌓'],['Растущая Луна','🌔'],['Полнолуние','🌕'],['Убывающая Луна','🌖'],['Последняя четверть','🌗'],['Старая Луна','🌘']];
@@ -1490,7 +1463,7 @@ function renderMapCompactBase(){
  host.querySelectorAll('[data-life-open-wish]').forEach(btn=>btn.onclick=()=>openWishPlan(Number(btn.dataset.lifeOpenWish)));
  host.querySelectorAll('[data-life-area-select]').forEach(el=>{const select=()=>{state.uiSettings.selectedLifeArea=el.dataset.lifeAreaSelect;renderLifeMapWheel(el.dataset.lifeAreaSelect);document.querySelectorAll('.life-area-card').forEach(c=>c.classList.toggle('selected',c.id==='life-area-'+el.dataset.lifeAreaSelect))};el.onclick=select;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select()}}});
  const wheel=document.getElementById('lifeMapWheel');if(wheel)wheel.onclick=e=>{const sector=e.target.closest('[data-life-sector]');if(!sector)return;const area=sector.dataset.lifeSector,point=wheel.createSVGPoint();state.uiSettings.selectedLifeArea=area;state.uiSettings.openLifeAreaId=area;point.x=e.clientX;point.y=e.clientY;const local=point.matrixTransform(wheel.getScreenCTM().inverse()),radius=Math.hypot(local.x-280,local.y-280);setLifeAreaScore(area,Math.max(1,Math.min(10,Math.round(radius/174*10))))};
- document.getElementById('addBranch').onclick=()=>openModal('branch');
+ document.getElementById('addBranch')?.addEventListener('click',()=>openModal('branch'));
  renderMindMap();
 }
 
@@ -2590,7 +2563,7 @@ document.querySelectorAll('[data-task-filter]').forEach(button=>button.addEventL
  renderTasks();
 }));
 
-function renderAll(){renderTasks();renderOverview();renderDailyContext();renderRelationships();renderHealth();renderProjects();renderMap();renderEvents();renderTransactions();renderNotes();renderWishes();renderJournal();renderStats();renderArchive();renderGenealogy();renderInnerCore()}
+function renderAll(){renderTasks();renderOverview();renderDailyContext();renderRelationships();renderHealth();renderProjects();renderMap();renderEvents();renderTransactions();renderNotes();renderWishes();renderJournal();renderGenealogy();renderInnerCore()}
 function openModal(type,branchId,sphereId){activeModal={type,branchId,sphereId};document.getElementById('modalForm').reset();document.getElementById('modalTitle').textContent=({branch:'Новое направление',task:'Новая задача',event:'Новое событие',transaction:'Новая финансовая запись'}[type]);const dateInput=document.getElementById('modalDate');const dateLabel=document.getElementById('modalDateWrap').querySelector('label');dateInput.type=type==='transaction'?'number':'date';dateInput.placeholder=type==='transaction'?'Сумма в рублях':'';dateLabel.textContent=type==='transaction'?'Сумма в рублях': 'Дата';document.getElementById('modalDateWrap').style.display=['branch','event','transaction'].includes(type)?'grid':'none';if(type==='branch')dateLabel.textContent='Дедлайн цели (необязательно)';const sphereWrap=document.getElementById('modalSphereWrap'),sphereSelect=document.getElementById('modalSphere');if(sphereWrap&&sphereSelect){sphereSelect.innerHTML=LIFE_AREAS.map(a=>'<option value="'+a.id+'">'+a.name+'</option>').join('');sphereWrap.hidden=type!=='branch';sphereWrap.style.display=type==='branch'?'grid':'none';if(sphereId)sphereSelect.value=sphereId;}document.getElementById('modal').classList.add('show')}
 function closeModal(){document.getElementById('modal').classList.remove('show');activeModal=null}
 document.getElementById('modalCancel').onclick=closeModal;document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
@@ -2926,51 +2899,10 @@ document.getElementById('headerQuickExpenseForm')?.addEventListener('submit',eve
 requestAnimationFrame(()=>restoreScrollForPage(rememberedPage));
 
 
-/* LifeGoalsModal compact layout patch — renders existing state, keeps existing save(). */
+/* Legacy life-area renderer disabled: the map now renders only the goal grid. */
 function renderMap(){
-  renderMapCompactBase();
-  const host=document.getElementById('lifeMapAreas');
-  if(!host)return;
-  state.uiSettings ||= {};
-  const openId=state.uiSettings.openLifeAreaId || '';
-  host.querySelectorAll('.life-area-card').forEach(card=>{
-    const id=card.id.replace(/^life-area-/,'');
-    const expanded=id===openId;
-    card.classList.toggle('expanded',expanded);
-    const head=card.querySelector('[data-life-area-select]');
-    if(head){
-      head.setAttribute('aria-expanded',String(expanded));
-      head.setAttribute('role','button');
-      head.setAttribute('tabindex','0');
-      const toggle=()=>{
-        state.uiSettings.selectedLifeArea=id;
-        state.uiSettings.openLifeAreaId=expanded?'':id;
-        renderMap();
-      };
-      head.onclick=toggle;
-      head.onkeydown=e=>{
-        if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}
-      };
-    }
-    card.querySelectorAll('.life-area-empty').forEach(el=>el.remove());
-    const goals=card.querySelector('.life-area-goals');
-    if(goals)goals.hidden=!expanded||!goals.querySelector('.life-area-goal');
-    const create=card.querySelector('.life-area-create');
-    if(create)create.hidden=!expanded;
-    card.querySelectorAll('.life-area-inner').forEach(section=>{
-      if(!expanded){section.hidden=true;return;}
-      section.hidden=false;
-      if(section.classList.contains('life-area-archive')){
-        const empty=section.querySelector('p.muted.small');
-        if(empty&&!section.querySelector('.life-archive-row'))empty.remove();
-      }
-      if(section.querySelector('h4')&&!section.querySelector('.life-wish-row')){
-        const empty=section.querySelector('p.muted.small');
-        if(empty)empty.remove();
-      }
-    });
-    card.querySelectorAll('.life-area-statistics').forEach(section=>section.hidden=!expanded);
-  });
+  // renderMapCompactBase(); // old wheel-and-list renderer intentionally disabled
+  renderMindMap();
 }
 
 /* Clicking the page heading returns the life-planning page to its top. */
@@ -2981,7 +2913,7 @@ document.getElementById('lifeMapPageTitle')?.addEventListener('click',()=>{
 // Ensure existing clients refresh the deployed app and its service-worker cache.
 if('serviceWorker' in navigator){
  window.addEventListener('load',()=>{
-  navigator.serviceWorker.register('./sw.js?v=life-20261202-1001',{scope:'./',updateViaCache:'none'})
+  navigator.serviceWorker.register('./sw.js?v=life-20261202-1002',{scope:'./',updateViaCache:'none'})
    .then(registration=>registration.update())
    .catch(()=>{});
  });
