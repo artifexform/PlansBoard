@@ -9,7 +9,7 @@ page.on('pageerror', error => errors.push(error.message));
 try {
   await page.addInitScript(() => {
     if (!localStorage.getItem('milana_life_space_v2')) localStorage.setItem('milana_life_space_v2', JSON.stringify({
-      branches: [],
+      branches: [{ id: 'test-goal', title: 'Проверочная цель', sphere: 'career', items: [{ title: 'Этап цели', done: false, subtasks: [{ title: 'Подзадача цели', done: false }] }] }],
       projects: { active: [{ id: 'test-project', name: 'Проверочный проект', nextStep: 'Проверить следующий шаг' }] }
     }));
   });
@@ -90,6 +90,18 @@ try {
   await page.locator('[data-map-tab="mindmap"]').click();
   await page.locator('#mindMapPanel').waitFor({ state: 'visible' });
   if (await page.locator('#wheelPanel').isVisible()) throw new Error('The balance wheel should be hidden while the goals mind map is active');
+  const goalCard = page.locator('.mind-goal-card').filter({ hasText: 'Проверочная цель' });
+  await goalCard.locator('[data-mind-toggle]').click();
+  await goalCard.locator('input[data-mind-task]').check();
+  await page.waitForFunction(() => {
+    const state = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}');
+    return state.branches?.[0]?.items?.[0]?.done === true;
+  });
+  await goalCard.locator('input[data-mind-subtask]').check();
+  await page.waitForFunction(() => {
+    const state = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}');
+    return state.branches?.[0]?.items?.[0]?.subtasks?.[0]?.done === true;
+  });
   await page.locator('[data-map-tab="wheel"]').click();
   await page.locator('#wheelPanel').waitFor({ state: 'visible' });
 
@@ -131,7 +143,7 @@ try {
   }
 
   if (errors.length) throw new Error(`Browser errors: ${errors.join('\n')}`);
-  console.log('PASS: all navigation destinations, single active state, quick capture, unified task and project-step completion, separate wheel/mind-map tabs, seven-day agenda, reload persistence, mobile scrollable navigation; no uncaught browser errors.');
+  console.log('PASS: all navigation destinations, single active state, quick capture, unified task and project-step completion, goal and subtask completion in mind map, separate wheel/mind-map tabs, seven-day agenda, reload persistence, mobile scrollable navigation; no uncaught browser errors.');
 } finally {
   await context.close();
   await browser.close();
