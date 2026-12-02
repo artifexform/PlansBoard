@@ -254,7 +254,12 @@ try {
   await linkedArchivedRow.locator('.calendar-event-open').click();
   await page.locator('#eventDetailEdit').click();
   const archivedRelationOption = page.locator('#eventRelatedTask option').filter({ hasText: 'вне активного списка' });
-  await archivedRelationOption.waitFor({ state: 'visible' });
+  await page.waitForFunction(() => {
+    const select = document.querySelector('#eventRelatedTask');
+    return [...(select?.options || [])].some(option => option.textContent.includes('вне активного списка'));
+  });
+  const archivedOptionText = await archivedRelationOption.evaluate(option => option.textContent);
+  if (!archivedOptionText.includes('Этап цели')) throw new Error('Archived relation option should preserve the original task title');
   if (await page.locator('#eventRelatedTask').inputValue() !== linkedEventRecord.relatedTaskRef) throw new Error('Editing should keep the selected archived task relation');
   await page.locator('#eventDetail').fill('Изменено при архивированной связанной цели');
   await page.locator('#eventFormSubmit').click();
