@@ -453,6 +453,7 @@ try {
     const state = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}');
     return (state.events || []).some(item => item.title === title);
   }, event);
+  await page.locator('.overview-week-card').evaluate(details => { details.open = true; });
   await page.locator('#overviewWeekList').getByText(event).waitFor({ state: 'visible' });
   const migration = { type: 'LIFE_SPACE_FINANCE_MIGRATION_V1', financeConfig: { yearlyBalances: { '2026': { openingBalance: 1000, income: 2000, expense: 500 } }, legacy2026: { expenses: [{ category: 'Тестовая категория', months: Array(12).fill(1), total: 12 }], income: [] } } };
   await page.locator('#fileInput').setInputFiles({ name: 'finance-migration.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(migration)) });
