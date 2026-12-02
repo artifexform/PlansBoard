@@ -637,6 +637,16 @@ function renderLifeNavigator(){
  const goalsHost=document.getElementById('lifeNavGoals'),branches=(state.branches||[]).filter(b=>!b.archived&&!lifeBranchCompleted(b));
  if(goalsHost)goalsHost.innerHTML=branches.length?branches.slice(0,6).map(b=>{const n=(b.items||[]).length,d=(b.items||[]).filter(x=>x.done).length,p=n?Math.round(d/n*100):0;return '<button type="button" class="life-nav-goal" data-life-goal="'+esc(b.id)+'"><b>'+esc(String(b.title||'Цель').replace(/^.{1,3}/,''))+'</b><small>'+p+'% · '+d+'/'+n+'</small></button>'}).join(''):'<div class="life-nav-empty">Добавь цели в разделе «Колесо жизни».</div>';
  if(goalsHost)goalsHost.querySelectorAll('[data-life-goal]').forEach(el=>el.addEventListener('click',()=>goto('map')));
+ const goalCount=document.getElementById('lifeNavGoalCount');if(goalCount)goalCount.textContent=branches.length;
+ const statsHost=document.getElementById('lifeNavStats');
+ const todayStart=new Date(now.getFullYear(),now.getMonth(),now.getDate()),weekEnd=new Date(todayStart);weekEnd.setDate(weekEnd.getDate()+7);
+ const openTasks=tasks.filter(t=>!t.done).length;
+ const weekEvents=(state.events||[]).filter(e=>{const d=smartItemDate(e.start||e.date);return d&&d>=todayStart&&d<weekEnd}).length;
+ if(statsHost)statsHost.innerHTML='<div class="life-nav-stat"><b>'+openTasks+'</b><span>незавершённых дел</span></div><div class="life-nav-stat"><b>'+branches.length+'</b><span>активных целей</span></div><div class="life-nav-stat"><b>'+weekEvents+'</b><span>событий за 7 дней</span></div>';
+ const nextHost=document.getElementById('lifeNavNextStep');
+ const nextTask=tasks.find(t=>!t.done&&(t.isPinned||t.priority==='high'))||tasks.find(t=>!t.done);
+ const nextGoal=branches.find(b=>(b.items||[]).some(item=>!item.done));
+ if(nextHost){const nextTitle=nextTask?.title||(nextGoal?(nextGoal.items||[]).find(item=>!item.done)?.title||nextGoal.title:'');nextHost.innerHTML=nextTitle?'<small>ВОЗМОЖНЫЙ СЛЕДУЮЩИЙ ШАГ</small><b>'+esc(nextTitle)+'</b><button type="button" data-life-next-action>Открыть цели ↗</button>':'<small>СЛЕДУЮЩИЙ ШАГ</small><b>Пока нет открытых дел</b><button type="button" data-goto="map">Запланировать цель ↗</button>';nextHost.querySelector('[data-life-next-action]')?.addEventListener('click',()=>goto('map'))}
  const eventsHost=document.getElementById('lifeNavEvents'),start=new Date(now.getFullYear(),now.getMonth(),now.getDate()),end=new Date(start);end.setDate(end.getDate()+7);
  const upcoming=(state.events||[]).map((e,i)=>({e,i,date:new Date(e.start||e.date||'')})).filter(x=>!isNaN(x.date)&&x.date>=start&&x.date<end).sort((a,b)=>a.date-b.date);
  if(eventsHost)eventsHost.innerHTML=upcoming.length?upcoming.map(({e,i,date})=>'<div class="life-nav-event"><time>'+date.toLocaleDateString('ru-RU',{day:'2-digit',month:'short'})+'</time><div><b>'+esc(e.title||'Событие')+'</b>'+(e.detail?'<small>'+esc(e.detail)+'</small>':'')+'</div></div>').join(''):'<div class="life-nav-empty">На ближайшие 7 дней событий нет.</div>';
@@ -983,6 +993,7 @@ function renderSmartFocus(){
 
 function renderOverview(){
  renderSmartFocus();
+ renderLifeNavigator();
  renderLifeOverviewDashboard();
  renderGoalsPreviewEarly();
  if(document.getElementById('overviewLifeWheel')){renderLifeMapWheel('', 'overviewLifeWheel');const bs=(state.branches||[]).filter(b=>!b.archived),total=bs.reduce((n,b)=>n+b.items.length,0),done=bs.reduce((n,b)=>n+b.items.filter(i=>i.done).length,0),pct=total?Math.round(done/total*100):0;const t=document.getElementById('overviewWheelTasks'),a=document.getElementById('overviewWheelActive'),bar=document.getElementById('overviewWheelProgress'),label=document.getElementById('overviewWheelProgressLabel');if(t)t.textContent=done+'/'+total;if(a)a.textContent=bs.length;if(bar)bar.style.width=pct+'%';if(label)label.textContent='Общий прогресс целей — '+pct+'%';}const all=allItems(),doneAll=all.filter(x=>x.done).length,overall=all.length?Math.round(doneAll/all.length*100):0;const pctEl=document.getElementById('overallPct'),barEl=document.getElementById('overallBar'),countEl=document.getElementById('taskCount'),doneEl=document.getElementById('doneCount');if(pctEl)pctEl.textContent=overall+'%';if(barEl)barEl.style.width=overall+'%';if(countEl)countEl.textContent=all.length+' задач';if(doneEl)doneEl.textContent=doneAll+' выполнено';const ob=document.getElementById('overviewBalance');if(ob){const fy=String(new Date().getFullYear()),baseline=financeYearBaseline(fy),txs=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(fy+'-')),net=txs.reduce((sum,t)=>sum+((t.type==='income'||t.kind==='Доход')?1:-1)*rubValue(t),0),base=baseline.openingBalance+baseline.income-baseline.expense,saved=(state.financeConfig?.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0);ob.textContent=money(base+net-saved)}
