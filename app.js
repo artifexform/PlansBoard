@@ -2143,8 +2143,12 @@ projectsPage?.addEventListener('click',e=>{
  const promote=e.target.closest('[data-project-promote]');if(promote){activeProjectsTab='active';projectMove(promote.dataset.projectPromote,'active','В работе');return}
  const back=e.target.closest('[data-project-return]');if(back){activeProjectsTab='active';projectMove(back.dataset.projectReturn,'active','В работе');return}
  const del=e.target.closest('[data-project-delete]');if(del){
-  if(!confirm('Удалить проект без возможности восстановления?'))return;
   const f=projectFind(del.dataset.projectDelete);
+  if(!f)return;
+  const linkedEvents=(state.events||[]).filter(event=>event.relatedProjectId===f.project.id);
+  const nextStep=f.project.nextStep&&!f.project.nextStepDone?'\nСледующий шаг «'+f.project.nextStep+'» исчезнет из общего списка задач.':'';
+  const eventNotice=linkedEvents.length?'\nСвязанных событий в календаре: '+linkedEvents.length+'. События останутся в календаре.':'';
+  if(!confirm('Удалить проект «'+f.project.name+'» без возможности восстановления?'+nextStep+eventNotice))return;
   if(f){
    const previous=structuredClone(state.projects);
    state.projects[f.group].splice(f.index,1);
