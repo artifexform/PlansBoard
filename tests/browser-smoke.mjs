@@ -130,11 +130,11 @@ try {
 
   const quickCaptureIdea = `Проверка идеи ${Date.now()}`;
   await page.locator('#quickCaptureInput').fill(quickCaptureIdea);
-  await page.locator('#quickCaptureType').selectOption('quickCaptureIdea');
+  await page.locator('#quickCaptureType').selectOption('idea');
   await page.locator('#quickCaptureForm button[type="submit"]').click();
   await page.waitForFunction(text => {
     const state = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}');
-    return (state.notes || []).some(item => item.text === text && item.type === 'quickCaptureIdea');
+    return (state.notes || []).some(item => item.text === text && item.type === 'idea');
   }, quickCaptureIdea);
 
   const quickCaptureEventTitle = `Проверка события ${Date.now()}`;
