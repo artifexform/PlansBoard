@@ -11,41 +11,15 @@
 <aside class="sidebar">
  <div class="logo"><button class="logo-mark logo-home" id="homeLogo" type="button" aria-label="На главную" title="Вернуться на главную"><img src="images/about.png" alt=""></button><div><strong>MILANA · LIFE SPACE</strong><small>PERSONAL LIFE OS</small></div></div>
  <div class="sidebar-navigation">
-  <div class="nav-group">
-   <div class="nav-label">ПЛАНИРОВАНИЕ</div>
-   <nav class="nav" aria-label="Планирование">
-    <button class="active" data-page="overview"><span class="ico"><img src="images/overview.png" alt=""></span><span class="nav-text">Обзор</span></button>
-    <button data-page="tasks"><span class="ico">☑</span><span class="nav-text">Задачи</span></button>
-    <button data-page="calendar"><span class="ico"><img src="images/calendar.png" alt=""></span><span class="nav-text">Календарь</span></button>
-    <button data-page="map"><span class="ico"><img src="images/mind-map.png" alt=""></span><span class="nav-text">Цели и баланс</span></button>
-    <button data-page="projects"><span class="ico">🚀</span><span class="nav-text">Проекты</span></button>
-    <button data-page="wishes"><span class="ico">✨</span><span class="nav-text">Желания</span></button>
-   </nav>
-  </div>
-  <div class="nav-group">
-   <div class="nav-label">ФИНАНСЫ</div>
-   <nav class="nav" aria-label="Финансы">
-    <button data-page="finance"><span class="ico"><img src="images/finance.png" alt=""></span><span class="nav-text">Деньги и бюджет</span></button>
-   </nav>
-  </div>
-  <div class="nav-group">
-   <div class="nav-label">ЛИЧНОЕ</div>
-   <nav class="nav" aria-label="Личное">
-    <button data-page="journal"><span class="ico"><img src="images/journal.png" alt=""></span><span class="nav-text">Дневник</span></button>
-    <button data-page="health"><span class="ico">🌿</span><span class="nav-text">Здоровье</span></button>
-    <button data-page="relationships"><span class="ico">💞</span><span class="nav-text">Отношения</span></button>
-    <button data-page="inner"><span class="ico">🧭</span><span class="nav-text">Внутренняя опора</span></button>
-    <button data-page="about"><span class="ico"><img src="images/about.png" alt=""></span><span class="nav-text">Обо мне</span></button>
-   </nav>
-  </div>
-  <div class="nav-group">
-   <div class="nav-label">ЗАПИСИ И АНАЛИТИКА</div>
-   <nav class="nav" aria-label="Записи и аналитика">
-    <button data-page="notes"><span class="ico"><img src="images/notes.png" alt=""></span><span class="nav-text">Идеи и заметки</span></button>
-    <button data-page="stats"><span class="ico">📊</span><span class="nav-text">Статистика</span></button>
-    <button data-page="archive"><span class="ico">🗂️</span><span class="nav-text">Архив</span></button>
-   </nav>
-  </div>
+  <nav class="nav" aria-label="Главная навигация">
+   <button class="active" data-page="overview" aria-current="page"><span class="ico"><img src="images/overview.png" alt=""></span><span class="nav-text">Обзор</span></button>
+   <button data-page="map"><span class="ico"><img src="images/mind-map.png" alt=""></span><span class="nav-text">Mind Map</span></button>
+   <button data-page="calendar"><span class="ico"><img src="images/calendar.png" alt=""></span><span class="nav-text">Календарь</span></button>
+   <button data-page="finance"><span class="ico"><img src="images/finance.png" alt=""></span><span class="nav-text">Финансы</span></button>
+   <button data-page="notes"><span class="ico"><img src="images/notes.png" alt=""></span><span class="nav-text">Идеи и заметки</span></button>
+   <button data-page="journal"><span class="ico"><img src="images/journal.png" alt=""></span><span class="nav-text">Дневник</span></button>
+   <button data-page="about"><span class="ico"><img src="images/about.png" alt=""></span><span class="nav-text">Обо мне</span></button>
+  </nav>
  </div>
  <div class="sidebar-bottom"><div class="cloud"><i class="dot"></i><span id="saveStatus">Сохранено на устройстве</span></div></div>
 </aside>
@@ -125,6 +99,19 @@
   <details class="collapsible-block"><summary>Дневник ↗</summary><div class="collapsible-content"><p>Записи, настроение и самочувствие — в личном дневнике.</p><button class="btn" type="button" data-goto="journal">Перейти в раздел →</button></div></details>
  </div>
 </section>
+<section class="overview-toolbox card" aria-labelledby="overviewToolboxTitle">
+  <div class="card-title"><div><div class="eyebrow">ДОПОЛНИТЕЛЬНЫЕ ИНСТРУМЕНТЫ</div><h3 id="overviewToolboxTitle">Другие разделы</h3></div><span class="muted small">Открывай по мере необходимости</span></div>
+  <div class="overview-toolbox-grid">
+   <button type="button" data-goto="tasks"><span>☑</span><b>Задачи</b><small>Все дела, сроки и приоритеты</small></button>
+   <button type="button" data-goto="projects"><span>🚀</span><b>Проекты</b><small>Работа над большими результатами</small></button>
+   <button type="button" data-goto="wishes"><span>✧</span><b>Желания</b><small>То, что хочется осуществить</small></button>
+   <button type="button" data-goto="health"><span>🌿</span><b>Здоровье</b><small>Самочувствие и практики</small></button>
+   <button type="button" data-goto="relationships"><span>♡</span><b>Отношения</b><small>Близкие связи и общение</small></button>
+   <button type="button" data-goto="inner"><span>🧭</span><b>Внутренняя опора</b><small>Ценности, энергия и ориентиры</small></button>
+   <button type="button" data-goto="stats"><span>▥</span><b>Статистика</b><small>Динамика и завершённое</small></button>
+   <button type="button" data-goto="archive"><span>▤</span><b>Архив</b><small>Завершённые и отложенные цели</small></button>
+  </div>
+ </section>
 <section class="page" id="page-map">
  <div class="page-head"><div><div class="eyebrow">МОЯ ЖИЗНЬ · МОИ НАПРАВЛЕНИЯ</div><h1>Цели и баланс</h1><p>Оцени состояние жизненных сфер и превращай важные направления в конкретные шаги.</p></div><div class="form-row"><button class="btn primary" id="addBranch">＋ Новая цель</button></div></div>
  <div class="map-section-tabs" role="tablist" aria-label="Инструменты планирования">
