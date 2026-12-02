@@ -28,6 +28,7 @@ for (const id of ['page-overview','page-tasks','page-calendar','page-finance','p
 }
 for (const id of ['lifeNavigatorTitle','lifeNavStats','lifeNavTaskCount','lifeNavEventCount','lifeNavGoalCount']) assert.ok(html.includes('id="' + id + '"'), 'Life navigator summary missing: ' + id);
 assert.ok(js.includes('function renderLifeNavigatorSummary()'), 'Life navigator summary renderer missing');
+assert.ok(html.includes('id="lifeOverviewTotals"') && html.includes('id="overviewSphereCards"') && html.includes('id="lifeOverviewFeed"') && js.includes('function renderLifeOverviewDashboard()'), 'Life-by-sphere overview dashboard must have its live data targets');
 assert.ok(html.includes('id="onboardingStart"') && js.includes('function renderOnboardingStart()'), 'First-run guidance is missing');
 assert.ok(html.includes('id="healthPracticeForm"') && js.includes('function renderHealthPractices(host)'), 'User-managed health practices are missing');
 assert.ok(html.includes('id="healthVitaminForm"') && html.includes('id="healthFoodForm"') && html.includes('id="healthProbioticForm"'), 'User-managed health notes are missing');
