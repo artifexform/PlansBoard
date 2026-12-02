@@ -17,6 +17,7 @@
    <nav class="nav" aria-label="Действия">
     <button class="active" data-page="overview"><span class="ico"><img src="images/overview.png" alt=""></span><span class="nav-text">Обзор</span></button>
     <button data-page="calendar"><span class="ico"><img src="images/calendar.png" alt=""></span><span class="nav-text">Календарь</span></button>
+    <button data-page="tasks"><span class="ico">☑</span><span class="nav-text">Задачи</span></button>
     <button data-page="finance"><span class="ico"><img src="images/finance.png" alt=""></span><span class="nav-text">Финансы</span></button>
     <button data-page="projects"><span class="ico">🚀</span><span class="nav-text">Проекты</span></button>
    </nav>
@@ -163,6 +164,27 @@
    </form>
   </div>
  </section>
+</section>
+<section class="page" id="page-tasks">
+ <div class="page-head"><div><div class="eyebrow">ЕДИНЫЙ СПИСОК ДЕЙСТВИЙ</div><h1>Задачи</h1><p>Все текущие задачи из быстрых записей и целей собраны в одном месте. Изменения отражаются в исходном разделе.</p></div></div>
+ <section class="card task-hub-card">
+  <form id="taskHubForm" class="task-hub-form">
+   <label class="sr-only" for="taskHubInput">Новая задача</label>
+   <input id="taskHubInput" maxlength="180" placeholder="Что нужно сделать?" required>
+   <button class="btn primary" type="submit">＋ Добавить задачу</button>
+  </form>
+  <div class="task-hub-toolbar">
+   <div class="task-hub-filters" role="group" aria-label="Фильтр задач">
+    <button type="button" class="active" data-task-filter="active">К выполнению</button>
+    <button type="button" data-task-filter="all">Все</button>
+    <button type="button" data-task-filter="done">Выполненные</button>
+   </div>
+   <label class="task-hub-search"><span>Поиск</span><input id="taskHubSearch" type="search" placeholder="Найти задачу…"></label>
+  </div>
+  <div class="task-hub-summary" id="taskHubSummary" aria-live="polite"></div>
+  <div id="taskHubList" class="task-hub-list"></div>
+ </section>
+ <p class="task-hub-note">Задачи, созданные внутри целей, остаются привязанными к своей цели. Здесь ими удобно управлять из общего списка.</p>
 </section>
 <section class="page" id="page-calendar">
  <div class="page-head"><div><div class="eyebrow">ДАТЫ И СОБЫТИЯ</div><h1>Календарь</h1><p>События LIFE SPACE и Google Calendar в одном месте.</p></div><div class="form-row"><button class="btn" id="googleConnect">Подключить Google Calendar</button><button class="btn primary" id="addEvent"><img class="ui-action-icon" src="images/01_add.png" alt="">Событие</button></div></div>
