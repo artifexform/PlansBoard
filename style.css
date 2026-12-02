@@ -2029,3 +2029,9 @@ main>.content>.page:not(#page-overview){display:none!important}
 /* Data backup tools live in the full profile, not the dashboard header */
 .about-data-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
 .about-data-actions .btn{white-space:nowrap}
+
+/* Event details use a native top-layer dialog so they remain interactive inside full-section dialogs */
+.event-detail-dialog{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;border:0;padding:16px;background:transparent;overflow:auto;align-items:center;justify-content:center}
+.event-detail-dialog[open]{display:flex}
+.event-detail-dialog::backdrop{background:#332b3277}
+.event-detail-dialog .event-detail-modal{width:min(620px,100%);max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box;margin:auto}
