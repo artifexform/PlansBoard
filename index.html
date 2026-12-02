@@ -54,56 +54,37 @@
 <header class="topbar"><div class="crumb" id="crumb">ЛИЧНОЕ ПРОСТРАНСТВО / ОБЗОР</div><div class="top-actions"><button class="btn" id="exportBtn"><img class="ui-action-icon" src="images/05_export.png" alt="">Экспорт данных</button><button class="btn" id="importBtn"><img class="ui-action-icon" src="images/08_import.png" alt="">Импорт</button><button class="btn primary" id="quickAdd"><img class="ui-action-icon" src="images/01_add.png" alt="">Добавить</button></div></header>
 <div class="content">
 <section class="page active" id="page-overview">
- <header class="smart-top-bar" aria-label="Контекст дня">
+ <header class="smart-top-bar compact-day-context" aria-label="Контекст дня">
   <div class="smart-date-block"><div class="eyebrow">СЕГОДНЯ</div><time id="smartTodayDate">Загружаем дату…</time></div>
   <div class="smart-weather-block"><span id="smartWeatherIcon" aria-hidden="true">☁️</span><div><b id="smartWeatherTemp">Погода загружается</b><small id="smartWeatherPressure">Владивосток · Open-Meteo</small></div></div>
   <div class="smart-moon-block"><span id="smartMoonIcon" aria-hidden="true">🌙</span><div><b id="smartMoonPhase">Фаза Луны</b><small>Лунный цикл</small></div></div>
-  <div class="smart-today-event" id="smartTodayEvent" aria-live="polite">Событий на сегодня нет</div>
  </header>
-
- <section class="smart-daily-context" id="smartDailyContext" aria-label="Контекст дня">
-  <div class="smart-daily-context-head">
-   <div class="eyebrow">КОНТЕКСТ ДНЯ</div>
-   <h2>Что учесть сегодня</h2>
-   <p class="muted small">Сигналы погоды, здоровья и астрономического контекста.</p>
-  </div>
-  <div id="dailyContextSignals" class="daily-context-signals">
-   <div class="muted small">Загружаем контекст дня…</div>
-  </div>
-  <details class="daily-context-astro" id="dailyContextAstro">
-   <summary>Астрономический контекст <span class="muted small">(для рефлексии, не диагноз)</span></summary>
-   <div id="dailyContextAstroContent" class="daily-context-astro-content"></div>
-  </details>
-  <div class="daily-context-health-chip">
-   <span class="muted small">Твои ДНК-предрасположенности: сердце, дефициты B6/B9/A/E. Это не диагноз, а повод держать анализы в поле зрения.</span>
-   <button class="btn" type="button" data-goto="about-genealogy">Открыть раздел →</button>
-  </div>
- </section>
- <section class="smart-focus" id="smartFocusBlock" aria-labelledby="smartFocusTitle">
-  <div class="smart-focus-heading"><div class="eyebrow">ПРИОРИТЕТЫ ДНЯ</div><h2 id="smartFocusTitle">НА ЧЕМ ДЕРЖАТЬ ФОКУС СЕГОДНЯ</h2><p id="smartFocusCaption">Собираю важное из задач, календаря и целей.</p></div>
+ <section class="smart-focus compact-focus" id="smartFocusBlock" aria-labelledby="smartFocusTitle">
+  <div class="smart-focus-heading"><div class="eyebrow">ФОКУС ДНЯ</div><h2 id="smartFocusTitle">ТРИ ГЛАВНЫХ ДЕЛА</h2><p id="smartFocusCaption">Самое важное на сегодня.</p></div>
   <div id="smartFocusList" class="smart-focus-list"></div>
-  <form id="smartQuickTaskForm" class="smart-quick-form"><input id="smartQuickTaskInput" maxlength="160" placeholder="Добавить ручную задачу на сегодня" aria-label="Новая задача на сегодня"><button class="btn primary" type="submit">＋ Добавить</button></form>
- <section class="quick-capture" aria-label="Быстрый ввод">
-  <form id="quickCaptureForm" class="quick-capture-form" aria-label="Быстрое добавление">
-  <label class="quick-capture-label" for="quickCaptureInput">БЫСТРО ДОБАВИТЬ</label>
-  <div class="quick-capture-controls">
-   <input id="quickCaptureInput" maxlength="240" placeholder="Записать задачу, идею, событие или расход…" aria-label="Текст быстрого добавления">
-   <select id="quickCaptureType" aria-label="Тип записи">
-    <option value="task">Задача</option>
-    <option value="idea">Идея</option>
-    <option value="event">Событие</option>
+ </section>
+ <section class="overview-week-events" aria-labelledby="overviewWeekTitle">
+  <div class="overview-section-heading"><h2 id="overviewWeekTitle">События на неделю</h2><button type="button" class="overview-text-link" data-goto="calendar">Открыть календарь ↗</button></div>
+  <div id="overviewUpcomingEvents" class="overview-week-list"><p class="muted small">Загружаем события…</p></div>
+ </section>
+ <section class="quick-capture">
+  <h3>БЫСТРЫЙ ЗАХВАТ</h3>
+  <form id="quickCaptureForm">
+   <input type="text" id="quickCaptureInput" placeholder="Что нужно сделать, записать или потратить?" maxlength="200" required>
+   <select id="quickCaptureType">
+    <option value="task">Задача на сегодня</option>
+    <option value="idea">Идея / Заметка</option>
+    <option value="event">Событие в календарь</option>
     <option value="expense">Расход</option>
    </select>
-   <button class="btn primary" type="submit">＋ Добавить</button>
-  </div>
- </form>
+   <button type="submit" class="btn primary">Добавить</button>
+  </form>
  </section>
- </section>
- <div class="smart-collapsible-grid">
-  <details class="collapsible-block"><summary>Колесо жизни ↗</summary><div class="collapsible-content"><p>Оценки сфер и история изменений находятся в разделе «Колесо жизни».</p><button class="btn" type="button" data-goto="map">Перейти в раздел →</button></div></details>
-  <details class="collapsible-block collapsed-section"><summary>Цели по сферам (Mind Map) ↗</summary><div class="collapsible-content collapsed-content"><p>Полная карта целей, задач и желаний — в разделе <a href="#" data-goto="map">Mind Map</a>.</p></div></details>
-  <details class="collapsible-block"><summary>Финансы ↗</summary><div class="collapsible-content"><p>Баланс, операции и накопления доступны только в финансовом разделе.</p><button class="btn" type="button" data-goto="finance">Перейти в раздел →</button></div></details>
-  <details class="collapsible-block"><summary>Дневник ↗</summary><div class="collapsible-content"><p>Записи, настроение и самочувствие — в личном дневнике.</p><button class="btn" type="button" data-goto="journal">Перейти в раздел →</button></div></details>
+ <div class="smart-collapsible-grid overview-shortcuts">
+  <button type="button" class="overview-shortcut" data-goto="map"><b>Колесо жизни ↗</b><span>Перейти в раздел</span></button>
+  <button type="button" class="overview-shortcut" data-goto="map"><b>Главные цели ↗</b><span>Перейти в раздел</span></button>
+  <button type="button" class="overview-shortcut" data-goto="finance"><b>Финансы ↗</b><span>Перейти в раздел</span></button>
+  <button type="button" class="overview-shortcut" data-goto="journal"><b>Дневник ↗</b><span>Перейти в раздел</span></button>
  </div>
 </section>
 <section class="page" id="page-map">
