@@ -1625,7 +1625,10 @@ let activeEventTaskRef='',activeEventTrigger=null,editingEventIndex=null;
 function openEventDetail(index){
  const event=state.events?.[index];if(!event)return;
  activeEventTrigger=document.querySelector('[data-open-event="'+index+'"]');
- const modal=document.getElementById('eventDetailModal');if(modal.parentElement!==document.body)document.body.appendChild(modal);
+ const modal=document.getElementById('eventDetailModal');
+ const sectionDialog=document.getElementById('sectionModal'),sectionContent=document.getElementById('sectionModalContent');
+ if(sectionDialog?.open&&sectionContent){if(modal.parentElement!==sectionContent)sectionContent.appendChild(modal)}
+ else if(modal.parentElement!==document.body)document.body.appendChild(modal);
  document.getElementById('eventDetailTitle').textContent=event.title||'Событие';
  const startValue=event.start||event.date||event.startDate||'',endValue=event.end||event.endDate||'';
  const startDate=smartItemDate(startValue),endDate=smartItemDate(endValue),allDay=!!event.allDay||!String(startValue).includes('T');
