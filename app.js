@@ -376,8 +376,12 @@ const overviewHome=document.getElementById('page-overview');
 const overviewEvents=overviewHome?.querySelector('.overview-week-card');
 const overviewFocus=overviewHome?.querySelector('#smartFocusBlock');
 if(overviewEvents&&overviewFocus)overviewHome.insertBefore(overviewEvents,overviewFocus);
-const profileActions=document.querySelector('#headerProfileDialog .header-dialog-actions');
-['exportBtn','importBtn'].forEach(id=>{const button=document.getElementById(id);if(button&&profileActions){button.classList.add('profile-data-action');profileActions.prepend(button)}});
+const aboutHead=document.querySelector('#page-about .page-head');
+if(aboutHead){
+ const dataActions=document.createElement('div');dataActions.className='about-data-actions';dataActions.setAttribute('aria-label','Управление данными');
+ ['exportBtn','importBtn'].forEach(id=>{const button=document.getElementById(id);if(button){button.classList.add('profile-data-action');dataActions.appendChild(button)}});
+ aboutHead.appendChild(dataActions);
+}
 document.querySelectorAll('[data-map-tab-open]').forEach(button=>button.addEventListener('click',()=>setTimeout(()=>activateMapTab(button.dataset.mapTabOpen),0)));
 
 
@@ -2746,11 +2750,8 @@ const headerExpenseDialog=document.getElementById('headerExpenseDialog');
 const headerProfileDialog=document.getElementById('headerProfileDialog');
 const headerProfileSummary=document.getElementById('headerProfileSummary');
 document.getElementById('headerProfileBtn')?.addEventListener('click',()=>{
- if(!headerProfileDialog)return;
- const about=state.about||{},profileFields=[['careerProfile','Профессиональный путь'],['careerSkills','Навыки и инструменты'],['valuesCore','Мои ценности'],['visionYear','Ориентир на этот год']];
- const filled=profileFields.filter(([key])=>String(about[key]||'').trim());
- if(headerProfileSummary)headerProfileSummary.innerHTML=filled.length?filled.map(([key,label])=>'<section class="header-profile-field"><b>'+esc(label)+'</b><p>'+esc(String(about[key]).trim())+'</p></section>').join(''):'<p class="header-profile-empty">Профиль пока не заполнен. Можно добавить опыт, навыки, ценности и личные ориентиры в разделе «Обо мне».</p>';
- headerProfileDialog.showModal();
+ if(headerProfileDialog?.open)headerProfileDialog.close();
+ goto('about');
 });
 document.getElementById('headerProfileOpenAbout')?.addEventListener('click',()=>{
  headerProfileDialog?.close();goto('about');
