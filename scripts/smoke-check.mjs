@@ -33,6 +33,8 @@ for (const id of ['page-overview','page-tasks','page-calendar','page-finance','p
   assert.ok(html.includes('id="' + id + '"'), 'Required page missing: ' + id);
 }
 for (const id of ['smartTodayDate','smartWeatherTemp','smartMoonPhase','smartFocusList','overviewWeekList']) assert.ok(html.includes('id="' + id + '"'), 'Compact overview control missing: ' + id);
+assert.ok(js.includes('＋ Добавить цель</button>') && !js.includes('Активных целей пока нет') && !js.includes('Архив и завершённые цели') && !js.includes('Статистика и история сферы'), 'Life areas must render compact cards without the legacy empty feed, archive, or history blocks');
+assert.ok(css.includes('.life-map-areas{') && css.includes('grid-template-columns:repeat(4,minmax(0,1fr))'), 'Life areas must use a four-column compact grid on desktop');
 assert.ok(js.includes('function renderLifeNavigatorSummary()'), 'Life navigator summary renderer missing');
 assert.ok(!html.includes('legacy-onboardingStart') && !html.includes('legacy-smartFocusBlock'), 'Legacy onboarding and focus markup must not remain in the DOM');
 assert.ok(html.includes('id="healthPracticeForm"') && js.includes('function renderHealthPractices(host)'), 'User-managed health practices are missing');
@@ -82,8 +84,8 @@ assert.ok(js.includes('window.lifeSpaceActions.deleteGoal=deleteGoalWithConfirma
 assert.ok(js.includes('function populateFinanceYearOptions(selectedYear)') && js.includes('state.transactions||[]).forEach(t=>{const year=String(t.date||\'\').slice(0,4)'), 'Finance year selector must include the current year and saved transaction years');
 assert.ok(css.includes('.task-hub-row') && css.includes('@media(max-width:620px)'), 'Responsive task hub styles missing');
 assert.ok(css.includes('.sidebar{display:none!important}') && css.includes('.page{display:block!important;visibility:visible!important;'), 'Single-page dashboard must hide the sidebar and display all sections in one scroll flow');
-assert.ok(html.includes('<script src="app.js?v=life-20261202-42" defer></script>'), 'Versioned app script must load after document parsing');
-assert.ok(html.includes('href="style.css?v=life-20261202-36"'), 'Stylesheet URL must be versioned to avoid stale browser caches');
+assert.ok(html.includes('<script src="app.js?v=life-20261202-43" defer></script>'), 'Versioned app script must load after document parsing');
+assert.ok(html.includes('href="style.css?v=life-20261202-43"'), 'Stylesheet URL must be versioned to avoid stale browser caches');
 assert.ok(serviceWorker.includes("const CACHE_NAME = 'life-os-v43'"), 'Service worker cache version must change when app assets change');
 assert.equal(manifest.short_name, 'Навигатор', 'PWA manifest must use the Russian app name');
 assert.equal(manifest.theme_color, '#f8f3ed', 'PWA theme color must match the app');
