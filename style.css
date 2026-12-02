@@ -2010,8 +2010,6 @@ main{min-width:0!important}
 .topbar{align-items:center;gap:12px;flex-wrap:wrap}
 .crumb{display:none!important}
 .top-actions .profile-data-action{display:none!important}
-#page-overview .compact-quick-capture,#page-overview .overview-shortcuts{display:none!important}
-#page-overview #legacy-smartFocusBlock{display:none!important}
 #page-overview .overview-week-card{margin-bottom:18px}
 #page-overview .compact-focus{margin-bottom:18px}
 #page-overview .dashboard-summary-grid{margin-top:0}
@@ -2042,3 +2040,21 @@ main>.content>.page:not(#page-overview){display:none!important}
 .event-detail-dialog[open]{display:flex}
 .event-detail-dialog::backdrop{background:#332b3277}
 .event-detail-dialog .event-detail-modal{width:min(620px,100%);max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box;margin:auto}
+
+/* Compact home accordions */
+.overview-accordion{padding:0;overflow:hidden}
+.overview-accordion-summary{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px 20px;cursor:pointer;list-style:none}
+.overview-accordion-summary::-webkit-details-marker{display:none}
+.overview-accordion-summary>span:first-child{display:grid;gap:5px;min-width:0}
+.overview-accordion-summary strong{font-size:16px;line-height:1.35;font-weight:750;color:var(--ink)}
+.overview-accordion-summary small{font-size:11px;color:var(--muted);line-height:1.45}
+.overview-accordion-hint{flex:0 0 auto;color:var(--muted);font-size:11px;font-weight:650}
+.overview-accordion[open]>.overview-accordion-summary .overview-accordion-hint{font-size:0}
+.overview-accordion[open]>.overview-accordion-summary .overview-accordion-hint:after{content:"Свернуть";font-size:11px}
+.overview-accordion-body{padding:0 20px 18px}
+.overview-accordion-body>.card-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.overview-accordion-body .smart-focus-list{margin-top:0}
+#page-overview .overview-week-card{margin-top:0;margin-bottom:14px}
+#page-overview .compact-focus{margin-top:0;margin-bottom:18px}
+#page-overview .dashboard-summary-grid{margin-top:0}
+@media(max-width:620px){.overview-accordion-summary{padding:14px}.overview-accordion-body{padding:0 14px 14px}.overview-accordion-summary strong{font-size:14px}.overview-accordion-body>.card-title{align-items:flex-start;flex-wrap:wrap}}
