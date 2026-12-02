@@ -1575,3 +1575,16 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
 .mind-add-task{justify-self:start;border:0;background:transparent;color:#987276;padding:5px 0;font-size:10px;font-weight:750}
 @media(max-width:850px){.mind-map-branches{grid-template-columns:1fr}}
 @media(max-width:620px){.mind-map-intro{display:grid}.mind-map-intro>span{justify-self:start}.map-section-tabs button{flex:1;padding:10px 8px}}
+
+
+/* Home dashboard: upcoming week */
+.overview-week-card{margin-top:16px}
+.overview-week-list{display:grid;gap:8px}
+.overview-week-item{display:grid;grid-template-columns:112px minmax(0,1fr);gap:13px;align-items:start;padding:12px 13px;border:1px solid var(--line);border-radius:11px;background:var(--paper)}
+.overview-week-date{display:grid;gap:4px}
+.overview-week-date b{font-size:11px;color:#946d74}
+.overview-week-date small,.overview-week-copy small{font-size:10px;color:var(--muted);line-height:1.45}
+.overview-week-copy{display:grid;gap:4px;min-width:0}
+.overview-week-copy b{font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.overview-week-empty{padding:18px;border:1px dashed var(--line);border-radius:11px;color:var(--muted);font-size:11px;line-height:1.55}
+@media(max-width:620px){.overview-week-item{grid-template-columns:84px minmax(0,1fr);gap:9px;padding:10px}.overview-week-card .card-title{align-items:flex-start}.overview-week-card .card-title .btn{font-size:9px;padding:7px}}
