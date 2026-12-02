@@ -18,13 +18,14 @@ for (const id of ['page-overview','page-tasks','page-calendar','page-finance','p
 }
 for (const id of ['lifeNavigatorTitle','lifeNavStats','lifeNavTaskCount','lifeNavEventCount','lifeNavGoalCount']) assert.ok(html.includes('id="' + id + '"'), 'Life navigator summary missing: ' + id);
 assert.ok(js.includes('function renderLifeNavigatorSummary()'), 'Life navigator summary renderer missing');
-for (const id of ['taskHubForm','taskHubInput','taskHubList','taskHubSearch','taskHubSummary']) {
+for (const id of ['taskHubForm','taskHubInput','taskHubDueDate','taskHubPriority','taskHubList','taskHubSearch','taskHubSummary']) {
   assert.ok(html.includes('id="' + id + '"'), 'Task hub control missing: ' + id);
 }
-for (const token of ['function collectTaskHubItems()', 'function renderTasks()', "taskHubFilter='active'", "renderTasks();renderOverview()"]) {
+for (const token of ['function collectTaskHubItems()', 'function formatTaskDueDate(', 'function renderTasks()', "taskHubFilter='active'", "renderTasks();renderOverview()", "items.slice(0,3)"]) {
   assert.ok(js.includes(token), 'Task hub implementation missing: ' + token);
 }
 assert.ok(js.includes("document.getElementById('taskHubList')?.addEventListener('change'"), 'Task completion handler missing');
+assert.ok(html.includes('data-goto="tasks"'), 'Overview needs a direct link to the complete task list');
 assert.ok(js.includes("source:'project'") && js.includes('nextStepDoneFor'), 'Project next steps are not integrated into the task hub');
 assert.ok(css.includes('.task-hub-row') && css.includes('@media(max-width:620px)'), 'Responsive task hub styles missing');
 assert.ok(html.includes('<script src="app.js" defer></script>'), 'App script must load after document parsing');
