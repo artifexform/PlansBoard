@@ -289,6 +289,7 @@ document.getElementById('genealogyFamilyContent')?.addEventListener('click',even
  if(save())toast('Информация о родственнике сохранена');
 });
 document.getElementById('genealogyHealthReveal')?.addEventListener('click',()=>{genealogyHealthRevealed=!genealogyHealthRevealed;renderGenealogy()});
+document.getElementById('quickAdd')?.addEventListener('click',()=>{goto('overview');const input=document.getElementById('quickCaptureInput');if(input){input.scrollIntoView({behavior:'smooth',block:'center'});input.focus()}});
 document.getElementById('quickCaptureForm')?.addEventListener('submit', e => {
  e.preventDefault();
  const input = document.getElementById('quickCaptureInput');
@@ -1077,7 +1078,7 @@ function renderMindMap(){
  const host=document.getElementById('mindMapBranches');if(!host)return;
  state.uiSettings ||= {};
  state.uiSettings.expandedMindGoals=Array.isArray(state.uiSettings.expandedMindGoals)?state.uiSettings.expandedMindGoals:[];
- const active=(state.branches||[]).filter(branch=>!branch.archived);
+ const active=(state.branches||[]).filter(branch=>!branch.archived&&!lifeBranchCompleted(branch));
  const count=document.getElementById('mindMapCount');if(count)count.textContent=active.length+' активных '+(active.length===1?'цель':active.length>=2&&active.length<=4?'цели':'целей');
  host.innerHTML=LIFE_AREAS.map(area=>{
   const goals=active.filter(branch=>areaForBranch(branch)===area.id);
