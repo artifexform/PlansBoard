@@ -328,6 +328,8 @@ try {
   await restoreGoal.waitFor({ state: 'visible' });
   await restoreGoal.click();
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').branches?.some(goal => goal.id === 'test-goal' && goal.archived === false));
+  const archiveRollback = await page.evaluate(() => { const original = window.setLocalStorageSafely; window.setLocalStorageSafely = () => { throw new Error('Simulated storage failure'); }; const result = setGoalArchived('test-goal', true); window.setLocalStorageSafely = original; return { result, archived: state.branches.find(goal => goal.id === 'test-goal')?.archived }; });
+  if (archiveRollback.result !== false || archiveRollback.archived !== false) throw new Error('Goal archive state must roll back when local storage saving fails');
   await page.locator('.sidebar-navigation .nav button[data-page="map"]').click();
   await page.locator('[data-map-tab="wheel"]').click();
   await page.locator('#wheelPanel').waitFor({ state: 'visible' });
