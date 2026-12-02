@@ -377,7 +377,7 @@ const overviewEvents=overviewHome?.querySelector('.overview-week-card');
 const overviewFocus=overviewHome?.querySelector('#smartFocusBlock');
 if(overviewEvents&&overviewFocus)overviewHome.insertBefore(overviewEvents,overviewFocus);
 const profileActions=document.querySelector('#headerProfileDialog .header-dialog-actions');
-['quickAdd','exportBtn','importBtn'].forEach(id=>{const button=document.getElementById(id);if(button&&profileActions){button.classList.add('profile-data-action');profileActions.prepend(button)}});
+['exportBtn','importBtn'].forEach(id=>{const button=document.getElementById(id);if(button&&profileActions){button.classList.add('profile-data-action');profileActions.prepend(button)}});
 document.querySelectorAll('[data-map-tab-open]').forEach(button=>button.addEventListener('click',()=>setTimeout(()=>activateMapTab(button.dataset.mapTabOpen),0)));
 
 
@@ -397,7 +397,7 @@ document.getElementById('genealogyFamilyContent')?.addEventListener('click',even
  if(save())toast('Информация о родственнике сохранена');
 });
 document.getElementById('genealogyHealthReveal')?.addEventListener('click',()=>{genealogyHealthRevealed=!genealogyHealthRevealed;renderGenealogy()});
-document.getElementById('quickAdd')?.addEventListener('click',()=>{goto('overview');const input=document.getElementById('quickCaptureInput');if(input){input.scrollIntoView({behavior:'smooth',block:'center'});input.focus()}});
+document.getElementById('quickAdd')?.addEventListener('click',()=>{goto('overview');const capture=document.querySelector('#page-overview .compact-quick-capture');capture?.classList.toggle('quick-capture-open');const input=document.getElementById('quickCaptureInput');if(capture?.classList.contains('quick-capture-open')&&input){input.scrollIntoView({behavior:'smooth',block:'center'});input.focus()}});
 document.getElementById('quickCaptureForm')?.addEventListener('submit', e => {
  e.preventDefault();
  const input = document.getElementById('quickCaptureInput');
