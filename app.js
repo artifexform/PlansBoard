@@ -324,6 +324,8 @@ function openSectionModal(p,target){
  const content=document.getElementById('sectionModalContent');
  const title=document.getElementById('sectionModalTitle');
  if(!dialog||!content||!target)return;
+ const profileDialog=document.getElementById('headerProfileDialog');
+ if(profileDialog?.open)profileDialog.close();
  if(dialog.open)closeSectionModal();else restoreSectionModalPage();
  sectionModalPage=target;
  sectionModalPlaceholder=document.createComment('section modal placeholder');
