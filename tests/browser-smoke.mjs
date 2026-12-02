@@ -242,6 +242,31 @@ try {
   if (!(await timedAgendaRow.textContent()).includes('15:00')) throw new Error('Edited timed events should show the updated start time in the weekly agenda');
   const allDayAgendaRow = page.locator('#overviewWeekList .overview-week-item').filter({ hasText: allDayEvent });
   await allDayAgendaRow.waitFor({ state: 'visible' });
+
+  // Regression: a calendar event must keep its task relationship when the goal is archived.
+  await page.evaluate(() => {
+    const goal = state.branches.find(item => item.id === 'test-goal');
+    goal.archived = true;
+    save();
+  });
+  await page.locator('.sidebar-navigation .nav button[data-page="calendar"]').click();
+  const linkedArchivedRow = page.locator('.calendar-event-row').filter({ hasText: allDayEvent });
+  await linkedArchivedRow.locator('.calendar-event-open').click();
+  await page.locator('#eventDetailEdit').click();
+  const archivedRelationOption = page.locator('#eventRelatedTask option').filter({ hasText: 'вне активного списка' });
+  await archivedRelationOption.waitFor({ state: 'visible' });
+  if (await page.locator('#eventRelatedTask').inputValue() !== linkedEventRecord.relatedTaskRef) throw new Error('Editing should keep the selected archived task relation');
+  await page.locator('#eventDetail').fill('Изменено при архивированной связанной цели');
+  await page.locator('#eventFormSubmit').click();
+  await page.waitForFunction(ref => {
+    const item = (JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').events || []).find(event => event.relatedTaskRef === ref);
+    return item?.detail === 'Изменено при архивированной связанной цели' && item.relatedGoalId === 'test-goal' && item.relatedTaskTitle === 'Этап цели';
+  }, linkedEventRecord.relatedTaskRef);
+  await page.evaluate(() => {
+    const goal = state.branches.find(item => item.id === 'test-goal');
+    goal.archived = false;
+    save();
+  });
   if (!(await allDayAgendaRow.textContent()).includes('Завтра')) throw new Error('Date-only events must remain on the selected local calendar date');
 
   await page.locator('.sidebar-navigation .nav button[data-page="map"]').click();
