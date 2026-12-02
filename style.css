@@ -1722,3 +1722,9 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
 .life-workflow>i{align-self:center;color:#b29a7a;font-style:normal;font-size:13px}
 @media(max-width:850px){.life-workflow{gap:5px;padding:9px}.life-workflow>div{grid-template-columns:18px minmax(0,1fr);gap:2px 4px}.life-workflow>div small{width:18px;height:18px}.life-workflow>div b{font-size:9px}.life-workflow>div span{font-size:7px}}
 @media(max-width:620px){.life-workflow{display:grid;grid-template-columns:1fr;gap:5px}.life-workflow>i{display:none}.life-workflow>div{grid-template-columns:22px minmax(0,1fr);padding:4px 2px}.life-workflow>div small{width:20px;height:20px}.life-workflow>div span{font-size:9px}}
+
+.life-overview-feed-details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.life-overview-feed-details>summary{cursor:pointer;color:#8f716d;font-size:12px;font-weight:700;list-style-position:inside;padding:5px 0}
+.life-overview-feed-details[open]>summary{margin-bottom:4px}
+.life-overview-dashboard .life-overview-heading .btn{flex:none}
+@media(max-width:620px){.life-overview-dashboard .life-overview-heading h2{font-size:22px}.life-overview-totals{gap:7px}.life-overview-total{padding:9px}.life-overview-total b{font-size:19px}}
