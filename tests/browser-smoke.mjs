@@ -262,6 +262,11 @@ try {
   });
   await goalCard.getByText('Завершена').waitFor({ state: 'visible' });
   if ((await page.locator('#lifeNavGoalCount').textContent()).trim() !== '0') throw new Error('Completed goal should no longer count as active');
+  await page.locator('#homeLogo').click();
+  await page.locator('[data-goto="archive"]').click();
+  await page.locator('#archiveGoalsList').getByText('Проверочная цель').waitFor({ state: 'visible' });
+  await page.locator('#archiveList').getByText('Этап цели').waitFor({ state: 'visible' });
+  await page.locator('.sidebar-navigation .nav button[data-page="map"]').click();
   await page.locator('[data-map-tab="wheel"]').click();
   await page.locator('#wheelPanel').waitFor({ state: 'visible' });
   await page.locator('.sidebar-navigation .nav button[data-page="journal"]').click();
