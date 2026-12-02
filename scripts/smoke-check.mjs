@@ -23,6 +23,7 @@ for (const token of ['function collectTaskHubItems()', 'function renderTasks()',
   assert.ok(js.includes(token), 'Task hub implementation missing: ' + token);
 }
 assert.ok(js.includes("document.getElementById('taskHubList')?.addEventListener('change'"), 'Task completion handler missing');
+assert.ok(js.includes("source:'project'") && js.includes('nextStepDoneFor'), 'Project next steps are not integrated into the task hub');
 assert.ok(css.includes('.task-hub-row') && css.includes('@media(max-width:620px)'), 'Responsive task hub styles missing');
 assert.ok(html.includes('<script src="app.js" defer></script>'), 'App script must load after document parsing');
 assert.ok(html.includes('id="overviewWeekList"') && js.includes('function renderWeekAgenda()'), 'Seven-day agenda is missing');
