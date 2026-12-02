@@ -316,6 +316,10 @@ try {
   await page.locator('#wheelPanel').waitFor({ state: 'visible' });
   await page.locator('.sidebar-navigation .nav button[data-page="journal"]').click();
   await page.locator('#page-journal').waitFor({ state: 'visible' });
+  const newestJournalText = `Проверка порядка дневника ${Date.now()}`;
+  await page.locator('#journalInput').fill(newestJournalText);
+  await page.locator('#saveJournal').click();
+  await page.waitForFunction(text => document.querySelector('#journalList .journal-entry p')?.textContent === text, newestJournalText);
   await page.locator('#sphereList [data-sphere-pick="health"][data-score="8"]').click();
   await page.waitForFunction(() => {
     const state = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}');
