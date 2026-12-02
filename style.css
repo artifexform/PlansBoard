@@ -1645,3 +1645,10 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:620px){.task-hub-form{grid-template-columns:1fr 1fr}.task-hub-form>input,.task-hub-form>button{grid-column:1/-1}.task-hub-meta{min-width:84px}.task-hub-row{align-items:flex-start}.task-hub-state{display:none}}
 
 .local-data-note{margin:8px 0 16px;padding:10px 12px;border-left:3px solid var(--gold);background:var(--paper);color:var(--muted);font-size:10px;line-height:1.55;border-radius:0 9px 9px 0}
+
+.task-hub-edit{margin-top:5px;text-align:left}
+.task-hub-edit summary{cursor:pointer;color:#987276;font-size:9px;font-weight:750;list-style:none}
+.task-hub-edit summary::-webkit-details-marker{display:none}
+.task-hub-edit-fields{display:grid;gap:7px;min-width:170px;margin-top:7px;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.task-hub-edit-fields label{display:grid;gap:3px;color:var(--muted);font-size:9px}
+.task-hub-edit-fields input,.task-hub-edit-fields select{width:100%;min-width:0;padding:6px;border:1px solid var(--line);border-radius:7px;background:white;color:var(--ink);font:inherit}
