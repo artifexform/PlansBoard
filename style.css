@@ -1841,3 +1841,8 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
   .nav .ico img { width: 17px; height: 17px; object-fit: contain; }
   .topbar { top: 0 !important; }
 }
+
+/* Calendar event detail: keep long notes usable on short screens. */
+.event-detail-modal{max-height:min(85vh,760px);max-height:min(85dvh,760px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.event-detail-backdrop{overflow-y:auto}
+@media(max-width:600px){.event-detail-backdrop{align-items:flex-start;padding:12px}.event-detail-modal{width:100%;padding:22px 18px;border-radius:18px;max-height:calc(100dvh - 24px)}}
