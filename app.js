@@ -294,6 +294,15 @@ function handleQuickCapture(text,type){
   });
   return true;
  }
+ if(type==='journal'){
+  goto('journal');
+  requestAnimationFrame(()=>{
+   const journalInput=document.getElementById('journalInput');
+   if(journalInput){journalInput.value=value;journalInput.focus()}
+   toast('Текст перенесён в дневник. Добавь состояние и сохрани запись');
+  });
+  return true;
+ }
  const now=Date.now(),date=localISODate();
  let collection,item;
  if(type==='task'){
@@ -304,14 +313,6 @@ function handleQuickCapture(text,type){
   state.notes ||= [];
   collection=state.notes;
   item={id:'in'+now,text:value,type:'idea',date,createdAt:now};
- }else if(type==='journal'||(type==='event'&&isDiaryOnlyEventTitle(value))){
-  goto('journal');
-  requestAnimationFrame(()=>{
-   const journalInput=document.getElementById('journalInput');
-   if(journalInput){journalInput.value=value;journalInput.focus()}
-   toast('Текст перенесён в дневник. Добавь состояние и сохрани запись.');
-  });
-  return true;
  }else if(type==='event'){
   resetCalendarEventForm();
   goto('calendar');
