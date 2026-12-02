@@ -182,7 +182,21 @@ try {
   await page.locator('#headerQuickExpenseAmount').fill('42');
   await page.locator('#headerQuickExpenseComment').fill(quickHeaderExpense);
   await page.locator('#headerQuickExpenseForm button[type="submit"]').click();
-  await page.waitForFunction(comment => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').transactions?.some(item => item.type === 'expense' && item.amount === 42 && item.comment === comment), quickHeaderExpense);
+  try {
+    await page.waitForFunction(comment => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').transactions?.some(item => item.type === 'expense' && item.amount === 42 && item.comment === comment), quickHeaderExpense, { timeout: 8000 });
+  } catch (error) {
+    const debug = await page.evaluate(() => ({
+      stored: JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').transactions,
+      inMemory: state.transactions,
+      dialogOpen: document.getElementById('headerExpenseDialog')?.open,
+      amount: document.getElementById('headerQuickExpenseAmount')?.value,
+      date: document.getElementById('headerQuickExpenseDate')?.value,
+      category: document.getElementById('headerQuickExpenseCategory')?.value,
+      formValid: document.getElementById('headerQuickExpenseForm')?.checkValidity(),
+      saveStatus: document.getElementById('saveStatus')?.textContent
+    }));
+    throw new Error('Header expense persistence diagnostic: ' + JSON.stringify(debug) + ' pageErrors=' + errors.join(' | ') + ' cause=' + error.message);
+  }
 
   const quickCaptureIdea = `Проверка идеи ${Date.now()}`;
   await page.locator('#quickAdd').click();
