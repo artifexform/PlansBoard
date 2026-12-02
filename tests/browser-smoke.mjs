@@ -222,8 +222,11 @@ try {
   const migration = { type: 'LIFE_SPACE_FINANCE_MIGRATION_V1', financeConfig: { yearlyBalances: { '2026': { openingBalance: 1000, income: 2000, expense: 500 } }, legacy2026: { expenses: [{ category: 'Тестовая категория', months: Array(12).fill(1), total: 12 }], income: [] } } };
   await page.locator('#fileInput').setInputFiles({ name: 'finance-migration.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(migration)) });
   await page.waitForFunction(() => { const state = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}'); return state.financeConfig?.yearlyBalances?.['2026']?.income === 2000 && state.financeConfig?.legacy2026?.expenses?.[0]?.category === 'Тестовая категория' && state.about?.careerProfile === 'Сохранённый профиль'; });
-  page.once('dialog', dialog => dialog.dismiss());
+  const replacementDialogPromise = page.waitForEvent('dialog');
   await page.locator('#fileInput').setInputFiles({ name: 'replacement-backup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ branches: [] })) });
+  const replacementDialog = await replacementDialogPromise;
+  if (replacementDialog.type() !== 'confirm' || !replacementDialog.message().includes('Полный импорт заменит')) throw new Error('Full backup import must explain that current records will be replaced');
+  await replacementDialog.dismiss();
   await page.waitForFunction(title => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').quickTasks?.some(item => item.title === title), datedTask);
   await page.locator('.sidebar-navigation .nav button[data-page="finance"]').click();
   const downloadPromise = page.waitForEvent('download');
