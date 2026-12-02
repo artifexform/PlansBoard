@@ -32,6 +32,8 @@ assert.ok(js.includes('function financeHistoryFromState()') && js.includes('fina
 assert.ok(css.includes('.task-hub-row') && css.includes('@media(max-width:620px)'), 'Responsive task hub styles missing');
 assert.ok(html.includes('<script src="app.js" defer></script>'), 'App script must load after document parsing');
 assert.ok(html.includes('id="overviewWeekList"') && js.includes('function renderWeekAgenda()'), 'Seven-day agenda is missing');
+assert.ok(html.includes('id="eventAllDay"') && js.includes('function syncCalendarAllDay()'), 'All-day calendar events are missing');
+assert.ok(js.includes("String(raw).slice(11,16)"), 'Timed event labels are not extracted correctly');
 for (const id of ['wheelPanel','mindMapPanel','mindMapBranches']) {
   assert.ok(html.includes('id="' + id + '"'), 'Mind map / wheel control missing: ' + id);
 }
