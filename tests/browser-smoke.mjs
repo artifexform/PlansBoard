@@ -1,7 +1,8 @@
 import { chromium } from 'playwright';
 
 const browser = await chromium.launch({ headless: true });
-const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, timezoneId: 'America/Los_Angeles' });
+const localDate = (offset = 0) => { const date = new Date(); date.setDate(date.getDate() + offset); return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-'); };
 const page = await context.newPage();
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
@@ -100,7 +101,7 @@ try {
   await page.locator('.sidebar-navigation .nav button[data-page="tasks"]').click();
   await page.locator('#page-tasks').waitFor({ state: 'visible' });
   const datedTask = 'Проверка срока и приоритета';
-  const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  const tomorrow = localDate(1);
   await page.locator('#taskHubInput').fill(datedTask);
   await page.locator('#taskHubDueDate').fill(tomorrow);
   await page.locator('#taskHubPriority').selectOption('urgent');
@@ -109,7 +110,7 @@ try {
   const datedRow = page.locator('.task-hub-row').filter({ hasText: datedTask });
   if ((await datedRow.locator('.task-hub-priority').textContent()).trim() !== 'Срочно') throw new Error('Task priority is not shown in the task list');
   await datedRow.locator('.task-hub-edit summary').click();
-  const revisedDate = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
+  const revisedDate = localDate(2);
   await datedRow.locator('[data-task-field="dueDate"]').fill(revisedDate);
   await page.waitForFunction(({title,date}) => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').quickTasks?.some(item => item.title === title && item.dueDate === date), {title: datedTask, date: revisedDate});
   await datedRow.locator('.task-hub-edit summary').click();
@@ -133,7 +134,7 @@ try {
   });
 
   await page.locator('.sidebar-navigation .nav button[data-page="calendar"]').click();
-  const calendarDate = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  const calendarDate = localDate(1);
   const allDayEvent = 'Проверка события на весь день';
   await page.locator('#eventAllDay').check();
   await page.locator('#eventTitle').fill(allDayEvent);
@@ -150,6 +151,9 @@ try {
   const timedAgendaRow = page.locator('#overviewWeekList .overview-week-item').filter({ hasText: timedEvent });
   await timedAgendaRow.waitFor({ state: 'visible' });
   if (!(await timedAgendaRow.textContent()).includes('14:30')) throw new Error('Timed events should show their start time in the weekly agenda');
+  const allDayAgendaRow = page.locator('#overviewWeekList .overview-week-item').filter({ hasText: allDayEvent });
+  await allDayAgendaRow.waitFor({ state: 'visible' });
+  if (!(await allDayAgendaRow.textContent()).includes('Завтра')) throw new Error('Date-only events must remain on the selected local calendar date');
 
   await page.locator('.sidebar-navigation .nav button[data-page="map"]').click();
   await page.locator('[data-map-tab="mindmap"]').click();
@@ -195,6 +199,14 @@ try {
   const migration = { type: 'LIFE_SPACE_FINANCE_MIGRATION_V1', financeConfig: { yearlyBalances: { '2026': { openingBalance: 1000, income: 2000, expense: 500 } }, legacy2026: { expenses: [{ category: 'Тестовая категория', months: Array(12).fill(1), total: 12 }], income: [] } } };
   await page.locator('#fileInput').setInputFiles({ name: 'finance-migration.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(migration)) });
   await page.waitForFunction(() => { const state = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}'); return state.financeConfig?.yearlyBalances?.['2026']?.income === 2000 && state.financeConfig?.legacy2026?.expenses?.[0]?.category === 'Тестовая категория' && state.about?.careerProfile === 'Сохранённый профиль'; });
+  await page.locator('.sidebar-navigation .nav button[data-page="finance"]').click();
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('#financeExport').click();
+  const download = await downloadPromise;
+  const stream = await download.createReadStream(), chunks = [];
+  for await (const chunk of stream) chunks.push(chunk);
+  const csvText = Buffer.concat(chunks).toString('utf8');
+  if (!csvText.startsWith('\\uFEFF') || !csvText.includes('\\n')) throw new Error('CSV export must include a BOM and real line breaks');
   if (!(await page.locator('#smartTodayEvent').textContent()).includes('В течение дня')) throw new Error('All-day events should not display as midnight events');
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.locator('#page-overview').waitFor({ state: 'visible' });
