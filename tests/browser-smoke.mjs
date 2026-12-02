@@ -331,6 +331,7 @@ try {
   await restoreGoal.click();
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').branches?.some(goal => goal.id === 'test-goal' && goal.archived === false));
   await page.locator('.sidebar-navigation .nav button[data-page="overview"]').click();
+  await page.locator('[data-goal-toggle="test-goal"]').click();
   await page.evaluate(() => { window.__originalStorageSetItem = Storage.prototype.setItem; Storage.prototype.setItem = function(key, value) { if (key === 'milana_life_space_v2') throw new DOMException('Simulated storage quota failure', 'QuotaExceededError'); return window.__originalStorageSetItem.call(this, key, value); }; });
   await page.locator('[data-goal-archive="test-goal"]').click();
   const archiveRollback = await page.evaluate(() => { Storage.prototype.setItem = window.__originalStorageSetItem; delete window.__originalStorageSetItem; return state.branches.find(goal => goal.id === 'test-goal')?.archived; });
