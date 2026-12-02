@@ -8,7 +8,7 @@ page.on('pageerror', error => errors.push(error.message));
 
 try {
   await page.addInitScript(() => {
-    localStorage.setItem('milana_life_space_v2', JSON.stringify({
+    if (!localStorage.getItem('milana_life_space_v2')) localStorage.setItem('milana_life_space_v2', JSON.stringify({
       branches: [],
       projects: { active: [{ id: 'test-project', name: 'Проверочный проект', nextStep: 'Проверить следующий шаг' }] }
     }));
@@ -113,6 +113,11 @@ try {
     return (state.events || []).some(item => item.title === title);
   }, event);
   await page.locator('#overviewWeekList').getByText(event).waitFor({ state: 'visible' });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('#page-overview').waitFor({ state: 'visible' });
+  await page.locator('#overviewWeekList').getByText(event).waitFor({ state: 'visible' });
+  const persisted = await page.evaluate(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}'));
+  if (!persisted.lifeNavigator?.city || !persisted.projects?.active?.[0]?.nextStepDone) throw new Error('Saved city or project task was not retained after reload');
 
   await page.setViewportSize({ width: 390, height: 844 });
   const mobile = await page.locator('.sidebar-navigation').evaluate(el => ({
@@ -126,7 +131,7 @@ try {
   }
 
   if (errors.length) throw new Error(`Browser errors: ${errors.join('\n')}`);
-  console.log('PASS: all navigation destinations, single active state, quick capture, unified task and project-step completion, separate wheel/mind-map tabs, mobile scrollable navigation; no uncaught browser errors.');
+  console.log('PASS: all navigation destinations, single active state, quick capture, unified task and project-step completion, separate wheel/mind-map tabs, seven-day agenda, reload persistence, mobile scrollable navigation; no uncaught browser errors.');
 } finally {
   await context.close();
   await browser.close();
