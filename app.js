@@ -1134,70 +1134,7 @@ function renderOverview(){
  renderSmartFocus();
  renderDashboardSummary();
  renderWeekAgenda();
-const goals=state.branches||[];
-let goalsEnriched=false;goals.forEach(branch=>{if(enrichGoal(branch))goalsEnriched=true});if(goalsEnriched)save();
-state.uiSettings ||= {};state.uiSettings.expandedGoalIds=Array.isArray(state.uiSettings.expandedGoalIds)?state.uiSettings.expandedGoalIds:[];
-const renderGoal=branch=>{
- const isOpen=state.uiSettings.expandedGoalIds.includes(branch.id);
- const units=branch.items.reduce((n,item)=>n+1+(item.subtasks||[]).length,0);
- const done=branch.items.reduce((n,item)=>n+(item.done?1:0)+(item.subtasks||[]).filter(x=>x.done).length,0);
- const progress=units?Math.round(done/units*100):0;
- return `<section class="goal-card">
-  <div class="goal-heading">
-   <span class="goal-heading-main"><button type="button" class="goal-title-link" data-goto="map" title="Открыть Mind Map"><span class="goal-title">${esc(cleanGoalTitle(branch.title))}</span></button><span class="goal-meta">${done} из ${units} шагов · ${progress}%</span><span class="goal-progress"><i style="width:${progress}%"></i></span></span>
-   <button type="button" class="goal-chevron-button" data-goal-toggle="${esc(branch.id)}" aria-expanded="${isOpen}" aria-label="Показать шаги"><span class="goal-chevron">⌄</span></button>
-  </div>
-  <div class="goal-task-list" data-goal-tasks="${esc(branch.id)}" ${isOpen?"":"hidden"}>
-   ${branch.items.length?branch.items.map((item,i)=>`<div class="goal-task-group">
-    <label class="goal-task ${item.done?'done':''}"><input type="checkbox" data-goal-task="${esc(branch.id)}:${i}" ${item.done?'checked':''}><span class="goal-task-copy"><b>${esc(item.title||'Новая задача')}</b>${item.note?`<small>${esc(item.note)}</small>`:''}</span><button type="button" class="goal-edit-task" data-task-edit="${esc(branch.id)}:${i}" aria-label="Изменить задачу">✎</button></label>
-    <div class="goal-subtasks">
-     ${(item.subtasks||[]).map((sub,si)=>`<label class="goal-subtask ${sub.done?'done':''}"><input type="checkbox" data-goal-subtask="${esc(branch.id)}:${i}:${si}" ${sub.done?'checked':''}><span>${esc(typeof sub==='string'?sub:sub.title||'Подзадача')}</span><button type="button" class="goal-edit-subtask" data-subtask-edit="${esc(branch.id)}:${i}:${si}" aria-label="Изменить подзадачу">✎</button></label>`).join('')}
-     <button type="button" class="goal-add-subtask" data-subtask-add="${esc(branch.id)}:${i}">＋ Добавить подзадачу</button>
-     <form class="goal-subtask-form" data-subtask-form="${esc(branch.id)}:${i}" hidden><input type="text" maxlength="180" placeholder="Название подзадачи" required><button type="submit">Добавить</button></form>
-    </div>
-   </div>`).join(''):'<div class="muted small">Пока нет задач. Добавь их в Mind Map.</div>'}
-   <div class="goal-management-actions">
-    ${branch.archived?'<button type="button" class="goal-restore-button" data-goal-restore="'+esc(branch.id)+'">Вернуть в активные</button>':'<button type="button" class="goal-archive-button" data-goal-archive="'+esc(branch.id)+'">Перенести в архив</button>'}
-    <button type="button" class="goal-delete-button" data-goal-delete="${esc(branch.id)}">Удалить цель</button>
-   </div>
-  </div>
- </section>`;
-};
-const isGoalCompleted=branch=>branch.items.length>0&&branch.items.every(item=>item.done&&(item.subtasks||[]).every(sub=>sub.done));
-const activeGoals=goals.filter(branch=>!branch.archived&&!isGoalCompleted(branch));
-const archivedGoals=goals.filter(branch=>!!branch.archived||isGoalCompleted(branch));
-const goalsPreview=document.getElementById('upcomingList');
-if(goalsPreview){
- goalsPreview.innerHTML=activeGoals.length?activeGoals.map(branch=>{
-  const items=Array.isArray(branch.items)?branch.items:[];
-  const units=items.reduce((n,item)=>n+1+(Array.isArray(item.subtasks)?item.subtasks.length:0),0);
-  const done=items.reduce((n,item)=>n+(item.done?1:0)+(Array.isArray(item.subtasks)?item.subtasks.filter(x=>typeof x==='object'&&x.done).length:0),0);
-  const pct=units?Math.round(done/units*100):0;
-  const taskMarkup=items.length?items.map((item,i)=>{
-   const subs=Array.isArray(item.subtasks)?item.subtasks:[];
-   return '<div class="goal-preview-task"><label><input type="checkbox" data-goal-task="'+esc(branch.id)+':'+i+'" '+(item.done?'checked':'')+'><span>'+esc(item.title||'Без названия')+'</span></label><button type="button" class="goal-edit-task" data-task-edit="'+esc(branch.id)+':'+i+'" aria-label="Изменить задачу">✎</button>'+
-    (item.note?'<small>'+esc(item.note)+'</small>':'')+
-    (subs.length?'<div class="goal-preview-subtasks">'+subs.map((sub,j)=>{
-      const subTitle=typeof sub==='string'?sub:(sub.title||'Подзадача');
-      return '<label><input type="checkbox" data-goal-subtask="'+esc(branch.id)+':'+i+':'+j+'" '+(typeof sub==='object'&&sub.done?'checked':'')+'><span>'+esc(subTitle)+'</span></label><button type="button" class="goal-edit-subtask" data-subtask-edit="'+esc(branch.id)+':'+i+':'+j+'" aria-label="Изменить подзадачу">✎</button>';
-    }).join('')+'</div>':'')+
-    '<button type="button" class="goal-add-subtask" data-subtask-add="'+esc(branch.id)+':'+i+'">＋ Добавить подзадачу</button><form class="goal-subtask-form" data-subtask-form="'+esc(branch.id)+':'+i+'" hidden><input type="text" maxlength="180" placeholder="Название подзадачи" required><button type="submit">Добавить</button></form></div>';
-  }).join(''):'<p class="muted small">Задачи пока не добавлены. Их можно записать в Mind Map.</p>';
-  return '<section class="goal-preview-item"><div class="goal-preview-top"><button type="button" class="goal-preview-name" data-goal-open="'+esc(branch.id)+'">'+esc(goalDisplayTitle(branch.title))+'</button><button type="button" class="goal-preview-toggle" data-goal-preview-toggle="'+esc(branch.id)+'" aria-expanded="false" aria-label="Показать шаги">⌄</button></div><div class="goal-preview-meta">'+done+' из '+units+' шагов · '+pct+'%</div><span class="goal-preview-progress"><i style="width:'+pct+'%"></i></span><div class="goal-preview-tasks" data-goal-preview-tasks="'+esc(branch.id)+'" hidden>'+taskMarkup+'</div></section>';
- }).join(''):'<span class="muted small">Пока нет активных целей. Добавь цель в разделе Mind Map.</span>';
 }
-document.getElementById('openAllGoals')?.addEventListener('click',()=>goto('map'));
-document.querySelectorAll('[data-goal-open]').forEach(btn=>btn.addEventListener('click',()=>goto('map')));
-document.querySelectorAll('[data-goal-preview-toggle]').forEach(btn=>btn.addEventListener('click',()=>{
- const panel=document.querySelector('[data-goal-preview-tasks="'+CSS.escape(btn.dataset.goalPreviewToggle)+'"]');
- if(!panel)return;panel.hidden=!panel.hidden;btn.setAttribute('aria-expanded',String(!panel.hidden));btn.classList.toggle('expanded',!panel.hidden);
-}));
-const goalsCountEl=document.getElementById('goalsCount');
-if(goalsCountEl)goalsCountEl.textContent=activeGoals.length+' активных целей';
-const priorityListEl=document.getElementById('priorityList');
-if(priorityListEl)priorityListEl.innerHTML=activeGoals.map(renderGoal).join('')+(archivedGoals.length?`<details class="goals-archive"><summary>Архив выполненных целей <span>${archivedGoals.length}</span></summary><div class="goals-archive-list">${archivedGoals.map(renderGoal).join('')}</div></details>`:'');
-const priorityAddRowEl=document.getElementById('priorityAddRow');
-if(priorityAddRowEl)priorityAddRowEl.innerHTML='';
 function setGoalArchived(goalId,archived){
  const branch=state.branches.find(b=>b.id===goalId);if(!branch)return false;
  const previous=!!branch.archived;branch.archived=!!archived;
