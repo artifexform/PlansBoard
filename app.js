@@ -802,6 +802,16 @@ function renderSmartFocus(){
    add(task,'branch',index,task.title||branch.title,tag,{branchId:branch.id,branchTitle:branch.title});
   });
  });
+ const projects=[...(state.projects?.active||[]),...(state.projects?.inDevelopment||[])];
+ projects.forEach(project=>{
+  const title=String(project.nextStep||'').trim();
+  const done=project.nextStepDone===true&&project.nextStepDoneFor===title;
+  if(!title||done)return;
+  const task={id:'project:'+project.id,title,done:false,dueDate:project.nextStepDueDate||'',priority:project.nextStepPriority||'important',isPinned:!!project.nextStepPinned};
+  if(task.dueDate&&task.dueDate>localISODate()&&!task.isPinned)return;
+  const tag=task.dueDate&&task.dueDate<localISODate()?'Просрочено':task.dueDate===localISODate()?'Срок сегодня':'Следующий шаг проекта';
+  add(task,'project',0,title,tag,{projectId:project.id,projectTitle:project.name});
+ });
  const host=document.getElementById('smartFocusList');if(!host)return;
  const priorityRank={urgent:0,important:1,normal:2};
  items.sort((a,b)=>{
@@ -810,9 +820,9 @@ function renderSmartFocus(){
  });
  const visible=items.slice(0,3),remaining=Math.max(0,items.length-visible.length);
  if(!visible.length){host.innerHTML='<div class="smart-focus-empty">На сегодня пока нет обязательных дел. Добавь задачу или закрепи важную из общего списка.</div>'}
- else host.innerHTML=visible.map((x,i)=>'<article class="smart-focus-item '+(x.tag==='Срок сегодня'||x.tag==='Просрочено'?'urgent':'')+(x.obj.isPinned?' pinned':'')+'"><input type="checkbox" data-smart-done="'+i+'" aria-label="Отметить выполненной задачу"><div class="smart-focus-task-copy"><b>'+esc(x.title)+'</b>'+(x.branchTitle?'<small>'+esc(x.branchTitle)+'</small>':'')+'<span class="smart-focus-tag '+(x.tag==='Срок сегодня'||x.tag==='Просрочено'?'urgent-tag':x.tag.startsWith('Стратегия')?'strategy-tag':'manual-tag')+'">'+esc(x.tag)+'</span></div><button type="button" class="smart-pin-button '+(x.obj.isPinned?'active':'')+'" data-smart-pin="'+i+'" aria-label="'+(x.obj.isPinned?'Открепить':'Закрепить')+'" title="'+(x.obj.isPinned?'Открепить':'Закрепить')+'">📌</button></article>').join('')+(remaining?'<div class="smart-focus-more">Ещё '+remaining+' дел — в общем списке задач</div>':'');
- host.querySelectorAll('[data-smart-done]').forEach(el=>el.addEventListener('change',()=>{const x=items[Number(el.dataset.smartDone)];if(!x)return;x.obj.done=true;save();renderSmartFocus()}));
- host.querySelectorAll('[data-smart-pin]').forEach(el=>el.addEventListener('click',()=>{const x=items[Number(el.dataset.smartPin)];if(!x)return;x.obj.isPinned=!x.obj.isPinned;save();renderSmartFocus()}));
+ else host.innerHTML=visible.map((x,i)=>'<article class="smart-focus-item '+(x.tag==='Срок сегодня'||x.tag==='Просрочено'?'urgent':'')+(x.obj.isPinned?' pinned':'')+'"><input type="checkbox" data-smart-done="'+i+'" aria-label="Отметить выполненной задачу"><div class="smart-focus-task-copy"><b>'+esc(x.title)+'</b>'+(x.branchTitle?'<small>'+esc(x.branchTitle)+'</small>':x.projectTitle?'<small>'+esc(x.projectTitle)+'</small>':'')+'<span class="smart-focus-tag '+(x.tag==='Срок сегодня'||x.tag==='Просрочено'?'urgent-tag':x.tag.startsWith('Стратегия')?'strategy-tag':'manual-tag')+'">'+esc(x.tag)+'</span></div><button type="button" class="smart-pin-button '+(x.obj.isPinned?'active':'')+'" data-smart-pin="'+i+'" aria-label="'+(x.obj.isPinned?'Открепить':'Закрепить')+'" title="'+(x.obj.isPinned?'Открепить':'Закрепить')+'">📌</button></article>').join('')+(remaining?'<div class="smart-focus-more">Ещё '+remaining+' дел — в общем списке задач</div>':'');
+ host.querySelectorAll('[data-smart-done]').forEach(el=>el.addEventListener('change',()=>{const x=items[Number(el.dataset.smartDone)];if(!x)return;if(x.source==='project'){const project=[...(state.projects?.active||[]),...(state.projects?.inDevelopment||[])].find(item=>item.id===x.projectId);if(project){project.nextStepDone=true;project.nextStepDoneFor=String(project.nextStep||'')}}else x.obj.done=true;save();renderSmartFocus()}));
+ host.querySelectorAll('[data-smart-pin]').forEach(el=>el.addEventListener('click',()=>{const x=items[Number(el.dataset.smartPin)];if(!x)return;if(x.source==='project'){const project=[...(state.projects?.active||[]),...(state.projects?.inDevelopment||[])].find(item=>item.id===x.projectId);if(project)project.nextStepPinned=!project.nextStepPinned}else x.obj.isPinned=!x.obj.isPinned;save();renderSmartFocus()}));
  const caption=document.getElementById('smartFocusCaption');if(caption)caption.textContent=visible.length+' главных дела'+(remaining?' из '+items.length:'')+' · события и встречи показаны отдельно в календаре';
 }
 
