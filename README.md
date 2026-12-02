@@ -36,7 +36,7 @@
 
 ## Проверки
 
-Локальный запуск проверок из корня репозитория: `npm install`, затем `node --check app.js`, `node scripts/smoke-check.mjs` и `npm run test:smoke`.
+Локальный запуск проверок из корня репозитория: `npm install`, затем `node --check app.js`, `node scripts/smoke-check.mjs` и `npm run test:smoke`. Браузерный сценарий также проверяет переходы между целью, проектом, задачей и связанным событием календаря.
 
 Для базовой проверки JavaScript и структуры приложения используется GitHub Actions:
 - node --check app.js
