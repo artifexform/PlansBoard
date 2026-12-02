@@ -19,11 +19,7 @@ document.addEventListener('click',function(event){
    item.hidden=!active;
   });
   try{localStorage.setItem('milana_life_space_view_v1',JSON.stringify({...JSON.parse(localStorage.getItem('milana_life_space_view_v1')||'{}'),aboutTab:id}))}catch(error){}
-  if(id==='genealogy'){
-   const modal=document.getElementById('sectionModal');
-   if(modal?.open)closeSectionModal();
-   if(typeof goto==='function')goto('genealogy');
-  }
+  
   return;
  }
  const genealogyButton=event.target.closest('#genealogyTabs button[data-genealogy-tab]');
