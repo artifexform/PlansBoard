@@ -2,7 +2,7 @@ import { chromium } from 'playwright';
 
 const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, timezoneId: 'America/Los_Angeles' });
-const localDate = (offset = 0) => { const date = new Date(); date.setDate(date.getDate() + offset); return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-'); };
+const localDate = async (offset = 0) => page.evaluate(days => { const date = new Date(); date.setDate(date.getDate() + days); return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-'); }, offset);
 const page = await context.newPage();
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
@@ -120,7 +120,7 @@ try {
   await page.locator('.sidebar-navigation .nav button[data-page="tasks"]').click();
   await page.locator('#page-tasks').waitFor({ state: 'visible' });
   const datedTask = 'Проверка срока и приоритета';
-  const tomorrow = localDate(1);
+  const tomorrow = await localDate(1);
   await page.locator('#taskHubInput').fill(datedTask);
   await page.locator('#taskHubDueDate').fill(tomorrow);
   await page.locator('#taskHubPriority').selectOption('urgent');
@@ -129,7 +129,7 @@ try {
   const datedRow = page.locator('.task-hub-row').filter({ hasText: datedTask });
   if ((await datedRow.locator('.task-hub-priority').textContent()).trim() !== 'Срочно') throw new Error('Task priority is not shown in the task list');
   await datedRow.locator('.task-hub-edit summary').click();
-  const revisedDate = localDate(2);
+  const revisedDate = await localDate(2);
   await datedRow.locator('[data-task-field="dueDate"]').fill(revisedDate);
   await page.waitForFunction(({title,date}) => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').quickTasks?.some(item => item.title === title && item.dueDate === date), {title: datedTask, date: revisedDate});
   await datedRow.locator('.task-hub-edit summary').click();
@@ -153,7 +153,7 @@ try {
   });
 
   await page.locator('.sidebar-navigation .nav button[data-page="calendar"]').click();
-  const calendarDate = localDate(1);
+  const calendarDate = await localDate(1);
   const allDayEvent = 'Проверка события на весь день';
   await page.locator('#eventAllDay').check();
   await page.locator('#eventTitle').fill(allDayEvent);
