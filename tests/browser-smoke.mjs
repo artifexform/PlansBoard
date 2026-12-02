@@ -55,6 +55,8 @@ try {
   }
 
   await page.locator('#homeLogo').click();
+  await page.locator('.sidebar-navigation .nav button[data-page="about"]').click();
+  await page.locator('#page-about').waitFor({ state: 'visible' });
   for (const target of ['projects','relationships','health','inner','genealogy']) {
     await page.locator(`#aboutTabs button[data-about="${target}"]`).click();
     await page.locator(`#about-${target}`).waitFor({ state: 'visible' });
