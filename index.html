@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8f3ed">
 <title>MILANA · LIFE SPACE</title>
-<link rel="stylesheet" href="style.css?v=life-20261202-18">
+<link rel="stylesheet" href="style.css?v=life-20261202-19">
 </head>
 <body>
 <div class="app">
@@ -12,13 +12,13 @@
  <div class="logo"><button class="logo-mark logo-home" id="homeLogo" type="button" aria-label="На главную" title="Вернуться на главную"><img src="images/about.png" alt=""></button><div><strong>MILANA · LIFE SPACE</strong><small>МОЯ СИСТЕМА ЖИЗНИ</small></div></div>
  <div class="sidebar-navigation">
   <nav class="nav" aria-label="Главная навигация">
-   <button class="active" data-page="overview" aria-current="page"><span class="ico"><img src="images/overview.png" alt=""></span><span class="nav-text">Сегодня</span></button>
-   <button data-page="map"><span class="ico"><img src="images/mind-map.png" alt=""></span><span class="nav-text">Карта целей</span></button>
-   <button data-page="projects"><span class="ico"><img src="images/chart.png" alt=""></span><span class="nav-text">Проекты</span></button>
-   <button data-page="tasks"><span class="ico"><img src="images/02_complete.png" alt=""></span><span class="nav-text">Задачи</span></button>
+   <button class="active" data-page="overview" aria-current="page"><span class="ico"><img src="images/overview.png" alt=""></span><span class="nav-text">Обзор</span></button>
+   <button data-page="map"><span class="ico"><img src="images/mind-map.png" alt=""></span><span class="nav-text">Mind Map</span></button>
    <button data-page="calendar"><span class="ico"><img src="images/calendar.png" alt=""></span><span class="nav-text">Календарь</span></button>
    <button data-page="finance"><span class="ico"><img src="images/finance.png" alt=""></span><span class="nav-text">Финансы</span></button>
+   <button data-page="notes"><span class="ico"><img src="images/journal.png" alt=""></span><span class="nav-text">Идеи и заметки</span></button>
    <button data-page="journal"><span class="ico"><img src="images/journal.png" alt=""></span><span class="nav-text">Дневник</span></button>
+   <button data-page="about"><span class="ico"><img src="images/about.png" alt=""></span><span class="nav-text">Обо мне</span></button>
   </nav>
  </div>
  <div class="sidebar-bottom"><div class="cloud"><i class="dot"></i><span id="saveStatus">Сохранено на устройстве</span></div></div>
@@ -26,19 +26,55 @@
 <main>
 <header class="topbar"><div class="crumb" id="crumb">ЛИЧНОЕ ПРОСТРАНСТВО / ОБЗОР</div><div class="top-actions"><button class="btn" id="exportBtn"><img class="ui-action-icon" src="images/05_export.png" alt="">Экспорт данных</button><button class="btn" id="importBtn"><img class="ui-action-icon" src="images/08_import.png" alt="">Импорт</button><button class="btn primary" id="quickAdd"><img class="ui-action-icon" src="images/01_add.png" alt="">Быстрая запись</button></div></header>
 <div class="content">
-<section class="page active" id="page-overview">
- <header class="smart-top-bar" aria-label="Контекст дня">
+<sec<section class="page active" id="page-overview">
+ <header class="smart-top-bar compact-day-context" aria-label="Контекст дня">
   <div class="smart-date-block"><div class="eyebrow">СЕГОДНЯ</div><time id="smartTodayDate">Загружаем дату…</time></div>
-  <div class="smart-weather-block"><span id="smartWeatherIcon" aria-hidden="true">☁️</span><div><b id="smartWeatherTemp">Погода загружается</b><small id="smartWeatherPressure">Город не выбран · Open-Meteo</small></div></div>
+  <div class="smart-weather-block"><span id="smartWeatherIcon" aria-hidden="true">☁️</span><div><b id="smartWeatherTemp">Погода загружается</b><small id="smartWeatherPressure">Город не выбран</small></div></div>
   <div class="smart-moon-block"><span id="smartMoonIcon" aria-hidden="true">🌙</span><div><b id="smartMoonPhase">Фаза Луны</b><small>Лунный цикл</small></div></div>
-  <div class="smart-today-event" id="smartTodayEvent" aria-live="polite">Событий на сегодня нет</div>
+ </header>
+ <section class="smart-focus compact-focus" id="smartFocusBlock" aria-labelledby="smartFocusTitle">
+  <div class="smart-focus-heading"><div class="eyebrow">ФОКУС ДНЯ</div><h2 id="smartFocusTitle">Три главных дела</h2><p id="smartFocusCaption">Приоритетные задачи на сегодня.</p></div>
+  <div id="smartFocusList" class="smart-focus-list"></div>
+  <div class="smart-focus-footer"><button class="btn" type="button" data-goto="tasks">Все задачи →</button></div>
+ </section>
+ <section class="quick-capture compact-quick-capture" aria-label="Быстрый захват">
+  <h3>БЫСТРЫЙ ЗАХВАТ</h3>
+  <form id="quickCaptureForm" class="quick-capture-form" aria-label="Быстрое добавление">
+   <input type="text" id="quickCaptureInput" placeholder="Что нужно сделать, записать или потратить?" maxlength="200" required>
+   <select id="quickCaptureType" aria-label="Тип записи">
+    <option value="task">Задача на сегодня</option>
+    <option value="idea">Идея / Заметка</option>
+    <option value="event">Событие в календарь</option>
+    <option value="expense">Расход</option>
+   </select>
+   <button type="submit" class="btn primary">Добавить</button>
+  </form>
+ </section>
+ <section class="card overview-week-card" aria-labelledby="overviewWeekTitle">
+  <div class="card-title"><div><div class="eyebrow">ПЛАНЫ И ВСТРЕЧИ</div><h3 id="overviewWeekTitle">События на неделю</h3></div><button class="btn" type="button" data-goto="calendar">Открыть календарь →</button></div>
+  <div id="overviewWeekList" class="overview-week-list" aria-live="polite"></div>
+ </section>
+ <nav class="overview-shortcuts" aria-label="Переходы к разделам">
+  <button type="button" data-goto="map" data-map-tab-open="wheel">Колесо жизни ↗</button>
+  <button type="button" data-goto="map" data-map-tab-open="mindmap">Главные цели ↗</button>
+  <button type="button" data-goto="finance">Финансы ↗</button>
+  <button type="button" data-goto="journal">Дневник ↗</button>
+ </nav>
+</section>
+
+<template id="overviewLegacyBlocks"><section class="page active" id="legacy-page-overview">
+ <header class="smart-top-bar" aria-label="Контекст дня">
+  <div class="smart-date-block"><div class="eyebrow">СЕГОДНЯ</div><time id="legacy-smartTodayDate">Загружаем дату…</time></div>
+  <div class="smart-weather-block"><span id="legacy-smartWeatherIcon" aria-hidden="true">☁️</span><div><b id="legacy-smartWeatherTemp">Погода загружается</b><small id="legacy-smartWeatherPressure">Город не выбран · Open-Meteo</small></div></div>
+  <div class="smart-moon-block"><span id="legacy-smartMoonIcon" aria-hidden="true">🌙</span><div><b id="legacy-smartMoonPhase">Фаза Луны</b><small>Лунный цикл</small></div></div>
+  <div class="smart-today-event" id="legacy-smartTodayEvent" aria-live="polite">Событий на сегодня нет</div>
  </header>
  <section class="life-navigator-heading" aria-labelledby="lifeNavigatorTitle">
-  <div class="life-navigator-intro"><div class="eyebrow">ТВОЙ ПЕРСОНАЛЬНЫЙ НАВИГАТОР</div><h1 id="lifeNavigatorTitle">Навигатор жизни</h1><p>Один экран, чтобы понимать, что происходит сегодня и куда направить внимание дальше.</p></div>
-  <div class="life-nav-stats" id="lifeNavStats" aria-label="Сводка текущих дел">
-   <div class="life-nav-stat"><b id="lifeNavTaskCount">0</b><small>Активных задач</small></div>
-   <div class="life-nav-stat"><b id="lifeNavEventCount">0</b><small>Событий за 7 дней</small></div>
-   <div class="life-nav-stat"><b id="lifeNavGoalCount">0</b><small>Активных целей</small></div>
+  <div class="life-navigator-intro"><div class="eyebrow">ТВОЙ ПЕРСОНАЛЬНЫЙ НАВИГАТОР</div><h1 id="legacy-lifeNavigatorTitle">Навигатор жизни</h1><p>Один экран, чтобы понимать, что происходит сегодня и куда направить внимание дальше.</p></div>
+  <div class="life-nav-stats" id="legacy-lifeNavStats" aria-label="Сводка текущих дел">
+   <div class="life-nav-stat"><b id="legacy-lifeNavTaskCount">0</b><small>Активных задач</small></div>
+   <div class="life-nav-stat"><b id="legacy-lifeNavEventCount">0</b><small>Событий за 7 дней</small></div>
+   <div class="life-nav-stat"><b id="legacy-lifeNavGoalCount">0</b><small>Активных целей</small></div>
   </div>
  </section>
  <details class="navigator-howto card">
@@ -52,7 +88,7 @@
    <div><small>5</small><b>Событие</b><span>Когда выполнить</span></div>
   </div>
  </details>
- <section class="card onboarding-start" id="onboardingStart" hidden>
+ <section class="card onboarding-start" id="legacy-onboardingStart" hidden>
   <div class="eyebrow">НАЧНИ С МАЛОГО</div><h2>Собери свой навигатор</h2><p>Не нужно заполнять всё сразу. Добавь одну важную цель, ближайшее действие и событие — остальное можно настроить позже.</p>
   <div class="onboarding-actions">
    <button class="btn primary" type="button" data-onboarding-go="map">＋ Добавить цель</button>
@@ -61,35 +97,35 @@
   </div>
  </section>
 
- <details class="smart-daily-context" id="smartDailyContext">
+ <details class="smart-daily-context" id="legacy-smartDailyContext">
   <summary class="smart-daily-context-summary"><span><span class="eyebrow">ДОПОЛНИТЕЛЬНЫЙ КОНТЕКСТ</span><strong>Что учесть сегодня</strong><small>Погода, самочувствие и настройки города</small></span><span class="smart-context-action">Открыть</span></summary>
   <div class="smart-daily-context-body">
-  <div id="dailyContextSignals" class="daily-context-signals">
+  <div id="legacy-dailyContextSignals" class="daily-context-signals">
    <div class="muted small">Загружаем контекст дня…</div>
   </div>
-  <form id="lifeWeatherForm" class="life-weather-form">
+  <form id="legacy-lifeWeatherForm" class="life-weather-form">
    <label for="lifeWeatherCity">Город для погоды</label>
-   <input id="lifeWeatherCity" name="city" maxlength="80" placeholder="Укажи город" autocomplete="address-level2">
-   <button class="btn" id="lifeWeatherRefresh" type="submit">Сохранить и обновить</button>
+   <input id="legacy-lifeWeatherCity" name="city" maxlength="80" placeholder="Укажи город" autocomplete="address-level2">
+   <button class="btn" id="legacy-lifeWeatherRefresh" type="submit">Сохранить и обновить</button>
   </form>
-  <details class="daily-context-astro" id="dailyContextAstro">
+  <details class="daily-context-astro" id="legacy-dailyContextAstro">
    <summary>Астрономический контекст <span class="muted small">(для рефлексии, не диагноз)</span></summary>
-   <div id="dailyContextAstroContent" class="daily-context-astro-content"></div>
+   <div id="legacy-dailyContextAstroContent" class="daily-context-astro-content"></div>
   </details>
   </div>
  </details>
- <section class="smart-focus" id="smartFocusBlock" aria-labelledby="smartFocusTitle">
-  <div class="smart-focus-heading"><div class="eyebrow">ПРИОРИТЕТЫ ДНЯ</div><h2 id="smartFocusTitle">НА ЧЕМ ДЕРЖАТЬ ФОКУС СЕГОДНЯ</h2><p id="smartFocusCaption">Собираю важное из задач, календаря и целей.</p></div>
-  <div id="smartFocusList" class="smart-focus-list"></div>
+ <section class="smart-focus" id="legacy-smartFocusBlock" aria-labelledby="smartFocusTitle">
+  <div class="smart-focus-heading"><div class="eyebrow">ПРИОРИТЕТЫ ДНЯ</div><h2 id="legacy-smartFocusTitle">НА ЧЕМ ДЕРЖАТЬ ФОКУС СЕГОДНЯ</h2><p id="legacy-smartFocusCaption">Собираю важное из задач, календаря и целей.</p></div>
+  <div id="legacy-smartFocusList" class="smart-focus-list"></div>
   <div class="smart-focus-footer"><button class="btn" type="button" data-goto="tasks">Все задачи и следующие шаги →</button></div>
-  <form id="smartQuickTaskForm" class="smart-quick-form"><input id="smartQuickTaskInput" maxlength="160" placeholder="Добавить ручную задачу на сегодня" aria-label="Новая задача на сегодня"><button class="btn primary" type="submit">＋ Добавить</button></form>
+  <form id="legacy-smartQuickTaskForm" class="smart-quick-form"><input id="legacy-smartQuickTaskInput" maxlength="160" placeholder="Добавить ручную задачу на сегодня" aria-label="Новая задача на сегодня"><button class="btn primary" type="submit">＋ Добавить</button></form>
  <section class="quick-capture" aria-label="Быстрый ввод">
-  <form id="quickCaptureForm" class="quick-capture-form" aria-label="Быстрое добавление">
+  <form id="legacy-quickCaptureForm" class="quick-capture-form" aria-label="Быстрое добавление">
   <label class="quick-capture-label" for="quickCaptureInput">ВХОДЯЩИЕ · СОХРАНИТЬ И РАЗОБРАТЬ ПОЗЖЕ</label>
   <p class="quick-capture-hint">Не нужно сразу всё планировать. Сначала запиши, затем перенеси важное в цель, задачу, календарь или финансы.</p>
   <div class="quick-capture-controls">
-   <input id="quickCaptureInput" maxlength="240" placeholder="Запиши то, что не хочешь забыть…" aria-label="Текст быстрой записи">
-   <select id="quickCaptureType" aria-label="Тип записи">
+   <input id="legacy-quickCaptureInput" maxlength="240" placeholder="Запиши то, что не хочешь забыть…" aria-label="Текст быстрой записи">
+   <select id="legacy-quickCaptureType" aria-label="Тип записи">
     <option value="task">Задача</option>
     <option value="idea">Идея</option>
     <option value="event">Событие</option>
@@ -101,19 +137,19 @@
  </section>
  </section>
  <section class="card overview-week-card" aria-labelledby="overviewWeekTitle">
-  <div class="card-title"><div><div class="eyebrow">ПЛАНЫ И ВСТРЕЧИ</div><h3 id="overviewWeekTitle">Ближайшие 7 дней</h3></div><button class="btn" type="button" data-goto="calendar">Открыть календарь →</button></div>
-  <div id="overviewWeekList" class="overview-week-list" aria-live="polite"></div>
+  <div class="card-title"><div><div class="eyebrow">ПЛАНЫ И ВСТРЕЧИ</div><h3 id="legacy-overviewWeekTitle">Ближайшие 7 дней</h3></div><button class="btn" type="button" data-goto="calendar">Открыть календарь →</button></div>
+  <div id="legacy-overviewWeekList" class="overview-week-list" aria-live="polite"></div>
  </section>
  <section class="life-overview-dashboard card" aria-labelledby="lifeOverviewHeading">
   <div class="life-overview-heading">
-   <div><div class="eyebrow">ОБЩАЯ КАРТИНА</div><h2 id="lifeOverviewHeading">Моя жизнь по сферам</h2><p>Смотри на направления целиком и переходи к целям одним нажатием.</p></div>
+   <div><div class="eyebrow">ОБЩАЯ КАРТИНА</div><h2 id="legacy-lifeOverviewHeading">Моя жизнь по сферам</h2><p>Смотри на направления целиком и переходи к целям одним нажатием.</p></div>
    <button class="btn" type="button" data-goto="map">Открыть Mind Map →</button>
   </div>
-  <div id="lifeOverviewTotals" class="life-overview-totals" aria-label="Сводка целей и задач"></div>
-  <div id="overviewSphereCards" class="life-overview-spheres" aria-label="Сферы жизни"></div>
+  <div id="legacy-lifeOverviewTotals" class="life-overview-totals" aria-label="Сводка целей и задач"></div>
+  <div id="legacy-overviewSphereCards" class="life-overview-spheres" aria-label="Сферы жизни"></div>
   <details class="life-overview-feed-details">
    <summary>Все цели и желания по сферам</summary>
-   <div id="lifeOverviewFeed" class="life-overview-feed"></div>
+   <div id="legacy-lifeOverviewFeed" class="life-overview-feed"></div>
   </details>
  </section>
  <div class="smart-collapsible-grid">
@@ -123,7 +159,7 @@
   <details class="collapsible-block"><summary>Дневник ↗</summary><div class="collapsible-content"><p>Записи, настроение и самочувствие — в личном дневнике.</p><button class="btn" type="button" data-goto="journal">Перейти в раздел →</button></div></details>
  </div>
 <section class="overview-toolbox card" aria-labelledby="overviewToolboxTitle">
-  <div class="card-title"><div><div class="eyebrow">ДОПОЛНИТЕЛЬНЫЕ ИНСТРУМЕНТЫ</div><h3 id="overviewToolboxTitle">Другие разделы</h3></div><span class="muted small">Открывай по мере необходимости</span></div>
+  <div class="card-title"><div><div class="eyebrow">ДОПОЛНИТЕЛЬНЫЕ ИНСТРУМЕНТЫ</div><h3 id="legacy-overviewToolboxTitle">Другие разделы</h3></div><span class="muted small">Открывай по мере необходимости</span></div>
   <div class="overview-toolbox-grid">
    <h4 class="overview-toolbox-group-label">Планировать</h4>
    <button type="button" data-goto="tasks"><span>☑</span><b>Задачи</b><small>Все дела, сроки и приоритеты</small></button>
@@ -143,7 +179,8 @@
  </section>
 </section>
 
-<section class="page" id="page-map">
+</template>
+tion class="page" id="page-map">
  <div class="page-head"><div><div class="eyebrow">МОЯ ЖИЗНЬ · МОИ НАПРАВЛЕНИЯ</div><h1>Цели и баланс</h1><p>Оцени состояние жизненных сфер и превращай важные направления в конкретные шаги.</p></div><div class="form-row"><button class="btn primary" id="addBranch">＋ Новая цель</button></div></div>
  <div class="map-section-tabs" role="tablist" aria-label="Инструменты планирования">
   <button type="button" class="active" data-map-tab="wheel" role="tab" aria-selected="true">Колесо баланса</button>
@@ -359,7 +396,7 @@
  <div class="page-head"><div><div class="eyebrow">ЛИЧНОЕ ДОСЬЕ</div><h1>Обо мне</h1><p>Личная база, которую ты заполняешь сама. Здесь нет заранее опубликованных биографических сведений.</p></div></div>
  <div class="profile-hero"><div class="avatar">Я</div><div><h2>Мой профиль</h2><div class="muted small">Личные сведения хранятся в этом браузере</div><div class="muted small">Локальное хранилище не зашифровано: не используй сайт на чужом или общедоступном устройстве.</div><div class="chips"><span class="chip">Профиль</span><span class="chip">Ценности</span><span class="chip">Развитие</span></div></div></div>
  <div class="about-tabs" id="aboutTabs">
-  <button class="active" data-about="career">Профиль и карьера</button><button data-about="character">Характер</button><button data-about="style">Стиль</button><button data-about="relationships">Отношения</button><button data-about="values">Ценности</button><button data-about="life">Образ жизни</button><button data-about="interests">Интересы и развитие</button><button data-about="vision">Будущее</button><button data-about="genealogy">Родословная</button>
+  <button class="active" data-about="career">Профиль и карьера</button><button data-about="character">Характер</button><button data-about="style">Стиль</button><button data-about="relationshipsProfile">Модель отношений</button><button data-about="values">Ценности</button><button data-about="life">Образ жизни</button><button data-about="interests">Интересы и развитие</button><button data-about="vision">Будущее</button><button data-about="genealogy">Родословная</button><button data-about="projects">Проекты</button><button data-about="relationships">Отношения</button><button data-about="health">Здоровье</button><button data-about="inner">Внутренняя опора</button>
  </div>
  <div class="about-panel active" id="about-career">
   <div class="grid two-col">
@@ -376,7 +413,7 @@
   <div class="card"><h3>Мой визуальный стиль</h3><div class="field"><label>Какие образы мне близки</label><textarea data-about-field="styleLikes" placeholder="Стиль, силуэты, ткани, образы..."></textarea></div><div class="field"><label>Что точно не моё</label><textarea data-about-field="styleDislikes" placeholder="Цвета, фасоны, детали..."></textarea></div></div>
   <div class="card"><h3>Цвета и предпочтения</h3><div class="field"><label>Любимые цвета и украшения</label><textarea data-about-field="styleColors" placeholder="Цвета, металлы, фактуры, аксессуары..."></textarea></div><p class="muted small">Цветотип и рекомендации по внешности можно добавить после отдельного анализа, а не угадывать по неполным данным.</p></div>
  </div></div>
- <div class="about-panel" id="about-relationships"><div class="grid two-col">
+ <div class="about-panel" id="about-relationshipsProfile"><div class="grid two-col">
   <div class="card"><h3>Мои ожидания и границы</h3><div class="field"><label>Что для меня обязательно в отношениях</label><textarea data-about-field="partnerMust" placeholder="Мои потребности и важные качества..."></textarea></div><div class="field"><label>Что для меня неприемлемо</label><textarea data-about-field="partnerNo" placeholder="Границы и красные флаги..."></textarea></div></div>
   <div class="card"><h3>Моя модель отношений</h3><div class="field"><label>Как я хочу чувствовать себя рядом с партнёром</label><textarea data-about-field="relationshipFeel" placeholder="Мои ощущения и потребности..."></textarea></div><div class="field"><label>Как я проявляю любовь и заботу</label><textarea data-about-field="relationshipGive" placeholder="Что я хочу давать и получать..."></textarea></div><div class="field"><label>Какую совместную жизнь хочу</label><textarea data-about-field="relationshipLife" placeholder="Быт, планы, финансы, личное пространство..."></textarea></div></div>
  </div></div>
@@ -407,6 +444,8 @@
   <div class="genealogy-panel" id="genealogy-dna" role="tabpanel" hidden><div id="genealogyDnaContent"></div></div>
   <div class="genealogy-panel" id="genealogy-health" role="tabpanel" hidden><div class="card genealogy-health-card"><div class="genealogy-health-head"><div><div class="eyebrow">ПЕРСОНАЛЬНЫЕ ДАННЫЕ</div><h2>Генетические предрасположенности</h2><p class="muted small">Информация скрыта от случайного просмотра. Нажми кнопку, чтобы раскрыть список.</p></div><button class="btn primary" id="genealogyHealthReveal" type="button" aria-pressed="false">🔒 Показать данные</button></div><div id="genealogyHealthContent" class="genealogy-health-sensitive is-blurred"></div></div></div>
  </div>
+</section>
+ <div id="aboutExtraPanels"></div>
 </section>
 <section class="page" id="page-relationships">
  <div class="page-head">
@@ -536,5 +575,5 @@
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="app.js?v=life-20261202-18" defer></script>
+<script src="app.js?v=life-20261202-19" defer></script>
 </body></html>

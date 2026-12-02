@@ -258,25 +258,22 @@ function handleQuickCapture(text,type){
  if(type==='task'){
   state.quickTasks ||= [];
   collection=state.quickTasks;
-  item={id:'qt'+now,title:value,done:false,createdAt:now,priority:'normal'};
+  item={id:'qt'+now,title:value,done:false,createdAt:now,dueDate:date,priority:'normal'};
  }else if(type==='idea'){
-  // The existing application stores notes in state.notes; keep its established schema.
   state.notes ||= [];
   collection=state.notes;
   item={id:'in'+now,text:value,type:'idea',date,createdAt:now};
  }else if(type==='event'){
   state.events ||= [];
   collection=state.events;
-  item={id:'ev'+now,title:value,detail:'',date};
+  const current=new Date(),time=String(current.getHours()).padStart(2,'0')+':'+String(current.getMinutes()).padStart(2,'0');
+  item={id:'ev'+now,title:value,detail:'',date,start:date+'T'+time};
  }else{
   toast('Неизвестный тип быстрого добавления');
   return false;
  }
  collection.push(item);
- if(!save()){
-  collection.pop();
-  return false;
- }
+ if(!save()){collection.pop();return false}
  toast('Сохранено: '+value);
  renderAll();
  return true;
@@ -307,6 +304,7 @@ window.addEventListener('scroll',()=>{if(restoringView)return;clearTimeout(viewS
 window.addEventListener('pagehide',()=>{try{save()}catch(error){console.error('LIFE SPACE final save failed',error)}persistView()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){try{save()}catch(error){console.error('LIFE SPACE background save failed',error)}persistView()}});
 function goto(p){
+ if(['projects','relationships','health','inner'].includes(p)){goto('about');activateAboutTab(p);return}
  persistView();
  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));
  document.querySelectorAll('.nav button').forEach(x=>{const active=x.dataset.page===p;x.classList.toggle('active',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
@@ -317,6 +315,7 @@ function goto(p){
  restoreScrollForPage(p);
 }
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>goto(b.dataset.page));
+document.querySelectorAll('[data-map-tab-open]').forEach(button=>button.addEventListener('click',()=>setTimeout(()=>activateMapTab(button.dataset.mapTabOpen),0)));
 
 
 document.getElementById('innerTabs')?.addEventListener('click',e=>{const button=e.target.closest('[data-inner-tab]');if(button)activateInnerTab(button.dataset.innerTab)});
@@ -2532,6 +2531,24 @@ renderAll();
 activateMapTab(state.uiSettings?.mapTab||'wheel');
 if(state.lifeNavigator?.city){const cityField=document.getElementById('lifeWeatherCity');if(cityField)cityField.value=state.lifeNavigator.city;if(Number.isFinite(Number(state.lifeNavigator.latitude))&&Number.isFinite(Number(state.lifeNavigator.longitude)))loadLifeWeather();else resolveLifeWeatherCity(state.lifeNavigator.city).then(loadLifeWeather).catch(error=>console.warn('Saved weather city could not be resolved:',error));}if(state.uiSettings?.financePrivacy)document.getElementById("page-finance").classList.add("privacy-on");document.getElementById("toggleFinancePrivacy").textContent=state.uiSettings?.financePrivacy?"Показать суммы":"Скрыть суммы";
 /* About dossier tabs and persistent personal notes */
+function embedAboutSections(){
+ const host=document.getElementById('aboutExtraPanels');
+ if(!host)return;
+ ['projects','relationships','health','inner'].forEach(id=>{
+  const page=document.getElementById('page-'+id);
+  if(!page||page.dataset.aboutEmbedded==='true')return;
+  const panel=document.createElement('div');
+  panel.className='about-panel';
+  panel.id='about-'+id;
+  panel.hidden=true;
+  page.classList.remove('page','active');
+  page.classList.add('embedded-about-page');
+  page.dataset.aboutEmbedded='true';
+  panel.appendChild(page);
+  host.appendChild(panel);
+ });
+}
+
 function activateAboutTab(id){
  const button=document.querySelector('#aboutTabs [data-about="'+id+'"]');
  const panel=document.getElementById('about-'+id);
@@ -2585,8 +2602,8 @@ function renderAboutFields(){
  if(changed)save();
 }
 renderAboutFields();
-if(viewState.aboutTab)activateAboutTab(viewState.aboutTab);
+embedAboutSections();if(viewState.aboutTab)activateAboutTab(viewState.aboutTab);
 populateFinanceYearOptions(state.uiSettings?.financeYear||String(new Date().getFullYear()));document.getElementById('financeYear').value=state.uiSettings?.financeYear||String(new Date().getFullYear());document.getElementById('financeMonth').value=state.uiSettings?.financeMonth||String(new Date().getMonth()+1).padStart(2,'0');document.getElementById('financeDate').value=localISODate();financeOptions();renderFinance();if(state.uiSettings?.financePrivacy){document.getElementById('page-finance').classList.add('privacy-on');document.getElementById('toggleFinancePrivacy').textContent='Показать суммы'}document.getElementById('financeDisplayCurrency').value=financeDisplayCurrency;document.getElementById('financeBaseCurrency').textContent='Итоги в '+financeDisplayCurrency;document.getElementById('savingsCurrencyLabel').textContent=financeDisplayCurrency;lastTransactionCurrency=document.getElementById('financeTransactionCurrency').value;loadCBRRates().then(()=>refreshOperationDateRate(false));
 /* Restore the last open section, its scroll position and inner settings after the UI is ready. */
 if(viewState.aboutTab){const aboutBtn=document.querySelector('[data-about="'+viewState.aboutTab+'"]');if(aboutBtn)aboutBtn.click()}
-const rememberedPage=document.getElementById('page-'+viewState.page)?viewState.page:(viewState.page==='genealogy'?'about':'overview');document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+rememberedPage));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===rememberedPage));document.getElementById('crumb').textContent='LIFE SPACE / '+({overview:'ОБЗОР',map:'ЦЕЛИ И БАЛАНС',calendar:'КАЛЕНДАРЬ',finance:'ФИНАНСЫ',notes:'ЗАМЕТКИ',wishes:'ЖЕЛАНИЯ',journal:'ДНЕВНИК',stats:'СТАТИСТИКА',archive:'АРХИВ',about:'ОБО МНЕ',relationships:'ОТНОШЕНИЯ',health:'ЗДОРОВЬЕ',projects:'ПРОЕКТЫ',inner:'ВНУТРЕННЯЯ ОПОРА',genealogy:'РОДОСЛОВНАЯ И ДНК'}[rememberedPage]||rememberedPage).toUpperCase();if(rememberedPage==='map')drawMap();if(viewState.financeDisplayCurrency&&cbrRates[viewState.financeDisplayCurrency]){financeDisplayCurrency=viewState.financeDisplayCurrency;document.getElementById('financeDisplayCurrency').value=financeDisplayCurrency;renderFinance()}requestAnimationFrame(()=>restoreScrollForPage(rememberedPage));
+const rememberedPage=['projects','relationships','health','inner'].includes(viewState.page)?'about':(document.getElementById('page-'+viewState.page)?viewState.page:(viewState.page==='genealogy'?'about':'overview'));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+rememberedPage));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===rememberedPage));document.getElementById('crumb').textContent='LIFE SPACE / '+({overview:'ОБЗОР',map:'ЦЕЛИ И БАЛАНС',calendar:'КАЛЕНДАРЬ',finance:'ФИНАНСЫ',notes:'ЗАМЕТКИ',wishes:'ЖЕЛАНИЯ',journal:'ДНЕВНИК',stats:'СТАТИСТИКА',archive:'АРХИВ',about:'ОБО МНЕ',relationships:'ОТНОШЕНИЯ',health:'ЗДОРОВЬЕ',projects:'ПРОЕКТЫ',inner:'ВНУТРЕННЯЯ ОПОРА',genealogy:'РОДОСЛОВНАЯ И ДНК'}[rememberedPage]||rememberedPage).toUpperCase();if(rememberedPage==='map')drawMap();if(viewState.financeDisplayCurrency&&cbrRates[viewState.financeDisplayCurrency]){financeDisplayCurrency=viewState.financeDisplayCurrency;document.getElementById('financeDisplayCurrency').value=financeDisplayCurrency;renderFinance()}requestAnimationFrame(()=>restoreScrollForPage(rememberedPage));

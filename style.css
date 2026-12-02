@@ -1874,3 +1874,22 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
 .archive-goal-actions{flex:none}
 .archive-tasks-card{margin-top:16px}
 @media(max-width:620px){.archive-goal-row{align-items:flex-start;flex-direction:column;gap:8px}.archive-goal-actions .btn{width:100%}}
+
+/* LIFE SPACE · compact overview and embedded About sections */
+.compact-day-context{padding:14px 18px;gap:14px;align-items:center}
+.compact-day-context .smart-date-block,.compact-day-context .smart-weather-block,.compact-day-context .smart-moon-block{min-width:0}
+.compact-day-context .smart-date-block time{font-size:clamp(15px,1.6vw,20px)}
+.compact-focus{margin-top:16px}
+.compact-focus .smart-focus-heading h2{font-size:clamp(18px,2vw,24px)}
+.compact-quick-capture{margin:16px 0;padding:16px 18px}
+.compact-quick-capture h3{margin:0 0 10px;font-size:12px;letter-spacing:.12em}
+.compact-quick-capture .quick-capture-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,220px) auto;gap:9px;margin:0}
+.compact-quick-capture input{min-width:0;width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font:inherit}
+.compact-quick-capture select{min-width:0;width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font:inherit}
+.overview-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.overview-shortcuts button{min-width:0;border:1px solid var(--line);border-radius:12px;padding:13px 10px;background:rgba(255,250,246,.92);color:var(--ink);font:inherit;font-size:12px;font-weight:700;cursor:pointer;text-align:center}
+.overview-shortcuts button:hover{border-color:var(--forest);background:var(--forest-soft)}
+.embedded-about-page{display:block;width:100%;min-width:0;padding:0;margin:0;background:none!important}
+#aboutExtraPanels .about-panel{padding-top:2px}
+#aboutExtraPanels .page-head{margin-top:0}
+@media(max-width:720px){.compact-day-context{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:12px;gap:8px}.compact-day-context .smart-weather-block,.compact-day-context .smart-moon-block{gap:6px}.compact-day-context .smart-weather-block small,.compact-day-context .smart-moon-block small{font-size:10px}.compact-quick-capture .quick-capture-form{grid-template-columns:1fr}.overview-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}}
