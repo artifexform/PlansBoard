@@ -25,7 +25,7 @@ for (const id of ['taskHubForm','taskHubInput','taskHubDueDate','taskHubPriority
 for (const token of ['function collectTaskHubItems()', 'function formatTaskDueDate(', 'function renderTasks()', "taskHubFilter='active'", "renderTasks();renderOverview()", "items.slice(0,3)"]) {
   assert.ok(js.includes(token), 'Task hub implementation missing: ' + token);
 }
-assert.ok(js.includes("document.getElementById('taskHubList')?.addEventListener('change'"), 'Task completion handler missing');
+assert.ok(js.includes("document.getElementById('taskHubList')?.addEventListener('change'") && js.includes("data-task-field"), 'Task completion and editing handlers missing');
 assert.ok(html.includes('data-goto="tasks"'), 'Overview needs a direct link to the complete task list');
 assert.ok(js.includes("source:'project'") && js.includes('nextStepDoneFor'), 'Project next steps are not integrated into the task hub');
 assert.ok(css.includes('.task-hub-row') && css.includes('@media(max-width:620px)'), 'Responsive task hub styles missing');
