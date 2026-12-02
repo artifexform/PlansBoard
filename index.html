@@ -465,8 +465,15 @@
   <div id="healthMedicalArchive" class="health-medical-list"></div>
  </section>
  <section class="health-panel" id="health-panel-practices" role="tabpanel" hidden>
-  <div class="health-section-head"><div class="eyebrow">ПОВСЕДНЕВНАЯ ЗАБОТА</div><h2>Практики</h2><p class="muted small">Личные практики и заметки о питании.</p></div>
+  <div class="health-section-head"><div class="eyebrow">ПОВСЕДНЕВНАЯ ЗАБОТА</div><h2>Мои практики</h2><p class="muted small">Добавляй только те практики, которые подходят тебе и согласованы со специалистом, если это необходимо.</p></div>
   <div id="healthPractices" class="health-practices-grid"></div>
+  <form id="healthPracticeForm" class="card health-practice-form">
+   <h3>Добавить практику</h3>
+   <div class="field"><label for="healthPracticeName">Название</label><input id="healthPracticeName" name="name" maxlength="140" required placeholder="Название практики"></div>
+   <div class="field"><label for="healthPracticeType">Тип</label><select id="healthPracticeType" name="type"><option value="Практика">Практика</option><option value="Питание">Питание</option><option value="Движение">Движение</option><option value="Восстановление">Восстановление</option><option value="Другое">Другое</option></select></div>
+   <div class="field"><label for="healthPracticeDescription">Описание и личные заметки</label><textarea id="healthPracticeDescription" name="description" rows="3" maxlength="1200" placeholder="Как выполнять, частота, заметки..."></textarea></div>
+   <button class="btn primary" type="submit">＋ Сохранить практику</button>
+  </form>
  </section>
  <section class="health-panel" id="health-panel-add" role="tabpanel" hidden>
   <div class="card health-add-card">
