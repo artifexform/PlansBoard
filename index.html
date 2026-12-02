@@ -3,8 +3,16 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8f3ed">
+<script>
+/* Immediate service-worker update check before loading the application. */
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js?v=life-20261202-1001', {scope:'./', updateViaCache:'none'})
+    .then(registration => registration.update())
+    .catch(() => {});
+}
+</script>
 <title>MILANA · LIFE SPACE</title>
-<link rel="stylesheet" href="style.css?v=life-20261202-1000">
+<link rel="stylesheet" href="style.css?v=life-20261202-1001">
 </head>
 <body>
 <div class="app">
@@ -493,5 +501,5 @@
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="app.js?v=life-20261202-1000" defer></script>
+<script src="app.js?v=life-20261202-1001" defer></script>
 </body></html>
