@@ -97,6 +97,7 @@ try {
     const state = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}');
     return (state.events || []).some(item => item.title === title);
   }, event);
+  await page.locator('#overviewWeekList').getByText(event).waitFor({ state: 'visible' });
 
   await page.setViewportSize({ width: 390, height: 844 });
   const mobile = await page.locator('.sidebar-navigation').evaluate(el => ({
