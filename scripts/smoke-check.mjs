@@ -19,6 +19,7 @@ for (const page of ['tasks','projects','wishes','health','relationships','inner'
   assert.ok(html.includes('data-goto="' + page + '"'), 'Secondary tool must be reachable from the overview: ' + page);
 }
 assert.ok(js.includes("if(interactive&&interactive!==b)return") && js.includes("goto(b.dataset.goto)"), 'Button shortcuts must navigate when their own button is clicked');
+assert.ok(js.includes("if(p==='map'){drawMap();activateMapTab('mindmap')}") && js.includes("if(active)x.setAttribute('aria-current','page')"), 'Mind Map navigation and active-page accessibility must remain consistent');
 assert.ok(html.includes('class="life-workflow"') && html.includes('Цель, которую реализует проект'), 'Overview and project page must explain the goal-to-result workflow');
 
 
