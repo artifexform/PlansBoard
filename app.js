@@ -1019,7 +1019,10 @@ document.querySelectorAll('[data-goal-restore]').forEach(btn=>btn.onclick=()=>{
 });
 document.querySelectorAll('[data-goal-delete]').forEach(btn=>btn.onclick=()=>{
  const branch=state.branches.find(b=>b.id===btn.dataset.goalDelete);if(!branch)return;
- if(!confirm('Удалить цель «'+branch.title+'» вместе со всеми задачами и подзадачами? Это действие нельзя отменить.'))return;
+ const linkedEvents=(state.events||[]).filter(event=>event.relatedGoalId===branch.id).length;
+ const linkedProjects=['active','inDevelopment','onHold','completed'].flatMap(group=>state.projects?.[group]||[]).filter(project=>project.goalId===branch.id).length;
+ const impact=(linkedEvents?'\nСобытий в календаре с этой целью: '+linkedEvents+'. События останутся, но связь с удалённой целью станет недействительной.':'')+(linkedProjects?'\nПроектов, связанных с целью: '+linkedProjects+'. Проекты останутся, но связь с удалённой целью станет недействительной.':'');
+ if(!confirm('Удалить цель «'+branch.title+'» вместе со всеми задачами и подзадачами? Это действие нельзя отменить.'+impact))return;
  state.branches=state.branches.filter(b=>b.id!==branch.id);save();renderOverview();renderMap();
 });
 document.querySelectorAll('[data-goal-toggle]').forEach(btn=>btn.onclick=()=>{
