@@ -127,6 +127,7 @@ try {
   await page.locator('#dashboardExpense').waitFor({ state: 'visible' });
   await page.locator('#dashboardLifeWheel').waitFor({ state: 'visible' });
   if (await page.locator('#dashboardLifeWheel').locator('path').count() < 8) throw new Error('Dashboard life wheel did not render');
+  await page.locator('.overview-week-card').evaluate(details => { details.open = true; });
   await page.locator('#overviewWeekList').waitFor({ state: 'visible' });
   const overviewBalanceDigits = await page.locator('#dashboardBalance').textContent().then(value => value.replace(/\D/g, ''));
   if (overviewBalanceDigits !== '984500') throw new Error('Overview balance must match finance balance after excluding savings pots: ' + overviewBalanceDigits);
