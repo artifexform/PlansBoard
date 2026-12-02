@@ -1017,14 +1017,17 @@ document.querySelectorAll('[data-goal-restore]').forEach(btn=>btn.onclick=()=>{
  const branch=state.branches.find(b=>b.id===btn.dataset.goalRestore);if(!branch)return;
  branch.archived=false;save();renderOverview();renderMap();
 });
-document.querySelectorAll('[data-goal-delete]').forEach(btn=>btn.onclick=()=>{
- const branch=state.branches.find(b=>b.id===btn.dataset.goalDelete);if(!branch)return;
+function deleteGoalWithConfirmation(goalId){
+ const branch=state.branches.find(b=>b.id===goalId);if(!branch)return false;
  const linkedEvents=(state.events||[]).filter(event=>event.relatedGoalId===branch.id).length;
  const linkedProjects=['active','inDevelopment','onHold','completed'].flatMap(group=>state.projects?.[group]||[]).filter(project=>project.goalId===branch.id).length;
  const impact=(linkedEvents?'\nСобытий в календаре с этой целью: '+linkedEvents+'. События останутся, но связь с удалённой целью станет недействительной.':'')+(linkedProjects?'\nПроектов, связанных с целью: '+linkedProjects+'. Проекты останутся, но связь с удалённой целью станет недействительной.':'');
- if(!confirm('Удалить цель «'+branch.title+'» вместе со всеми задачами и подзадачами? Это действие нельзя отменить.'+impact))return;
- state.branches=state.branches.filter(b=>b.id!==branch.id);save();renderOverview();renderMap();
-});
+ if(!confirm('Удалить цель «'+branch.title+'» вместе со всеми задачами и подзадачами? Это действие нельзя отменить.'+impact))return false;
+ const previous=state.branches;state.branches=state.branches.filter(b=>b.id!==branch.id);
+ if(!save()){state.branches=previous;renderOverview();renderMap();return false}
+ renderOverview();renderMap();return true;
+}
+document.querySelectorAll('[data-goal-delete]').forEach(btn=>btn.onclick=()=>deleteGoalWithConfirmation(btn.dataset.goalDelete));
 document.querySelectorAll('[data-goal-toggle]').forEach(btn=>btn.onclick=()=>{
  const panel=btn.closest('.goal-card').querySelector('[data-goal-tasks]');if(!panel)return;const open=panel.hidden,id=btn.dataset.goalToggle;panel.hidden=!open;btn.setAttribute('aria-expanded',String(open));btn.classList.toggle('expanded',open);
  state.uiSettings.expandedGoalIds=state.uiSettings.expandedGoalIds.filter(x=>x!==id);if(open)state.uiSettings.expandedGoalIds.push(id);save();
