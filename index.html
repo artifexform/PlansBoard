@@ -218,8 +218,9 @@
   <form id="calendarEventForm" class="grid two-col">
    <div class="field"><label for="eventTitle">Название</label><input id="eventTitle" required maxlength="160" placeholder="Например, встреча или дедлайн"></div>
    <div class="field"><label for="eventDetail">Описание</label><input id="eventDetail" placeholder="Место, заметка, подготовка"></div>
-   <div class="field"><label for="eventStart">Начало</label><input id="eventStart" type="datetime-local" required></div>
-   <div class="field"><label for="eventEnd">Окончание</label><input id="eventEnd" type="datetime-local" required></div>
+   <label class="calendar-all-day"><input id="eventAllDay" type="checkbox"> Событие на весь день</label>
+   <div class="field"><label for="eventStart" id="eventStartLabel">Начало</label><input id="eventStart" type="datetime-local" required></div>
+   <div class="field" id="eventEndField"><label for="eventEnd">Окончание</label><input id="eventEnd" type="datetime-local" required></div>
    <div class="field" style="align-self:end"><button class="btn primary" type="submit">Сохранить событие</button></div>
   </form>
  </div>
