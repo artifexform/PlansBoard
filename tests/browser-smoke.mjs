@@ -71,7 +71,7 @@ try {
   await page.locator('.header-profile').click();
   await page.evaluate(() => window.goto('about'));
   await page.locator('#page-about').waitFor({ state: 'visible' });
-  for (const target of ['projects','relationships','health','inner','genealogy']) {
+  for (const target of ['projects','relationships','health','inner']) {
     const aboutTab = page.locator(`#aboutTabs button[data-about="${target}"]`);
     await aboutTab.evaluate(element => element.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
     const tabVisibility = await aboutTab.evaluate(element => {
@@ -83,6 +83,13 @@ try {
     await page.locator(`#about-${target}`).waitFor({ state: 'visible' });
     if (await page.locator('.page.active').count() !== 1 || !(await page.locator('#page-about').isVisible())) throw new Error(`About tab did not open inside the profile: ${target}`);
   }
+
+  await page.evaluate(() => window.goto('genealogy'));
+  await page.locator('#sectionModal[open]').waitFor({ state: 'visible' });
+  await page.locator('#page-genealogy').waitFor({ state: 'visible' });
+  const genealogyInDedicatedModal = await page.locator('#page-genealogy').evaluate(element => element.parentElement?.id === 'sectionModalContent');
+  if (!genealogyInDedicatedModal) throw new Error('Genealogy must open in its dedicated modal section');
+  await page.evaluate(() => window.goto('overview'));
 
   await page.evaluate(() => window.goto('finance'));
   await page.locator('#financeHistory [data-year-toggle="2026"]').waitFor({ state: 'visible' });
