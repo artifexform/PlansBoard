@@ -86,7 +86,7 @@ assert.ok(css.includes('.task-hub-row') && css.includes('@media(max-width:620px)
 assert.ok(css.includes('.sidebar{display:none!important}') && css.includes('.page{display:block!important;visibility:visible!important;'), 'Single-page dashboard must hide the sidebar and display all sections in one scroll flow');
 assert.ok(html.includes('<script src="app.js?v=life-20261202-43" defer></script>'), 'Versioned app script must load after document parsing');
 assert.ok(html.includes('href="style.css?v=life-20261202-43"'), 'Stylesheet URL must be versioned to avoid stale browser caches');
-assert.ok(serviceWorker.includes("const CACHE_NAME = 'life-os-v43'"), 'Service worker cache version must change when app assets change');
+assert.ok(serviceWorker.includes("const CACHE_NAME = 'life-os-v44'"), 'Service worker cache version must change when app assets change');
 assert.equal(manifest.short_name, 'Навигатор', 'PWA manifest must use the Russian app name');
 assert.equal(manifest.theme_color, '#f8f3ed', 'PWA theme color must match the app');
 assert.ok(serviceWorker.includes("fetch(request, { cache: 'no-cache' })") && serviceWorker.includes("const isCoreAsset"), 'Core app assets must refresh from the network and fall back to cache offline');
