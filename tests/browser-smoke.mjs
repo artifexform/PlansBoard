@@ -110,6 +110,8 @@ try {
     const state = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}');
     return state.branches?.[0]?.items?.[0]?.subtasks?.[0]?.done === true;
   });
+  await goalCard.getByText('Завершена').waitFor({ state: 'visible' });
+  if ((await page.locator('#lifeNavGoalCount').textContent()).trim() !== '0') throw new Error('Completed goal should no longer count as active');
   await page.locator('[data-map-tab="wheel"]').click();
   await page.locator('#wheelPanel').waitFor({ state: 'visible' });
 
