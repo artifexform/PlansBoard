@@ -789,7 +789,7 @@ function renderSmartFocus(){
  if(moonIcon)moonIcon.textContent=moon.icon;if(moonPhase)moonPhase.textContent=moon.name;
  const todayKey=localDateKey(today),todayEvents=(state.events||[]).map((e,i)=>({e,i,date:smartItemDate(e.start||e.date)})).filter(x=>x.date&&localDateKey(x.date)===todayKey).sort((a,b)=>a.date-b.date);
  const eventHost=document.getElementById('smartTodayEvent');
- if(eventHost)eventHost.innerHTML=todayEvents.length?todayEvents.map(({e,date})=>'<span class="smart-event-label">СЕГОДНЯ</span> <b>'+esc(e.title||'Событие')+'</b><small>'+date.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+'</small>').join('<span class="smart-event-separator"> · </span>'):'Событий на сегодня нет';
+ if(eventHost)eventHost.innerHTML=todayEvents.length?todayEvents.map(({e,date})=>{const raw=String(e.start||e.date||''),time=raw.length>=16&&(raw[10]==='T'||raw[10]===' ')?raw.slice(11,16):'';return '<span class="smart-event-label">СЕГОДНЯ</span> <b>'+esc(e.title||'Событие')+'</b><small>'+(time||'В течение дня')+'</small>'}).join('<span class="smart-event-separator"> · </span>'):'Событий на сегодня нет';
  const items=[],seen=new Set(),add=(obj,source,index,title,tag,extra={})=>{if(!obj||obj.done)return;const key=source+':'+String(obj.id??((extra.branchId?extra.branchId+':':'')+index));if(seen.has(key))return;seen.add(key);items.push({obj,source,index,title:String(title||obj.title||'Задача'),tag,...extra})};
  (state.quickTasks||[]).forEach((task,index)=>{
   if(task.dueDate&&task.dueDate>localISODate()&&!task.isPinned)return;
@@ -799,9 +799,9 @@ function renderSmartFocus(){
  (state.branches||[]).filter(branch=>!branch.archived&&!lifeBranchCompleted(branch)).forEach(branch=>{
   (branch.items||[]).forEach((task,index)=>{
    const deadline=String(task.dueDate||branch.deadline||branch.dueDate||branch.targetDate||branch.endDate||branch.date||'').slice(0,10);
-   if(!task.isPinned&&(!deadline||deadline<localISODate()||deadline>localISODate(new Date(today.getTime()+90*86400000))))return;
+   if(!task.isPinned&&(!deadline||deadline>localISODate(new Date(today.getTime()+90*86400000))))return;
    if(items.filter(item=>item.source==='branch'&&item.branchId===branch.id).length>=2)return;
-   const tag=task.isPinned?'Закреплено':'Стратегия · срок цели';
+   const tag=task.isPinned?'Закреплено':deadline<localISODate()?'Просрочено':deadline===localISODate()?'Срок сегодня':'Стратегия · срок цели';
    add(task,'branch',index,task.title||branch.title,tag,{branchId:branch.id,branchTitle:branch.title});
   });
  });
@@ -846,7 +846,7 @@ function renderWeekAgenda(){
   const dayStart=new Date(date.getFullYear(),date.getMonth(),date.getDate()).getTime();
   const dayOffset=Math.round((dayStart-todayStart)/86400000);
   if(dayOffset<0||dayOffset>6)return null;
-  const time=String(raw).match(/T(\\d{2}:\\d{2})/)?.[1]||'';
+  const time=String(raw).length>=16&&String(raw)[10]==='T'?String(raw).slice(11,16):'';;
   return {event,index,date,dayOffset,time,stamp:date.getTime()};
  }).filter(Boolean).sort((a,b)=>a.stamp-b.stamp||a.time.localeCompare(b.time));
  if(!rows.length){
