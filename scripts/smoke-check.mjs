@@ -81,7 +81,7 @@ assert.ok(js.includes('function setGoalArchived(goalId,archived)') && js.include
 assert.ok(js.includes('window.lifeSpaceActions.deleteGoal=deleteGoalWithConfirmation') && js.includes('window.lifeSpaceActions.setGoalArchived=setGoalArchived'), 'Goal lifecycle actions must be exposed for integration verification');
 assert.ok(js.includes('function populateFinanceYearOptions(selectedYear)') && js.includes('state.transactions||[]).forEach(t=>{const year=String(t.date||\'\').slice(0,4)'), 'Finance year selector must include the current year and saved transaction years');
 assert.ok(css.includes('.task-hub-row') && css.includes('@media(max-width:620px)'), 'Responsive task hub styles missing');
-assert.ok(css.includes('.sidebar{display:none!important}') && css.includes('.page{display:block!important;visibility:visible!important}'), 'Single-page dashboard must hide the sidebar and display all sections in one scroll flow');
+assert.ok(css.includes('.sidebar{display:none!important}') && css.includes('.page{display:block!important;visibility:visible!important;'), 'Single-page dashboard must hide the sidebar and display all sections in one scroll flow');
 assert.ok(html.includes('<script src="app.js?v=life-20261202-23" defer></script>'), 'Versioned app script must load after document parsing');
 assert.ok(html.includes('href="style.css?v=life-20261202-23"'), 'Stylesheet URL must be versioned to avoid stale browser caches');
 assert.ok(serviceWorker.includes("const CACHE_NAME = 'life-os-v28'"), 'Service worker cache version must change when app assets change');
