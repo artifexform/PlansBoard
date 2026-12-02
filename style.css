@@ -1662,3 +1662,11 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
 .onboarding-start p{max-width:680px;margin:0;color:var(--muted);font-size:11px;line-height:1.6}
 .onboarding-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
 @media(max-width:620px){.onboarding-start{padding:16px}.onboarding-actions{display:grid}.onboarding-actions .btn{width:100%}}
+
+
+.health-mini-form{display:grid;gap:8px;margin-top:12px}
+.health-mini-form input,.health-mini-form textarea{width:100%;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit;font-size:11px}
+.health-food-item{display:flex;align-items:flex-start;justify-content:space-between;gap:9px;padding:9px 0;border-bottom:1px solid var(--line);font-size:11px;line-height:1.45}
+.health-food-item>span{display:grid;gap:4px;min-width:0}
+.health-food-item small{color:var(--muted);font-size:10px}
+.health-food-item .btn{flex:none;padding:4px 8px}
