@@ -1792,9 +1792,9 @@ function renderHealth() {
  const vitamins = document.getElementById('healthVitamins');
  if (vitamins) renderGroupedVitamins(vitamins);
  const foods = document.getElementById('healthFoods');
- if (foods) foods.innerHTML = (data.microbiota?.foods || []).map(item => `<div class="health-food-item"><span aria-hidden="true">•</span><span>${esc(item)}</span></div>`).join('');
+ if (foods) foods.innerHTML = (data.microbiota?.foods || []).length ? data.microbiota.foods.map((item,index) => `<div class="health-food-item"><span>${esc(item)}</span><button type="button" class="btn" data-health-food-delete="${index}">×</button></div>`).join('') : '<p class="muted small">Заметок пока нет.</p>';
  const probiotics = document.getElementById('healthProbiotics');
- if (probiotics) probiotics.innerHTML = (data.microbiota?.probiotics || []).map(item => `<tr><td>${esc(item.strain)}</td><td>${esc(item.effect)}</td></tr>`).join('');
+ if (probiotics) probiotics.innerHTML = (data.microbiota?.probiotics || []).length ? data.microbiota.probiotics.map((item,index) => `<div class="health-food-item"><span><b>${esc(item.strain)}</b><small>${esc(item.effect||'')}</small></span><button type="button" class="btn" data-health-probiotic-delete="${index}">×</button></div>`).join('') : '<p class="muted small">Записей пока нет.</p>';
  const archive = document.getElementById('healthMedicalArchive');
  if (archive) {
   const entries = Array.isArray(data.medicalArchive) ? [...data.medicalArchive] : [];
@@ -1836,6 +1836,20 @@ const healthPage = document.getElementById('page-health');
 healthPage?.addEventListener('click',event=>{
  const practiceButton=event.target.closest('[data-health-practice-delete]');
  const vitaminButton=event.target.closest('[data-health-vitamin-delete]');
+ const foodButton=event.target.closest('[data-health-food-delete]');
+ const probioticButton=event.target.closest('[data-health-probiotic-delete]');
+ if(foodButton){
+  const index=Number(foodButton.dataset.healthFoodDelete);
+  state.health.microbiota.foods.splice(index,1);
+  if(save())renderHealth();
+  return;
+ }
+ if(probioticButton){
+  const index=Number(probioticButton.dataset.healthProbioticDelete);
+  state.health.microbiota.probiotics.splice(index,1);
+  if(save())renderHealth();
+  return;
+ }
  if(practiceButton){
   const index=Number(practiceButton.dataset.healthPracticeDelete);
   if(!Array.isArray(state.health?.practices)||!state.health.practices[index])return;
@@ -1849,6 +1863,24 @@ healthPage?.addEventListener('click',event=>{
   state.health.vitamins.splice(index,1);
   if(save())renderHealth();
  }
+});
+healthPage?.addEventListener('submit',event=>{
+ if(event.target.id!=='healthFoodForm'&&event.target.id!=='healthProbioticForm')return;
+ event.preventDefault();
+ const form=event.target;
+ state.health ||= structuredClone(DEFAULT_HEALTH);
+ state.health.microbiota ||= {foods:[],probiotics:[]};
+ if(form.id==='healthFoodForm'){
+  const item=form.querySelector('[name="item"]')?.value.trim()||'';
+  if(!item)return;
+  state.health.microbiota.foods ||= [];state.health.microbiota.foods.push(item);
+ }else{
+  const strain=form.querySelector('[name="strain"]')?.value.trim()||'';
+  if(!strain)return;
+  state.health.microbiota.probiotics ||= [];
+  state.health.microbiota.probiotics.push({strain,effect:form.querySelector('[name="effect"]')?.value.trim()||''});
+ }
+ if(save()){form.reset();activeHealthTab='microbiota';renderHealth();toast('Запись сохранена')}
 });
 healthPage?.addEventListener('submit',event=>{
  if(event.target.id!=='healthVitaminForm')return;
