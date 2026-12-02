@@ -1070,7 +1070,66 @@ function renderMap(){
  host.querySelectorAll('[data-life-area-select]').forEach(el=>{const select=()=>{state.uiSettings.selectedLifeArea=el.dataset.lifeAreaSelect;renderLifeMapWheel(el.dataset.lifeAreaSelect);document.querySelectorAll('.life-area-card').forEach(c=>c.classList.toggle('selected',c.id==='life-area-'+el.dataset.lifeAreaSelect))};el.onclick=select;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select()}}});
  const wheel=document.getElementById('lifeMapWheel');if(wheel)wheel.onclick=e=>{const sector=e.target.closest('[data-life-sector]');if(!sector)return;const area=sector.dataset.lifeSector,point=wheel.createSVGPoint();point.x=e.clientX;point.y=e.clientY;const local=point.matrixTransform(wheel.getScreenCTM().inverse()),radius=Math.hypot(local.x-280,local.y-280);setLifeAreaScore(area,Math.max(1,Math.min(10,Math.round(radius/174*10))))};
  document.getElementById('addBranch').onclick=()=>openModal('branch');
+ renderMindMap();
 }
+
+function renderMindMap(){
+ const host=document.getElementById('mindMapBranches');if(!host)return;
+ state.uiSettings ||= {};
+ state.uiSettings.expandedMindGoals=Array.isArray(state.uiSettings.expandedMindGoals)?state.uiSettings.expandedMindGoals:[];
+ const active=(state.branches||[]).filter(branch=>!branch.archived);
+ const count=document.getElementById('mindMapCount');if(count)count.textContent=active.length+' активных '+(active.length===1?'цель':active.length>=2&&active.length<=4?'цели':'целей');
+ host.innerHTML=LIFE_AREAS.map(area=>{
+  const goals=active.filter(branch=>areaForBranch(branch)===area.id);
+  const cards=goals.map(branch=>{
+   const open=state.uiSettings.expandedMindGoals.includes(branch.id);
+   const items=branch.items||[];
+   const total=items.reduce((n,item)=>n+1+(item.subtasks||[]).length,0);
+   const done=items.reduce((n,item)=>n+(item.done?1:0)+(item.subtasks||[]).filter(sub=>sub.done).length,0);
+   const percent=total?Math.round(done/total*100):0;
+   const tasks=items.map((item,index)=>{
+    const subs=(item.subtasks||[]).map((sub,subIndex)=>{
+     const subTitle=typeof sub==='string'?sub:(sub.title||'Подзадача');
+     return '<label class="mind-map-subtask '+(sub.done?'done':'')+'"><input type="checkbox" data-mind-subtask="'+esc(branch.id)+':'+index+':'+subIndex+'" '+(sub.done?'checked':'')+'><span>'+esc(subTitle)+'</span></label>';
+    }).join('');
+    return '<div class="mind-map-task-group"><label class="mind-map-task '+(item.done?'done':'')+'"><input type="checkbox" data-mind-task="'+esc(branch.id)+':'+index+'" '+(item.done?'checked':'')+'><span>'+esc(item.title||'Новый этап')+'</span></label>'+subs+'</div>';
+   }).join('');
+   return '<article class="mind-goal-card" style="--goal-color:'+esc(area.color)+'"><button type="button" class="mind-goal-head" data-mind-toggle="'+esc(branch.id)+'" aria-expanded="'+String(open)+'"><span class="mind-goal-copy"><b>'+esc(String(branch.title||'Цель').replace(/^.{1,3}/,''))+'</b><small>'+esc(area.name)+' · '+done+'/'+total+' шагов</small></span><span class="mind-goal-percent">'+percent+'%</span><span class="mind-goal-chevron">'+(open?'−':'+')+'</span></button><div class="mind-goal-progress"><i style="width:'+percent+'%"></i></div><div class="mind-goal-details" '+(open?'':'hidden')+'>'+ (tasks||'<p class="muted small">Пока нет этапов у этой цели.</p>') +'<button type="button" class="mind-add-task" data-mind-add-task="'+esc(branch.id)+'">＋ Добавить задачу</button></div></article>';
+  }).join('');
+  return '<section class="mind-area" style="--area-color:'+area.color+'"><header class="mind-area-head"><span class="mind-area-dot"></span><div><b>'+esc(area.name)+'</b><small>'+goals.length+' '+(goals.length===1?'цель':goals.length>=2&&goals.length<=4?'цели':'целей')+'</small></div><button type="button" class="mind-area-add" data-mind-add-goal="'+area.id+'">＋ Цель</button></header><div class="mind-area-goals">'+(cards||'<p class="mind-area-empty">Пока нет целей в этой сфере.</p>')+'</div></section>';
+ }).join('');
+ host.querySelectorAll('[data-mind-toggle]').forEach(button=>button.onclick=()=>{
+  const id=button.dataset.mindToggle,list=state.uiSettings.expandedMindGoals;
+  state.uiSettings.expandedMindGoals=list.includes(id)?list.filter(value=>value!==id):[...list,id];
+  save();renderMindMap();
+ });
+ host.querySelectorAll('[data-mind-add-goal]').forEach(button=>button.onclick=()=>openModal('branch',null,button.dataset.mindAddGoal));
+ host.querySelectorAll('[data-mind-add-task]').forEach(button=>button.onclick=()=>openModal('task',button.dataset.mindAddTask));
+ host.querySelectorAll('[data-mind-task]').forEach(input=>input.onchange=()=>{
+  const [id,index]=input.dataset.mindTask.split(':'),branch=state.branches.find(item=>item.id===id),task=branch?.items?.[Number(index)];
+  if(!task)return;task.done=input.checked;if(save()){renderMindMap();renderTasks();renderSmartFocus();renderLifeMapWheel(state.uiSettings.selectedLifeArea||'')}
+ });
+ host.querySelectorAll('[data-mind-subtask]').forEach(input=>input.onchange=()=>{
+  const [id,index,subIndex]=input.dataset.mindSubtask.split(':'),branch=state.branches.find(item=>item.id===id),task=branch?.items?.[Number(index)];
+  if(!task?.subtasks?.[Number(subIndex)]===undefined)return;
+  const sub=task.subtasks[Number(subIndex)];
+  if(typeof sub==='string')task.subtasks[Number(subIndex)]={title:sub,done:input.checked};else sub.done=input.checked;
+  if(save()){renderMindMap();renderTasks();renderSmartFocus();renderLifeMapWheel(state.uiSettings.selectedLifeArea||'')}
+ });
+}
+function activateMapTab(id,shouldSave=false){
+ const selected=id==='mindmap'?'mindmap':'wheel';
+ document.querySelectorAll('[data-map-tab]').forEach(button=>{
+  const active=button.dataset.mapTab===selected;button.classList.toggle('active',active);button.setAttribute('aria-selected',String(active));
+ });
+ const wheel=document.getElementById('wheelPanel'),mind=document.getElementById('mindMapPanel');
+ if(wheel)wheel.hidden=selected!=='wheel';if(mind)mind.hidden=selected!=='mindmap';
+ state.uiSettings ||= {};state.uiSettings.mapTab=selected;
+ if(selected==='mindmap')renderMindMap();
+ if(shouldSave)save();
+}
+document.querySelectorAll('[data-map-tab]').forEach(button=>button.addEventListener('click',()=>activateMapTab(button.dataset.mapTab,true)));
+
 function drawMap(){renderMap()}
 function renderEvents(){
  const host=document.getElementById('eventsList');
