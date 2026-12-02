@@ -195,6 +195,17 @@ try {
   }, quickCaptureIdea);
   await page.locator('#dashboardIdeasPreview').getByText(quickCaptureIdea).waitFor({ state: 'visible' });
 
+  const quickJournalText = `Проверка записи дневника ${Date.now()}`;
+  await page.locator('#quickAdd').click();
+  await page.locator('#headerQuickAddText').fill(quickJournalText);
+  await page.locator('#headerQuickAddType').selectOption('journal');
+  await page.locator('#headerQuickAddForm button[type="submit"]').click();
+  await page.locator('#journalInput').waitFor({ state: 'visible' });
+  await page.waitForFunction(text => document.getElementById('journalInput')?.value === text, quickJournalText);
+  const journalQuickCaptureStayedOutOfEvents = await page.evaluate(text => !(JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').events || []).some(item => item.title === text), quickJournalText);
+  if (!journalQuickCaptureStayedOutOfEvents) throw new Error('Quick journal capture must not create a calendar event');
+  await page.evaluate(() => window.goto('overview'));
+
   const quickCaptureEventTitle = `Проверка события ${Date.now()}`;
   await page.locator('#quickAdd').click();
   await page.locator('#headerQuickAddText').fill(quickCaptureEventTitle);
