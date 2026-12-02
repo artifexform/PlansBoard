@@ -479,6 +479,12 @@ try {
   await page.locator('#headerQuickAddText').fill(event);
   await page.locator('#headerQuickAddType').selectOption('event');
   await page.locator('#headerQuickAddForm button[type="submit"]').click();
+  await page.locator('#eventTitle').waitFor({ state: 'visible' });
+  if (await page.locator('#eventTitle').inputValue() !== event) throw new Error('Quick event capture must prefill the calendar event form');
+  const eventDate = await localDate(1);
+  await page.locator('#eventStart').fill(eventDate + 'T15:00');
+  await page.locator('#eventEnd').fill(eventDate + 'T16:00');
+  await page.locator('#calendarEventForm button[type="submit"]').click();
   await page.waitForFunction(title => {
     const state = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}');
     return (state.events || []).some(item => item.title === title);
