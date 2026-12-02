@@ -412,7 +412,8 @@ document.getElementById('sectionModal')?.addEventListener('cancel',event=>{event
 function goto(p){
  if(ONE_PAGE_MODE){
   if(p==='overview'){closeSectionModal();viewState.page='overview';try{setLocalStorageSafely(VIEW_KEY,JSON.stringify(viewState))}catch(e){}return}
-  const target=document.getElementById('page-'+p);
+  if(p==='genealogy')p='about';
+ const target=document.getElementById('page-'+p);
   if(!target){toast('Раздел пока недоступен');return}
   if(p==='tasks')renderTasks();
   if(p==='calendar')renderEvents();
