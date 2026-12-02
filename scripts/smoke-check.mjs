@@ -5,8 +5,9 @@ const html = fs.readFileSync('index.html', 'utf8');
 const js = fs.readFileSync('app.js', 'utf8');
 const css = fs.readFileSync('style.css', 'utf8');
 const serviceWorker = fs.readFileSync('sw.js', 'utf8');
+const diagnostic = fs.readFileSync('diagnostic.html', 'utf8');
 const manifest = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
-assert.ok(html.includes('СТАРЫЙ HTML УДАЛЕН!') && html.includes("get('diagnostic')==='1'"), 'Diagnostic banner must be query-only and display the requested text');
+assert.ok(diagnostic.includes('СТАРЫЙ HTML УДАЛЕН!') && diagnostic.includes("fetch('./index.html?") && diagnostic.includes("fetch('./app.js?"), 'Dedicated diagnostic page must verify the deployed HTML and app script');
 
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
 const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
@@ -28,7 +29,7 @@ assert.ok(js.includes('function goalDisplayTitle(') && !js.includes("replace(/^.
 const sidebar = html.slice(html.indexOf('<nav class="nav"'), html.indexOf('</nav>', html.indexOf('<nav class="nav"')) + 6);
 assert.ok(!/ДЕЙСТВИЯ|РЕФЛЕКСИЯ|БАЗА ЗНАНИЙ|ДОПОЛНИТЕЛЬНО/.test(sidebar), 'Sidebar must not show group headings');
 assert.deepEqual([...sidebar.matchAll(/<button[^>]*data-page="([^"]+)"/g)].map(match => match[1]), ['overview','calendar','finance','about'], 'Sidebar must contain exactly the four compact destinations');
-assert.ok(html.includes('id="headerQuickAddForm"') && ['task','idea','event','expense'].every(type => html.includes('value="'+type+'"')) && !html.includes('id="quickCaptureForm"') && !js.includes("getElementById('quickCaptureForm')"), 'Quick capture must use only the header modal');
+assert.ok(html.includes('id="quickAdd"') && html.includes('id="headerNotesBtn"') && html.includes('id="headerExpenseBtn"') && js.includes("document.getElementById('quickAdd')?.addEventListener('click'") && js.includes("window.prompt('Что нужно добавить в планы?')") && !html.includes('id="headerQuickAddForm"'), 'Compact header shortcuts must use prompt and section navigation, not obsolete quick-entry dialogs');
 
 
 for (const id of ['page-overview','page-tasks','page-calendar','page-finance','page-map']) {
@@ -97,7 +98,7 @@ assert.ok(serviceWorker.includes("fetch(request, { cache: 'no-cache' })") && ser
 assert.ok(html.includes('id="overviewWeekList"') && js.includes('function renderWeekAgenda()'), 'Seven-day agenda is missing');
 assert.ok(html.includes('class="focus-dashboard-grid"') && html.includes('id="smartQuickTaskForm"') && html.includes('id="smartDayPlanList"') && js.includes('function renderSmartDayPlans('), 'Focus dashboard must pair priority tasks with a quick capture and untimed day plan');
 assert.ok(js.includes('function isDiaryOnlyEventTitle(') && js.includes('function moveDiaryOnlyEventsToJournal(') && js.includes('milana_life_space_diary_event_migration_backup_v1'), 'Diary-only calendar entries must be safely moved to the journal with a backup');
-assert.ok(html.includes('value="journal">Запись в дневник') && js.includes("type==='journal'") && js.includes("goto('journal')"), 'Quick capture must offer a journal route separate from calendar events');
+assert.ok(html.includes('id="headerNotesBtn"') && js.includes("document.getElementById('headerNotesBtn')?.addEventListener('click',()=>goto('journal'))") && js.includes("document.getElementById('headerExpenseBtn')?.addEventListener('click'"), 'Notes and expense shortcuts must navigate to their full sections');
 assert.ok(js.includes("isDiaryOnlyEventTitle(title)") && js.includes('Текст перенесён в дневник'), 'Diary-like event titles must be redirected to journal entry instead of saved as events');
 assert.ok(css.includes('#page-overview .dashboard-wheel-link{width:min(100%,118px)}') && css.includes('#page-overview .dashboard-ideas-list{max-height:88px;overflow:hidden}'), 'Dashboard wheel and idea preview must remain compact');
 assert.ok(js.includes("state.journal.unshift(entry)") || js.includes("state.journal.unshift(...migrated)"), 'Diary notes must be stored in the journal, not the ideas list');

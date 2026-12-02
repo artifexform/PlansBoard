@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Проверка обновления · LIFE SPACE</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#f5f0e8;color:#2c2c2c;font:16px/1.5 Arial,sans-serif}
+main{width:min(760px,100%);background:#fffaf6;border:1px solid #e6ddd3;border-radius:20px;padding:clamp(22px,5vw,44px);box-shadow:0 12px 40px #2c2c2c12}
+h1{font-size:clamp(25px,5vw,42px);line-height:1.15;margin:0 0 18px}#diagnosticResult{padding:18px;border-radius:12px;background:#eee8df;font-weight:700;font-size:clamp(20px,4vw,32px);text-align:center}
+#diagnosticResult[data-status="pass"]{background:#e5efdf;color:#285b30}#diagnosticResult[data-status="fail"]{background:#f8e1df;color:#8b2520}
+ul{padding-left:22px;margin:20px 0 0}li{margin:8px 0}.note{font-size:14px;color:#6b6259;margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+<h1>Проверка опубликованной версии</h1>
+<div id="diagnosticResult" data-status="checking">Проверяем HTML и скрипт сайта…</div>
+<ul id="diagnosticChecks"></ul>
+<p class="note">Страница проверяет файлы, которые реально отдаёт GitHub Pages. Она не изменяет данные сайта.</p>
+</main>
+<script>
+(async()=>{
+ const result=document.getElementById('diagnosticResult'),list=document.getElementById('diagnosticChecks');
+ try{
+  const stamp=Date.now();
+  const [htmlResponse,appResponse]=await Promise.all([
+   fetch('./index.html?diagnostic_check='+stamp,{cache:'no-store'}),
+   fetch('./app.js?diagnostic_check='+stamp,{cache:'no-store'})
+  ]);
+  if(!htmlResponse.ok||!appResponse.ok)throw new Error('Не удалось получить опубликованные файлы: HTTP '+htmlResponse.status+' / '+appResponse.status);
+  const [html,app]=await Promise.all([htmlResponse.text(),appResponse.text()]);
+  const checks=[
+   ['Новый контейнер сетки целей',html.includes('id="mindMapBranches"')],
+   ['Старая страница статистики удалена',!html.includes('id="page-stats"')],
+   ['Старая страница архива удалена',!html.includes('id="page-archive"')],
+   ['Старый заголовок направлений удалён',!html.includes('МОЯ ЖИЗНЬ · МОИ НАПРАВЛЕНИЯ')&&!html.includes('# Цели и баланс')],
+   ['Старый пустой рендер целей удалён',!app.includes('Активных целей пока нет')&&!app.includes('Пока нет активных целей. Добавь цель')],
+   ['Новый рендер сетки целей загружен',app.includes('function renderMindMap(){')&&!app.includes('function renderGoalsPreviewEarly')]
+  ];
+  const passed=checks.every(item=>item[1]);
+  result.dataset.status=passed?'pass':'fail';
+  result.textContent=passed?'СТАРЫЙ HTML УДАЛЕН!':'ОБНОВЛЕНИЕ НЕ ПОДТВЕРЖДЕНО';
+  list.innerHTML=checks.map(item=>'<li>'+ (item[1]?'✓ ':'✕ ')+item[0]+'</li>').join('');
+ }catch(error){
+  result.dataset.status='fail';
+  result.textContent='НЕ УДАЛОСЬ ПРОВЕРИТЬ';
+  list.innerHTML='<li>'+String(error.message||error)+'</li>';
+ }
+})();
+</script>
+</body>
+</html>
