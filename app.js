@@ -1492,8 +1492,21 @@ function openEventDetail(index){
  const event=state.events?.[index];if(!event)return;
  const modal=document.getElementById('eventDetailModal');if(modal.parentElement!==document.body)document.body.appendChild(modal);
  document.getElementById('eventDetailTitle').textContent=event.title||'Событие';
- const date=event.date||event.start||event.startDate||'Дата не указана',end=event.end||event.endDate||'';
- document.getElementById('eventDetailDate').textContent='Дата: '+date+(end?' — '+end:'');
+ const startValue=event.start||event.date||event.startDate||'',endValue=event.end||event.endDate||'';
+ const startDate=smartItemDate(startValue),endDate=smartItemDate(endValue),allDay=!!event.allDay||!String(startValue).includes('T');
+ const dateOptions={weekday:'long',day:'numeric',month:'long',year:'numeric'};
+ let dateLabel='Дата не указана';
+ if(startDate){
+  dateLabel=startDate.toLocaleDateString('ru-RU',dateOptions);
+  if(allDay)dateLabel+=' · весь день';
+  else dateLabel+=' · '+startDate.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+  if(endDate){
+   const sameDay=startDate.getFullYear()===endDate.getFullYear()&&startDate.getMonth()===endDate.getMonth()&&startDate.getDate()===endDate.getDate();
+   if(sameDay&&!allDay)dateLabel+=' — '+endDate.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+   else dateLabel+=' — '+endDate.toLocaleDateString('ru-RU',dateOptions)+(allDay?'':' · '+endDate.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}));
+  }
+ }
+ document.getElementById('eventDetailDate').textContent='Когда: '+dateLabel;
  document.getElementById('eventDetailDescription').textContent=event.detail||event.description||event.notes||'Подробности не добавлены.';
  const extra=[];if(event.location)extra.push('Место: '+event.location);if(event.reminder)extra.push('Напоминание: '+event.reminder);if(event.target)extra.push('Календарь: '+event.target);
  document.getElementById('eventDetailExtra').textContent=extra.join(' · ');
@@ -1502,8 +1515,8 @@ function openEventDetail(index){
  activeEventTaskRef=relation?.row?event.relatedTaskRef:'';
  const openButton=document.getElementById('eventDetailOpenTask');if(openButton)openButton.hidden=!activeEventTaskRef;
  modal.classList.add('show');modal.style.display='flex';modal.style.zIndex='99999';document.body.style.overflow='hidden';
+ document.getElementById('closeEventDetail')?.focus();
 }
-
 function closeEventDetail(){const modal=document.getElementById('eventDetailModal');modal.classList.remove('show');modal.style.display='none';document.body.style.overflow='';}
 let activeWishName=null;
 function wishStarterSteps(wish){
