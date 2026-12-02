@@ -15,25 +15,21 @@ if ('serviceWorker' in navigator) {
 <link rel="stylesheet" href="style.css?v=life-20261202-1002">
 </head>
 <body>
-<div id="diagnostic-version-banner" style="position:fixed;inset:0 0 auto 0;z-index:2147483647;background:#d60000;color:#fff;text-align:center;font:900 clamp(28px,5vw,64px)/1.2 Arial,sans-serif;padding:24px 12px;box-shadow:0 8px 30px rgba(0,0,0,.45);border:8px solid #fff;box-sizing:border-box;pointer-events:none;">СТАРЫЙ HTML УДАЛЕН!</div>
 <div class="app">
 <aside class="sidebar">
  <div class="logo"><button class="logo-mark logo-home" id="homeLogo" type="button" aria-label="На главную" title="Вернуться на главную"><img src="images/about.png" alt=""></button><div><strong>MILANA · LIFE SPACE</strong><small>МОЯ СИСТЕМА ЖИЗНИ</small></div></div>
  <div class="sidebar-navigation">
   <nav class="nav" aria-label="Главная навигация">
    <button class="active" data-page="overview" aria-current="page"><span class="ico"><img src="images/overview.png" alt=""></span><span class="nav-text">Обзор</span></button>
-   <button data-page="map"><span class="ico"><img src="images/mind-map.png" alt=""></span><span class="nav-text">Mind Map</span></button>
    <button data-page="calendar"><span class="ico"><img src="images/calendar.png" alt=""></span><span class="nav-text">Календарь</span></button>
    <button data-page="finance"><span class="ico"><img src="images/finance.png" alt=""></span><span class="nav-text">Финансы</span></button>
-   <button data-page="notes"><span class="ico"><img src="images/journal.png" alt=""></span><span class="nav-text">Идеи и заметки</span></button>
-   <button data-page="journal"><span class="ico"><img src="images/journal.png" alt=""></span><span class="nav-text">Дневник</span></button>
    <button data-page="about"><span class="ico"><img src="images/about.png" alt=""></span><span class="nav-text">Обо мне</span></button>
   </nav>
  </div>
  <div class="sidebar-bottom"><div class="cloud"><i class="dot"></i><span id="saveStatus">Сохранено на устройстве</span></div></div>
 </aside>
 <main>
-<header class="topbar"><button class="header-profile" id="headerProfileBtn" type="button" aria-haspopup="dialog" aria-controls="sectionModal" aria-label="Открыть профиль"><img src="images/about.png" alt=""><span><b>MILANA · LIFE SPACE</b><small>МОЙ НАВИГАТОР ЖИЗНИ</small></span></button><div class="crumb" id="crumb">ЛИЧНОЕ ПРОСТРАНСТВО / ОБЗОР</div><div class="smart-top-bar compact-day-context header-day-context" aria-label="Контекст дня">
+<header class="topbar"><button class="header-profile" id="headerProfileBtn" type="button" aria-haspopup="dialog" aria-controls="sectionModal" aria-label="Открыть личное досье"><img src="images/about.png" alt=""><span><b>MILANA · LIFE SPACE</b><small>МОЙ НАВИГАТОР ЖИЗНИ</small></span></button><div class="crumb" id="crumb">ЛИЧНОЕ ПРОСТРАНСТВО / ОБЗОР</div><div class="smart-top-bar compact-day-context header-day-context" aria-label="Контекст дня">
   <div class="smart-date-block"><div class="eyebrow">СЕГОДНЯ</div><time id="smartTodayDate">Загружаем дату…</time></div>
   <div class="smart-weather-block"><span id="smartWeatherIcon" aria-hidden="true">☁️</span><div><b id="smartWeatherTemp">Погода загружается</b><small id="smartWeatherPressure">Город не выбран</small></div></div>
   <div class="smart-moon-block"><span id="smartMoonIcon" aria-hidden="true">🌙</span><div><b id="smartMoonPhase">Фаза Луны</b><small>Лунный цикл</small></div></div>
@@ -87,8 +83,8 @@ if ('serviceWorker' in navigator) {
     <div class="dashboard-finance-metrics"><div><small>Расход за месяц</small><b id="dashboardExpense">—</b></div><div><small>Доход за месяц</small><b id="dashboardIncome">—</b></div><div class="dashboard-balance"><small>Остаток без копилок</small><b id="dashboardBalance">—</b></div></div>
    </article>
    <article class="card dashboard-wheel-diary">
-    <div class="card-title"><div><div class="eyebrow">СОСТОЯНИЕ</div><h3>Колесо жизни и дневник</h3></div><button class="btn" type="button" data-goto="journal">Подробнее →</button></div>
-    <div class="dashboard-wheel-diary-content"><button class="dashboard-wheel-link" type="button" data-goto="journal" aria-label="Подробнее о колесе жизни"><svg id="dashboardLifeWheel" viewBox="0 0 560 560" role="img" aria-label="Колесо жизни"></svg></button><div class="dashboard-journal-preview" id="dashboardJournalPreview"><span class="muted small">Последняя запись появится здесь</span></div></div>
+    <div class="card-title"><div><div class="eyebrow">БАЛАНС</div><h3>Колесо баланса</h3></div><button class="btn" type="button" data-goto="journal">Полное колесо →</button></div>
+    <div class="dashboard-wheel-diary-content"><button class="dashboard-wheel-link" type="button" data-goto="journal" aria-label="Открыть полное колесо баланса"><svg id="dashboardLifeWheel" viewBox="0 0 560 560" role="img" aria-label="Колесо жизни"></svg></button><div class="dashboard-journal-preview" id="dashboardJournalPreview"><span class="muted small">Последняя запись появится здесь</span></div></div>
    </article>
    <article class="card dashboard-ideas-summary">
     <div class="card-title"><div><div class="eyebrow">ЗАМЕТКИ НА БУДУЩЕЕ</div><h3>Идеи</h3></div><button class="btn" type="button" data-goto="notes">Все идеи →</button></div>
@@ -469,4 +465,6 @@ if ('serviceWorker' in navigator) {
 <div class="toast" id="toast"></div>
 
 <script src="app.js?v=life-20261202-1002" defer></script>
+
+<!-- Компактная главная: остальные страницы существуют только как содержимое sectionModal. -->
 </body></html>
