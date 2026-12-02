@@ -1496,3 +1496,37 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
   padding-left: 12px;
   text-transform: uppercase;
 }
+
+
+/* Unified task hub */
+.task-hub-card{padding:clamp(16px,2.4vw,26px)}
+.task-hub-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-bottom:20px}
+.task-hub-form input,.task-hub-search input{min-width:0;width:100%;border:1px solid var(--line);border-radius:11px;background:var(--paper);padding:12px 14px;color:var(--ink);font:inherit}
+.task-hub-toolbar{display:flex;align-items:end;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-bottom:15px;border-bottom:1px solid var(--line)}
+.task-hub-filters{display:flex;gap:5px;flex-wrap:wrap}
+.task-hub-filters button{border:1px solid transparent;background:transparent;color:var(--muted);padding:8px 11px;border-radius:9px;font-size:11px;font-weight:700}
+.task-hub-filters button.active{background:#f5e9e7;border-color:#ead6d4;color:#9f6372}
+.task-hub-search{display:grid;gap:5px;min-width:min(100%,220px);font-size:10px;color:var(--muted);font-weight:700}
+.task-hub-summary{padding:13px 0 7px;color:var(--muted);font-size:11px}
+.task-hub-list{display:grid;gap:7px}
+.task-hub-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.task-hub-check{display:flex;align-items:flex-start;gap:11px;min-width:0;cursor:pointer}
+.task-hub-check input{margin:3px 0 0;accent-color:#bd8291;flex:none}
+.task-hub-copy{display:grid;gap:4px;min-width:0}
+.task-hub-copy b{font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.task-hub-copy small{font-size:10px;color:var(--muted);line-height:1.4}
+.task-hub-row.is-done .task-hub-copy b{text-decoration:line-through;color:var(--muted)}
+.task-hub-state{font-size:9px;color:var(--muted);white-space:nowrap}
+.task-hub-empty{padding:30px 16px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:12px;line-height:1.6}
+.task-hub-note{margin:12px 3px;color:var(--muted);font-size:10px;line-height:1.6}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:620px){
+ .task-hub-form{grid-template-columns:1fr}
+ .task-hub-form .btn{width:100%}
+ .task-hub-toolbar{align-items:stretch}
+ .task-hub-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .task-hub-filters button{padding:8px 5px}
+ .task-hub-search{min-width:100%}
+ .task-hub-row{align-items:flex-start}
+ .task-hub-state{display:none}
+}
