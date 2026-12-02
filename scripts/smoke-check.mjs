@@ -43,6 +43,7 @@ for (const token of ['function ensureTaskIds()', 'function taskRelationForRef(',
 }
 assert.ok(js.includes('Порядок: просроченные') && js.includes('function renderSmartFocus()'), 'Life navigator priority explanation is missing');
 assert.ok(js.includes('manualScores=Object.fromEntries(LIFE_AREAS.map'), 'Manual balance-wheel history must be stored separately from calculated scores');
+assert.ok(js.includes('state.journal.length?state.journal.map(j=>`<article class="journal-entry">') && !js.includes('[...state.journal].reverse().map(j=>`<article class="journal-entry">'), 'Journal history must display the newest saved entry first');
 assert.ok(js.includes("const range=row.querySelector('[data-sphere-score]');if(range)range.value=String(score)"), 'Wheel rating buttons must synchronize the range slider');
 assert.ok(js.includes('renderLifeWheelHistory();if(document.getElementById(\'financeIncome\'))renderFinance()'), 'Wheel history must refresh after saves');
 
@@ -69,9 +70,9 @@ assert.ok(js.includes('function financeYearBaseline(year)') && js.includes('Numb
 assert.ok(js.includes('function populateFinanceYearOptions(selectedYear)') && js.includes('state.transactions||[]).forEach(t=>{const year=String(t.date||\'\').slice(0,4)'), 'Finance year selector must include the current year and saved transaction years');
 assert.ok(css.includes('.task-hub-row') && css.includes('@media(max-width:620px)'), 'Responsive task hub styles missing');
 assert.ok(css.includes('.sidebar-navigation{display:flex;flex-direction:row') && css.includes('overflow-x:auto'), 'Mobile seven-item navigation must remain horizontal and scroll-safe');
-assert.ok(html.includes('<script src="app.js?v=life-20261202-11" defer></script>'), 'Versioned app script must load after document parsing');
-assert.ok(html.includes('href="style.css?v=life-20261202-11"'), 'Stylesheet URL must be versioned to avoid stale browser caches');
-assert.ok(serviceWorker.includes("const CACHE_NAME = 'life-os-v16'"), 'Service worker cache version must change when app assets change');
+assert.ok(html.includes('<script src="app.js?v=life-20261202-12" defer></script>'), 'Versioned app script must load after document parsing');
+assert.ok(html.includes('href="style.css?v=life-20261202-12"'), 'Stylesheet URL must be versioned to avoid stale browser caches');
+assert.ok(serviceWorker.includes("const CACHE_NAME = 'life-os-v17'"), 'Service worker cache version must change when app assets change');
 assert.equal(manifest.short_name, 'Навигатор', 'PWA manifest must use the Russian app name');
 assert.equal(manifest.theme_color, '#f8f3ed', 'PWA theme color must match the app');
 assert.ok(serviceWorker.includes("fetch(request, { cache: 'no-cache' })") && serviceWorker.includes("const isCoreAsset"), 'Core app assets must refresh from the network and fall back to cache offline');
