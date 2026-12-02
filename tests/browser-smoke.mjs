@@ -187,6 +187,16 @@ try {
   const linkedProjectText = await linkedProject.locator('.project-linked-goal').textContent();
   if (!linkedProjectText.includes('Жизненная сфера:') || !linkedProjectText.includes('Проверочная цель')) throw new Error('Project card should show its life-sphere and goal relationship without duplicate labels');
 
+  await page.evaluate(() => { state.events.push({ id: 'project-linked-event', title: 'Событие проекта', date: '2026-12-10', relatedProjectId: 'test-project' }); save(); });
+  await linkedProject.locator('[data-project-complete]').click();
+  const archivedProject = page.locator('#archivedProjectsList .project-archive-row').filter({ hasText: 'Проверочный проект' });
+  let projectDeleteDialog = '';
+  page.once('dialog', async dialog => { projectDeleteDialog = dialog.message(); await dialog.accept(); });
+  await archivedProject.locator('[data-project-delete="test-project"]').click();
+  if (!projectDeleteDialog.includes('Следующий шаг') || !projectDeleteDialog.includes('Проверить следующий шаг') || !projectDeleteDialog.includes('Связанных событий в календаре: 1')) throw new Error('Project delete confirmation must describe removed task and retained calendar events');
+  const projectDeleteResult = await page.evaluate(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}'));
+  if (projectDeleteResult.projects?.completed?.some(project => project.id === 'test-project') || !projectDeleteResult.events?.some(event => event.id === 'project-linked-event')) throw new Error('Deleting project should remove project data but preserve linked calendar event');
+
   await page.locator('.sidebar-navigation .nav button[data-page="calendar"]').click();
   const calendarDate = await localDate(1);
   const allDayEvent = 'Проверка события на весь день';
