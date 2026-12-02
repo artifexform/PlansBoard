@@ -144,6 +144,7 @@ try {
     return (state.events || []).some(item => item.title === title);
   }, event);
   await page.locator('#overviewWeekList').getByText(event).waitFor({ state: 'visible' });
+  if (!(await page.locator('#smartTodayEvent').textContent()).includes('В течение дня')) throw new Error('All-day events should not display as midnight events');
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.locator('#page-overview').waitFor({ state: 'visible' });
   await page.locator('#overviewWeekList').getByText(event).waitFor({ state: 'visible' });
