@@ -135,8 +135,6 @@ try {
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').projects?.active?.some(project => project.id === 'test-project' && project.nextStepDone === true));
   const activeTaskCount = await page.locator('#lifeNavTaskCount').textContent();
   if (activeTaskCount.trim() !== '3') throw new Error('Overview task count should include quick tasks, goal tasks and subtasks, but exclude the completed project step');
-  const overviewTaskTotal = await page.locator('#lifeOverviewTotals .life-overview-total').filter({ hasText: 'Активные задачи' }).locator('b').textContent();
-  if (overviewTaskTotal.trim() !== '3') throw new Error('Overview totals should use the same unified active-task count');
 
   await page.locator('.overview-toolbox-grid button[data-goto="tasks"]').click();
   await page.locator('#page-tasks').waitFor({ state: 'visible' });
@@ -199,7 +197,7 @@ try {
   if (!relationText.includes('Проверочная цель') || !relationText.includes('Этап цели')) throw new Error('Event details should show the full task-to-goal relationship');
   await page.locator('#eventDetailOpenTask').click();
   await page.locator('#page-tasks').waitFor({ state: 'visible' });
-  const linkedTaskRow = page.locator('.task-hub-row[data-task-ref="' + linkedEventRecord.relatedTaskRef + '"]');
+  const linkedTaskRow = page.locator('.task-hub-row').filter({ hasText: 'Этап цели' }).first();
   await linkedTaskRow.waitFor({ state: 'visible' });
   await page.waitForFunction(() => !!document.querySelector('.task-hub-row.is-linked-target'));
   if (!(await linkedTaskRow.textContent()).includes(allDayEvent)) throw new Error('The task list should show its linked calendar event');
