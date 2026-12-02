@@ -248,6 +248,17 @@ try {
   if ((await page.locator('#lifeNavGoalCount').textContent()).trim() !== '0') throw new Error('Completed goal should no longer count as active');
   await page.locator('[data-map-tab="wheel"]').click();
   await page.locator('#wheelPanel').waitFor({ state: 'visible' });
+  await page.locator('.sidebar-navigation .nav button[data-page="journal"]').click();
+  await page.locator('#page-journal').waitFor({ state: 'visible' });
+  await page.locator('#sphereList [data-sphere-pick="health"][data-score="8"]').click();
+  await page.waitForFunction(() => {
+    const state = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}');
+    return state.wheelScores?.health === 8 && state.wheelHistory?.at(-1)?.manualScores?.health === 8;
+  });
+  if (await page.locator('#sphereList [data-sphere-score="health"]').inputValue() !== '8') throw new Error('Wheel score buttons and slider should stay synchronized');
+  const wheelHistoryRow = page.locator('#lifeWheelHistory .life-history-row').first();
+  await wheelHistoryRow.waitFor({ state: 'visible' });
+  if ((await wheelHistoryRow.locator('b').first().textContent()).trim() !== '8') throw new Error('Wheel history should record the manually selected sphere score');
 
   await page.locator('#homeLogo').click();
   await page.locator('#quickCaptureForm').waitFor({ state: 'visible' });
@@ -288,6 +299,12 @@ try {
   if (!csvText.startsWith('\uFEFF') || !csvText.includes('\n')) throw new Error('CSV export must include a BOM and real line breaks');
   if (!(await page.locator('#smartTodayEvent').textContent()).includes('В течение дня')) throw new Error('All-day events should not display as midnight events');
   await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('.sidebar-navigation .nav button[data-page="journal"]').click();
+  await page.locator('#page-journal').waitFor({ state: 'visible' });
+  if (await page.locator('#sphereList [data-sphere-score="health"]').inputValue() !== '8') throw new Error('Manual wheel scores should persist after reload');
+  await page.locator('#lifeWheelHistory .life-history-row').waitFor({ state: 'visible' });
+  const persistedWheelHistory = await page.evaluate(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').wheelHistory?.at(-1)?.manualScores?.health);
+  if (persistedWheelHistory !== 8) throw new Error('Wheel history should persist after reload');
   await page.locator('.sidebar-navigation .nav button[data-page="overview"]').click();
   await page.locator('#page-overview').waitFor({ state: 'visible' });
   await page.locator('#overviewWeekList').getByText(event).waitFor({ state: 'visible' });
