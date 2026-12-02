@@ -64,6 +64,7 @@ try {
       const rect = element.getBoundingClientRect(), tabs = document.getElementById('aboutTabs'), page = document.getElementById('page-about');
       return {display:getComputedStyle(element).display,visibility:getComputedStyle(element).visibility,hidden:element.hidden,rect:{x:rect.x,y:rect.y,width:rect.width,height:rect.height},tabs:{display:getComputedStyle(tabs).display,visibility:getComputedStyle(tabs).visibility,hidden:tabs.hidden,rect:(()=>{const r=tabs.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height}})()},page:{display:getComputedStyle(page).display,visibility:getComputedStyle(page).visibility,active:page.classList.contains('active'),hidden:page.hidden}};
     });
+    console.log('ABOUT TAB DEBUG',target,JSON.stringify(tabVisibility));
     if(tabVisibility.display==='none'||tabVisibility.visibility!=='visible'||tabVisibility.hidden||!tabVisibility.rect.width||!tabVisibility.rect.height)throw new Error('Profile tab became hidden: '+target+' '+JSON.stringify(tabVisibility));
     await aboutTab.click();
     await page.locator(`#about-${target}`).waitFor({ state: 'visible' });
