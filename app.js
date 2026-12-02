@@ -195,6 +195,17 @@ function ensureTaskIds(){
    });
   });
  });
+ Object.values(state.projects||{}).filter(Array.isArray).flat().forEach(project=>{
+  const next=String(project.nextStep||'').trim();
+  if(!next){if(project.nextStepId){project.nextStepId='';project.nextStepIdFor='';changed=true}return}
+  if(!project.nextStepId||project.nextStepIdFor!==next){
+   const hadPrevious=!!project.nextStepId;
+   project.nextStepId=makeId('project-step');project.nextStepIdFor=next;
+   if(hadPrevious&&project.nextStepDoneFor!==next)project.nextStepDone=false;
+   if(project.nextStepDone&&!project.nextStepDoneFor)project.nextStepDoneFor=next;
+   changed=true;
+  }
+ });
  return changed;
 }
 
@@ -2130,8 +2141,8 @@ function collectTaskHubItems(options={}){
   const title=String(project.nextStep||'').trim();if(!title)return;
   const done=project.nextStepDone===true&&project.nextStepDoneFor===title,goal=(state.branches||[]).find(branch=>branch.id===project.goalId),area=goal?LIFE_AREAS.find(item=>item.id===areaForBranch(goal)):null;
   const context=[area?.name,goal?'Цель: '+cleanGoalTitle(goal.title),'Проект: '+(project.name||'Без названия')].filter(Boolean).join(' · ')||'Проект: '+(project.name||'Без названия');
-  const task={id:'project:'+project.id,title,done,dueDate:project.nextStepDueDate||'',priority:project.nextStepPriority||'important',isPinned:!!project.nextStepPinned};
-  rows.push({source:'project',projectId:project.id,project,task,taskRef:'project:'+project.id,title,context,dueDate:task.dueDate,priority:task.priority,sphereId:area?.id||'',goalId:goal?.id||'',goalTitle:goal?.title||''});
+  const task={id:project.nextStepId||('step-'+project.id),title,done,dueDate:project.nextStepDueDate||'',priority:project.nextStepPriority||'important',isPinned:!!project.nextStepPinned};
+  rows.push({source:'project',projectId:project.id,project,task,taskRef:'project:'+project.id+':'+task.id,title,context,dueDate:task.dueDate,priority:task.priority,sphereId:area?.id||'',goalId:goal?.id||'',goalTitle:goal?.title||''});
  });
  return rows;
 }
