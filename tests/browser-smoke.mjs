@@ -79,6 +79,7 @@ try {
   await page.locator('#page-tasks').waitFor({ state: 'visible' });
   const taskRow = page.locator('.task-hub-row').filter({ hasText: task });
   await taskRow.waitFor({ state: 'visible' });
+  await page.locator('[data-task-filter="all"]').click();
   await taskRow.locator('input[type="checkbox"]').check();
   await page.waitForFunction(title => {
     const state = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}');
