@@ -54,7 +54,7 @@
   <div class="header-dialog-top"><div><div class="eyebrow">БЫСТРАЯ ЗАПИСЬ</div><h2 id="headerQuickAddTitle">Добавить в планы</h2></div><button class="header-dialog-close" type="button" data-close-header-dialog aria-label="Закрыть">×</button></div>
   <label for="headerQuickAddText">Что нужно сохранить?</label>
   <textarea id="headerQuickAddText" rows="4" maxlength="240" placeholder="Задача, идея или встреча…" required></textarea>
-  <div class="field"><label for="headerQuickAddType">Тип записи</label><select id="headerQuickAddType"><option value="task">Задача на сегодня</option><option value="event">Встреча / поездка / дедлайн</option><option value="idea">Идея</option><option value="expense">Описание расхода</option></select></div>
+  <div class="field"><label for="headerQuickAddType">Тип записи</label><select id="headerQuickAddType"><option value="task">Задача на сегодня</option><option value="event">Встреча / поездка / дедлайн</option><option value="idea">Идея</option><option value="journal">Запись в дневник</option><option value="expense">Описание расхода</option></select></div>
   <div class="header-dialog-actions"><button class="btn" type="button" data-close-header-dialog>Отмена</button><button class="btn primary" type="submit">Сохранить</button></div>
  </form>
 </dialog>
@@ -188,8 +188,8 @@
  <div class="card panel">
   <div class="card-title"><h3 id="eventFormHeading">Добавить событие</h3><span class="small muted">В LIFE SPACE</span></div>
   <form id="calendarEventForm" class="grid two-col">
-   <div class="field"><label for="eventTitle">Название</label><input id="eventTitle" required maxlength="160" placeholder="Например, встреча, поездка или дедлайн"></div>
-   <div class="field"><label for="eventDetail">Детали встречи</label><input id="eventDetail" placeholder="Место, участники, подготовка"><small class="field-help">Только детали события. Мысли и дневниковые записи сохраняй в дневнике.</small></div>
+   <div class="field"><label for="eventTitle">Название</label><input id="eventTitle" required maxlength="160" placeholder="Встреча, поездка или дедлайн"></div>
+   <div class="field"><label for="eventDetail">Детали встречи</label><input id="eventDetail" placeholder="Место, участники, подготовка к встрече"><small class="field-help">Только детали события. Мысли и дневниковые записи сохраняй в дневнике.</small></div>
    <label class="calendar-all-day"><input id="eventAllDay" type="checkbox"> Событие на весь день</label>
    <div class="field"><label for="eventStart" id="eventStartLabel">Начало</label><input id="eventStart" type="datetime-local" required></div>
    <div class="field" id="eventEndField"><label for="eventEnd">Окончание</label><input id="eventEnd" type="datetime-local" required></div>
