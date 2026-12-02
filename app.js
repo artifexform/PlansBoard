@@ -2100,13 +2100,13 @@ save();closeModal();renderAll()};
 document.getElementById('addEvent').onclick=()=>{goto('calendar');document.getElementById('eventTitle').focus()};
 document.getElementById('calendarEventForm').onsubmit=e=>{
  e.preventDefault();
- const title=document.getElementById('eventTitle').value.trim(),detail=document.getElementById('eventDetail').value.trim(),start=document.getElementById('eventStart').value,end=document.getElementById('eventEnd').value,target=document.getElementById('eventTarget').value;
+ const title=document.getElementById('eventTitle').value.trim(),detail=document.getElementById('eventDetail').value.trim(),start=document.getElementById('eventStart').value,end=document.getElementById('eventEnd').value;
  if(!title||!start||!end){toast('Заполни название, начало и окончание события');return}
  if(new Date(end)<new Date(start)){toast('Окончание не может быть раньше начала');return}
  const eventItem={id:'ev'+Date.now(),title,detail,start,end,date:start,target:'local',createdAt:Date.now()};
  state.events.push(eventItem);
  if(!save()){state.events=state.events.filter(item=>item!==eventItem);return}
- document.getElementById('calendarEventForm').reset();renderEvents();toast(target==='both'?'Событие сохранено в LIFE SPACE. Синхронизация Google пока не настроена.':'Событие сохранено');
+ document.getElementById('calendarEventForm').reset();renderEvents();toast('Событие сохранено');
 };
 for(const id of ['googleConnect','saveGoogleClient','googleRefresh']){const button=document.getElementById(id);if(button){button.disabled=true;button.title='Синхронизация Google Calendar пока не подключена';}}
 const googleStatus=document.getElementById('googleStatus');if(googleStatus)googleStatus.textContent='Доступен локальный календарь';
