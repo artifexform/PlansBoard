@@ -16,6 +16,8 @@ try {
       health: { medicalArchive: [{ type: 'Тест', items: ['Запись сохранена'], date: '2026-12-01' }] },
       financeConfig: { openingBalance: 12345, savingsPots: [{ id: 'summary-test-pot', name: 'Проверочная копилка', balance: 3000 }] },
       transactions: [{ id: 'test-transaction', type: 'income', amount: 500, category: 'Тест', date: '2026-12-01' }],
+      events: [{ id: 'test-rest-note', title: 'отдохнула', detail: 'Запись о восстановлении', date: '2026-12-02', allDay: true }],
+      journal: [],
       wishes: ['Тестовое желание'],
       branches: [{ id: 'test-goal', title: 'Проверочная цель', sphere: 'career', items: [{ title: 'Этап цели', done: false, subtasks: [{ title: 'Подзадача цели', done: false }] }] }],
       projects: { active: [{ id: 'test-project', name: 'Проверочный проект', sphere: 'career', goalId: 'test-goal', nextStep: 'Проверить следующий шаг' }] }
@@ -40,6 +42,10 @@ try {
   }));
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
   await page.locator('#page-overview').waitFor({ state: 'visible' });
+  await page.waitForFunction(() => {
+    const state = JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}');
+    return !state.events?.some(item => item.id === 'test-rest-note') && state.journal?.some(item => item.migratedFromEventId === 'test-rest-note' && item.text.includes('Запись о восстановлении')) && Object.keys(localStorage).some(key => key.startsWith('milana_life_space_diary_event_migration_backup_v1_'));
+  });
 
   const nav = page.locator('.sidebar-navigation .nav button[data-page]');
   const count = await nav.count();
