@@ -1364,3 +1364,108 @@ button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
 .nav-group:last-child {
   margin-bottom: 0;
 }
+
+
+/* MILANA LIFE SPACE — clean, readable sidebar navigation */
+.app{grid-template-columns:252px minmax(0,1fr)!important}
+.sidebar{
+  width:252px!important;min-width:252px!important;height:100vh!important;min-height:100vh!important;
+  position:sticky!important;top:0!important;align-self:start;overflow:hidden!important;
+  padding:22px 14px 16px!important;gap:18px!important;
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  background:#fffefa!important;background-image:none!important;
+  border-right:1px solid #e5e8e1!important;box-shadow:none!important;
+}
+.sidebar .logo{padding:0 7px!important;gap:10px!important;min-height:42px}
+.sidebar .logo-mark{width:36px!important;height:36px!important;flex:0 0 36px}
+.sidebar .logo strong{font-size:13px!important;letter-spacing:.035em!important;color:#29372f!important}
+.sidebar .logo small{font-size:8px!important;letter-spacing:.15em!important;color:#879188!important}
+.sidebar-navigation{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-content:start!important;
+  gap:17px!important;flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;
+  overflow-x:hidden!important;padding:2px 2px 12px!important;scrollbar-width:thin;
+}
+.sidebar-navigation .nav-group{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:5px!important;margin:0!important;min-width:0}
+.sidebar-navigation .nav-label{
+  display:block!important;margin:0 0 3px!important;padding:0 10px!important;
+  color:#89958b!important;font-size:9px!important;line-height:1.4!important;
+  font-weight:800!important;letter-spacing:.13em!important;
+}
+.sidebar-navigation .nav{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:3px!important;
+  overflow:visible!important;white-space:normal!important;
+}
+.sidebar-navigation .nav button{
+  width:100%!important;min-width:0!important;min-height:38px!important;height:38px!important;
+  display:flex!important;flex:initial!important;align-items:center!important;justify-content:flex-start!important;
+  gap:10px!important;padding:5px 9px!important;border:0!important;border-radius:9px!important;
+  background:transparent!important;color:#66736a!important;text-align:left!important;
+  font-size:11px!important;font-weight:650!important;box-shadow:none!important;
+}
+.sidebar-navigation .nav button:hover{background:#f2f5f0!important;color:#355c43!important}
+.sidebar-navigation .nav button.active{
+  background:#e9f0e7!important;color:#294f38!important;
+  box-shadow:inset 3px 0 0 #66856a!important;font-weight:800!important;
+}
+.sidebar-navigation .nav .ico{
+  width:27px!important;height:27px!important;flex:0 0 27px!important;
+  display:grid!important;place-items:center!important;overflow:hidden!important;
+  border-radius:8px!important;background:#f5f6f1!important;font-size:14px!important;
+}
+.sidebar-navigation .nav .ico img{width:23px!important;height:23px!important;object-fit:contain!important}
+.sidebar-navigation .nav button.active .ico{background:#dce8d9!important}
+.sidebar-bottom{
+  display:block!important;flex:0 0 auto!important;margin:0!important;padding:12px 8px 0!important;
+  border-top:1px solid #e8ece5!important;background:transparent!important;
+}
+.sidebar-bottom .cloud{font-size:9px!important;color:#78877b!important}
+.sidebar-bottom .dot{background:#66856a!important}
+@media(max-width:950px) and (min-width:701px){
+ .app{grid-template-columns:220px minmax(0,1fr)!important}
+ .sidebar{width:220px!important;min-width:220px!important;padding:20px 10px 14px!important}
+ .sidebar-navigation{gap:13px!important}
+ .sidebar-navigation .nav button{font-size:10px!important;gap:8px!important}
+ .sidebar .logo strong{font-size:12px!important}
+}
+@media(max-width:700px){
+ .app{display:block!important;padding-bottom:0!important}
+ .sidebar{
+  position:sticky!important;top:0!important;left:auto!important;right:auto!important;
+  width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;
+  padding:9px 10px 8px!important;display:flex!important;flex-direction:column!important;
+  gap:8px!important;overflow:hidden!important;z-index:35!important;
+  border:0!important;border-bottom:1px solid #e5e8e1!important;
+  background:rgba(255,254,250,.98)!important;
+ }
+ .sidebar .logo{display:flex!important;min-height:30px!important}
+ .sidebar .logo-mark{width:29px!important;height:29px!important;flex-basis:29px!important}
+ .sidebar .logo strong{font-size:11px!important}
+ .sidebar .logo small{font-size:7px!important}
+ .sidebar-navigation{
+  display:flex!important;flex-direction:row!important;align-items:stretch!important;
+  gap:12px!important;width:100%!important;flex:0 0 auto!important;min-height:0!important;
+  overflow-x:auto!important;overflow-y:hidden!important;padding:0 0 4px!important;
+  scroll-snap-type:x proximity;
+ }
+ .sidebar-navigation .nav-group{
+  display:flex!important;flex:0 0 auto!important;flex-direction:column!important;
+  gap:3px!important;scroll-snap-align:start;
+ }
+ .sidebar-navigation .nav-label{display:none!important}
+ .sidebar-navigation .nav{
+  display:flex!important;flex:0 0 auto!important;flex-direction:row!important;gap:4px!important;
+  width:max-content!important;
+ }
+ .sidebar-navigation .nav button{
+  width:auto!important;min-width:65px!important;height:49px!important;min-height:49px!important;
+  flex:0 0 auto!important;display:flex!important;flex-direction:column!important;
+  justify-content:center!important;align-items:center!important;gap:2px!important;
+  padding:4px 6px!important;border-radius:9px!important;font-size:8px!important;
+ }
+ .sidebar-navigation .nav button .nav-text{display:block!important;font-size:8px!important;line-height:1.1!important;white-space:nowrap!important}
+ .sidebar-navigation .nav .ico{width:22px!important;height:22px!important;flex-basis:22px!important;border-radius:6px!important;font-size:12px!important}
+ .sidebar-navigation .nav .ico img{width:20px!important;height:20px!important}
+ .sidebar-bottom{display:none!important}
+ .topbar{position:sticky!important;top:0!important;height:52px!important;padding:0 10px!important}
+ .content{padding:17px 12px 30px!important}
+}
