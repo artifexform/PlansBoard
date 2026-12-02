@@ -204,6 +204,7 @@ function handleQuickCapture(text,type){
   requestAnimationFrame(()=>{
    const commentInput=document.getElementById('financeComment');
    if(commentInput){commentInput.value=value;commentInput.focus()}
+   toast('Добавь сумму и сохрани расход');
   });
   return true;
  }
