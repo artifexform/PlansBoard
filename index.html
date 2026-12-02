@@ -100,6 +100,13 @@
  </div>
 <section class="overview-toolbox card" aria-labelledby="overviewToolboxTitle">
   <div class="card-title"><div><div class="eyebrow">ДОПОЛНИТЕЛЬНЫЕ ИНСТРУМЕНТЫ</div><h3 id="overviewToolboxTitle">Другие разделы</h3></div><span class="muted small">Открывай по мере необходимости</span></div>
+  <div class="life-workflow" aria-label="Логика навигатора">
+   <div><small>1</small><b>Сфера</b><span>Важное направление жизни</span></div><i aria-hidden="true">→</i>
+   <div><small>2</small><b>Цель</b><span>Какой результат нужен</span></div><i aria-hidden="true">→</i>
+   <div><small>3</small><b>Проект</b><span>План реализации</span></div><i aria-hidden="true">→</i>
+   <div><small>4</small><b>Задача</b><span>Следующее действие</span></div><i aria-hidden="true">→</i>
+   <div><small>5</small><b>Событие</b><span>Когда выполнить</span></div>
+  </div>
   <div class="overview-toolbox-grid">
    <button type="button" data-goto="tasks"><span>☑</span><b>Задачи</b><small>Все дела, сроки и приоритеты</small></button>
    <button type="button" data-goto="projects"><span>🚀</span><b>Проекты</b><small>Работа над большими результатами</small></button>
@@ -152,8 +159,8 @@
  <section class="inner-panel" id="inner-panel-ideas" role="tabpanel" hidden><div id="innerIdeasContent"></div></section>
 </section>
 <section class="page" id="page-projects">
- <div class="page-head"><div><div class="eyebrow">НАПРАВЛЕНИЯ РЕАЛИЗАЦИИ</div><h1>Проекты</h1><p>Связующее звено между идеями и целями. Проект — направление работы, внутри которого могут быть разные цели.</p></div><button class="btn primary" type="button" data-project-new>＋ Новый проект</button></div>
- <div class="projects-intro"><span>🚀</span><p>Банк идей хранит замыслы, Mind Map — конкретные цели и задачи, а здесь собраны направления работы, которые связывают их между собой.</p></div>
+ <div class="page-head"><div><div class="eyebrow">НАПРАВЛЕНИЯ РЕАЛИЗАЦИИ</div><h1>Проекты</h1><p>Проект помогает выполнить конкретную цель. У цели может быть один или несколько проектов; внутри проекта — этапы и задачи.</p></div><button class="btn primary" type="button" data-project-new>＋ Новый проект</button></div>
+ <div class="projects-intro"><span>🚀</span><p>Идея становится целью, когда ты решаешь её реализовать. Цель связывается с проектом, а проект разбивается на этапы и задачи. События календаря помогают выполнить эти задачи вовремя.</p></div>
  <div class="projects-tabs" id="projectsTabs" role="tablist" aria-label="Разделы проектов">
   <button class="active" type="button" data-project-tab="active" role="tab" aria-selected="true">Активные проекты</button>
   <button type="button" data-project-tab="development" role="tab" aria-selected="false">В разработке</button>
@@ -175,7 +182,7 @@
     <div class="field"><label for="projectSeason">Сезон / период</label><input id="projectSeason" name="season" maxlength="120" placeholder="Например, июнь — сентябрь"></div>
     <div class="field"><label for="projectIncome">Целевой доход</label><input id="projectIncome" name="targetIncome" maxlength="120"></div>
     <div class="field"><label for="projectNextStep">Следующий шаг</label><input id="projectNextStep" name="nextStep" maxlength="240"></div>
-    <div class="field"><label for="projectGoalLink">Связь с целью из Mind Map</label><select id="projectGoalLink" name="goalId"><option value="">Не связывать с целью</option></select><small class="field-help" id="projectGoalContext">Свяжи проект с целью, чтобы видеть его место в общей системе. Жизненная сфера определяется самой целью.</small></div>
+    <div class="field"><label for="projectGoalLink">Цель, которую реализует проект</label><select id="projectGoalLink" name="goalId"><option value="">Не связывать с целью</option></select><small class="field-help" id="projectGoalContext">Выбери цель, ради которой создан проект. Сфера жизни подтянется из цели автоматически.</small></div>
     <div class="field"><label for="projectStartDate">Дата старта</label><input id="projectStartDate" name="startDate" maxlength="40" placeholder="2026 или 01.12.2026"></div>
     <div class="field project-notes-field"><label for="projectNotes">Заметки</label><textarea id="projectNotes" name="notes" rows="3" maxlength="2000"></textarea></div>
     <div class="project-form-actions"><button class="btn primary" type="submit" id="projectSaveButton">Сохранить проект</button><button class="btn" type="button" data-project-cancel hidden>Отмена</button></div>
