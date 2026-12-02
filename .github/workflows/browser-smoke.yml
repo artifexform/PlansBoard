@@ -34,5 +34,9 @@ jobs:
           done
           cat /tmp/life-space-server.log
           exit 1
+      - name: Check JavaScript syntax
+        run: node --check app.js
+      - name: Run structural smoke checks
+        run: node scripts/smoke-check.mjs
       - name: Run browser smoke tests
         run: npm run test:smoke
