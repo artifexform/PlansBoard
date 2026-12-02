@@ -1074,6 +1074,24 @@ function financeYearBaseline(year){
  if(entry&&typeof entry==='object')return {income:Number(entry.income??entry.baseIncome??0),expense:Number(entry.expense??entry.baseExpense??0),openingBalance:Number(entry.openingBalance??config.openingBalance??0)};
  return {income:0,expense:0,openingBalance:Number(config.openingBalance??0)};
 }
+function financeHistoryFromState(){
+ const config=state.financeConfig||{},yearly=config.yearlyBalances||{};
+ const years=new Set([
+  ...(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&/^\\d{4}-/.test(String(t.date||''))).map(t=>String(t.date).slice(0,4)),
+  ...Object.keys(yearly).filter(year=>/^\\d{4}$/.test(year))
+ ]);
+ const ordered=[...years].sort((a,b)=>Number(a)-Number(b));
+ let carry=Number(config.openingBalance||0);
+ return ordered.map(year=>{
+  const entry=yearly[year]||{},items=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(year+'-'));
+  const opening=Number(entry.openingBalance??carry);
+  const income=Number(entry.income??entry.baseIncome??0)+items.filter(t=>t.type==='income'||t.kind==='Доход').reduce((sum,t)=>sum+rubValue(t),0);
+  const expense=Number(entry.expense??entry.baseExpense??0)+items.filter(t=>t.type!=='income'&&t.kind!=='Доход').reduce((sum,t)=>sum+rubValue(t),0);
+  const closing=opening+income-expense;carry=closing;
+  return {year:Number(year),opening,income,expense,closing};
+ });
+}
+
 function lifeFinanceScore(){
  const year=String(new Date().getFullYear()),txs=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(year+'-'));
  const baseline=financeYearBaseline(year),baseIncome=baseline.income,baseExpense=baseline.expense;
@@ -1322,7 +1340,20 @@ document.getElementById('toggleFinancePrivacy').onclick=()=>{const page=document
 function financePeriod(){return {year:document.getElementById('financeYear').value,month:document.getElementById('financeMonth').value}}
 function financeExpenseCategories(){return state.financeConfig.expenseCategories||FINANCE_EXPENSE_CATEGORIES}function financeIncomeCategories(){return state.financeConfig.incomeCategories||FINANCE_INCOME_CATEGORIES}
 function financeOptions(){const type=document.getElementById('financeType').value,arr=type==='income'?financeIncomeCategories():financeExpenseCategories(),sel=document.getElementById('financeCategory'),prev=sel.value;sel.innerHTML=arr.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');if(arr.includes(prev))sel.value=prev}
-function renderAnnualDetail(h){if(h.year===2026){const exp=FINANCE_2026_EXPENSES.filter(x=>Number(x[2])!==0).map(x=>({type:'Расход',name:x[0],months:x[1],total:x[2],comment:Number(x[3])>0?'В исходной таблице отмечена разовая покупка; отдельный комментарий не перенесён.':'Комментарий не добавлен.'}));const inc=FINANCE_2026_INCOME.filter(x=>Number(x[2])!==0).map(x=>({type:'Доход',name:x[0],months:x[1],total:x[2],comment:'Комментарий не добавлен.'}));const rows=inc.concat(exp);return '<div class="finance-detail-box"><b>Детализация 2026 по категориям</b><p>Это перенесённые сводные суммы по категориям и месяцам, а не список отдельных покупок и поступлений.</p><table><thead><tr><th>Тип</th><th>Категория</th><th>Сумма за год</th><th>Комментарий</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+x.type+'</td><td>'+esc(x.name)+'</td><td>'+money(x.total)+'</td><td class="detail-comment">'+esc(x.comment)+'</td></tr>').join('')+'</tbody></table><b>Помесячные суммы</b><div style="overflow:auto"><table><thead><tr><th>Категория</th>'+['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'].map(m=>'<th>'+m+'</th>').join('')+'</tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.name)+'</td>'+x.months.map(v=>'<td>'+((Number(v)||0)?money(v):'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></div>';}return '<div class="finance-detail-box"><b>Годовой итог '+h.year+'</b><table><thead><tr><th>Тип</th><th>Сумма</th><th>Комментарий</th></tr></thead><tbody><tr><td>Доходы за год</td><td>'+money(h.income)+'</td><td class="detail-comment">В доступном переносе исходной таблицы сохранён только годовой итог. Построчная расшифровка и комментарии за этот год отсутствуют.</td></tr><tr><td>Расходы за год</td><td>'+money(h.expense)+'</td><td class="detail-comment">В доступном переносе исходной таблицы сохранён только годовой итог. Построчная расшифровка и комментарии за этот год отсутствуют.</td></tr></tbody></table></div>';}
+function renderAnnualDetail(summary){
+ const year=String(summary.year),items=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(year+'-'));
+ const groups=new Map();
+ items.forEach(item=>{
+  const income=item.type==='income'||item.kind==='Доход',type=income?'Доход':'Расход',category=String(item.category||'Без категории'),key=type+'|'+category;
+  if(!groups.has(key))groups.set(key,{type,category,total:0,months:Array(12).fill(0)});
+  const group=groups.get(key),value=rubValue(item),month=Math.max(0,Math.min(11,Number(String(item.date||'').slice(5,7))-1));
+  group.total+=value;group.months[month]+=value;
+ });
+ const rows=[...groups.values()].sort((a,b)=>a.type.localeCompare(b.type,'ru')||b.total-a.total);
+ const monthNames=['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
+ if(!rows.length)return '<div class="finance-detail-box"><b>Годовой итог '+year+'</b><p>За этот год пока нет отдельных операций. Годовые базовые суммы, если они заданы, показаны в сводке.</p></div>';
+ return '<div class="finance-detail-box"><b>Детализация '+year+' по операциям</b><p>Суммы рассчитаны по сохранённым операциям и текущим курсам конвертации.</p><div style="overflow:auto"><table><thead><tr><th>Тип</th><th>Категория</th><th>За год</th></tr></thead><tbody>'+rows.map(row=>'<tr><td>'+row.type+'</td><td>'+esc(row.category)+'</td><td>'+money(row.total)+'</td></tr>').join('')+'</tbody></table></div><b>Помесячная разбивка</b><div style="overflow:auto"><table><thead><tr><th>Категория</th>'+monthNames.map(month=>'<th>'+month+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr><td>'+esc(row.category)+'</td>'+row.months.map(value=>'<td>'+(value?money(value):'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></div>';
+}
 function renderSavings(){
  const pots=state.financeConfig.savingsPots||[],sel=document.getElementById('savingsPotSelect'),keep=sel.value;
  sel.innerHTML=pots.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('');if(pots.some(p=>p.id===keep))sel.value=keep;
@@ -1364,7 +1395,7 @@ function renderFinance(){
  document.getElementById('financeOperations').innerHTML=items.length?items.map(t=>'<tr class="finance-expandable" data-operation-toggle="'+esc(t.id)+'" tabindex="0" role="button" aria-expanded="false"><td>'+esc(t.date)+'</td><td class="'+(t.type==='income'?'finance-type-income':'finance-type-expense')+'">'+(t.type==='income'?'Доход':'Расход')+'</td><td><button class="finance-expand-toggle" type="button"><span class="chevron">›</span>'+esc(t.category||t.title)+' <span class="finance-row-hint">Подробнее</span></button></td><td>'+(t.comment?'Комментарий':'Открыть детали')+'</td><td><b>'+transactionMoney(t)+'</b><small>≈ '+money(rubValue(t))+'</small></td><td><button class="finance-delete" data-finance-delete="'+esc(t.id)+'" title="Удалить операцию">×</button></td></tr><tr class="finance-detail-row" data-operation-detail="'+esc(t.id)+'" hidden><td colspan="6"><div class="finance-detail-box"><b>Комментарий к операции</b><p>'+esc(t.comment||'Комментарий не добавлен.')+'</p><p>Категория: '+esc(t.category||t.title||'—')+' · Валюта: '+esc(t.currency||'RUB')+' · Курс зафиксирован: '+esc(t.rateDate||'не указан')+'</p><p>Сумма в валюте операции: '+transactionMoney(t)+' · Эквивалент: '+money(rubValue(t))+'</p></div></td></tr>').join(''):'<tr><td colspan="6" class="muted">Операций за выбранный месяц пока нет.</td></tr>';
 document.querySelectorAll('[data-operation-toggle]').forEach(row=>{const toggle=()=>{const id=row.dataset.operationToggle,detail=document.querySelector('[data-operation-detail="'+CSS.escape(id)+'"]'),open=row.getAttribute('aria-expanded')==='true';row.setAttribute('aria-expanded',String(!open));detail.hidden=open;row.querySelector('.finance-row-hint').textContent=open?'Подробнее':'Скрыть'};row.addEventListener('click',e=>{if(e.target.closest('[data-finance-delete]'))return;toggle()});row.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}})});
 document.querySelectorAll('[data-finance-delete]').forEach(b=>b.onclick=()=>{if(confirm('Удалить эту финансовую операцию?')){const previous=state.transactions;state.transactions=previous.filter(t=>t.id!==b.dataset.financeDelete);if(!save()){state.transactions=previous;return}renderFinance()}});
- const historyRows=[...FINANCE_HISTORY].sort((a,b)=>b.year-a.year);document.getElementById('financeHistory').innerHTML=historyRows.length?historyRows.map(h=>'<tr class="finance-expandable" data-year-toggle="'+h.year+'" tabindex="0" role="button" aria-expanded="false"><td><button class="finance-expand-toggle" type="button"><span class="chevron">›</span><b>'+h.year+'</b><span class="finance-row-hint">Открыть детализацию</span></button></td><td>'+money(h.opening)+'</td><td>'+money(h.income)+'</td><td>'+money(h.expense)+'</td><td><b>'+money(h.closing)+'</b></td></tr><tr class="finance-detail-row" data-year-detail="'+h.year+'" hidden><td colspan="5">'+renderAnnualDetail(h)+'</td></tr>').join(''):'<tr><td colspan="5" class="muted">Исторические данные не добавлены. Внеси операции или восстанови их из резервной копии.</td></tr>';
+ const historyRows=financeHistoryFromState().sort((a,b)=>b.year-a.year);document.getElementById('financeHistory').innerHTML=historyRows.length?historyRows.map(h=>'<tr class="finance-expandable" data-year-toggle="'+h.year+'" tabindex="0" role="button" aria-expanded="false"><td><button class="finance-expand-toggle" type="button"><span class="chevron">›</span><b>'+h.year+'</b><span class="finance-row-hint">Открыть детализацию</span></button></td><td>'+money(h.opening)+'</td><td>'+money(h.income)+'</td><td>'+money(h.expense)+'</td><td><b>'+money(h.closing)+'</b></td></tr><tr class="finance-detail-row" data-year-detail="'+h.year+'" hidden><td colspan="5">'+renderAnnualDetail(h)+'</td></tr>').join(''):'<tr><td colspan="5" class="muted">Исторические данные не добавлены. Внеси операции или восстанови их из резервной копии.</td></tr>';
 document.querySelectorAll('[data-year-toggle]').forEach(row=>{const toggle=()=>{const year=row.dataset.yearToggle,detail=document.querySelector('[data-year-detail="'+year+'"]'),open=row.getAttribute('aria-expanded')==='true';row.setAttribute('aria-expanded',String(!open));detail.hidden=open;row.querySelector('.finance-row-hint').textContent=open?'Открыть детализацию':'Скрыть детализацию'};row.addEventListener('click',()=>toggle());row.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}})});
  renderSavings();
  renderEditableCategories();
