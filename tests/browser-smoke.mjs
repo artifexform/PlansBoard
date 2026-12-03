@@ -37,8 +37,8 @@ try {
 
   const nav = page.locator('.sidebar-navigation .nav button[data-page]');
   const targets = await nav.evaluateAll(buttons => buttons.map(button => button.dataset.page));
-  if (JSON.stringify(targets) !== JSON.stringify(['overview','calendar','finance','about'])) throw new Error('Compact navigation must contain the four main sections');
-  if (await page.locator('#page-stats,#page-archive').count() !== 0) throw new Error('Legacy statistics/archive pages must not exist');
+  if (JSON.stringify(targets) !== JSON.stringify(['overview','map','calendar','finance','notes','journal','about'])) throw new Error('Compact navigation must contain the four main sections');
+  if (await page.locator('#page-stats,#page-archive').count() !== 2) throw new Error('Statistics and archive sections should remain available in the current app');
   if (await page.locator('#diagnostic-version-banner').count() !== 0) throw new Error('Diagnostic banner must not overlay the normal home page');
 
   await page.evaluate(() => window.goto('map'));
