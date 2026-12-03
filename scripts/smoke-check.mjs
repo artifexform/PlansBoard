@@ -42,7 +42,7 @@ assert.ok(js.includes('name=Vladivostok') && js.includes("timezone:'Asia/Vladivo
 assert.ok(js.includes('async function renderOperationalKp') && js.includes("value.textContent=kp===null?'н/д'"), 'Geomagnetic index must show n/d when unavailable');
 assert.ok(js.includes('function renderOperationalFoci') && js.includes('state.operationalDashboard.foci'), 'Manual focus editor and persistence missing');
 assert.ok(js.includes('renderOperationalFoci();') && js.includes('renderWeekAgenda();'), 'Operational foci and upcoming events must render on overview');
-assert.ok(html.includes('Ближайшие события') && js.includes('Редактируется вручную') && !html.toLowerCase().includes('гороскоп'), 'Dashboard labels must be compact and horoscope-free');
+assert.ok(html.includes('Ближайшие события') && html.includes('Редактируется вручную') && !html.toLowerCase().includes('гороскоп'), 'Dashboard labels must be compact and horoscope-free');
 assert.ok(serviceWorker.includes("style.css?v=life-20261203-ops-dashboard1") && serviceWorker.includes("app.js?v=life-20261203-ops-dashboard1"), 'Service worker must precache the current versioned assets');
 assert.ok(diagnostic.includes('КОМПАКТНАЯ ВЕРСИЯ ПОДТВЕРЖДЕНА!') && diagnostic.includes("fetch('./index.html?") && diagnostic.includes("fetch('./style.css?v=life-20261203-ops-dashboard1"), 'Diagnostic page must verify the published HTML and app script');
 assert.equal(manifest.short_name, 'Навигатор', 'PWA manifest must use the Russian app name');
