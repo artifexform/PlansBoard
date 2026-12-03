@@ -2356,3 +2356,29 @@ main>.content>.page:not(#page-overview){display:none!important}
  .topbar.is-scrolled-compact .header-day-context{order:0;flex:1 1 100%;margin:0}.topbar.is-scrolled-compact:after{opacity:0}
 }
 @media(max-width:380px){.header-day-context{grid-template-columns:minmax(0,.72fr) minmax(0,1.08fr) minmax(0,.9fr) minmax(0,.62fr);gap:3px}.header-day-context .smart-date-block time{font-size:9px!important}.header-day-context .smart-weather-block,.header-day-context .smart-moon-block{gap:3px}.header-day-context .smart-weather-block>span,.header-day-context .smart-moon-block>span{font-size:11px}.header-day-context .smart-weather-block b,.header-day-context .smart-moon-block b,.header-day-context .smart-kp-block b{font-size:8px!important}}
+
+
+/* Compact life navigator integrated into the existing overview */
+#lifeNavigator{margin:0 0 18px;padding:15px 17px;border-radius:16px;background:var(--paper);border:1px solid var(--line);box-shadow:none}
+#lifeNavigator .life-navigator-heading{display:flex;align-items:center;margin:0 0 11px}
+#lifeNavigator .life-navigator-heading h3{margin:0;font:600 17px 'Playfair Display',serif}
+#lifeNavigator .life-navigator-quadrants{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#lifeNavigator .life-nav-quadrant{border:1px solid var(--line);border-radius:10px;background:transparent}
+#lifeNavigator .life-nav-quadrant-toggle{padding:10px 11px;font-size:11px}
+#lifeNavigator .life-nav-quadrant-tasks{padding:0 10px 8px}
+#lifeNavigator .life-nav-task{align-items:center}
+#lifeNavigator .life-nav-task label{align-items:flex-start}
+#lifeNavigator .life-navigator-section{margin-top:10px;padding-top:9px}
+#lifeNavigator .life-navigator-section>summary{font-size:11px}
+#lifeNavigator .life-nav-question{padding:9px 2px;font-size:11px}
+#lifeNavigator .life-nav-answer{padding-top:9px}
+#lifeNavigator .life-nav-answer textarea{min-height:78px}
+#lifeNavigator .life-nav-answer-actions{align-items:flex-end;flex-wrap:wrap}
+#lifeNavigator .life-nav-task-create{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;margin-top:10px}
+#lifeNavigator .life-nav-task-create[hidden]{display:none}
+#lifeNavigator .life-nav-task-create small{flex-basis:100%;font-size:10px;color:var(--muted)}
+#lifeNavigator .life-nav-history-entry{padding:10px 0;border-bottom:1px solid var(--line)}
+#lifeNavigator .life-nav-history-entry small{font-size:9px;color:var(--muted);line-height:1.5}
+#lifeNavigator .life-nav-history-entry p{margin:6px 0;font-size:11px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+#lifeNavigator .life-nav-history-link{border:0;background:transparent;padding:4px 0;color:#a87880;font-size:10px;font-weight:700}
+@media(max-width:620px){#lifeNavigator{padding:13px}#lifeNavigator .life-navigator-quadrants{grid-template-columns:1fr}#lifeNavigator .life-nav-answer-actions{align-items:stretch}#lifeNavigator .life-nav-answer-actions label{flex:1;min-width:130px}}
