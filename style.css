@@ -2205,3 +2205,90 @@ main>.content>.page:not(#page-overview){display:none!important}
  .smart-kp-block b{font-size:11px}
  .smart-kp-block small{font-size:9px}
 }
+
+
+/* LIFE SPACE · главная: оперативная сетка, ясная иерархия */
+#page-overview.page.active{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:12px;
+  align-items:start;
+}
+#page-overview>.compact-focus{grid-column:1;grid-row:1;margin:0;min-width:0}
+#page-overview>.operational-foci-card{grid-column:2;grid-row:1;margin:0;min-width:0}
+#page-overview>.overview-week-card{grid-column:1/-1;grid-row:2;margin:0;min-width:0}
+#page-overview>.compact-quick-capture{display:none!important}
+#page-overview>.dashboard-summary-grid{
+  grid-column:1/-1;grid-row:3;margin:0;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;
+}
+#page-overview .compact-focus,
+#page-overview .operational-foci-card,
+#page-overview .overview-week-card{height:100%;box-shadow:0 5px 18px rgba(41,63,47,.035)}
+#page-overview .compact-focus{padding:16px 18px}
+#page-overview .compact-focus .smart-focus-heading h2{margin:4px 0 5px;font-size:clamp(18px,1.55vw,22px)}
+#page-overview .compact-focus .smart-focus-heading p{margin:0;font-size:11px;line-height:1.5;color:var(--muted)}
+#page-overview .smart-focus-list{gap:7px}
+#page-overview .smart-focus-item{padding:9px 10px;border-radius:11px}
+#page-overview .smart-focus-title{font-size:12px;line-height:1.4}
+#page-overview .smart-focus-footer{margin-top:10px}
+#page-overview .operational-foci-card{padding:16px 18px}
+#page-overview .operational-foci-card .card-title{align-items:flex-start;gap:8px}
+#page-overview .operational-foci-card .card-title h3{margin:3px 0 0;font-size:18px}
+#page-overview .operational-foci-list{grid-template-columns:minmax(0,1fr);gap:7px}
+#page-overview .operational-focus-row input{height:35px;font-size:11px}
+#page-overview .operational-focus-add{margin-top:2px}
+#page-overview .overview-week-card{padding:16px 18px}
+#page-overview .overview-week-card .card-title{margin-bottom:10px}
+#page-overview .overview-week-card .card-title h3{font-size:18px}
+#page-overview .overview-week-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#page-overview .overview-week-item{min-width:0;padding:10px 12px;border-radius:12px}
+#page-overview .overview-week-title{font-size:12px;line-height:1.45}
+#page-overview .dashboard-summary-grid>.card{padding:13px 14px;box-shadow:none;border-radius:15px}
+#page-overview .dashboard-summary-grid .card-title h3{font-size:15px}
+#page-overview .dashboard-finance-metrics{gap:7px;margin-top:8px}
+#page-overview .dashboard-finance-metrics>div{padding:8px}
+#page-overview .dashboard-finance-metrics small{font-size:9px}
+#page-overview .dashboard-finance-metrics b{font-size:16px}
+#page-overview .dashboard-wheel-diary-content{grid-template-columns:minmax(70px,.35fr) minmax(0,1fr);gap:8px}
+#page-overview #dashboardLifeWheel{max-height:125px}
+#page-overview .dashboard-journal-preview{font-size:10px;line-height:1.45}
+#page-overview .dashboard-idea-item{font-size:10px;padding:4px 0}
+.header-day-context{flex:1 1 420px;gap:10px}
+.header-day-context .smart-date-block time{font-size:13px;white-space:nowrap}
+.header-day-context .smart-weather-block b,
+.header-day-context .smart-moon-block b,
+.header-day-context .smart-kp-block b{font-size:11px}
+.header-day-context .smart-weather-block small,
+.header-day-context .smart-moon-block small,
+.header-day-context .smart-kp-block small{font-size:9px}
+@media(max-width:1000px){
+  #page-overview.page.active{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #page-overview>.dashboard-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #page-overview>.dashboard-summary-grid>.dashboard-ideas-summary{grid-column:1/-1}
+  #page-overview .overview-week-list{grid-template-columns:minmax(0,1fr)}
+  .header-day-context{flex:1 1 100%;order:3}
+}
+@media(max-width:720px){
+  #page-overview.page.active{grid-template-columns:minmax(0,1fr);gap:10px}
+  #page-overview>.compact-focus,
+  #page-overview>.operational-foci-card,
+  #page-overview>.overview-week-card,
+  #page-overview>.dashboard-summary-grid{grid-column:1;grid-row:auto}
+  #page-overview>.dashboard-summary-grid{grid-template-columns:minmax(0,1fr)}
+  #page-overview>.dashboard-summary-grid>.dashboard-ideas-summary{grid-column:1}
+  #page-overview .operational-foci-list{grid-template-columns:minmax(0,1fr)}
+  #page-overview .overview-week-list{grid-template-columns:minmax(0,1fr)}
+  #page-overview .compact-focus,
+  #page-overview .operational-foci-card,
+  #page-overview .overview-week-card{padding:13px}
+  .header-day-context{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .header-day-context>div{min-width:0}
+  .header-day-context .smart-kp-block{padding:7px 8px}
+  .header-day-context .smart-weather-block,
+  .header-day-context .smart-moon-block{gap:6px}
+}
+@media(max-width:420px){
+  .header-day-context{grid-template-columns:minmax(0,1fr)}
+  #page-overview .dashboard-summary-grid>.card{padding:12px}
+}
