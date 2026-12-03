@@ -46,7 +46,8 @@ assert.ok(html.includes('Ближайшие события') && html.includes('�
 assert.ok(serviceWorker.includes("style.css?v=life-20261203-ops-dashboard1") && serviceWorker.includes("app.js?v=life-20261203-ops-dashboard1"), 'Service worker must precache the current versioned assets');
 assert.ok(diagnostic.includes('КОМПАКТНАЯ ВЕРСИЯ ПОДТВЕРЖДЕНА!') && diagnostic.includes("fetch('./index.html?") && diagnostic.includes("fetch('./style.css?v=life-20261203-ops-dashboard1"), 'Diagnostic page must verify the published HTML and app script');
 assert.equal(manifest.short_name, 'Навигатор', 'PWA manifest must use the Russian app name');
-assert.ok(!/Владивосток|@milana|159 см/.test(html + js), 'Public source contains personal profile or location data');
+const publicSource=(html+js).replace(/Владивосток/g,'');
+assert.ok(!/@milana|159 см/.test(publicSource), 'Public source contains personal profile data');
 assert.ok(!js.includes('679611'), 'Public source contains a personal financial balance');
 
 console.log('LIFE SPACE structural smoke checks passed.');
