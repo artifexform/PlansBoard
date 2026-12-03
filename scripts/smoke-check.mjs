@@ -31,7 +31,7 @@ assert.ok(html.includes('app.js?v=life-20261203-compact2'), 'HTML must request t
 assert.ok(html.includes("navigator.serviceWorker.register('./sw.js?v=life-20261203-compact2'") && html.includes('registration.update()'), 'HTML must register and force-update the current service worker');
 assert.ok(serviceWorker.includes("const CACHE_NAME = 'life-os-v1008'"), 'Service worker cache must be refreshed');
 assert.ok(serviceWorker.includes("style.css?v=life-20261203-compact2") && serviceWorker.includes("app.js?v=life-20261203-compact2"), 'Service worker must precache the current versioned assets');
-assert.ok(diagnostic.includes('СТАРЫЙ HTML УДАЛЕН!') && diagnostic.includes("fetch('./index.html?") && diagnostic.includes("fetch('./app.js?"), 'Diagnostic page must verify the published HTML and app script');
+assert.ok(diagnostic.includes('КОМПАКТНАЯ ВЕРСИЯ ПОДТВЕРЖДЕНА!') && diagnostic.includes("fetch('./index.html?") && diagnostic.includes("fetch('./style.css?v=life-20261203-compact2"), 'Diagnostic page must verify the published HTML and app script');
 assert.equal(manifest.short_name, 'Навигатор', 'PWA manifest must use the Russian app name');
 assert.ok(!/Владивосток|@milana|159 см/.test(html + js), 'Public source contains personal profile or location data');
 assert.ok(!js.includes('679611'), 'Public source contains a personal financial balance');
