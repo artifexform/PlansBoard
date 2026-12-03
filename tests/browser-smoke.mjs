@@ -44,7 +44,7 @@ try {
   await page.locator('#lifeNavigatorAnswerForm button[type="submit"]').click();
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').lifeNavigator?.answers?.[0] === 'Проверочный ответ Навигатора');
   await page.locator('[data-nav-question="7"]').click();
-  await page.locator('#lifeNavigatorAnswer textarea[name="answer"]').fill('Проверочная задача из Навигатора\\nВторая задача из Навигатора');
+  await page.locator('#lifeNavigatorAnswer textarea[name="answer"]').fill('Проверочная задача из Навигатора\nВторая задача из Навигатора');
   await page.locator('#lifeNavigatorAnswer select[name="entryType"]').selectOption('task');
   await page.locator('[data-nav-create]').click();
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').quickTasks?.filter(task => task.navigatorEntryId).length === 2);
