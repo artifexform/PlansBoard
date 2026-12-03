@@ -41,7 +41,7 @@ try {
   await page.locator('#lifeNavigatorAnswer').waitFor({ state: 'visible' });
   await page.locator('.life-nav-hint').waitFor({ state: 'visible' });
   await page.locator('#lifeNavigatorAnswer textarea[name="answer"]').fill('Проверочный ответ Навигатора');
-  await page.locator('#lifeNavigatorAnswerForm button[type="submit"]').click();
+  await page.locator('#lifeNavigatorAnswerForm button[type="submit"]:not([data-nav-create])').click();
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').lifeNavigator?.answers?.[0] === 'Проверочный ответ Навигатора');
   await page.locator('[data-nav-question="7"]').click();
   await page.locator('#lifeNavigatorAnswer textarea[name="answer"]').fill('Проверочная задача из Навигатора\nВторая задача из Навигатора');
