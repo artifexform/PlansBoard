@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8f3ed">
 <title>MILANA · LIFE SPACE</title>
-<link rel="stylesheet" href="style.css?v=life-20261203-life-wheel8-rubric33">
+<link rel="stylesheet" href="style.css?v=life-20261203-life-navigator1">
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
@@ -67,6 +67,7 @@ if ('serviceWorker' in navigator) {
   <div class="smart-focus-heading"><div class="eyebrow">ФОКУС ДНЯ</div><h2 id="smartFocusTitle">Текущие задачи</h2><p id="smartFocusCaption">Приоритетные задачи на сегодня.</p></div>
   <div id="smartFocusList" class="smart-focus-list"></div>
   <div class="smart-focus-footer"><button class="btn" type="button" data-goto="tasks">Все задачи →</button></div>
+ <section class="life-navigator card" id="lifeNavigator"><div class="life-navigator-heading"><h3>Навигатор жизни</h3><span class="muted small">Задачи и разбор ситуации</span></div><div id="lifeNavigatorQuadrants" class="life-navigator-quadrants"></div><details class="life-navigator-section"><summary>Разбор ситуации</summary><div id="lifeNavigatorQuestions" class="life-navigator-questions"></div><div id="lifeNavigatorAnswer" class="life-navigator-answer" hidden></div></details><details class="life-navigator-section life-navigator-history"><summary>История ответов <span id="lifeNavigatorHistoryCount" class="muted small"></span></summary><div id="lifeNavigatorHistory"></div></details></section>
  </section>
  <section class="card operational-foci-card" aria-labelledby="operationalFociTitle">
   <div class="card-title"><div><div class="eyebrow">ОПЕРАТИВНЫЙ ПЛАН</div><h3 id="operationalFociTitle">Личные фокусы</h3></div><span class="muted small">Редактируется вручную</span></div>
@@ -523,5 +524,5 @@ if ('serviceWorker' in navigator) {
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="app.js?v=life-20261203-life-wheel8-rubric3" defer></script>
+<script src="app.js?v=life-20261203-life-navigator1" defer></script>
 </body></html>
