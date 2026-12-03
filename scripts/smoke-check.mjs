@@ -35,8 +35,8 @@ assert.ok(js.includes('const LIFE_NAV_QUESTIONS=') && js.includes('function life
 assert.ok(js.includes('currentPressure<1000') && js.includes('currentPressure<1010') && js.includes('currentPressure<=1025'), 'Daily context must show grounded pressure ranges');
 for (const phase of ['Полнолуние · проверь реакцию','Убывающая Луна · завершение','Новолуние · обновление планов','Растущая Луна · небольшой старт']) assert.ok(js.includes(phase), 'Moon phase guidance missing: '+phase);
 assert.ok(js.includes('const weekdayAdvice=[') && js.includes("weekdayName+' · фокус-блок'") && js.includes("weekdayName+' · сверка курса'") && js.includes("weekdayName+' · довести до результата'"), 'Daily planning prompts must be grounded in current weekday advice');
-for (const sphere of ['Финансы и безопасность','Здоровье и тело','Карьера и развитие','Дом и быт','Отношения и окружение','Личное время и хобби','Питомцы','Вклад в мир']) assert.ok(js.includes(sphere), 'Life wheel sphere missing: '+sphere);
-assert.ok(!js.includes("id:'family',name:'Семья'"), 'Family must not be a separate life wheel sphere');
+for (const sphere of ['Финансы и безопасность','Здоровье и тело','Карьера и развитие','Партнёр, отношения','Семья, в том числе питомцы','Друзья и окружение','Личное время и хобби (только для себя)','Призвание / вклад в мир']) assert.ok(js.includes(sphere), 'Life wheel sphere missing: '+sphere);
+assert.ok(!js.includes("id:'pets',name:'Питомцы'"), 'Pets belong within the family life wheel sphere');
 assert.ok(js.includes('normalizeFinanceCategoryLabel') && js.includes('lifeFinanceCleanupVersion'), 'Finance category migration missing');
 assert.ok(css.includes('.daily-context-signal.risk') && css.includes('.daily-context-signal.ok') && css.includes('.daily-context-signal.neutral'), 'Daily signal color states missing');
 assert.ok(html.includes('id="smartKpValue"') && html.includes('id="operationalFociList"'), 'Operational dashboard controls missing');
