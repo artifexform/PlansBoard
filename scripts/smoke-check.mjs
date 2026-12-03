@@ -30,6 +30,13 @@ assert.ok(html.includes('style.css?v=life-20261203-lifeplan-spheres-finance3'), 
 assert.ok(html.includes('app.js?v=life-20261203-lifeplan-spheres-finance3'), 'HTML must request the current app script version');
 assert.ok(html.includes("navigator.serviceWorker.register('./sw.js?v=life-20261203-lifeplan-spheres-finance3'") && html.includes('registration.update()'), 'HTML must register and force-update the current service worker');
 assert.ok(serviceWorker.includes("const CACHE_NAME = 'life-os-v1014'"), 'Service worker cache must be refreshed');
+assert.ok(js.includes('currentPressure<1010') && js.includes('currentPressure>1020'), 'Daily context must show pressure threshold guidance');
+for (const phase of ['Полнолуние · пауза перед ответом','Убывающая Луна · завершение','Новолуние · постановка целей','Растущая Луна · начать']) assert.ok(js.includes(phase), 'Moon phase guidance missing: '+phase);
+for (const prompt of ['Вторник · фокус-блок','Пятница · проверь накопленную усталость','Эмоции возможны — опирайся на факты']) assert.ok(js.includes(prompt), 'Daily planning prompt missing: '+prompt);
+for (const sphere of ['Финансы и безопасность','Здоровье и тело','Карьера и развитие','Дом и быт','Отношения и окружение','Личное время и хобби','Питомцы','Вклад в мир']) assert.ok(js.includes(sphere), 'Life wheel sphere missing: '+sphere);
+assert.ok(!js.includes("id:'family',name:'Семья'"), 'Family must not be a separate life wheel sphere');
+assert.ok(js.includes('normalizeFinanceCategoryLabel') && js.includes('lifeFinanceCleanupVersion'), 'Finance category migration missing');
+assert.ok(css.includes('.daily-context-signal.risk') && css.includes('.daily-context-signal.ok') && css.includes('.daily-context-signal.neutral'), 'Daily signal color states missing');
 assert.ok(serviceWorker.includes("style.css?v=life-20261203-lifeplan-spheres-finance3") && serviceWorker.includes("app.js?v=life-20261203-lifeplan-spheres-finance3"), 'Service worker must precache the current versioned assets');
 assert.ok(diagnostic.includes('КОМПАКТНАЯ ВЕРСИЯ ПОДТВЕРЖДЕНА!') && diagnostic.includes("fetch('./index.html?") && diagnostic.includes("fetch('./style.css?v=life-20261203-lifeplan-spheres-finance3"), 'Diagnostic page must verify the published HTML and app script');
 assert.equal(manifest.short_name, 'Навигатор', 'PWA manifest must use the Russian app name');
