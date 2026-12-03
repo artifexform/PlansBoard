@@ -506,7 +506,10 @@ function restoreScrollForPage(p){
  restoringView=true;window.scrollTo(0,y);
  requestAnimationFrame(()=>{window.scrollTo(0,y);restoringView=false});
 }
-window.addEventListener('scroll',()=>{if(restoringView)return;clearTimeout(viewSaveTimer);viewSaveTimer=setTimeout(persistView,140)},{passive:true});
+function updateMobileHeaderCollapse(){const header=document.querySelector('.topbar');if(!header)return;const mobile=window.matchMedia('(max-width:720px)').matches;const y=window.scrollY||document.documentElement.scrollTop||0;header.classList.toggle('is-scrolled-compact',mobile&&y>110)}
+window.addEventListener('scroll',()=>{updateMobileHeaderCollapse();if(restoringView)return;clearTimeout(viewSaveTimer);viewSaveTimer=setTimeout(persistView,140)},{passive:true});
+window.addEventListener('resize',updateMobileHeaderCollapse,{passive:true});
+requestAnimationFrame(updateMobileHeaderCollapse);
 /* Save the current application state before the page is hidden or closed. */
 window.addEventListener('pagehide',()=>{try{save()}catch(error){console.error('LIFE SPACE final save failed',error)}persistView()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){try{save()}catch(error){console.error('LIFE SPACE background save failed',error)}persistView()}});
@@ -1160,11 +1163,11 @@ async function loadOperationalWeather(){
   const labels=code===0?'Ясно':code<=3?'Облачно':code<=48?'Туман':code<=67?'Дождь':code<=77?'Снег':code<=82?'Ливень':code<=86?'Снегопад':'Гроза';
   const symbols=code===0?'☀️':code<=3?'⛅':code<=48?'🌫️':code<=67?'🌧️':code<=77?'❄️':code<=82?'🌦️':code<=86?'🌨️':'⛈️';
   if(temp)temp.textContent=Math.round(current.temperature_2m)+'°C · '+labels;
-  if(desc)desc.textContent='Владивосток · '+Math.round(current.pressure_msl)+' гПа';
+  if(desc)desc.textContent='Влдк · '+Math.round(current.pressure_msl)+' гПа';
   if(icon)icon.textContent=symbols;if(status)status.textContent='Текущая погода · Open-Meteo';
  }catch(error){
   if(temp)temp.textContent='Погода н/д';
-  if(desc)desc.textContent='Владивосток · давление н/д';
+  if(desc)desc.textContent='Влдк · давление н/д';
   if(icon)icon.textContent='☁️';if(status)status.textContent='Погодные данные недоступны';
   console.warn('Operational dashboard weather unavailable:',error);
  }
