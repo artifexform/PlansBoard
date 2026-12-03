@@ -73,7 +73,7 @@ try {
 
   await page.locator('#headerNotesBtn').click();
   await page.locator('#headerNotesDialog[open]').waitFor({ state: 'visible' });
-  await page.locator('#headerNotesDialog [data-close-header-dialog]').click();
+  await page.locator('#headerNotesDialog button[aria-label="Закрыть"]').click();
   await page.locator('#headerExpenseBtn').click();
   await page.locator('#headerExpenseDialog[open]').waitFor({ state: 'visible' });
   await page.waitForFunction(() => document.activeElement?.id === 'headerQuickExpenseAmount', null, { timeout: 5000 });
