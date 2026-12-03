@@ -2802,7 +2802,7 @@ function collectTaskHubItems(options={}){
   const title=String(project.nextStep||'').trim();if(!title)return;
   const done=project.nextStepDone===true&&project.nextStepDoneFor===title,goal=(state.branches||[]).find(branch=>branch.id===project.goalId),area=goal?LIFE_AREAS.find(item=>item.id===areaForBranch(goal)):null;
   const context=[area?.name,goal?'Цель: '+cleanGoalTitle(goal.title):null,'Проект: '+(project.name||'Без названия')].filter(Boolean).join(' · ')||'Проект: '+(project.name||'Без названия');
-  const task={id:project.nextStepId||('step-'+project.id),title,done,dueDate:project.nextStepDueDate||'',priority:project.nextStepPriority||'important',isPinned:!!project.nextStepPinned};
+  const task={id:project.nextStepId||('step-'+project.id),title,done,dueDate:project.nextStepDueDate||'',priority:project.nextStepPriority||'important',isPinned:!!project.nextStepPinned,navigatorQuadrant:project.nextStepNavigatorQuadrant||''};
   rows.push({source:'project',projectId:project.id,project,task,taskRef:'project:'+project.id+':'+task.id,title,context,dueDate:task.dueDate,priority:task.priority,sphereId:area?.id||'',goalId:goal?.id||'',goalTitle:goal?.title||''});
  });
  return rows;
