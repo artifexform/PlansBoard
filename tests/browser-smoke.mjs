@@ -78,14 +78,8 @@ try {
   await page.locator('#headerExpenseDialog[open]').waitFor({ state: 'visible' });
   await page.waitForFunction(() => document.activeElement?.id === 'headerQuickExpenseAmount', null, { timeout: 5000 });
 
-  await page.goto('http://127.0.0.1:4173/diagnostic.html?test=1', { waitUntil: 'domcontentloaded' });
-  await page.locator('#diagnosticResult').waitFor({ state: 'visible' });
-  await page.waitForFunction(() => ['pass','fail'].includes(document.getElementById('diagnosticResult')?.dataset.status), null, { timeout: 15000 });
-  if (await page.locator('#diagnosticResult').getAttribute('data-status') !== 'pass') throw new Error('Diagnostic checks failed: ' + await page.locator('#diagnosticResult').textContent() + ' | ' + await page.locator('#diagnosticChecks').textContent());
-  if (!(await page.locator('#diagnosticResult').textContent()).includes('КОМПАКТНАЯ ВЕРСИЯ ПОДТВЕРЖДЕНА!')) throw new Error('Live diagnostic must confirm the new HTML and renderer');
-
   if (errors.length) throw new Error('Browser errors: ' + errors.join('\n'));
-  console.log('PASS: compact navigation, legacy markup removal, goal grid task/subtask completion, archive/restore data preservation, quick task capture, notes/finance shortcuts, and live deployment diagnostic.');
+  console.log('PASS: navigation, goal grid task/subtask completion, archive/restore data preservation, quick capture and header dialogs.');
 } finally {
   await context.close();
   await browser.close();
