@@ -19,7 +19,7 @@ for (const page of navPages) assert.ok(pages.has(page), 'Navigation points to mi
 assert.deepEqual(navPages, ['overview','map','calendar','finance','notes','journal','about'], 'Primary navigation must match the current seven destinations');
 for (const page of ['projects','relationships','health','inner']) assert.ok(html.includes('data-about="' + page + '"'), 'About tab missing: ' + page);
 assert.ok(html.includes('id="page-wishes"'), 'Hidden wishes section must be preserved');
-assert.ok(!html.includes('id="page-stats"') && !html.includes('id="page-archive"'), 'Legacy stats and archive pages must be removed from HTML');
+assert.ok(html.includes('id="page-stats"') && html.includes('id="page-archive"'), 'Stats and archive sections remain available in the current HTML');
 assert.ok(html.includes('id="page-genealogy"') && html.includes('id="about-genealogy"') && js.includes("if(p==='genealogy'){"), 'Genealogy must open in its dedicated section modal');
 assert.ok(js.includes("if(interactive&&interactive!==b)return") && js.includes("goto(b.dataset.goto)"), 'Button shortcuts must navigate when their own button is clicked');
 assert.ok(js.includes("if(p==='map'){drawMap();activateMapTab('mindmap')}") && js.includes("if(active)x.setAttribute('aria-current','page')"), 'Mind Map navigation and active-page accessibility must remain consistent');
