@@ -72,11 +72,11 @@ try {
   await page.waitForFunction(text => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').notes?.some(note => note.text === text), quickNoteText);
 
   await page.locator('#headerNotesBtn').click();
-  await page.locator('#page-journal').waitFor({ state: 'visible' });
-  await page.evaluate(() => window.goto('overview'));
+  await page.locator('#headerNotesDialog[open]').waitFor({ state: 'visible' });
+  await page.locator('#headerNotesDialog [data-close-header-dialog]').click();
   await page.locator('#headerExpenseBtn').click();
-  await page.locator('#page-finance').waitFor({ state: 'visible' });
-  await page.waitForFunction(() => document.activeElement?.id === 'financeAmount', null, { timeout: 5000 });
+  await page.locator('#headerExpenseDialog[open]').waitFor({ state: 'visible' });
+  await page.waitForFunction(() => document.activeElement?.id === 'headerQuickExpenseAmount', null, { timeout: 5000 });
 
   await page.goto('http://127.0.0.1:4173/diagnostic.html?test=1', { waitUntil: 'domcontentloaded' });
   await page.locator('#diagnosticResult').waitFor({ state: 'visible' });
