@@ -304,6 +304,8 @@ function load(){
    if(financeBackup.financeConfig)best.financeConfig=financeBackup.financeConfig;
    if(Array.isArray(financeBackup.transactions))best.transactions=financeBackup.transactions;
    best._savedAt=Number(financeBackup.savedAt||Date.now());
+   best.lifeFinanceCleanupVersion=0;
+   best=normalizeState(best);
   }
  }catch(e){}
  return best||normalizeState(structuredClone(initial));
