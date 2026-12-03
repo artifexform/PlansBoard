@@ -37,6 +37,12 @@ for (const sphere of ['Финансы и безопасность','Здоров
 assert.ok(!js.includes("id:'family',name:'Семья'"), 'Family must not be a separate life wheel sphere');
 assert.ok(js.includes('normalizeFinanceCategoryLabel') && js.includes('lifeFinanceCleanupVersion'), 'Finance category migration missing');
 assert.ok(css.includes('.daily-context-signal.risk') && css.includes('.daily-context-signal.ok') && css.includes('.daily-context-signal.neutral'), 'Daily signal color states missing');
+assert.ok(html.includes('id="smartKpValue"') && html.includes('id="operationalFociList"'), 'Operational dashboard controls missing');
+assert.ok(js.includes("latitude:'43.1155'") && js.includes("longitude:'131.8855'") && js.includes("timezone:'Asia/Vladivostok'"), 'Weather must be fixed to Vladivostok');
+assert.ok(js.includes('async function renderOperationalKp') && js.includes("value.textContent=kp===null?'н/д'"), 'Geomagnetic index must show n/d when unavailable');
+assert.ok(js.includes('function renderOperationalFoci') && js.includes('state.operationalDashboard.foci'), 'Manual focus editor and persistence missing');
+assert.ok(js.includes('renderOperationalFoci();') && js.includes('renderWeekAgenda();'), 'Operational foci and upcoming events must render on overview');
+assert.ok(html.includes('Ближайшие события') && js.includes('Редактируется вручную') && !html.toLowerCase().includes('гороскоп'), 'Dashboard labels must be compact and horoscope-free');
 assert.ok(serviceWorker.includes("style.css?v=life-20261203-lifeplan-spheres-finance4") && serviceWorker.includes("app.js?v=life-20261203-lifeplan-spheres-finance4"), 'Service worker must precache the current versioned assets');
 assert.ok(diagnostic.includes('КОМПАКТНАЯ ВЕРСИЯ ПОДТВЕРЖДЕНА!') && diagnostic.includes("fetch('./index.html?") && diagnostic.includes("fetch('./style.css?v=life-20261203-lifeplan-spheres-finance4"), 'Diagnostic page must verify the published HTML and app script');
 assert.equal(manifest.short_name, 'Навигатор', 'PWA manifest must use the Russian app name');
