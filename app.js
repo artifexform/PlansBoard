@@ -78,8 +78,8 @@ const KEY='milana_life_space_v2';
 const RECOVERY_KEY='milana_life_space_recovery_v1';
 const branches=[];
 
-const FINANCE_EXPENSE_CATEGORIES=['Жильё','Продукты','Транспорт','Здоровье','Уход за собой','Питомцы','Дом и быт','Связь и подписки','Обучение','Путешествия','Подарки','Налоги','Автомобиль','Хобби','Благотворительность','Услуги','Одежда','Документы и страховка','Штрафы и потери','Другое'];
-const FINANCE_INCOME_CATEGORIES=['Зарплата','Фриланс и услуги','Доход от бизнеса','Подработка и премии','Проценты и кешбэк','Продажа вещей','Поддержка семьи','Подарки','Другое'];
+const FINANCE_EXPENSE_CATEGORIES=['Жильё','Продукты','Транспорт','Здоровье','Уход за собой','Питомцы','Дом и быт','Связь и подписки','Обучение','Путешествия','Подарки','Налоги','Автомобиль','Работа и бизнес','Хобби','Благотворительность','Услуги','Одежда','Документы и страховка','Штрафы и потери','Другое'];
+const FINANCE_INCOME_CATEGORIES=['Зарплата','Фриланс и услуги','Доход от бизнеса','Подработка и премии','Проценты и кешбэк','Продажа вещей','Поддержка семьи','Подарки','Другие поступления','Другое'];
 
 
 
@@ -161,6 +161,58 @@ function repairVehiclePurchaseMonth(){
 }
 const vehiclePurchaseMonthFixed=repairVehiclePurchaseMonth();
 
+function financeCategoryKey(value){return String(value||'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]/gi,'')}
+function normalizeFinanceCategoryLabel(value,kind){
+ const raw=String(value||'').trim().replace(/\s+/g,' '),key=financeCategoryKey(raw);
+ const expenseMap={'телефонподпискикартыбанка':'Связь и подписки','длядомахимияинтерьер':'Дом и быт','домахимияинтерьер':'Дом и быт','рекламазарплатамотивация':'Работа и бизнес','путшествие':'Путешествия','машина':'Автомобиль','машинаобслуживаниеремонт':'Автомобиль','автомобильобслуживаниеремонт':'Автомобиль','котзверюшки':'Питомцы'};
+ const incomeMap={'зп':'Зарплата','зарп':'Зарплата','зарплата':'Зарплата','шмель':'Другие поступления','антон':'Другие поступления'};
+ const map=kind==='income'?incomeMap:expenseMap;
+ if(map[key])return map[key];
+ if(kind!=='income'&&/машин|автомобил/.test(key))return 'Автомобиль';
+ return raw;
+}
+function normalizeFinanceCategoryList(list,kind){
+ const source=Array.isArray(list)?list:(kind==='income'?FINANCE_INCOME_CATEGORIES:FINANCE_EXPENSE_CATEGORIES),out=[];
+ source.forEach(value=>{const label=normalizeFinanceCategoryLabel(value,kind);if(label&&!out.some(item=>item.toLowerCase()===label.toLowerCase()))out.push(label)});
+ return out.length?out:(kind==='income'?FINANCE_INCOME_CATEGORIES:FINANCE_EXPENSE_CATEGORIES).slice();
+}
+function normalizeLegacyFinanceRows(rows,kind){
+ if(!Array.isArray(rows))return rows;
+ const groups=new Map();
+ rows.forEach(item=>{
+  if(!item||typeof item!=='object')return;
+  const original=String(item.category||'Другое'),category=normalizeFinanceCategoryLabel(original,kind),source=kind==='income'&&category==='Другие поступления'?(item.sourceLabel||original):'',key=category+'|'+source;
+  if(!groups.has(key))groups.set(key,{...item,category,total:0,months:Array(12).fill(0),...(source?{sourceLabel:source}:{})});
+  const target=groups.get(key);target.total+=Number(item.total)||0;
+  if(Array.isArray(item.months))item.months.slice(0,12).forEach((value,index)=>target.months[index]+=(Number(value)||0));
+ });
+ return [...groups.values()];
+}
+function migrateLifeFinanceData(x){
+ if(Number(x.lifeFinanceCleanupVersion||0)>=1)return x;
+ const backupKey='milana_life_space_categories_wheel_backup_20261203';
+ try{
+  if(!localStorage.getItem(backupKey)){
+   const backup={savedAt:Date.now(),financeConfig:structuredClone(x.financeConfig||{}),transactions:(x.transactions||[]).map(t=>({id:t.id,category:t.category,type:t.type,kind:t.kind,sourceLabel:t.sourceLabel,comment:t.comment})),wheelScores:structuredClone(x.wheelScores||{}),wheelHistory:structuredClone(x.wheelHistory||[]),wishSphereMap:structuredClone(x.wishSphereMap||{}),branches:(x.branches||[]).map(b=>({id:b.id,sphere:b.sphere}))};
+   localStorage.setItem(backupKey,JSON.stringify(backup));
+  }
+ }catch(error){console.warn('LIFE SPACE migration skipped: could not create backup',error);return x}
+ const aliases={growth:'career',spirit:'career',rest:'personal_time',leisure:'personal_time',family:'relations'},valid=['finance','health','career','home','relations','personal_time','pets','contribution'],mapArea=id=>aliases[String(id||'')]||String(id||'');
+ const scores=x.wheelScores&&typeof x.wheelScores==='object'?x.wheelScores:{};
+ const average=(keys,fallback=5)=>{const vals=keys.map(key=>Number(scores[key])).filter(value=>Number.isFinite(value)&&value>=1&&value<=10);return vals.length?vals.reduce((sum,value)=>sum+value,0)/vals.length:fallback};
+ x.wheelScores={finance:average(['finance']),health:average(['health']),career:average(['career','growth','spirit']),home:average(['home']),relations:average(['relations','family']),personal_time:average(['rest','leisure']),pets:average(['pets']),contribution:average(['contribution'])};
+ (x.branches||[]).forEach(branch=>{if(branch&&branch.sphere)branch.sphere=mapArea(branch.sphere)});
+ x.wishSphereMap=x.wishSphereMap&&typeof x.wishSphereMap==='object'?x.wishSphereMap:{};
+ Object.keys(x.wishSphereMap).forEach(key=>{const value=mapArea(x.wishSphereMap[key]);if(valid.includes(value))x.wishSphereMap[key]=value;else delete x.wishSphereMap[key]});
+ (x.wheelHistory||[]).forEach(row=>{['scores','manualScores'].forEach(field=>{if(!row[field]||typeof row[field]!=='object')return;const old=row[field],pick=keys=>{const vals=keys.map(key=>Number(old[key])).filter(value=>Number.isFinite(value)&&value>=1&&value<=10);return vals.length?vals.reduce((sum,value)=>sum+value,0)/vals.length:5};row[field]={finance:pick(['finance']),health:pick(['health']),career:pick(['career','growth','spirit']),home:pick(['home']),relations:pick(['relations','family']),personal_time:pick(['rest','leisure']),pets:pick(['pets']),contribution:pick(['contribution'])}})});
+ const cfg=x.financeConfig&&typeof x.financeConfig==='object'?x.financeConfig:(x.financeConfig={});
+ cfg.expenseCategories=normalizeFinanceCategoryList(cfg.expenseCategories,'expense');cfg.incomeCategories=normalizeFinanceCategoryList(cfg.incomeCategories,'income');
+ (x.transactions||[]).forEach(item=>{if(!item||typeof item!=='object')return;const kind=(item.type==='income'||item.kind==='Доход')?'income':'expense',original=String(item.category||'Другое'),normalized=normalizeFinanceCategoryLabel(original,kind);if(normalized!==original){item.categoryOriginal ||= original;if(kind==='income'&&normalized==='Другие поступления')item.incomeSource ||= original;item.category=normalized}});
+ if(cfg.legacy2026&&typeof cfg.legacy2026==='object'){cfg.legacy2026.expenses=normalizeLegacyFinanceRows(cfg.legacy2026.expenses,'expense');cfg.legacy2026.income=normalizeLegacyFinanceRows(cfg.legacy2026.income,'income')}
+ x.lifeFinanceCleanupVersion=1;try{localStorage.setItem(KEY,JSON.stringify(x))}catch(error){console.warn('LIFE SPACE migration changed in-memory data; backup remains available',error)}
+ return x;
+}
+
 function normalizeState(x){
  if(!x||!Array.isArray(x.branches))return null;
  if(Number(x.genealogyVersion || 0) < 2){x.genealogy=structuredClone(DEFAULT_GENEALOGY);x.genealogyVersion=2;}else{x.genealogy=x.genealogy&&typeof x.genealogy==='object'?x.genealogy:structuredClone(DEFAULT_GENEALOGY);}
@@ -229,7 +281,7 @@ function normalizeState(x){
  x.financeConfig=x.financeConfig&&typeof x.financeConfig==='object'?x.financeConfig:{openingBalance:0};
  x.financeConfig.savingsPots=Array.isArray(x.financeConfig.savingsPots)?x.financeConfig.savingsPots:[];
  x.financeConfig.savingsMoves=Array.isArray(x.financeConfig.savingsMoves)?x.financeConfig.savingsMoves:[];
- return x;
+ return migrateLifeFinanceData(x);
 }
 function setLocalStorageSafely(key,value){
  try{localStorage.setItem(key,value);return true}
@@ -1293,30 +1345,30 @@ document.querySelectorAll('[data-subtask-form]').forEach(form=>form.onsubmit=e=>
 });
 }
 const LIFE_AREAS=[
-{id:'health',name:'Здоровье',short:'Здоровье',color:'#b8cdb2'},
-{id:'finance',name:'Финансы',short:'Финансы',color:'#b9c5dc'},
-{id:'career',name:'Карьера и дело',short:'Карьера',color:'#e9dca0'},
-{id:'growth',name:'Саморазвитие',short:'Развитие',color:'#b9dce0'},
-{id:'rest',name:'Отдых и путешествия',short:'Отдых',color:'#e6bfd3'},
-{id:'home',name:'Дом и пространство',short:'Дом',color:'#e8c99e'},
-{id:'relations',name:'Отношения',short:'Отношения',color:'#e4b7b2'},
-{id:'family',name:'Семья',short:'Семья',color:'#c9b9d8'}
+{id:'finance',name:'Финансы и безопасность',short:'Финансы',color:'#b9c5dc'},
+{id:'health',name:'Здоровье и тело',short:'Здоровье',color:'#b8cdb2'},
+{id:'career',name:'Карьера и развитие',short:'Карьера',color:'#e9dca0'},
+{id:'home',name:'Дом и быт',short:'Дом',color:'#e8c99e'},
+{id:'relations',name:'Отношения и окружение',short:'Отношения',color:'#e4b7b2'},
+{id:'personal_time',name:'Личное время и хобби',short:'Личное время',color:'#e6bfd3'},
+{id:'pets',name:'Питомцы',short:'Питомцы',color:'#b9dce0'},
+{id:'contribution',name:'Вклад в мир',short:'Вклад',color:'#c9b9d8'}
 ];
-const DEFAULT_AREA_BY_BRANCH={travel:'rest',work:'career',logistics:'home',space:'home',wellbeing:'health',finance:'finance'};
-function areaForBranch(branch){return LIFE_AREAS.some(a=>a.id===branch.sphere)?branch.sphere:(DEFAULT_AREA_BY_BRANCH[branch.id]||'growth')}
+const DEFAULT_AREA_BY_BRANCH={travel:'personal_time',work:'career',logistics:'home',space:'home',wellbeing:'health',finance:'finance',pets:'pets',volunteer:'contribution'};
+function areaForBranch(branch){const aliases={growth:'career',spirit:'career',rest:'personal_time',leisure:'personal_time',family:'relations'};const sphere=aliases[branch?.sphere]||branch?.sphere;return LIFE_AREAS.some(a=>a.id===sphere)?sphere:(DEFAULT_AREA_BY_BRANCH[branch.id]||'career')}
 function lifeBranchCompleted(branch){return !!branch&&Array.isArray(branch.items)&&branch.items.length>0&&branch.items.every(item=>item.done&&(item.subtasks||[]).every(sub=>sub.done))}
 
 function classifyWishArea(wish){
  const t=String(wish||'').toLowerCase();
  if(/здоров|спорт|сон|питани|врач|самочувств|трениров/.test(t))return 'health';
- if(/деньг|финанс|доход|накоп|бюджет|ипотек|зарплат|свобод/.test(t))return 'finance';
- if(/работ|карьер|студи|дизайн|клиент|заказ|маркетплейс|ozon|wildberries|портфолио|бизнес|кондитер/.test(t))return 'career';
- if(/обуч|курс|навык|развити|книг|язык|психолог|образован/.test(t))return 'growth';
- if(/поезд|путеше|вьетнам|камбодж|таиланд|отдых|отпуск|билет|зимовк/.test(t))return 'rest';
- if(/дом|квартир|жиль|ремонт|интерьер|пространств/.test(t))return 'home';
- if(/отношен|партн|друз|общени|знакомств|любов/.test(t))return 'relations';
- if(/семь|родител|мам|пап|родствен|дет/.test(t))return 'family';
- return 'growth';
+ if(/деньг|финанс|доход|накоп|бюджет|ипотек|зарплат|свобод|безопасност/.test(t))return 'finance';
+ if(/питом|кот|собак|животн|ветеринар/.test(t))return 'pets';
+ if(/волонт|благотвор|помощ|вклад|сообществ|эколог|добровол/.test(t))return 'contribution';
+ if(/работ|карьер|студи|дизайн|клиент|заказ|маркетплейс|ozon|wildberries|портфолио|бизнес|кондитер|обуч|курс|навык|развити|книг|язык|психолог|образован/.test(t))return 'career';
+ if(/поезд|путеше|вьетнам|камбодж|таиланд|отдых|отпуск|билет|зимовк|хобби|творче|увлечен|личное время/.test(t))return 'personal_time';
+ if(/дом|квартир|жиль|ремонт|интерьер|пространств|быт/.test(t))return 'home';
+ if(/отношен|партн|друз|общени|знакомств|любов|семь|родител|мам|пап|родствен|дет/.test(t))return 'relations';
+ return 'career';
 }
 function wishAreaFor(wish){
  state.wishSphereMap ||= {};
