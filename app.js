@@ -41,7 +41,8 @@ document.addEventListener('keydown',function(event){
 document.addEventListener('click',function(event){
  const header=event.target.closest('.section-modal-header,.card-title,.journal-section-head,.page-head,.life-area-head,.life-area-goal-top,.mind-map-intro,.window-header,.panel-header,[data-scroll-top-header]');
  if(!header)return;
- if(event.target.closest('button,a,input,select,textarea,[role="button"]')&&event.target!==header)return;
+ const control=event.target.closest('button,a,input,select,textarea,[role="button"]');
+ if(control&&control!==header)return;
  const smooth={top:0,behavior:'smooth'};
  // Modal headers control the sibling content area, not the backdrop.
  if(header.matches('.section-modal-header')){
