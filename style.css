@@ -2166,3 +2166,13 @@ main>.content>.page:not(#page-overview){display:none!important}
 .person-details .field{margin:0}
 .person-details .field:last-of-type{grid-column:1/-1}
 @media(max-width:760px){.vitamin-guide-grid,.person-details{grid-template-columns:1fr}}
+
+
+/* DAILY CONTEXT · recommendation tone coding */
+.daily-context-signal.risk{border-left-color:#b84f4b;background:#fff0ee}
+.daily-context-signal.risk .daily-context-signal-content b{color:#8f302d}
+.daily-context-signal.ok{border-left-color:#719b68;background:#eff6eb}
+.daily-context-signal.ok .daily-context-signal-content b{color:#416d39}
+.daily-context-signal.neutral{border-left-color:#b39a69;background:var(--cream,#f8f8f2)}
+.daily-context-advice{margin:0 0 10px}
+.daily-context-advice .daily-context-signal-content{padding:0}
