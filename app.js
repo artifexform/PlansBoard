@@ -97,7 +97,17 @@ const DEFAULT_RELATIONSHIPS={
 };
 
 const DEFAULT_HEALTH={
- vitamins:[],microbiota:{foods:[],probiotics:[]},medicalArchive:[],ipppChecklist:[],ipppDone:[],practices:[]
+ vitamins:[],microbiota:{foods:[],probiotics:[]},medicalArchive:[],
+ ipppChecklist:[
+  'ВИЧ 1/2 Ag/Ab — комбинированный тест',
+  'Гепатит B — HBsAg, anti-HBc, anti-HBs',
+  'Гепатит C — anti-HCV (при положительном результате HCV RNA)',
+  'Сифилис — серологический тест (RPR/RMP + подтверждающий)',
+  'Хламидии — NAAT/ПЦР по показанным локусам',
+  'Гонорея — NAAT/ПЦР по показанным локусам',
+  'Mycoplasma genitalium — при симптомах/показаниях',
+  'Trichomonas vaginalis — по симптомам/риску'
+ ],ipppDone:[],practices:[]
 };
 
 const DEFAULT_PROJECTS={
@@ -180,7 +190,7 @@ function normalizeState(x){
  x.health.microbiota.foods=Array.isArray(x.health.microbiota.foods)?x.health.microbiota.foods.map(String):structuredClone(DEFAULT_HEALTH.microbiota.foods);
  x.health.microbiota.probiotics=Array.isArray(x.health.microbiota.probiotics)?x.health.microbiota.probiotics.filter(item=>item&&typeof item==='object').map(item=>({strain:String(item.strain||''),effect:String(item.effect||'')})):structuredClone(DEFAULT_HEALTH.microbiota.probiotics);
  x.health.medicalArchive=Array.isArray(x.health.medicalArchive)?x.health.medicalArchive.filter(item=>item&&typeof item==='object').map((item,i)=>({id:String(item.id||('med-'+i+'-'+Date.now())),type:String(item.type||'Запись'),items:Array.isArray(item.items)?item.items.map(String):[],date:String(item.date||'Не указана'),note:String(item.note||'')})):structuredClone(DEFAULT_HEALTH.medicalArchive);
- x.health.ipppChecklist=Array.isArray(x.health.ipppChecklist)?x.health.ipppChecklist.map(String):structuredClone(DEFAULT_HEALTH.ipppChecklist);
+ x.health.ipppChecklist=Array.isArray(x.health.ipppChecklist)&&x.health.ipppChecklist.length?x.health.ipppChecklist.map(String):structuredClone(DEFAULT_HEALTH.ipppChecklist);
  x.health.ipppDone=Array.isArray(x.health.ipppDone)?x.health.ipppDone.map(String).filter(value=>x.health.ipppChecklist.includes(value)):[];
  x.health.practices=Array.isArray(x.health.practices)?x.health.practices.filter(item=>item&&typeof item==='object').map(item=>({name:String(item.name||''),description:String(item.description||''),type:String(item.type||'Практика')})):structuredClone(DEFAULT_HEALTH.practices);
  x.projects=x.projects&&typeof x.projects==='object'?x.projects:structuredClone(DEFAULT_PROJECTS);
@@ -494,10 +504,13 @@ document.getElementById('genealogyFamilyContent')?.addEventListener('click',even
  card.querySelectorAll('[data-person-field]').forEach(field=>{values[field.dataset.personField]=field.value.trim()});
  state.genealogy ||= structuredClone(DEFAULT_GENEALOGY);
  state.genealogy.personDetails ||= {};
- state.genealogy.personDetails[personId]={years:values.years||'',birthplace:values.birthplace||'',profession:values.profession||'',notes:values.notes||''};
+ state.genealogy.personDetails[personId]={fullName:values.fullName||'',relationship:values.relationship||'',birthDate:values.birthDate||'',deathDate:values.deathDate||'',years:values.years||'',birthplace:values.birthplace||'',profession:values.profession||'',education:values.education||'',source:values.source||'',notes:values.notes||''};
  if(save())toast('Информация о родственнике сохранена');
 });
-document.getElementById('genealogyHealthReveal')?.addEventListener('click',()=>{genealogyHealthRevealed=!genealogyHealthRevealed;renderGenealogy()});
+function toggleGenealogyHealthDetails(){genealogyHealthRevealed=!genealogyHealthRevealed;renderGenealogy()}
+document.getElementById('genealogyHealthReveal')?.addEventListener('click',toggleGenealogyHealthDetails);
+document.querySelector('.genealogy-health-head h2')?.addEventListener('click',toggleGenealogyHealthDetails);
+document.querySelector('.genealogy-health-head .eyebrow')?.addEventListener('click',toggleGenealogyHealthDetails);
 function openQuickNoteDialog(){const dialog=document.getElementById('headerNotesDialog');if(!dialog)return;if(!dialog.open)dialog.showModal();requestAnimationFrame(()=>document.getElementById('headerQuickNoteText')?.focus())}
 document.getElementById('quickAdd')?.addEventListener('click',openQuickNoteDialog);
 document.getElementById('quickCaptureOpenBtn')?.addEventListener('click',openQuickNoteDialog);
@@ -1907,11 +1920,17 @@ function renderGenealogy(){
       ${!isString&&person.note?`<div class="person-role">${esc(person.note)}</div>`:''}
      </summary>
      <div class="person-details">
+      <div class="field"><label>Полное имя</label><input type="text" placeholder="Фамилия, имя, отчество" data-person-field="fullName" value="${esc(details.fullName||name)}"></div>
+      <div class="field"><label>Родство / роль</label><input type="text" placeholder="Кем приходится" data-person-field="relationship" value="${esc(details.relationship||role)}"></div>
+      <div class="field"><label>Дата рождения</label><input type="text" placeholder="Дата или год" data-person-field="birthDate" value="${esc(details.birthDate||'')}"></div>
+      <div class="field"><label>Дата смерти (если применимо)</label><input type="text" placeholder="Дата или год" data-person-field="deathDate" value="${esc(details.deathDate||'')}"></div>
       <div class="field"><label>Годы жизни</label><input type="text" placeholder="Например, 1930–2005" data-person-field="years" value="${esc(details.years||'')}"></div>
-      <div class="field"><label>Место рождения</label><input type="text" placeholder="Город, область" data-person-field="birthplace" value="${esc(details.birthplace||'')}"></div>
+      <div class="field"><label>Место рождения</label><input type="text" placeholder="Город, область, страна" data-person-field="birthplace" value="${esc(details.birthplace||'')}"></div>
       <div class="field"><label>Профессия</label><input type="text" placeholder="Кем работал" data-person-field="profession" value="${esc(details.profession||'')}"></div>
-      <div class="field"><label>Заметки</label><textarea rows="3" placeholder="Воспоминания, факты, источники" data-person-field="notes">${esc(details.notes||'')}</textarea></div>
-      <button class="btn primary" type="button" data-person-save>Сохранить</button>
+      <div class="field"><label>Образование</label><input type="text" placeholder="Учебное заведение, специальность" data-person-field="education" value="${esc(details.education||'')}"></div>
+      <div class="field"><label>Источник сведений</label><input type="text" placeholder="Документ, архив, рассказ родственника" data-person-field="source" value="${esc(details.source||'')}"></div>
+      <div class="field"><label>Заметки и воспоминания</label><textarea rows="4" placeholder="Факты, истории, семейные сведения" data-person-field="notes">${esc(details.notes||'')}</textarea></div>
+      <button class="btn primary" type="button" data-person-save>Сохранить информацию</button>
      </div>
     </details>
    </article>`;
@@ -2111,33 +2130,60 @@ let activeHealthTab = 'vitamins';
 function renderIpppChecklist() {
  const data=state.health||(state.health=structuredClone(DEFAULT_HEALTH));
  const checklist=document.getElementById('healthIpppChecklist');
+ const notes=[
+  [/Mycoplasma genitalium/i,'Не относится к рутинному скринингу без симптомов; обсудить при стойких/повторных симптомах или иных показаниях.'],
+  [/Trichomonas/i,'Тест назначают с учётом симптомов, факторов риска и местных рекомендаций.'],
+  [/Гепатит B/i,'Для первичного скрининга часто используют тройную панель: HBsAg, anti-HBc и anti-HBs.'],
+  [/Гепатит C/i,'При положительном anti-HCV нужен тест HCV RNA, чтобы проверить активную инфекцию.'],
+  [/Хламиди/i,'Метод и места забора (моча/мазок, включая горло или прямую кишку) зависят от сексуальных контактов.'],
+  [/Гоноре/i,'Места забора выбирают по контактам; при оральном/анальном сексе обсудить мазки из соответствующих зон.'],
+  [/Сифилис/i,'Скрининговый анализ обычно требует подтверждающего теста по алгоритму лаборатории.'],
+  [/ВИЧ/i,'Уточнить сроки после последнего контакта и необходимость повторного теста с учётом окна теста.']
+ ];
  if(checklist)checklist.innerHTML=(data.ipppChecklist||[]).map(item=>{
   const checked=(data.ipppDone||[]).includes(item);
-  return `<label class="ippp-item ${checked?'is-done':''}"><input type="checkbox" data-ippp-item="${esc(item)}" ${checked?'checked':''}><span>${esc(item)}</span></label>`;
+  const note=notes.find(([pattern])=>pattern.test(item))?.[1]||'Выбор анализа и срок обследования согласуйте с врачом.';
+  return `<label class="ippp-item ${checked?'is-done':''}"><input type="checkbox" data-ippp-item="${esc(item)}" ${checked?'checked':''}><span><b>${esc(item)}</b><small>${esc(note)}</small></span></label>`;
  }).join('');
  const progress=document.getElementById('healthIpppProgress');
- if(progress)progress.textContent=`Отмечено: ${(data.ipppDone||[]).length} из ${(data.ipppChecklist||[]).length}`;
+ if(progress)progress.textContent=`Отмечено: ${(data.ipppDone||[]).length} из ${(data.ipppChecklist||[]).length} · список для обсуждения с врачом, не универсальная обязательная панель`;
 }
 
 function renderGroupedVitamins(host) {
  const vitamins=Array.isArray(state.health?.vitamins)?state.health.vitamins:[];
- host.innerHTML=vitamins.length?vitamins.map((item,index)=>`
-  <article class="card vitamin-item-card">
-   <div class="eyebrow">ЛИЧНАЯ ЗАПИСЬ</div>
-   <h3>${esc(item.name||'Добавка')}</h3>
-   <p class="muted small">${esc(item.note||'Заметки не добавлены.')}</p>
-   <button type="button" class="btn" data-health-vitamin-delete="${index}">Удалить запись</button>
-  </article>`).join(''):'<p class="muted small">Записей пока нет. Добавь свои назначения или препараты ниже, если хочешь хранить их в личном архиве.</p>';
+ const guide=`<section class="vitamin-combinations-guide">
+  <div class="health-section-head"><div class="eyebrow">СПРАВОЧНИК</div><h2>Как сочетать витамины и минералы</h2><p class="muted small">Общие ориентиры, а не персональная схема. Учитывай анализы, питание, заболевания и лекарства; совместимость конкретных препаратов проверяй с врачом или фармацевтом.</p></div>
+  <div class="vitamin-guide-grid">
+   <details class="card vitamin-guide-card"><summary><b>Железо + витамин C</b><span>Часто сочетают</span></summary><p>Витамин C может улучшать усвоение негемового железа. Железо лучше не принимать одновременно с кальцием; чай, кофе и молочные продукты также могут снижать его усвоение. Интервал и дозу уточни по препарату и назначению.</p></details>
+   <details class="card vitamin-guide-card"><summary><b>Витамин D + кальций</b><span>Если оба нужны</span></summary><p>Витамин D участвует в обмене кальция. Не добавляй кальций автоматически: избыток может быть вреден, особенно при заболеваниях почек, камнях или повышенном кальции крови.</p></details>
+   <details class="card vitamin-guide-card"><summary><b>Витамины группы B</b><span>Можно в комплексе</span></summary><p>Витамины B часто выпускают вместе. Избегай длительного приёма высоких доз B6 без назначения: избыток может повреждать нервы.</p></details>
+   <details class="card vitamin-guide-card"><summary><b>A, D, E, K</b><span>Жирорастворимые</span></summary><p>Обычно принимают с пищей, содержащей жир, если так указано в инструкции. Не комбинируй несколько комплексов с одинаковыми витаминами без подсчёта суммарной дозы. Витамин K важен при приёме варфарина — не меняй его поступление без врача.</p></details>
+   <details class="card vitamin-guide-card"><summary><b>Кальций, магний, цинк, железо</b><span>Минералы: проверить интервалы</span></summary><p>При больших дозах некоторые минералы могут мешать усвоению друг друга. Особенно важно разносить минералы с левотироксином, некоторыми антибиотиками и бисфосфонатами по инструкции конкретного лекарства; интервалы различаются.</p></details>
+   <details class="card vitamin-guide-card"><summary><b>Цинк + медь</b><span>Баланс при длительном приёме</span></summary><p>Длительный приём высоких доз цинка может снижать усвоение меди. Не добавляй медь автоматически — обсуди длительность, дозу и необходимость анализов со специалистом.</p></details>
+  </div>
+  <p class="muted small vitamin-guide-warning">Не существует универсального «всё вместе можно». Запиши лекарства и добавки с дозировками и покажи врачу/фармацевту. Это особенно важно при беременности, болезнях почек/печени, антикоагулянтах и постоянной лекарственной терапии.</p>
+ </section>`;
+ const personal=vitamins.length?vitamins.map((item,index)=>`
+  <article class="card vitamin-item-card"><div class="eyebrow">ЛИЧНАЯ ЗАПИСЬ</div><h3>${esc(item.name||'Добавка')}</h3>
+   <p class="muted small">${esc(item.note||'Заметки не добавлены.')}</p><button type="button" class="btn" data-health-vitamin-delete="${index}">Удалить запись</button>
+  </article>`).join(''):'<p class="muted small">Личных записей пока нет. Добавь только назначенные или выбранные после консультации добавки.</p>';
+ host.innerHTML=guide+'<div class="health-section-head"><h2>Мои добавки и препараты</h2></div><div class="health-vitamins-grid">'+personal+'</div>';
 }
 
 function renderHealthPractices(host) {
  const practices=Array.isArray(state.health?.practices)?state.health.practices:[];
- host.innerHTML=practices.length?practices.map((item,index)=>`
-  <article class="card practice-card">
-   <div class="practice-head"><div class="eyebrow">${esc(item.type||'ПРАКТИКА')}</div><h3>${esc(item.name||'Практика')}</h3></div>
-   <p class="muted small">${esc(item.description||'Описание не добавлено.')}</p>
-   <button type="button" class="btn" data-health-practice-delete="${index}">Удалить запись</button>
-  </article>`).join(''):'<p class="muted small">Практик пока нет. Добавь свою запись ниже — готовые медицинские схемы здесь не предлагаются.</p>';
+ host.innerHTML=practices.length?practices.map((item,index)=>{
+  const name=String(item.name||'Практика'),description=String(item.description||'Описание не добавлено.');
+  const isSurya=/сурья|намаскар/i.test(name),isDiet5=/диет\s*№?\s*5|стол\s*№?\s*5/i.test(name);
+  const extra=isSurya?'<p class="muted small">Выполняй движения в комфортном диапазоне; при боли, головокружении или противопоказаниях остановись.</p>':isDiet5?'<p class="muted small">Диета № 5 — лечебный рацион по конкретным показаниям. Не используй его как универсальную диету для похудения; состав и длительность уточняй у врача.</p>':'';
+  return `<article class="card practice-card practice-card-expandable">
+   <details class="health-practice-details">
+    <summary class="practice-head"><span><span class="eyebrow">${esc(item.type||'ПРАКТИКА')}</span><h3>${esc(name)}</h3></span><span class="practice-expand-icon" aria-hidden="true">⌄</span></summary>
+    <div class="health-practice-detail-body"><p class="muted small">${esc(description)}</p>${extra}</div>
+   </details>
+   <div class="practice-card-actions"><button type="button" class="btn" data-health-practice-delete="${index}">Удалить запись</button></div>
+  </article>`;
+ }).join(''):'<p class="muted small">Практик пока нет. Добавь свою запись ниже — готовые медицинские схемы здесь не предлагаются.</p>';
 }
 
 function renderHealth() {
