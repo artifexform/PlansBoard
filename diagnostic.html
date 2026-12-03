@@ -26,19 +26,19 @@ ul{padding-left:22px;margin:20px 0 0}li{margin:8px 0}.note{font-size:14px;color:
   const stamp=Date.now();
   const [htmlResponse,cssResponse,appResponse,swResponse]=await Promise.all([
    fetch('./index.html?diagnostic_check='+stamp,{cache:'no-store'}),
-   fetch('./style.css?v=life-20261203-compact5&diagnostic_check='+stamp,{cache:'no-store'}),
-   fetch('./app.js?v=life-20261203-compact5&diagnostic_check='+stamp,{cache:'no-store'}),
-   fetch('./sw.js?v=life-20261203-compact5&diagnostic_check='+stamp,{cache:'no-store'})
+   fetch('./style.css?v=life-20261203-health-relations2&diagnostic_check='+stamp,{cache:'no-store'}),
+   fetch('./app.js?v=life-20261203-health-relations2&diagnostic_check='+stamp,{cache:'no-store'}),
+   fetch('./sw.js?v=life-20261203-health-relations2&diagnostic_check='+stamp,{cache:'no-store'})
   ]);
   if(!htmlResponse.ok||!cssResponse.ok||!appResponse.ok||!swResponse.ok)throw new Error('HTTP '+htmlResponse.status+' / '+cssResponse.status+' / '+appResponse.status+' / '+swResponse.status);
   const [html,css,app,sw]=await Promise.all([htmlResponse.text(),cssResponse.text(),appResponse.text(),swResponse.text()]);
   const checks=[
-   ['HTML запрашивает актуальную версию CSS',html.includes('style.css?v=life-20261203-compact5')],
-   ['HTML запрашивает актуальную версию приложения',html.includes('app.js?v=life-20261203-compact5')],
+   ['HTML запрашивает актуальную версию CSS',html.includes('style.css?v=life-20261203-health-relations2')],
+   ['HTML запрашивает актуальную версию приложения',html.includes('app.js?v=life-20261203-health-relations2')],
    ['Компактные стили колеса и целей опубликованы',css.includes('LIFE MAP — compact layout')&&css.includes('.life-area-goal-tasks{max-height:190px;overflow-y:auto')],
    ['Рендер целей присутствует',html.includes('id="mindMapBranches"')&&app.includes('function renderMindMap(){')],
-   ['Service Worker обновлён',sw.includes("const CACHE_NAME = 'life-os-v1009'")&&sw.includes('life-20261203-compact5')],
-   ['Браузер запускает обновление Service Worker',html.includes("navigator.serviceWorker.register('./sw.js?v=life-20261203-compact5'")&&html.includes('registration.update()')
+   ['Service Worker обновлён',sw.includes("const CACHE_NAME = 'life-os-v1009'")&&sw.includes('life-20261203-health-relations2')],
+   ['Браузер запускает обновление Service Worker',html.includes("navigator.serviceWorker.register('./sw.js?v=life-20261203-health-relations2'")&&html.includes('registration.update()')
   ];
   const passed=checks.every(item=>item[1]);
   result.dataset.status=passed?'pass':'fail';
