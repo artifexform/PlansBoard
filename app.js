@@ -120,7 +120,7 @@ const initial={genealogyVersion:2,genealogy:structuredClone(DEFAULT_GENEALOGY),i
 let state=load(),activeModal=null,scale=Number(state.uiSettings?.mapScale)||.72,tx=Number(state.uiSettings?.mapX)||0,ty=Number(state.uiSettings?.mapY)||0;
 let cbrRates={RUB:1},cbrRateDate="",financeDisplayCurrency=state.financeConfig?.displayCurrency||"RUB",lastTransactionCurrency="RUB";
 
-state.financeConfig ||= {openingBalance:0};state.financeConfig.savingsPots ||= [];state.financeConfig.savingsMoves ||= [];
+state.financeConfig ||= {openingBalance:0};state=migrateLifeFinanceData(state);state.financeConfig ||= {openingBalance:0};state.financeConfig.savingsPots ||= [];state.financeConfig.savingsMoves ||= [];
 const VEHICLE_MONTH_FIX_BACKUP_KEY='milana_life_space_vehicle_month_fix_backup_20261202';
 function repairVehiclePurchaseMonth(){
  const legacy=state.financeConfig?.legacy2026;
@@ -161,15 +161,36 @@ function repairVehiclePurchaseMonth(){
 }
 const vehiclePurchaseMonthFixed=repairVehiclePurchaseMonth();
 
-function financeCategoryKey(value){return String(value||'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]/gi,'')}
+function financeCategoryKey(value){return String(value||'').toLocaleLowerCase('ru-RU').replace(/ё/g,'е').replace(/[^a-zа-я0-9]/gi,'')}
+function financeCleanLabel(value){return String(value||'').replace(/[\u200B-\u200D\uFEFF]/g,'').trim().replace(/\s+/g,' ').replace(/^[\s·,;:—-]+|[\s·,;:—-]+$/g,'')}
 function normalizeFinanceCategoryLabel(value,kind){
- const raw=String(value||'').trim().replace(/\s+/g,' '),key=financeCategoryKey(raw);
- const expenseMap={'телефонподпискикартыбанка':'Связь и подписки','длядомахимияинтерьер':'Дом и быт','домахимияинтерьер':'Дом и быт','рекламазарплатамотивация':'Работа и бизнес','путшествие':'Путешествия','машина':'Автомобиль','машинаобслуживаниеремонт':'Автомобиль','автомобильобслуживаниеремонт':'Автомобиль','котзверюшки':'Питомцы'};
- const incomeMap={'зп':'Зарплата','зарп':'Зарплата','зарплата':'Зарплата','шмель':'Другие поступления','антон':'Другие поступления'};
+ const raw=financeCleanLabel(value),key=financeCategoryKey(raw);
+ if(!raw)return 'Другое';
+ const expenseMap={
+  'телефонподписки':'Связь и подписки','телефонподпискикартыбанка':'Связь и подписки',
+  'длядомахимияинтерьер':'Дом и быт','домахимияинтерьер':'Дом и быт','домашняяхимия':'Дом и быт',
+  'рекламазарплатамотивация':'Работа и бизнес','реклама':'Работа и бизнес','рабочиерасходы':'Работа и бизнес',
+  'путшествие':'Путешествия','путешествия':'Путешествия','поездки':'Путешествия',
+  'машина':'Автомобиль','машинаобслуживаниеремонт':'Автомобиль','автомобильобслуживаниеремонт':'Автомобиль','ремонтмашины':'Автомобиль','бензин':'Автомобиль',
+  'котзверюшки':'Питомцы','кот':'Питомцы','зверюшки':'Питомцы','животные':'Питомцы',
+  'продуктыпитания':'Продукты','еда':'Продукты','коммуналка':'Жильё','аренда':'Жильё',
+  'одеждаобувь':'Одежда','лекарства':'Здоровье','медицина':'Здоровье','подписки':'Связь и подписки',
+  'телефон':'Связь и подписки','интернет':'Связь и подписки','банковскиекомиссии':'Банковские услуги','комиссиябанка':'Банковские услуги'
+ };
+ const incomeMap={
+  'зп':'Зарплата','зарп':'Зарплата','зарплата':'Зарплата','оклад':'Зарплата',
+  'шмель':'Другие поступления','антон':'Другие поступления','другиепоступления':'Другие поступления','прочиепоступления':'Другие поступления',
+  'фриланс':'Фриланс и услуги','услуги':'Фриланс и услуги','подработка':'Подработка и премии','премия':'Подработка и премии',
+  'кешбек':'Проценты и кешбэк','проценты':'Проценты и кешбэк','продажавещей':'Продажа вещей','подарок':'Подарки',
+  'поддержка':'Поддержка семьи','помощьсемьи':'Поддержка семьи'
+ };
  const map=kind==='income'?incomeMap:expenseMap;
  if(map[key])return map[key];
- if(kind!=='income'&&/машин|автомобил/.test(key))return 'Автомобиль';
- return raw;
+ if(kind!=='income'&&/(машин|автомобил|бензин|авторемонт)/.test(key))return 'Автомобиль';
+ if(kind==='income'&&/(зарплат|оклад)/.test(key))return 'Зарплата';
+ if(kind==='income'&&/(прем|подработ)/.test(key))return 'Подработка и премии';
+ if(kind==='income'&&/(фриланс|услуг)/.test(key))return 'Фриланс и услуги';
+ return raw.charAt(0).toLocaleUpperCase('ru-RU')+raw.slice(1);
 }
 function normalizeFinanceCategoryList(list,kind){
  const source=Array.isArray(list)?list:(kind==='income'?FINANCE_INCOME_CATEGORIES:FINANCE_EXPENSE_CATEGORIES),out=[];
@@ -189,27 +210,49 @@ function normalizeLegacyFinanceRows(rows,kind){
  return [...groups.values()];
 }
 function migrateLifeFinanceData(x){
- if(Number(x.lifeFinanceCleanupVersion||0)>=1)return x;
- const backupKey='milana_life_space_categories_wheel_backup_20261203';
+ if(Number(x.lifeFinanceCleanupVersion||0)>=2)return x;
+ const backupKey='milana_life_space_categories_wheel_backup_20261203_v2';
  try{
   if(!localStorage.getItem(backupKey)){
-   const backup={savedAt:Date.now(),financeConfig:structuredClone(x.financeConfig||{}),transactions:(x.transactions||[]).map(t=>({id:t.id,category:t.category,type:t.type,kind:t.kind,sourceLabel:t.sourceLabel,comment:t.comment})),wheelScores:structuredClone(x.wheelScores||{}),wheelHistory:structuredClone(x.wheelHistory||[]),wishSphereMap:structuredClone(x.wishSphereMap||{}),branches:(x.branches||[]).map(b=>({id:b.id,sphere:b.sphere}))};
-   localStorage.setItem(backupKey,JSON.stringify(backup));
+   const cfg=x.financeConfig||{};
+   localStorage.setItem(backupKey,JSON.stringify({
+    savedAt:Date.now(),expenseCategories:structuredClone(cfg.expenseCategories||[]),incomeCategories:structuredClone(cfg.incomeCategories||[]),
+    legacy2026:structuredClone(cfg.legacy2026||null),
+    transactions:(x.transactions||[]).map(t=>({id:t.id,category:t.category,categoryOriginal:t.categoryOriginal,incomeSource:t.incomeSource,type:t.type,kind:t.kind})),
+    wheelScores:structuredClone(x.wheelScores||{}),wheelHistory:structuredClone(x.wheelHistory||[]),
+    wishSphereMap:structuredClone(x.wishSphereMap||{}),branches:(x.branches||[]).map(b=>({id:b.id,sphere:b.sphere}))
+   }));
   }
- }catch(error){console.warn('LIFE SPACE migration skipped: could not create backup',error);return x}
- const aliases={growth:'career',spirit:'career',rest:'personal_time',leisure:'personal_time',family:'relations'},valid=['finance','health','career','home','relations','personal_time','pets','contribution'],mapArea=id=>aliases[String(id||'')]||String(id||'');
+ }catch(error){console.warn('LIFE SPACE cleanup v2 skipped: backup could not be saved',error);return x}
+ const aliases={growth:'career',spirit:'career',rest:'personal_time',leisure:'personal_time',family:'relations'};
+ const valid=['finance','health','career','home','relations','personal_time','pets','contribution'];
+ const mapArea=id=>aliases[String(id||'')]||String(id||'');
  const scores=x.wheelScores&&typeof x.wheelScores==='object'?x.wheelScores:{};
- const average=(keys,fallback=5)=>{const vals=keys.map(key=>Number(scores[key])).filter(value=>Number.isFinite(value)&&value>=1&&value<=10);return vals.length?vals.reduce((sum,value)=>sum+value,0)/vals.length:fallback};
- x.wheelScores={finance:average(['finance']),health:average(['health']),career:average(['career','growth','spirit']),home:average(['home']),relations:average(['relations','family']),personal_time:average(['rest','leisure']),pets:average(['pets']),contribution:average(['contribution'])};
+ const average=keys=>{const vals=keys.map(key=>Number(scores[key])).filter(value=>Number.isFinite(value)&&value>=1&&value<=10);return vals.length?vals.reduce((sum,value)=>sum+value,0)/vals.length:5};
+ x.wheelScores={finance:average(['finance']),health:average(['health']),career:average(['career','growth','spirit']),home:average(['home']),relations:average(['relations','family']),personal_time:average(['personal_time','rest','leisure']),pets:average(['pets']),contribution:average(['contribution'])};
  (x.branches||[]).forEach(branch=>{if(branch&&branch.sphere)branch.sphere=mapArea(branch.sphere)});
  x.wishSphereMap=x.wishSphereMap&&typeof x.wishSphereMap==='object'?x.wishSphereMap:{};
  Object.keys(x.wishSphereMap).forEach(key=>{const value=mapArea(x.wishSphereMap[key]);if(valid.includes(value))x.wishSphereMap[key]=value;else delete x.wishSphereMap[key]});
- (x.wheelHistory||[]).forEach(row=>{['scores','manualScores'].forEach(field=>{if(!row[field]||typeof row[field]!=='object')return;const old=row[field],pick=keys=>{const vals=keys.map(key=>Number(old[key])).filter(value=>Number.isFinite(value)&&value>=1&&value<=10);return vals.length?vals.reduce((sum,value)=>sum+value,0)/vals.length:5};row[field]={finance:pick(['finance']),health:pick(['health']),career:pick(['career','growth','spirit']),home:pick(['home']),relations:pick(['relations','family']),personal_time:pick(['rest','leisure']),pets:pick(['pets']),contribution:pick(['contribution'])}})});
+ (x.wheelHistory||[]).forEach(row=>['scores','manualScores'].forEach(field=>{
+  if(!row[field]||typeof row[field]!=='object')return;
+  const old=row[field],pick=keys=>{const vals=keys.map(key=>Number(old[key])).filter(value=>Number.isFinite(value)&&value>=1&&value<=10);return vals.length?vals.reduce((sum,value)=>sum+value,0)/vals.length:5};
+  row[field]={finance:pick(['finance']),health:pick(['health']),career:pick(['career','growth','spirit']),home:pick(['home']),relations:pick(['relations','family']),personal_time:pick(['personal_time','rest','leisure']),pets:pick(['pets']),contribution:pick(['contribution'])};
+ }));
  const cfg=x.financeConfig&&typeof x.financeConfig==='object'?x.financeConfig:(x.financeConfig={});
- cfg.expenseCategories=normalizeFinanceCategoryList(cfg.expenseCategories,'expense');cfg.incomeCategories=normalizeFinanceCategoryList(cfg.incomeCategories,'income');
- (x.transactions||[]).forEach(item=>{if(!item||typeof item!=='object')return;const kind=(item.type==='income'||item.kind==='Доход')?'income':'expense',original=String(item.category||'Другое'),normalized=normalizeFinanceCategoryLabel(original,kind);if(normalized!==original){item.categoryOriginal ||= original;if(kind==='income'&&normalized==='Другие поступления')item.incomeSource ||= original;item.category=normalized}});
- if(cfg.legacy2026&&typeof cfg.legacy2026==='object'){cfg.legacy2026.expenses=normalizeLegacyFinanceRows(cfg.legacy2026.expenses,'expense');cfg.legacy2026.income=normalizeLegacyFinanceRows(cfg.legacy2026.income,'income')}
- x.lifeFinanceCleanupVersion=1;try{localStorage.setItem(KEY,JSON.stringify(x))}catch(error){console.warn('LIFE SPACE migration changed in-memory data; backup remains available',error)}
+ cfg.expenseCategories=normalizeFinanceCategoryList(cfg.expenseCategories,'expense');
+ cfg.incomeCategories=normalizeFinanceCategoryList(cfg.incomeCategories,'income');
+ (x.transactions||[]).forEach(item=>{
+  if(!item||typeof item!=='object')return;
+  const kind=(item.type==='income'||item.kind==='Доход')?'income':'expense';
+  const original=String(item.category||'Другое'),normalized=normalizeFinanceCategoryLabel(original,kind);
+  if(normalized!==original){item.categoryOriginal ||= original;if(kind==='income'&&normalized==='Другие поступления')item.incomeSource ||= original;item.category=normalized}
+ });
+ if(cfg.legacy2026&&typeof cfg.legacy2026==='object'){
+  cfg.legacy2026.expenses=normalizeLegacyFinanceRows(cfg.legacy2026.expenses,'expense');
+  cfg.legacy2026.income=normalizeLegacyFinanceRows(cfg.legacy2026.income,'income');
+ }
+ x.lifeFinanceCleanupVersion=2;
+ try{localStorage.setItem(KEY,JSON.stringify(x))}catch(error){console.warn('LIFE SPACE cleanup v2 changed in-memory data; backup remains available',error)}
  return x;
 }
 
@@ -947,16 +990,18 @@ async function renderDailyContext() {
    const currentPressure = dailyContextNumber(pressures[currentIndex]);
    const previousPressure = dailyContextNumber(pressures[currentIndex - 24]);
    currentPressureValue=currentPressure;
-   if(currentPressure!==null&&currentPressure<1010)signals.push({priority:2,tone:'risk',icon:'🌡',title:'Давление ниже 1010 гПа',text:`Сейчас около ${currentPressure.toFixed(0)} гПа. Само значение не предсказывает твоё состояние, но если ты замечаешь чувствительность к погоде, учти это при планировании.`,action:'Сделай план мягче: короткие паузы и без необязательной перегрузки.'});
-   else if(currentPressure!==null&&currentPressure>1020)signals.push({priority:2,tone:'neutral',icon:'🌡',title:'Давление выше 1020 гПа',text:`Сейчас около ${currentPressure.toFixed(0)} гПа. Это погодный показатель, а не оценка здоровья.`,action:'Сохрани обычный режим; ориентируйся на реальные симптомы и самочувствие, а не только на число.'});
+   if(currentPressure!==null&&currentPressure<1000)signals.push({priority:2,tone:'risk',icon:'🌡',title:'Очень низкое атмосферное давление',text:`Сейчас около ${currentPressure.toFixed(0)} гПа. Это погодное значение, а не медицинский прогноз.`,action:'Проверь прогноз и оставь запас времени; при личной чувствительности делай паузы.'});
+   else if(currentPressure!==null&&currentPressure<1010)signals.push({priority:2,tone:'neutral',icon:'🌡',title:'Пониженное атмосферное давление',text:`Сейчас около ${currentPressure.toFixed(0)} гПа. Само значение не предсказывает состояние.`,action:'Ориентируйся на фактическое самочувствие и обычный режим.'});
+   else if(currentPressure!==null&&currentPressure<=1025)signals.push({priority:2,tone:'ok',icon:'🌡',title:'Атмосферное давление в обычном диапазоне',text:`Сейчас около ${currentPressure.toFixed(0)} гПа; это погодный показатель, не медицинская оценка.`,action:'Сохраняй обычный план и ориентируйся на реальные обстоятельства.'});
+   else if(currentPressure!==null)signals.push({priority:2,tone:'neutral',icon:'🌡',title:'Повышенное атмосферное давление',text:`Сейчас около ${currentPressure.toFixed(0)} гПа. Одно число не определяет самочувствие.`,action:'Проверь прогноз и ориентируйся на фактическое состояние.'});
 
    if (currentPressure !== null && previousPressure !== null) {
     const pressureChange = Math.abs(currentPressure - previousPressure);
     if (pressureChange >= 8) {
      signals.push({
-      priority: 2, icon: '🌡', title: 'Перепад давления',
-      text: `Давление за сутки изменилось на ${pressureChange.toFixed(1)} гПа. У некоторых людей резкие изменения погоды могут совпадать с головной болью или усталостью.`,
-      action: 'Поддерживай обычный питьевой режим, кофеин — в первую половину дня; при возможности перенеси необязательные тяжёлые дела.'
+      priority: 2, tone:'risk', icon: '🌡', title: 'Заметное изменение давления за сутки',
+      text: `Разница между текущим значением и значением около 24 часов назад — ${pressureChange.toFixed(1)} гПа. Это погодное изменение, не диагноз и не доказательство причины симптомов.`,
+      action: 'Если замечаешь личную реакцию, добавь паузы и не ставь необязательные сложные дела вплотную.'
      });
     }
    }
@@ -1048,27 +1093,39 @@ async function renderDailyContext() {
    </article>`).join('');
  }
 
- // Фаза Луны и день недели — условные планировочные подсказки, не прогноз влияния на организм.
- const now=new Date(),moon=lifeMoonInfo(now),weekday=now.getDay(),month=now.getMonth();
+ // Локальные дата, день недели и месяц берутся из выбранного города.
+ const zone=state.lifeNavigator?.timezone||'Asia/Vladivostok';
+ const calendarParts=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:zone,weekday:'short',month:'2-digit'}).formatToParts(new Date()).map(part=>[part.type,part.value]));
+ const weekdayIndex={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6}[calendarParts.weekday]??new Date().getDay();
+ const monthIndex=Number(calendarParts.month)-1,weekdayNames=['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
+ const weekdayName=weekdayNames[weekdayIndex],moon=lifeMoonInfo(new Date());
  const phaseAdvice=moon.name==='Полнолуние'
-  ?{tone:'risk',title:'Полнолуние · пауза перед ответом',text:'Если сегодня замечаешь повышенную реактивность, не отвечай сразу на эмоциональное сообщение.',action:'Сделай паузу, перечитай факты и ответь позже.'}
+  ?{tone:'neutral',title:'Полнолуние · проверь реакцию',text:'Фаза Луны не предсказывает эмоции. Если чувствуешь сильное возбуждение или раздражение, сделай паузу, а не объясняй состояние Луной.',action:'Отложи эмоциональный ответ на 10 минут и проверь, что известно точно.'}
   :moon.name==='Убывающая Луна'||moon.name==='Последняя четверть'||moon.name==='Старая Луна'
-   ?{tone:'ok',title:'Убывающая Луна · завершение',text:'Планировочная подсказка на сегодня — закрыть один незавершённый вопрос.',action:'Выбери одно дело, которое можно довести до конца.'}
+   ?{tone:'ok',title:'Убывающая Луна · завершение',text:'Используй фазу как условный маркер завершения, а не как причину событий.',action:'Закрой один небольшой хвост или убери его в конкретный список.'}
    :moon.name==='Новолуние'
-    ?{tone:'neutral',title:'Новолуние · постановка целей',text:'Можно использовать день как условную точку обновления планов.',action:'Запиши 1–3 цели и самый первый небольшой шаг.'}
-    :moon.name==='Растущая Луна'||moon.name==='Молодая Луна'||moon.name==='Первая четверть'
-     ?{tone:'ok',title:'Растущая Луна · начать',text:'Планировочная подсказка — перейти от намерения к небольшому действию.',action:'Начни с шага на 10–15 минут.'}
-     :{tone:'neutral',title:'Лунная фаза · наблюдение',text:'Фаза Луны не определяет твой настрой или решения.',action:'Используй её только как напоминание проверить своё состояние.'};
- const weekdayAdvice=weekday===2
-  ?{tone:'ok',title:'Вторник · фокус-блок',text:'Не гарантированный пик продуктивности, а удобный повод выделить время на сложную задачу.',action:'Поставь один 25–45-минутный блок на важную умственную работу.'}
-  :weekday===5
-   ?{tone:'risk',title:'Пятница · проверь накопленную усталость',text:'К концу рабочей недели усталость может накапливаться; оцени её по факту.',action:'Сократи необязательные задачи и оставь короткий план на следующую неделю.'}
-   :{tone:'neutral',title:'План дня',text:'Эмоции возможны — опирайся на факты.',action:'Сначала проверь данные и обстоятельства, затем принимай решение.'};
- const winter=(month>=10||month<=1),cloudyWinter=winter&&currentCloudCover!==null&&currentCloudCover>=75;
- const advice=[phaseAdvice,weekdayAdvice,{tone:'neutral',title:'Опора на факты',text:'Эмоции возможны — опирайся на факты.',action:'Назови чувство, проверь факты и только затем выбирай действие.'}];
- if(cloudyWinter)advice.unshift({tone:'risk',title:'Зима и высокая облачность',text:'В зимний период при пасмурной погоде дневного света может быть меньше. Если замечаешь сезонное снижение настроения, отслеживай его по дневнику; погодные данные не позволяют выводить генетическую причину.',action:'По возможности выйди на дневной свет, сохрани привычный режим сна и отметь настроение. При устойчивом ухудшении обсуди его со специалистом.'});
- if(currentPressureValue!==null&&currentPressureValue<1010)advice.unshift({tone:'risk',title:'Погодная заметка · низкое давление',text:'Показатель ниже 1010 гПа — не медицинский прогноз и не диагноз.',action:'Если лично замечаешь реакцию на погоду, планируй день с запасом и делай паузы.'});
- astroHost.innerHTML = advice.map(item=>`<article class="daily-context-signal daily-context-advice ${esc(item.tone)}"><div class="daily-context-signal-content"><b>${esc(item.title)}</b><div class="muted">${esc(item.text)}</div><div class="daily-context-signal-action">${esc(item.action)}</div></div></article>`).join('')+`<p class="muted small">🌙 Фаза Луны и день недели — условные личные ориентиры для планирования, не доказанные причины самочувствия или продуктивности. Давление и облачность не определяют настроение и не позволяют делать выводы о генетике.</p>`;
+    ?{tone:'neutral',title:'Новолуние · обновление планов',text:'Фаза не задаёт результат, но может стать удобной датой для пересмотра намерений.',action:'Запиши одну цель и следующий выполнимый шаг.'}
+    :{tone:'ok',title:'Растущая Луна · небольшой старт',text:'Не прогноз, а напоминание начать с малого независимо от лунной фазы.',action:'Выдели 10–15 минут на первый шаг важного дела.'};
+ const weekdayAdvice=[
+  {tone:'neutral',title:weekdayName+' · восстановление и настройка',text:'Проверь календарь и оставь место для отдыха; воскресенье не обязано быть продуктивным.',action:'Выбери один подготовительный шаг на неделю и время для восстановления.'},
+  {tone:'neutral',title:weekdayName+' · начать спокойно',text:'Не пытайся закрыть всё сразу: сначала оцени реальные сроки и доступное время.',action:'Назначь одну главную задачу и добавь 15 минут запаса.'},
+  {tone:'ok',title:weekdayName+' · фокус-блок',text:'Удобный повод выделить время на сложную задачу, без обещания особой продуктивности.',action:'Поставь один 25–45-минутный блок и убери отвлекающие уведомления.'},
+  {tone:'neutral',title:weekdayName+' · сверка курса',text:'Середина недели — точка проверить, что продвигается и что стало неактуальным.',action:'Перенеси или сократи одну задачу, которая не помещается в реальное время.'},
+  {tone:'ok',title:weekdayName+' · довести до результата',text:'Сосредоточься на завершении важного, а не на добавлении новых обязательств.',action:'Закрой один конкретный этап и запиши следующий шаг.'},
+  {tone:'neutral',title:weekdayName+' · бережное завершение',text:'Оцени усталость по факту; не делай выводов только по календарю.',action:'Заверши одно дело, подготовь короткий план на следующую неделю и убери лишнее.'},
+  {tone:'ok',title:weekdayName+' · личное время',text:'Оставь место для отдыха, хобби и бытовых дел без перегруза расписания.',action:'Выбери одно приятное занятие и одну небольшую бытовую задачу.'}
+ ][weekdayIndex];
+ const winter=[11,0,1].includes(monthIndex),cloudyWinter=winter&&currentCloudCover!==null&&currentCloudCover>=75;
+ const advice=[phaseAdvice,weekdayAdvice];
+ if(currentPressureValue!==null){
+  if(currentPressureValue<1000)advice.unshift({tone:'risk',title:'Очень низкое атмосферное давление · '+Math.round(currentPressureValue)+' гПа',text:'Это погодное значение, не медицинский показатель и не прогноз симптомов. Проверь местный прогноз и условия на улице.',action:'Если замечаешь личную реакцию, оставь запас времени, делай паузы и не планируй необязательную нагрузку вплотную.'});
+  else if(currentPressureValue<1010)advice.unshift({tone:'neutral',title:'Пониженное атмосферное давление · '+Math.round(currentPressureValue)+' гПа',text:'Показатель ниже 1010 гПа сам по себе не означает опасность и не позволяет предсказать самочувствие.',action:'Ориентируйся на реальные симптомы; при их отсутствии сохраняй обычный план.'});
+  else if(currentPressureValue<=1025)advice.unshift({tone:'ok',title:'Атмосферное давление · '+Math.round(currentPressureValue)+' гПа',text:'В выбранном ориентировочном диапазоне; это не медицинская оценка.',action:'Сохраняй обычный режим и принимай решения по фактическим обстоятельствам.'});
+  else advice.unshift({tone:'neutral',title:'Повышенное атмосферное давление · '+Math.round(currentPressureValue)+' гПа',text:'Погодный показатель выше условного диапазона; он не определяет состояние организма.',action:'Проверь прогноз и ориентируйся на самочувствие, а не на одно число.'});
+ }
+ if(cloudyWinter)advice.unshift({tone:'risk',title:'Зима и высокая облачность · '+Math.round(currentCloudCover)+'%',text:'В зимние месяцы плотная облачность сокращает доступный дневной свет. Это не диагноз и не объяснение эмоций, но полезный фактор планирования.',action:'По возможности выйди на улицу на 15–20 минут в светлое время, открой шторы утром и отметь настроение в дневнике.'});
+ advice.push({tone:'neutral',title:'Профиль · «Эмоции возможны — опирайся на факты»',text:'Эмоция — сигнал о состоянии, но не доказательство того, что произошло или что произойдёт.',action:'Назови чувство → отдели наблюдаемый факт от предположения → проверь источник → выбери действие после паузы.'});
+ astroHost.innerHTML=advice.map(item=>`<article class="daily-context-signal daily-context-advice ${esc(item.tone)}"><div class="daily-context-signal-content"><b>${esc(item.title)}</b><div class="muted">${esc(item.text)}</div><div class="daily-context-signal-action">${esc(item.action)}</div></div></article>`).join('')+`<p class="muted small">Фаза Луны и день недели используются только как условные ориентиры. Давление и облачность — погодные данные, а не медицинский прогноз. При отсутствии актуальных данных рекомендации по ним не формируются.</p>`;
 }
 
 function localDateKey(date){const d=new Date(date);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
