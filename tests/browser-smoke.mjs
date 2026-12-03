@@ -53,6 +53,23 @@ try {
   const navTaskRefs = await page.evaluate(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').lifeNavigator?.history?.some(entry => entry.taskRefs?.length === 2));
   if (!navTaskRefs) throw new Error('Navigator-created tasks must link back to the saved answer');
 
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => window.scrollTo(0, 220));
+  await page.waitForFunction(() => document.querySelector('.topbar')?.classList.contains('is-scrolled-compact'));
+  const mobileHeaderCheck = await page.evaluate(() => {
+    const header = document.querySelector('.topbar'), context = header?.querySelector('.header-day-context');
+    if (!header || !context) return { ok: false, reason: 'header/context missing' };
+    const cells = [...context.children], boxes = cells.map(el => el.getBoundingClientRect());
+    const gridColumns = getComputedStyle(context).gridTemplateColumns.split(' ').length;
+    const oneLine = boxes.every(box => Math.abs(box.top - boxes[0].top) < 3);
+    const inside = boxes.every(box => box.left >= context.getBoundingClientRect().left - 1 && box.right <= context.getBoundingClientRect().right + 1);
+    return { ok: header.classList.contains('is-scrolled-compact') && getComputedStyle(header.querySelector('.header-profile')).display === 'none' && gridColumns === 4 && oneLine && inside, gridColumns, oneLine, inside };
+  });
+  if (!mobileHeaderCheck.ok) throw new Error('Mobile header layout/collapse failed: '+JSON.stringify(mobileHeaderCheck));
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForFunction(() => !document.querySelector('.topbar')?.classList.contains('is-scrolled-compact'));
+  await page.setViewportSize({ width: 1440, height: 1000 });
+
   const nav = page.locator('.sidebar-navigation .nav button[data-page]');
   const targets = await nav.evaluateAll(buttons => buttons.map(button => button.dataset.page));
   if (JSON.stringify(targets) !== JSON.stringify(['overview','map','calendar','finance','notes','journal','about'])) throw new Error('Compact navigation must contain the four main sections');
