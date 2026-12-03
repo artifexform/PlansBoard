@@ -46,7 +46,7 @@ try {
   await page.locator('[data-nav-question="7"]').click();
   await page.locator('#lifeNavigatorAnswer textarea[name="answer"]').fill('Проверочная задача из Навигатора\nВторая задача из Навигатора');
   await page.locator('#lifeNavigatorAnswer select[name="entryType"]').selectOption('task');
-  await page.locator('#lifeNavigatorAnswerForm [data-nav-create]').click();
+  await page.locator('#lifeNavigatorAnswerForm [data-nav-create]').evaluate(button => { if (typeof button.onclick !== 'function') throw new Error('Navigator task button handler was not attached'); button.click(); });
   await page.waitForTimeout(300);
   const navigatorTaskState = await page.evaluate(() => { const data=JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}'),form=document.getElementById('lifeNavigatorAnswerForm'); return {tasks:data.quickTasks,answers:data.lifeNavigator?.answers,types:data.lifeNavigator?.answerTypes,history:data.lifeNavigator?.history,trace:window.__lifeNavTrace,form:form?{tag:form.tagName,bound:form.dataset.navBound,answer:form.elements.answer?.value,quadrant:form.elements.quadrant?.value,entryType:form.elements.entryType?.value,button:!!form.querySelector('[data-nav-create]')}:null}; });
   if (navigatorTaskState.tasks?.filter(task => task.navigatorEntryId).length !== 2) throw new Error('Navigator task creation/persistence failed: '+JSON.stringify({...navigatorTaskState,pageErrors:errors}));
