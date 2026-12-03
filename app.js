@@ -1557,7 +1557,7 @@ const LIFE_AREAS=[
 const DEFAULT_AREA_BY_BRANCH={travel:'personal_time',work:'career',logistics:'family',space:'family',wellbeing:'health',finance:'finance',pets:'family',volunteer:'contribution'};
 function classifyLifeSphereGoal(branch){
  const text=[branch?.title,...(branch?.items||[]).flatMap(item=>[item?.title,...(item?.subtasks||[]).map(sub=>typeof sub==='string'?sub:sub?.title)])].filter(Boolean).join(' ').toLocaleLowerCase('ru-RU');
- if(/партн|романтич|любов|свидан|в паре|пара|близость с|доверие с партн|отношени.*мужчин|отношени.*женщин/.test(text))return 'partner';
+ if(/партн|романтич|любов|свидан|в паре|пара|вдво|близость с|доверие с партн|отношени.*мужчин|отношени.*женщин/.test(text))return 'partner';
  if(/питом|кот|кошк|собак|животн|ветерин|семь|родител|мам|пап|родствен|дет|домашн|быт|квартир|жиль|ремонт дома/.test(text))return 'family';
  if(/друз|подруг|окружен|социальн|общени|знакомств|клуб по интерес/.test(text))return 'friends';
  return 'friends';
@@ -1575,7 +1575,7 @@ function lifeBranchCompleted(branch){return !!branch&&Array.isArray(branch.items
 
 function classifyWishArea(wish){
  const t=String(wish||'').toLocaleLowerCase('ru-RU');
- if(/партн|романтич|любов|свидан|в паре|пара|доверие с партн|близость с/.test(t))return 'partner';
+ if(/партн|романтич|любов|свидан|в паре|пара|вдво|доверие и честност|доверие с партн|близость с/.test(t))return 'partner';
  if(/питом|кот|кошк|собак|животн|ветерин|семь|родител|мам|пап|родствен|дет|дом|квартир|жиль|ремонт/.test(t))return 'family';
  if(/друз|подруг|окружен|социальн|общени|знакомств|клуб по интерес/.test(t))return 'friends';
  if(/здоров|спорт|сон|питани|врач|самочувств|трениров/.test(t))return 'health';
