@@ -1077,7 +1077,11 @@ let smartWeatherRequested=false;
 async function loadOperationalWeather(){
  const temp=document.getElementById('smartWeatherTemp'),desc=document.getElementById('smartWeatherPressure'),icon=document.getElementById('smartWeatherIcon'),status=document.getElementById('lifeWeatherStatus');
  try{
-  const params=new URLSearchParams({latitude:'43.1155',longitude:'131.8855',current:'temperature_2m,weather_code,pressure_msl',timezone:'Asia/Vladivostok'});
+  const geoResponse=await fetch('https://geocoding-api.open-meteo.com/v1/search?name=Vladivostok&count=5&language=ru&format=json');
+  if(!geoResponse.ok)throw new Error('Open-Meteo geocoding HTTP '+geoResponse.status);
+  const geo=await geoResponse.json(),place=(geo.results||[]).find(item=>item.country_code==='RU')||(geo.results||[])[0];
+  if(!place)throw new Error('Город Владивосток не найден');
+  const params=new URLSearchParams({latitude:String(place.latitude),longitude:String(place.longitude),current:'temperature_2m,weather_code,pressure_msl',timezone:'Asia/Vladivostok'});
   const response=await fetch('https://api.open-meteo.com/v1/forecast?'+params.toString());
   if(!response.ok)throw new Error('Open-Meteo HTTP '+response.status);
   const current=(await response.json()).current,code=Number(current.weather_code);
