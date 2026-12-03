@@ -2139,7 +2139,7 @@ main>.content>.page:not(#page-overview){display:none!important}
 .life-map-areas-card{display:none!important}
 
 /* Health and relationship interactions: expandable cards and supplement guide */
-.vitamin-combinations-guide{display:grid;gap:14px;margin-bottom:22px}
+.vitamin-combinations-guide{display:grid;grid-column:1/-1;gap:14px;margin-bottom:22px}.health-vitamins-grid>.health-section-head{grid-column:1/-1}
 .vitamin-guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .vitamin-guide-card{padding:16px 18px;box-shadow:none}
 .vitamin-guide-card>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none}
