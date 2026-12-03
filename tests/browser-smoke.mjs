@@ -34,6 +34,22 @@ try {
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
   await page.locator('#page-overview').waitFor({ state: 'visible' });
   await page.waitForFunction(() => window.lifeSpaceActions?.setGoalArchived && document.getElementById('mindMapBranches'));
+  await page.locator('#lifeNavigator').waitFor({ state: 'visible' });
+  if (await page.locator('#lifeNavigatorQuadrants .life-nav-quadrant').count() !== 4) throw new Error('Life Navigator must render four priority quadrants');
+  await page.locator('#lifeNavigator .life-navigator-section').first().locator('summary').click();
+  await page.locator('[data-nav-question="0"]').click();
+  await page.locator('#lifeNavigatorAnswer').waitFor({ state: 'visible' });
+  await page.locator('.life-nav-hint').waitFor({ state: 'visible' });
+  await page.locator('#lifeNavigatorAnswer textarea[name="answer"]').fill('Проверочный ответ Навигатора');
+  await page.locator('#lifeNavigatorAnswerForm button[type="submit"]').click();
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').lifeNavigator?.answers?.[0] === 'Проверочный ответ Навигатора');
+  await page.locator('[data-nav-question="7"]').click();
+  await page.locator('#lifeNavigatorAnswer textarea[name="answer"]').fill('Проверочная задача из Навигатора\\nВторая задача из Навигатора');
+  await page.locator('#lifeNavigatorAnswer select[name="entryType"]').selectOption('task');
+  await page.locator('[data-nav-create]').click();
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').quickTasks?.filter(task => task.navigatorEntryId).length === 2);
+  const navTaskRefs = await page.evaluate(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').lifeNavigator?.history?.some(entry => entry.taskRefs?.length === 2));
+  if (!navTaskRefs) throw new Error('Navigator-created tasks must link back to the saved answer');
 
   const nav = page.locator('.sidebar-navigation .nav button[data-page]');
   const targets = await nav.evaluateAll(buttons => buttons.map(button => button.dataset.page));
