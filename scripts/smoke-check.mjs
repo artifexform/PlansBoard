@@ -26,10 +26,10 @@ for (const token of ['function renderMindMap()', 'function renderTasks()', 'func
 }
 assert.ok(css.includes('.life-map-layout{') && css.includes('.life-map-wheel-wrap{') && css.includes('.life-area-goal-tasks{'), 'Life map and goal styles missing');
 assert.ok(css.includes('LIFE MAP — compact layout') && css.includes('.life-area-goal-tasks{max-height:190px;overflow-y:auto'), 'Compact goal-list overrides must be present');
-assert.ok(html.includes('style.css?v=life-20261203-ops-dashboard1'), 'HTML must request the refreshed compact stylesheet');
-assert.ok(html.includes('app.js?v=life-20261203-ops-dashboard1'), 'HTML must request the current app script version');
-assert.ok(html.includes("navigator.serviceWorker.register('./sw.js?v=life-20261203-ops-dashboard1'") && html.includes('registration.update()'), 'HTML must register and force-update the current service worker');
-assert.ok(serviceWorker.includes("const CACHE_NAME = 'life-os-v1016'"), 'Service worker cache must be refreshed');
+assert.ok(html.includes('style.css?v=life-20261203-ops-dashboard2'), 'HTML must request the refreshed compact stylesheet');
+assert.ok(html.includes('app.js?v=life-20261203-ops-dashboard2'), 'HTML must request the current app script version');
+assert.ok(html.includes("navigator.serviceWorker.register('./sw.js?v=life-20261203-ops-dashboard2'") && html.includes('registration.update()'), 'HTML must register and force-update the current service worker');
+assert.ok(serviceWorker.includes("const CACHE_NAME = 'life-os-v1017'"), 'Service worker cache must be refreshed');
 assert.ok(js.includes('currentPressure<1010') && js.includes('currentPressure>1020'), 'Daily context must show pressure threshold guidance');
 for (const phase of ['Полнолуние · пауза перед ответом','Убывающая Луна · завершение','Новолуние · постановка целей','Растущая Луна · начать']) assert.ok(js.includes(phase), 'Moon phase guidance missing: '+phase);
 for (const prompt of ['Вторник · фокус-блок','Пятница · проверь накопленную усталость','Эмоции возможны — опирайся на факты']) assert.ok(js.includes(prompt), 'Daily planning prompt missing: '+prompt);
@@ -43,8 +43,8 @@ assert.ok(js.includes('async function renderOperationalKp') && js.includes("valu
 assert.ok(js.includes('function renderOperationalFoci') && js.includes('state.operationalDashboard.foci'), 'Manual focus editor and persistence missing');
 assert.ok(js.includes('renderOperationalFoci();') && js.includes('renderWeekAgenda();'), 'Operational foci and upcoming events must render on overview');
 assert.ok(html.includes('Ближайшие события') && html.includes('Редактируется вручную') && !html.toLowerCase().includes('гороскоп'), 'Dashboard labels must be compact and horoscope-free');
-assert.ok(serviceWorker.includes("style.css?v=life-20261203-ops-dashboard1") && serviceWorker.includes("app.js?v=life-20261203-ops-dashboard1"), 'Service worker must precache the current versioned assets');
-assert.ok(diagnostic.includes('КОМПАКТНАЯ ВЕРСИЯ ПОДТВЕРЖДЕНА!') && diagnostic.includes("fetch('./index.html?") && diagnostic.includes("fetch('./style.css?v=life-20261203-ops-dashboard1"), 'Diagnostic page must verify the published HTML and app script');
+assert.ok(serviceWorker.includes("style.css?v=life-20261203-ops-dashboard2") && serviceWorker.includes("app.js?v=life-20261203-ops-dashboard2"), 'Service worker must precache the current versioned assets');
+assert.ok(diagnostic.includes('КОМПАКТНАЯ ВЕРСИЯ ПОДТВЕРЖДЕНА!') && diagnostic.includes("fetch('./index.html?") && diagnostic.includes("fetch('./style.css?v=life-20261203-ops-dashboard2"), 'Diagnostic page must verify the published HTML and app script');
 assert.equal(manifest.short_name, 'Навигатор', 'PWA manifest must use the Russian app name');
 const publicSource=(html+js).replace(/Владивосток/g,'');
 assert.ok(!/@milana|159 см/.test(publicSource), 'Public source contains personal profile data');
