@@ -301,6 +301,12 @@ function load(){
   const financeBackup=JSON.parse(localStorage.getItem('milana_life_space_finance_v1')||'null');
   if(financeBackup&&(!best||Number(financeBackup.savedAt||0)>Number(best._savedAt||0))){
    best ||= normalizeState(structuredClone(initial));
+   try{
+    const backupKey='milana_life_space_categories_wheel_backup_20261203',existing=JSON.parse(localStorage.getItem(backupKey)||'null');
+    if(!existing||(!Array.isArray(existing.transactions)||!existing.transactions.length)&&Array.isArray(financeBackup.transactions)&&financeBackup.transactions.length){
+     localStorage.setItem(backupKey,JSON.stringify({savedAt:Date.now(),financeConfig:structuredClone(financeBackup.financeConfig||{}),transactions:(financeBackup.transactions||[]).map(t=>({id:t.id,category:t.category,type:t.type,kind:t.kind,sourceLabel:t.sourceLabel,comment:t.comment})),wheelScores:structuredClone(best.wheelScores||{}),wheelHistory:structuredClone(best.wheelHistory||[]),wishSphereMap:structuredClone(best.wishSphereMap||{}),branches:(best.branches||[]).map(b=>({id:b.id,sphere:b.sphere}))}));
+    }
+   }catch(backupError){console.warn('LIFE SPACE finance backup could not be refreshed',backupError)}
    if(financeBackup.financeConfig)best.financeConfig=financeBackup.financeConfig;
    if(Array.isArray(financeBackup.transactions))best.transactions=financeBackup.transactions;
    best._savedAt=Number(financeBackup.savedAt||Date.now());
