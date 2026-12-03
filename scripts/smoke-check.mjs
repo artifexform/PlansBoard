@@ -8,10 +8,10 @@ const serviceWorker = fs.readFileSync('sw.js', 'utf8');
 const diagnostic = fs.readFileSync('diagnostic.html', 'utf8');
 const manifest = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
 
-const ids = [...html.matchAll(/\\bid="([^"]+)"/g)].map(match => match[1]);
+const ids = [...html.matchAll(/id="([^"]+)"/g)].map(match => match[1]);
 assert.equal(new Set(ids).size, ids.length, 'HTML must not contain duplicate IDs');
 
-const navPages = [...html.matchAll(/\\bdata-page="([^"]+)"/g)].map(match => match[1]);
+const navPages = [...html.matchAll(/data-page="([^"]+)"/g)].map(match => match[1]);
 const expectedNav = ['overview','map','calendar','finance','notes','journal','about'];
 assert.deepEqual(navPages, expectedNav, 'Primary navigation must match current app destinations');
 for (const page of expectedNav) {
