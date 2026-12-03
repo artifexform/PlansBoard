@@ -48,8 +48,8 @@ try {
   await page.locator('#lifeNavigatorAnswer select[name="entryType"]').selectOption('task');
   await page.locator('[data-nav-create]').click();
   await page.waitForTimeout(300);
-  const navigatorTaskState = await page.evaluate(() => { const data=JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}'); return {tasks:data.quickTasks,answers:data.lifeNavigator?.answers,types:data.lifeNavigator?.answerTypes,history:data.lifeNavigator?.history}; });
-  if (navigatorTaskState.tasks?.filter(task => task.navigatorEntryId).length !== 2) throw new Error('Navigator task creation/persistence failed: '+JSON.stringify(navigatorTaskState));
+  const navigatorTaskState = await page.evaluate(() => { const data=JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}'),form=document.getElementById('lifeNavigatorAnswerForm'); return {tasks:data.quickTasks,answers:data.lifeNavigator?.answers,types:data.lifeNavigator?.answerTypes,history:data.lifeNavigator?.history,form:form?{tag:form.tagName,answer:form.elements.answer?.value,quadrant:form.elements.quadrant?.value,entryType:form.elements.entryType?.value,button:!!form.querySelector('[data-nav-create]')}:null}; });
+  if (navigatorTaskState.tasks?.filter(task => task.navigatorEntryId).length !== 2) throw new Error('Navigator task creation/persistence failed: '+JSON.stringify({...navigatorTaskState,pageErrors:errors}));
   const navTaskRefs = await page.evaluate(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').lifeNavigator?.history?.some(entry => entry.taskRefs?.length === 2));
   if (!navTaskRefs) throw new Error('Navigator-created tasks must link back to the saved answer');
 
