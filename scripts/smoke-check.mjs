@@ -29,7 +29,7 @@ assert.ok(css.includes('LIFE MAP — compact layout') && css.includes('.life-are
 assert.ok(html.includes('style.css?v=life-20261203-ops-dashboard1'), 'HTML must request the refreshed compact stylesheet');
 assert.ok(html.includes('app.js?v=life-20261203-ops-dashboard1'), 'HTML must request the current app script version');
 assert.ok(html.includes("navigator.serviceWorker.register('./sw.js?v=life-20261203-ops-dashboard1'") && html.includes('registration.update()'), 'HTML must register and force-update the current service worker');
-assert.ok(serviceWorker.includes("const CACHE_NAME = 'life-os-v1015'"), 'Service worker cache must be refreshed');
+assert.ok(serviceWorker.includes("const CACHE_NAME = 'life-os-v1016'"), 'Service worker cache must be refreshed');
 assert.ok(js.includes('currentPressure<1010') && js.includes('currentPressure>1020'), 'Daily context must show pressure threshold guidance');
 for (const phase of ['Полнолуние · пауза перед ответом','Убывающая Луна · завершение','Новолуние · постановка целей','Растущая Луна · начать']) assert.ok(js.includes(phase), 'Moon phase guidance missing: '+phase);
 for (const prompt of ['Вторник · фокус-блок','Пятница · проверь накопленную усталость','Эмоции возможны — опирайся на факты']) assert.ok(js.includes(prompt), 'Daily planning prompt missing: '+prompt);
@@ -38,7 +38,7 @@ assert.ok(!js.includes("id:'family',name:'Семья'"), 'Family must not be a s
 assert.ok(js.includes('normalizeFinanceCategoryLabel') && js.includes('lifeFinanceCleanupVersion'), 'Finance category migration missing');
 assert.ok(css.includes('.daily-context-signal.risk') && css.includes('.daily-context-signal.ok') && css.includes('.daily-context-signal.neutral'), 'Daily signal color states missing');
 assert.ok(html.includes('id="smartKpValue"') && html.includes('id="operationalFociList"'), 'Operational dashboard controls missing');
-assert.ok(js.includes("latitude:'43.1155'") && js.includes("longitude:'131.8855'") && js.includes("timezone:'Asia/Vladivostok'"), 'Weather must be fixed to Vladivostok');
+assert.ok(js.includes('name=Vladivostok') && js.includes("timezone:'Asia/Vladivostok'") && js.includes("'Владивосток · '"), 'Weather must be geocoded by city and fixed to Vladivostok');
 assert.ok(js.includes('async function renderOperationalKp') && js.includes("value.textContent=kp===null?'н/д'"), 'Geomagnetic index must show n/d when unavailable');
 assert.ok(js.includes('function renderOperationalFoci') && js.includes('state.operationalDashboard.foci'), 'Manual focus editor and persistence missing');
 assert.ok(js.includes('renderOperationalFoci();') && js.includes('renderWeekAgenda();'), 'Operational foci and upcoming events must render on overview');
