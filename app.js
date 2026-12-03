@@ -1275,6 +1275,48 @@ function renderOnboardingStart(){
  });
 }
 
+
+const LIFE_NAV_QUESTIONS=['Что снизит градус напряжения?','Что сделать, чтобы стало лучше?','Что меня порадует?','Какие незаконченные дела сейчас есть?','Какие решения нужно принять?','Какие решения уже приняты?','Какие критерии выбора и причины повлияли на решение?','Какие задачи стоят передо мной?','Что из этого я могу сделать сразу?'];
+const LIFE_NAV_QUADRANTS=[['important-urgent','Важно и срочно'],['important-not-urgent','Важно, но не срочно'],['not-important-urgent','Срочно, но не важно'],['not-important-not-urgent','Не важно и не срочно']];
+let lifeNavQuestion=-1,lifeNavQuadrant='';
+function lifeNavEnsure(){state.lifeNavigator||={};state.lifeNavigator.answers||={};state.lifeNavigator.answerTypes||={};state.lifeNavigator.history||=[];state.quickTasks||=[]}
+function lifeNavType(t){return({reflection:'Размышление',task:'Задача',wish:'Желание',decision:'Решение',need:'Потребность'})[t]||'Размышление'}
+function renderLifeNavigator(){
+ const root=document.getElementById('lifeNavigator');if(!root)return;lifeNavEnsure();
+ document.getElementById('lifeNavigatorQuadrants').innerHTML=LIFE_NAV_QUADRANTS.map(q=>{const rows=collectTaskHubItems().filter(r=>!r.task.done&&r.task.navigatorQuadrant===q[0]),open=lifeNavQuadrant===q[0];return '<section class="life-nav-quadrant"><button class="life-nav-quadrant-toggle" type="button" data-nav-quadrant="'+q[0]+'" aria-expanded="'+open+'"><span>'+q[1]+'</span><b>'+rows.length+'</b></button>'+(open?'<div class="life-nav-quadrant-tasks">'+(rows.length?rows.map(r=>'<div class="life-nav-task"><label><input type="checkbox" data-nav-done="'+esc(r.taskRef)+'"><span>'+esc(r.title)+'</span></label><button type="button" data-nav-open-task="'+esc(r.taskRef)+'">↗</button></div>').join(''):'<p class="muted small">Задач пока нет.</p>')+'</div>':'')+'</section>'}).join('');
+ document.getElementById('lifeNavigatorQuestions').innerHTML=LIFE_NAV_QUESTIONS.map((q,i)=>'<button type="button" class="life-nav-question '+(lifeNavQuestion===i?'active':'')+'" data-nav-question="'+i+'" aria-expanded="'+(lifeNavQuestion===i)+'">'+esc(q)+'<span>⌄</span></button>').join('');
+ const host=document.getElementById('lifeNavigatorAnswer');
+ if(lifeNavQuestion<0){host.hidden=true;host.innerHTML=''}else{
+  const i=lifeNavQuestion,type=state.lifeNavigator.answerTypes[i]||'reflection',txt=state.lifeNavigator.answers[i]||'';
+  host.hidden=false;host.innerHTML=(i<2?'<p class="life-nav-hint">'+(i===0?'Подсказка: выбери одно небольшое действие, которое снизит напряжение прямо сейчас.':'Подсказка: назови конкретное улучшение, которое реально сделать сегодня.')+'</p>':'')+'<form id="lifeNavigatorAnswerForm" data-nav-answer="'+i+'"><label class="life-nav-answer-label" for="lifeNavigatorText">'+esc(LIFE_NAV_QUESTIONS[i])+'</label><textarea id="lifeNavigatorText" name="answer" rows="3" maxlength="5000" placeholder="Запиши своими словами…">'+esc(txt)+'</textarea><div class="life-nav-answer-actions"><label>Тип записи<select name="entryType"><option value="reflection">Размышление</option><option value="task">Задача</option><option value="wish">Желание</option><option value="decision">Решение</option><option value="need">Потребность</option></select></label><button class="btn primary" type="submit">Сохранить ответ</button></div><div class="life-nav-task-create" '+(type==='task'?'':'hidden')+'><label>Квадрант<select name="quadrant">'+LIFE_NAV_QUADRANTS.map(q=>'<option value="'+q[0]+'">'+q[1]+'</option>').join('')+'</select></label><button type="button" class="btn" data-nav-create>Добавить как задачи</button><small>Раздели несколько задач новой строкой или точкой с запятой.</small></div></form>';
+  host.querySelector('[name="entryType"]').value=type;
+ }
+ const hist=state.lifeNavigator.history.slice().reverse();document.getElementById('lifeNavigatorHistoryCount').textContent=hist.length?'· '+hist.length:'';
+ document.getElementById('lifeNavigatorHistory').innerHTML=hist.length?hist.map(e=>'<article class="life-nav-history-entry"><small>'+esc(new Date(e.createdAt).toLocaleString('ru-RU',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}))+' · '+esc(e.typeLabel)+'</small><p>'+esc(e.answer)+'</p>'+(e.taskRefs||[]).map(ref=>'<button type="button" class="life-nav-history-link" data-nav-open-task="'+esc(ref)+'">Открыть связанную задачу ↗</button>').join('')+'</article>').join(''):'<p class="muted small">Сохранённые ответы появятся здесь.</p>';
+}
+function lifeNavSave(form){
+ lifeNavEnsure();const i=+form.dataset.navAnswer,answer=form.elements.answer.value.trim(),type=form.elements.entryType.value;if(!answer){toast('Сначала запиши ответ');return}
+ state.lifeNavigator.answers[i]=answer;state.lifeNavigator.answerTypes[i]=type;
+ let entry=state.lifeNavigator.history.findLast?.(e=>e.questionIndex===i&&e.answer===answer&&e.type===type);
+ if(!entry){entry={id:'nav-'+Date.now(),questionIndex:i,question:LIFE_NAV_QUESTIONS[i],answer,type,typeLabel:lifeNavType(type),createdAt:Date.now(),taskRefs:[]};state.lifeNavigator.history.push(entry)}
+ if(save()){lifeNavQuestion=i;renderLifeNavigator()}
+}
+function lifeNavCreate(form){
+ lifeNavEnsure();const i=+form.dataset.navAnswer,answer=form.elements.answer.value.trim(),quadrant=form.elements.quadrant.value;if(!answer){toast('Сначала запиши ответ');return}
+ const titles=answer.split(/\n|;/).map(s=>s.trim().replace(/^[-•*]\s*/, '')).filter(Boolean);let entry=state.lifeNavigator.history.findLast?.(e=>e.questionIndex===i&&e.answer===answer&&e.type==='task'),fresh=!entry;
+ if(!entry)entry={id:'nav-'+Date.now(),questionIndex:i,question:LIFE_NAV_QUESTIONS[i],answer,type:'task',typeLabel:'Задача',createdAt:Date.now(),taskRefs:[]};
+ const added=[];titles.forEach(title=>{const dup=state.quickTasks.find(t=>!t.done&&t.navigatorEntryId===entry.id&&t.title.toLowerCase()===title.toLowerCase());if(dup){added.push(dup);return}const t={id:'qt-nav-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),title,done:false,priority:'normal',createdAt:Date.now(),navigatorQuadrant:quadrant,navigatorEntryId:entry.id};state.quickTasks.push(t);added.push(t)});
+ entry.taskRefs=[...new Set([...(entry.taskRefs||[]),...added.map(t=>'quick:'+t.id)])];if(fresh)state.lifeNavigator.history.push(entry);state.lifeNavigator.answers[i]=answer;state.lifeNavigator.answerTypes[i]='task';
+ if(!save()){state.quickTasks=state.quickTasks.filter(t=>!added.includes(t));if(fresh)state.lifeNavigator.history=state.lifeNavigator.history.filter(e=>e!==entry);return}
+ lifeNavQuestion=-1;lifeNavQuadrant=quadrant;renderLifeNavigator();renderTasks();toast(added.length+' задач добавлено в общий список');
+}
+function bindLifeNavigator(){
+ const root=document.getElementById('lifeNavigator');if(!root)return;
+ root.addEventListener('click',e=>{const q=e.target.closest('[data-nav-quadrant]');if(q){lifeNavQuadrant=lifeNavQuadrant===q.dataset.navQuadrant?'':q.dataset.navQuadrant;renderLifeNavigator();return}const question=e.target.closest('[data-nav-question]');if(question){lifeNavQuestion=lifeNavQuestion===+question.dataset.navQuestion?-1:+question.dataset.navQuestion;renderLifeNavigator();return}const create=e.target.closest('[data-nav-create]');if(create){lifeNavCreate(create.closest('form'));return}const open=e.target.closest('[data-nav-open-task]');if(open)openTaskByRef(open.dataset.navOpenTask)});
+ root.addEventListener('change',e=>{const type=e.target.closest('[name="entryType"]');if(type){const box=root.querySelector('.life-nav-task-create');if(box)box.hidden=type.value!=='task';return}const done=e.target.closest('[data-nav-done]');if(done){const row=collectTaskHubItems({includeArchived:true}).find(r=>r.taskRef===done.dataset.navDone);if(row){row.task.done=done.checked;if(save()){renderLifeNavigator();renderTasks();renderSmartFocus()}}}});
+ root.addEventListener('submit',e=>{const form=e.target.closest('#lifeNavigatorAnswerForm');if(form){e.preventDefault();lifeNavSave(form)}});
+}
+
 function renderLifeNavigatorSummary(){
  const taskCount=document.getElementById('lifeNavTaskCount'),eventCount=document.getElementById('lifeNavEventCount'),goalCount=document.getElementById('lifeNavGoalCount');
  if(!taskCount&&!eventCount&&!goalCount)return;
@@ -1352,6 +1394,7 @@ function renderOverview(){
  renderDashboardSummary();
  renderWeekAgenda();
  renderLifeNavigatorSummary();
+ renderLifeNavigator();
  renderOnboardingStart();
  renderLifeOverviewDashboard();
  renderGoalsPreviewEarly();
@@ -2904,7 +2947,7 @@ function renderTasks(){
  host.innerHTML=visible.map(row=>{
   const attrs='data-task-ref="'+esc(row.taskRef)+'" data-task-source="'+row.source+'"'+(row.index!==undefined?' data-task-index="'+row.index+'"':'')+(row.branchId?' data-task-branch="'+esc(row.branchId)+'"':'')+(row.projectId?' data-task-project="'+esc(row.projectId)+'"':'')+(row.subIndex!==undefined?' data-task-sub="'+row.subIndex+'"':'');
   const due=esc(formatTaskDueDate(row.dueDate)),priority=row.priority==='urgent'?'Срочно':row.priority==='important'?'Важно':'Обычный';
-  const editControls='<details class="task-hub-edit"><summary>Изменить</summary><div class="task-hub-edit-fields"><label>Срок<input type="date" '+attrs+' data-task-field="dueDate" value="'+esc(row.dueDate||'')+'"></label><label>Приоритет<select '+attrs+' data-task-field="priority"><option value="normal" '+((row.priority||'normal')==='normal'?'selected':'')+'>Обычный</option><option value="important" '+(row.priority==='important'?'selected':'')+'>Важный</option><option value="urgent" '+(row.priority==='urgent'?'selected':'')+'>Срочный</option></select></label></div></details>';
+  const editControls='<details class="task-hub-edit"><summary>Изменить</summary><div class="task-hub-edit-fields"><label>Срок<input type="date" '+attrs+' data-task-field="dueDate" value="'+esc(row.dueDate||'')+'"></label><label>Приоритет<select '+attrs+' data-task-field="priority"><option value="normal" '+((row.priority||'normal')==='normal'?'selected':'')+'>Обычный</option><option value="important" '+(row.priority==='important'?'selected':'')+'>Важный</option><option value="urgent" '+(row.priority==='urgent'?'selected':'')+'>Срочный</option></select></label><label>Квадрант<select '+attrs+' data-task-field="navigatorQuadrant"><option value="" '+(!row.task.navigatorQuadrant?'selected':'')+'>Не распределена</option>'+LIFE_NAV_QUADRANTS.map(q=>'<option value="'+q[0]+'" '+(row.task.navigatorQuadrant===q[0]?'selected':'')+'>'+q[1]+'</option>').join('')+'</select></label></div></details>';
   const linkedEvents=(state.events||[]).filter(event=>event.relatedTaskRef===row.taskRef);const eventSummary=linkedEvents.length?'<small class="task-hub-events">В календаре: '+esc(linkedEvents.map(event=>event.title||'Событие').slice(0,2).join(', '))+(linkedEvents.length>2?' и ещё '+(linkedEvents.length-2):'')+'</small>':'';
   const deleteControl='<button type="button" class="task-hub-plan-event task-hub-delete" data-task-delete="'+esc(row.taskRef)+'" aria-label="Удалить задачу">Удалить</button>';
   return '<article class="task-hub-row '+(row.task.done?'is-done':'')+'" data-task-ref="'+esc(row.taskRef)+'"><label class="task-hub-check"><input type="checkbox" '+(row.task.done?'checked':'')+' '+attrs+' aria-label="Отметить задачу выполненной"><span class="task-hub-copy"><b>'+esc(row.title)+'</b><small>'+esc(row.context)+'</small>'+eventSummary+'</span></label><span class="task-hub-meta"><small class="task-hub-due '+(row.dueDate&&row.dueDate<localISODate()&&!row.task.done?'is-overdue':'')+'">'+due+'</small><small class="task-hub-priority priority-'+(row.priority||'normal')+'">'+priority+'</small>'+editControls+'</span><span class="task-hub-state">'+(row.task.done?'Готово':'К выполнению')+'</span><button type="button" class="task-hub-plan-event" data-task-plan-event="'+esc(row.taskRef)+'">＋ Событие</button>'+deleteControl+'</article>';
@@ -2947,7 +2990,7 @@ document.getElementById('taskHubList')?.addEventListener('change',event=>{
   else if(target)target.done=control.checked;
  }else if(control.dataset.taskField){
   const field=control.dataset.taskField,value=control.value;
-  if(source==='project'&&project){if(field==='dueDate')project.nextStepDueDate=value;if(field==='priority')project.nextStepPriority=value}
+  if(source==='project'&&project){if(field==='dueDate')project.nextStepDueDate=value;if(field==='priority')project.nextStepPriority=value;if(field==='navigatorQuadrant')project.nextStepNavigatorQuadrant=value}
   else if(source==='subtask'&&subtask)subtask[field]=value;
   else if(target)target[field]=value;
  }
@@ -3115,6 +3158,7 @@ document.getElementById('fileInput').onchange=async e=>{
  finally{e.target.value=''}
 };
 if(ensureTaskIds()||vehiclePurchaseMonthFixed)save();
+bindLifeNavigator();
 renderAll();
 if(ONE_PAGE_MODE){
  renderTasks();renderEvents();renderArchive();renderProjects();renderRelationships();renderHealth();renderInnerCore();renderGenealogy();drawMap();renderJournal();
