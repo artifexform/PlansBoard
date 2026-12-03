@@ -2292,3 +2292,21 @@ main>.content>.page:not(#page-overview){display:none!important}
   .header-day-context{grid-template-columns:minmax(0,1fr)}
   #page-overview .dashboard-summary-grid>.card{padding:12px}
 }
+
+/* LIFE SPACE · daily context detail and status colors */
+.daily-context-card{margin:0 0 16px}
+.daily-context-signals{display:grid;gap:8px}
+.daily-context-astro-content{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.daily-context-signal{border-left:3px solid #b39a69;background:var(--cream,#f8f8f2);border-radius:12px;padding:12px 14px;min-width:0}
+.daily-context-signal.risk{border-left-color:#b84f4b;background:#fff0ee}
+.daily-context-signal.risk .daily-context-signal-content b{color:#8f302d}
+.daily-context-signal.ok{border-left-color:#719b68;background:#eff6eb}
+.daily-context-signal.ok .daily-context-signal-content b{color:#416d39}
+.daily-context-signal.neutral{border-left-color:#b39a69;background:var(--cream,#f8f8f2)}
+.daily-context-signal-content{display:grid;gap:5px;line-height:1.5}
+.daily-context-signal-content b{font-size:12px}
+.daily-context-signal-content .muted{font-size:11px}
+.daily-context-signal-action{font-size:11px;color:var(--ink);font-weight:650;margin-top:2px}
+.daily-context-advice{margin:0}
+.daily-context-advice .daily-context-signal-content{padding:0}
+@media(max-width:760px){.daily-context-astro-content{grid-template-columns:1fr}}
