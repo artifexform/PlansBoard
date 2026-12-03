@@ -78,8 +78,8 @@ const KEY='milana_life_space_v2';
 const RECOVERY_KEY='milana_life_space_recovery_v1';
 const branches=[];
 
-const FINANCE_EXPENSE_CATEGORIES=['Жильё','Продукты','Транспорт','Здоровье','Уход за собой','Питомцы','Дом и быт','Связь и подписки','Обучение','Путешествия','Подарки','Налоги','Автомобиль','Работа и бизнес','Хобби','Благотворительность','Услуги','Одежда','Документы и страховка','Штрафы и потери','Другое'];
-const FINANCE_INCOME_CATEGORIES=['Зарплата','Фриланс и услуги','Доход от бизнеса','Подработка и премии','Проценты и кешбэк','Продажа вещей','Поддержка семьи','Подарки','Другие поступления','Другое'];
+const FINANCE_EXPENSE_CATEGORIES=['Жильё','Продукты','Транспорт','Здоровье','Уход за собой','Питомцы','Дом и быт','Связь, подписки и банковские услуги','Обучение и развитие','Путешествия и переезд','Подарки','Налоги','Автомобиль: обслуживание и ремонт','Крупная покупка: автомобиль','Техника и оборудование','Работа и бизнес','Реклама и продвижение','Хобби и развлечения','Благотворительность','Кафе и рестораны','Услуги и помощь','Одежда и украшения','Документы и страховка','Документы и путешествия','Штрафы, кражи и потери','Не распределено — сверка','Другое'];
+const FINANCE_INCOME_CATEGORIES=['Зарплата','Подработка и премии','Фриланс и услуги','Доход от бизнеса','Проценты банка и кешбэк','Продажа вещей','Поддержка семьи','Подарки и помощь','Другие поступления','Другое'];
 
 
 
@@ -167,29 +167,50 @@ function normalizeFinanceCategoryLabel(value,kind){
  const raw=financeCleanLabel(value),key=financeCategoryKey(raw);
  if(!raw)return 'Другое';
  const expenseMap={
-  'телефонподписки':'Связь и подписки','телефонподпискикартыбанка':'Связь и подписки',
-  'длядомахимияинтерьер':'Дом и быт','домахимияинтерьер':'Дом и быт','домашняяхимия':'Дом и быт',
-  'рекламазарплатамотивация':'Работа и бизнес','реклама':'Работа и бизнес','рабочиерасходы':'Работа и бизнес',
-  'путшествие':'Путешествия','путешествия':'Путешествия','поездки':'Путешествия',
-  'машина':'Автомобиль','машинаобслуживаниеремонт':'Автомобиль','автомобильобслуживаниеремонт':'Автомобиль','ремонтмашины':'Автомобиль','бензин':'Автомобиль',
-  'котзверюшки':'Питомцы','кот':'Питомцы','зверюшки':'Питомцы','животные':'Питомцы',
-  'продуктыпитания':'Продукты','еда':'Продукты','коммуналка':'Жильё','аренда':'Жильё',
-  'одеждаобувь':'Одежда','лекарства':'Здоровье','медицина':'Здоровье','подписки':'Связь и подписки',
-  'телефон':'Связь и подписки','интернет':'Связь и подписки','банковскиекомиссии':'Банковские услуги','комиссиябанка':'Банковские услуги'
+  'телефонподписки':'Связь, подписки и банковские услуги','телефонподпискикартыбанка':'Связь, подписки и банковские услуги',
+  'связьиподписки':'Связь, подписки и банковские услуги','банковскиекомиссии':'Связь, подписки и банковские услуги','картыбанка':'Связь, подписки и банковские услуги',
+  'жилье':'Жильё','аренда':'Жильё','коммуналка':'Жильё',
+  'проездпогороду':'Транспорт','проездпогороду бензин':'Транспорт','проездпогороду бензин':'Транспорт','проездпогороду бензин':'Транспорт',
+  'проездпогородубензин':'Транспорт','проездвобщтранспорте':'Транспорт','бензин':'Транспорт',
+  'кот':'Питомцы','котзверюшки':'Питомцы','кошкиедагоршок':'Питомцы','животные':'Питомцы','питомцы':'Питомцы',
+  'еда':'Продукты','продукты':'Продукты','продуктыпитания':'Продукты',
+  'уходзалицомителом':'Уход за собой','уходзалицомителомиволосами':'Уход за собой','уходзалицомителомиволосами':'Уход за собой',
+  'каферестораны':'Кафе и рестораны','кафе':'Кафе и рестораны',
+  'здоровьеаптекадоктор':'Здоровье','аптека':'Здоровье','медицина':'Здоровье','лекарства':'Здоровье',
+  'длядомахимия':'Дом и быт','длядомахимияинтерьер':'Дом и быт','домахимияинтерьер':'Дом и быт','домашняяхимия':'Дом и быт',
+  'реклама':'Реклама и продвижение','рекламаипродвижение':'Реклама и продвижение',
+  'рекламазарплатамотивация':'Работа и бизнес','рабочиерасходы':'Работа и бизнес',
+  'машина':'Крупная покупка: автомобиль','автомобиль':'Крупная покупка: автомобиль','покупкаавтомобиля':'Крупная покупка: автомобиль',
+  'машинаобслуживаниеремонт':'Автомобиль: обслуживание и ремонт','автомобильобслуживаниеремонт':'Автомобиль: обслуживание и ремонт','ремонтмашины':'Автомобиль: обслуживание и ремонт',
+  'техника':'Техника и оборудование','фототаварыдляработы':'Техника и оборудование','фототоварыдляработы':'Техника и оборудование',
+  'хоббитутвсе':'Хобби и развлечения','развлечения':'Хобби и развлечения',
+  'путешествия':'Путешествия и переезд','путешествие':'Путешествия и переезд','путшествие':'Путешествия и переезд','переезд':'Путешествия и переезд','путешествиепереездпоездка':'Путешествия и переезд',
+  'документыстраховка':'Документы и страховка','документыпутешествие':'Документы и путешествия','визаподготовкакпутешествию':'Документы и путешествия',
+  'подарки':'Подарки','одежда':'Одежда и украшения','одеждаукрашения':'Одежда и украшения',
+  'штрафкражапотеря':'Штрафы, кражи и потери','штрафы':'Штрафы, кражи и потери',
+  'несстыковка':'Не распределено — сверка','несостыковка':'Не распределено — сверка','нестыковка':'Не распределено — сверка',
+  'налоги':'Налоги','благотворительность':'Благотворительность',
+  'услугипомогайки':'Услуги и помощь','услуги':'Услуги и помощь',
+  'обучениеразвлечения':'Обучение и развлечения','обучениеразвличения':'Обучение и развлечения','обучение':'Обучение и развитие',
+  'дляработы':'Работа и бизнес','длядома':'Дом и быт'
  };
  const incomeMap={
   'зп':'Зарплата','зарп':'Зарплата','зарплата':'Зарплата','оклад':'Зарплата',
-  'шмель':'Другие поступления','антон':'Другие поступления','другиепоступления':'Другие поступления','прочиепоступления':'Другие поступления',
-  'фриланс':'Фриланс и услуги','услуги':'Фриланс и услуги','подработка':'Подработка и премии','премия':'Подработка и премии',
-  'кешбек':'Проценты и кешбэк','проценты':'Проценты и кешбэк','продажавещей':'Продажа вещей','подарок':'Подарки',
-  'поддержка':'Поддержка семьи','помощьсемьи':'Поддержка семьи'
+  'подработкапремия':'Подработка и премии','подработкапремиячайотпуск':'Подработка и премии','подработка':'Подработка и премии','премия':'Подработка и премии',
+  'процентыбанка':'Проценты банка и кешбэк','процентыбанкабаллыкэшбек':'Проценты банка и кешбэк','процентыбанкабаллыкешбек':'Проценты банка и кешбэк','проценты':'Проценты банка и кешбэк','кешбек':'Проценты банка и кешбэк','кэшбэк':'Проценты банка и кешбэк',
+  'продаланенужное':'Продажа вещей','продажавещей':'Продажа вещей',
+  'семья':'Поддержка семьи','поддержкасемьи':'Поддержка семьи','помощьсемьи':'Поддержка семьи',
+  'подарки':'Подарки и помощь','отдрузей':'Подарки и помощь','подаркиипомощь':'Подарки и помощь',
+  'фриланс':'Фриланс и услуги','фриланспампадуфотографмастерклассы':'Фриланс и услуги','фоторетушьреставрация':'Фриланс и услуги',
+  'иппампаду':'Доход от бизнеса','стартап':'Доход от бизнеса','доходотбизнеса':'Доход от бизнеса',
+  'шмель':'Другие поступления','антон':'Другие поступления','другиепоступления':'Другие поступления','прочиепоступления':'Другие поступления'
  };
  const map=kind==='income'?incomeMap:expenseMap;
  if(map[key])return map[key];
- if(kind!=='income'&&/(машин|автомобил|бензин|авторемонт)/.test(key))return 'Автомобиль';
- if(kind==='income'&&/(зарплат|оклад)/.test(key))return 'Зарплата';
- if(kind==='income'&&/(прем|подработ)/.test(key))return 'Подработка и премии';
- if(kind==='income'&&/(фриланс|услуг)/.test(key))return 'Фриланс и услуги';
+ if(kind==='income'&&/(фриланс|фото|ретуш|реставр|мастеркласс)/.test(key))return 'Фриланс и услуги';
+ if(kind==='income'&&/(ип|стартап|бизнес)/.test(key))return 'Доход от бизнеса';
+ if(kind==='income'&&/(подработ|прем|чай|отпуск)/.test(key))return 'Подработка и премии';
+ if(kind!=='income'&&/(машин|автомобил)/.test(key))return 'Автомобиль: обслуживание и ремонт';
  return raw.charAt(0).toLocaleUpperCase('ru-RU')+raw.slice(1);
 }
 function normalizeFinanceCategoryList(list,kind){
@@ -210,49 +231,43 @@ function normalizeLegacyFinanceRows(rows,kind){
  return [...groups.values()];
 }
 function migrateLifeFinanceData(x){
- if(Number(x.lifeFinanceCleanupVersion||0)>=2)return x;
- const backupKey='milana_life_space_categories_wheel_backup_20261203_v2';
+ if(Number(x.lifeFinanceCleanupVersion||0)>=3)return x;
+ const backupKey='milana_life_space_finance_backup_20261203_v3';
+ const priorBackupKey='milana_life_space_categories_wheel_backup_20261203_v2';
+ let prior=null;
+ try{const raw=localStorage.getItem(priorBackupKey);if(raw)prior=JSON.parse(raw)}catch(error){console.warn('Prior finance backup could not be read',error)}
  try{
   if(!localStorage.getItem(backupKey)){
    const cfg=x.financeConfig||{};
    localStorage.setItem(backupKey,JSON.stringify({
     savedAt:Date.now(),expenseCategories:structuredClone(cfg.expenseCategories||[]),incomeCategories:structuredClone(cfg.incomeCategories||[]),
     legacy2026:structuredClone(cfg.legacy2026||null),
-    transactions:(x.transactions||[]).map(t=>({id:t.id,category:t.category,categoryOriginal:t.categoryOriginal,incomeSource:t.incomeSource,type:t.type,kind:t.kind})),
-    wheelScores:structuredClone(x.wheelScores||{}),wheelHistory:structuredClone(x.wheelHistory||[]),
-    wishSphereMap:structuredClone(x.wishSphereMap||{}),branches:(x.branches||[]).map(b=>({id:b.id,sphere:b.sphere}))
+    transactions:(x.transactions||[]).map(t=>({id:t.id,category:t.category,categoryOriginal:t.categoryOriginal,incomeSource:t.incomeSource,type:t.type,kind:t.kind}))
    }));
   }
- }catch(error){console.warn('LIFE SPACE cleanup v2 skipped: backup could not be saved',error);return x}
- const aliases={growth:'career',spirit:'career',rest:'personal_time',leisure:'personal_time',family:'relations'};
- const valid=['finance','health','career','home','relations','personal_time','pets','contribution'];
- const mapArea=id=>aliases[String(id||'')]||String(id||'');
- const scores=x.wheelScores&&typeof x.wheelScores==='object'?x.wheelScores:{};
- const average=keys=>{const vals=keys.map(key=>Number(scores[key])).filter(value=>Number.isFinite(value)&&value>=1&&value<=10);return vals.length?vals.reduce((sum,value)=>sum+value,0)/vals.length:5};
- x.wheelScores={finance:average(['finance']),health:average(['health']),career:average(['career','growth','spirit']),home:average(['home']),relations:average(['relations','family']),personal_time:average(['personal_time','rest','leisure']),pets:average(['pets']),contribution:average(['contribution'])};
- (x.branches||[]).forEach(branch=>{if(branch&&branch.sphere)branch.sphere=mapArea(branch.sphere)});
- x.wishSphereMap=x.wishSphereMap&&typeof x.wishSphereMap==='object'?x.wishSphereMap:{};
- Object.keys(x.wishSphereMap).forEach(key=>{const value=mapArea(x.wishSphereMap[key]);if(valid.includes(value))x.wishSphereMap[key]=value;else delete x.wishSphereMap[key]});
- (x.wheelHistory||[]).forEach(row=>['scores','manualScores'].forEach(field=>{
-  if(!row[field]||typeof row[field]!=='object')return;
-  const old=row[field],pick=keys=>{const vals=keys.map(key=>Number(old[key])).filter(value=>Number.isFinite(value)&&value>=1&&value<=10);return vals.length?vals.reduce((sum,value)=>sum+value,0)/vals.length:5};
-  row[field]={finance:pick(['finance']),health:pick(['health']),career:pick(['career','growth','spirit']),home:pick(['home']),relations:pick(['relations','family']),personal_time:pick(['personal_time','rest','leisure']),pets:pick(['pets']),contribution:pick(['contribution'])};
- }));
+ }catch(error){console.warn('LIFE SPACE finance cleanup v3 skipped: backup could not be saved',error);return x}
  const cfg=x.financeConfig&&typeof x.financeConfig==='object'?x.financeConfig:(x.financeConfig={});
- cfg.expenseCategories=normalizeFinanceCategoryList(cfg.expenseCategories,'expense');
- cfg.incomeCategories=normalizeFinanceCategoryList(cfg.incomeCategories,'income');
+ const originalCfg=prior&&prior.legacy2026&&typeof prior.legacy2026==='object'?prior.legacy2026:cfg.legacy2026;
+ cfg.expenseCategories=normalizeFinanceCategoryList(prior&&Array.isArray(prior.expenseCategories)?prior.expenseCategories:cfg.expenseCategories,'expense');
+ cfg.incomeCategories=normalizeFinanceCategoryList(prior&&Array.isArray(prior.incomeCategories)?prior.incomeCategories:cfg.incomeCategories,'income');
  (x.transactions||[]).forEach(item=>{
   if(!item||typeof item!=='object')return;
   const kind=(item.type==='income'||item.kind==='Доход')?'income':'expense';
-  const original=String(item.category||'Другое'),normalized=normalizeFinanceCategoryLabel(original,kind);
-  if(normalized!==original){item.categoryOriginal ||= original;if(kind==='income'&&normalized==='Другие поступления')item.incomeSource ||= original;item.category=normalized}
+  const original=String(item.categoryOriginal||item.category||'Другое');
+  const normalized=normalizeFinanceCategoryLabel(original,kind);
+  if(normalized!==String(item.category||'')){item.categoryOriginal ||= original;item.category=normalized}
+  if(kind==='income'&&normalized==='Другие поступления')item.incomeSource ||= original;
  });
- if(cfg.legacy2026&&typeof cfg.legacy2026==='object'){
+ if(originalCfg&&typeof originalCfg==='object'){
+  cfg.legacy2026=structuredClone(originalCfg);
+  cfg.legacy2026.expenses=normalizeLegacyFinanceRows(cfg.legacy2026.expenses,'expense');
+  cfg.legacy2026.income=normalizeLegacyFinanceRows(cfg.legacy2026.income,'income');
+ }else if(cfg.legacy2026&&typeof cfg.legacy2026==='object'){
   cfg.legacy2026.expenses=normalizeLegacyFinanceRows(cfg.legacy2026.expenses,'expense');
   cfg.legacy2026.income=normalizeLegacyFinanceRows(cfg.legacy2026.income,'income');
  }
- x.lifeFinanceCleanupVersion=2;
- try{localStorage.setItem(KEY,JSON.stringify(x))}catch(error){console.warn('LIFE SPACE cleanup v2 changed in-memory data; backup remains available',error)}
+ x.lifeFinanceCleanupVersion=3;
+ try{localStorage.setItem(KEY,JSON.stringify(x))}catch(error){console.warn('LIFE SPACE finance cleanup v3 changed in-memory data; backup remains available',error)}
  return x;
 }
 
