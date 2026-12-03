@@ -339,7 +339,7 @@ function normalizeState(x){
  x.financeConfig=x.financeConfig&&typeof x.financeConfig==='object'?x.financeConfig:{openingBalance:0};
  x.financeConfig.savingsPots=Array.isArray(x.financeConfig.savingsPots)?x.financeConfig.savingsPots:[];
  x.financeConfig.savingsMoves=Array.isArray(x.financeConfig.savingsMoves)?x.financeConfig.savingsMoves:[];
- return migrateLifeFinanceData(x);
+ return migrateLifeWheelSpheres(migrateLifeFinanceData(x));
 }
 function setLocalStorageSafely(key,value){
  try{localStorage.setItem(key,value);return true}
@@ -1492,31 +1492,98 @@ document.querySelectorAll('[data-subtask-form]').forEach(form=>form.onsubmit=e=>
  const panel=document.querySelector('[data-goal-tasks="'+CSS.escape(id)+'"]'),heading=panel?.parentElement.querySelector('[data-goal-toggle]');if(panel)panel.hidden=false;if(heading){heading.classList.add('expanded');heading.setAttribute('aria-expanded','true')}
 });
 }
+function migrateLifeWheelSpheres(x){
+ if(!x||Number(x.lifeWheelSpheresVersion||0)>=2)return x;
+ const backupKey='milana_life_space_wheel_spheres_backup_v2';
+ try{
+  if(!localStorage.getItem(backupKey)){
+   localStorage.setItem(backupKey,JSON.stringify({
+    savedAt:Date.now(),wheelScores:structuredClone(x.wheelScores||{}),wheelHistory:structuredClone(x.wheelHistory||[]),
+    wishSphereMap:structuredClone(x.wishSphereMap||{}),branches:(x.branches||[]).map(branch=>({id:branch.id,title:branch.title,sphere:branch.sphere}))
+   }));
+  }
+ }catch(error){console.warn('Life wheel migration backup unavailable; migration skipped',error);return x}
+ const scores=x.wheelScores&&typeof x.wheelScores==='object'?x.wheelScores:{};
+ const validScore=value=>Number.isFinite(Number(value))&&Number(value)>=1&&Number(value)<=10?Number(value):null;
+ const relation=validScore(scores.relations),pets=validScore(scores.pets),home=validScore(scores.home);
+ const familyValues=[validScore(scores.family),relation,pets,home].filter(value=>value!==null);
+ const familyScore=familyValues.length?familyValues.reduce((sum,value)=>sum+value,0)/familyValues.length:5;
+ x.wheelScores={
+  finance:validScore(scores.finance)??5,health:validScore(scores.health)??5,career:validScore(scores.career??scores.growth??scores.spirit)??5,
+  partner:validScore(scores.partner??relation)??5,family:familyScore,friends:validScore(scores.friends??relation)??5,
+  personal_time:validScore(scores.personal_time??scores.rest??scores.leisure)??5,
+  contribution:validScore(scores.contribution)??5
+ };
+ const mapLegacySphere=(sphere,branch)=>{
+  if(['growth','spirit'].includes(sphere))return 'career';
+  if(['rest','leisure'].includes(sphere))return 'personal_time';
+  if(sphere==='relations')return classifyLifeSphereGoal(branch);
+  if(['pets','home','family'].includes(sphere))return 'family';
+  if(sphere==='partner'||sphere==='friends')return sphere;
+  return sphere;
+ };
+ (x.branches||[]).forEach(branch=>{branch.sphere=mapLegacySphere(String(branch.sphere||''),branch)});
+ x.wishSphereMap=x.wishSphereMap&&typeof x.wishSphereMap==='object'?x.wishSphereMap:{};
+ Object.keys(x.wishSphereMap).forEach(wish=>{
+  const sphere=x.wishSphereMap[wish];
+  if(sphere==='relations')x.wishSphereMap[wish]=classifyWishArea(wish);
+  else if(['pets','home','family'].includes(sphere))x.wishSphereMap[wish]='family';
+  else if(['growth','spirit'].includes(sphere))x.wishSphereMap[wish]='career';
+  else if(['rest','leisure'].includes(sphere))x.wishSphereMap[wish]='personal_time';
+ });
+ const convertScores=source=>{
+  const old=source&&typeof source==='object'?source:{},rel=validScore(old.relations),pet=validScore(old.pets),house=validScore(old.home),f=[validScore(old.family),rel,pet,house].filter(value=>value!==null);
+  return {finance:validScore(old.finance)??5,health:validScore(old.health)??5,career:validScore(old.career??old.growth??old.spirit)??5,
+   partner:validScore(old.partner??rel)??5,family:f.length?f.reduce((sum,value)=>sum+value,0)/f.length:5,friends:validScore(old.friends??rel)??5,
+   personal_time:validScore(old.personal_time??old.rest??old.leisure)??5,contribution:validScore(old.contribution)??5};
+ };
+ x.wheelHistory=Array.isArray(x.wheelHistory)?x.wheelHistory.map(row=>({...row,manualScores:convertScores(row.manualScores||row.scores),scores:convertScores(row.scores||row.manualScores)})):[];
+ if(x.uiSettings?.selectedLifeArea==='relations')x.uiSettings.selectedLifeArea='friends';
+ else if(['pets','home'].includes(x.uiSettings?.selectedLifeArea))x.uiSettings.selectedLifeArea='family';
+ x.lifeWheelSpheresVersion=2;
+ return x;
+}
+
 const LIFE_AREAS=[
-{id:'finance',name:'Финансы и безопасность',short:'Финансы',color:'#b9c5dc'},
-{id:'health',name:'Здоровье и тело',short:'Здоровье',color:'#b8cdb2'},
-{id:'career',name:'Карьера и развитие',short:'Карьера',color:'#e9dca0'},
-{id:'home',name:'Дом и быт',short:'Дом',color:'#e8c99e'},
-{id:'relations',name:'Отношения и окружение',short:'Отношения',color:'#e4b7b2'},
-{id:'personal_time',name:'Личное время и хобби',short:'Личное время',color:'#e6bfd3'},
-{id:'pets',name:'Питомцы',short:'Питомцы',color:'#b9dce0'},
-{id:'contribution',name:'Вклад в мир',short:'Вклад',color:'#c9b9d8'}
+{id:'finance',name:'Финансы и безопасность',short:'Финансы',color:'#b9c5dc',description:'Доход, бюджет, сбережения, долги, инвестиции, финансовая подушка и ощущение защищённости.'},
+{id:'health',name:'Здоровье и тело',short:'Здоровье',color:'#b8cdb2',description:'Самочувствие, питание, спорт, сон и профилактика.'},
+{id:'career',name:'Карьера и развитие',short:'Карьера',color:'#e9dca0',description:'Работа, рост, вовлечённость, коллектив и перспективы.'},
+{id:'partner',name:'Партнёр, отношения',short:'Партнёр',color:'#e8c99e',description:'Качество и близость в паре, время вдвоём, доверие, честность, общие планы и ценности, забота и решение конфликтов именно с партнёром.'},
+{id:'family',name:'Семья, в том числе питомцы',short:'Семья',color:'#e4b7b2',description:'Близость, поддержка, совместное время, обязанности и решение конфликтов в семье; уход, здоровье и внимание питомцам.'},
+{id:'friends',name:'Друзья и окружение',short:'Друзья',color:'#b9dce0',description:'Надёжные связи, регулярное общение, доверие и влияние окружения.'},
+{id:'personal_time',name:'Личное время и хобби (только для себя)',short:'Личное время',color:'#e6bfd3',description:'Только для себя: увлечения, восстановление, отключение от задач, творчество без обязательств, природа, поездки и личные ритуалы.'},
+{id:'contribution',name:'Призвание / вклад в мир',short:'Призвание',color:'#c9b9d8',description:'Смысл деятельности, реализация талантов, помощь другим, след в сообществе, волонтёрство, наставничество, клубы и общение в социуме.'}
 ];
-const DEFAULT_AREA_BY_BRANCH={travel:'personal_time',work:'career',logistics:'home',space:'home',wellbeing:'health',finance:'finance',pets:'pets',volunteer:'contribution'};
-function areaForBranch(branch){const aliases={growth:'career',spirit:'career',rest:'personal_time',leisure:'personal_time',family:'relations'};const sphere=aliases[branch?.sphere]||branch?.sphere;return LIFE_AREAS.some(a=>a.id===sphere)?sphere:(DEFAULT_AREA_BY_BRANCH[branch.id]||'career')}
+const DEFAULT_AREA_BY_BRANCH={travel:'personal_time',work:'career',logistics:'family',space:'family',wellbeing:'health',finance:'finance',pets:'family',volunteer:'contribution'};
+function classifyLifeSphereGoal(branch){
+ const text=[branch?.title,...(branch?.items||[]).flatMap(item=>[item?.title,...(item?.subtasks||[]).map(sub=>typeof sub==='string'?sub:sub?.title)])].filter(Boolean).join(' ').toLocaleLowerCase('ru-RU');
+ if(/партн|романтич|любов|свидан|в паре|пара|близость с|доверие с партн|отношени.*мужчин|отношени.*женщин/.test(text))return 'partner';
+ if(/питом|кот|кошк|собак|животн|ветерин|семь|родител|мам|пап|родствен|дет|домашн|быт|квартир|жиль|ремонт дома/.test(text))return 'family';
+ if(/друз|подруг|окружен|социальн|общени|знакомств|клуб по интерес/.test(text))return 'friends';
+ return 'friends';
+}
+function areaForBranch(branch){
+ const sphere=String(branch?.sphere||'');
+ if(['growth','spirit'].includes(sphere))return 'career';
+ if(['rest','leisure'].includes(sphere))return 'personal_time';
+ if(sphere==='relations')return classifyLifeSphereGoal(branch);
+ if(['pets','home','family'].includes(sphere))return 'family';
+ if(sphere==='partner'||sphere==='friends')return sphere;
+ return LIFE_AREAS.some(a=>a.id===sphere)?sphere:(DEFAULT_AREA_BY_BRANCH[branch.id]||'career');
+}
 function lifeBranchCompleted(branch){return !!branch&&Array.isArray(branch.items)&&branch.items.length>0&&branch.items.every(item=>item.done&&(item.subtasks||[]).every(sub=>sub.done))}
 
 function classifyWishArea(wish){
- const t=String(wish||'').toLowerCase();
+ const t=String(wish||'').toLocaleLowerCase('ru-RU');
+ if(/партн|романтич|любов|свидан|в паре|пара|доверие с партн|близость с/.test(t))return 'partner';
+ if(/питом|кот|кошк|собак|животн|ветерин|семь|родител|мам|пап|родствен|дет|дом|квартир|жиль|ремонт/.test(t))return 'family';
+ if(/друз|подруг|окружен|социальн|общени|знакомств|клуб по интерес/.test(t))return 'friends';
  if(/здоров|спорт|сон|питани|врач|самочувств|трениров/.test(t))return 'health';
  if(/деньг|финанс|доход|накоп|бюджет|ипотек|зарплат|свобод|безопасност/.test(t))return 'finance';
- if(/питом|кот|собак|животн|ветеринар/.test(t))return 'pets';
- if(/волонт|благотвор|помощ|вклад|сообществ|эколог|добровол/.test(t))return 'contribution';
+ if(/волонт|благотвор|помощ|вклад|сообществ|эколог|добровол|наставнич|призван/.test(t))return 'contribution';
  if(/работ|карьер|студи|дизайн|клиент|заказ|маркетплейс|ozon|wildberries|портфолио|бизнес|кондитер|обуч|курс|навык|развити|книг|язык|психолог|образован/.test(t))return 'career';
- if(/поезд|путеше|вьетнам|камбодж|таиланд|отдых|отпуск|билет|зимовк|хобби|творче|увлечен|личное время/.test(t))return 'personal_time';
- if(/дом|квартир|жиль|ремонт|интерьер|пространств|быт/.test(t))return 'home';
- if(/отношен|партн|друз|общени|знакомств|любов|семь|родител|мам|пап|родствен|дет/.test(t))return 'relations';
- return 'career';
+ if(/поезд|путеше|вьетнам|камбодж|таиланд|отдых|отпуск|билет|зимовк|хобби|творче|увлечен|личное время|природ|кофе/.test(t))return 'personal_time';
+ return 'friends';
 }
 function wishAreaFor(wish){
  state.wishSphereMap ||= {};
