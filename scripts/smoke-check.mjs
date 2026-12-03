@@ -32,9 +32,9 @@ assert.ok(html.includes("navigator.serviceWorker.register('./sw.js?v=life-202612
 assert.ok(serviceWorker.includes("const CACHE_NAME = 'life-os-v1026'"), 'Service worker cache must be refreshed');
 assert.ok(html.includes('id="lifeNavigator"') && html.includes('id="lifeNavigatorQuadrants"') && html.includes('id="lifeNavigatorQuestions"'), 'Life Navigator must be placed on overview');
 assert.ok(js.includes('const LIFE_NAV_QUESTIONS=') && js.includes('function lifeNavSave(') && js.includes('function lifeNavCreate(') && js.includes('function renderLifeNavigator('), 'Life Navigator answer, task, and render logic must exist');
-assert.ok(js.includes('currentPressure<1010') && js.includes('currentPressure>1020'), 'Daily context must show pressure threshold guidance');
-for (const phase of ['Полнолуние · пауза перед ответом','Убывающая Луна · завершение','Новолуние · постановка целей','Растущая Луна · начать']) assert.ok(js.includes(phase), 'Moon phase guidance missing: '+phase);
-for (const prompt of ['Вторник · фокус-блок','Пятница · проверь накопленную усталость','Эмоции возможны — опирайся на факты']) assert.ok(js.includes(prompt), 'Daily planning prompt missing: '+prompt);
+assert.ok(js.includes('currentPressure<1000') && js.includes('currentPressure<1010') && js.includes('currentPressure<=1025'), 'Daily context must show grounded pressure ranges');
+for (const phase of ['Полнолуние · проверь реакцию','Убывающая Луна · завершение','Новолуние · обновление планов','Растущая Луна · небольшой старт']) assert.ok(js.includes(phase), 'Moon phase guidance missing: '+phase);
+assert.ok(js.includes('const weekdayAdvice=[') && js.includes("weekdayName+' · фокус-блок'") && js.includes("weekdayName+' · сверка курса'") && js.includes("weekdayName+' · довести до результата'"), 'Daily planning prompts must be grounded in current weekday advice');
 for (const sphere of ['Финансы и безопасность','Здоровье и тело','Карьера и развитие','Дом и быт','Отношения и окружение','Личное время и хобби','Питомцы','Вклад в мир']) assert.ok(js.includes(sphere), 'Life wheel sphere missing: '+sphere);
 assert.ok(!js.includes("id:'family',name:'Семья'"), 'Family must not be a separate life wheel sphere');
 assert.ok(js.includes('normalizeFinanceCategoryLabel') && js.includes('lifeFinanceCleanupVersion'), 'Finance category migration missing');
