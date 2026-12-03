@@ -36,7 +36,8 @@ if ('serviceWorker' in navigator) {
 <header class="topbar"><button class="header-profile" id="headerProfileBtn" type="button" aria-haspopup="dialog" aria-controls="sectionModal" aria-label="Открыть профиль"><img src="images/about.png" alt=""><span><b>MILANA · LIFE SPACE</b><small>МОЙ НАВИГАТОР ЖИЗНИ</small></span></button><div class="crumb" id="crumb">ЛИЧНОЕ ПРОСТРАНСТВО / ОБЗОР</div><div class="smart-top-bar compact-day-context header-day-context" aria-label="Контекст дня">
   <div class="smart-date-block"><div class="eyebrow">СЕГОДНЯ</div><time id="smartTodayDate">Загружаем дату…</time></div>
   <div class="smart-weather-block"><span id="smartWeatherIcon" aria-hidden="true">☁️</span><div><b id="smartWeatherTemp">Погода загружается</b><small id="smartWeatherPressure">Город не выбран</small></div></div>
-  <div class="smart-moon-block"><span id="smartMoonIcon" aria-hidden="true">🌙</span><div><b id="smartMoonPhase">Фаза Луны</b><small>Лунный цикл</small></div></div>
+  <div class="smart-moon-block"><span id="smartMoonIcon" aria-hidden="true">🌙</span><div><b id="smartMoonPhase">Фаза Луны</b><small>Фаза Луны</small></div></div>
+  <div class="smart-kp-block"><span aria-hidden="true">☀</span><div><b id="smartKpValue">Kp н/д</b><small id="smartKpLabel">Магнитная активность</small></div></div>
  </div><div class="top-actions"><button class="btn" type="button" id="headerNotesBtn" aria-haspopup="dialog" aria-controls="headerNotesDialog">Заметки</button><button class="btn" type="button" id="headerExpenseBtn" aria-haspopup="dialog" aria-controls="headerExpenseDialog">Расходы</button><button class="btn primary" id="quickAdd"><img class="ui-action-icon" src="images/01_add.png" alt="">Быстрая запись</button><button class="btn legacy-data-action" id="exportBtn"><img class="ui-action-icon" src="images/05_export.png" alt="">Экспорт данных</button><button class="btn legacy-data-action" id="importBtn"><img class="ui-action-icon" src="images/08_import.png" alt="">Импорт</button></div></header>
 <dialog class="header-quick-dialog" id="headerNotesDialog" aria-labelledby="headerNotesTitle">
  <form id="headerQuickNoteForm">
@@ -67,6 +68,10 @@ if ('serviceWorker' in navigator) {
   <div id="smartFocusList" class="smart-focus-list"></div>
   <div class="smart-focus-footer"><button class="btn" type="button" data-goto="tasks">Все задачи →</button></div>
  </section>
+ <section class="card operational-foci-card" aria-labelledby="operationalFociTitle">
+  <div class="card-title"><div><div class="eyebrow">ОПЕРАТИВНЫЙ ПЛАН</div><h3 id="operationalFociTitle">Личные фокусы</h3></div><span class="muted small">Редактируется вручную</span></div>
+  <div id="operationalFociList" class="operational-foci-list"></div>
+ </section>
   <section class="card compact-quick-capture" aria-label="Быстрый захват и планы дня">
   <div class="eyebrow">БЫСТРЫЙ ЗАХВАТ</div>
   <h3>Записать и продолжить</h3>
@@ -78,7 +83,7 @@ if ('serviceWorker' in navigator) {
   </div>
  </section>
  <section class="card overview-week-card" aria-labelledby="overviewWeekTitle">
-  <div class="card-title"><div><div class="eyebrow">ПЛАНЫ И ВСТРЕЧИ</div><h3 id="overviewWeekTitle">События на неделю</h3></div><button class="btn" type="button" data-goto="calendar">Открыть календарь →</button></div>
+  <div class="card-title"><div><div class="eyebrow">ПЛАНЫ И ВСТРЕЧИ</div><h3 id="overviewWeekTitle">Ближайшие события</h3></div><button class="btn" type="button" data-goto="calendar">Открыть календарь →</button></div>
   <div id="overviewWeekList" class="overview-week-list" aria-live="polite"></div>
  </section>
  <section class="dashboard-summary-grid" aria-label="Краткая сводка">
