@@ -2326,7 +2326,7 @@ function handleIpppChange(event) {
  else state.health.ipppDone=state.health.ipppDone.filter(value=>value!==item);
  if(save()){renderIpppChecklist()}
 }
-healthPage?.addEventListener('change',handleIpppChange);
+document.getElementById('page-relationships')?.addEventListener('change',handleIpppChange);
 relationshipsPage?.addEventListener('change',handleIpppChange);
 healthPage?.addEventListener('submit',event => {
  if (event.target.id !== 'healthRecordForm') return;
