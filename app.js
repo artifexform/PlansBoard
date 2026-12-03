@@ -1284,41 +1284,96 @@ const LIFE_NAV_QUADRANTS=[['important-urgent','Важно и срочно'],['im
 let lifeNavQuestion=-1,lifeNavQuadrant='';
 function lifeNavEnsure(){state.lifeNavigator||={};state.lifeNavigator.answers||={};state.lifeNavigator.answerTypes||={};state.lifeNavigator.history||=[];state.quickTasks||=[]}
 function lifeNavType(t){return({reflection:'Размышление',task:'Задача',wish:'Желание',decision:'Решение',need:'Потребность'})[t]||'Размышление'}
+function lifeNavQuadrantForRow(row){
+ const explicit=row.task.navigatorQuadrant;
+ if(LIFE_NAV_QUADRANTS.some(q=>q[0]===explicit))return explicit;
+ const today=localISODate(),due=String(row.dueDate||'').slice(0,10),urgent=row.priority==='urgent'||!!due&&due<=today,important=row.priority==='important'||row.priority==='urgent';
+ if(important&&urgent)return 'important-urgent';
+ if(important)return 'important-not-urgent';
+ if(urgent)return 'not-important-urgent';
+ return 'not-important-not-urgent';
+}
+function lifeNavHistoryRecord(i,answer,type,taskRefs){
+ lifeNavEnsure();
+ let entry=state.lifeNavigator.history.findLast?.(e=>e.questionIndex===i&&e.answer===answer&&e.type===type);
+ if(!entry){entry={id:'nav-'+Date.now().toString(36),questionIndex:i,question:LIFE_NAV_QUESTIONS[i],answer,type,typeLabel:lifeNavType(type),createdAt:Date.now(),taskRefs:[]};state.lifeNavigator.history.push(entry)}
+ entry.taskRefs=[...new Set([...(entry.taskRefs||[]),...(taskRefs||[])])];
+ return entry;
+}
 function renderLifeNavigator(){
  const root=document.getElementById('lifeNavigator');if(!root)return;lifeNavEnsure();
- document.getElementById('lifeNavigatorQuadrants').innerHTML=LIFE_NAV_QUADRANTS.map(q=>{const rows=collectTaskHubItems().filter(r=>!r.task.done&&r.task.navigatorQuadrant===q[0]),open=lifeNavQuadrant===q[0];return '<section class="life-nav-quadrant"><button class="life-nav-quadrant-toggle" type="button" data-nav-quadrant="'+q[0]+'" aria-expanded="'+open+'"><span>'+q[1]+'</span><b>'+rows.length+'</b></button>'+(open?'<div class="life-nav-quadrant-tasks">'+(rows.length?rows.map(r=>'<div class="life-nav-task"><label><input type="checkbox" data-nav-done="'+esc(r.taskRef)+'"><span>'+esc(r.title)+'</span></label><button type="button" data-nav-open-task="'+esc(r.taskRef)+'">↗</button></div>').join(''):'<p class="muted small">Задач пока нет.</p>')+'</div>':'')+'</section>'}).join('');
- document.getElementById('lifeNavigatorQuestions').innerHTML=LIFE_NAV_QUESTIONS.map((q,i)=>'<button type="button" class="life-nav-question '+(lifeNavQuestion===i?'active':'')+'" data-nav-question="'+i+'" aria-expanded="'+(lifeNavQuestion===i)+'">'+esc(q)+'<span>⌄</span></button>').join('');
+ const allRows=collectTaskHubItems(),activeRows=allRows.filter(r=>!r.task.done);
+ const quadrantHost=document.getElementById('lifeNavigatorQuadrants');
+ if(quadrantHost)quadrantHost.innerHTML=LIFE_NAV_QUADRANTS.map(q=>{
+  const rows=activeRows.filter(r=>lifeNavQuadrantForRow(r)===q[0]),open=lifeNavQuadrant===q[0];
+  return '<section class="life-nav-quadrant"><button class="life-nav-quadrant-toggle" type="button" data-nav-quadrant="'+q[0]+'" aria-expanded="'+open+'"><span>'+q[1]+'</span><b>'+rows.length+'</b></button>'+(open?'<div class="life-nav-quadrant-tasks">'+(rows.length?rows.map(r=>'<div class="life-nav-task"><label><input type="checkbox" data-nav-done="'+esc(r.taskRef)+'" '+(r.task.done?'checked':'')+'><span>'+esc(r.title)+'</span></label><button type="button" data-nav-open-task="'+esc(r.taskRef)+'" aria-label="Открыть задачу">↗</button></div>').join(''):'<p class="muted small">Задач пока нет.</p>')+'</div>':'')+'</section>';
+ }).join('');
+ const questionHost=document.getElementById('lifeNavigatorQuestions');
+ if(questionHost)questionHost.innerHTML=LIFE_NAV_QUESTIONS.map((q,i)=>'<button type="button" class="life-nav-question '+(lifeNavQuestion===i?'active':'')+'" data-nav-question="'+i+'" aria-expanded="'+(lifeNavQuestion===i)+'">'+esc(q)+'<span>'+(lifeNavQuestion===i?'−':'＋')+'</span></button>').join('');
  const host=document.getElementById('lifeNavigatorAnswer');
+ if(!host)return;
  if(lifeNavQuestion<0){host.hidden=true;host.innerHTML=''}else{
   const i=lifeNavQuestion,type=state.lifeNavigator.answerTypes[i]||'reflection',txt=state.lifeNavigator.answers[i]||'';
-  host.hidden=false;host.innerHTML=(i<2?'<p class="life-nav-hint">'+(i===0?'Подсказка: выбери одно небольшое действие, которое снизит напряжение прямо сейчас.':'Подсказка: назови конкретное улучшение, которое реально сделать сегодня.')+'</p>':'')+'<form id="lifeNavigatorAnswerForm" data-nav-answer="'+i+'"><label class="life-nav-answer-label" for="lifeNavigatorText">'+esc(LIFE_NAV_QUESTIONS[i])+'</label><textarea id="lifeNavigatorText" name="answer" rows="3" maxlength="5000" placeholder="Запиши своими словами…">'+esc(txt)+'</textarea><div class="life-nav-answer-actions"><label>Тип записи<select name="entryType"><option value="reflection">Размышление</option><option value="task">Задача</option><option value="wish">Желание</option><option value="decision">Решение</option><option value="need">Потребность</option></select></label><button class="btn primary" type="submit">Сохранить ответ</button></div><div class="life-nav-task-create" '+(type==='task'?'':'hidden')+'><label>Квадрант<select name="quadrant">'+LIFE_NAV_QUADRANTS.map(q=>'<option value="'+q[0]+'">'+q[1]+'</option>').join('')+'</select></label><button type="button" class="btn" data-nav-create>Добавить как задачи</button><small>Раздели несколько задач новой строкой или точкой с запятой.</small></div></form>';
+  host.hidden=false;
+  host.innerHTML=(i<2?'<p class="life-nav-hint">'+(i===0?'Подсказка: выбери одно небольшое действие, которое снизит напряжение прямо сейчас.':'Подсказка: назови конкретное улучшение, которое реально сделать сегодня.')+'</p>':'')+
+  '<form id="lifeNavigatorAnswerForm" data-nav-answer="'+i+'"><label class="life-nav-answer-label" for="lifeNavigatorText">'+esc(LIFE_NAV_QUESTIONS[i])+'</label><textarea id="lifeNavigatorText" name="answer" rows="3" maxlength="5000" placeholder="Запиши своими словами…">'+esc(txt)+'</textarea><div class="life-nav-answer-actions"><label>Тип записи<select name="entryType"><option value="reflection">Размышление</option><option value="task">Задача</option><option value="wish">Желание</option><option value="decision">Решение</option><option value="need">Потребность</option></select></label><button class="btn primary" type="submit">Сохранить ответ</button></div><div class="life-nav-task-create" '+(type==='task'?'':'hidden')+'><label>Квадрант<select name="quadrant">'+LIFE_NAV_QUADRANTS.map(q=>'<option value="'+q[0]+'">'+q[1]+'</option>').join('')+'</select></label><button type="button" class="btn" data-nav-create>Создать задачи</button><small>Если дел несколько, напиши каждую с новой строки или через точку с запятой.</small></div></form>';
   host.querySelector('[name="entryType"]').value=type;
-  
  }
- const answerForm=host.querySelector('#lifeNavigatorAnswerForm');if(answerForm){answerForm.addEventListener('submit',e=>{e.preventDefault();if(e.submitter?.matches('[data-nav-create]'))lifeNavCreate(answerForm);else lifeNavSave(answerForm)});answerForm.addEventListener('change',e=>{const answer=e.target.closest('textarea[name="answer"]');if(answer){const i=answerForm.dataset.navAnswer;state.lifeNavigator.answers[i]=answer.value;state.lifeNavigator.answerTypes[i]=answerForm.elements.entryType.value;save();return}const type=e.target.closest('[name="entryType"]');if(type){const box=answerForm.querySelector('.life-nav-task-create');if(box)box.hidden=type.value!=='task'}});const createButton=answerForm.querySelector('[data-nav-create]');if(createButton)createButton.onclick=e=>{e.preventDefault();lifeNavCreate(answerForm)};}
- const hist=state.lifeNavigator.history.slice().reverse();document.getElementById('lifeNavigatorHistoryCount').textContent=hist.length?'· '+hist.length:'';
- document.getElementById('lifeNavigatorHistory').innerHTML=hist.length?hist.map(e=>'<article class="life-nav-history-entry"><small>'+esc(new Date(e.createdAt).toLocaleString('ru-RU',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}))+' · '+esc(e.typeLabel)+'</small><p>'+esc(e.answer)+'</p>'+(e.taskRefs||[]).map(ref=>'<button type="button" class="life-nav-history-link" data-nav-open-task="'+esc(ref)+'">Открыть связанную задачу ↗</button>').join('')+'</article>').join(''):'<p class="muted small">Сохранённые ответы появятся здесь.</p>';
+ const answerForm=host.querySelector('#lifeNavigatorAnswerForm');
+ if(answerForm){
+  answerForm.addEventListener('submit',e=>{e.preventDefault();lifeNavSave(answerForm)});
+  answerForm.addEventListener('input',e=>{if(e.target.matches('textarea[name="answer"]')){const i=answerForm.dataset.navAnswer;state.lifeNavigator.answers[i]=e.target.value;state.lifeNavigator.answerTypes[i]=answerForm.elements.entryType.value;save()}});
+  answerForm.addEventListener('change',e=>{const type=e.target.closest('[name="entryType"]');if(type){const box=answerForm.querySelector('.life-nav-task-create');if(box)box.hidden=type.value!=='task';const i=answerForm.dataset.navAnswer;state.lifeNavigator.answerTypes[i]=type.value;save()}});
+  const createButton=answerForm.querySelector('[data-nav-create]');if(createButton)createButton.onclick=e=>{e.preventDefault();lifeNavCreate(answerForm)};
+ }
+ const history=state.lifeNavigator.history.slice().reverse(),count=document.getElementById('lifeNavigatorHistoryCount'),historyHost=document.getElementById('lifeNavigatorHistory');
+ if(count)count.textContent=history.length?'· '+history.length:'';
+ if(historyHost)historyHost.innerHTML=history.length?history.map(entry=>'<article class="life-nav-history-entry"><small>'+esc(new Date(entry.createdAt).toLocaleString('ru-RU',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}))+' · '+esc(entry.question||'Ответ')+' · '+esc(entry.typeLabel||lifeNavType(entry.type))+'</small><p>'+esc(entry.answer)+'</p>'+(entry.taskRefs||[]).map(ref=>'<button type="button" class="life-nav-history-link" data-nav-open-task="'+esc(ref)+'">Открыть связанную задачу ↗</button>').join('')+'</article>').join(''):'<p class="muted small">Сохранённые ответы появятся здесь.</p>';
 }
 function lifeNavSave(form){
- lifeNavEnsure();const i=+form.dataset.navAnswer,answer=form.elements.answer.value.trim(),type=form.elements.entryType.value;if(!answer){toast('Сначала запиши ответ');return}
+ lifeNavEnsure();const i=+form.dataset.navAnswer,answer=form.elements.answer.value.trim(),type=form.elements.entryType.value;
+ if(!answer){toast('Сначала запиши ответ');return}
  state.lifeNavigator.answers[i]=answer;state.lifeNavigator.answerTypes[i]=type;
- let entry=state.lifeNavigator.history.findLast?.(e=>e.questionIndex===i&&e.answer===answer&&e.type===type);
- if(!entry){entry={id:'nav-'+Date.now(),questionIndex:i,question:LIFE_NAV_QUESTIONS[i],answer,type,typeLabel:lifeNavType(type),createdAt:Date.now(),taskRefs:[]};state.lifeNavigator.history.push(entry)}
- if(save()){lifeNavQuestion=i;renderLifeNavigator()}
+ lifeNavHistoryRecord(i,answer,type,[]);
+ if(save()){renderLifeNavigator();toast('Ответ сохранён')}
 }
 function lifeNavCreate(form){
- lifeNavEnsure();const i=+form.dataset.navAnswer,answer=form.elements.answer.value.trim(),quadrant=form.elements.quadrant.value;if(!answer){toast('Сначала запиши ответ');return}
- const titles=answer.split(/\n|;/).map(s=>s.trim().replace(/^[-•*]\s*/, '')).filter(Boolean);let entry=state.lifeNavigator.history.findLast?.(e=>e.questionIndex===i&&e.answer===answer&&e.type==='task'),fresh=!entry;
- if(!entry)entry={id:'nav-'+Date.now(),questionIndex:i,question:LIFE_NAV_QUESTIONS[i],answer,type:'task',typeLabel:'Задача',createdAt:Date.now(),taskRefs:[]};
- const added=[];titles.forEach(title=>{const dup=state.quickTasks.find(t=>!t.done&&t.navigatorEntryId===entry.id&&t.title.toLowerCase()===title.toLowerCase());if(dup){added.push(dup);return}const t={id:'qt-nav-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),title,done:false,priority:'normal',createdAt:Date.now(),navigatorQuadrant:quadrant,navigatorEntryId:entry.id};state.quickTasks.push(t);added.push(t)});
- entry.taskRefs=[...new Set([...(entry.taskRefs||[]),...added.map(t=>'quick:'+t.id)])];if(fresh)state.lifeNavigator.history.push(entry);state.lifeNavigator.answers[i]=answer;state.lifeNavigator.answerTypes[i]='task';
- if(!save()){state.quickTasks=state.quickTasks.filter(t=>!added.includes(t));if(fresh)state.lifeNavigator.history=state.lifeNavigator.history.filter(e=>e!==entry);return}
- lifeNavQuestion=-1;lifeNavQuadrant=quadrant;renderLifeNavigator();renderTasks();toast(added.length+' задач добавлено в общий список');
+ lifeNavEnsure();const i=+form.dataset.navAnswer,answer=form.elements.answer.value.trim(),quadrant=form.elements.quadrant.value;
+ if(!answer){toast('Сначала запиши ответ');return}
+ const titles=[...new Set(answer.split(/\n|;/).map(s=>s.trim().replace(/^[-•*]\s*/,'')).filter(Boolean))];
+ if(!titles.length){toast('Не нашла текста для задач');return}
+ const entry=lifeNavHistoryRecord(i,answer,'task',[]),added=[],refs=[];
+ titles.forEach(title=>{
+  let task=state.quickTasks.find(t=>!t.done&&String(t.title||'').trim().toLocaleLowerCase('ru')===title.toLocaleLowerCase('ru'));
+  if(task){task.navigatorQuadrant||=quadrant;task.navigatorEntryId||=entry.id}
+  else{
+   task={id:makeId('task'),title,done:false,priority:'normal',createdAt:Date.now(),navigatorQuadrant:quadrant,navigatorEntryId:entry.id};
+   state.quickTasks.push(task);added.push(task);
+  }
+  refs.push('quick:'+task.id);
+ });
+ entry.taskRefs=[...new Set([...(entry.taskRefs||[]),...refs])];
+ state.lifeNavigator.answers[i]=answer;state.lifeNavigator.answerTypes[i]='task';
+ if(!save()){state.quickTasks=state.quickTasks.filter(t=>!added.includes(t));return}
+ lifeNavQuestion=-1;lifeNavQuadrant=quadrant;renderLifeNavigator();renderTasks();renderSmartFocus();toast(added.length+' новых задач добавлено; совпадающие связаны с ответом');
 }
 function bindLifeNavigator(){
  if(!document.getElementById('lifeNavigator'))return;
- document.addEventListener('click',e=>{const q=e.target.closest('[data-nav-quadrant]');if(q&&q.closest('#lifeNavigator')){lifeNavQuadrant=lifeNavQuadrant===q.dataset.navQuadrant?'':q.dataset.navQuadrant;renderLifeNavigator();return}const question=e.target.closest('[data-nav-question]');if(question&&question.closest('#lifeNavigator')){lifeNavQuestion=lifeNavQuestion===+question.dataset.navQuestion?-1:+question.dataset.navQuestion;renderLifeNavigator();return}const open=e.target.closest('[data-nav-open-task]');if(open&&open.closest('#lifeNavigator'))openTaskByRef(open.dataset.navOpenTask)});
- document.addEventListener('change',e=>{const done=e.target.closest('[data-nav-done]');if(done&&done.closest('#lifeNavigator')){const row=collectTaskHubItems({includeArchived:true}).find(r=>r.taskRef===done.dataset.navDone);if(row){row.task.done=done.checked;if(save()){renderLifeNavigator();renderTasks();renderSmartFocus()}}}});
+ document.addEventListener('click',e=>{
+  const q=e.target.closest('[data-nav-quadrant]');
+  if(q&&q.closest('#lifeNavigator')){lifeNavQuadrant=lifeNavQuadrant===q.dataset.navQuadrant?'':q.dataset.navQuadrant;renderLifeNavigator();return}
+  const question=e.target.closest('[data-nav-question]');
+  if(question&&question.closest('#lifeNavigator')){lifeNavQuestion=lifeNavQuestion===+question.dataset.navQuestion?-1:+question.dataset.navQuestion;renderLifeNavigator();return}
+  const open=e.target.closest('[data-nav-open-task]');
+  if(open&&open.closest('#lifeNavigator'))openTaskByRef(open.dataset.navOpenTask);
+ });
+ document.addEventListener('change',e=>{
+  const done=e.target.closest('[data-nav-done]');
+  if(done&&done.closest('#lifeNavigator')){
+   const row=collectTaskHubItems({includeArchived:true}).find(r=>r.taskRef===done.dataset.navDone);
+   if(row){row.task.done=done.checked;if(save()){renderLifeNavigator();renderTasks();renderSmartFocus()}}
+  }
+ });
 }
 
 function renderLifeNavigatorSummary(){
