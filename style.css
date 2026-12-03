@@ -2115,3 +2115,20 @@ main>.content>.page:not(#page-overview){display:none!important}
  .life-area-goals{padding-left:10px}
  .life-area-create{padding-left:10px}
 }
+
+/* LIFE MAP — stronger compact layout, verified after cache refresh */
+.life-map-layout{grid-template-columns:minmax(260px,.62fr) minmax(0,1.38fr);gap:10px;align-items:start}
+.life-map-wheel-card,.life-map-areas-card{padding:10px}
+.life-map-wheel-wrap{max-width:320px}
+.life-map-wheel-footer{font-size:9px;gap:6px}
+.wheel-overall{margin-top:8px;padding:8px 10px}
+.life-map-areas-card .journal-section-head p{display:none}
+.life-map-areas{gap:5px}
+.life-area-head{padding:7px 9px}
+.life-area-goals{padding:0 8px 7px 24px;gap:4px}
+.life-area-goal{padding:6px 7px}
+.life-area-goal-tasks{max-height:110px;gap:4px;margin-top:5px;padding-top:4px}
+.life-area-goal-tasks label{font-size:9px;line-height:1.25}
+.life-area-create{padding:0 8px 7px 24px}
+@media(max-width:900px){.life-map-layout{grid-template-columns:minmax(0,1fr)}.life-map-wheel-wrap{max-width:280px}}
+@media(max-width:600px){.life-map-wheel-card,.life-map-areas-card{padding:9px}.life-map-wheel-wrap{max-width:240px}}
