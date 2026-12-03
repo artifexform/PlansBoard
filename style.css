@@ -2132,3 +2132,8 @@ main>.content>.page:not(#page-overview){display:none!important}
 .life-area-create{padding:0 8px 7px 24px}
 @media(max-width:900px){.life-map-layout{grid-template-columns:minmax(0,1fr)}.life-map-wheel-wrap{max-width:280px}}
 @media(max-width:600px){.life-map-wheel-card,.life-map-areas-card{padding:9px}.life-map-wheel-wrap{max-width:240px}}
+
+/* Life wheel: keep the balance chart focused; sphere goals remain in the goals map. */
+.life-map-layout{grid-template-columns:minmax(0,1fr)!important;justify-items:center}
+.life-map-wheel-card{width:100%;max-width:900px}
+.life-map-areas-card{display:none!important}
