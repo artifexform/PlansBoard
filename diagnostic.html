@@ -38,7 +38,11 @@ ul{padding-left:22px;margin:20px 0 0}li{margin:8px 0}.note{font-size:14px;color:
    ['Компактные стили колеса и целей опубликованы',css.includes('LIFE MAP — compact layout')&&css.includes('.life-area-goal-tasks{max-height:190px;overflow-y:auto')],
    ['Рендер целей присутствует',html.includes('id="mindMapBranches"')&&app.includes('function renderMindMap(){')],
    ['Service Worker обновлён',sw.includes("const CACHE_NAME = 'life-os-v1014'")&&sw.includes('life-20261203-lifeplan-spheres-finance3')],
-   ['Браузер запускает обновление Service Worker',html.includes("navigator.serviceWorker.register('./sw.js?v=life-20261203-lifeplan-spheres-finance3'")&&html.includes('registration.update()')
+   ['Браузер запускает обновление Service Worker',html.includes("navigator.serviceWorker.register('./sw.js?v=life-20261203-lifeplan-spheres-finance3'")&&html.includes('registration.update()')],
+   ['Рекомендации по давлению и фазам Луны присутствуют',app.includes('currentPressure<1010')&&app.includes('currentPressure>1020')&&app.includes('Полнолуние · пауза перед ответом')&&app.includes('Новолуние · постановка целей')&&app.includes('Убывающая Луна · завершение')&&app.includes('Растущая Луна · начать')],
+   ['Подсказки по дням недели и опора на факты присутствуют',app.includes('Вторник · фокус-блок')&&app.includes('Пятница · проверь накопленную усталость')&&app.includes('Эмоции возможны — опирайся на факты')],
+   ['Колесо содержит согласованные 8 сфер',app.includes('Финансы и безопасность')&&app.includes('Здоровье и тело')&&app.includes('Карьера и развитие')&&app.includes('Дом и быт')&&app.includes('Отношения и окружение')&&app.includes('Личное время и хобби')&&app.includes("id:'pets'")&&app.includes("id:'contribution'")&&!app.includes("id:'family',name:'Семья'")],
+   ['Нормализация финансовых категорий и цветовые статусы присутствуют',app.includes('normalizeFinanceCategoryLabel')&&app.includes('lifeFinanceCleanupVersion')&&css.includes('.daily-context-signal.risk')&&css.includes('.daily-context-signal.ok')&&css.includes('.daily-context-signal.neutral')]
   ];
   const passed=checks.every(item=>item[1]);
   result.dataset.status=passed?'pass':'fail';
