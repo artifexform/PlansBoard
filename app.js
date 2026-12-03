@@ -510,6 +510,7 @@ document.getElementById('genealogyFamilyContent')?.addEventListener('click',even
 function toggleGenealogyHealthDetails(){genealogyHealthRevealed=!genealogyHealthRevealed;renderGenealogy()}
 document.getElementById('genealogyHealthReveal')?.addEventListener('click',toggleGenealogyHealthDetails);
 document.querySelector('.genealogy-health-head h2')?.addEventListener('click',toggleGenealogyHealthDetails);
+document.querySelector('.genealogy-health-head h2')?.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleGenealogyHealthDetails()}});
 document.querySelector('.genealogy-health-head .eyebrow')?.addEventListener('click',toggleGenealogyHealthDetails);
 function openQuickNoteDialog(){const dialog=document.getElementById('headerNotesDialog');if(!dialog)return;if(!dialog.open)dialog.showModal();requestAnimationFrame(()=>document.getElementById('headerQuickNoteText')?.focus())}
 document.getElementById('quickAdd')?.addEventListener('click',openQuickNoteDialog);
