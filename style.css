@@ -2087,3 +2087,31 @@ main>.content>.page:not(#page-overview){display:none!important}
  #page-overview .dashboard-wheel-diary-content{grid-template-columns:minmax(90px,.35fr) minmax(0,1fr)}
  #page-overview #dashboardLifeWheel{max-height:145px}
 }
+
+/* LIFE MAP — compact layout */
+.life-map-layout{grid-template-columns:minmax(320px,.82fr) minmax(420px,1.18fr);gap:12px}
+.life-map-wheel-card,.life-map-areas-card{padding:16px}
+.life-map-wheel-wrap{max-width:440px}
+.life-map-areas{gap:7px}
+.life-area-card{border-radius:12px}
+.life-area-head{gap:8px;padding:9px 11px}
+.life-area-dot{width:9px;height:9px;box-shadow:0 0 0 3px rgba(217,170,163,.10)}
+.life-area-head h3{font-size:14px}
+.life-area-meta{margin-top:2px;font-size:9px;line-height:1.35}
+.life-area-score{font-size:14px}
+.life-area-goals{padding:0 10px 9px 28px;gap:5px}
+.life-area-goal{padding:7px 9px;border-radius:9px}
+.life-area-goal-top{align-items:center;gap:5px}
+.life-area-goal-top b{font-size:11px;line-height:1.35}
+.life-area-goal-progress{height:3px;margin-top:5px}
+.life-area-goal-tasks{max-height:190px;overflow-y:auto;gap:5px;margin-top:7px;padding-top:6px}
+.life-area-goal-tasks label{gap:6px;font-size:10px;line-height:1.35}
+.life-area-goal-tasks input{margin-top:1px}
+.life-area-create{padding:0 10px 9px 28px}
+.life-area-create button{padding:5px 9px;font-size:10px}
+.life-map-areas-card .journal-section-head{margin-bottom:8px}
+@media(max-width:600px){
+ .life-map-wheel-card,.life-map-areas-card{padding:12px}
+ .life-area-goals{padding-left:10px}
+ .life-area-create{padding-left:10px}
+}
