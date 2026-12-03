@@ -28,6 +28,7 @@ assert.ok(css.includes('.life-map-layout{') && css.includes('.life-map-wheel-wra
 assert.ok(css.includes('LIFE MAP — compact layout') && css.includes('.life-area-goal-tasks{max-height:190px;overflow-y:auto'), 'Compact goal-list overrides must be present');
 assert.ok(html.includes('style.css?v=life-20261203-compact2'), 'HTML must request the refreshed compact stylesheet');
 assert.ok(html.includes('app.js?v=life-20261203-compact2'), 'HTML must request the current app script version');
+assert.ok(html.includes("navigator.serviceWorker.register('./sw.js?v=life-20261203-compact2'") && html.includes('registration.update()'), 'HTML must register and force-update the current service worker');
 assert.ok(serviceWorker.includes("const CACHE_NAME = 'life-os-v1008'"), 'Service worker cache must be refreshed');
 assert.ok(serviceWorker.includes("style.css?v=life-20261203-compact2") && serviceWorker.includes("app.js?v=life-20261203-compact2"), 'Service worker must precache the current versioned assets');
 assert.ok(diagnostic.includes('СТАРЫЙ HTML УДАЛЕН!') && diagnostic.includes("fetch('./index.html?") && diagnostic.includes("fetch('./app.js?"), 'Diagnostic page must verify the published HTML and app script');
