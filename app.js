@@ -37,6 +37,42 @@ document.addEventListener('keydown',function(event){
  }
 },true);
 
+/* WINDOW HEADER CLICK: return the window's own scroll areas to the top. */
+document.addEventListener('click',function(event){
+ const header=event.target.closest('.section-modal-header,.card-title,.journal-section-head,.page-head,.life-area-head,.life-area-goal-top,.mind-map-intro,.window-header,.panel-header,[data-scroll-top-header]');
+ if(!header)return;
+ if(event.target.closest('button,a,input,select,textarea,[role="button"]')&&event.target!==header)return;
+ const smooth={top:0,behavior:'smooth'};
+ // Modal headers control the sibling content area, not the backdrop.
+ if(header.matches('.section-modal-header')){
+  const content=header.parentElement?.querySelector(':scope > .section-modal-content');
+  if(content){content.scrollTo(smooth);return;}
+ }
+ // Reset independently scrolling content inside the window/card whose header was clicked.
+ const scope=header.closest('.card,.life-area-card,.life-area-goal,.section-modal-dialog,.modal,.panel,.window')||header.parentElement;
+ let resetInner=false;
+ if(scope){
+  const scrollables=scope.querySelectorAll('*');
+  scrollables.forEach(el=>{
+   const style=getComputedStyle(el);
+   if(/auto|scroll|overlay/.test(style.overflowY)&&el.scrollHeight>el.clientHeight+2){
+    el.scrollTo(smooth);resetInner=true;
+   }
+  });
+ }
+ // If the window has no internal scroll area, return its nearest scrollable parent to top.
+ if(!resetInner){
+  let parent=header.parentElement;
+  while(parent&&parent!==document.body){
+   const style=getComputedStyle(parent);
+   if(/auto|scroll|overlay/.test(style.overflowY)&&parent.scrollHeight>parent.clientHeight+2){
+    parent.scrollTo(smooth);return;
+   }
+   parent=parent.parentElement;
+  }
+ }
+},true);
+
 const KEY='milana_life_space_v2';
 const RECOVERY_KEY='milana_life_space_recovery_v1';
 const branches=[];
