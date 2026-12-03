@@ -26,10 +26,11 @@ for (const token of ['function renderMindMap()', 'function renderTasks()', 'func
 }
 assert.ok(css.includes('.life-map-layout{') && css.includes('.life-map-wheel-wrap{') && css.includes('.life-area-goal-tasks{'), 'Life map and goal styles missing');
 assert.ok(css.includes('LIFE MAP — compact layout') && css.includes('.life-area-goal-tasks{max-height:190px;overflow-y:auto'), 'Compact goal-list overrides must be present');
-assert.ok(html.includes('style.css?v=life-20261203-life-navigator1'), 'HTML must request the refreshed compact stylesheet');
-assert.ok(html.includes('app.js?v=life-20261203-life-navigator1'), 'HTML must request the current app script version');
-assert.ok(html.includes("navigator.serviceWorker.register('./sw.js?v=life-20261203-ops-dashboard6'") && html.includes('registration.update()'), 'HTML must register and force-update the current service worker');
-assert.ok(serviceWorker.includes("const CACHE_NAME = 'life-os-v1026'"), 'Service worker cache must be refreshed');
+assert.ok(html.includes('style.css?v=life-20261203-mobile-header1'), 'HTML must request the refreshed compact stylesheet');
+assert.ok(html.includes('app.js?v=life-20261203-mobile-header1'), 'HTML must request the current app script version');
+assert.ok(html.includes("navigator.serviceWorker.register('./sw.js?v=life-20261203-ops-dashboard7'") && html.includes('registration.update()'), 'HTML must register and force-update the current service worker');
+assert.ok(serviceWorker.includes("const CACHE_NAME = 'life-os-v1027'"), 'Service worker cache must be refreshed');
+assert.ok(css.includes('.header-day-context{display:grid!important;grid-template-columns:minmax(0,.82fr)') && css.includes('.topbar.is-scrolled-compact .header-profile') && js.includes('function updateMobileHeaderCollapse()'), 'Mobile header must show all daily indicators in one row and collapse on scroll');
 assert.ok(html.includes('id="lifeNavigator"') && html.includes('id="lifeNavigatorQuadrants"') && html.includes('id="lifeNavigatorQuestions"'), 'Life Navigator must be placed on overview');
 assert.ok(js.includes('const LIFE_NAV_QUESTIONS=') && js.includes('function lifeNavSave(') && js.includes('function lifeNavCreate(') && js.includes('function renderLifeNavigator('), 'Life Navigator answer, task, and render logic must exist');
 assert.ok(js.includes('currentPressure<1000') && js.includes('currentPressure<1010') && js.includes('currentPressure<=1025'), 'Daily context must show grounded pressure ranges');
@@ -40,13 +41,13 @@ assert.ok(!js.includes("id:'pets',name:'Питомцы'"), 'Pets belong within t
 assert.ok(js.includes('normalizeFinanceCategoryLabel') && js.includes('lifeFinanceCleanupVersion'), 'Finance category migration missing');
 assert.ok(css.includes('.daily-context-signal.risk') && css.includes('.daily-context-signal.ok') && css.includes('.daily-context-signal.neutral'), 'Daily signal color states missing');
 assert.ok(html.includes('id="smartKpValue"') && html.includes('id="operationalFociList"'), 'Operational dashboard controls missing');
-assert.ok(js.includes('name=Vladivostok') && js.includes("timezone:'Asia/Vladivostok'") && js.includes("'Владивосток · '"), 'Weather must be geocoded by city and fixed to Vladivostok');
+assert.ok(js.includes('name=Vladivostok') && js.includes("timezone:'Asia/Vladivostok'") && js.includes("'Влдк · '"), 'Weather must be geocoded by city and fixed to Vladivostok');
 assert.ok(js.includes('async function renderOperationalKp') && js.includes("value.textContent=kp===null?'н/д'"), 'Geomagnetic index must show n/d when unavailable');
 assert.ok(js.includes('function renderOperationalFoci') && js.includes('state.operationalDashboard.foci'), 'Manual focus editor and persistence missing');
 assert.ok(js.includes('renderOperationalFoci();') && js.includes('renderWeekAgenda();'), 'Operational foci and upcoming events must render on overview');
 assert.ok(html.includes('Ближайшие события') && html.includes('Редактируется вручную') && !html.toLowerCase().includes('гороскоп'), 'Dashboard labels must be compact and horoscope-free');
-assert.ok(serviceWorker.includes("style.css?v=life-20261203-life-navigator1") && serviceWorker.includes("app.js?v=life-20261203-life-navigator1"), 'Service worker must precache the current versioned assets');
-assert.ok(diagnostic.includes('КОМПАКТНАЯ ВЕРСИЯ ПОДТВЕРЖДЕНА!') && diagnostic.includes("fetch('./index.html?") && diagnostic.includes("fetch('./style.css?v=life-20261203-life-navigator1"), 'Diagnostic page must verify the published HTML and app script');
+assert.ok(serviceWorker.includes("style.css?v=life-20261203-mobile-header1") && serviceWorker.includes("app.js?v=life-20261203-mobile-header1"), 'Service worker must precache the current versioned assets');
+assert.ok(diagnostic.includes('КОМПАКТНАЯ ВЕРСИЯ ПОДТВЕРЖДЕНА!') && diagnostic.includes("fetch('./index.html?") && diagnostic.includes("fetch('./style.css?v=life-20261203-mobile-header1"), 'Diagnostic page must verify the published HTML and app script');
 assert.equal(manifest.short_name, 'Навигатор', 'PWA manifest must use the Russian app name');
 const publicSource=(html+js).replace(/Владивосток/g,'');
 assert.ok(!/@milana|159 см/.test(publicSource), 'Public source contains personal profile data');
