@@ -80,7 +80,8 @@ try {
 
   await page.goto('http://127.0.0.1:4173/diagnostic.html?test=1', { waitUntil: 'domcontentloaded' });
   await page.locator('#diagnosticResult').waitFor({ state: 'visible' });
-  await page.waitForFunction(() => document.getElementById('diagnosticResult')?.dataset.status === 'pass', null, { timeout: 15000 });
+  await page.waitForFunction(() => ['pass','fail'].includes(document.getElementById('diagnosticResult')?.dataset.status), null, { timeout: 15000 });
+  if (await page.locator('#diagnosticResult').getAttribute('data-status') !== 'pass') throw new Error('Diagnostic checks failed: ' + await page.locator('#diagnosticResult').textContent() + ' | ' + await page.locator('#diagnosticChecks').textContent());
   if (!(await page.locator('#diagnosticResult').textContent()).includes('КОМПАКТНАЯ ВЕРСИЯ ПОДТВЕРЖДЕНА!')) throw new Error('Live diagnostic must confirm the new HTML and renderer');
 
   if (errors.length) throw new Error('Browser errors: ' + errors.join('\n'));
