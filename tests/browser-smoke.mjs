@@ -48,7 +48,7 @@ try {
   await page.locator('#lifeNavigatorAnswer select[name="entryType"]').selectOption('task');
   await page.locator('#lifeNavigatorAnswerForm [data-nav-create]').evaluate(button => { if (typeof button.onclick !== 'function') throw new Error('Navigator task button handler was not attached'); button.click(); });
   await page.waitForTimeout(300);
-  const navigatorTaskState = await page.evaluate(() => { const data=JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}'),form=document.getElementById('lifeNavigatorAnswerForm'); return {tasks:data.quickTasks,answers:data.lifeNavigator?.answers,types:data.lifeNavigator?.answerTypes,history:data.lifeNavigator?.history,trace:window.__lifeNavTrace,form:form?{tag:form.tagName,bound:form.dataset.navBound,answer:form.elements.answer?.value,quadrant:form.elements.quadrant?.value,entryType:form.elements.entryType?.value,button:!!form.querySelector('[data-nav-create]')}:null}; });
+  const navigatorTaskState = await page.evaluate(() => { const data=JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}'),form=document.getElementById('lifeNavigatorAnswerForm'); return {tasks:data.quickTasks,answers:data.lifeNavigator?.answers,types:data.lifeNavigator?.answerTypes,history:data.lifeNavigator?.history,form:form?{tag:form.tagName,answer:form.elements.answer?.value,quadrant:form.elements.quadrant?.value,entryType:form.elements.entryType?.value,button:!!form.querySelector('[data-nav-create]')}:null}; });
   if (navigatorTaskState.tasks?.filter(task => task.navigatorEntryId).length !== 2) throw new Error('Navigator task creation/persistence failed: '+JSON.stringify({...navigatorTaskState,pageErrors:errors}));
   const navTaskRefs = await page.evaluate(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').lifeNavigator?.history?.some(entry => entry.taskRefs?.length === 2));
   if (!navTaskRefs) throw new Error('Navigator-created tasks must link back to the saved answer');
@@ -61,9 +61,11 @@ try {
     if (!header || !context) return { ok: false, reason: 'header/context missing' };
     const cells = [...context.children], boxes = cells.map(el => el.getBoundingClientRect());
     const gridColumns = getComputedStyle(context).gridTemplateColumns.split(' ').length;
-    const oneLine = boxes.every(box => Math.abs(box.top - boxes[0].top) < 3);
+    const gridRows = getComputedStyle(context).gridTemplateRows.split(' ').length;
+    const oneLine = gridRows === 1;
     const inside = boxes.every(box => box.left >= context.getBoundingClientRect().left - 1 && box.right <= context.getBoundingClientRect().right + 1);
-    return { ok: header.classList.contains('is-scrolled-compact') && getComputedStyle(header.querySelector('.header-profile')).display === 'none' && gridColumns === 4 && oneLine && inside, gridColumns, oneLine, inside };
+    const collapsed = header.classList.contains('is-scrolled-compact') && getComputedStyle(header.querySelector('.header-profile')).display === 'none';
+    return { ok: collapsed && gridColumns === 4 && oneLine && inside, gridColumns, gridRows, oneLine, inside, collapsed };
   });
   if (!mobileHeaderCheck.ok) throw new Error('Mobile header layout/collapse failed: '+JSON.stringify(mobileHeaderCheck));
   await page.evaluate(() => window.scrollTo(0, 0));
