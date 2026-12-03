@@ -1074,11 +1074,55 @@ async function renderDailyContext() {
 function localDateKey(date){const d=new Date(date);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function smartItemDate(value){if(!value)return null;if(value instanceof Date)return Number.isNaN(value.getTime())?null:value;const raw=String(value).trim();const dateOnly=raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);const d=dateOnly?new Date(Number(dateOnly[1]),Number(dateOnly[2])-1,Number(dateOnly[3])):new Date(raw);return Number.isNaN(d.getTime())?null:d}
 let smartWeatherRequested=false;
+async function loadOperationalWeather(){
+ const temp=document.getElementById('smartWeatherTemp'),desc=document.getElementById('smartWeatherPressure'),icon=document.getElementById('smartWeatherIcon'),status=document.getElementById('lifeWeatherStatus');
+ try{
+  const params=new URLSearchParams({latitude:'43.1155',longitude:'131.8855',current:'temperature_2m,weather_code,pressure_msl',timezone:'Asia/Vladivostok'});
+  const response=await fetch('https://api.open-meteo.com/v1/forecast?'+params.toString());
+  if(!response.ok)throw new Error('Open-Meteo HTTP '+response.status);
+  const current=(await response.json()).current,code=Number(current.weather_code);
+  const labels=code===0?'Ясно':code<=3?'Облачно':code<=48?'Туман':code<=67?'Дождь':code<=77?'Снег':code<=82?'Ливень':code<=86?'Снегопад':'Гроза';
+  const symbols=code===0?'☀️':code<=3?'⛅':code<=48?'🌫️':code<=67?'🌧️':code<=77?'❄️':code<=82?'🌦️':code<=86?'🌨️':'⛈️';
+  if(temp)temp.textContent=Math.round(current.temperature_2m)+'°C · '+labels;
+  if(desc)desc.textContent='Владивосток · '+Math.round(current.pressure_msl)+' гПа';
+  if(icon)icon.textContent=symbols;if(status)status.textContent='Текущая погода · Open-Meteo';
+ }catch(error){
+  if(temp)temp.textContent='Погода н/д';
+  if(desc)desc.textContent='Владивосток · давление н/д';
+  if(icon)icon.textContent='☁️';if(status)status.textContent='Погодные данные недоступны';
+  console.warn('Operational dashboard weather unavailable:',error);
+ }
+}
+async function renderOperationalKp(){
+ const value=document.getElementById('smartKpValue'),label=document.getElementById('smartKpLabel');
+ if(value)value.textContent='…';
+ const kp=await getDailyContextKp();
+ if(value)value.textContent=kp===null?'н/д':'Kp '+Number(kp).toFixed(1);
+ if(label)label.textContent=kp===null?'Нет данных NOAA':kp<5?'Спокойно':kp<6?'Повышенная активность':kp<7?'Слабая буря':kp<8?'Умеренная буря':'Сильная буря';
+}
+function renderOperationalFoci(){
+ const host=document.getElementById('operationalFociList');if(!host)return;
+ state.operationalDashboard ||= {foci:[]};
+ if(!Array.isArray(state.operationalDashboard.foci))state.operationalDashboard.foci=[];
+ const foci=state.operationalDashboard.foci;
+ host.innerHTML=foci.map((focus,index)=>'<div class="operational-focus-row"><input type="text" maxlength="160" value="'+esc(focus)+'" data-operational-focus="'+index+'" aria-label="Личный фокус '+(index+1)+'" placeholder="Например: здоровье, портфолио, порядок"><button type="button" data-operational-focus-remove="'+index+'" aria-label="Удалить фокус" title="Удалить">×</button></div>').join('')+'<button class="btn operational-focus-add" type="button" id="operationalFocusAdd">＋ Добавить фокус</button>';
+ host.querySelectorAll('[data-operational-focus]').forEach(input=>input.addEventListener('change',()=>{
+  const index=Number(input.dataset.operationalFocus);if(!Number.isInteger(index))return;
+  state.operationalDashboard.foci[index]=input.value.trim();save();
+ }));
+ host.querySelectorAll('[data-operational-focus-remove]').forEach(button=>button.addEventListener('click',()=>{
+  state.operationalDashboard.foci.splice(Number(button.dataset.operationalFocus),1);save();renderOperationalFoci();
+ }));
+ document.getElementById('operationalFocusAdd')?.addEventListener('click',()=>{
+  state.operationalDashboard.foci.push('');save();renderOperationalFoci();
+  host.querySelector('[data-operational-focus="'+(foci.length-1)+'"]')?.focus();
+ });
+}
 function renderSmartFocus(){
- if(!smartWeatherRequested){smartWeatherRequested=true;loadLifeWeather()}
+ if(!smartWeatherRequested){smartWeatherRequested=true;loadOperationalWeather();renderOperationalKp()}
  const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
  const dateEl=document.getElementById('smartTodayDate');
- if(dateEl)dateEl.textContent=now.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
+ if(dateEl)dateEl.textContent=new Intl.DateTimeFormat('ru-RU',{timeZone:'Asia/Vladivostok',weekday:'long',day:'numeric',month:'long'}).format(now);
  const moon=lifeMoonInfo(now),moonIcon=document.getElementById('smartMoonIcon'),moonPhase=document.getElementById('smartMoonPhase');
  if(moonIcon)moonIcon.textContent=moon.icon;
  if(moonPhase)moonPhase.textContent=moon.name;
@@ -1185,7 +1229,7 @@ function renderWeekAgenda(){
   const allDay=!!event.allDay||!raw.includes('T');
   const time=allDay?'Весь день':raw.slice(11,16);
   return {event,index,date,dayOffset,time,stamp:date.getTime(),allDay};
- }).filter(Boolean).sort((a,b)=>a.stamp-b.stamp||(a.allDay===b.allDay? a.time.localeCompare(b.time):(a.allDay?-1:1)));
+ }).filter(Boolean).filter(row=>row.dayOffset!==0||row.allDay||row.date.getTime()>=now.getTime()).sort((a,b)=>a.stamp-b.stamp||(a.allDay===b.allDay? a.time.localeCompare(b.time):(a.allDay?-1:1))).slice(0,4);
  if(!rows.length){host.innerHTML='<div class="overview-week-empty">На ближайшие 7 дней событий нет.</div>';return}
  host.innerHTML=rows.map(row=>{
   const label=row.dayOffset===0?'Сегодня':row.dayOffset===1?'Завтра':row.date.toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short'}),relation=taskRelationLabel(row.event);
@@ -1228,6 +1272,7 @@ function renderDashboardSummary(){
 }
 function renderOverview(){
  renderSmartFocus();
+ renderOperationalFoci();
  renderDashboardSummary();
  renderWeekAgenda();
  renderLifeNavigatorSummary();
