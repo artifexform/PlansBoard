@@ -2317,3 +2317,16 @@ main>.content>.page:not(#page-overview){display:none!important}
 .life-area-description{display:block;color:var(--muted);font-size:10px;line-height:1.5;font-weight:400;max-width:760px}
 .life-area-head h3{line-height:1.3}
 @media(max-width:600px){.life-area-description{font-size:10px;line-height:1.45}}
+
+
+/* LIFE WHEEL · expandable criteria list */
+.life-wheel-criteria{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.life-wheel-criteria>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;font-weight:650;color:var(--ink)}
+.life-wheel-criteria>summary::-webkit-details-marker{display:none}
+.life-wheel-criteria>summary::after{content:'＋';color:var(--muted);font-size:16px}
+.life-wheel-criteria[open]>summary::after{content:'−'}
+.life-wheel-criteria-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+.life-wheel-criteria-list article{padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.36);min-width:0}
+.life-wheel-criteria-list b{display:block;font-size:11px;line-height:1.4}
+.life-wheel-criteria-list p{margin:5px 0 0;font-size:10px;line-height:1.55;color:var(--muted)}
+@media(max-width:700px){.life-wheel-criteria-list{grid-template-columns:minmax(0,1fr)}}
