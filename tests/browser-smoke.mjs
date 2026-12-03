@@ -81,7 +81,7 @@ try {
   await page.goto('http://127.0.0.1:4173/diagnostic.html?test=1', { waitUntil: 'domcontentloaded' });
   await page.locator('#diagnosticResult').waitFor({ state: 'visible' });
   await page.waitForFunction(() => document.getElementById('diagnosticResult')?.dataset.status === 'pass', null, { timeout: 15000 });
-  if (!(await page.locator('#diagnosticResult').textContent()).includes('СТАРЫЙ HTML УДАЛЕН!')) throw new Error('Live diagnostic must confirm the new HTML and renderer');
+  if (!(await page.locator('#diagnosticResult').textContent()).includes('КОМПАКТНАЯ ВЕРСИЯ ПОДТВЕРЖДЕНА!')) throw new Error('Live diagnostic must confirm the new HTML and renderer');
 
   if (errors.length) throw new Error('Browser errors: ' + errors.join('\n'));
   console.log('PASS: compact navigation, legacy markup removal, goal grid task/subtask completion, archive/restore data preservation, quick task capture, notes/finance shortcuts, and live deployment diagnostic.');
