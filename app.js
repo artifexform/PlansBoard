@@ -1283,7 +1283,7 @@ function captureLifeWheelSnapshot(){
  else state.wheelHistory.push({date:dateKey,dateLabel,updatedAt:Date.now(),scores,manualScores});
  if(state.wheelHistory.length>180)state.wheelHistory=state.wheelHistory.slice(-180);
 }
-function setLifeAreaScore(id,value){
+function setLifeAreaScore(id,value,refreshAreaCards=true){
  state.wheelScores ||= {};
  state.wheelScores[id]=Math.max(1,Math.min(10,Number(value)||1));
  save();
@@ -1304,7 +1304,8 @@ function setLifeAreaScore(id,value){
   const hint=row.querySelector('.sphere-hint');
   if(hint)hint.textContent=score<=3?'Сфера требует внимания':score<=6?'Есть пространство для улучшений':score<=8?'В целом устраивает':'Сейчас это твоя сильная сторона';
  }
- renderMap();
+ if(refreshAreaCards)renderMap();
+ else renderLifeMapWheel(id);
  renderOverview();
 }
 
@@ -1468,7 +1469,7 @@ function renderMap(){
  host.querySelectorAll('[data-life-wish-remove]').forEach(btn=>btn.onclick=()=>{const i=Number(btn.dataset.lifeWishRemove),w=state.wishes[i];if(!w)return;if(!confirm('Удалить желание «'+w+'»?'))return;state.wishes.splice(i,1);if(state.wishSphereMap)delete state.wishSphereMap[w];delete state.wishPlans[w];save();renderMap();renderOverview()});
  host.querySelectorAll('[data-life-open-wish]').forEach(btn=>btn.onclick=()=>openWishPlan(Number(btn.dataset.lifeOpenWish)));
  host.querySelectorAll('[data-life-area-select]').forEach(el=>{const select=()=>{state.uiSettings.selectedLifeArea=el.dataset.lifeAreaSelect;renderLifeMapWheel(el.dataset.lifeAreaSelect);document.querySelectorAll('.life-area-card').forEach(c=>c.classList.toggle('selected',c.id==='life-area-'+el.dataset.lifeAreaSelect))};el.onclick=select;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select()}}});
- const wheel=document.getElementById('lifeMapWheel');if(wheel)wheel.onclick=e=>{const sector=e.target.closest('[data-life-sector]');if(!sector)return;const area=sector.dataset.lifeSector,point=wheel.createSVGPoint();state.uiSettings.selectedLifeArea=area;point.x=e.clientX;point.y=e.clientY;const local=point.matrixTransform(wheel.getScreenCTM().inverse()),radius=Math.hypot(local.x-280,local.y-280);setLifeAreaScore(area,Math.max(1,Math.min(10,Math.round(radius/174*10))))};
+ const wheel=document.getElementById('lifeMapWheel');if(wheel)wheel.onclick=e=>{const sector=e.target.closest('[data-life-sector]');if(!sector)return;const area=sector.dataset.lifeSector,point=wheel.createSVGPoint();point.x=e.clientX;point.y=e.clientY;const local=point.matrixTransform(wheel.getScreenCTM().inverse()),radius=Math.hypot(local.x-280,local.y-280);setLifeAreaScore(area,Math.max(1,Math.min(10,Math.round(radius/174*10))),false)};
  document.getElementById('addBranch').onclick=()=>openModal('branch');
  renderMindMap();
 }
