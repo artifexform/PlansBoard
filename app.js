@@ -1905,11 +1905,12 @@ function renderGenealogy(){
  if(family){
   const renderPerson=(person,group,index,defaultRole)=>{
    const isString=typeof person==='string';
-   const name=isString?person:String(person.name||'Без имени');
-   const role=!isString&&person.role?person.role:defaultRole;
-   const rawId=!isString&&person.id?String(person.id):`${group}-${index}-${name}`;
+   const baseName=isString?person:String(person.name||'Без имени');
+   const baseRole=!isString&&person.role?person.role:defaultRole;
+   const rawId=!isString&&person.id?String(person.id):`${group}-${index}-${baseName}`;
    const personId=rawId.toLowerCase().replace(/[^a-zа-яё0-9]+/gi,'-').replace(/^-|-$/g,'');
    const details=g.personDetails?.[personId]||{};
+   const name=String(details.fullName||baseName),role=String(details.relationship||baseRole);
    const badge=isString||group==='unconfirmed'||group==='lazarevBranch'
     ? genealogyConfidenceBadge('unconfirmed')
     : genealogyConfidenceBadge(person.confidence);
