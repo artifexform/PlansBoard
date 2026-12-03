@@ -37,7 +37,7 @@ ul{padding-left:22px;margin:20px 0 0}li{margin:8px 0}.note{font-size:14px;color:
    ['HTML запрашивает актуальную версию приложения',html.includes('app.js?v=life-20261203-health-relations2')],
    ['Компактные стили колеса и целей опубликованы',css.includes('LIFE MAP — compact layout')&&css.includes('.life-area-goal-tasks{max-height:190px;overflow-y:auto')],
    ['Рендер целей присутствует',html.includes('id="mindMapBranches"')&&app.includes('function renderMindMap(){')],
-   ['Service Worker обновлён',sw.includes("const CACHE_NAME = 'life-os-v1009'")&&sw.includes('life-20261203-health-relations2')],
+   ['Service Worker обновлён',sw.includes("const CACHE_NAME = 'life-os-v1013'")&&sw.includes('life-20261203-health-relations2')],
    ['Браузер запускает обновление Service Worker',html.includes("navigator.serviceWorker.register('./sw.js?v=life-20261203-health-relations2'")&&html.includes('registration.update()')
   ];
   const passed=checks.every(item=>item[1]);
