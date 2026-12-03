@@ -895,7 +895,7 @@ async function renderDailyContext() {
 
  const renderId = ++dailyContextRenderId;
  const signals = [];
- let weatherDataAvailable = false;
+ let weatherDataAvailable = false,currentCloudCover=null,currentPressureValue=null;
 
  // E · Дневник: три последние записи с тяжёлыми эмоциональными отметками.
  if (hasDailyContextMoodSignal()) {
@@ -938,6 +938,9 @@ async function renderDailyContext() {
    const pressures = Array.isArray(hourly.pressure_msl) ? hourly.pressure_msl : [];
    const currentPressure = dailyContextNumber(pressures[currentIndex]);
    const previousPressure = dailyContextNumber(pressures[currentIndex - 24]);
+   currentPressureValue=currentPressure;
+   if(currentPressure!==null&&currentPressure<1010)signals.push({priority:2,tone:'risk',icon:'🌡',title:'Давление ниже 1010 гПа',text:`Сейчас около ${currentPressure.toFixed(0)} гПа. Само значение не предсказывает твоё состояние, но если ты замечаешь чувствительность к погоде, учти это при планировании.`,action:'Сделай план мягче: короткие паузы и без необязательной перегрузки.'});
+   else if(currentPressure!==null&&currentPressure>1020)signals.push({priority:2,tone:'neutral',icon:'🌡',title:'Давление выше 1020 гПа',text:`Сейчас около ${currentPressure.toFixed(0)} гПа. Это погодный показатель, а не оценка здоровья.`,action:'Сохрани обычный режим; ориентируйся на реальные симптомы и самочувствие, а не только на число.'});
 
    if (currentPressure !== null && previousPressure !== null) {
     const pressureChange = Math.abs(currentPressure - previousPressure);
@@ -966,6 +969,7 @@ async function renderDailyContext() {
    const cloudValues = Array.isArray(hourly.cloud_cover) ? hourly.cloud_cover : [];
    const humidity = dailyContextNumber(humidityValues[currentIndex]);
    const cloudCover = dailyContextNumber(cloudValues[currentIndex]);
+   currentCloudCover=cloudCover;
    if ([currentPressure, wind, humidity, cloudCover].some(value => value !== null)) weatherDataAvailable = true;
    if (humidity !== null && cloudCover !== null && humidity > 85 && cloudCover >= 75) {
     signals.push({
@@ -1026,7 +1030,7 @@ async function renderDailyContext() {
    </div>`;
  } else {
   signalsHost.innerHTML = visibleSignals.map(signal => `
-   <article class="daily-context-signal">
+   <article class="daily-context-signal ${esc(signal.tone||'neutral')}">
     <div class="daily-context-signal-icon" aria-hidden="true">${signal.icon}</div>
     <div class="daily-context-signal-content">
      <b>${esc(signal.title)}</b>
@@ -1036,12 +1040,27 @@ async function renderDailyContext() {
    </article>`).join('');
  }
 
- // Используем существующий расчёт фазы Луны в проекте.
- const moon = lifeMoonInfo(new Date());
- astroHost.innerHTML = `
-  <b>🌙 Луна: ${esc(moon.name)}.</b>
-  <p>Понаблюдай за своим уровнем энергии в течение дня и запиши в дневник, если заметишь изменения.</p>
-  <p class="muted small">Это контекст для рефлексии, а не причина твоего состояния.</p>`;
+ // Фаза Луны и день недели — условные планировочные подсказки, не прогноз влияния на организм.
+ const now=new Date(),moon=lifeMoonInfo(now),weekday=now.getDay(),month=now.getMonth();
+ const phaseAdvice=moon.name==='Полнолуние'
+  ?{tone:'risk',title:'Полнолуние · пауза перед ответом',text:'Если сегодня замечаешь повышенную реактивность, не отвечай сразу на эмоциональное сообщение.',action:'Сделай паузу, перечитай факты и ответь позже.'}
+  :moon.name==='Убывающая Луна'||moon.name==='Последняя четверть'||moon.name==='Старая Луна'
+   ?{tone:'ok',title:'Убывающая Луна · завершение',text:'Планировочная подсказка на сегодня — закрыть один незавершённый вопрос.',action:'Выбери одно дело, которое можно довести до конца.'}
+   :moon.name==='Новолуние'
+    ?{tone:'neutral',title:'Новолуние · постановка целей',text:'Можно использовать день как условную точку обновления планов.',action:'Запиши 1–3 цели и самый первый небольшой шаг.'}
+    :moon.name==='Растущая Луна'||moon.name==='Молодая Луна'||moon.name==='Первая четверть'
+     ?{tone:'ok',title:'Растущая Луна · начать',text:'Планировочная подсказка — перейти от намерения к небольшому действию.',action:'Начни с шага на 10–15 минут.'}
+     :{tone:'neutral',title:'Лунная фаза · наблюдение',text:'Фаза Луны не определяет твой настрой или решения.',action:'Используй её только как напоминание проверить своё состояние.'};
+ const weekdayAdvice=weekday===2
+  ?{tone:'ok',title:'Вторник · фокус-блок',text:'Не гарантированный пик продуктивности, а удобный повод выделить время на сложную задачу.',action:'Поставь один 25–45-минутный блок на важную умственную работу.'}
+  :weekday===5
+   ?{tone:'risk',title:'Пятница · проверь накопленную усталость',text:'К концу рабочей недели усталость может накапливаться; оцени её по факту.',action:'Сократи необязательные задачи и оставь короткий план на следующую неделю.'}
+   :{tone:'neutral',title:'План дня',text:'Эмоции возможны — опирайся на факты.',action:'Сначала проверь данные и обстоятельства, затем принимай решение.'};
+ const winter=(month>=10||month<=1),cloudyWinter=winter&&currentCloudCover!==null&&currentCloudCover>=75;
+ const advice=[phaseAdvice,weekdayAdvice,{tone:'neutral',title:'Опора на факты',text:'Эмоции возможны — опирайся на факты.',action:'Назови чувство, проверь факты и только затем выбирай действие.'}];
+ if(cloudyWinter)advice.unshift({tone:'risk',title:'Зима и высокая облачность',text:'В зимний период при пасмурной погоде дневного света может быть меньше. Если замечаешь сезонное снижение настроения, отслеживай его по дневнику; погодные данные не позволяют выводить генетическую причину.',action:'По возможности выйди на дневной свет, сохрани привычный режим сна и отметь настроение. При устойчивом ухудшении обсуди его со специалистом.'});
+ if(currentPressureValue!==null&&currentPressureValue<1010)advice.unshift({tone:'risk',title:'Погодная заметка · низкое давление',text:'Показатель ниже 1010 гПа — не медицинский прогноз и не диагноз.',action:'Если лично замечаешь реакцию на погоду, планируй день с запасом и делай паузы.'});
+ astroHost.innerHTML = advice.map(item=>`<article class="daily-context-signal daily-context-advice ${esc(item.tone)}"><div class="daily-context-signal-content"><b>${esc(item.title)}</b><div class="muted">${esc(item.text)}</div><div class="daily-context-signal-action">${esc(item.action)}</div></div></article>`).join('')+`<p class="muted small">🌙 Фаза Луны и день недели — условные личные ориентиры для планирования, не доказанные причины самочувствия или продуктивности. Давление и облачность не определяют настроение и не позволяют делать выводы о генетике.</p>`;
 }
 
 function localDateKey(date){const d=new Date(date);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
