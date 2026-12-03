@@ -1335,7 +1335,7 @@ function lifeNavSave(form){
  if(!answer){toast('Сначала запиши ответ');return}
  state.lifeNavigator.answers[i]=answer;state.lifeNavigator.answerTypes[i]=type;
  lifeNavHistoryRecord(i,answer,type,[]);
- if(save()){renderLifeNavigator();toast('Ответ сохранён')}
+ if(save()){lifeNavQuestion=-1;document.querySelector('#lifeNavigator details:not(.life-navigator-history)')?.removeAttribute('open');renderLifeNavigator();toast('Ответ сохранён')}
 }
 function lifeNavCreate(form){
  lifeNavEnsure();const i=+form.dataset.navAnswer,answer=form.elements.answer.value.trim(),quadrant=form.elements.quadrant.value;
@@ -1355,7 +1355,7 @@ function lifeNavCreate(form){
  entry.taskRefs=[...new Set([...(entry.taskRefs||[]),...refs])];
  state.lifeNavigator.answers[i]=answer;state.lifeNavigator.answerTypes[i]='task';
  if(!save()){state.quickTasks=state.quickTasks.filter(t=>!added.includes(t));return}
- lifeNavQuestion=-1;lifeNavQuadrant=quadrant;renderLifeNavigator();renderTasks();renderSmartFocus();toast(added.length+' новых задач добавлено; совпадающие связаны с ответом');
+ lifeNavQuestion=-1;lifeNavQuadrant=quadrant;document.querySelector('#lifeNavigator details:not(.life-navigator-history)')?.removeAttribute('open');renderLifeNavigator();renderTasks();renderSmartFocus();toast(added.length+' новых задач добавлено; совпадающие связаны с ответом');
 }
 function bindLifeNavigator(){
  if(!document.getElementById('lifeNavigator'))return;
