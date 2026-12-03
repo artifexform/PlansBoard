@@ -64,14 +64,12 @@ try {
   await goalCard.waitFor({ state: 'visible' });
 
   await page.evaluate(() => window.goto('overview'));
-  const quickTaskTitle = 'Проверка быстрой задачи';
-  const promptEvent = page.waitForEvent('dialog');
-  const quickAddClick = page.locator('#quickAdd').click();
-  const prompt = await promptEvent;
-  if (prompt.type() !== 'prompt') throw new Error('Quick add must request a task title');
-  await prompt.accept(quickTaskTitle);
-  await quickAddClick;
-  await page.waitForFunction(title => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').quickTasks?.some(task => task.title === title), quickTaskTitle);
+  const quickNoteText = 'Проверка быстрой заметки';
+  await page.locator('#quickAdd').click();
+  await page.locator('#headerNotesDialog[open]').waitFor({ state: 'visible' });
+  await page.locator('#headerQuickNoteText').fill(quickNoteText);
+  await page.locator('#headerQuickNoteForm button[type="submit"]').click();
+  await page.waitForFunction(text => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').notes?.some(note => note.text === text), quickNoteText);
 
   await page.locator('#headerNotesBtn').click();
   await page.locator('#page-journal').waitFor({ state: 'visible' });
