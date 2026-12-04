@@ -3593,3 +3593,8 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
 #financeOperationDialogClose{position:static!important;top:auto!important;right:auto!important;margin:0!important;display:grid!important;place-items:center!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;z-index:10003!important;flex:0 0 36px!important;min-width:36px!important;width:36px!important;height:36px!important}
 .finance-operation-dialog-card>.card-title{display:flex!important;align-items:center!important;justify-content:flex-start!important;padding-right:0!important;position:static!important;min-height:0!important}
 .finance-operation-dialog-card>.card-title h3{margin:0!important;min-width:0}
+
+/* Keep the finance modal and its close control at a stable viewport position */
+#financeOperationDialog{position:fixed!important;top:5vh!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translateX(-50%)!important;margin:0!important}
+#financeOperationDialogClose{position:fixed!important;top:calc(5vh + 14px)!important;right:max(24px,calc((100vw - 820px)/2 + 18px))!important;margin:0!important;display:grid!important;place-items:center!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;z-index:2147483000!important;flex:0 0 36px!important;min-width:36px!important;width:36px!important;height:36px!important}
+.finance-operation-dialog-close-row{position:static!important;min-height:48px!important}
