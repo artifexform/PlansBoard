@@ -2522,3 +2522,28 @@ main>.content>.page:not(#page-overview){display:none!important}
  #page-overview>.operational-foci-card,
  #page-overview>.overview-week-card{height:auto!important;min-height:0!important}
 }
+
+
+/* Daily context opens from the moon control; keep the overview uncluttered */
+.smart-moon-trigger{appearance:none;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:12px;padding:5px 7px;margin:-5px -7px;transition:background .15s,box-shadow .15s}
+.smart-moon-trigger:hover,.smart-moon-trigger:focus-visible{background:rgba(185,158,111,.12);outline:1px solid rgba(185,158,111,.35)}
+.smart-moon-trigger-copy{display:block;min-width:0}
+.daily-context-dialog{border:0;padding:0;background:transparent;width:min(760px,calc(100vw - 28px));max-width:760px;max-height:min(86vh,900px);overflow:visible}
+.daily-context-dialog::backdrop{background:rgba(38,32,31,.38);backdrop-filter:blur(3px)}
+.daily-context-dialog[open]{display:block}
+.daily-context-dialog .daily-context-card{margin:0;padding:clamp(16px,3vw,26px);max-height:86vh;overflow:auto;border:1px solid var(--line,#e6d6cc);border-radius:22px;background:var(--panel,#fffaf6);box-shadow:0 20px 70px rgba(48,34,29,.18)}
+.daily-context-dialog .card-title{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:16px}
+.daily-context-dialog .card-title h3{margin:3px 0 4px;font-size:clamp(20px,3vw,26px)}
+.daily-context-dialog-head-actions{display:flex;align-items:center;gap:10px}
+.daily-context-close{width:32px;height:32px;flex:0 0 32px;border:1px solid var(--line,#e6d6cc);border-radius:50%;background:transparent;color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
+.daily-context-dialog .daily-context-signals{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.daily-context-dialog .daily-context-signal{padding:14px 16px}
+.daily-context-dialog .daily-context-signal:first-child{grid-column:1/-1}
+.daily-context-dialog .daily-context-astro-content{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.daily-context-dialog .daily-context-advice{margin:0;padding:14px 16px}
+.daily-context-dialog .daily-context-astro-content>p{grid-column:1/-1;margin:0;padding:2px 3px;font-size:11px;line-height:1.55}
+@media(max-width:600px){
+ .daily-context-dialog .daily-context-signals,.daily-context-dialog .daily-context-astro-content{grid-template-columns:minmax(0,1fr)}
+ .daily-context-dialog .daily-context-signal:first-child{grid-column:auto}
+ .daily-context-dialog-head-actions>.muted{display:none}
+}
