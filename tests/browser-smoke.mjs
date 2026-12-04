@@ -45,7 +45,7 @@ try {
   await page.locator('#financeHistory .finance-annual-summary').waitFor({ state: 'visible' });
   const annualHeaders = await page.locator('#financeHistory > .finance-year-table-wrap > table.finance-annual-summary > thead th').allTextContents();
   if (annualHeaders.join('|')!=='Год|Доходы / расходы|Остаток') throw new Error('Annual finance table must show year, income, expense, balance: '+annualHeaders.join('|'));
-  const firstAnnualYear=await page.locator('#financeHistory [data-finance-annual-toggle] .finance-year-label').first().textContent();
+  const firstAnnualYear=await page.locator('#financeHistory [data-finance-annual-toggle] .finance-year-toggle').first().evaluate(button=>button.childNodes[0]?.textContent?.trim());
   if (firstAnnualYear!==String(new Date().getFullYear())) throw new Error('Current year must be the first annual finance row: '+firstAnnualYear);
   const annualRow=page.locator('#financeHistory [data-finance-annual-toggle]').first();
   await annualRow.locator('[data-finance-year-toggle]').click();
