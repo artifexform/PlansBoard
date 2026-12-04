@@ -57,7 +57,7 @@ try {
   await page.locator('#headerExpenseDialog button[data-close-header-dialog]').click().catch(()=>{});
   await page.locator('#headerTurningPointsBtn').click();
   await page.locator('#turningPointsDialog[open]').waitFor({ state: 'visible' });
-  await page.locator('[data-turning-open="turning-point-dima"]').click();
+  await page.locator('#turningPointsGrid [data-turning-open="turning-point-dima"]').click();
   const turningAnswer='Этот опыт изменил мои критерии выбора.';
   await page.locator('#turningPointsQuestionList [data-turning-answer="9"]').fill(turningAnswer);
   await page.locator('#turningPointsSaveBtn').click();
@@ -65,6 +65,11 @@ try {
   await page.locator('#turningPointsDialog [data-turning-close]').click();
   await page.locator('#turningPointsDialog').waitFor({state:'hidden'});
 
+  const desktopClockMatch = await page.evaluate(() => { const pair=document.querySelector('.header-clock-pair'),button=document.querySelector('.top-actions>.btn');return {clock:pair?.getBoundingClientRect().height,button:button?.getBoundingClientRect().height}; });
+  if (!desktopClockMatch.clock || Math.abs(desktopClockMatch.clock-desktopClockMatch.button)>1) throw new Error('Desktop world-clock pair must match action-button height: '+JSON.stringify(desktopClockMatch));
+  await page.setViewportSize({ width: 900, height: 900 });
+  const tabletHeaderCheck = await page.evaluate(() => ({ pageWidth:document.documentElement.scrollWidth, viewport:window.innerWidth, actions:document.querySelector('.top-actions')?.getBoundingClientRect().width, actionsScroll:document.querySelector('.top-actions')?.scrollWidth }));
+  if (tabletHeaderCheck.pageWidth>tabletHeaderCheck.viewport+1 || tabletHeaderCheck.actionsScroll<=tabletHeaderCheck.actions) throw new Error('Tablet header should scroll its actions without page overflow: '+JSON.stringify(tabletHeaderCheck));
   await page.setViewportSize({ width: 390, height: 844 });
   await page.evaluate(() => window.scrollTo(0, 220));
   await page.waitForFunction(() => document.querySelector('.topbar')?.classList.contains('is-scrolled-compact'));
