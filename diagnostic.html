@@ -23,7 +23,7 @@ ul{padding-left:22px;margin:20px 0 0}li{margin:8px 0}.note{font-size:14px;color:
 (async()=>{
  const result=document.getElementById('diagnosticResult'),list=document.getElementById('diagnosticChecks');
  try{
-  const stamp=Date.now(),version='life-dashboard-matrix-chart-v8-20261204';
+  const stamp=Date.now(),version='life-dashboard-matrix-chart-v9-20261204';
   const [hr,cr,ar,sr]=await Promise.all([
    fetch('./index.html?diagnostic_check='+stamp,{cache:'no-store'}),
    fetch('./style.css?v='+version+'&diagnostic_check='+stamp,{cache:'no-store'}),
@@ -44,7 +44,7 @@ ul{padding-left:22px;margin:20px 0 0}li{margin:8px 0}.note{font-size:14px;color:
  ['Кнопка «Новая операция» открывает существующую форму в диалоговом окне',html.includes('id=\"financeOperationDialog\"')&&html.includes('id=\"financeOperationDialogClose\"')&&app.includes('dialog.showModal()')&&app.includes('financeOperationDialog')&&css.includes('.finance-operation-dialog::backdrop')],
  ['Годовая финансовая таблица раскрывает помесячную детализацию',html.includes('finance-annual-overview-card')&&html.includes('id=\"financeHistory\"')&&app.includes('function bindFinanceAnnualRows(host)')&&app.includes('data-finance-annual-toggle')&&css.includes('.finance-annual-summary tbody .finance-annual-row')],
    ['Навигатор и задачи присутствуют',html.includes('id="lifeNavigator"')&&app.includes('function renderTasks()')],
-   ['Service Worker обновлён и использует новый кэш',sw.includes("const CACHE_NAME = 'life-os-v1085'")&&sw.includes(version)&&html.includes("registration.update()")]
+   ['Service Worker обновлён и использует новый кэш',sw.includes("const CACHE_NAME = 'life-os-v1086'")&&sw.includes(version)&&html.includes("registration.update()")]
   ];
   const passed=checks.every(x=>x[1]);
   result.dataset.status=passed?'pass':'fail';
