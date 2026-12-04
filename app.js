@@ -1254,7 +1254,7 @@ function initLifeDragSort(container,selector,keyOf,onOrder){
 if(!window.__overviewAllTasksBound){window.__overviewAllTasksBound=true;document.addEventListener('click',event=>{if(!event.target.closest('[data-open-all-tasks]'))return;taskHubSelectedRef='';taskHubFilter='active';goto('tasks');renderTasks();});}
 if(!window.__overviewTaskPlusBound){window.__overviewTaskPlusBound=true;document.addEventListener('click',event=>{const button=event.target.closest('[data-open-task-create]');if(!button)return;taskHubSelectedRef='';taskHubFilter='active';goto('tasks');renderTasks();requestAnimationFrame(()=>{const input=document.getElementById('taskHubInput');input?.focus();input?.scrollIntoView({behavior:'smooth',block:'center'});});});}
 if(!window.__smartFocusAddTaskBound){window.__smartFocusAddTaskBound=true;document.addEventListener('click',event=>{
- if(!event.target.closest('#smartFocusAddTask'))return;
+ if(!event.target.closest('#smartFocusAddTask,#focusDayAddTask'))return;
  openModal('quickTask');
  requestAnimationFrame(()=>document.getElementById('modalName')?.focus());
 });}
