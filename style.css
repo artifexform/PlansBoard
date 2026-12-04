@@ -2831,3 +2831,16 @@ main>.content>.page:not(#page-overview){display:none!important}
 .smart-focus-list{gap:7px}
 .smart-focus-item{padding:10px 12px}
 .operational-foci-card .card-title .muted{max-width:13rem;text-align:right}
+
+/* Calm mode stays small and visually quiet */
+.calm-mode-dialog{width:min(440px,calc(100vw - 28px));max-width:440px;padding:0;border:1px solid var(--line);border-radius:20px;background:var(--paper);color:var(--ink);box-shadow:var(--shadow)}
+.calm-mode-dialog::backdrop{background:#38343b55;backdrop-filter:blur(3px)}
+.calm-mode-content{position:relative;padding:26px;display:grid;gap:12px}
+.calm-mode-close{position:absolute;right:12px;top:10px;border:0;background:transparent;color:var(--muted);font-size:24px;width:32px;height:32px}
+.calm-mode-content h2{margin:0;font:600 24px 'Playfair Display',serif}
+.calm-mode-content p{margin:0;line-height:1.6;color:var(--muted)}
+.calm-mode-choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.calm-mode-result{display:grid;gap:12px;margin-top:4px}
+.calm-mode-result h3{margin:0;font-size:16px}
+.calm-mode-action{width:100%;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);color:var(--ink)}
+@media(max-width:520px){.calm-mode-content{padding:22px 18px}.calm-mode-choices{display:grid}.calm-mode-choices .btn{width:100%}}
