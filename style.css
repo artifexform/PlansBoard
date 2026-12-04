@@ -3552,3 +3552,18 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
 #financeOperationDialog{position:fixed!important}
 #financeOperationDialogClose{position:sticky!important;top:8px!important;margin:8px 8px -36px auto!important;display:grid!important;place-items:center!important;visibility:visible!important;opacity:1!important;z-index:10001!important;flex:0 0 36px!important;min-width:36px!important;width:36px!important;height:36px!important}
 .finance-operation-dialog-card>.card-title{padding-right:42px}
+
+/* Dashboard life wheel: use the whole card for the 1–10 bar chart */
+.dashboard-wheel-diary-content{display:block!important;width:100%;min-width:0}
+.dashboard-wheel-link{width:100%!important;max-width:none!important}
+#dashboardLifeWheel{width:100%!important;height:auto!important;max-height:none!important;max-width:none!important}
+.life-navigator-launch{display:grid;gap:10px;width:100%;padding:0}
+.dashboard-life-nav-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:0;border:0;background:transparent;color:var(--ink);text-align:left;cursor:pointer}
+.dashboard-life-nav-heading strong{display:block;font:600 19px 'Playfair Display',serif;margin-top:3px}
+.life-navigator-launch-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.life-navigator-launch-grid .life-nav-quadrant{border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0}
+.life-navigator-launch-grid .life-nav-quadrant-toggle{padding:9px 10px;font-size:10px}
+.life-navigator-launch-grid .life-nav-quadrant-tasks{display:none}
+.life-navigator-launch-hint{font-size:10px;color:var(--muted)}
+.life-navigator-dialog .life-navigator-title-toggle{padding:0;border:0;background:transparent;color:var(--ink);font:600 24px 'Playfair Display',serif;text-align:left;cursor:pointer}
+.life-navigator-dialog .life-navigator-title-toggle:focus-visible{outline:2px solid #b77e83;outline-offset:4px;border-radius:4px}
