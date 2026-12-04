@@ -3567,3 +3567,8 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
 .life-navigator-launch-hint{font-size:10px;color:var(--muted)}
 .life-navigator-dialog .life-navigator-title-toggle{padding:0;border:0;background:transparent;color:var(--ink);font:600 24px 'Playfair Display',serif;text-align:left;cursor:pointer}
 .life-navigator-dialog .life-navigator-title-toggle:focus-visible{outline:2px solid #b77e83;outline-offset:4px;border-radius:4px}
+
+/* Finance modal close action stays in the visible title row */
+#financeOperationDialogClose{position:static!important;top:auto!important;margin:0!important;display:grid!important;place-items:center!important;visibility:visible!important;opacity:1!important;z-index:2!important;align-self:center!important;flex:0 0 36px!important;min-width:36px!important;width:36px!important;height:36px!important}
+.finance-operation-dialog-card>.card-title{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-right:0!important}
+.finance-operation-dialog-card>.card-title h3{margin:0;min-width:0}
