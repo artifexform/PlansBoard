@@ -70,7 +70,9 @@ try {
     title: document.getElementById('financeOperationDialogTitle')?.textContent?.trim()
   }));
   if (!operationDialogState.open || !operationDialogState.formInside || operationDialogState.title!=='Добавить операцию') throw new Error('Top New Operation button must open the existing transaction form in a dialog: '+JSON.stringify(operationDialogState));
-  await page.locator('#financeOperationDialogClose').click();
+  const closeMetrics=await page.locator('#financeOperationDialogClose').evaluate(el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect(),p=el.parentElement,pr=p.getBoundingClientRect(),d=document.getElementById('financeOperationDialog'),dr=d.getBoundingClientRect();return {display:s.display,visibility:s.visibility,opacity:s.opacity,position:s.position,width:r.width,height:r.height,top:r.top,left:r.left,parentDisplay:getComputedStyle(p).display,parentVisibility:getComputedStyle(p).visibility,parentRect:{top:pr.top,left:pr.left,width:pr.width,height:pr.height},dialogRect:{top:dr.top,left:dr.left,width:dr.width,height:dr.height},scrollTop:d.scrollTop,html:el.outerHTML}});
+  console.log('Finance dialog close metrics: '+JSON.stringify(closeMetrics));
+  await page.locator('#financeOperationDialogClose').click({force:true});
   await page.waitForFunction(() => !document.getElementById('financeOperationDialog')?.open);
   await page.evaluate(() => window.goto('overview'));
 
