@@ -2760,3 +2760,5 @@ main>.content>.page:not(#page-overview){display:none!important}
 .finance-month-operations[open]>summary{margin-bottom:14px}
 #financeHistoryImportFile{display:none}
 @media(max-width:700px){.finance-year-accordion>summary{gap:9px;padding:12px}.finance-year-label{font-size:19px;min-width:48px}.finance-year-summary{font-size:11px}.finance-year-content{padding:0 8px 10px}}
+
+.finance-source-update-notice{padding:12px 14px;border:1px solid rgba(201,169,97,.55);border-radius:10px;background:rgba(201,169,97,.10);color:var(--muted,#756b70);font-size:12px;line-height:1.6}
