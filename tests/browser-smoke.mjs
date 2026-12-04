@@ -34,6 +34,12 @@ try {
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
   await page.locator('#page-overview').waitFor({ state: 'visible' });
   await page.waitForFunction(() => window.lifeSpaceActions?.setGoalArchived && document.getElementById('mindMapBranches'));
+  await page.waitForFunction(() => [...document.querySelectorAll('.life-space-voice-mic')].some(button => button._voiceField?.id === 'taskHubInput'));
+  const voiceFieldAudit = await page.evaluate(() => ({
+    taskMicCount: [...document.querySelectorAll('.life-space-voice-mic')].filter(button => button._voiceField?.id === 'taskHubInput').length,
+    duplicateMicCount: [...document.querySelectorAll('.life-space-voice-mic')].filter(button => ['noteInput','headerQuickNoteText'].includes(button._voiceField?.id)).length
+  }));
+  if (voiceFieldAudit.taskMicCount !== 1 || voiceFieldAudit.duplicateMicCount !== 0) throw new Error('Voice input controls must provide one mic per ordinary text field and avoid duplicate controls: '+JSON.stringify(voiceFieldAudit));
   // The Life Navigator is intentionally a modal workspace, not a permanently visible dashboard section.
   await page.locator('#lifeNavigatorOpen').click();
   await page.locator('#lifeNavigatorDialog[open]').waitFor({ state: 'visible' });
