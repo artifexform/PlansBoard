@@ -2146,19 +2146,36 @@ function renderFinanceSourceHistory(){
  const host=document.getElementById('financeHistory');if(!host)return;
  const source=state.financeConfig?.sourceHistory;
  if(!source||!Array.isArray(source.years)||!Array.isArray(source.expense)||!Array.isArray(source.income)||!source.summary){
-  host.innerHTML='<tr><td colspan="6" class="muted finance-source-empty">История ещё не загружена в этот браузер. Нажми «Импортировать историю» и выбери JSON-файл из исходного учёта.</td></tr>';
+  host.innerHTML='<div class="muted finance-source-empty">История ещё не загружена в этот браузер. Нажми «Импортировать историю» и выбери JSON из исходного Excel.</div>';
   return;
  }
- const years=source.years;
- const categoryRows=(kind,items)=>'<tr class="finance-source-group"><th colspan="6">'+kind+'</th></tr>'+items.map((item,index)=>{
-  const id=kind==='Расходы'?'expense':'income',values=item.values||[],note=item.note||'';
-  return '<tr class="finance-source-category" data-source-cat="'+id+'-'+index+'"><th scope="row"><button type="button" class="finance-source-category-button" aria-expanded="false" data-source-toggle="'+id+'-'+index+'">'+esc(item.category)+'<span class="finance-source-chevron">›</span></button></th>'+years.map((_,yearIndex)=>'<td>'+ (Number(values[yearIndex])===0?'—':financeSourceRub(values[yearIndex]))+'</td>').join('')+'</tr><tr class="finance-source-note-row" data-source-note="'+id+'-'+index+'" hidden><td colspan="6"><div class="finance-source-note">'+(note?esc(note).replace(/\\n/g,'<br>'):'В исходной таблице комментария к этой категории нет.')+'</div></td></tr>';
+ const years=source.years,monthlyByYear=source.monthlyByYear||{};
+ const fmt=value=>Number(value)===0?'—':financeSourceRub(value);
+ const noteRow=(id,note,colspan)=>'<tr class="finance-source-note-row" data-source-note="'+id+'" hidden><td colspan="'+colspan+'"><div class="finance-source-note">'+(note?esc(note).replace(/\n/g,'<br>'):'В исходной таблице комментария или уточнения к этой категории нет.')+'</div></td></tr>';
+ const categoryRows=(kind,items,yearIndex,monthly=false)=>{
+  const prefix=kind==='Расходы'?'expense':'income';
+  return '<tr class="finance-source-group"><th colspan="'+(monthly?((monthlyByYear[years[yearIndex]]?.months||[]).length+2):2)+'">'+kind+'</th></tr>'+items.map((item,index)=>{
+   const id=prefix+'-'+years[yearIndex]+'-'+index,values=item.values||[],amount=monthly?item.total:values[yearIndex];
+   const cells=monthly?(monthlyByYear[years[yearIndex]].months||[]).map((_,monthIndex)=>'<td>'+fmt(values[monthIndex]||0)+'</td>').join(''):'';
+   return '<tr class="finance-source-category" data-source-cat="'+id+'"><th scope="row"><button type="button" class="finance-source-category-button" aria-expanded="false" data-source-toggle="'+id+'">'+esc(item.category)+'<span class="finance-source-chevron">›</span></button></th>'+(monthly?cells:'')+'<td class="finance-source-value">'+fmt(amount||0)+'</td></tr>'+noteRow(id,item.note||'',monthly?((monthlyByYear[years[yearIndex]]?.months||[]).length+2):2);
+  }).join('');
+ };
+ const annualTable=(yearIndex,kind,items)=>'<div class="finance-year-table-wrap"><table class="data-table finance-source-history finance-source-annual"><thead><tr><th>Категория</th><th>Итого за '+years[yearIndex]+'</th></tr></thead><tbody>'+categoryRows(kind,items,yearIndex,false)+'<tr class="finance-source-total '+(kind==='Расходы'?'expense-total':'income-total')+'"><th>Итого '+kind.toLowerCase()+'</th><td><b>'+financeSourceRub(source.summary[kind==='Расходы'?'expense':'income'][yearIndex])+'</b></td></tr></tbody></table></div>';
+ const monthlyTable=(yearIndex,data)=> {
+  const header='<thead><tr><th>Категория</th>'+(data.months||[]).map(label=>'<th>'+esc(label)+'</th>').join('')+'<th>Итого</th></tr></thead>';
+  const totalRow=(label,values,total,cls)=>'<tr class="finance-source-total '+cls+'"><th>'+label+'</th>'+(data.months||[]).map((_,i)=>'<td>'+fmt(values?.[i]||0)+'</td>').join('')+'<td><b>'+financeSourceRub(total||0)+'</b></td></tr>';
+  const body=categoryRows('Расходы',data.expense||[],yearIndex,true)+totalRow('Итого расходов',data.expenseTotals,data.expenseTotal,'expense-total')+categoryRows('Доходы',data.income||[],yearIndex,true)+totalRow('Итого доходов',data.incomeTotals,data.incomeTotal,'income-total')+totalRow('Остатки месяца',data.monthlyBalance,data.monthlyBalance?.reduce((a,b)=>a+(Number(b)||0),0),'closing-total');
+  return '<div class="finance-year-table-wrap"><table class="data-table finance-source-history finance-source-monthly">'+header+'<tbody>'+body+'</tbody></table></div>';
+ };
+ host.innerHTML=years.map((year,yearIndex)=>{
+  const detail=monthlyByYear[String(year)],income=detail?.incomeTotal??source.summary.income[yearIndex],expense=detail?.expenseTotal??source.summary.expense[yearIndex];
+  const info='Доходы '+financeSourceRub(income)+' · Расходы '+financeSourceRub(expense);
+  const contents=detail?monthlyTable(yearIndex,detail):annualTable(yearIndex,'Расходы',source.expense)+annualTable(yearIndex,'Доходы',source.income)+'<div class="finance-year-balance"><span>Остаток на начало года</span><b>'+financeSourceRub(source.summary.opening[yearIndex])+'</b><span>Остаток на конец года</span><b>'+financeSourceRub(source.summary.closing[yearIndex])+'</b></div>';
+  return '<details class="finance-year-accordion"><summary><span class="finance-year-label">'+year+'</span><span class="finance-year-summary">'+info+'</span><span class="finance-year-chevron">⌄</span></summary><div class="finance-year-content">'+contents+'</div></details>';
  }).join('');
- const totalRow=(label,values,cls='')=>'<tr class="finance-source-total '+cls+'"><th>'+label+'</th>'+years.map((_,i)=>'<td><b>'+financeSourceRub(values[i])+'</b></td>').join('')+'</tr>';
- host.innerHTML=categoryRows('Расходы',source.expense)+totalRow('Итого расходов',source.summary.expense,'expense-total')+categoryRows('Доходы',source.income)+totalRow('Итого доходов',source.summary.income,'income-total')+totalRow('Остаток на начало года',source.summary.opening)+totalRow('Остаток на конец года',source.summary.closing,'closing-total');
  host.querySelectorAll('[data-source-toggle]').forEach(button=>button.addEventListener('click',()=>{
   const id=button.dataset.sourceToggle,row=host.querySelector('[data-source-note="'+id+'"]'),open=button.getAttribute('aria-expanded')==='true';
-  button.setAttribute('aria-expanded',String(!open));row.hidden=open;button.querySelector('.finance-source-chevron').textContent=open?'›':'⌄';
+  button.setAttribute('aria-expanded',String(!open));if(row)row.hidden=open;button.querySelector('.finance-source-chevron').textContent=open?'›':'⌄';
  }));
 }
 async function importFinanceSourceHistory(file){
@@ -2166,7 +2183,8 @@ async function importFinanceSourceHistory(file){
  const validYears=Array.isArray(source.years)&&source.years.length===5&&source.years.every((year,index)=>Number(year)===2021+index);
  const validRows=items=>Array.isArray(items)&&items.every(item=>typeof item.category==='string'&&Array.isArray(item.values)&&item.values.length===5&&item.values.every(value=>Number.isFinite(Number(value))));
  const validSummary=source.summary&&['opening','income','expense','closing'].every(key=>Array.isArray(source.summary[key])&&source.summary[key].length===5&&source.summary[key].every(value=>Number.isFinite(Number(value))));
- if(!validYears||!validRows(source.expense)||!validRows(source.income)||!validSummary)throw new Error('Файл не похож на историю финансов 2021–2025');
+ const validMonthly=!source.monthlyByYear||Object.entries(source.monthlyByYear).every(([year,data])=>/^\d{4}$/.test(year)&&Array.isArray(data.months)&&Array.isArray(data.expense)&&Array.isArray(data.income));
+ if(!validYears||!validRows(source.expense)||!validRows(source.income)||!validSummary||!validMonthly)throw new Error('Файл не похож на историю финансов 2021–2025');
  state.financeConfig ||= {};
  state.financeConfig.sourceHistory=source;
  if(!save())throw new Error('Не удалось сохранить историю в браузере');
