@@ -865,8 +865,7 @@ function dailyContextNumber(value) {
 }
 
 async function getDailyContextWeather() {
- if (state.weather?.hourly?.time && state.weather?.daily?.time) return state.weather;
- if (dailyContextWeatherPromise && (!dailyContextWeatherFetchedAt || Date.now() - dailyContextWeatherFetchedAt < DAILY_CONTEXT_WEATHER_TTL)) return dailyContextWeatherPromise;
+ if (dailyContextWeatherPromise && dailyContextWeatherFetchedAt && Date.now() - dailyContextWeatherFetchedAt < DAILY_CONTEXT_WEATHER_TTL) return dailyContextWeatherPromise;
 
  dailyContextWeatherPromise = (async () => {
   try {
@@ -963,6 +962,8 @@ async function renderDailyContext() {
  if (!signalsHost || !astroHost) return;
 
  const renderId = ++dailyContextRenderId;
+ const dailyDate=document.getElementById('dailyContextDate');
+ if(dailyDate){const zone=state.lifeNavigator?.timezone||'Asia/Vladivostok';dailyDate.textContent='На '+new Intl.DateTimeFormat('ru-RU',{timeZone:zone,weekday:'long',day:'numeric',month:'long'}).format(new Date());}
  const signals = [];
  let weatherDataAvailable = false,currentCloudCover=null,currentPressureValue=null;
 
@@ -1145,6 +1146,24 @@ async function renderDailyContext() {
  advice.push({tone:'neutral',title:'Профиль · «Эмоции возможны — опирайся на факты»',text:'Эмоция — сигнал о состоянии, но не доказательство того, что произошло или что произойдёт.',action:'Назови чувство → отдели наблюдаемый факт от предположения → проверь источник → выбери действие после паузы.'});
  astroHost.innerHTML=advice.map(item=>`<article class="daily-context-signal daily-context-advice ${esc(item.tone)}"><div class="daily-context-signal-content"><b>${esc(item.title)}</b><div class="muted">${esc(item.text)}</div><div class="daily-context-signal-action">${esc(item.action)}</div></div></article>`).join('')+`<p class="muted small">Фаза Луны и день недели используются только как условные ориентиры. Давление и облачность — погодные данные, а не медицинский прогноз. При отсутствии актуальных данных рекомендации по ним не формируются.</p>`;
 }
+
+
+// Daily context popup attached to the moon phase in the profile header.
+document.getElementById('dailyContextOpen')?.addEventListener('click',()=>{
+ const dialog=document.getElementById('dailyContextDialog');
+ if(!dialog)return;
+ if(typeof dialog.showModal==='function'&&!dialog.open)dialog.showModal();
+ else dialog.setAttribute('open','');
+ renderDailyContext();
+});
+document.getElementById('dailyContextClose')?.addEventListener('click',()=>{
+ const dialog=document.getElementById('dailyContextDialog');
+ if(dialog?.open&&typeof dialog.close==='function')dialog.close();
+ else dialog?.removeAttribute('open');
+});
+document.getElementById('dailyContextDialog')?.addEventListener('click',event=>{
+ if(event.target===event.currentTarget&&typeof event.currentTarget.close==='function')event.currentTarget.close();
+});
 
 function localDateKey(date){const d=new Date(date);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function smartItemDate(value){if(!value)return null;if(value instanceof Date)return Number.isNaN(value.getTime())?null:value;const raw=String(value).trim();const dateOnly=raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);const d=dateOnly?new Date(Number(dateOnly[1]),Number(dateOnly[2])-1,Number(dateOnly[3])):new Date(raw);return Number.isNaN(d.getTime())?null:d}
