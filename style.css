@@ -3125,3 +3125,27 @@ main>.content>.page:not(#page-overview){display:none!important}
 #page-overview>.overview-week-card{
   min-height:0!important;
 }
+
+
+/* Quiet inline add controls: keep creation actions beside their headings */
+#page-overview .smart-focus-heading{
+ display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:10px!important;
+}
+#page-overview .smart-focus-heading-main{min-width:0;flex:1}
+#page-overview .section-add-btn{
+ display:inline-flex;align-items:center;justify-content:center;
+ flex:0 0 26px;width:26px;height:26px;min-width:26px;
+ padding:0;border:1px solid var(--border,#e6d9d0);border-radius:8px;
+ background:rgba(255,255,255,.52);color:var(--muted,#8b7770);
+ font:400 18px/1 inherit;cursor:pointer;transition:background .15s,border-color .15s,color .15s;
+}
+#page-overview .section-add-btn:hover,
+#page-overview .section-add-btn:focus-visible{
+ background:var(--surface,#fff);border-color:var(--accent,#c9a961);color:var(--text,#2c2c2c);outline:none;
+}
+#page-overview .operational-focus-caption-with-add{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;
+}
+#page-overview .operational-focus-caption-with-add .section-add-btn{margin-top:-4px}
+#page-overview .operational-focus-caption.personal-focus-caption{margin-top:8px!important}
+#page-overview .operational-focus-caption-with-add span{min-width:0}
