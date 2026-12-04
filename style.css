@@ -2762,3 +2762,30 @@ main>.content>.page:not(#page-overview){display:none!important}
 @media(max-width:700px){.finance-year-accordion>summary{gap:9px;padding:12px}.finance-year-label{font-size:19px;min-width:48px}.finance-year-summary{font-size:11px}.finance-year-content{padding:0 8px 10px}}
 
 .finance-source-update-notice{padding:12px 14px;border:1px solid rgba(201,169,97,.55);border-radius:10px;background:rgba(201,169,97,.10);color:var(--muted,#756b70);font-size:12px;line-height:1.6}
+
+
+/* TURNING POINTS */
+.turning-points-dialog{width:min(900px,calc(100vw - 28px));max-width:900px;max-height:min(88vh,900px);padding:0;overflow:hidden;border:1px solid #eee4dd;border-radius:22px;background:#fffdfa;color:var(--ink,#30282c);box-shadow:0 24px 80px #49353a2b}
+.turning-points-dialog::backdrop{background:#30262c66;backdrop-filter:blur(4px)}
+.turning-points-shell{display:flex;flex-direction:column;max-height:88vh;min-height:0}
+.turning-points-dialog .header-dialog-top{padding:20px 24px 15px;border-bottom:1px solid #f0e7e1;flex:none}
+.turning-points-dialog .header-dialog-top h2{margin:5px 0 0;font:600 clamp(20px,3vw,28px) 'Playfair Display',serif}
+.turning-points-content{padding:18px 24px 24px;overflow:auto;min-height:0}
+.turning-points-intro{margin:0 0 15px;color:#8a7b80;font-size:12px;line-height:1.6;max-width:680px}
+.turning-points-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.turning-point-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:112px;padding:14px;border:1px solid #eee2dc;border-radius:15px;background:linear-gradient(145deg,#fffdfa,#f8f0ed);color:#40343a;text-align:left;cursor:pointer;transition:transform .16s,border-color .16s}
+.turning-point-tile:hover{transform:translateY(-2px);border-color:#d6a5a9}
+.turning-point-tile-mark{font-size:15px;color:#bd8291}.turning-point-tile b{font-size:13px;line-height:1.35;max-width:90%}.turning-point-tile small{font-size:10px;color:#99888e;margin-top:auto}.turning-point-tile-arrow{position:absolute;right:13px;top:12px;color:#bd8291;font-size:13px}
+.turning-points-add-form{display:flex;gap:8px;margin-top:14px}.turning-points-add-form input{flex:1;min-width:0;border:1px solid #e8ddd7;border-radius:11px;padding:11px 13px;background:#fff;font:inherit;font-size:12px}
+.turning-points-detail[hidden],#turningPointsCardsView[hidden]{display:none!important}
+.turning-points-back{border:0;background:none;color:#a67883;font-size:11px;font-weight:750;padding:0 0 15px;cursor:pointer}
+.turning-points-detail-heading{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px}.turning-points-detail-heading>span{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:12px;background:#f7e9e9;color:#bd8291;font-size:19px}
+.turning-points-detail-heading h3{margin:0;font:600 22px 'Playfair Display',serif}.turning-points-detail-heading p{margin:5px 0 0;color:#9a8b90;font-size:10px;line-height:1.5}
+.turning-points-question-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.turning-point-question{display:flex;flex-direction:column;gap:8px;padding:13px;border:1px solid #eee5df;border-radius:13px;background:#fff}
+.turning-point-question>span{display:flex;gap:9px;align-items:flex-start;font-size:11px;font-weight:700;line-height:1.5}.turning-point-question>span b{color:#bd8291;font-size:10px;letter-spacing:.04em}
+.turning-point-question textarea{width:100%;min-height:68px;resize:vertical;border:1px solid #eee5df;border-radius:9px;padding:9px;background:#fffdfa;font:inherit;font-size:11px;line-height:1.5;color:#40343a}
+.turning-point-question textarea:focus,.turning-points-add-form input:focus{outline:2px solid #d6a5a966;border-color:#d6a5a9}
+.turning-points-detail-actions{display:flex;justify-content:space-between;gap:10px;margin-top:16px}.turning-points-empty{padding:18px;text-align:center;color:#99888e;font-size:12px}
+@media(max-width:680px){.turning-points-dialog{width:calc(100vw - 16px);max-height:90vh;border-radius:16px}.turning-points-shell{max-height:90vh}.turning-points-dialog .header-dialog-top{padding:15px}.turning-points-content{padding:13px}.turning-points-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.turning-point-tile{min-height:100px;padding:11px}.turning-point-tile b{font-size:12px}.turning-points-question-list{grid-template-columns:1fr;gap:9px}.turning-point-question{padding:11px}.turning-points-add-form{flex-wrap:wrap}.turning-points-add-form input{flex-basis:100%}.turning-points-detail-heading h3{font-size:19px}.turning-points-detail-actions .btn{font-size:10px;padding:8px 10px}}
+
