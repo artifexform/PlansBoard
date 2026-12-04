@@ -545,6 +545,7 @@ function restoreSectionModalPage(){
 function closeSectionModal(){
  const dialog=document.getElementById('sectionModal');
  if(dialog?.open){dialog.close();restoreSectionModalPage()}else restoreSectionModalPage();
+ document.body.classList.remove('section-modal-open');
 }
 function openSectionModal(p,target){
  const dialog=document.getElementById('sectionModal');
@@ -562,6 +563,7 @@ function openSectionModal(p,target){
  portalSectionModalOverlays(content);
  const labels={map:'Цели и колесо жизни',inner:'Внутренняя опора',projects:'Проекты',tasks:'Задачи',calendar:'Календарь',finance:'Финансы',notes:'Идеи и заметки',wishes:'Желания',journal:'Дневник',stats:'Статистика',archive:'Архив',about:'Обо мне',relationships:'Отношения',health:'Состояние',genealogy:'Родословная'};
  title.textContent=labels[p]||'Раздел';
+ document.body.classList.add('section-modal-open');
  dialog.showModal();
  content.scrollTop=0;
 }
