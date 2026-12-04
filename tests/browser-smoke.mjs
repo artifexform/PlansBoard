@@ -50,6 +50,17 @@ try {
     monthActive: document.querySelector('#financeMonthButtons [data-value="01"]')?.getAttribute('aria-pressed')
   }));
   if (financeControls.currency!=='USD'||financeControls.year!=='2025'||financeControls.month!=='01'||financeControls.currencyActive!=='true'||financeControls.yearActive!=='true'||financeControls.monthActive!=='true') throw new Error('Finance top buttons must update and reflect the selected currency/year/month: '+JSON.stringify(financeControls));
+
+  await page.locator('#addTransaction').click();
+  await page.locator('#financeOperationDialog[open]').waitFor({ state: 'visible' });
+  const operationDialogState = await page.evaluate(() => ({
+    open: document.getElementById('financeOperationDialog')?.open,
+    formInside: !!document.querySelector('#financeOperationDialog #financeForm'),
+    title: document.getElementById('financeOperationDialogTitle')?.textContent?.trim()
+  }));
+  if (!operationDialogState.open || !operationDialogState.formInside || operationDialogState.title!=='Добавить операцию') throw new Error('Top New Operation button must open the existing transaction form in a dialog: '+JSON.stringify(operationDialogState));
+  await page.locator('#financeOperationDialogClose').click();
+  await page.waitForFunction(() => !document.getElementById('financeOperationDialog')?.open);
   await page.evaluate(() => window.goto('overview'));
 
   const voiceFieldAudit = await page.evaluate(() => ({
