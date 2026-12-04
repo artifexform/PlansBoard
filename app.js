@@ -3792,3 +3792,24 @@ document.getElementById('turningPointsAddForm')?.addEventListener('submit',event
 document.getElementById('turningPointsDialog')?.addEventListener('close',()=>{if(turningPointSaveTimer){clearTimeout(turningPointSaveTimer);turningPointSaveTimer=null;save()}showTurningPointCards()});
 ensureTurningPointEvents();renderTurningPointCards();
 
+
+// Compact calm mode: one diagnostic question, then one small action.
+(function initCalmMode(){
+ const dialog=document.getElementById('calmModeDialog'),choices=document.getElementById('calmModeChoices'),result=document.getElementById('calmModeResult'),open=document.getElementById('calmModeOpenBtn');
+ if(!dialog||!choices||!result||!open)return;
+ const reset=()=>{choices.hidden=false;result.hidden=true;result.innerHTML=''};
+ open.addEventListener('click',()=>{reset();if(typeof dialog.showModal==='function')dialog.showModal()});
+ dialog.addEventListener('click',event=>{
+  const close=event.target.closest('[data-calm-close]');
+  if(close){dialog.close();return}
+  const choice=event.target.closest('[data-calm-choice]');
+  if(choice){
+   choices.hidden=true;result.hidden=false;
+   if(choice.dataset.calmChoice==='fatigue')result.innerHTML='<h3>Сейчас — отдых</h3><p>Отложи список. Сядь или ляг с опорой, выпей воды и дай телу 10 минут отдыха.</p><button class="btn primary" type="button" data-calm-close>Закрыть и отдохнуть</button>';
+   else result.innerHTML='<h3>Сейчас — микро-результат</h3><p>Выбери одно действие на 5–15 минут, которое даст видимый результат.</p><textarea class="calm-mode-action" id="calmModeAction" rows="2" maxlength="180" placeholder="Одно маленькое действие…"></textarea><button class="btn primary" type="button" data-calm-close>Начать</button>';
+   return;
+  }
+  if(event.target===dialog)dialog.close();
+ });
+ dialog.addEventListener('close',reset);
+})();
