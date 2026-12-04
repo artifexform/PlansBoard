@@ -3188,3 +3188,10 @@ main>.content>.page:not(#page-overview){display:none!important}
 #page-overview .dashboard-activity-item span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #page-overview .dashboard-activity-item span:first-child{color:var(--muted,#857a7e);text-align:center}
 #page-overview .dashboard-activity-item span:last-child{color:var(--muted,#857a7e);font-size:10px}
+
+
+/* Life wheel card: remove diary preview and let the wheel use the card space */
+#page-overview .dashboard-wheel-diary-content{display:flex!important;flex:1 1 auto!important;min-height:0!important;min-width:0!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;margin:0!important;padding:0!important}
+#page-overview .dashboard-wheel-link{display:flex!important;flex:1 1 auto!important;align-items:center!important;justify-content:center!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;overflow:hidden!important;padding:0!important;margin:0!important}
+#page-overview #dashboardLifeWheel{display:block!important;width:auto!important;height:100%!important;max-width:100%!important;max-height:150px!important;aspect-ratio:1/1!important;margin:auto!important;flex:0 1 auto!important}
+#page-overview .dashboard-wheel-diary>.card-title h3{margin:0!important}
