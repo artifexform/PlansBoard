@@ -1358,6 +1358,7 @@ function renderSmartFocus(){
    const detail=document.getElementById(button.getAttribute('aria-controls'));if(!detail)return;
    const expanded=button.getAttribute('aria-expanded')==='true';
    button.setAttribute('aria-expanded',String(!expanded));detail.hidden=expanded;
+    const taskRow=button.closest('.smart-focus-item');if(taskRow)taskRow.classList.toggle('expanded',!expanded);
   }));
   target.querySelectorAll('.smart-focus-item').forEach(row=>row.addEventListener('click',event=>{
    if(event.target.closest('input,button,select,textarea,a,[data-smart-step-form-ref]'))return;
