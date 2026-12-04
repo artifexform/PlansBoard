@@ -3506,3 +3506,37 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
 .finance-operation-dialog-close{flex:0 0 36px;width:36px;height:36px;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--ink);font-size:26px;line-height:1;cursor:pointer}
 .finance-operation-dialog-close:hover{background:var(--accent-soft,#f1e7df)}
 @media(max-width:600px){.finance-operation-dialog{width:calc(100vw - 16px);max-height:calc(100dvh - 16px);border-radius:18px}.finance-operation-dialog-card{padding:16px}}
+
+/* Annual finance overview: compact year rows with spreadsheet-style drilldown */
+.finance-annual-overview-card{grid-column:1/-1;min-width:0}
+.finance-annual-overview-card>.card-title{align-items:center;flex-wrap:wrap}
+.finance-year-list{min-width:0}
+.finance-year-table-wrap{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain}
+.finance-annual-summary{width:100%;min-width:560px;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+.finance-annual-summary thead th{padding:12px 14px;background:var(--surface-2,#f4ece7);color:var(--muted);font-size:12px;font-weight:650;white-space:nowrap;border-bottom:1px solid var(--line)}
+.finance-annual-summary thead th:first-child{text-align:left;border-radius:10px 0 0 0}
+.finance-annual-summary thead th:not(:first-child){text-align:right}
+.finance-annual-summary thead th:last-child{border-radius:0 10px 0 0}
+.finance-annual-summary tbody .finance-annual-row{cursor:pointer;outline:none;transition:background .15s ease}
+.finance-annual-summary tbody .finance-annual-row:hover,.finance-annual-summary tbody .finance-annual-row:focus-visible{background:var(--surface-2,#f8f1ec)}
+.finance-annual-summary tbody .finance-annual-row th,.finance-annual-summary tbody .finance-annual-row td{padding:14px;border-bottom:1px solid var(--line);white-space:nowrap}
+.finance-annual-summary tbody .finance-annual-row th{text-align:left;font-weight:650}
+.finance-annual-summary tbody .finance-annual-row td{text-align:right}
+.finance-annual-summary tbody .finance-annual-row td:last-child{font-weight:700}
+.finance-annual-summary .finance-year-label{display:inline-block;min-width:48px;color:var(--ink)}
+.finance-annual-summary .finance-year-chevron{display:inline-block;margin-left:10px;color:var(--muted);font-size:18px;transition:transform .15s ease}
+.finance-annual-summary .finance-annual-row[aria-expanded="true"] .finance-year-chevron{transform:rotate(90deg)}
+.finance-annual-summary .finance-annual-detail[hidden]{display:none!important}
+.finance-annual-summary .finance-annual-detail>td{padding:12px 0 18px;border-bottom:1px solid var(--line);background:var(--surface-1,#fffaf6)}
+.finance-annual-summary .finance-annual-detail .finance-year-table-wrap{padding:4px 10px 12px}
+.finance-annual-summary .finance-annual-detail .finance-source-history{min-width:900px}
+.finance-annual-summary .finance-annual-detail .finance-source-monthly{min-width:1100px}
+.finance-annual-summary .finance-annual-detail .finance-detail-box{margin:8px 12px}
+.finance-annual-summary .finance-annual-detail .finance-source-note-row td{white-space:normal}
+.finance-hidden-runtime{display:none!important}
+@media(max-width:640px){
+ .finance-annual-overview-card{padding:16px}
+ .finance-annual-summary{min-width:520px}
+ .finance-annual-summary tbody .finance-annual-row th,.finance-annual-summary tbody .finance-annual-row td{padding:11px 9px;font-size:12px}
+ .finance-annual-summary .finance-annual-detail>td{padding:8px 0 12px}
+}
