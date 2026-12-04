@@ -1215,7 +1215,27 @@ function renderOperationalFoci(){
  state.operationalDashboard ||= {foci:[]};
  if(!Array.isArray(state.operationalDashboard.foci))state.operationalDashboard.foci=[];
  const foci=state.operationalDashboard.foci;
- host.innerHTML=foci.map((focus,index)=>'<div class="operational-focus-row"><input type="text" maxlength="160" value="'+esc(focus)+'" data-operational-focus="'+index+'" aria-label="Личный фокус '+(index+1)+'" placeholder="Например: здоровье, портфолио, порядок"><button type="button" data-operational-focus-remove="'+index+'" aria-label="Удалить фокус" title="Удалить">×</button></div>').join('')+'<button class="btn operational-focus-add" type="button" id="operationalFocusAdd">＋ Добавить фокус</button>';
+ const today=localISODate();
+ const focusTasks=collectTaskHubItems({includeArchived:true}).filter(row=>{
+  if(row.task?.done)return false;
+  const due=String(row.dueDate||'').slice(0,10);
+  return row.task?.focusDay===true||row.priority==='urgent'||row.priority==='important'||due===today;
+ }).sort((a,b)=>{
+  const rank=row=>row.priority==='urgent'?0:row.priority==='important'?1:String(row.dueDate||'').slice(0,10)===today?2:3;
+  return rank(a)-rank(b)||String(a.dueDate||'9999-12-31').localeCompare(String(b.dueDate||'9999-12-31'));
+ });
+ const tasksHtml=focusTasks.length?'<div class="focus-day-tasks"><div class="focus-day-subtitle">ЗАДАЧИ И ДЕЛА</div>'+focusTasks.map(row=>{
+  const ref=esc(row.taskRef),title=esc(row.title),priority=row.priority==='urgent'?'Срочно':row.priority==='important'?'Важно':'Сегодня';
+  return '<div class="focus-day-task-row"><input type="checkbox" data-focus-day-done="'+ref+'" aria-label="Выполнить '+title+'"><button type="button" class="focus-day-task-title" data-focus-day-open="'+ref+'">'+title+'</button><small>'+priority+'</small></div>';
+ }).join('')+'</div>':'';
+ host.innerHTML=tasksHtml+'<div class="focus-day-manual-list">'+foci.map((focus,index)=>'<div class="operational-focus-row"><input type="text" maxlength="160" value="'+esc(focus)+'" data-operational-focus="'+index+'" aria-label="Фокус дня '+(index+1)+'" placeholder="Добавить личный фокус"><button type="button" data-operational-focus-remove="'+index+'" aria-label="Удалить фокус" title="Удалить">×</button></div>').join('')+'</div><button class="btn operational-focus-add" type="button" id="operationalFocusAdd">＋ Добавить фокус</button>';
+ host.querySelectorAll('[data-focus-day-done]').forEach(input=>input.addEventListener('change',()=>{
+  const row=collectTaskHubItems({includeArchived:true}).find(item=>item.taskRef===input.dataset.focusDayDone);if(!row)return;
+  if(row.source==='project'&&row.project){row.project.nextStepDone=input.checked;row.project.nextStepDoneFor=String(row.project.nextStep||'')}
+  else row.task.done=input.checked;
+  save();renderAll();
+ }));
+ host.querySelectorAll('[data-focus-day-open]').forEach(button=>button.addEventListener('click',()=>openTaskByRef(button.dataset.focusDayOpen)));
  host.querySelectorAll('[data-operational-focus]').forEach(input=>input.addEventListener('change',()=>{
   const index=Number(input.dataset.operationalFocus);if(!Number.isInteger(index))return;
   state.operationalDashboard.foci[index]=input.value.trim();save();
@@ -3471,7 +3491,7 @@ document.getElementById('headerQuickNoteForm')?.addEventListener('submit',event=
  }else if(destination==='joy'){
   state.wishes||=[];if(!state.wishes.includes(textValue))state.wishes.push(textValue);
  }else if(destination==='task'){
-  state.quickTasks||=[];state.quickTasks.push({id:'qt'+now,title:textValue,done:false,createdAt:now,dueDate:date,priority:'normal'});
+  state.quickTasks||=[];state.quickTasks.push({id:'qt'+now,title:textValue,done:false,createdAt:now,dueDate:date,priority:'normal',focusDay:true});
  }else if(destination==='wheel'){
   const sphereId=headerWheelSphere?.value,area=LIFE_AREAS.find(item=>item.id===sphereId);if(!area){toast('Выбери сферу Колеса жизни');return}
   state.notes||=[];state.notes.push({id:'in'+now,text:textValue,type:'wheel-note',sphereId,sphereName:area.name,date,createdAt:now});
