@@ -3390,3 +3390,20 @@ main>.content>.page:not(#page-overview){display:none!important}
 #page-overview>#smartFocusBlock .smart-focus-item.expanded .smart-focus-title{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.35!important}
 #page-overview>#smartFocusBlock .smart-focus-item.expanded .smart-focus-detail:not([hidden]){display:block!important}
 #page-overview>#smartFocusBlock .smart-focus-item.expanded .smart-focus-detail[hidden]{display:none!important}
+
+
+/* Dashboard list sizing: rows keep their size; empty personal-focus area yields space to tasks */
+#page-overview>#smartFocusBlock .smart-focus-list{display:flex!important;flex-direction:column!important;flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important}
+#page-overview>#smartFocusBlock .smart-focus-list>.smart-focus-item:not(.expanded){flex:0 0 38px!important;height:38px!important;min-height:38px!important;max-height:38px!important}
+#page-overview>#smartFocusBlock .smart-focus-list>.smart-focus-item.expanded{flex:0 0 auto!important;height:auto!important;min-height:38px!important;max-height:none!important}
+#page-overview>.operational-foci-card{display:flex!important;flex-direction:column!important;align-items:stretch!important;height:400px!important;min-height:400px!important;max-height:400px!important;overflow:hidden!important;gap:0!important}
+#page-overview>.operational-foci-card>.card-title{flex:0 0 auto!important;margin:0 0 8px!important}
+#page-overview>.operational-foci-card>.operational-focus-caption:not(.personal-focus-caption){flex:0 0 auto!important;margin:0 0 6px!important}
+#page-overview>.operational-foci-card>.focus-day-task-list{display:flex!important;flex-direction:column!important;flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;margin:0 0 8px!important;padding:0 2px 2px 0!important}
+#page-overview>.operational-foci-card>.focus-day-task-list>.smart-focus-item:not(.expanded){flex:0 0 38px!important;height:38px!important;min-height:38px!important;max-height:38px!important}
+#page-overview>.operational-foci-card>.personal-focus-caption{flex:0 0 auto!important;margin:0 0 6px!important}
+#page-overview>.operational-foci-card>.focus-day-manual-host{flex:0 1 auto!important;min-height:0!important;height:auto!important;max-height:34%!important;overflow-y:auto!important;overflow-x:hidden!important;margin:0!important;padding:0 2px 2px 0!important}
+#page-overview>.operational-foci-card .focus-day-manual-list{display:flex!important;flex-direction:column!important;gap:6px!important}
+#page-overview>.operational-foci-card .focus-day-manual-list>.operational-focus-row{flex:0 0 38px!important;height:38px!important;min-height:38px!important;max-height:38px!important}
+#page-overview>#smartFocusBlock .smart-focus-list::-webkit-scrollbar,#page-overview>.operational-foci-card .focus-day-task-list::-webkit-scrollbar,#page-overview>.operational-foci-card .focus-day-manual-host::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+@media(max-width:720px){#page-overview>.operational-foci-card{height:400px!important;min-height:400px!important;max-height:400px!important}}
