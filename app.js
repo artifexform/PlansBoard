@@ -2884,6 +2884,16 @@ function lifeNavigatorAdd(text,quadrant,question=''){
  const data=lifeNavigatorData();data.entries.push({id:'ln-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),text:value,quadrant:LIFE_NAV_QUADRANTS.some(q=>q.id===quadrant)?quadrant:'important',question,createdAt:Date.now(),sentTaskId:''});
  if(save())renderLifeMatrix();
 }
+function lifeNavigatorPersistQuietly(){
+ try{
+  state._savedAt=Date.now();
+  const serialized=JSON.stringify(state);
+  setLocalStorageSafely(KEY,serialized);
+  setLocalStorageSafely(RECOVERY_KEY,serialized);
+  const status=document.getElementById('saveStatus');if(status)status.textContent='Сохранено на устройстве';
+  return true;
+ }catch(error){const status=document.getElementById('saveStatus');if(status)status.textContent='Ошибка сохранения — экспортируй резервную копию';return false}
+}
 function lifeNavigatorBind(){
  const host=document.getElementById('lifeNavigatorMatrix');if(!host||host.dataset.bound)return;host.dataset.bound='1';
  let draggedId='';
@@ -2893,7 +2903,7 @@ function lifeNavigatorBind(){
  });
  host.addEventListener('change',event=>{
   const field=event.target.closest('.life-navigator-row textarea');if(!field)return;
-  const entry=lifeNavigatorData().entries.find(item=>item.id===field.closest('[data-life-entry]').dataset.lifeEntry);if(entry){entry.text=field.value;save()}
+  const entry=lifeNavigatorData().entries.find(item=>item.id===field.closest('[data-life-entry]').dataset.lifeEntry);if(entry){entry.text=field.value;lifeNavigatorPersistQuietly()}
  });
  host.addEventListener('dragstart',event=>{
   const row=event.target.closest('[data-life-entry]');if(!row)return;
