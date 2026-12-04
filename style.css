@@ -3149,3 +3149,7 @@ main>.content>.page:not(#page-overview){display:none!important}
 #page-overview .operational-focus-caption-with-add .section-add-btn{margin-top:-4px}
 #page-overview .operational-focus-caption.personal-focus-caption{margin-top:8px!important}
 #page-overview .operational-focus-caption-with-add span{min-width:0}
+
+#page-overview .operational-focus-heading-actions{display:flex;align-items:center;gap:8px;min-width:0}
+#page-overview .operational-focus-heading-actions .muted{white-space:nowrap}
+@media(max-width:520px){#page-overview .operational-focus-heading-actions .muted{display:none}}
