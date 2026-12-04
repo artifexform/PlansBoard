@@ -26,14 +26,14 @@ for (const token of ['function renderMindMap()', 'function renderTasks()', 'func
 }
 assert.ok(css.includes('.life-map-layout{') && css.includes('.life-map-wheel-wrap{') && css.includes('.life-area-goal-tasks{'), 'Life map and goal styles missing');
 assert.ok(css.includes('LIFE MAP — compact layout') && css.includes('.life-area-goal-tasks{max-height:190px;overflow-y:auto'), 'Compact goal-list overrides must be present');
-assert.ok(html.includes('style.css?v=finance-year-table-v7-20261204'), 'HTML must request the refreshed compact stylesheet');
+assert.ok(html.includes('style.css?v=turning-points-v1-20261204'), 'HTML must request the refreshed compact stylesheet');
 assert.ok(html.includes('id="financeHistory"') && html.includes('id="financeHistoryImportBtn"') && html.includes('Операции за выбранный месяц'), 'Annual finance history and collapsed monthly operations must be present');
 assert.ok(!html.includes('Новые операции за выбранный месяц') && js.includes('function renderFinanceSourceHistory()') && js.includes('finance-source-monthly') && css.includes('.finance-year-accordion'), 'Finance page must render yearly accordions and reference-style monthly tables');
 assert.ok(js.includes("['машина','автомобиль','покупка автомобиля'].includes(String(item?.category||'').trim().toLocaleLowerCase('ru-RU'))") && js.includes('Крупные покупки из накоплений') && js.includes('Остаток месяца без крупных покупок'), 'Car purchase must be separated from ordinary expenses and monthly balance');
 assert.ok(js.includes('finance-source-update-notice') && js.includes('monthlyByYear[\'2025\']'), 'Existing local finance history must request reimport for missing 2025 monthly data');
-assert.ok(html.includes('app.js?v=finance-year-table-v7-20261204'), 'HTML must request the current app script version');
-assert.ok(html.includes("navigator.serviceWorker.register('./sw.js?v=finance-year-table-v7-20261204'") && html.includes('registration.update()'), 'HTML must register and force-update the current service worker');
-assert.ok(serviceWorker.includes("const CACHE_NAME = 'life-os-v1056'"), 'Service worker cache must be refreshed');
+assert.ok(html.includes('app.js?v=turning-points-v1-20261204'), 'HTML must request the current app script version');
+assert.ok(html.includes("navigator.serviceWorker.register('./sw.js?v=turning-points-v1-20261204'") && html.includes('registration.update()'), 'HTML must register and force-update the current service worker');
+assert.ok(serviceWorker.includes("const CACHE_NAME = 'life-os-v1057'"), 'Service worker cache must be refreshed');
 assert.ok(css.includes('.header-day-context{display:grid!important;grid-template-columns:minmax(0,.82fr)') && css.includes('.topbar.is-scrolled-compact .header-profile') && js.includes('function updateMobileHeaderCollapse()'), 'Mobile header must show all daily indicators in one row and collapse on scroll');
 assert.ok(css.includes('grid-template-rows:minmax(0,1fr)!important;grid-auto-flow:row!important'), 'Mobile daily context must stay on one row');
 assert.ok(css.includes('.header-day-context>:nth-child(n+5){display:none!important}'), 'Extra mobile header children must not wrap indicators');
@@ -52,11 +52,15 @@ assert.ok(js.includes('async function renderOperationalKp') && js.includes("valu
 assert.ok(js.includes('function renderOperationalFoci') && js.includes('state.operationalDashboard.foci'), 'Manual focus editor and persistence missing');
 assert.ok(js.includes('renderOperationalFoci();') && js.includes('renderWeekAgenda();'), 'Operational foci and upcoming events must render on overview');
 assert.ok(html.includes('Ближайшие события') && html.includes('Редактируется вручную') && !html.toLowerCase().includes('гороскоп'), 'Dashboard labels must be compact and horoscope-free');
-assert.ok(serviceWorker.includes("style.css?v=finance-year-table-v7-20261204") && serviceWorker.includes("app.js?v=finance-year-table-v7-20261204"), 'Service worker must precache the current versioned assets');
-assert.ok(diagnostic.includes('КОМПАКТНАЯ ВЕРСИЯ ПОДТВЕРЖДЕНА!') && diagnostic.includes("fetch('./index.html?") && diagnostic.includes("fetch('./style.css?v=finance-year-table-v7-20261204"), 'Diagnostic page must verify the published HTML and app script');
+assert.ok(serviceWorker.includes("style.css?v=turning-points-v1-20261204") && serviceWorker.includes("app.js?v=turning-points-v1-20261204"), 'Service worker must precache the current versioned assets');
+assert.ok(diagnostic.includes('КОМПАКТНАЯ ВЕРСИЯ ПОДТВЕРЖДЕНА!') && diagnostic.includes("fetch('./index.html?") && diagnostic.includes("fetch('./style.css?v=turning-points-v1-20261204"), 'Diagnostic page must verify the published HTML and app script');
 assert.equal(manifest.short_name, 'Навигатор', 'PWA manifest must use the Russian app name');
 const publicSource=(html+js).replace(/Владивосток/g,'');
 assert.ok(!/@milana|159 см/.test(publicSource), 'Public source contains personal profile data');
 assert.ok(!js.includes('679611'), 'Public source contains a personal financial balance');
 
+assert.ok(html.includes('id="headerTurningPointsBtn"') && html.includes('id="turningPointsDialog"') && html.includes('Поворотные события и выводы'), 'Turning points header button and dialog must exist');
+assert.ok(js.includes('const TURNING_POINT_QUESTIONS=') && js.includes('Отношения с Димой') && js.includes('Какие знакомства, знания, события или возможности не произошли бы без этого опыта?') && js.includes('state.turningPointEvents'), 'Turning point reflection prompts and persisted events must exist');
+assert.ok(css.includes('.turning-points-grid{display:grid') && css.includes('.turning-point-question textarea'), 'Turning points must render compact event tiles and answer fields');
+assert.ok(serviceWorker.includes("style.css?v=turning-points-v1-20261204") && serviceWorker.includes("app.js?v=turning-points-v1-20261204") && serviceWorker.includes("life-os-v1057"), 'Service worker must precache turning points assets');
 console.log('LIFE SPACE structural smoke checks passed.');
