@@ -3449,3 +3449,11 @@ main>.content>.page:not(#page-overview){display:none!important}
 .focus-action-empty-step{font-size:11px;color:var(--muted);background:transparent!important;border:0!important;padding:4px 0!important}
 .focus-action-dialog .focus-action-extra{margin-top:auto;padding-top:10px}
 @media(max-width:620px){.focus-action-overlay{padding:10px}.focus-action-dialog,.focus-action-dialog.has-action{width:100%;max-height:90vh;grid-template-columns:minmax(0,1fr);min-height:0}.focus-action-main,.focus-action-steps{padding:20px 16px 14px}.focus-action-steps{border-left:0;border-top:1px solid var(--line,#e8dcd5);max-height:45vh}.focus-action-dialog.has-action .focus-action-main{max-height:45vh}.focus-action-dialog.has-action .focus-action-close{top:8px;right:8px}}
+
+
+/* Full-section modal: avoid duplicate finance heading and background scrollbar */
+body.section-modal-open{overflow:hidden!important;height:100dvh!important}
+#page-finance.section-modal-page>.page-head{align-items:center!important;justify-content:flex-end!important;margin:0 0 16px!important;padding:0!important;border:0!important;min-height:0!important}
+#page-finance.section-modal-page>.page-head:after{display:none!important}
+#page-finance.section-modal-page>.page-head>div:first-child{display:none!important}
+#page-finance.section-modal-page>.page-head>.form-row{margin:0!important;align-items:center!important;justify-content:flex-end!important}
