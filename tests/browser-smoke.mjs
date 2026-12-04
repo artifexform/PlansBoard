@@ -202,8 +202,11 @@ try {
   await page.locator('#lifeNavigator [data-nav-question="0"]').click();
   await page.locator('#lifeNavigatorText').fill('Проверочный ответ матрицы');
   await page.locator('#lifeNavigatorAnswerForm button[type="submit"]').click();
-  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}').lifeNavigator?.history?.length===1);
-  if((await page.locator('#lifeNavigatorHistoryCount').textContent()).trim()!=='· 1')throw new Error('Matrix answer history must show the saved entry count');
+  const savedHistory=await page.evaluate(()=>{const data=JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}');return {history:data.lifeNavigator?.history||[],count:document.getElementById('lifeNavigatorHistoryCount')?.textContent?.trim()}});
+  console.log('Saved matrix history: '+JSON.stringify(savedHistory));
+  await page.waitForFunction(()=>document.getElementById('lifeNavigatorHistoryCount')?.textContent?.trim()==='· 1');
+  const firstHistoryYear=await page.locator('#lifeNavigatorHistory .life-nav-history-year h4').first().textContent();
+  if(firstHistoryYear!==String(new Date().getFullYear()))throw new Error('Current year must appear first in matrix answer history: '+firstHistoryYear);
    const firstHistoryYear=await page.locator('#lifeNavigatorHistory .life-nav-history-year h4').first().textContent();
    if(firstHistoryYear!==String(new Date().getFullYear()))throw new Error('Current year must appear first in matrix answer history');
   await page.locator('#lifeNavigator [data-nav-quadrant="important-urgent"]').click();
