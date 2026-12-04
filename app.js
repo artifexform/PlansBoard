@@ -1238,8 +1238,11 @@ function renderSmartFocus(){
  if(!visible.length)host.innerHTML='<div class="smart-focus-empty">В фокус пока нечего выносить. Добавь срок, отметь важность или закрепи задачу — она появится здесь.</div>';
  else host.innerHTML=visible.map((row,index)=>{
   const urgentClass=['overdue','today','urgent'].includes(row.reasonCode)?' urgent':'',pinClass=row.pinned?' pinned':'';
-  const badgeClass=['overdue','today'].includes(row.reasonCode)?' urgent-tag':row.reasonCode==='project'?' strategy-tag':' manual-tag';
-  return '<article class="smart-focus-item'+urgentClass+pinClass+'" data-task-ref="'+esc(row.taskRef)+'"><input type="checkbox" data-smart-done="'+index+'" aria-label="Отметить выполненной задачу"><div class="smart-focus-task-copy"><button type="button" class="smart-focus-title" data-smart-details="'+index+'" aria-expanded="false">'+esc(row.title)+'</button><small>'+esc(row.context)+'</small><span class="smart-focus-tag'+badgeClass+'">'+esc(row.badge)+'</span><div class="smart-focus-detail" id="smartFocusDetail-'+index+'" hidden><p>'+esc(String(row.task?.note||row.task?.description||row.project?.notes||row.context||''))+'</p><small>'+esc(row.badge)+'</small></div></div><div class="smart-focus-actions"><button type="button" class="smart-focus-open" data-smart-open="'+index+'" aria-label="Редактировать задачу" title="Редактировать задачу">✎</button><button type="button" class="smart-pin-button '+(row.pinned?'active':'')+'" data-smart-pin="'+index+'" aria-label="'+(row.pinned?'Открепить':'Закрепить')+'" title="'+(row.pinned?'Открепить':'Закрепить')+'">📌</button></div></article>';
+  const note=String(row.task?.note||row.task?.description||row.project?.notes||'').trim();
+  const details=[row.context,row.badge,note].filter((value,index,array)=>value&&array.indexOf(value)===index);
+  const due=row.dueDate?formatTaskDueDate(row.dueDate):'Без срока';
+  const priority=row.priority==='urgent'?'Срочно':row.priority==='important'?'Важно':'Обычный приоритет';
+  return '<article class="smart-focus-item'+urgentClass+pinClass+'" data-task-ref="'+esc(row.taskRef)+'"><input type="checkbox" data-smart-done="'+index+'" aria-label="Отметить выполненной задачу"><div class="smart-focus-task-copy"><button type="button" class="smart-focus-title" data-smart-details="'+index+'" aria-expanded="false" aria-controls="smartFocusDetail-'+index+'">'+esc(row.title)+'</button><div class="smart-focus-detail" id="smartFocusDetail-'+index+'" hidden><p>'+details.map(value=>esc(value)).join('<br>')+'</p><small>'+esc(due+' · '+priority)+'</small></div></div><div class="smart-focus-actions"><button type="button" class="smart-focus-open" data-smart-open="'+index+'" aria-label="Редактировать задачу" title="Редактировать">✎</button><button type="button" class="smart-pin-button '+(row.pinned?'active':'')+'" data-smart-pin="'+index+'" aria-label="'+(row.pinned?'Открепить':'Закрепить')+'" title="'+(row.pinned?'Открепить':'Закрепить')+'">📌</button></div></article>';
  }).join('')+(remaining?'<div class="smart-focus-more">Ещё '+remaining+' дел — в общем списке задач</div>':'');
  host.querySelectorAll('[data-smart-done]').forEach(el=>el.addEventListener('change',()=>{
   const row=visible[Number(el.dataset.smartDone)];if(!row)return;
@@ -1261,7 +1264,7 @@ function renderSmartFocus(){
   detail.hidden=!detail.hidden;button.setAttribute('aria-expanded',String(!detail.hidden));button.closest('.smart-focus-item')?.classList.toggle('expanded',!detail.hidden);
  }));
  const caption=document.getElementById('smartFocusCaption');
- if(caption)caption.textContent=visible.length?'Порядок: просроченные → сроки на сегодня → срочные → закреплённые → ближайшие сроки → шаги проектов → важные задачи. Показано '+visible.length+' из '+items.length+'.':'В фокус попадают просроченные, срочные, закреплённые, важные задачи, ближайшие сроки и следующие шаги проектов.';
+ if(caption)caption.textContent=visible.length?'Нажми на задачу — подробности. '+visible.length+' из '+items.length:'Нет задач в фокусе';
 }
 
 function renderOnboardingStart(){
