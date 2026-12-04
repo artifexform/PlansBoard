@@ -38,8 +38,11 @@ try {
   // Finance controls are button-based and keep the existing selects in sync.
   await page.evaluate(() => window.goto('finance'));
   await page.locator('#financeTopControls').waitFor({ state: 'visible' });
+  await page.locator('#financeCurrencyButtons [data-finance-dropdown-trigger="currency"]').click();
   await page.locator('#financeCurrencyButtons [data-finance-control="currency"][data-value="USD"]').click();
+  await page.locator('#financeYearButtons [data-finance-dropdown-trigger="year"]').click();
   await page.locator('#financeYearButtons [data-finance-control="year"][data-value="2025"]').click();
+  await page.locator('#financeMonthButtons [data-finance-dropdown-trigger="month"]').click();
   await page.locator('#financeMonthButtons [data-finance-control="month"][data-value="01"]').click();
   await page.locator('#financeHistory .finance-annual-summary').waitFor({ state: 'visible' });
   const annualHeaders = await page.locator('#financeHistory > .finance-year-table-wrap > table.finance-annual-summary > thead th').allTextContents();
@@ -55,11 +58,12 @@ try {
     currency: document.getElementById('financeDisplayCurrency').value,
     year: document.getElementById('financeYear').value,
     month: document.getElementById('financeMonth').value,
-    currencyActive: document.querySelector('#financeCurrencyButtons [data-value="USD"]')?.getAttribute('aria-pressed'),
-    yearActive: document.querySelector('#financeYearButtons [data-value="2025"]')?.getAttribute('aria-pressed'),
-    monthActive: document.querySelector('#financeMonthButtons [data-value="01"]')?.getAttribute('aria-pressed')
+    currencyActive: document.querySelector('#financeCurrencyButtons [data-value="USD"]')?.getAttribute('aria-selected'),
+    yearActive: document.querySelector('#financeYearButtons [data-value="2025"]')?.getAttribute('aria-selected'),
+    monthActive: document.querySelector('#financeMonthButtons [data-value="01"]')?.getAttribute('aria-selected'),
+    dropdownCount: ['currency','year','month'].map(kind=>document.querySelectorAll('#financeTopControls [data-finance-dropdown-trigger="'+kind+'"]').length)
   }));
-  if (financeControls.currency!=='USD'||financeControls.year!=='2025'||financeControls.month!=='01'||financeControls.currencyActive!=='true'||financeControls.yearActive!=='true'||financeControls.monthActive!=='true') throw new Error('Finance top buttons must update and reflect the selected currency/year/month: '+JSON.stringify(financeControls));
+  if (financeControls.currency!=='USD'||financeControls.year!=='2025'||financeControls.month!=='01'||financeControls.currencyActive!=='true'||financeControls.yearActive!=='true'||financeControls.monthActive!=='true'||financeControls.dropdownCount.some(count=>count!==1)) throw new Error('Finance top buttons must update and reflect the selected currency/year/month: '+JSON.stringify(financeControls));
 
   await page.locator('#addTransaction').click();
   await page.locator('#financeOperationDialog[open]').waitFor({ state: 'visible' });
