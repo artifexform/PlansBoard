@@ -130,7 +130,7 @@ if ('serviceWorker' in navigator) {
   <section class="life-navigator card" id="lifeNavigator" aria-labelledby="lifeNavigatorTitle">
    <div class="life-navigator-heading"><button type="button" class="life-navigator-title-toggle" id="lifeNavigatorTitle">Матрица приоритетов</button><button type="button" class="life-navigator-close" id="lifeNavigatorClose" aria-label="Закрыть навигатор">×</button></div>
    <div id="lifeNavigatorQuadrants" class="life-navigator-quadrants"></div>
-   <details class="life-navigator-section"><summary>Разбор ситуации</summary><div id="lifeNavigatorQuestions" class="life-navigator-questions"></div><div id="lifeNavigatorAnswer" class="life-navigator-answer" hidden></div></details>
+   <details class="life-navigator-section"><summary>Разбор ситуации</summary><section class="life-navigator-score-chart" aria-labelledby="lifeNavigatorScoreChartTitle"><div class="life-navigator-score-chart-head"><h3 id="lifeNavigatorScoreChartTitle">Оценки сфер жизни</h3><span>Шкала 1–10</span></div><svg id="lifeNavigatorScoreChartSvg" viewBox="0 0 560 250" role="img" aria-label="Столбчатый график оценок восьми сфер жизни от 1 до 10"></svg></section><div id="lifeNavigatorQuestions" class="life-navigator-questions"></div><div id="lifeNavigatorAnswer" class="life-navigator-answer" hidden></div></details>
    <details class="life-navigator-section life-navigator-history"><summary>История ответов <span id="lifeNavigatorHistoryCount" class="muted small"></span></summary><div id="lifeNavigatorHistory"></div></details>
   </section>
  </dialog>
