@@ -4,11 +4,11 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8f3ed">
 <title>MILANA · LIFE SPACE</title>
-<link rel="stylesheet" href="style.css?v=finance-modal-scroll-v2-20261204">
+<link rel="stylesheet" href="style.css?v=finance-top-buttons-v1-20261204">
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=finance-modal-scroll-v2-20261204')
+    navigator.serviceWorker.register('./sw.js?v=finance-top-buttons-v1-20261204')
       .then(registration => registration.update())
       .catch(() => {});
   });
@@ -292,18 +292,29 @@ if ('serviceWorker' in navigator) {
 </section>
 <section class="page" id="page-finance">
  <div class="page-head"><div><div class="eyebrow">ЛИЧНЫЙ ФИНАНСОВЫЙ УЧЁТ</div><h1>Финансы</h1><p>Доходы, расходы, остатки, накопления и валютные операции.</p></div><div class="form-row"><button class="btn" id="toggleFinancePrivacy">Скрыть суммы</button><button class="btn" id="financeExport">Экспорт CSV</button><button class="btn primary" id="addTransaction">＋ Новая операция</button></div></div>
- <div class="grid finance-kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+ <div class="finance-top-controls card" id="financeTopControls" aria-label="Быстрые настройки финансов">
+  <div class="finance-top-currency">
+   <div class="finance-control-group"><span class="finance-control-label">Валюта итогов</span><div class="finance-control-buttons" id="financeCurrencyButtons" role="group" aria-label="Валюта отображения"></div></div>
+   <div class="finance-rate-actions"><span class="pill" id="financeTopRateDate">Курс загружается</span><button class="btn" type="button" id="financeTopRefreshCBR">Обновить курс ЦБ</button></div>
+  </div>
+  <div class="finance-top-period">
+   <div class="finance-control-group"><span class="finance-control-label">Год</span><div class="finance-control-buttons finance-year-buttons" id="financeYearButtons" role="group" aria-label="Год учёта"></div></div>
+   <div class="finance-control-group"><span class="finance-control-label">Месяц</span><div class="finance-control-buttons finance-month-buttons" id="financeMonthButtons" role="group" aria-label="Месяц учёта"></div></div>
+  </div>
+  <p class="finance-top-source muted small">Курсы валют — по данным Банка России. <a href="https://www.cbr.ru/currency_base/" target="_blank" rel="noopener">Официальный источник</a></p>
+ </div>
+ <div class="grid finance-kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))>
   <div class="card"><div class="muted small">Доходы за выбранный месяц</div><div class="big-number finance-money" id="financeIncome">••••••</div><span class="small muted">Внесённые операции</span></div>
   <div class="card"><div class="muted small">Расходы за выбранный месяц</div><div class="big-number finance-money" id="financeExpense">••••••</div><span class="small muted">Внесённые операции</span></div>
   <div class="card"><div class="muted small">Текущий расчётный остаток</div><div class="big-number finance-money" id="financeBalance">••••••</div><span class="small muted">Доступно с учётом отложенных накоплений</span></div>
  </div>
- <div class="card panel" style="margin-top:16px">
+ <div class="card panel finance-control-source" id="financeCurrencyPanel" style="margin-top:16px">
   <div class="card-title"><h3>Валюта и курсы</h3><span class="pill" id="cbrRateDate">Курс не загружен</span></div>
   <div class="form-row finance-filter"><div class="field"><label for="financeDisplayCurrency">Валюта отображения итогов</label><select id="financeDisplayCurrency"><option value="RUB">Российский рубль · RUB</option><option value="USD">Доллар США · USD</option><option value="EUR">Евро · EUR</option><option value="CNY">Китайский юань · CNY</option><option value="VND">Вьетнамский донг · VND</option><option value="THB">Тайский бат · THB</option><option value="GEL">Грузинский лари · GEL</option><option value="GBP">Фунт стерлингов · GBP</option></select></div><div class="field finance-actions"><label>&nbsp;</label><button class="btn" id="refreshCBR">Обновить курс ЦБ</button></div></div>
   <p class="muted small" id="cbrRateInfo">Загрузка официальных курсов Банка России. Дата курса будет показана рядом.</p>
   <p class="muted small">Официальный источник: <a href="https://www.cbr.ru/currency_base/" target="_blank" rel="noopener">Банк России</a>. JSON-зеркало данных: <a href="https://www.cbr-xml-daily.ru/" target="_blank" rel="noopener">cbr-xml-daily.ru</a>.</p>
  </div>
- <div class="card panel">
+ <div class="card panel finance-control-source" id="financePeriodPanel">
   <div class="card-title"><h3>Период учёта</h3><span class="pill" id="financeBaseCurrency">Итоги в RUB</span></div>
   <div class="form-row finance-filter">
    <div class="field"><label for="financeYear">Год</label><select id="financeYear"><option>2026</option><option>2025</option><option>2024</option><option>2023</option><option>2022</option><option>2021</option></select></div>
@@ -584,5 +595,5 @@ if ('serviceWorker' in navigator) {
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="app.js?v=finance-modal-scroll-v2-20261204" defer></script>
+<script src="app.js?v=finance-top-buttons-v1-20261204" defer></script>
 </body></html>
