@@ -1254,6 +1254,11 @@ function initLifeDragSort(container,selector,keyOf,onOrder){
 if(!window.__overviewAllTasksBound){window.__overviewAllTasksBound=true;document.addEventListener('click',event=>{if(!event.target.closest('[data-open-all-tasks]'))return;taskHubSelectedRef='';taskHubFilter='active';goto('tasks');renderTasks();});}
 if(!window.__overviewTaskPlusBound){window.__overviewTaskPlusBound=true;document.addEventListener('click',event=>{const button=event.target.closest('[data-open-task-create]');if(!button)return;taskHubSelectedRef='';taskHubFilter='active';goto('tasks');renderTasks();requestAnimationFrame(()=>{const input=document.getElementById('taskHubInput');input?.focus();input?.scrollIntoView({behavior:'smooth',block:'center'});});});}
 if(!window.__focusPlusBound){window.__focusPlusBound=true;document.addEventListener('click',event=>{const button=event.target.closest('#operationalFocusAdd');if(!button)return;const details=document.getElementById('focusDayManualDetails');if(details)details.open=true;state.operationalDashboard ||= {foci:[]};if(!Array.isArray(state.operationalDashboard.foci))state.operationalDashboard.foci=[];state.operationalDashboard.foci.push('');save();renderOperationalFoci();document.querySelector('#operationalFociList [data-operational-focus="'+(state.operationalDashboard.foci.length-1)+'"]')?.focus();});}
+if(!window.__operationalFocusJumpBound){window.__operationalFocusJumpBound=true;document.addEventListener('click',event=>{
+ const button=event.target.closest('#operationalFocusJump');if(!button)return;
+ const host=document.getElementById('operationalFociList');host?.scrollIntoView({behavior:'smooth',block:'nearest'});
+ const first=host?.querySelector('[data-operational-focus]');if(first){first.focus({preventScroll:true})}else document.getElementById('operationalFocusAdd')?.click();
+});}
 function renderOperationalFoci(){
  const host=document.getElementById('operationalFociList');if(!host)return;
  state.operationalDashboard ||= {foci:[]};
