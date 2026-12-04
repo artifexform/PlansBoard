@@ -34,6 +34,9 @@ try {
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
   await page.locator('#page-overview').waitFor({ state: 'visible' });
   await page.waitForFunction(() => window.lifeSpaceActions?.setGoalArchived && document.getElementById('mindMapBranches'));
+  // The Life Navigator is intentionally a modal workspace, not a permanently visible dashboard section.
+  await page.locator('#lifeNavigatorOpen').click();
+  await page.locator('#lifeNavigatorDialog[open]').waitFor({ state: 'visible' });
   await page.locator('#lifeNavigator').waitFor({ state: 'visible' });
   if (await page.locator('#lifeNavigatorQuadrants .life-nav-quadrant').count() !== 4) throw new Error('Life Navigator must render four priority quadrants');
   await page.locator('#lifeNavigator .life-navigator-section').first().locator('summary').click();
