@@ -23,7 +23,7 @@ ul{padding-left:22px;margin:20px 0 0}li{margin:8px 0}.note{font-size:14px;color:
 (async()=>{
  const result=document.getElementById('diagnosticResult'),list=document.getElementById('diagnosticChecks');
  try{
-  const stamp=Date.now(),version='finance-modal-scroll-v2-20261204';
+  const stamp=Date.now(),version='finance-top-buttons-v1-20261204';
   const [hr,cr,ar,sr]=await Promise.all([
    fetch('./index.html?diagnostic_check='+stamp,{cache:'no-store'}),
    fetch('./style.css?v='+version+'&diagnostic_check='+stamp,{cache:'no-store'}),
@@ -40,8 +40,9 @@ ul{padding-left:22px;margin:20px 0 0}li{margin:8px 0}.note{font-size:14px;color:
    ['Фоновая страница блокируется при открытом окне',css.includes('html:has(body.section-modal-open){overflow:hidden!important;}')&&app.includes("document.body.classList.add('section-modal-open')")],
    ['Позиция страницы восстанавливается после закрытия окна',app.includes('sectionModalScrollY=window.scrollY')&&app.includes('window.scrollTo(0,sectionModalScrollY)')],
    ['Финансовая история и нормализация категорий присутствуют',app.includes('renderFinanceSourceHistory')&&app.includes('normalizeFinanceCategoryLabel')],
+   ['Валюта, год и месяц управляются кнопками сверху',html.includes('id=\"financeTopControls\"')&&html.includes('id=\"financeCurrencyButtons\"')&&html.includes('id=\"financeYearButtons\"')&&html.includes('id=\"financeMonthButtons\"')&&app.includes('function renderFinanceTopControls()')&&css.includes('.finance-choice-btn.active')],
    ['Навигатор и задачи присутствуют',html.includes('id="lifeNavigator"')&&app.includes('function renderTasks()')],
-   ['Service Worker обновлён и использует новый кэш',sw.includes("const CACHE_NAME = 'life-os-v1075'")&&sw.includes(version)&&html.includes("registration.update()")]
+   ['Service Worker обновлён и использует новый кэш',sw.includes("const CACHE_NAME = 'life-os-v1076'")&&sw.includes(version)&&html.includes("registration.update()")]
   ];
   const passed=checks.every(x=>x[1]);
   result.dataset.status=passed?'pass':'fail';
