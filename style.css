@@ -3153,3 +3153,28 @@ main>.content>.page:not(#page-overview){display:none!important}
 #page-overview .operational-focus-heading-actions{display:flex;align-items:center;gap:8px;min-width:0}
 #page-overview .operational-focus-heading-actions .muted{white-space:nowrap}
 @media(max-width:520px){#page-overview .operational-focus-heading-actions .muted{display:none}}
+
+/* Task navigation and progressive disclosure */
+#smartFocusTitle button{font:inherit;font-weight:inherit;letter-spacing:inherit;color:inherit;background:transparent;border:0;padding:0;margin:0;text-align:left;cursor:pointer}
+#smartFocusTitle button:hover{color:var(--accent,#b47e87)}
+.task-hub-row{display:grid;grid-template-columns:20px minmax(0,1fr) auto auto auto;align-items:center;gap:10px}
+.task-hub-row-content{display:grid;gap:3px;min-width:0}
+.task-hub-title{display:block;width:100%;padding:0;border:0;background:transparent;text-align:left;color:var(--ink);font:inherit;font-size:12px;font-weight:700;line-height:1.45;cursor:pointer;overflow-wrap:anywhere}
+.task-hub-title:hover{color:var(--accent,#b47e87)}
+.task-hub-context{font-size:10px;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
+.task-hub-detail{margin-top:8px;padding:10px 0 2px;border-top:1px solid var(--line);font-size:11px;line-height:1.5;color:var(--muted)}
+.task-hub-detail[hidden]{display:none}
+.task-hub-detail-meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.task-hub-detail p{margin:5px 0}
+.task-hub-detail-events,.task-hub-detail-steps{margin-top:9px}
+.task-hub-detail-events p{margin:4px 0}
+.task-hub-detail-steps ul{margin:5px 0;padding-left:18px}
+.task-hub-row.is-expanded{align-items:start}
+.task-hub-row.is-expanded .task-hub-state{padding-top:2px}
+.task-hub-show-all{margin-left:10px;padding:4px 9px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--muted);font:inherit;font-size:10px;cursor:pointer}
+.task-hub-show-all:hover{background:var(--paper);color:var(--ink)}
+@media(max-width:720px){
+ .task-hub-row{grid-template-columns:20px minmax(0,1fr);align-items:start}
+ .task-hub-row>.task-hub-state,.task-hub-row>.task-hub-plan-event,.task-hub-row>.task-hub-delete{grid-column:2;justify-self:start}
+ .task-hub-row>.task-hub-state{grid-row:auto}
+}
