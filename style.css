@@ -2418,3 +2418,20 @@ main>.content>.page:not(#page-overview){display:none!important}
  .header-clock-btn>span{font-size:8px}
  .header-clock-btn time{font-size:11px}
 }
+
+/* Compact focus tasks: one-line rows, details only on title click */
+#page-overview .smart-focus-list{gap:7px}
+#page-overview .smart-focus-item{gap:9px;padding:8px 10px;min-height:44px}
+#page-overview .smart-focus-task-copy{display:block;min-width:0;flex:1}
+#page-overview .smart-focus-title{display:block;width:100%;min-width:0;padding:0;border:0;background:transparent;color:var(--ink);font:600 12px/1.35 Inter,Arial,sans-serif;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+#page-overview .smart-focus-title:hover{color:#946d72}
+#page-overview .smart-focus-detail{margin-top:8px;padding:8px 10px;border-left:2px solid #d8b8b8;border-radius:0 8px 8px 0;background:#fffaf7;color:var(--muted);font-size:10px;line-height:1.55;overflow-wrap:anywhere}
+#page-overview .smart-focus-detail[hidden]{display:none!important}
+#page-overview .smart-focus-detail p{margin:0 0 5px}
+#page-overview .smart-focus-detail small{font-size:9px}
+#page-overview .smart-focus-item.expanded{align-items:flex-start}
+#page-overview .smart-focus-item.expanded>input{margin-top:2px}
+#page-overview .smart-focus-actions{flex-direction:row;align-items:center;gap:3px}
+#page-overview .smart-focus-open{width:30px;height:30px;padding:0;display:grid;place-items:center}
+#page-overview .smart-pin-button{width:30px;height:30px}
+#page-overview .smart-focus-caption{font-size:10px;line-height:1.3}
