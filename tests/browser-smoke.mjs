@@ -114,7 +114,7 @@ try {
 
   await page.evaluate(() => window.goto('overview'));
   const quickNoteText = 'Проверка быстрой заметки';
-  await page.locator('#quickAdd').click();
+  await page.locator('#quickCaptureOpenBtn').click();
   await page.locator('#headerNotesDialog[open]').waitFor({ state: 'visible' });
   await page.locator('#headerQuickNoteText').fill(quickNoteText);
   await page.locator('#headerQuickNoteForm button[type="submit"]').click();
