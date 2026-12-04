@@ -40,7 +40,7 @@ for (const sphere of ['Финансы и безопасность','Здоров
 assert.ok(!js.includes("id:'pets',name:'Питомцы'"), 'Pets belong within the family life wheel sphere');
 assert.ok(js.includes('normalizeFinanceCategoryLabel') && js.includes('lifeFinanceCleanupVersion'), 'Finance category migration missing');
 assert.ok(css.includes('.daily-context-signal.risk') && css.includes('.daily-context-signal.ok') && css.includes('.daily-context-signal.neutral'), 'Daily signal color states missing');
-assert.ok(html.includes('id="smartKpValue"') && html.includes('id="operationalFociList"'), 'Operational dashboard controls missing');
+assert.ok(html.includes('id="smartWeatherOpen"') && html.includes('id="operationalFociList"'), 'Operational dashboard controls missing');
 assert.ok(js.includes('name=Vladivostok') && js.includes("timezone:'Asia/Vladivostok'") && js.includes("'Влдк · '"), 'Weather must be geocoded by city and fixed to Vladivostok');
 assert.ok(js.includes('async function renderOperationalKp') && js.includes("value.textContent=kp===null?'н/д'"), 'Geomagnetic index must show n/d when unavailable');
 assert.ok(js.includes('function renderOperationalFoci') && js.includes('state.operationalDashboard.foci'), 'Manual focus editor and persistence missing');
