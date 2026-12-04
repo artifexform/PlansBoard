@@ -69,7 +69,7 @@ try {
   if (!desktopClockMatch.clock || Math.abs(desktopClockMatch.clock-desktopClockMatch.button)>1) throw new Error('Desktop world-clock pair must match action-button height: '+JSON.stringify(desktopClockMatch));
   await page.setViewportSize({ width: 900, height: 900 });
   const tabletHeaderCheck = await page.evaluate(() => ({ pageWidth:document.documentElement.scrollWidth, viewport:window.innerWidth, actions:document.querySelector('.top-actions')?.getBoundingClientRect().width, actionsScroll:document.querySelector('.top-actions')?.scrollWidth }));
-  if (tabletHeaderCheck.pageWidth>tabletHeaderCheck.viewport+1 || tabletHeaderCheck.actionsScroll<=tabletHeaderCheck.actions) throw new Error('Tablet header should scroll its actions without page overflow: '+JSON.stringify(tabletHeaderCheck));
+  if (tabletHeaderCheck.pageWidth>tabletHeaderCheck.viewport+1 || tabletHeaderCheck.actions>tabletHeaderCheck.viewport+1) throw new Error('Tablet header must fit the viewport without horizontal page overflow: '+JSON.stringify(tabletHeaderCheck));
   await page.setViewportSize({ width: 390, height: 844 });
   await page.evaluate(() => window.scrollTo(0, 220));
   await page.waitForFunction(() => document.querySelector('.topbar')?.classList.contains('is-scrolled-compact'));
