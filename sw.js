@@ -1,5 +1,5 @@
-const CACHE_NAME = 'life-os-v1062';
-const ASSETS = ['./', './index.html', './style.css?v=turning-points-focus-v6-20261204', './app.js?v=turning-points-focus-v6-20261204', './manifest.json'];
+const CACHE_NAME = 'life-os-v1063';
+const ASSETS = ['./', './index.html', './style.css?v=turning-points-layout-v1-20261204', './app.js?v=turning-points-layout-v1-20261204', './manifest.json'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
