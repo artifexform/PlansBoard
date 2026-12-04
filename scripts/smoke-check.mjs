@@ -26,10 +26,10 @@ for (const token of ['function renderMindMap()', 'function renderTasks()', 'func
 }
 assert.ok(css.includes('.life-map-layout{') && css.includes('.life-map-wheel-wrap{') && css.includes('.life-area-goal-tasks{'), 'Life map and goal styles missing');
 assert.ok(css.includes('LIFE MAP — compact layout') && css.includes('.life-area-goal-tasks{max-height:190px;overflow-y:auto'), 'Compact goal-list overrides must be present');
-assert.ok(html.includes('style.css?v=lifeactivity-main-20261204'), 'HTML must request the refreshed compact stylesheet');
-assert.ok(html.includes('app.js?v=lifeactivity-main-20261204'), 'HTML must request the current app script version');
-assert.ok(html.includes("navigator.serviceWorker.register('./sw.js?v=lifeactivity-main-20261204'") && html.includes('registration.update()'), 'HTML must register and force-update the current service worker');
-assert.ok(serviceWorker.includes("const CACHE_NAME = 'life-os-v1047'"), 'Service worker cache must be refreshed');
+assert.ok(html.includes('style.css?v=finance-source-history-20261204'), 'HTML must request the refreshed compact stylesheet');
+assert.ok(html.includes('app.js?v=finance-source-history-20261204'), 'HTML must request the current app script version');
+assert.ok(html.includes("navigator.serviceWorker.register('./sw.js?v=finance-source-history-20261204'") && html.includes('registration.update()'), 'HTML must register and force-update the current service worker');
+assert.ok(serviceWorker.includes("const CACHE_NAME = 'life-os-v1048'"), 'Service worker cache must be refreshed');
 assert.ok(css.includes('.header-day-context{display:grid!important;grid-template-columns:minmax(0,.82fr)') && css.includes('.topbar.is-scrolled-compact .header-profile') && js.includes('function updateMobileHeaderCollapse()'), 'Mobile header must show all daily indicators in one row and collapse on scroll');
 assert.ok(html.includes('id="lifeNavigator"') && html.includes('id="lifeNavigatorQuadrants"') && html.includes('id="lifeNavigatorQuestions"'), 'Life Navigator must be placed on overview');
 assert.ok(js.includes('const LIFE_NAV_QUESTIONS=') && js.includes('function lifeNavSave(') && js.includes('function lifeNavCreate(') && js.includes('function renderLifeNavigator('), 'Life Navigator answer, task, and render logic must exist');
@@ -46,8 +46,8 @@ assert.ok(js.includes('async function renderOperationalKp') && js.includes("valu
 assert.ok(js.includes('function renderOperationalFoci') && js.includes('state.operationalDashboard.foci'), 'Manual focus editor and persistence missing');
 assert.ok(js.includes('renderOperationalFoci();') && js.includes('renderWeekAgenda();'), 'Operational foci and upcoming events must render on overview');
 assert.ok(html.includes('Ближайшие события') && html.includes('Редактируется вручную') && !html.toLowerCase().includes('гороскоп'), 'Dashboard labels must be compact and horoscope-free');
-assert.ok(serviceWorker.includes("style.css?v=lifeactivity-main-20261204") && serviceWorker.includes("app.js?v=lifeactivity-main-20261204"), 'Service worker must precache the current versioned assets');
-assert.ok(diagnostic.includes('КОМПАКТНАЯ ВЕРСИЯ ПОДТВЕРЖДЕНА!') && diagnostic.includes("fetch('./index.html?") && diagnostic.includes("fetch('./style.css?v=lifeactivity-main-20261204"), 'Diagnostic page must verify the published HTML and app script');
+assert.ok(serviceWorker.includes("style.css?v=finance-source-history-20261204") && serviceWorker.includes("app.js?v=finance-source-history-20261204"), 'Service worker must precache the current versioned assets');
+assert.ok(diagnostic.includes('КОМПАКТНАЯ ВЕРСИЯ ПОДТВЕРЖДЕНА!') && diagnostic.includes("fetch('./index.html?") && diagnostic.includes("fetch('./style.css?v=finance-source-history-20261204"), 'Diagnostic page must verify the published HTML and app script');
 assert.equal(manifest.short_name, 'Навигатор', 'PWA manifest must use the Russian app name');
 const publicSource=(html+js).replace(/Владивосток/g,'');
 assert.ok(!/@milana|159 см/.test(publicSource), 'Public source contains personal profile data');
