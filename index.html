@@ -320,8 +320,8 @@ if ('serviceWorker' in navigator) {
   <div class="finance-table-wrap"><table class="data-table finance-table"><thead><tr><th>Дата</th><th>Тип</th><th>Категория</th><th>Комментарий</th><th>Сумма</th><th></th></tr></thead><tbody id="financeOperations"></tbody></table></div>
  </div>
  <div class="card panel">
-  <div class="card-title"><h3>История финансов по годам</h3><span class="pill">Исходная таблица · 2021–2025</span></div>
-  <p class="muted small">Сверено с исходным Excel. Нажми на категорию, чтобы открыть комментарии и уточнения из таблицы. Суммы показаны в рублях; нулевые значения обозначены тире.</p>
+  <div class="card-title"><h3>История финансов по годам</h3><button class="btn" type="button" id="financeHistoryImportBtn">Импортировать историю</button><input id="financeHistoryImportFile" type="file" accept=".json,application/json" hidden></div>
+  <p class="muted small">История хранится локально в этом браузере. Импортируй JSON из исходного Excel; нажми на категорию, чтобы раскрыть комментарии и уточнения. Суммы — в рублях.</p>
   <div class="finance-table-wrap"><table class="data-table finance-table finance-source-history"><thead><tr><th>Категория</th><th>2021</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th></tr></thead><tbody id="financeHistory"></tbody></table></div>
  </div>
  <div class="card panel">
