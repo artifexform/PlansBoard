@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8f3ed">
 <title>MILANA · LIFE SPACE</title>
-<link rel="stylesheet" href="style.css?v=life-20261203-compact1">
+<link rel="stylesheet" href="style.css?v=life-20261204-navigator1">
 </head>
 <body>
 <div class="app">
@@ -57,6 +57,26 @@
   <div class="smart-focus-heading"><div class="eyebrow">ФОКУС ДНЯ</div><h2 id="smartFocusTitle">Три главных дела</h2><p id="smartFocusCaption">Приоритетные задачи на сегодня.</p></div>
   <div id="smartFocusList" class="smart-focus-list"></div>
   <div class="smart-focus-footer"><button class="btn" type="button" data-goto="tasks">Все задачи →</button></div>
+ </section>
+ <section class="life-navigator card" id="lifeNavigator" aria-labelledby="lifeNavigatorTitle">
+  <div class="life-navigator-head"><div><div class="eyebrow">РАЗБОР И ДЕЙСТВИЯ</div><h2 id="lifeNavigatorTitle">Навигатор жизни</h2><p class="life-navigator-hint">Запиши мысли и разложи их по важности. Строки можно перетаскивать между квадратами.</p></div></div>
+  <details class="life-navigator-prompts" id="lifeNavigatorPrompts"><summary>Вопросы для разбора</summary>
+   <div class="life-navigator-prompt-list">
+    <form class="life-navigator-prompt" data-life-prompt="tension"><label>Что снизит градус напряжения?</label><textarea rows="2" maxlength="800" placeholder="Что поможет немного выдохнуть?"></textarea><div class="life-navigator-prompt-actions"><select aria-label="Квадрат матрицы"><option value="important-urgent">Важно и срочно</option><option value="important">Важно, не срочно</option><option value="not-important">Не важно, не срочно</option><option value="urgent">Срочно, не важно</option></select><button class="btn" type="submit">Добавить</button></div></form>
+    <form class="life-navigator-prompt" data-life-prompt="better"><label>Что сделать, чтобы стало лучше?</label><textarea rows="2" maxlength="800" placeholder="Один возможный шаг"></textarea><div class="life-navigator-prompt-actions"><select aria-label="Квадрат матрицы"><option value="important-urgent">Важно и срочно</option><option value="important" selected>Важно, не срочно</option><option value="not-important">Не важно, не срочно</option><option value="urgent">Срочно, не важно</option></select><button class="btn" type="submit">Добавить</button></div></form>
+    <form class="life-navigator-prompt" data-life-prompt="joy"><label>Что тебя порадует?</label><textarea rows="2" maxlength="800" placeholder="Небольшое приятное действие"></textarea><div class="life-navigator-prompt-actions"><select aria-label="Квадрат матрицы"><option value="important-urgent">Важно и срочно</option><option value="important">Важно, не срочно</option><option value="not-important" selected>Не важно, не срочно</option><option value="urgent">Срочно, не важно</option></select><button class="btn" type="submit">Добавить</button></div></form>
+    <form class="life-navigator-prompt" data-life-prompt="unfinished"><label>Какие незаконченные дела сейчас есть?</label><textarea rows="2" maxlength="800" placeholder="Дело, которое осталось незавершённым"></textarea><div class="life-navigator-prompt-actions"><select aria-label="Квадрат матрицы"><option value="important-urgent" selected>Важно и срочно</option><option value="important">Важно, не срочно</option><option value="not-important">Не важно, не срочно</option><option value="urgent">Срочно, не важно</option></select><button class="btn" type="submit">Добавить</button></div></form>
+    <form class="life-navigator-prompt" data-life-prompt="decisions"><label>Какие решения нужно принять или какие уже приняты? Критерии и причины выбора</label><textarea rows="2" maxlength="1200" placeholder="Решение, критерии, причины"></textarea><div class="life-navigator-prompt-actions"><select aria-label="Квадрат матрицы"><option value="important-urgent">Важно и срочно</option><option value="important" selected>Важно, не срочно</option><option value="not-important">Не важно, не срочно</option><option value="urgent">Срочно, не важно</option></select><button class="btn" type="submit">Добавить</button></div></form>
+    <form class="life-navigator-prompt" data-life-prompt="tasks"><label>Какие задачи стоят передо мной? Что из этого могу сделать сразу?</label><textarea rows="2" maxlength="1200" placeholder="Задачи и ближайшее действие"></textarea><div class="life-navigator-prompt-actions"><select aria-label="Квадрат матрицы"><option value="important-urgent" selected>Важно и срочно</option><option value="important">Важно, не срочно</option><option value="not-important">Не важно, не срочно</option><option value="urgent">Срочно, не важно</option></select><button class="btn" type="submit">Добавить</button></div></form>
+   </div>
+  </details>
+  <form class="life-navigator-quick-add" id="lifeNavigatorQuickAdd"><input id="lifeNavigatorQuickInput" maxlength="500" placeholder="Добавить мысль или дело…" autocomplete="off"><select id="lifeNavigatorQuickQuadrant" aria-label="Квадрат матрицы"><option value="important-urgent">Важно и срочно</option><option value="important">Важно, не срочно</option><option value="not-important">Не важно, не срочно</option><option value="urgent">Срочно, не важно</option></select><button class="btn primary" type="submit">＋ Добавить</button></form>
+  <div class="life-navigator-matrix" id="lifeNavigatorMatrix">
+   <section class="life-navigator-quadrant" data-life-quadrant="important-urgent"><h3>Важно и срочно</h3><div class="life-navigator-rows"></div></section>
+   <section class="life-navigator-quadrant" data-life-quadrant="important"><h3>Важно, не срочно</h3><div class="life-navigator-rows"></div></section>
+   <section class="life-navigator-quadrant" data-life-quadrant="not-important"><h3>Не важно, не срочно</h3><div class="life-navigator-rows"></div></section>
+   <section class="life-navigator-quadrant" data-life-quadrant="urgent"><h3>Срочно, не важно</h3><div class="life-navigator-rows"></div></section>
+  </div>
  </section>
   <section class="card compact-quick-capture" aria-label="Быстрый захват и планы дня">
   <div class="eyebrow">БЫСТРЫЙ ЗАХВАТ</div>
@@ -494,5 +514,5 @@
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="app.js?v=life-20261202-40" defer></script>
+<script src="app.js?v=life-20261204-navigator1" defer></script>
 </body></html>
