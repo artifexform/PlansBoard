@@ -3932,6 +3932,7 @@ ensureTurningPointEvents();renderTurningPointCards();
   '#page-overview .smart-focus-list',
   '#page-overview .focus-day-task-list',
   '#page-overview .overview-week-list',
+  '#page-overview .focus-day-manual-host',
   '#page-overview #dashboardActivityList',
   '#page-overview #priorityList'
  ].join(',');
