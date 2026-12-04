@@ -46,8 +46,8 @@ assert.ok(js.includes('async function renderOperationalKp') && js.includes("valu
 assert.ok(js.includes('function renderOperationalFoci') && js.includes('state.operationalDashboard.foci'), 'Manual focus editor and persistence missing');
 assert.ok(js.includes('renderOperationalFoci();') && js.includes('renderWeekAgenda();'), 'Operational foci and upcoming events must render on overview');
 assert.ok(html.includes('Ближайшие события') && html.includes('Редактируется вручную') && !html.toLowerCase().includes('гороскоп'), 'Dashboard labels must be compact and horoscope-free');
-assert.ok(serviceWorker.includes("style.css?v=life-20261204-dragrows") && serviceWorker.includes("app.js?v=life-20261204-dragrows"), 'Service worker must precache the current versioned assets');
-assert.ok(diagnostic.includes('КОМПАКТНАЯ ВЕРСИЯ ПОДТВЕРЖДЕНА!') && diagnostic.includes("fetch('./index.html?") && diagnostic.includes("fetch('./style.css?v=life-20261204-dragrows"), 'Diagnostic page must verify the published HTML and app script');
+assert.ok(serviceWorker.includes("style.css?v=lifeactivity-main-20261204") && serviceWorker.includes("app.js?v=lifeactivity-main-20261204"), 'Service worker must precache the current versioned assets');
+assert.ok(diagnostic.includes('КОМПАКТНАЯ ВЕРСИЯ ПОДТВЕРЖДЕНА!') && diagnostic.includes("fetch('./index.html?") && diagnostic.includes("fetch('./style.css?v=lifeactivity-main-20261204"), 'Diagnostic page must verify the published HTML and app script');
 assert.equal(manifest.short_name, 'Навигатор', 'PWA manifest must use the Russian app name');
 const publicSource=(html+js).replace(/Владивосток/g,'');
 assert.ok(!/@milana|159 см/.test(publicSource), 'Public source contains personal profile data');
