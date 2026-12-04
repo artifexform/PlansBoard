@@ -4,11 +4,11 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8f3ed">
 <title>MILANA · LIFE SPACE</title>
-<link rel="stylesheet" href="style.css?v=finance-year-table-v7-20261204">
+<link rel="stylesheet" href="style.css?v=turning-points-v1-20261204">
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=finance-year-table-v7-20261204')
+    navigator.serviceWorker.register('./sw.js?v=turning-points-v1-20261204')
       .then(registration => registration.update())
       .catch(() => {});
   });
@@ -38,7 +38,7 @@ if ('serviceWorker' in navigator) {
   <div class="smart-weather-block"><button type="button" class="smart-weather-icon-trigger" id="smartWeatherOpen" aria-label="Открыть подробный прогноз погоды" aria-haspopup="dialog" aria-controls="headerWeatherDialog"><span id="smartWeatherIcon" aria-hidden="true">☁️</span></button><div><b id="smartWeatherTemp">Погода загружается</b><small id="smartWeatherPressure">Город не выбран</small></div></div>
   <button type="button" class="smart-moon-block smart-moon-trigger" id="dailyContextOpen" aria-haspopup="dialog" aria-controls="dailyContextDialog" aria-label="Открыть рекомендации на сегодня"><span id="smartMoonIcon" aria-hidden="true">🌙</span><span class="smart-moon-trigger-copy"><b id="smartMoonPhase">Фаза Луны</b><small>Что учесть сегодня</small></span></button>
   <div class="header-clock-pair" aria-label="Местное время"><button type="button" class="header-clock-btn" data-header-clock="Asia/Vladivostok" aria-label="Подробности времени Владивостока"><span>ВЛД</span><time id="headerClockVladivostok">--:--</time></button><button type="button" class="header-clock-btn" data-header-clock="Europe/Moscow" aria-label="Подробности времени Москвы"><span>МСК</span><time id="headerClockMoscow">--:--</time></button></div>
- </div><div class="top-actions"><button class="btn" type="button" id="headerActivityBtn" aria-haspopup="dialog" aria-controls="headerActivityDialog">Моя активность</button><button class="btn" type="button" id="headerNotesBtn" aria-haspopup="dialog" aria-controls="headerNotesDialog">Заметки</button><button class="btn" type="button" id="headerExpenseBtn" aria-haspopup="dialog" aria-controls="headerExpenseDialog">Расходы</button><a class="btn primary" id="relationshipSupportLink" href="https://artifexform.github.io/oporaform/#home" target="_blank" rel="noopener noreferrer" aria-label="Открыть сайт Опора отношений">Опора отношений</a><button class="btn legacy-data-action" id="exportBtn"><img class="ui-action-icon" src="images/05_export.png" alt="">Экспорт данных</button><button class="btn legacy-data-action" id="importBtn"><img class="ui-action-icon" src="images/08_import.png" alt="">Импорт</button></div></header>
+ </div><div class="top-actions"><button class="btn" type="button" id="headerActivityBtn" aria-haspopup="dialog" aria-controls="headerActivityDialog">Моя активность</button><button class="btn" type="button" id="headerTurningPointsBtn" aria-haspopup="dialog" aria-controls="turningPointsDialog">Поворотные события и выводы</button><button class="btn" type="button" id="headerNotesBtn" aria-haspopup="dialog" aria-controls="headerNotesDialog">Заметки</button><button class="btn" type="button" id="headerExpenseBtn" aria-haspopup="dialog" aria-controls="headerExpenseDialog">Расходы</button><a class="btn primary" id="relationshipSupportLink" href="https://artifexform.github.io/oporaform/#home" target="_blank" rel="noopener noreferrer" aria-label="Открыть сайт Опора отношений">Опора отношений</a><button class="btn legacy-data-action" id="exportBtn"><img class="ui-action-icon" src="images/05_export.png" alt="">Экспорт данных</button><button class="btn legacy-data-action" id="importBtn"><img class="ui-action-icon" src="images/08_import.png" alt="">Импорт</button></div></header>
 <dialog class="header-quick-dialog" id="headerNotesDialog" aria-labelledby="headerNotesTitle">
  <form id="headerQuickNoteForm">
   <div class="header-dialog-top"><div><div class="eyebrow">БЫСТРАЯ ЗАПИСЬ</div><h2 id="headerNotesTitle">Куда сохранить?</h2></div><button class="header-dialog-close" type="button" data-close-header-dialog aria-label="Закрыть">×</button></div>
@@ -92,6 +92,24 @@ if ('serviceWorker' in navigator) {
   </div>
  </div>
 </dialog>
+<dialog class="header-quick-dialog turning-points-dialog" id="turningPointsDialog" aria-labelledby="turningPointsTitle">
+ <div class="turning-points-shell">
+  <div class="header-dialog-top"><div><div class="eyebrow">ОПЫТ · ИЗМЕНЕНИЯ · ВЫВОДЫ</div><h2 id="turningPointsTitle">Поворотные события и выводы</h2></div><button class="header-dialog-close" type="button" data-turning-close aria-label="Закрыть">×</button></div>
+  <div class="turning-points-content">
+   <div id="turningPointsCardsView"><p class="turning-points-intro">События, которые повлияли на мой путь. Исследуй не только потери, но и изменения, связи и новые возможности.</p><div class="turning-points-grid" id="turningPointsGrid"></div>
+    <form class="turning-points-add-form" id="turningPointsAddForm"><input id="turningPointsNewTitle" maxlength="120" placeholder="Добавить событие или период…" aria-label="Название поворотного события" required><button class="btn primary" type="submit">＋ Добавить</button></form>
+   </div>
+   <section id="turningPointsDetailView" class="turning-points-detail" hidden>
+    <button class="turning-points-back" type="button" id="turningPointsBack">← Все события</button>
+    <div class="turning-points-detail-heading"><span aria-hidden="true">✦</span><div><h3 id="turningPointsDetailTitle"></h3><p>Разбор опыта — без необходимости считать, что всё было предопределено</p></div></div>
+    <div class="turning-points-question-list" id="turningPointsQuestionList"></div>
+    <div class="turning-points-detail-actions"><button class="btn" type="button" id="turningPointsDeleteBtn">Удалить событие</button><button class="btn primary" type="button" id="turningPointsSaveBtn">Сохранить выводы</button></div>
+   </section>
+  </div>
+ </div>
+</dialog>
+
+
 
 <div class="content">
 <section class="page active" id="page-overview">
@@ -564,5 +582,5 @@ if ('serviceWorker' in navigator) {
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="app.js?v=finance-year-table-v7-20261204" defer></script>
+<script src="app.js?v=turning-points-v1-20261204" defer></script>
 </body></html>
