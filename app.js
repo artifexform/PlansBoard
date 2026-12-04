@@ -1557,11 +1557,6 @@ function renderDashboardSummary(){
  if(incomeNode)incomeNode.textContent=money(income);
  if(balanceNode)balanceNode.textContent=money(balance);
  if(document.getElementById('dashboardLifeWheel'))renderLifeMapWheel('', 'dashboardLifeWheel');
- const journalHost=document.getElementById('dashboardJournalPreview');
- if(journalHost){
-  const latest=(state.journal||[]).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||Number(b.createdAt||0)-Number(a.createdAt||0))[0];
-  journalHost.innerHTML=latest?'<b>'+esc(latest.mood||'Запись в дневнике')+'</b><small>'+esc(latest.date||'')+'</small><div>'+esc(String(latest.text||'').slice(0,240))+(String(latest.text||'').length>240?'…':'')+'</div>':'<div class="dashboard-empty">Пока нет записей. Оставь короткую заметку о сегодняшнем дне.</div>';
- }
  const ideasHost=document.getElementById('dashboardIdeasPreview');
  if(ideasHost){
   const ideas=(state.notes||[]).filter(item=>item&&(!item.type||item.type==='idea')).slice().reverse().slice(0,3);
