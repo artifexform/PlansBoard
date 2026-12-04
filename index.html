@@ -127,12 +127,14 @@ if ('serviceWorker' in navigator) {
   <div id="operationalFociList" class="operational-foci-list focus-day-manual-host"></div>
   <button type="button" class="btn operational-focus-add" id="operationalFocusAdd" aria-label="Добавить личный фокус">＋ Добавить фокус</button>
  </section>
- <section class="life-navigator card" id="lifeNavigator" aria-labelledby="lifeNavigatorTitle">
-  <div class="life-navigator-heading"><h3 id="lifeNavigatorTitle">Навигатор жизни</h3></div>
-  <div id="lifeNavigatorQuadrants" class="life-navigator-quadrants"></div>
-  <details class="life-navigator-section"><summary>Разбор ситуации</summary><div id="lifeNavigatorQuestions" class="life-navigator-questions"></div><div id="lifeNavigatorAnswer" class="life-navigator-answer" hidden></div></details>
-  <details class="life-navigator-section life-navigator-history"><summary>История ответов <span id="lifeNavigatorHistoryCount" class="muted small"></span></summary><div id="lifeNavigatorHistory"></div></details>
- </section>
+ <dialog class="life-navigator-dialog" id="lifeNavigatorDialog" aria-labelledby="lifeNavigatorTitle">
+  <section class="life-navigator card" id="lifeNavigator" aria-labelledby="lifeNavigatorTitle">
+   <div class="life-navigator-heading"><h3 id="lifeNavigatorTitle">Навигатор жизни</h3><button type="button" class="life-navigator-close" id="lifeNavigatorClose" aria-label="Закрыть навигатор">×</button></div>
+   <div id="lifeNavigatorQuadrants" class="life-navigator-quadrants"></div>
+   <details class="life-navigator-section"><summary>Разбор ситуации</summary><div id="lifeNavigatorQuestions" class="life-navigator-questions"></div><div id="lifeNavigatorAnswer" class="life-navigator-answer" hidden></div></details>
+   <details class="life-navigator-section life-navigator-history"><summary>История ответов <span id="lifeNavigatorHistoryCount" class="muted small"></span></summary><div id="lifeNavigatorHistory"></div></details>
+  </section>
+ </dialog>
  <dialog class="daily-context-dialog" id="dailyContextDialog" aria-labelledby="dailyContextTitle">
  <section class="card daily-context-card" aria-labelledby="dailyContextTitle">
   <div class="card-title"><div><div class="eyebrow">ПОГОДА И ЛИЧНЫЕ ОРИЕНТИРЫ</div><h3 id="dailyContextTitle">Что учесть сегодня</h3><span class="muted small" id="dailyContextDate">Обновляется ежедневно</span></div><div class="daily-context-dialog-head-actions"><span class="muted small">Факты, не предсказания</span><button type="button" class="daily-context-close" id="dailyContextClose" aria-label="Закрыть рекомендации">×</button></div></div>
@@ -156,6 +158,13 @@ if ('serviceWorker' in navigator) {
  <article class="card dashboard-ideas-summary">
   <div class="card-title"><div><div class="eyebrow">ЗАМЕТКИ НА БУДУЩЕЕ</div><h3>Идеи</h3></div><button class="btn" type="button" data-goto="notes">Все идеи ↗</button></div>
   <div class="dashboard-ideas-list" id="dashboardIdeasPreview"></div>
+ </article>
+ <article class="card dashboard-life-navigator-summary">
+  <button type="button" class="life-navigator-launch" id="lifeNavigatorOpen" aria-haspopup="dialog" aria-controls="lifeNavigatorDialog">
+   <span class="dashboard-life-nav-heading"><span><span class="eyebrow">ПЛАНИРОВАНИЕ</span><strong>Навигатор жизни</strong></span><span class="life-navigator-launch-arrow" aria-hidden="true">↗</span></span>
+   <span class="life-navigator-launch-grid" aria-hidden="true"><span>Важно и срочно</span><span>Важно, не срочно</span><span>Срочно, не важно</span><span>Не важно и не срочно</span></span>
+   <span class="life-navigator-launch-hint">Нажми, чтобы открыть</span>
+  </button>
  </article>
 </section>
 
