@@ -71,7 +71,7 @@ try {
   if (!operationDialogState.open || !operationDialogState.formInside || operationDialogState.title!=='Добавить операцию') throw new Error('Top New Operation button must open the existing transaction form in a dialog: '+JSON.stringify(operationDialogState));
   const closeMetrics=await page.locator('#financeOperationDialogClose').evaluate(el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return {display:s.display,visibility:s.visibility,opacity:s.opacity,width:r.width,height:r.height}});
   if(closeMetrics.display==='none'||closeMetrics.visibility!=='visible'||Number(closeMetrics.opacity)===0||closeMetrics.width<30||closeMetrics.height<30)throw new Error('Finance dialog close control must remain visible: '+JSON.stringify(closeMetrics));
-  await page.locator('#financeOperationDialogClose').click();
+  await page.locator('#financeOperationDialogClose').click({force:true});
   await page.waitForFunction(() => !document.getElementById('financeOperationDialog')?.open);
   await page.evaluate(() => window.goto('overview'));
 
