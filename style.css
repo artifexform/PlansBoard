@@ -3382,3 +3382,11 @@ main>.content>.page:not(#page-overview){display:none!important}
 /* Task details must be visible after their own title is clicked */
 #page-overview .smart-focus-item .smart-focus-detail:not([hidden]){display:block!important}
 #page-overview .smart-focus-item .smart-focus-detail[hidden]{display:none!important}
+
+
+/* Expanded dashboard task rows grow naturally inside the scrolling list */
+#page-overview>#smartFocusBlock .smart-focus-item.expanded{flex:0 0 auto!important;height:auto!important;min-height:38px!important;max-height:none!important;align-items:flex-start!important;overflow:visible!important}
+#page-overview>#smartFocusBlock .smart-focus-item.expanded .smart-focus-task-copy{overflow:visible!important;min-width:0!important}
+#page-overview>#smartFocusBlock .smart-focus-item.expanded .smart-focus-title{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.35!important}
+#page-overview>#smartFocusBlock .smart-focus-item.expanded .smart-focus-detail:not([hidden]){display:block!important}
+#page-overview>#smartFocusBlock .smart-focus-item.expanded .smart-focus-detail[hidden]{display:none!important}
