@@ -1341,6 +1341,37 @@ function renderSmartFocus(){
    const detail=document.getElementById('smartFocusDetail-'+button.dataset.smartDetails);if(!detail)return;
    detail.hidden=!detail.hidden;button.setAttribute('aria-expanded',String(!detail.hidden));button.closest('.smart-focus-item')?.classList.toggle('expanded',!detail.hidden);
   }));
+  const getStepRow=ref=>collectTaskHubItems({includeArchived:true}).find(item=>item.taskRef===ref);
+  const getStepStore=row=>{
+   if(!row)return null;
+   if(row.source==='project'){row.project.nextStepSteps=Array.isArray(row.project.nextStepSteps)?row.project.nextStepSteps:[];return row.project.nextStepSteps}
+   row.task.steps=Array.isArray(row.task.steps)?row.task.steps:[];return row.task.steps;
+  };
+  const rerenderKeepDetail=ref=>{
+   renderSmartFocus();
+   requestAnimationFrame(()=>{
+    const button=[...target.querySelectorAll('[data-smart-details-ref]')].find(item=>item.dataset.smartDetailsRef===ref);
+    if(button&&button.getAttribute('aria-expanded')!=='true')button.click();
+   });
+  };
+  target.querySelectorAll('[data-smart-step-form-ref]').forEach(form=>form.addEventListener('submit',event=>{
+   event.preventDefault();const ref=form.dataset.smartStepFormRef,input=form.querySelector('[data-smart-step-input]'),text=String(input?.value||'').trim();if(!text)return;
+   const row=getStepRow(ref),steps=getStepStore(row);if(!steps)return;
+   steps.push({id:'step-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),text,done:false});
+   if(save())rerenderKeepDetail(ref);
+  }));
+  target.querySelectorAll('[data-smart-step-done-ref]').forEach(control=>control.addEventListener('change',()=>{
+   const row=getStepRow(control.dataset.smartStepDoneRef),steps=getStepStore(row),index=Number(control.dataset.smartStepIndex);if(!steps||!steps[index])return;
+   if(typeof steps[index]==='string')steps[index]={text:steps[index],done:control.checked};else steps[index].done=control.checked;
+   if(save())rerenderKeepDetail(control.dataset.smartStepDoneRef);
+  }));
+  target.querySelectorAll('[data-smart-step-remove-ref]').forEach(button=>button.addEventListener('click',()=>{
+   const ref=button.dataset.smartStepRemoveRef,row=getStepRow(ref),steps=getStepStore(row),index=Number(button.dataset.smartStepIndex);if(!steps||!Number.isInteger(index))return;
+   steps.splice(index,1);if(save())rerenderKeepDetail(ref);
+  }));
+  target.querySelectorAll('[data-smart-open-event]').forEach(button=>button.addEventListener('click',()=>{
+   const index=Number(button.dataset.smartOpenEvent);if(Number.isInteger(index)&&state.events?.[index])openEventDetail(index);
+  }));
   initLifeDragSort(target,'.smart-focus-item:not(.smart-focus-completed)',row=>row.dataset.taskRef,order=>{state.operationalDashboard ||= {};state.operationalDashboard.focusOrder=order;save();renderSmartFocus()});
  };
  renderTaskList(host);
