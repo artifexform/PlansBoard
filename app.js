@@ -3682,3 +3682,74 @@ document.getElementById('activityAddLinkForm')?.addEventListener('submit',event=
 });
 document.getElementById('headerActivityDialog')?.addEventListener('close',showActivityCards);
 renderActivityCards();
+
+
+/* TURNING POINTS: saved event reflections */
+const TURNING_POINT_QUESTIONS=[
+ 'Что изменилось в моей жизни после этого события?',
+ 'Чему я научилась?',
+ 'Что я поняла о себе, людях или жизни?',
+ 'Как изменилось моё мышление, убеждения или взгляд на отношения?',
+ 'Что этот опыт внёс в мою жизнь — какие качества, знания, навыки или опору?',
+ 'Чего этот опыт меня лишил или какой ценой дался?',
+ 'Какие знакомства, знания, события или возможности не произошли бы без этого опыта?',
+ 'Какие новые люди, места, решения или события появились благодаря этому опыту?',
+ 'На какие другие сферы жизни он повлиял и как последствия отразились дальше?',
+ 'Какие выводы я сделала? Какие ценности, границы или критерии выбора стали яснее?',
+ 'Что я теперь выбираю делать иначе и что не хочу повторять?',
+ 'Какой смысл я сама могу придать этому опыту сегодня — даже если он был болезненным?'
+];
+function ensureTurningPointEvents(){
+ if(!Array.isArray(state.turningPointEvents))state.turningPointEvents=[{id:'turning-point-dima',title:'Отношения с Димой',createdAt:new Date().toISOString(),answers:{}}];
+ state.turningPointEvents=state.turningPointEvents.filter(item=>item&&typeof item==='object').map((item,index)=>({id:String(item.id||('turning-point-'+Date.now().toString(36)+'-'+index)),title:String(item.title||'Поворотное событие'),createdAt:item.createdAt||new Date().toISOString(),answers:item.answers&&typeof item.answers==='object'?item.answers:{}}));
+ return state.turningPointEvents;
+}
+let activeTurningPointId='',turningPointSaveTimer=null;
+function getTurningPoint(id){return ensureTurningPointEvents().find(item=>item.id===id)||null}
+function renderTurningPointCards(){
+ const host=document.getElementById('turningPointsGrid');if(!host)return;
+ host.innerHTML=ensureTurningPointEvents().map(item=>{const count=TURNING_POINT_QUESTIONS.filter((_,index)=>String(item.answers[index]||'').trim()).length;return '<button class="turning-point-tile" type="button" data-turning-open="'+esc(item.id)+'"><span class="turning-point-tile-mark" aria-hidden="true">✦</span><b>'+esc(item.title)+'</b><small>'+count+' из '+TURNING_POINT_QUESTIONS.length+' вопросов заполнено</small><span class="turning-point-tile-arrow" aria-hidden="true">↗</span></button>'}).join('')||'<p class="turning-points-empty">Пока нет событий. Добавь первое событие или период.</p>';
+}
+function showTurningPointCards(){activeTurningPointId='';const cards=document.getElementById('turningPointsCardsView'),detail=document.getElementById('turningPointsDetailView');if(cards)cards.hidden=false;if(detail)detail.hidden=true;renderTurningPointCards()}
+function openTurningPointDetail(id){
+ const item=getTurningPoint(id);if(!item)return;activeTurningPointId=id;
+ document.getElementById('turningPointsCardsView').hidden=true;document.getElementById('turningPointsDetailView').hidden=false;document.getElementById('turningPointsDetailTitle').textContent=item.title;
+ document.getElementById('turningPointsQuestionList').innerHTML=TURNING_POINT_QUESTIONS.map((question,index)=>'<label class="turning-point-question"><span><b>'+String(index+1).padStart(2,'0')+'</b>'+esc(question)+'</span><textarea rows="3" maxlength="5000" data-turning-answer="'+index+'" placeholder="Запиши свои наблюдения…">'+esc(item.answers[index]||'')+'</textarea></label>').join('');
+}
+function openTurningPointsDialog(){const dialog=document.getElementById('turningPointsDialog');if(!dialog)return;showTurningPointCards();if(!dialog.open)dialog.showModal()}
+function persistTurningPointAnswers(){
+ const item=getTurningPoint(activeTurningPointId);if(!item)return false;
+ document.querySelectorAll('#turningPointsQuestionList [data-turning-answer]').forEach(field=>{item.answers[field.dataset.turningAnswer]=field.value});
+ if(turningPointSaveTimer){clearTimeout(turningPointSaveTimer);turningPointSaveTimer=null}
+ const ok=save();if(ok)renderTurningPointCards();return ok;
+}
+document.getElementById('headerTurningPointsBtn')?.addEventListener('click',openTurningPointsDialog);
+document.getElementById('turningPointsDialog')?.addEventListener('click',event=>{
+ const dialog=event.currentTarget;
+ if(event.target===dialog){if(!document.getElementById('turningPointsDetailView').hidden)persistTurningPointAnswers();dialog.close();return}
+ if(event.target.closest('[data-turning-close]')){if(!document.getElementById('turningPointsDetailView').hidden)persistTurningPointAnswers();dialog.close();return}
+ const card=event.target.closest('[data-turning-open]');if(card){openTurningPointDetail(card.dataset.turningOpen);return}
+ if(event.target.closest('#turningPointsBack')){persistTurningPointAnswers();showTurningPointCards();return}
+ if(event.target.closest('#turningPointsSaveBtn')){if(persistTurningPointAnswers())toast('Выводы сохранены');return}
+ if(event.target.closest('#turningPointsDeleteBtn')){
+  const item=getTurningPoint(activeTurningPointId);if(!item)return;
+  if(!confirm('Удалить событие «'+item.title+'» и его ответы?'))return;
+  state.turningPointEvents=ensureTurningPointEvents().filter(entry=>entry.id!==activeTurningPointId);
+  if(save()){showTurningPointCards();toast('Событие удалено')}
+ }
+});
+document.getElementById('turningPointsDialog')?.addEventListener('input',event=>{
+ const field=event.target.closest('[data-turning-answer]');if(!field||!activeTurningPointId)return;
+ const item=getTurningPoint(activeTurningPointId);if(!item)return;item.answers[field.dataset.turningAnswer]=field.value;
+ if(turningPointSaveTimer)clearTimeout(turningPointSaveTimer);
+ turningPointSaveTimer=setTimeout(()=>{turningPointSaveTimer=null;save();renderTurningPointCards()},450);
+});
+document.getElementById('turningPointsAddForm')?.addEventListener('submit',event=>{
+ event.preventDefault();const field=document.getElementById('turningPointsNewTitle'),title=field.value.trim();if(!title)return;
+ const id='turning-point-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
+ ensureTurningPointEvents().push({id,title,createdAt:new Date().toISOString(),answers:{}});
+ if(save()){field.value='';renderTurningPointCards();toast('Событие добавлено')}
+});
+document.getElementById('turningPointsDialog')?.addEventListener('close',()=>{if(turningPointSaveTimer){clearTimeout(turningPointSaveTimer);turningPointSaveTimer=null;save()}showTurningPointCards()});
+ensureTurningPointEvents();renderTurningPointCards();
+
