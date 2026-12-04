@@ -69,7 +69,7 @@ assert.ok(css.includes('.header-day-context>:nth-child(4){grid-column:4!importan
 assert.ok(serviceWorker.includes("style.css?v=life-navigator-popup-v1-20261204") && serviceWorker.includes("app.js?v=life-navigator-popup-v1-20261204") && serviceWorker.includes("life-os-v1067"), 'Service worker must precache turning points assets');
 
 assert.ok(html.includes('id="operationalFociList" class="operational-foci-list focus-day-manual-host"') && html.includes('class="card operational-foci-card"') && html.includes('id="focusDayTaskList"'), 'Focus Day must contain its own task list and personal-focus editor');
-assert.ok(html.includes('id="smartFocusList"') && html.includes('id="dashboardIdeasPreview"') && html.includes('ЗАМЕТКИ НА БУДУЩЕЕ'), 'Overview must keep current tasks and the ideas preview');
+assert.ok(html.includes('id="smartFocusList"') && html.includes('id="dashboardPriorityQuadrants"') && html.includes('Матрица приоритетов') && js.includes("document.getElementById('dashboardPriorityQuadrants')"), 'Overview must keep current tasks and the priority matrix preview');
 assert.ok(html.includes('id="lifeNavigatorQuadrants"') && html.indexOf('id="lifeNavigatorQuadrants"')>html.indexOf('id="lifeNavigator"'), 'Priority quadrants must remain inside Life Navigator');
 assert.ok(!html.includes('id="quickCaptureOpenBtn"'), 'Hidden duplicate quick-capture control must not remain in the overview');
 assert.ok(js.includes("initLifeDragSort(target,'.smart-focus-item:not(.smart-focus-completed)'") && js.includes('state.operationalDashboard.focusOrder=order') && js.includes("renderTaskList(document.getElementById('focusDayTaskList'),'f')"), 'Both task lists must support persistent drag ordering and synced rendering');
