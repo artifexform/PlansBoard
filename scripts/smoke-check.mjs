@@ -63,5 +63,5 @@ assert.ok(html.includes('id="headerTurningPointsBtn"') && html.includes('id="tur
 assert.ok(js.includes('const TURNING_POINT_QUESTIONS=') && js.includes('Отношения с Димой') && js.includes('Какие знакомства, знания, события или возможности не произошли бы без этого опыта?') && js.includes('state.turningPointEvents'), 'Turning point reflection prompts and persisted events must exist');
 assert.ok(css.includes('.turning-points-grid{display:grid') && css.includes('.turning-point-question textarea'), 'Turning points must render compact event tiles and answer fields');
 assert.ok(css.includes('.header-day-context>:nth-child(4){grid-column:4!important;grid-row:1!important}'), 'Mobile daily context cells must be forced into one row');
-assert.ok(serviceWorker.includes("style.css?v=turning-points-v2-20261204") && serviceWorker.includes("app.js?v=turning-points-v2-20261204") && serviceWorker.includes("life-os-v1057"), 'Service worker must precache turning points assets');
+assert.ok(serviceWorker.includes("style.css?v=turning-points-v2-20261204") && serviceWorker.includes("app.js?v=turning-points-v2-20261204") && serviceWorker.includes("life-os-v1058"), 'Service worker must precache turning points assets');
 console.log('LIFE SPACE structural smoke checks passed.');
