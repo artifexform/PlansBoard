@@ -3377,3 +3377,8 @@ main>.content>.page:not(#page-overview){display:none!important}
 @media(max-width:720px){
  #page-overview>.operational-foci-card{height:400px!important;min-height:400px!important;max-height:400px!important;grid-template-rows:auto auto minmax(0,1fr) auto minmax(0,1fr)!important}
 }
+
+
+/* Task details must be visible after their own title is clicked */
+#page-overview .smart-focus-item .smart-focus-detail:not([hidden]){display:block!important}
+#page-overview .smart-focus-item .smart-focus-detail[hidden]{display:none!important}
