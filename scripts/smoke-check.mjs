@@ -26,10 +26,10 @@ for (const token of ['function renderMindMap()', 'function renderTasks()', 'func
 }
 assert.ok(css.includes('.life-map-layout{') && css.includes('.life-map-wheel-wrap{') && css.includes('.life-area-goal-tasks{'), 'Life map and goal styles missing');
 assert.ok(css.includes('LIFE MAP — compact layout') && css.includes('.life-area-goal-tasks{max-height:190px;overflow-y:auto'), 'Compact goal-list overrides must be present');
-assert.ok(html.includes('style.css?v=life-20261204-dragrows'), 'HTML must request the refreshed compact stylesheet');
-assert.ok(html.includes('app.js?v=life-20261204-dragrows'), 'HTML must request the current app script version');
-assert.ok(html.includes("navigator.serviceWorker.register('./sw.js?v=life-20261204-dragrows'") && html.includes('registration.update()'), 'HTML must register and force-update the current service worker');
-assert.ok(serviceWorker.includes("const CACHE_NAME = 'life-os-v1046'"), 'Service worker cache must be refreshed');
+assert.ok(html.includes('style.css?v=lifeactivity-main-20261204'), 'HTML must request the refreshed compact stylesheet');
+assert.ok(html.includes('app.js?v=lifeactivity-main-20261204'), 'HTML must request the current app script version');
+assert.ok(html.includes("navigator.serviceWorker.register('./sw.js?v=lifeactivity-main-20261204'") && html.includes('registration.update()'), 'HTML must register and force-update the current service worker');
+assert.ok(serviceWorker.includes("const CACHE_NAME = 'life-os-v1047'"), 'Service worker cache must be refreshed');
 assert.ok(css.includes('.header-day-context{display:grid!important;grid-template-columns:minmax(0,.82fr)') && css.includes('.topbar.is-scrolled-compact .header-profile') && js.includes('function updateMobileHeaderCollapse()'), 'Mobile header must show all daily indicators in one row and collapse on scroll');
 assert.ok(html.includes('id="lifeNavigator"') && html.includes('id="lifeNavigatorQuadrants"') && html.includes('id="lifeNavigatorQuestions"'), 'Life Navigator must be placed on overview');
 assert.ok(js.includes('const LIFE_NAV_QUESTIONS=') && js.includes('function lifeNavSave(') && js.includes('function lifeNavCreate(') && js.includes('function renderLifeNavigator('), 'Life Navigator answer, task, and render logic must exist');
