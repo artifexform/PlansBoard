@@ -2347,7 +2347,7 @@ function renderFinanceSourceHistory(){
   return '<div class="finance-year-table-wrap"><table class="data-table finance-source-history finance-source-monthly">'+header+'<tbody>'+body+'</tbody></table></div>';
  };
  const needsMonthly2025=!monthlyByYear['2025'];
- const rows=years.map((year,yearIndex)=>{
+ const rows=[...years].map((year,yearIndex)=>({year,yearIndex})).sort((a,b)=>Number(b.year)-Number(a.year)).map(({year,yearIndex})=>{
   const detail=monthlyByYear[String(year)],income=detail?.incomeTotal??Number(source.summary.income[yearIndex]||0),capital=detail?capitalMonthly(detail).reduce((a,b)=>a+b,0):capitalAnnual(yearIndex),expense=(detail?.expenseTotal??Number(source.summary.expense[yearIndex]||0))-capital,opening=Number(source.summary.opening[yearIndex]||0),closing=Number(source.summary.closing[yearIndex]??(opening+income-expense));
   const contents=detail?monthlyTable(yearIndex,detail):annualTable(yearIndex,'Расходы',source.expense)+annualTable(yearIndex,'Доходы',source.income)+'<div class="finance-year-balance"><span>Остаток на начало года</span><b>'+financeSourceRub(opening)+'</b><span>Остаток на конец года</span><b>'+financeSourceRub(closing)+'</b></div>';
   return '<tr class="finance-annual-row" data-finance-annual-toggle tabindex="0" role="button" aria-expanded="false"><th scope="row"><span class="finance-year-label">'+esc(year)+'</span><span class="finance-year-chevron">›</span></th><td>'+financeSourceRub(income)+'</td><td>'+financeSourceRub(expense)+'</td><td><b>'+financeSourceRub(closing)+'</b></td></tr><tr class="finance-annual-detail" hidden><td colspan="4">'+contents+'</td></tr>';
