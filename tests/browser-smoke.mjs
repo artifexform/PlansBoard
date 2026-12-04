@@ -50,7 +50,7 @@ try {
   const annualRow=page.locator('#financeHistory [data-finance-annual-toggle]').first();
   await annualRow.locator('[data-finance-year-toggle]').click();
   await page.waitForFunction(() => { const row=document.querySelector('#financeHistory [data-finance-annual-toggle]'); return row?.getAttribute('aria-expanded')==='true'&&!row.nextElementSibling.hidden; });
-  await annualRow.locator('th').first().click();
+  await annualRow.locator('[data-finance-year-toggle]').click();
   await page.waitForFunction(() => { const row=document.querySelector('#financeHistory [data-finance-annual-toggle]'); return row?.getAttribute('aria-expanded')==='false'&&row.nextElementSibling.hidden; });
   const financeControls = await page.evaluate(() => ({
     currency: document.getElementById('financeDisplayCurrency').value,
