@@ -2967,3 +2967,17 @@ main>.content>.page:not(#page-overview){display:none!important}
   max-height:none!important;overflow:visible!important;flex:0 0 auto!important;
  }
 }
+
+
+/* Voice input controls */
+.life-space-voice-field{padding-right:42px!important}
+.life-space-voice-mic{
+ position:fixed;z-index:10020;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;
+ border:1px solid #e8d9d2;border-radius:9px;background:#fffaf6;color:#98727a;
+ box-shadow:0 2px 6px rgba(90,65,58,.08);font:15px/1 Manrope,Arial,sans-serif;cursor:pointer;padding:0;
+}
+.life-space-voice-mic:hover{background:#f6e9e5;border-color:#d8b8b2}
+.life-space-voice-mic.is-listening{background:#bd8291;color:#fff;border-color:#bd8291;animation:life-space-mic-pulse 1.4s ease-in-out infinite}
+.life-space-voice-field.voice-input-listening{border-color:#bd8291!important;box-shadow:0 0 0 2px rgba(189,130,145,.13)!important}
+@keyframes life-space-mic-pulse{50%{box-shadow:0 0 0 5px rgba(189,130,145,.18)}}
+#lifeNavigator .life-navigator-heading h3{margin:0;font:600 20px 'Playfair Display',Georgia,serif;color:#795652}
