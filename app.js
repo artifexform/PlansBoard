@@ -1234,24 +1234,17 @@ function initLifeDragSort(container,selector,keyOf,onOrder){
   });
  });
 }
+if(!window.__focusPlusBound){window.__focusPlusBound=true;document.addEventListener('click',event=>{const button=event.target.closest('#operationalFocusAdd');if(!button)return;const details=document.getElementById('focusDayManualDetails');if(details)details.open=true;state.operationalDashboard ||= {foci:[]};if(!Array.isArray(state.operationalDashboard.foci))state.operationalDashboard.foci=[];state.operationalDashboard.foci.push('');save();renderOperationalFoci();document.querySelector('#operationalFociList [data-operational-focus="'+(state.operationalDashboard.foci.length-1)+'"]')?.focus();});}
 function renderOperationalFoci(){
  const host=document.getElementById('operationalFociList');if(!host)return;
  state.operationalDashboard ||= {foci:[]};
  if(!Array.isArray(state.operationalDashboard.foci))state.operationalDashboard.foci=[];
  const foci=state.operationalDashboard.foci;
- host.innerHTML='<div class="focus-day-manual-list">'+foci.map((focus,index)=>'<div class="operational-focus-row" data-operational-focus-sort="'+index+'"><input type="text" maxlength="160" value="'+esc(focus)+'" data-operational-focus="'+index+'" aria-label="Личный фокус '+(index+1)+'" placeholder="Добавить личный фокус"><button type="button" data-operational-focus-remove="'+index+'" aria-label="Удалить фокус" title="Удалить">×</button></div>').join('')+'</div><button class="btn operational-focus-add" type="button" id="operationalFocusAdd">＋ Добавить фокус</button>';
+ host.innerHTML='<div class="focus-day-manual-list">'+foci.map((focus,index)=>'<div class="operational-focus-row" data-operational-focus-sort="'+index+'"><input type="text" maxlength="160" value="'+esc(focus)+'" data-operational-focus="'+index+'" aria-label="Личный фокус '+(index+1)+'" placeholder="Добавить личный фокус"><button type="button" data-operational-focus-remove="'+index+'" aria-label="Удалить фокус" title="Удалить">×</button></div>').join('')+'</div>';
+ const summary=document.getElementById('focusDayManualSummary');if(summary){const count=foci.filter(value=>String(value||'').trim()).length;summary.textContent='Личные фокусы'+(count?' · '+count:'')}
  initLifeDragSort(host.querySelector('.focus-day-manual-list'),'[data-operational-focus-sort]',row=>row.dataset.operationalFocusSort,order=>{const current=state.operationalDashboard.foci.slice();state.operationalDashboard.foci=order.map(index=>current[Number(index)]);save();renderOperationalFoci()});
- host.querySelectorAll('[data-operational-focus]').forEach(input=>input.addEventListener('change',()=>{
-  const index=Number(input.dataset.operationalFocus);if(!Number.isInteger(index))return;
-  state.operationalDashboard.foci[index]=input.value.trim();save();
- }));
- host.querySelectorAll('[data-operational-focus-remove]').forEach(button=>button.addEventListener('click',()=>{
-  state.operationalDashboard.foci.splice(Number(button.dataset.operationalFocus),1);save();renderOperationalFoci();
- }));
- document.getElementById('operationalFocusAdd')?.addEventListener('click',()=>{
-  state.operationalDashboard.foci.push('');save();renderOperationalFoci();
-  host.querySelector('[data-operational-focus="'+(foci.length-1)+'"]')?.focus();
- });
+ host.querySelectorAll('[data-operational-focus]').forEach(input=>input.addEventListener('change',()=>{const index=Number(input.dataset.operationalFocus);if(!Number.isInteger(index))return;state.operationalDashboard.foci[index]=input.value.trim();save();}));
+ host.querySelectorAll('[data-operational-focus-remove]').forEach(button=>button.addEventListener('click',()=>{state.operationalDashboard.foci.splice(Number(button.dataset.operationalFocus),1);save();renderOperationalFoci();}));
 }
 function renderSmartFocus(){
  if(!smartWeatherRequested){smartWeatherRequested=true;loadOperationalWeather()}
