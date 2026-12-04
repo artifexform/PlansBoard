@@ -2301,12 +2301,28 @@ function financeExpenseCategories(){return state.financeConfig.expenseCategories
 function financeOptions(){const type=document.getElementById('financeType').value,arr=type==='income'?financeIncomeCategories():financeExpenseCategories(),sel=document.getElementById('financeCategory'),prev=sel.value;sel.innerHTML=arr.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');if(arr.includes(prev))sel.value=prev}
 /* FINANCE SOURCE HISTORY — imported privately into this browser's local state */
 function financeSourceRub(value){return new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:2}).format(Number(value)||0)}
+function bindFinanceAnnualRows(host){
+ host.querySelectorAll('[data-finance-annual-toggle]').forEach(row=>{
+  const toggle=()=>{
+   const detail=row.nextElementSibling;if(!detail||!detail.classList.contains('finance-annual-detail'))return;
+   const open=row.getAttribute('aria-expanded')==='true';row.setAttribute('aria-expanded',String(!open));detail.hidden=open;
+   const chevron=row.querySelector('.finance-year-chevron');if(chevron)chevron.textContent=open?'›':'⌄';
+  };
+  row.addEventListener('click',toggle);row.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();toggle()}});
+ });
+}
 function renderFinanceSourceHistory(){
  const host=document.getElementById('financeHistory');if(!host)return;
  const source=state.financeConfig?.sourceHistory;
  if(!source||!Array.isArray(source.years)||!Array.isArray(source.expense)||!Array.isArray(source.income)||!source.summary){
-  host.innerHTML='<div class="muted finance-source-empty">История ещё не загружена в этот браузер. Нажми «Импортировать историю» и выбери JSON из исходного Excel.</div>';
-  return;
+  const yearly=state.financeConfig?.yearlyBalances||{},years=new Set([...Object.keys(yearly).filter(year=>/^\\d{4}$/.test(year)),...(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&/^\\d{4}-/.test(String(t.date||''))).map(t=>String(t.date).slice(0,4)),...(state.financeConfig?.legacy2026?['2026']:[]),String(document.getElementById('financeYear')?.value||new Date().getFullYear())]);
+  const ordered=[...years].sort((a,b)=>Number(b)-Number(a));
+  const rows=ordered.map(year=>{
+   const baseline=financeYearBaseline(year),items=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(year+'-')),income=baseline.income+items.filter(t=>t.type==='income'||t.kind==='Доход').reduce((sum,t)=>sum+rubValue(t),0),expense=baseline.expense+items.filter(t=>t.type!=='income'&&t.kind!=='Доход').reduce((sum,t)=>sum+rubValue(t),0),closing=baseline.openingBalance+income-expense;
+   return '<tr class="finance-annual-row" data-finance-annual-toggle tabindex="0" role="button" aria-expanded="false"><th scope="row"><span class="finance-year-label">'+esc(year)+'</span><span class="finance-year-chevron">›</span></th><td>'+money(income)+'</td><td>'+money(expense)+'</td><td><b>'+money(closing)+'</b></td></tr><tr class="finance-annual-detail" hidden><td colspan="4">'+renderAnnualDetail({year:Number(year)})+'</td></tr>';
+  }).join('');
+  host.innerHTML='<div class="finance-year-table-wrap"><table class="data-table finance-annual-summary"><thead><tr><th>Год</th><th>Доходы</th><th>Расходы</th><th>Остаток</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="muted small finance-source-empty">Для восстановления помесячной истории Excel нажми «Импортировать историю» и выбери JSON из исходного файла.</p>';
+  bindFinanceAnnualRows(host);return;
  }
  const years=source.years,monthlyByYear=source.monthlyByYear||{};
  const isCapitalPurchase=item=>['машина','автомобиль','покупка автомобиля'].includes(String(item?.category||'').trim().toLocaleLowerCase('ru-RU'));
@@ -2331,12 +2347,18 @@ function renderFinanceSourceHistory(){
   return '<div class="finance-year-table-wrap"><table class="data-table finance-source-history finance-source-monthly">'+header+'<tbody>'+body+'</tbody></table></div>';
  };
  const needsMonthly2025=!monthlyByYear['2025'];
- host.innerHTML=(needsMonthly2025?'<div class="finance-source-update-notice">Для помесячной таблицы 2025 года импортируй обновлённый JSON из исходного Excel. Текущие локальные данные пока содержат только годовые суммы.</div>':'')+years.map((year,yearIndex)=>{
-  const detail=monthlyByYear[String(year)],income=detail?.incomeTotal??source.summary.income[yearIndex],expense=(detail?.expenseTotal??source.summary.expense[yearIndex])-(detail?capitalMonthly(detail).reduce((a,b)=>a+b,0):capitalAnnual(yearIndex));
-  const info='Доходы '+financeSourceRub(income)+' · Расходы '+financeSourceRub(expense);
-  const contents=detail?monthlyTable(yearIndex,detail):annualTable(yearIndex,'Расходы',source.expense)+annualTable(yearIndex,'Доходы',source.income)+'<div class="finance-year-balance"><span>Остаток на начало года</span><b>'+financeSourceRub(source.summary.opening[yearIndex])+'</b><span>Остаток на конец года</span><b>'+financeSourceRub(source.summary.closing[yearIndex])+'</b></div>';
-  return '<details class="finance-year-accordion"><summary><span class="finance-year-label">'+year+'</span><span class="finance-year-summary">'+info+'</span><span class="finance-year-chevron">⌄</span></summary><div class="finance-year-content">'+contents+'</div></details>';
+ const rows=years.map((year,yearIndex)=>{
+  const detail=monthlyByYear[String(year)],income=detail?.incomeTotal??Number(source.summary.income[yearIndex]||0),capital=detail?capitalMonthly(detail).reduce((a,b)=>a+b,0):capitalAnnual(yearIndex),expense=(detail?.expenseTotal??Number(source.summary.expense[yearIndex]||0))-capital,opening=Number(source.summary.opening[yearIndex]||0),closing=Number(source.summary.closing[yearIndex]??(opening+income-expense));
+  const contents=detail?monthlyTable(yearIndex,detail):annualTable(yearIndex,'Расходы',source.expense)+annualTable(yearIndex,'Доходы',source.income)+'<div class="finance-year-balance"><span>Остаток на начало года</span><b>'+financeSourceRub(opening)+'</b><span>Остаток на конец года</span><b>'+financeSourceRub(closing)+'</b></div>';
+  return '<tr class="finance-annual-row" data-finance-annual-toggle tabindex="0" role="button" aria-expanded="false"><th scope="row"><span class="finance-year-label">'+esc(year)+'</span><span class="finance-year-chevron">›</span></th><td>'+financeSourceRub(income)+'</td><td>'+financeSourceRub(expense)+'</td><td><b>'+financeSourceRub(closing)+'</b></td></tr><tr class="finance-annual-detail" hidden><td colspan="4">'+contents+'</td></tr>';
  }).join('');
+ const extraYears=new Set([...Object.keys(state.financeConfig?.yearlyBalances||{}),...(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&/^\\d{4}-/.test(String(t.date||''))).map(t=>String(t.date).slice(0,4)),...(state.financeConfig?.legacy2026?['2026']:[])]);
+ const extras=[...extraYears].filter(year=>!years.map(String).includes(String(year))).sort((a,b)=>Number(b)-Number(a)).map(year=>{
+  const baseline=financeYearBaseline(year),items=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(year+'-')),income=baseline.income+items.filter(t=>t.type==='income'||t.kind==='Доход').reduce((sum,t)=>sum+rubValue(t),0),expense=baseline.expense+items.filter(t=>t.type!=='income'&&t.kind!=='Доход').reduce((sum,t)=>sum+rubValue(t),0),closing=baseline.openingBalance+income-expense;
+  return '<tr class="finance-annual-row" data-finance-annual-toggle tabindex="0" role="button" aria-expanded="false"><th scope="row"><span class="finance-year-label">'+esc(year)+'</span><span class="finance-year-chevron">›</span></th><td>'+money(income)+'</td><td>'+money(expense)+'</td><td><b>'+money(closing)+'</b></td></tr><tr class="finance-annual-detail" hidden><td colspan="4">'+renderAnnualDetail({year:Number(year)})+'</td></tr>';
+ }).join('');
+ host.innerHTML=(needsMonthly2025?'<div class="finance-source-update-notice">Для помесячной таблицы 2025 года импортируй обновлённый JSON из исходного Excel.</div>':'')+'<div class="finance-year-table-wrap"><table class="data-table finance-annual-summary"><thead><tr><th>Год</th><th>Доходы</th><th>Расходы</th><th>Остаток</th></tr></thead><tbody>'+extras+rows+'</tbody></table></div>';
+ bindFinanceAnnualRows(host);
  host.querySelectorAll('[data-source-toggle]').forEach(button=>button.addEventListener('click',()=>{
   const id=button.dataset.sourceToggle,row=host.querySelector('[data-source-note="'+id+'"]'),open=button.getAttribute('aria-expanded')==='true';
   button.setAttribute('aria-expanded',String(!open));if(row)row.hidden=open;button.querySelector('.finance-source-chevron').textContent=open?'›':'⌄';
