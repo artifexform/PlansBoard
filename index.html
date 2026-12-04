@@ -293,7 +293,7 @@ if ('serviceWorker' in navigator) {
  <div class="card"><div class="card-title"><h3>События и ближайшие даты</h3><span class="pill" id="calendarCount">0 событий</span></div><div id="eventsList"></div></div>
 </section>
 <section class="page" id="page-finance">
- <div class="page-head"><div><div class="eyebrow">ЛИЧНЫЙ ФИНАНСОВЫЙ УЧЁТ</div><h1>Финансы</h1><p>Доходы, расходы, остатки, накопления и валютные операции.</p></div><div class="form-row"><button class="btn" id="toggleFinancePrivacy">Скрыть суммы</button><button class="btn" id="financeExport">Экспорт CSV</button><button class="btn primary" id="addTransaction">＋ Новая операция</button></div></div>
+ <div class="page-head"><div><div class="eyebrow">ЛИЧНЫЙ ФИНАНСОВЫЙ УЧЁТ</div><h1>Финансы</h1></div><div class="form-row"><button class="btn" id="toggleFinancePrivacy">Скрыть суммы</button><button class="btn" id="financeExport">Экспорт CSV</button><button class="btn primary" id="addTransaction">＋ Новая операция</button></div></div>
  <div class="finance-top-controls card" id="financeTopControls" aria-label="Быстрые настройки финансов">
   <div class="finance-top-currency">
    <div class="finance-control-group"><span class="finance-control-label">Валюта итогов</span><div class="finance-control-buttons" id="financeCurrencyButtons" role="group" aria-label="Валюта отображения"></div></div>
@@ -303,7 +303,6 @@ if ('serviceWorker' in navigator) {
    <div class="finance-control-group"><span class="finance-control-label">Год</span><div class="finance-control-buttons finance-year-buttons" id="financeYearButtons" role="group" aria-label="Год учёта"></div></div>
    <div class="finance-control-group"><span class="finance-control-label">Месяц</span><div class="finance-control-buttons finance-month-buttons" id="financeMonthButtons" role="group" aria-label="Месяц учёта"></div></div>
   </div>
-  <p class="finance-top-source muted small">Курсы валют — по данным Банка России. <a href="https://www.cbr.ru/currency_base/" target="_blank" rel="noopener">Официальный источник</a></p>
  </div>
  <div class="grid finance-kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">
   <div class="card"><div class="muted small">Доходы за выбранный месяц</div><div class="big-number finance-money" id="financeIncome">••••••</div><span class="small muted">Внесённые операции</span></div>
@@ -340,7 +339,6 @@ if ('serviceWorker' in navigator) {
  </dialog>
   <div class="card panel finance-annual-overview-card">
    <div class="card-title"><h3>Финансы по годам</h3><button class="btn" type="button" id="financeHistoryImportBtn">Импортировать историю</button><input id="financeHistoryImportFile" type="file" accept=".json,application/json" hidden></div>
-   <p class="muted small">Годовая сводка: доходы, расходы и остаток. Нажми на строку года, чтобы раскрыть подробную помесячную таблицу из исходного учёта.</p>
    <div id="financeHistory" class="finance-year-list"><div class="muted finance-source-empty">История ещё не загружена в этот браузер.</div></div>
    <div class="finance-hidden-runtime" hidden>
     <span id="financePeriodLabel">Ноябрь 2026</span><span id="monthIncome">0 ₽</span><span id="monthExpense">0 ₽</span><span id="monthNet">0 ₽</span><i id="financeExpenseBar"></i><span id="financeMonthHint"></span>
@@ -352,18 +350,15 @@ if ('serviceWorker' in navigator) {
   <summary class="finance-month-operations-summary"><span>Операции за выбранный месяц</span><span class="small muted" id="financeOperationCount">0 записей</span></summary>
   <div class="finance-table-wrap"><table class="data-table finance-table"><thead><tr><th>Дата</th><th>Тип</th><th>Категория</th><th>Комментарий</th><th>Сумма</th><th></th></tr></thead><tbody id="financeOperations"></tbody></table></div>
  </details>
- <div class="card panel">
-  <div class="card-title"><h3>Категории расходов и доходов</h3><span class="small muted">Справочник из твоего учёта</span></div>
+ <details class="card panel finance-secondary-section"><summary class="finance-section-summary"><span>Категории расходов и доходов</span><span class="muted small">Справочник</span></summary><div class="finance-section-content">
   <div class="grid two-col"><div><div class="card-title"><h3 style="font-size:15px">Расходы</h3><button class="btn" type="button" id="addExpenseCategory">＋ Добавить</button></div><div id="expenseCategoryList" class="finance-category-list"></div></div><div><div class="card-title"><h3 style="font-size:15px">Доходы</h3><button class="btn" type="button" id="addIncomeCategory">＋ Добавить</button></div><div id="incomeCategoryList" class="finance-category-list"></div></div></div>
- </div>
- <div class="card panel">
-  <div class="card-title"><h3>Копилки и накопления</h3><span class="pill">Отдельно от доступного остатка</span></div>
-  <p class="muted small">Переводи сюда свободные деньги: на подушку безопасности или крупную покупку. Сумма копилки вычитается из доступного остатка, а снятие возвращает её обратно. Можно создать несколько целей.</p>
+ </div></details>
+ <details class="card panel finance-secondary-section"><summary class="finance-section-summary"><span>Копилки и накопления</span><span class="muted small">Цели и переводы</span></summary><div class="finance-section-content">
   <div class="form-row finance-filter" style="align-items:end"><div class="field"><label for="savingsName">Название новой копилки</label><input id="savingsName" maxlength="60" placeholder="Например, Подушка безопасности"></div><div class="field finance-actions"><label>&nbsp;</label><button class="btn" id="addSavingsPot" type="button">＋ Создать копилку</button></div></div>
   <div id="savingsPots" class="grid two-col" style="margin-top:14px"></div>
   <div class="divider" style="height:1px;background:var(--line);margin:18px 0"></div><h3 style="font-size:15px">Переместить деньги</h3>
   <div class="form-row finance-filter"><div class="field"><label for="savingsPotSelect">Копилка</label><select id="savingsPotSelect"></select></div><div class="field"><label for="savingsAction">Действие</label><select id="savingsAction"><option value="deposit">Отложить в копилку</option><option value="withdraw">Вернуть из копилки</option></select></div><div class="field"><label for="savingsAmount">Сумма · <span id="savingsCurrencyLabel">RUB</span></label><input id="savingsAmount" type="number" min="0.01" step="0.01" placeholder="0"></div><div class="field finance-actions"><label>&nbsp;</label><button class="btn primary" id="moveSavings" type="button">Перевести</button></div></div><div id="savingsHistory" style="margin-top:12px"></div><div id="savingsTotalSummary" class="savings-total-summary" aria-live="polite"></div>
- </div>
+ </div></details>
 </section>
 <section class="page" id="page-notes">
  <div class="page-head"><div><div class="eyebrow">МЫСЛИ И ИДЕИ</div><h1>Голосовой блокнот</h1><p>Наговори мысль — распознавание речи превратит её в текст заметки.</p></div></div>
