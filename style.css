@@ -3080,3 +3080,48 @@ main>.content>.page:not(#page-overview){display:none!important}
 .smart-focus-step-form input{flex:1;min-width:0;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fffdfa;color:var(--ink);font:inherit;font-size:11px}
 .smart-focus-step-form button{flex:0 0 auto;width:32px;height:32px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);font:inherit;font-size:17px;cursor:pointer}
 .smart-focus-step-form button:hover{border-color:#d6a5ad}
+
+
+/* Compact overview task rows and remove unused space below list dividers */
+#page-overview .smart-focus-list{gap:4px!important}
+#page-overview .smart-focus-item{
+  min-height:0!important;
+  height:auto!important;
+  padding:4px 8px!important;
+  gap:7px!important;
+}
+#page-overview .smart-focus-item>input[type="checkbox"]{
+  width:14px!important;height:14px!important;min-width:14px!important;
+}
+#page-overview .smart-focus-title{
+  font-size:11px!important;
+  line-height:1.2!important;
+  min-height:0!important;
+}
+#page-overview .smart-focus-actions .smart-focus-open{
+  width:25px!important;height:25px!important;min-width:25px!important;
+}
+#page-overview .smart-focus-archive{
+  margin-top:5px!important;
+  padding-top:4px!important;
+}
+#page-overview .smart-focus-archive>summary{padding:2px!important}
+#page-overview>#smartFocusBlock .smart-focus-footer{
+  margin-top:8px!important;
+  padding-top:0!important;
+}
+#page-overview>.operational-foci-card .focus-day-task-list{
+  gap:4px!important;
+  margin-bottom:4px!important;
+}
+#page-overview>.operational-foci-card .focus-day-manual-host{
+  margin-top:0!important;
+}
+#page-overview>.operational-foci-card .operational-focus-add{
+  margin-top:5px!important;
+}
+#page-overview>#smartFocusBlock,
+#page-overview>.operational-foci-card,
+#page-overview>.overview-week-card{
+  min-height:0!important;
+}
