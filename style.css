@@ -3540,3 +3540,8 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
  .finance-annual-summary tbody .finance-annual-row th,.finance-annual-summary tbody .finance-annual-row td{padding:11px 9px;font-size:12px}
  .finance-annual-summary .finance-annual-detail>td{padding:8px 0 12px}
 }
+
+.finance-annual-summary .finance-year-flow{display:flex;justify-content:flex-end;align-items:center;gap:20px;white-space:nowrap}
+.finance-annual-summary .finance-year-flow>span{display:inline-flex;gap:6px;align-items:baseline;color:var(--muted);font-size:12px}
+.finance-annual-summary .finance-year-flow b{color:var(--ink);font-size:13px;font-weight:650}
+@media(max-width:640px){.finance-annual-summary .finance-year-flow{gap:12px}.finance-annual-summary .finance-year-flow>span{font-size:11px}.finance-annual-summary .finance-year-flow b{font-size:12px}}
