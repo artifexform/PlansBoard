@@ -2832,3 +2832,13 @@ main>.content>.page:not(#page-overview){display:none!important}
 #page-overview .focus-day-manual-host{display:block;min-width:0}
 #page-overview .focus-day-manual-host .focus-day-manual-list{display:flex;flex-direction:column;gap:4px}
 #page-overview .focus-day-manual-host .operational-focus-add{margin-top:5px}
+
+
+/* Dashboard layout repair: remove the obsolete empty middle column */
+#page-overview.page.active{display:grid!important;grid-template-columns:minmax(0,1.65fr) minmax(320px,.85fr)!important;gap:14px!important;align-items:start!important}
+#page-overview>#smartFocusBlock{grid-column:1!important;grid-row:1!important;align-self:start!important;height:auto!important;min-height:0!important}
+#page-overview>.overview-week-card{grid-column:2!important;grid-row:1!important;align-self:start!important;height:auto!important;min-height:0!important}
+#page-overview>.dashboard-summary-grid{grid-column:1/-1!important;grid-row:2!important}
+#page-overview>#lifeNavigator{grid-column:1/-1!important;grid-row:3!important;margin:0!important}
+@media(max-width:1050px){#page-overview.page.active{grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:start!important}#page-overview>#smartFocusBlock{grid-column:1!important;grid-row:1!important}#page-overview>.overview-week-card{grid-column:2!important;grid-row:1!important}#page-overview>.dashboard-summary-grid{grid-column:1/-1!important;grid-row:2!important}#page-overview>#lifeNavigator{grid-column:1/-1!important;grid-row:3!important}}
+@media(max-width:720px){#page-overview.page.active{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}#page-overview>#smartFocusBlock,#page-overview>.overview-week-card,#page-overview>.dashboard-summary-grid,#page-overview>#lifeNavigator{grid-column:1!important;grid-row:auto!important}}
