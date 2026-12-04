@@ -2318,7 +2318,7 @@ function bindFinanceAnnualRows(host){
  host.querySelectorAll('[data-finance-annual-toggle]').forEach(row=>{
   const toggle=()=>{
    const detail=row.nextElementSibling;if(!detail||!detail.classList.contains('finance-annual-detail'))return;
-   const open=row.getAttribute('aria-expanded')==='true';row.setAttribute('aria-expanded',String(!open));detail.hidden=open;
+   const open=!detail.hidden;row.setAttribute('aria-expanded',String(!open));detail.hidden=open;
    const yearButton=row.querySelector('[data-finance-year-toggle]');if(yearButton)yearButton.setAttribute('aria-expanded',String(!open));
    const chevron=row.querySelector('.finance-year-chevron');if(chevron)chevron.textContent=open?'›':'⌄';
   };
