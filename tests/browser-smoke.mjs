@@ -35,6 +35,23 @@ try {
   await page.locator('#page-overview').waitFor({ state: 'visible' });
   await page.waitForFunction(() => window.lifeSpaceActions?.setGoalArchived && document.getElementById('mindMapBranches'));
   await page.waitForFunction(() => [...document.querySelectorAll('.life-space-voice-mic')].some(button => button._voiceField?.id === 'taskHubInput'));
+  // Finance controls are button-based and keep the existing selects in sync.
+  await page.evaluate(() => window.goto('finance'));
+  await page.locator('#financeTopControls').waitFor({ state: 'visible' });
+  await page.locator('#financeCurrencyButtons [data-finance-control="currency"][data-value="USD"]').click();
+  await page.locator('#financeYearButtons [data-finance-control="year"][data-value="2025"]').click();
+  await page.locator('#financeMonthButtons [data-finance-control="month"][data-value="01"]').click();
+  const financeControls = await page.evaluate(() => ({
+    currency: document.getElementById('financeDisplayCurrency').value,
+    year: document.getElementById('financeYear').value,
+    month: document.getElementById('financeMonth').value,
+    currencyActive: document.querySelector('#financeCurrencyButtons [data-value="USD"]')?.getAttribute('aria-pressed'),
+    yearActive: document.querySelector('#financeYearButtons [data-value="2025"]')?.getAttribute('aria-pressed'),
+    monthActive: document.querySelector('#financeMonthButtons [data-value="01"]')?.getAttribute('aria-pressed')
+  }));
+  if (financeControls.currency!=='USD'||financeControls.year!=='2025'||financeControls.month!=='01'||financeControls.currencyActive!=='true'||financeControls.yearActive!=='true'||financeControls.monthActive!=='true') throw new Error('Finance top buttons must update and reflect the selected currency/year/month: '+JSON.stringify(financeControls));
+  await page.evaluate(() => window.goto('overview'));
+
   const voiceFieldAudit = await page.evaluate(() => ({
     taskMicCount: [...document.querySelectorAll('.life-space-voice-mic')].filter(button => button._voiceField?.id === 'taskHubInput').length,
     duplicateMicCount: [...document.querySelectorAll('.life-space-voice-mic')].filter(button => ['noteInput','headerQuickNoteText'].includes(button._voiceField?.id)).length
@@ -132,17 +149,20 @@ try {
   const detailTaskButton = page.locator('#smartFocusList [data-smart-details-ref="quick:test-task"]');
   await detailTaskButton.waitFor({ state: 'visible' });
   await detailTaskButton.click();
-  await page.locator('#smartFocusList .smart-focus-related-event').filter({ hasText: 'Связанная встреча' }).waitFor({ state: 'visible' });
-  await page.locator('#smartFocusList .smart-focus-implementation-step').filter({ hasText: 'Подготовить черновик' }).waitFor({ state: 'visible' });
-  await page.locator('#smartFocusList [data-smart-step-done-ref="quick:test-task"]').check();
-  await page.waitForFunction(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').quickTasks?.find(task => task.id === 'test-task')?.steps?.[0]?.done === true);
-  const implementationForm = page.locator('#smartFocusList [data-smart-step-form-ref="quick:test-task"]');
-  await implementationForm.locator('[data-smart-step-input]').fill('Отправить результат');
-  await implementationForm.locator('button[type="submit"]').click();
-  await page.waitForFunction(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').quickTasks?.find(task => task.id === 'test-task')?.steps?.some(step => step.text === 'Отправить результат'));
-  await page.locator('#smartFocusList .smart-focus-related-event').filter({ hasText: 'Связанная встреча' }).click();
-  await page.locator('#eventDetailModal[open]').waitFor({ state: 'visible' });
-  await page.locator('#eventDetailModal [data-event-detail-close],#eventDetailModal button').first().click().catch(()=>{});
+  await page.locator('#focusActionDialog').waitFor({ state: 'visible' });
+  await page.locator('#focusActionTitle').getByText('Проверочная задача с деталями').waitFor({ state: 'visible' });
+  const actionForm=page.locator('#focusActionDialog .focus-action-add');
+  await actionForm.locator('input[name="action"]').fill('Подготовить черновик');
+  await actionForm.locator('button[type="submit"]').click();
+  await page.locator('#focusActionDialog [data-focus-action]').filter({hasText:'Подготовить черновик'}).click();
+  await page.locator('#focusActionDialog .focus-action-step-add').locator('input[name="step"]').fill('Подготовить черновик');
+  await page.locator('#focusActionDialog .focus-action-step-add button[type="submit"]').click();
+  await page.locator('#focusActionDialog [data-focus-step-check="0"]').check();
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').quickTasks?.find(task => task.id === 'test-task')?.actions?.[0]?.steps?.[0]?.done === true);
+  await page.locator('#focusActionDialog .focus-action-step-add').locator('input[name="step"]').fill('Отправить результат');
+  await page.locator('#focusActionDialog .focus-action-step-add button[type="submit"]').click();
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').quickTasks?.find(task => task.id === 'test-task')?.actions?.[0]?.steps?.some(step => step.text === 'Отправить результат'));
+  await page.locator('#focusActionDialog .focus-action-close').click();
   const quickNoteText = 'Проверка быстрой заметки';
   // The overview's quick-capture card is intentionally hidden to keep the dashboard compact.
   // Use the visible header entry point to exercise the same quick-note dialog.
