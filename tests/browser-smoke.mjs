@@ -15,10 +15,10 @@ try {
       health: { medicalArchive: [] },
       financeConfig: { openingBalance: 12345, savingsPots: [] },
       transactions: [{ id: 'test-transaction', type: 'income', amount: 500, category: 'Тест', date: '2026-12-01' }],
-      events: [],
+      events: [{ id: 'test-linked-event', title: 'Связанная встреча', start: '2026-12-05', allDay: true, relatedTaskRef: 'quick:test-task' }],
       journal: [],
       wishes: [],
-      quickTasks: [],
+      quickTasks: [{ id: 'test-task', title: 'Проверочная задача с деталями', done: false, isPinned: true, priority: 'important', steps: [{ id: 'step-test-1', text: 'Подготовить черновик', done: false }] }],
       notes: [],
       wheelScores: {},
       wheelHistory: [],
@@ -121,6 +121,20 @@ try {
   await goalCard.waitFor({ state: 'visible' });
 
   await page.evaluate(() => window.goto('overview'));
+  const detailTaskButton = page.locator('#smartFocusList [data-smart-details-ref="quick:test-task"]');
+  await detailTaskButton.waitFor({ state: 'visible' });
+  await detailTaskButton.click();
+  await page.locator('#smartFocusList .smart-focus-related-event').filter({ hasText: 'Связанная встреча' }).waitFor({ state: 'visible' });
+  await page.locator('#smartFocusList .smart-focus-implementation-step').filter({ hasText: 'Подготовить черновик' }).waitFor({ state: 'visible' });
+  await page.locator('#smartFocusList [data-smart-step-done-ref="quick:test-task"]').check();
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').quickTasks?.find(task => task.id === 'test-task')?.steps?.[0]?.done === true);
+  const implementationForm = page.locator('#smartFocusList [data-smart-step-form-ref="quick:test-task"]');
+  await implementationForm.locator('[data-smart-step-input]').fill('Отправить результат');
+  await implementationForm.locator('button[type="submit"]').click();
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').quickTasks?.find(task => task.id === 'test-task')?.steps?.some(step => step.text === 'Отправить результат'));
+  await page.locator('#smartFocusList .smart-focus-related-event').filter({ hasText: 'Связанная встреча' }).click();
+  await page.locator('#eventDetailModal[open]').waitFor({ state: 'visible' });
+  await page.locator('#eventDetailModal [data-event-detail-close],#eventDetailModal button').first().click().catch(()=>{});
   const quickNoteText = 'Проверка быстрой заметки';
   // The overview's quick-capture card is intentionally hidden to keep the dashboard compact.
   // Use the visible header entry point to exercise the same quick-note dialog.
