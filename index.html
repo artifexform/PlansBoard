@@ -155,6 +155,10 @@ if ('serviceWorker' in navigator) {
   <div class="card-title"><div><div class="eyebrow">СОСТОЯНИЕ</div><h3>Колесо жизни</h3></div><button class="btn" type="button" data-goto="journal">Дневник ↗</button></div>
   <div class="dashboard-wheel-diary-content"><button class="dashboard-wheel-link" type="button" data-goto="map" data-map-tab-open="wheel" aria-label="Открыть колесо жизни"><svg id="dashboardLifeWheel" viewBox="0 0 560 560" role="img" aria-label="Колесо жизни"></svg></button></div>
   </article>
+ <article class="card dashboard-activities-summary">
+  <div class="card-title"><div><div class="eyebrow">ИНТЕРЕСЫ · ПРОЕКТЫ</div><h3>Мои активности</h3></div><button class="btn" type="button" id="dashboardActivitiesOpen">Подробнее ↗</button></div>
+  <div id="dashboardActivityList" class="dashboard-activity-list"></div>
+ </article>
  <article class="card dashboard-life-navigator-summary">
   <button type="button" class="life-navigator-launch" id="lifeNavigatorOpen" aria-haspopup="dialog" aria-controls="lifeNavigatorDialog">
    <span class="dashboard-life-nav-heading"><span><span class="eyebrow">ПЛАНИРОВАНИЕ</span><strong>Матрица приоритетов</strong></span><span class="life-navigator-launch-arrow" aria-hidden="true">↗</span></span>
