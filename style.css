@@ -2719,3 +2719,44 @@ main>.content>.page:not(#page-overview){display:none!important}
 .finance-source-empty{padding:18px!important;text-align:center;line-height:1.6;color:var(--muted,#857a7e)}
 .finance-source-history .finance-source-category-button{min-height:32px}
 #financeHistoryImportFile{display:none}
+
+/* FINANCE YEAR TABLES — compact annual accordions matching the workbook reference */
+.finance-year-list{display:grid;gap:10px}
+.finance-year-accordion{border:1px solid var(--line,#e6dcd5);border-radius:14px;background:rgba(255,255,255,.42);overflow:hidden}
+.finance-year-accordion>summary{display:flex;align-items:center;gap:14px;list-style:none;padding:14px 16px;cursor:pointer;min-height:54px}
+.finance-year-accordion>summary::-webkit-details-marker{display:none}
+.finance-year-label{font-family:var(--font-display,Georgia,serif);font-size:22px;font-weight:600;min-width:62px;color:var(--accent-strong,#946c6d)}
+.finance-year-summary{flex:1;min-width:0;color:var(--muted,#857a7e);font-size:12px;line-height:1.5}
+.finance-year-chevron{color:var(--muted,#857a7e);transition:transform .18s ease}
+.finance-year-accordion[open]>.finance-year-accordion>summary .finance-year-chevron,
+.finance-year-accordion[open]>summary .finance-year-chevron{transform:rotate(180deg)}
+.finance-year-content{padding:0 12px 14px;display:grid;gap:12px}
+.finance-year-table-wrap{overflow:auto;max-width:100%;border:1px solid var(--line,#e6dcd5);border-radius:10px;background:rgba(255,255,255,.55)}
+.finance-source-history{border-collapse:separate;border-spacing:0;width:100%;min-width:580px;font-size:12px}
+.finance-source-history th,.finance-source-history td{padding:7px 9px;border-bottom:1px solid var(--line,#e6dcd5);vertical-align:middle}
+.finance-source-history thead th{position:sticky;top:0;z-index:2;background:var(--card,#fffaf6);white-space:nowrap;text-align:right}
+.finance-source-history thead th:first-child{text-align:left;min-width:210px}
+.finance-source-history .finance-source-group th{padding:9px 11px;text-align:left;background:rgba(185,139,137,.12);color:var(--accent-strong,#946c6d);font-size:11px;letter-spacing:.07em;text-transform:uppercase}
+.finance-source-history .finance-source-category th{font-weight:500;min-width:210px}
+.finance-source-history .finance-source-category td,.finance-source-history .finance-source-total td{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.finance-source-monthly{min-width:1200px}
+.finance-source-monthly thead th{font-size:11px;padding:7px 8px}
+.finance-source-monthly thead th:first-child{min-width:230px}
+.finance-source-category-button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:30px;padding:3px 0;border:0;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.finance-source-category-button:hover{color:var(--accent-strong,#946c6d)}
+.finance-source-chevron{flex:none;color:var(--muted,#94878a);font-size:17px;line-height:1}
+.finance-source-note-row td{padding:0!important;background:rgba(248,241,235,.7)}
+.finance-source-note{padding:11px 15px 13px 20px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted,#756b70);font-size:12px;line-height:1.6;border-left:3px solid #c9a961;margin-left:10px}
+.finance-source-total th,.finance-source-total td{font-weight:650;background:rgba(255,255,255,.55);white-space:nowrap}
+.finance-source-total.expense-total th,.finance-source-total.expense-total td{border-top:1px solid var(--line,#e6dcd5)}
+.finance-source-total.income-total th,.finance-source-total.income-total td{border-top:1px solid var(--line,#e6dcd5)}
+.finance-source-total.closing-total th,.finance-source-total.closing-total td{background:rgba(201,169,97,.10);border-top:1px solid var(--line,#e6dcd5)}
+.finance-source-value{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.finance-year-balance{display:grid;grid-template-columns:1fr auto;gap:8px 18px;padding:12px 14px;border:1px solid var(--line,#e6dcd5);border-radius:10px;font-size:12px;color:var(--muted,#857a7e)}
+.finance-year-balance b{color:var(--text,#2c2c2c);font-variant-numeric:tabular-nums}
+.finance-source-empty{padding:18px!important;text-align:center;line-height:1.6;color:var(--muted,#857a7e)}
+.finance-month-operations>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none;font-weight:600}
+.finance-month-operations>summary::-webkit-details-marker{display:none}
+.finance-month-operations[open]>summary{margin-bottom:14px}
+#financeHistoryImportFile{display:none}
+@media(max-width:700px){.finance-year-accordion>summary{gap:9px;padding:12px}.finance-year-label{font-size:19px;min-width:48px}.finance-year-summary{font-size:11px}.finance-year-content{padding:0 8px 10px}}
