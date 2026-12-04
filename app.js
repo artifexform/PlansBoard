@@ -3381,7 +3381,7 @@ const headerWeatherDialog=document.getElementById('headerWeatherDialog');
 const headerWeatherFrame=document.getElementById('headerWeatherFrame');
 document.getElementById('smartWeatherOpen')?.addEventListener('click',()=>{
  if(!headerWeatherDialog)return;
- if(headerWeatherFrame&&!headerWeatherFrame.src)headerWeatherFrame.src='https://www.gismeteo.ru/weather-vladivostok-4877/';
+ if(headerWeatherFrame&&!headerWeatherFrame.getAttribute('src'))headerWeatherFrame.setAttribute('src','https://www.gismeteo.ru/weather-vladivostok-4877/');
  headerWeatherDialog.showModal();
 });
 document.querySelectorAll('[data-close-weather-dialog]').forEach(button=>button.addEventListener('click',()=>headerWeatherDialog?.close()));
