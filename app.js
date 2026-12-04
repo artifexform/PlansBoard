@@ -1593,7 +1593,7 @@ function bindLifeNavigator(){
    else if(dialog&&!dialog.open)dialog.setAttribute('open','');
    renderLifeNavigator();return;
   }
-  if(q&&q.closest('#lifeNavigator')){lifeNavQuadrant=lifeNavQuadrant===q.dataset.navQuadrant?'':q.dataset.navQuadrant;renderLifeNavigator();return}
+  if(q&&q.closest('#lifeNavigator')){lifeNavQuadrant=q.dataset.navQuadrant;renderLifeNavigator();return}
   const question=e.target.closest('[data-nav-question]');
   if(question&&question.closest('#lifeNavigator')){lifeNavQuestion=lifeNavQuestion===+question.dataset.navQuestion?-1:+question.dataset.navQuestion;renderLifeNavigator();return}
   const open=e.target.closest('[data-nav-open-task]');
