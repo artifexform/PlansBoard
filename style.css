@@ -3205,3 +3205,31 @@ main>.content>.page:not(#page-overview){display:none!important}
 #page-overview .life-list-scroll-arrow{pointer-events:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;width:18px!important;height:18px!important;min-height:18px!important;padding:0!important;border:0!important;border-radius:50%!important;background:rgba(255,250,246,.48)!important;color:rgba(88,69,62,.48)!important;font-size:13px!important;font-weight:600!important;line-height:1!important;box-shadow:none!important;cursor:pointer!important;backdrop-filter:blur(2px)!important}
 #page-overview .life-list-scroll-arrow:hover{background:rgba(255,250,246,.86)!important;color:rgba(70,52,45,.8)!important}
 #page-overview .life-list-scroll-arrow[hidden],#page-overview .life-list-scroll-arrows[hidden]{display:none!important}
+
+
+/* Fix dashboard list overflow: scroll the list inside its fixed card */
+#page-overview>#smartFocusBlock .smart-focus-list,
+#page-overview>.operational-foci-card .focus-day-task-list,
+#page-overview>.overview-week-card .overview-week-list,
+#page-overview #dashboardActivityList,
+#page-overview #priorityList{
+ box-sizing:border-box!important;min-height:0!important;max-height:168px!important;height:auto!important;
+ overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;
+ scrollbar-width:none!important;
+}
+#page-overview>#smartFocusBlock .smart-focus-list::-webkit-scrollbar,
+#page-overview>.operational-foci-card .focus-day-task-list::-webkit-scrollbar,
+#page-overview>.overview-week-card .overview-week-list::-webkit-scrollbar,
+#page-overview #dashboardActivityList::-webkit-scrollbar,
+#page-overview #priorityList::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+#page-overview .life-list-scroll-enhanced{position:relative!important}
+#page-overview .life-list-scroll-arrows{position:absolute!important;z-index:20!important;top:3px!important;right:3px!important;bottom:3px!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;align-items:center!important;width:18px!important;pointer-events:none!important;opacity:0!important;transition:opacity .15s ease!important}
+#page-overview .life-list-scroll-enhanced:hover>.life-list-scroll-arrows,#page-overview .life-list-scroll-enhanced:focus-within>.life-list-scroll-arrows{opacity:1!important}
+#page-overview .life-list-scroll-arrow{pointer-events:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;width:17px!important;height:17px!important;min-height:17px!important;padding:0!important;border:0!important;border-radius:50%!important;background:rgba(255,250,246,.35)!important;color:rgba(88,69,62,.42)!important;font-size:12px!important;font-weight:600!important;line-height:1!important;box-shadow:none!important;cursor:pointer!important}
+#page-overview .life-list-scroll-arrow:hover{background:rgba(255,250,246,.8)!important;color:rgba(70,52,45,.8)!important}
+#page-overview .life-list-scroll-arrow[hidden],#page-overview .life-list-scroll-arrows[hidden]{display:none!important}
+@media(max-width:720px){
+ #page-overview>#smartFocusBlock .smart-focus-list,
+ #page-overview>.operational-foci-card .focus-day-task-list,
+ #page-overview>.overview-week-card .overview-week-list{max-height:168px!important;overflow-y:auto!important;}
+}
