@@ -2715,3 +2715,7 @@ main>.content>.page:not(#page-overview){display:none!important}
 .finance-source-total.expense-total th,.finance-source-total.expense-total td{border-top:1px solid var(--line,#e6dcd5)}
 .finance-source-total.income-total th,.finance-source-total.income-total td{border-top:1px solid var(--line,#e6dcd5)}
 .finance-source-total.closing-total th,.finance-source-total.closing-total td{background:rgba(201,169,97,.10);border-top:1px solid var(--line,#e6dcd5)}
+
+.finance-source-empty{padding:18px!important;text-align:center;line-height:1.6;color:var(--muted,#857a7e)}
+.finance-source-history .finance-source-category-button{min-height:32px}
+#financeHistoryImportFile{display:none}
