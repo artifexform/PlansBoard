@@ -26,15 +26,15 @@ ul{padding-left:22px;margin:20px 0 0}li{margin:8px 0}.note{font-size:14px;color:
   const stamp=Date.now();
   const [htmlResponse,cssResponse,appResponse,swResponse]=await Promise.all([
    fetch('./index.html?diagnostic_check='+stamp,{cache:'no-store'}),
-   fetch('./style.css?v=finance-source-history-20261204&diagnostic_check='+stamp,{cache:'no-store'}),
-   fetch('./app.js?v=finance-source-history-20261204&diagnostic_check='+stamp,{cache:'no-store'}),
-   fetch('./sw.js?v=finance-source-history-20261204&diagnostic_check='+stamp,{cache:'no-store'})
+   fetch('./style.css?v=finance-history-local-20261204&diagnostic_check='+stamp,{cache:'no-store'}),
+   fetch('./app.js?v=finance-history-local-20261204&diagnostic_check='+stamp,{cache:'no-store'}),
+   fetch('./sw.js?v=finance-history-local-20261204&diagnostic_check='+stamp,{cache:'no-store'})
   ]);
   if(!htmlResponse.ok||!cssResponse.ok||!appResponse.ok||!swResponse.ok)throw new Error('HTTP '+htmlResponse.status+' / '+cssResponse.status+' / '+appResponse.status+' / '+swResponse.status);
   const [html,css,app,sw]=await Promise.all([htmlResponse.text(),cssResponse.text(),appResponse.text(),swResponse.text()]);
   const checks=[
-   ['HTML запрашивает актуальную версию CSS',html.includes('style.css?v=finance-source-history-20261204')],
-   ['HTML запрашивает актуальную версию приложения',html.includes('app.js?v=finance-source-history-20261204')],
+   ['HTML запрашивает актуальную версию CSS',html.includes('style.css?v=finance-history-local-20261204')],
+   ['HTML запрашивает актуальную версию приложения',html.includes('app.js?v=finance-history-local-20261204')],
    ['Навигатор жизни присутствует на Обзоре и содержит вопросы',html.includes('id="lifeNavigator"')&&html.includes('id="lifeNavigatorQuestions"')&&app.includes('const LIFE_NAV_QUESTIONS=')&&app.includes('function lifeNavCreate(')],
    ['Компактные стили колеса и целей опубликованы',css.includes('LIFE MAP — compact layout')&&css.includes('.life-area-goal-tasks{max-height:190px;overflow-y:auto')],
    ['Рендер целей присутствует',html.includes('id="mindMapBranches"')&&app.includes('function renderMindMap(){')],
