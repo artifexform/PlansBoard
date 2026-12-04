@@ -3466,3 +3466,31 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
 .section-modal-content{overflow-y:auto;overscroll-behavior:contain;}
 .section-modal-content>#page-finance.section-modal-page>.page-head{align-items:center;margin-bottom:12px;min-height:0;}
 .section-modal-content>#page-finance.section-modal-page>.page-head>div:first-child{display:none!important;}
+
+
+/* FINANCE TOP QUICK CONTROLS */
+#page-finance .finance-control-source{display:none!important}
+#page-finance .finance-top-controls{display:grid;gap:16px;margin:0 0 16px;padding:18px 20px}
+.finance-top-currency{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.finance-control-group{display:grid;gap:8px;min-width:0}
+.finance-control-label{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.01em}
+.finance-control-buttons{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.finance-choice-btn{appearance:none;border:1px solid var(--line);background:var(--surface, #fff);color:var(--text);border-radius:999px;padding:8px 13px;font:inherit;font-size:13px;font-weight:600;line-height:1.2;white-space:nowrap;cursor:pointer;transition:background .15s,border-color .15s,color .15s,transform .15s}
+.finance-choice-btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+.finance-choice-btn.active{background:var(--accent-soft, #eee5db);border-color:var(--accent);color:var(--accent-strong, var(--text));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 18%,transparent)}
+.finance-rate-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.finance-top-period{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,2fr);gap:18px;align-items:start;padding-top:14px;border-top:1px solid var(--line)}
+.finance-month-buttons{display:flex;flex-wrap:wrap;gap:6px}
+.finance-year-buttons .finance-choice-btn{min-width:62px}
+.finance-month-buttons .finance-choice-btn{padding:8px 11px}
+.finance-top-source{margin:0;padding-top:2px}
+@media(max-width:760px){
+ #page-finance .finance-top-controls{padding:14px;gap:13px}
+ .finance-top-currency{align-items:flex-start}
+ .finance-top-period{grid-template-columns:1fr;gap:12px}
+ .finance-rate-actions{width:100%;justify-content:space-between}
+ .finance-year-buttons{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+ .finance-month-buttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+ .finance-month-buttons .finance-choice-btn{width:100%;padding:8px 4px;font-size:12px}
+ .finance-currency-buttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+}
