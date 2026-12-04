@@ -2140,24 +2140,46 @@ function populateFinanceYearOptions(selectedYear){
 function financePeriod(){return {year:document.getElementById('financeYear').value,month:document.getElementById('financeMonth').value}}
 function financeExpenseCategories(){return state.financeConfig.expenseCategories||FINANCE_EXPENSE_CATEGORIES}function financeIncomeCategories(){return state.financeConfig.incomeCategories||FINANCE_INCOME_CATEGORIES}
 function financeOptions(){const type=document.getElementById('financeType').value,arr=type==='income'?financeIncomeCategories():financeExpenseCategories(),sel=document.getElementById('financeCategory'),prev=sel.value;sel.innerHTML=arr.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');if(arr.includes(prev))sel.value=prev}
-/* FINANCE SOURCE HISTORY — spreadsheet import 2021–2025 */
-const FINANCE_SOURCE_HISTORY={"expense":[["телефон,подписки, карты банка",[10544,11590,17436,21647,25304],"Годовая подписка:\nЯндекс+ 1990р (до 21.12), карта 0711\nДебетовая карта 450р\nНалог на транспорт\nОблачное хранилище\n\nЕжемесячная подписка (дата оплаты):\nМегафон 690 (автоплатеж с Тинькоф 23 числа)\nТинькоф-мобайл 49р\nОповещение карта Сбер 70\nОповещение карта Тинькофф 99\nБукмейт 100р (22.03, 29 числа списание)"],["благотворительность",[9850,8500,7600,8030,8208],""],["жильё",[108400,195000,201700,196000,210500],""],["проезд по городу/бензин",[23586,23859,18907,23250,28715],"Страховка на мотоцикл на год 5550 (2022 год)\nПроезд Адлер—Сочи, Имеретинка 100р, Поляна 300р, по городу 36"],["КОТ",[28449,27500,17715,25610,22764],""],["еда",[52898,64650,78962,117451,102520],""],["Уход за лицом и телом и волосами",[39199,69693,130400,105607,137911],"Хочу сделать: удалить татуаж полностью 20000 + сделать брови у мастера 20–40000\n\n2021\nМассаж 1000+2000+2000\n\n2023–24\nКурс пилингов 6 по 3500\nУход: пенка 2000+2300, тоник 1700, крем ночь 2300+3400, крем день 2400+2700, сыворотка 2 шт по 2500, крема от пигментации 1000+100+300"],["кафе,рестораны",[0,6540,5510,1510,3550],""],["здоровье (аптека, доктор)",[22300,24347,73751,27068,31716],"Здоровье:\nСтоматолог: 4000 (×5)\nУЗИ брюшной полости: 1500"],["для дома+быт.химия",[5980,14462,4360,17514,15879],""],["реклама",[1320,2000,1980,215,500],"Объявления на Авито 70р"],["техника",[32091,105190,42615,25380,32413],"2022 год\nАккумулятор 2100, зарядка для аккумулятора 1100\nОтпариватель 1000\nCanon 6D 30000 + объектив 40000\nУтюжок для волос 1300\nЖёсткий диск на терабайт 2020\nШтатив 1600\n\n2023\nПауэрбанк 1000р, зарядки и шнурки для зарядки 3000\nСкрытая камера 1500"],["хобби(тут все)",[82671,18027,42100,19296,20321],"Краски + кисти + бумага 3000\nКанцелярия (планер, ручки, блокноты, тетради) 3000\n\nХобби:\n1. Стартап до того, как начал приносить прибыль\n2. Ароматерапия (свечки, масла, лампы)\n3. Рисование (по бумаге, ткани и другим поверхностям)\n\nЕдиноразово:\nМоти: расходы 33870, доходы 11470\nРиэлтор, недвижимость — 25000\nКатегория В — 1500+55000\nПсихолог Лея 500р\nТея (навыки п.п.) 2000р\nОсмотр авто 1000"],["подарки",[17900,10200,12760,15987,27172],"Д.Р. Янке 1500р."],["одежда",[28167,40661,39405,40416,51207],"Наколенники 4900 + шлем 6000\nПлатья 13000 + по мелочи; рубашка шелковая 4200 + блузка и майка шелк 2000\nДжинсы 3000\nКуртка кожаная"],["документы/путешествие",[45540,5000,5800,114040,62980],"Владивосток—Сочи, 2021 год: 30000 + багаж 5000 = 35000\nПеревоз всех вещей с Москвы 25000\nАвтошкола: 55000р + медсправка 3000р + комиссия 2000р + письма 900р + доп. занятия 100000р"],["не стыковка",[0,0,149396,0,0],""],["штраф/кража/потеря",[0,4060,1500,4400,790],""],["налоги",[21000,32139,18557,0,-1350],""]],"income":[["з\\п",[474831,786813,724329,492385,715940],""],["подработка (премия/чай/отпуск)",[73350,30500,48910,174420,100400],""],["проценты банка +",[11000,5255,14578,53077,94439],""],["продала не нужное",[0,18140,20400,30390,1400],""],["семья",[18500,68500,94500,70000,75000],""],["Фриланс (пампаду, фотограф, мастерклассы)",[0,0,0,0,18085],"Заметка в исходной таблице:\n2700 — Халва рассрочка\n2280 — ВТБ дебет\n2466 — Газпром"],["СТАРТАП",[0,13500,11470,0,0],""]],"summary":{"opening":[47787,95573,354863,398596,455447],"income":[577681,922708,914187,820272,1005264],"expense":[529895,663418,870454,763421,781100],"closing":[95573,354863,398596,455447,679611]}};
+/* FINANCE SOURCE HISTORY — imported privately into this browser's local state */
 function financeSourceRub(value){return new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:0}).format(Number(value)||0)}
 function renderFinanceSourceHistory(){
  const host=document.getElementById('financeHistory');if(!host)return;
- const years=[2021,2022,2023,2024,2025],source=FINANCE_SOURCE_HISTORY;
+ const source=state.financeConfig?.sourceHistory;
+ if(!source||!Array.isArray(source.years)||!Array.isArray(source.expense)||!Array.isArray(source.income)||!source.summary){
+  host.innerHTML='<tr><td colspan="6" class="muted finance-source-empty">История ещё не загружена в этот браузер. Нажми «Импортировать историю» и выбери JSON-файл из исходного учёта.</td></tr>';
+  return;
+ }
+ const years=source.years;
  const categoryRows=(kind,items)=>'<tr class="finance-source-group"><th colspan="6">'+kind+'</th></tr>'+items.map((item,index)=>{
-  const id=kind==='Расходы'?'expense':'income';
-  const values=item[1],note=item[2]||'';
-  return '<tr class="finance-source-category" data-source-cat="'+id+'-'+index+'"><th scope="row"><button type="button" class="finance-source-category-button" aria-expanded="false" data-source-toggle="'+id+'-'+index+'">'+esc(item[0])+'<span class="finance-source-chevron">›</span></button></th>'+values.map(value=>'<td>'+ (Number(value)===0?'—':financeSourceRub(value))+'</td>').join('')+'</tr><tr class="finance-source-note-row" data-source-note="'+id+'-'+index+'" hidden><td colspan="6"><div class="finance-source-note">'+(note?esc(note).replace(/\n/g,'<br>'):'В исходной таблице комментария к этой категории нет.')+'</div></td></tr>';
+  const id=kind==='Расходы'?'expense':'income',values=item.values||[],note=item.note||'';
+  return '<tr class="finance-source-category" data-source-cat="'+id+'-'+index+'"><th scope="row"><button type="button" class="finance-source-category-button" aria-expanded="false" data-source-toggle="'+id+'-'+index+'">'+esc(item.category)+'<span class="finance-source-chevron">›</span></button></th>'+years.map((_,yearIndex)=>'<td>'+ (Number(values[yearIndex])===0?'—':financeSourceRub(values[yearIndex]))+'</td>').join('')+'</tr><tr class="finance-source-note-row" data-source-note="'+id+'-'+index+'" hidden><td colspan="6"><div class="finance-source-note">'+(note?esc(note).replace(/\\n/g,'<br>'):'В исходной таблице комментария к этой категории нет.')+'</div></td></tr>';
  }).join('');
- const totalRow=(label,values,cls='')=>'<tr class="finance-source-total '+cls+'"><th>'+label+'</th>'+values.map(value=>'<td><b>'+financeSourceRub(value)+'</b></td>').join('')+'</tr>';
+ const totalRow=(label,values,cls='')=>'<tr class="finance-source-total '+cls+'"><th>'+label+'</th>'+years.map((_,i)=>'<td><b>'+financeSourceRub(values[i])+'</b></td>').join('')+'</tr>';
  host.innerHTML=categoryRows('Расходы',source.expense)+totalRow('Итого расходов',source.summary.expense,'expense-total')+categoryRows('Доходы',source.income)+totalRow('Итого доходов',source.summary.income,'income-total')+totalRow('Остаток на начало года',source.summary.opening)+totalRow('Остаток на конец года',source.summary.closing,'closing-total');
  host.querySelectorAll('[data-source-toggle]').forEach(button=>button.addEventListener('click',()=>{
   const id=button.dataset.sourceToggle,row=host.querySelector('[data-source-note="'+id+'"]'),open=button.getAttribute('aria-expanded')==='true';
   button.setAttribute('aria-expanded',String(!open));row.hidden=open;button.querySelector('.finance-source-chevron').textContent=open?'›':'⌄';
  }));
 }
+async function importFinanceSourceHistory(file){
+ const raw=await file.text(),source=JSON.parse(raw);
+ const validYears=Array.isArray(source.years)&&source.years.length===5&&source.years.every((year,index)=>Number(year)===2021+index);
+ const validRows=items=>Array.isArray(items)&&items.every(item=>typeof item.category==='string'&&Array.isArray(item.values)&&item.values.length===5&&item.values.every(value=>Number.isFinite(Number(value))));
+ const validSummary=source.summary&&['opening','income','expense','closing'].every(key=>Array.isArray(source.summary[key])&&source.summary[key].length===5&&source.summary[key].every(value=>Number.isFinite(Number(value))));
+ if(!validYears||!validRows(source.expense)||!validRows(source.income)||!validSummary)throw new Error('Файл не похож на историю финансов 2021–2025');
+ state.financeConfig ||= {};
+ state.financeConfig.sourceHistory=source;
+ if(!save())throw new Error('Не удалось сохранить историю в браузере');
+ renderFinanceSourceHistory();
+ toast('История финансов импортирована в этот браузер');
+}
+document.getElementById('financeHistoryImportBtn')?.addEventListener('click',()=>document.getElementById('financeHistoryImportFile')?.click());
+document.getElementById('financeHistoryImportFile')?.addEventListener('change',async event=>{
+ const file=event.target.files?.[0];if(!file)return;
+ try{await importFinanceSourceHistory(file)}catch(error){console.error(error);toast(error.message||'Не удалось импортировать файл')}
+ event.target.value='';
+});
+
 function renderAnnualDetail(summary){
  const year=String(summary.year),legacy=state.financeConfig?.legacy2026;
  if(year==='2026'&&legacy&&Array.isArray(legacy.expenses)&&Array.isArray(legacy.income)){
