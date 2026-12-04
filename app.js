@@ -1210,6 +1210,31 @@ async function renderOperationalKp(){
  if(value)value.textContent=kp===null?'н/д':'Kp '+Number(kp).toFixed(1);
  if(label)label.textContent=kp===null?'Нет данных NOAA':kp<5?'Спокойно':kp<6?'Повышенная активность':kp<7?'Слабая буря':kp<8?'Умеренная буря':'Сильная буря';
 }
+function initLifeDragSort(container,selector,keyOf,onOrder){
+ if(!container)return;
+ let dragged=null;
+ container.querySelectorAll(selector).forEach(row=>{
+  row.draggable=true;
+  row.addEventListener('dragstart',event=>{
+   if(event.target.closest('input,button,textarea,select')){event.preventDefault();return}
+   dragged=row;row.classList.add('is-dragging');
+   event.dataTransfer.effectAllowed='move';
+   try{event.dataTransfer.setData('text/plain',keyOf(row))}catch(_){}
+  });
+  row.addEventListener('dragover',event=>{
+   if(!dragged||dragged===row)return;
+   event.preventDefault();event.dataTransfer.dropEffect='move';
+   const rect=row.getBoundingClientRect();
+   const after=event.clientY>rect.top+rect.height/2;
+   container.insertBefore(dragged,after?row.nextSibling:row);
+  });
+  row.addEventListener('drop',event=>{event.preventDefault();if(dragged)onOrder(Array.from(container.querySelectorAll(selector)).map(keyOf))});
+  row.addEventListener('dragend',()=>{
+   dragged?.classList.remove('is-dragging');dragged=null;
+   container.querySelectorAll('.is-dragging').forEach(el=>el.classList.remove('is-dragging'));
+  });
+ });
+}
 function renderOperationalFoci(){
  const host=document.getElementById('operationalFociList');if(!host)return;
  state.operationalDashboard ||= {foci:[]};
@@ -1221,14 +1246,18 @@ function renderOperationalFoci(){
   const due=String(row.dueDate||'').slice(0,10);
   return row.task?.focusDay===true||row.priority==='urgent'||row.priority==='important'||due===today;
  }).sort((a,b)=>{
+  const order=state.operationalDashboard.focusOrder||[],ai=order.indexOf(a.taskRef),bi=order.indexOf(b.taskRef);
+  if(ai>=0||bi>=0){if(ai<0)return 1;if(bi<0)return -1;return ai-bi}
   const rank=row=>row.priority==='urgent'?0:row.priority==='important'?1:String(row.dueDate||'').slice(0,10)===today?2:3;
   return rank(a)-rank(b)||String(a.dueDate||'9999-12-31').localeCompare(String(b.dueDate||'9999-12-31'));
  });
  const tasksHtml=focusTasks.length?'<div class="focus-day-tasks"><div class="focus-day-subtitle">ЗАДАЧИ И ДЕЛА</div>'+focusTasks.map(row=>{
   const ref=esc(row.taskRef),title=esc(row.title),priority=row.priority==='urgent'?'Срочно':row.priority==='important'?'Важно':'Сегодня';
-  return '<div class="focus-day-task-row"><input type="checkbox" data-focus-day-done="'+ref+'" aria-label="Выполнить '+title+'"><button type="button" class="focus-day-task-title" data-focus-day-open="'+ref+'">'+title+'</button><small>'+priority+'</small></div>';
+  return '<div class="focus-day-task-row" data-focus-day-sort="'+ref+'"><input type="checkbox" data-focus-day-done="'+ref+'" aria-label="Выполнить '+title+'"><button type="button" class="focus-day-task-title" data-focus-day-open="'+ref+'">'+title+'</button><small>'+priority+'</small></div>';
  }).join('')+'</div>':'';
- host.innerHTML=tasksHtml+'<div class="focus-day-manual-list">'+foci.map((focus,index)=>'<div class="operational-focus-row"><input type="text" maxlength="160" value="'+esc(focus)+'" data-operational-focus="'+index+'" aria-label="Фокус дня '+(index+1)+'" placeholder="Добавить личный фокус"><button type="button" data-operational-focus-remove="'+index+'" aria-label="Удалить фокус" title="Удалить">×</button></div>').join('')+'</div><button class="btn operational-focus-add" type="button" id="operationalFocusAdd">＋ Добавить фокус</button>';
+ host.innerHTML=tasksHtml+'<div class="focus-day-manual-list">'+foci.map((focus,index)=>'<div class="operational-focus-row" data-operational-focus-sort="'+index+'"><input type="text" maxlength="160" value="'+esc(focus)+'" data-operational-focus="'+index+'" aria-label="Фокус дня '+(index+1)+'" placeholder="Добавить личный фокус"><button type="button" data-operational-focus-remove="'+index+'" aria-label="Удалить фокус" title="Удалить">×</button></div>').join('')+'</div><button class="btn operational-focus-add" type="button" id="operationalFocusAdd">＋ Добавить фокус</button>';
+ initLifeDragSort(host.querySelector('.focus-day-tasks'),'[data-focus-day-sort]',row=>row.dataset.focusDaySort,order=>{state.operationalDashboard.focusOrder=order;save()});
+ initLifeDragSort(host.querySelector('.focus-day-manual-list'),'[data-operational-focus-sort]',row=>row.querySelector('[data-operational-focus]').value,order=>{const current=state.operationalDashboard.foci;state.operationalDashboard.foci=order.map(value=>current.find(item=>item===value)??value);save();renderOperationalFoci()});
  host.querySelectorAll('[data-focus-day-done]').forEach(input=>input.addEventListener('change',()=>{
   const row=collectTaskHubItems({includeArchived:true}).find(item=>item.taskRef===input.dataset.focusDayDone);if(!row)return;
   if(row.source==='project'&&row.project){row.project.nextStepDone=input.checked;row.project.nextStepDoneFor=String(row.project.nextStep||'')}
