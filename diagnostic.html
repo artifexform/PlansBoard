@@ -15,7 +15,7 @@ ul{padding-left:22px;margin:20px 0 0}li{margin:8px 0}.note{font-size:14px;color:
 <body>
 <main>
 <h1>Проверка опубликованной версии</h1>
-<div id="diagnosticResult" data-status="checking">Проверяем файлы GitHub Pages…</div>
+<div id="diagnosticResult" data-status="checking">Проверяем опубликованные файлы…</div>
 <ul id="diagnosticChecks"></ul>
 <p class="note">Проверяются файлы, которые реально отдал сайт: HTML, CSS, JavaScript и Service Worker. Диагностика не изменяет пользовательские данные.</p>
 </main>
@@ -23,41 +23,31 @@ ul{padding-left:22px;margin:20px 0 0}li{margin:8px 0}.note{font-size:14px;color:
 (async()=>{
  const result=document.getElementById('diagnosticResult'),list=document.getElementById('diagnosticChecks');
  try{
-  const stamp=Date.now();
-  const [htmlResponse,cssResponse,appResponse,swResponse]=await Promise.all([
+  const stamp=Date.now(),version='finance-modal-scroll-v2-20261204';
+  const [hr,cr,ar,sr]=await Promise.all([
    fetch('./index.html?diagnostic_check='+stamp,{cache:'no-store'}),
-   fetch('./style.css?v=finance-modal-clean-v1-20261204&diagnostic_check='+stamp,{cache:'no-store'}),
-   fetch('./app.js?v=finance-modal-clean-v1-20261204&diagnostic_check='+stamp,{cache:'no-store'}),
-   fetch('./sw.js?v=finance-modal-clean-v1-20261204&diagnostic_check='+stamp,{cache:'no-store'})
+   fetch('./style.css?v='+version+'&diagnostic_check='+stamp,{cache:'no-store'}),
+   fetch('./app.js?v='+version+'&diagnostic_check='+stamp,{cache:'no-store'}),
+   fetch('./sw.js?v='+version+'&diagnostic_check='+stamp,{cache:'no-store'})
   ]);
-  if(!htmlResponse.ok||!cssResponse.ok||!appResponse.ok||!swResponse.ok)throw new Error('HTTP '+htmlResponse.status+' / '+cssResponse.status+' / '+appResponse.status+' / '+swResponse.status);
-  const [html,css,app,sw]=await Promise.all([htmlResponse.text(),cssResponse.text(),appResponse.text(),swResponse.text()]);
+  if(!hr.ok||!cr.ok||!ar.ok||!sr.ok)throw new Error('HTTP '+hr.status+' / '+cr.status+' / '+ar.status+' / '+sr.status);
+  const [html,css,app,sw]=await Promise.all([hr.text(),cr.text(),ar.text(),sr.text()]);
   const checks=[
-   ['HTML запрашивает актуальную версию CSS',html.includes('style.css?v=finance-modal-clean-v1-20261204')],
-   ['HTML запрашивает актуальную версию приложения',html.includes('app.js?v=finance-modal-clean-v1-20261204')],
-   ['Навигатор жизни присутствует на Обзоре и содержит вопросы',html.includes('id="lifeNavigator"')&&html.includes('id="lifeNavigatorQuestions"')&&app.includes('const LIFE_NAV_QUESTIONS=')&&app.includes('function lifeNavCreate(')],
-   ['Компактные стили колеса и целей опубликованы',css.includes('LIFE MAP — compact layout')&&css.includes('.life-area-goal-tasks{max-height:190px;overflow-y:auto')],
-   ['Рендер целей присутствует',html.includes('id="mindMapBranches"')&&app.includes('function renderMindMap(){')],
-   ['Service Worker обновлён',sw.includes("const CACHE_NAME = 'life-os-v1068'")&&sw.includes('finance-modal-clean-v1-20261204')],
-   ['Браузер запускает обновление Service Worker',html.includes("navigator.serviceWorker.register('./sw.js?v=finance-modal-clean-v1-20261204'")&&html.includes('registration.update()')],
-   ['Рекомендации по давлению и фазам Луны присутствуют',app.includes('currentPressure<1010')&&app.includes('currentPressure>1020')&&app.includes('Полнолуние · пауза перед ответом')&&app.includes('Новолуние · постановка целей')&&app.includes('Убывающая Луна · завершение')&&app.includes('Растущая Луна · начать')],
-   ['Подсказки по дням недели и опора на факты присутствуют',app.includes('Вторник · фокус-блок')&&app.includes('Пятница · проверь накопленную усталость')&&app.includes('Эмоции возможны — опирайся на факты')],
-   ['Колесо содержит согласованные 8 сфер',app.includes('Финансы и безопасность')&&app.includes('Здоровье и тело')&&app.includes('Карьера и развитие')&&app.includes('Дом и быт')&&app.includes('Отношения и окружение')&&app.includes('Личное время и хобби')&&app.includes("id:'pets'")&&app.includes("id:'contribution'")&&!app.includes("id:'family',name:'Семья'")],
-   ['Нормализация финансовых категорий и цветовые статусы присутствуют',app.includes('normalizeFinanceCategoryLabel')&&app.includes('lifeFinanceCleanupVersion')&&css.includes('.daily-context-signal.risk')&&css.includes('.daily-context-signal.ok')&&css.includes('.daily-context-signal.neutral')],
-   ['Оперативная панель содержит дату, погоду Владивостока и магнитный индекс',html.includes('id="smartTodayDate"')&&app.includes('name=Vladivostok')&&app.includes("timezone:'Asia/Vladivostok'")&&html.includes('id="smartKpValue"')&&app.includes('async function renderOperationalKp')],
-   ['Личные фокусы сохраняются вручную, гороскоп отсутствует',html.includes('id="operationalFociList"')&&app.includes('Редактируется вручную')&&app.includes('function renderOperationalFoci')&&!html.toLowerCase().includes('гороскоп')],
-   ['На главной показаны ближайшие события и задачи',html.includes('Ближайшие события')&&app.includes('function renderWeekAgenda')&&app.includes('function renderSmartFocus')]
+   ['HTML подключает актуальный CSS',html.includes('style.css?v='+version)],
+   ['HTML подключает актуальный JavaScript',html.includes('app.js?v='+version)],
+   ['Полноэкранное окно разделов присутствует',html.includes('id="sectionModal"')&&html.includes('id="sectionModalContent"')&&app.includes('function openSectionModal(p,target)')],
+   ['В финансовом окне скрыт повторный заголовок',css.includes('.section-modal-content>#page-finance.section-modal-page>.page-head>div:first-child{display:none!important;')],
+   ['Фоновая страница блокируется при открытом окне',css.includes('html:has(body.section-modal-open){overflow:hidden!important;}')&&app.includes("document.body.classList.add('section-modal-open')")],
+   ['Позиция страницы восстанавливается после закрытия окна',app.includes('sectionModalScrollY=window.scrollY')&&app.includes('window.scrollTo(0,sectionModalScrollY)')],
+   ['Финансовая история и нормализация категорий присутствуют',app.includes('renderFinanceSourceHistory')&&app.includes('normalizeFinanceCategoryLabel')],
+   ['Навигатор и задачи присутствуют',html.includes('id="lifeNavigator"')&&app.includes('function renderTasks()')],
+   ['Service Worker обновлён и использует новый кэш',sw.includes("const CACHE_NAME = 'life-os-v1075'")&&sw.includes(version)&&html.includes("registration.update()")]
   ];
-  checks.push(['Мобильная панель показателей компактна и сворачивается при прокрутке',css.includes('.header-day-context{display:grid!important;grid-template-columns:minmax(0,.82fr)')&&css.includes('.topbar.is-scrolled-compact .header-profile')&&app.includes('function updateMobileHeaderCollapse()')]);
-  const passed=checks.every(item=>item[1]);
+  const passed=checks.every(x=>x[1]);
   result.dataset.status=passed?'pass':'fail';
-  result.textContent=passed?'КОМПАКТНАЯ ВЕРСИЯ ПОДТВЕРЖДЕНА!':'ОБНОВЛЕНИЕ НЕ ПОДТВЕРЖДЕНО';
-  list.innerHTML=checks.map(item=>'<li>'+(item[1]?'✓ ':'✕ ')+item[0]+'</li>').join('');
- }catch(error){
-  result.dataset.status='fail';
-  result.textContent='НЕ УДАЛОСЬ ПРОВЕРИТЬ';
-  list.innerHTML='<li>'+String(error.message||error)+'</li>';
- }
+  result.textContent=passed?'ОБНОВЛЕНИЕ И ФИНАНСОВОЕ ОКНО ПРОВЕРЕНЫ':'ПРОВЕРКА НЕ ПРОЙДЕНА';
+  list.innerHTML=checks.map(x=>'<li>'+(x[1]?'✓ ':'✕ ')+x[0]+'</li>').join('');
+ }catch(error){result.dataset.status='fail';result.textContent='НЕ УДАЛОСЬ ПРОВЕРИТЬ';list.innerHTML='<li>'+String(error.message||error)+'</li>'}
 })();
 </script>
 </body>

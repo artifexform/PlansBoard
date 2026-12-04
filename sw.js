@@ -1,5 +1,5 @@
-const CACHE_NAME = 'life-os-v1074';
-const ASSETS = ['./', './index.html', './style.css?v=finance-modal-clean-v1-20261204', './app.js?v=finance-modal-clean-v1-20261204', './manifest.json'];
+const CACHE_NAME = 'life-os-v1075';
+const ASSETS = ['./', './index.html', './style.css?v=finance-modal-scroll-v2-20261204', './app.js?v=finance-modal-scroll-v2-20261204', './manifest.json'];
 
 self.addEventListener('install', event => {
   event.waitUntil(

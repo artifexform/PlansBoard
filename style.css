@@ -3457,3 +3457,12 @@ body.section-modal-open{overflow:hidden!important;height:100dvh!important}
 #page-finance.section-modal-page>.page-head:after{display:none!important}
 #page-finance.section-modal-page>.page-head>div:first-child{display:none!important}
 #page-finance.section-modal-page>.page-head>.form-row{margin:0!important;align-items:center!important;justify-content:flex-end!important}
+
+
+/* FINANCE FULL-SECTION MODAL — remove duplicate title and lock background scroll */
+html:has(body.section-modal-open){overflow:hidden!important;}
+body.section-modal-open{overflow:hidden!important;height:100vh;}
+.section-modal-dialog[open]{overscroll-behavior:contain;}
+.section-modal-content{overflow-y:auto;overscroll-behavior:contain;}
+.section-modal-content>#page-finance.section-modal-page>.page-head{align-items:center;margin-bottom:12px;min-height:0;}
+.section-modal-content>#page-finance.section-modal-page>.page-head>div:first-child{display:none!important;}

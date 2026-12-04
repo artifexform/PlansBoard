@@ -513,7 +513,7 @@ requestAnimationFrame(updateMobileHeaderCollapse);
 /* Save the current application state before the page is hidden or closed. */
 window.addEventListener('pagehide',()=>{try{save()}catch(error){console.error('LIFE SPACE final save failed',error)}persistView()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){try{save()}catch(error){console.error('LIFE SPACE background save failed',error)}persistView()}});
-let sectionModalPage=null,sectionModalPlaceholder=null,sectionModalPortals=[];
+let sectionModalPage=null,sectionModalPlaceholder=null,sectionModalPortals=[],sectionModalScrollY=0;
 function portalSectionModalOverlays(content){
  for(const id of ['modal','wishPlanModal']){
   const node=document.getElementById(id);
@@ -544,8 +544,10 @@ function restoreSectionModalPage(){
 }
 function closeSectionModal(){
  const dialog=document.getElementById('sectionModal');
- if(dialog?.open){dialog.close();restoreSectionModalPage()}else restoreSectionModalPage();
+ if(dialog?.open)dialog.close();
+ restoreSectionModalPage();
  document.body.classList.remove('section-modal-open');
+ window.scrollTo(0,sectionModalScrollY);
 }
 function openSectionModal(p,target){
  const dialog=document.getElementById('sectionModal');
@@ -555,6 +557,7 @@ function openSectionModal(p,target){
  const profileDialog=document.getElementById('headerProfileDialog');
  if(profileDialog?.open)profileDialog.close();
  if(dialog.open)closeSectionModal();else restoreSectionModalPage();
+ sectionModalScrollY=window.scrollY||document.documentElement.scrollTop||0;
  sectionModalPage=target;
  sectionModalPlaceholder=document.createComment('section modal placeholder');
  target.parentNode.insertBefore(sectionModalPlaceholder,target);
@@ -568,6 +571,13 @@ function openSectionModal(p,target){
  content.scrollTop=0;
 }
 document.getElementById('sectionModal')?.addEventListener('cancel',event=>{event.preventDefault();closeSectionModal()});
+document.getElementById('sectionModal')?.addEventListener('close',()=>{
+ if(document.body.classList.contains('section-modal-open')){
+  restoreSectionModalPage();
+  document.body.classList.remove('section-modal-open');
+  window.scrollTo(0,sectionModalScrollY);
+ }
+});
 function goto(p){
  if(ONE_PAGE_MODE){
   if(p==='overview'){closeSectionModal();viewState.page='overview';try{setLocalStorageSafely(VIEW_KEY,JSON.stringify(viewState))}catch(e){}return}
