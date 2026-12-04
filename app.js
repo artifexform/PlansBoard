@@ -3567,7 +3567,7 @@ let activeActivityId='';
 function renderActivityLinks(){
  const host=document.getElementById('activityLinkList');if(!host)return;
  const item=activityStorage(activeActivityId);
- host.innerHTML=item.links.length?item.links.map((link,index)=>'<div class="activity-link-row"><a href="'+esc(link.url)+'" target="_blank" rel="noopener noreferrer">'+esc(link.title||link.url)+'</a><button type="button" data-activity-remove-link="'+index+'" aria-label="Удалить ссылку" title="Удалить ссылку">×</button></div>').join('':'<div class="activity-no-links">Добавь полезные ссылки, материалы или инструменты.</div>';
+ host.innerHTML=item.links.length?item.links.map((link,index)=>'<div class="activity-link-row"><a href="'+esc(link.url)+'" target="_blank" rel="noopener noreferrer">'+esc(link.title||link.url)+'</a><button type="button" data-activity-remove-link="'+index+'" aria-label="Удалить ссылку" title="Удалить ссылку">×</button></div>').join(''):'<div class="activity-no-links">Добавь полезные ссылки, материалы или инструменты.</div>';
 }
 function openActivityDetail(id){
  const item=LIFE_ACTIVITY_ITEMS.find(activity=>activity.id===id);if(!item)return;
