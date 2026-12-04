@@ -3700,30 +3700,37 @@ const TURNING_POINT_QUESTIONS=[
  'Какой смысл я сама могу придать этому опыту сегодня — даже если он был болезненным?'
 ];
 function ensureTurningPointEvents(){
+ const needsMigration=state.turningPointSeedVersion!==1;
  if(!Array.isArray(state.turningPointEvents))state.turningPointEvents=[];
- const seedEvents=[
-  ['turning-point-vladivostok','Осталась во Владивостоке',{}],
-  ['turning-point-meet-dima','Встретила Диму',{}],
-  ['turning-point-live-dima','Захотела жить с Димой',{}],
-  ['turning-point-car','Купила машину',{}],
-  ['turning-point-georgia','Жила в Грузии',{}],
-  ['turning-point-realization','Поняла, что жить с Димой невозможно',{}],
-  ['turning-point-sergey','Вызвала Сергея',{}],
-  ['turning-point-moscow','Сергей увёз меня на машине в Москву',{}]
- ];
- seedEvents.forEach(([id,title,answers])=>{if(!state.turningPointEvents.some(item=>item&&item.id===id||item&&item.title===title))state.turningPointEvents.push({id,title,createdAt:new Date().toISOString(),answers})});
- if(!Array.isArray(state.turningPointLinks)||state.turningPointLinks.length===0)state.turningPointLinks=[
-  {id:'tp-link-1',from:'turning-point-vladivostok',to:'turning-point-meet-dima',label:'в этот период жизни'},
-  {id:'tp-link-2',from:'turning-point-meet-dima',to:'turning-point-dima',label:'знакомство переросло в отношения'},
-  {id:'tp-link-3',from:'turning-point-dima',to:'turning-point-live-dima',label:'отношения привели к желанию жить вместе'},
-  {id:'tp-link-4',from:'turning-point-live-dima',to:'turning-point-car',label:'решение подготовило переезд'},
-  {id:'tp-link-5',from:'turning-point-car',to:'turning-point-georgia',label:'машина дала возможность уехать'},
-  {id:'tp-link-6',from:'turning-point-georgia',to:'turning-point-realization',label:'совместная жизнь показала, что это невозможно'},
-  {id:'tp-link-7',from:'turning-point-realization',to:'turning-point-sergey',label:'после этого вызвала Сергея'},
-  {id:'tp-link-8',from:'turning-point-sergey',to:'turning-point-moscow',label:'Сергей увёз меня на этой машине'},
-  {id:'tp-link-9',from:'turning-point-dima',to:'turning-point-moscow',label:'финансовая поддержка Димы дала возможность уехать'}
- ];
+ if(needsMigration){
+  const seedEvents=[
+   ['turning-point-vladivostok','Осталась во Владивостоке',{}],
+   ['turning-point-meet-dima','Встретила Диму',{}],
+   ['turning-point-dima','Отношения с Димой',{}],
+   ['turning-point-live-dima','Захотела жить с Димой',{}],
+   ['turning-point-car','Купила машину',{}],
+   ['turning-point-georgia','Жила в Грузии',{}],
+   ['turning-point-realization','Поняла, что жить с Димой невозможно',{}],
+   ['turning-point-sergey','Вызвала Сергея',{}],
+   ['turning-point-moscow','Сергей увёз меня на машине в Москву',{}]
+  ];
+  seedEvents.forEach(([id,title,answers])=>{if(!state.turningPointEvents.some(item=>item&&item.id===id||item&&item.title===title))state.turningPointEvents.push({id,title,createdAt:new Date().toISOString(),answers})});
+  if(!Array.isArray(state.turningPointLinks)||state.turningPointLinks.length===0)state.turningPointLinks=[
+   {id:'tp-link-1',from:'turning-point-vladivostok',to:'turning-point-meet-dima',label:'в этот период жизни'},
+   {id:'tp-link-2',from:'turning-point-meet-dima',to:'turning-point-dima',label:'знакомство переросло в отношения'},
+   {id:'tp-link-3',from:'turning-point-dima',to:'turning-point-live-dima',label:'отношения привели к желанию жить вместе'},
+   {id:'tp-link-4',from:'turning-point-live-dima',to:'turning-point-car',label:'решение подготовило переезд'},
+   {id:'tp-link-5',from:'turning-point-car',to:'turning-point-georgia',label:'машина дала возможность уехать'},
+   {id:'tp-link-6',from:'turning-point-georgia',to:'turning-point-realization',label:'совместная жизнь показала, что это невозможно'},
+   {id:'tp-link-7',from:'turning-point-realization',to:'turning-point-sergey',label:'после этого вызвала Сергея'},
+   {id:'tp-link-8',from:'turning-point-sergey',to:'turning-point-moscow',label:'Сергей увёз меня на этой машине'},
+   {id:'tp-link-9',from:'turning-point-dima',to:'turning-point-moscow',label:'финансовая поддержка Димы дала возможность уехать'}
+  ];
+  state.turningPointSeedVersion=1;
+ }
+ if(!Array.isArray(state.turningPointLinks))state.turningPointLinks=[];
  state.turningPointEvents=state.turningPointEvents.filter(item=>item&&typeof item==='object').map((item,index)=>({id:String(item.id||('turning-point-'+Date.now().toString(36)+'-'+index)),title:String(item.title||'Поворотное событие'),createdAt:item.createdAt||new Date().toISOString(),answers:item.answers&&typeof item.answers==='object'?item.answers:{}}));
+ if(needsMigration)save();
  return state.turningPointEvents;
 }
 let activeTurningPointId='',turningPointSaveTimer=null;
