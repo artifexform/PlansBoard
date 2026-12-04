@@ -85,5 +85,5 @@ assert.ok(html.includes('class="life-navigator-title-toggle"') && js.includes("l
 assert.ok(css.includes('#dashboardLifeWheel{width:100%!important;height:auto!important;max-height:none!important;max-width:none!important}'), 'Dashboard life score bars must use the full card width');
 console.log('LIFE SPACE structural smoke checks passed.');
 
-assert.ok(app.includes('function portalFinanceHeaderControls()') && app.includes("if(p==='finance')portalFinanceHeaderControls();"), 'Finance quick controls and actions must be portaled into the section header');
+assert.ok(js.includes('function portalFinanceHeaderControls()') && js.includes("if(p==='finance')portalFinanceHeaderControls();"), 'Finance quick controls and actions must be portaled into the section header');
 assert.ok(css.includes('.section-modal-header-actions>.finance-header-portal') && css.includes('height:34px!important'), 'Finance header controls must align to a shared button height');
