@@ -43,6 +43,7 @@ try {
   await page.locator('#lifeNavigatorAnswer textarea[name="answer"]').fill('Проверочный ответ Навигатора');
   await page.locator('#lifeNavigatorAnswerForm button[type="submit"]:not([data-nav-create])').click();
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').lifeNavigator?.answers?.[0] === 'Проверочный ответ Навигатора');
+  await page.locator('#lifeNavigator .life-navigator-section').first().evaluate(section => { section.open = true; });
   await page.locator('[data-nav-question="5"]').click();
   await page.locator('#lifeNavigatorAnswer textarea[name="answer"]').fill('Проверочная задача из Навигатора\nВторая задача из Навигатора');
   await page.locator('#lifeNavigatorAnswer select[name="entryType"]').selectOption('task');
