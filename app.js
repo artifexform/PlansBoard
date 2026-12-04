@@ -2275,6 +2275,27 @@ function populateFinanceYearOptions(selectedYear){
  select.innerHTML=[...years].sort((a,b)=>Number(b)-Number(a)).map(year=>'<option value="'+year+'">'+year+'</option>').join('');
  select.value=years.has(selected)?selected:String(current);
 }
+function renderFinanceTopControls(){
+ const root=document.getElementById('financeTopControls');if(!root)return;
+ const currencySelect=document.getElementById('financeDisplayCurrency'),yearSelect=document.getElementById('financeYear'),monthSelect=document.getElementById('financeMonth');
+ const makeButtons=(select,hostId,kind,active)=>{
+  const host=document.getElementById(hostId);if(!host||!select)return;
+  host.innerHTML=[...select.options].map(option=>'<button type="button" class="finance-choice-btn'+(option.value===active?' active':'')+'" data-finance-control="'+kind+'" data-value="'+esc(option.value)+'" aria-pressed="'+String(option.value===active)+'">'+esc(kind==='currency'?option.value:option.textContent.trim())+'</button>').join('');
+ };
+ makeButtons(currencySelect,'financeCurrencyButtons','currency',currencySelect?.value||'RUB');
+ makeButtons(yearSelect,'financeYearButtons','year',yearSelect?.value||'');
+ makeButtons(monthSelect,'financeMonthButtons','month',monthSelect?.value||'');
+ const date=document.getElementById('financeTopRateDate');
+ if(date)date.textContent=cbrRateDate?'Курс на '+cbrRateDate:'Курс не загружен';
+}
+document.getElementById('financeTopControls')?.addEventListener('click',event=>{
+ const button=event.target.closest('button[data-finance-control]');if(!button)return;
+ const kind=button.dataset.financeControl,id=kind==='currency'?'financeDisplayCurrency':kind==='year'?'financeYear':'financeMonth',select=document.getElementById(id);
+ if(!select||select.value===button.dataset.value)return;
+ select.value=button.dataset.value;
+ select.dispatchEvent(new Event('change',{bubbles:true}));
+});
+document.getElementById('financeTopRefreshCBR')?.addEventListener('click',()=>loadCBRRates(true));
 function financePeriod(){return {year:document.getElementById('financeYear').value,month:document.getElementById('financeMonth').value}}
 function financeExpenseCategories(){return state.financeConfig.expenseCategories||FINANCE_EXPENSE_CATEGORIES}function financeIncomeCategories(){return state.financeConfig.incomeCategories||FINANCE_INCOME_CATEGORIES}
 function financeOptions(){const type=document.getElementById('financeType').value,arr=type==='income'?financeIncomeCategories():financeExpenseCategories(),sel=document.getElementById('financeCategory'),prev=sel.value;sel.innerHTML=arr.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');if(arr.includes(prev))sel.value=prev}
@@ -2402,6 +2423,7 @@ function renderFinance(){
  document.getElementById('financeOperations').innerHTML=items.length?items.map(t=>'<tr class="finance-expandable" data-operation-toggle="'+esc(t.id)+'" tabindex="0" role="button" aria-expanded="false"><td>'+esc(transactionDateLabel(t))+'</td><td class="'+(t.type==='income'?'finance-type-income':'finance-type-expense')+'">'+(t.type==='income'?'Доход':'Расход')+'</td><td><button class="finance-expand-toggle" type="button"><span class="chevron">›</span>'+esc(t.category||t.title)+' <span class="finance-row-hint">Подробнее</span></button></td><td>'+(t.comment?'Комментарий':'Открыть детали')+'</td><td><b>'+transactionMoney(t)+'</b><small>≈ '+money(rubValue(t))+'</small></td><td><button class="finance-delete" data-finance-delete="'+esc(t.id)+'" title="Удалить операцию">×</button></td></tr><tr class="finance-detail-row" data-operation-detail="'+esc(t.id)+'" hidden><td colspan="6"><div class="finance-detail-box"><b>Комментарий к операции</b><p>'+esc(t.comment||'Комментарий не добавлен.')+'</p><p>Категория: '+esc(t.category||t.title||'—')+' · Валюта: '+esc(t.currency||'RUB')+' · Курс зафиксирован: '+esc(t.rateDate||'не указан')+'</p>'+(t.fundingSource?'<p>Источник средств: '+esc(t.fundingSource)+'</p>':'')+'<p>Сумма в валюте операции: '+transactionMoney(t)+' · Эквивалент: '+money(rubValue(t))+'</p></div></td></tr>').join(''):'<tr><td colspan="6" class="muted">Операций за выбранный месяц пока нет.</td></tr>';
 document.querySelectorAll('[data-operation-toggle]').forEach(row=>{const toggle=()=>{const id=row.dataset.operationToggle,detail=document.querySelector('[data-operation-detail="'+CSS.escape(id)+'"]'),open=row.getAttribute('aria-expanded')==='true';row.setAttribute('aria-expanded',String(!open));detail.hidden=open;row.querySelector('.finance-row-hint').textContent=open?'Подробнее':'Скрыть'};row.addEventListener('click',e=>{if(e.target.closest('[data-finance-delete]'))return;toggle()});row.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}})});
 document.querySelectorAll('[data-finance-delete]').forEach(b=>b.onclick=()=>{if(confirm('Удалить эту финансовую операцию?')){const previous=state.transactions;state.transactions=previous.filter(t=>t.id!==b.dataset.financeDelete);if(!save()){state.transactions=previous;return}renderFinance()}});
+ renderFinanceTopControls();
  renderFinanceSourceHistory();
  renderSavings();
  renderEditableCategories();
