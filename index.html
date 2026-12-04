@@ -115,12 +115,11 @@ if ('serviceWorker' in navigator) {
 <section class="page active" id="page-overview">
  
  <section class="smart-focus compact-focus" id="smartFocusBlock" aria-labelledby="smartFocusTitle">
-  <div class="smart-focus-heading"><div class="smart-focus-heading-main"><div class="eyebrow">ТЕКУЩИЕ ЗАДАЧИ</div><h2 id="smartFocusTitle"><button type="button" data-open-all-tasks aria-label="Открыть все задачи">Текущие задачи</button></h2><p id="smartFocusCaption">Задачи на сегодня</p></div><button class="section-add-btn" type="button" data-open-task-create aria-label="Добавить задачу" title="Добавить задачу">＋</button></div>
+  <div class="smart-focus-heading"><div class="smart-focus-heading-main"><div class="eyebrow">ТЕКУЩИЕ ЗАДАЧИ</div><h2 id="smartFocusTitle"><button type="button" data-open-all-tasks aria-label="Открыть все задачи">Текущие задачи</button></h2><p id="smartFocusCaption">Задачи на сегодня</p></div><button class="btn dashboard-head-action" type="button" data-goto="tasks">Все задачи →</button></div>
   <div id="smartFocusList" class="smart-focus-list"></div>
-  <div class="smart-focus-footer"><button class="btn" type="button" data-goto="tasks">Все задачи →</button></div>
  </section>
  <section class="card operational-foci-card" aria-labelledby="operationalFocusTitle">
-  <div class="card-title"><div><div class="eyebrow">ОПЕРАТИВНЫЙ ПЛАН</div><h3 id="operationalFocusTitle">Фокус дня</h3></div><div class="operational-focus-heading-actions"><span class="muted small">Редактируется вручную</span><button class="section-add-btn" type="button" data-open-task-create aria-label="Добавить задачу" title="Добавить задачу">＋</button></div></div>
+  <div class="card-title"><div><div class="eyebrow">ОПЕРАТИВНЫЙ ПЛАН</div><h3 id="operationalFocusTitle">Фокус дня</h3></div><div class="operational-focus-heading-actions"><button class="btn dashboard-head-action" type="button" id="operationalFocusJump">Личные фокусы</button></div></div>
   <div class="operational-focus-caption">Задачи и дела</div>
   <div id="focusDayTaskList" class="smart-focus-list focus-day-task-list"></div>
   <div class="operational-focus-caption personal-focus-caption operational-focus-caption-with-add"><span>ЛИЧНЫЕ ФОКУСЫ</span><button type="button" class="section-add-btn" id="operationalFocusAdd" aria-label="Добавить личный фокус" title="Добавить личный фокус">＋</button></div>
