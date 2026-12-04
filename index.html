@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8f3ed">
 <title>MILANA · LIFE SPACE</title>
-<link rel="stylesheet" href="style.css?v=life-20261204-dragrows">
+<link rel="stylesheet" href="style.css?v=lifeactivity-main-20261204">
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
@@ -38,7 +38,7 @@ if ('serviceWorker' in navigator) {
   <div class="smart-weather-block"><button type="button" class="smart-weather-icon-trigger" id="smartWeatherOpen" aria-label="Открыть подробный прогноз погоды" aria-haspopup="dialog" aria-controls="headerWeatherDialog"><span id="smartWeatherIcon" aria-hidden="true">☁️</span></button><div><b id="smartWeatherTemp">Погода загружается</b><small id="smartWeatherPressure">Город не выбран</small></div></div>
   <button type="button" class="smart-moon-block smart-moon-trigger" id="dailyContextOpen" aria-haspopup="dialog" aria-controls="dailyContextDialog" aria-label="Открыть рекомендации на сегодня"><span id="smartMoonIcon" aria-hidden="true">🌙</span><span class="smart-moon-trigger-copy"><b id="smartMoonPhase">Фаза Луны</b><small>Что учесть сегодня</small></span></button>
   <div class="header-clock-pair" aria-label="Местное время"><button type="button" class="header-clock-btn" data-header-clock="Asia/Vladivostok" aria-label="Подробности времени Владивостока"><span>ВЛД</span><time id="headerClockVladivostok">--:--</time></button><button type="button" class="header-clock-btn" data-header-clock="Europe/Moscow" aria-label="Подробности времени Москвы"><span>МСК</span><time id="headerClockMoscow">--:--</time></button></div>
- </div><div class="top-actions"><button class="btn" type="button" id="headerNotesBtn" aria-haspopup="dialog" aria-controls="headerNotesDialog">Заметки</button><button class="btn" type="button" id="headerExpenseBtn" aria-haspopup="dialog" aria-controls="headerExpenseDialog">Расходы</button><a class="btn primary" id="relationshipSupportLink" href="https://artifexform.github.io/oporaform/#home" target="_blank" rel="noopener noreferrer" aria-label="Открыть сайт Опора отношений">Опора отношений</a><button class="btn legacy-data-action" id="exportBtn"><img class="ui-action-icon" src="images/05_export.png" alt="">Экспорт данных</button><button class="btn legacy-data-action" id="importBtn"><img class="ui-action-icon" src="images/08_import.png" alt="">Импорт</button></div></header>
+ </div><div class="top-actions"><button class="btn" type="button" id="headerActivityBtn" aria-haspopup="dialog" aria-controls="headerActivityDialog">Моя активность</button><button class="btn" type="button" id="headerNotesBtn" aria-haspopup="dialog" aria-controls="headerNotesDialog">Заметки</button><button class="btn" type="button" id="headerExpenseBtn" aria-haspopup="dialog" aria-controls="headerExpenseDialog">Расходы</button><a class="btn primary" id="relationshipSupportLink" href="https://artifexform.github.io/oporaform/#home" target="_blank" rel="noopener noreferrer" aria-label="Открыть сайт Опора отношений">Опора отношений</a><button class="btn legacy-data-action" id="exportBtn"><img class="ui-action-icon" src="images/05_export.png" alt="">Экспорт данных</button><button class="btn legacy-data-action" id="importBtn"><img class="ui-action-icon" src="images/08_import.png" alt="">Импорт</button></div></header>
 <dialog class="header-quick-dialog" id="headerNotesDialog" aria-labelledby="headerNotesTitle">
  <form id="headerQuickNoteForm">
   <div class="header-dialog-top"><div><div class="eyebrow">БЫСТРАЯ ЗАПИСЬ</div><h2 id="headerNotesTitle">Куда сохранить?</h2></div><button class="header-dialog-close" type="button" data-close-header-dialog aria-label="Закрыть">×</button></div>
@@ -73,6 +73,24 @@ if ('serviceWorker' in navigator) {
   </div>
   <div class="header-dialog-actions"><button class="btn" type="button" data-close-header-dialog>Отмена</button><button class="btn primary" type="submit">Сохранить расход</button></div>
  </form>
+</dialog>
+
+<dialog class="header-quick-dialog activity-dialog" id="headerActivityDialog" aria-labelledby="headerActivityTitle">
+ <div class="activity-dialog-shell">
+  <div class="header-dialog-top"><div><div class="eyebrow">МОИ ИНТЕРЕСЫ И ПРОЕКТЫ</div><h2 id="headerActivityTitle">Моя активность</h2></div><button class="header-dialog-close" type="button" data-activity-close aria-label="Закрыть">×</button></div>
+  <div class="activity-dialog-content">
+   <div id="activityCardsView"><p class="activity-intro">То, чем я увлекаюсь, что создаю и изучаю.</p><div class="activity-card-grid" id="activityCardGrid"></div></div>
+   <section id="activityDetailView" class="activity-detail-view" hidden>
+    <button class="activity-back" type="button" id="activityBack">← Все направления</button>
+    <div class="activity-detail-heading"><span id="activityDetailIcon" aria-hidden="true"></span><div><h3 id="activityDetailTitle"></h3><p id="activityDetailSubtitle"></p></div></div>
+    <p id="activityDetailDescription" class="activity-detail-description"></p>
+    <label class="activity-detail-label" for="activityDetailNotes">Мои заметки и подробности</label><textarea id="activityDetailNotes" rows="5" maxlength="4000" placeholder="Идеи, текущие работы, что хочу изучить…"></textarea>
+    <div class="activity-links-heading">Ссылки и материалы</div><div id="activityLinkList" class="activity-link-list"></div>
+    <form id="activityAddLinkForm" class="activity-add-link"><input id="activityLinkTitle" maxlength="100" placeholder="Название ссылки" aria-label="Название ссылки" required><input id="activityLinkUrl" type="url" placeholder="https://…" aria-label="Адрес ссылки" required><button class="btn primary" type="submit">Добавить</button></form>
+    <div class="activity-detail-actions"><button class="btn primary" type="button" id="activitySaveDetails">Сохранить</button></div>
+   </section>
+  </div>
+ </div>
 </dialog>
 
 <div class="content">
@@ -546,5 +564,5 @@ if ('serviceWorker' in navigator) {
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="app.js?v=life-20261204-dragrows" defer></script>
+<script src="app.js?v=lifeactivity-main-20261204" defer></script>
 </body></html>
