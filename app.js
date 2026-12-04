@@ -1198,7 +1198,7 @@ function renderOperationalFoci(){
  });
 }
 function renderSmartFocus(){
- if(!smartWeatherRequested){smartWeatherRequested=true;loadOperationalWeather();renderOperationalKp()}
+ if(!smartWeatherRequested){smartWeatherRequested=true;loadOperationalWeather()}
  const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
  const dateEl=document.getElementById('smartTodayDate');
  if(dateEl)dateEl.textContent=new Intl.DateTimeFormat('ru-RU',{timeZone:'Asia/Vladivostok',weekday:'long',day:'numeric',month:'long'}).format(now);
