@@ -1256,8 +1256,13 @@ if(!window.__overviewTaskPlusBound){window.__overviewTaskPlusBound=true;document
 if(!window.__focusPlusBound){window.__focusPlusBound=true;document.addEventListener('click',event=>{const button=event.target.closest('#operationalFocusAdd');if(!button)return;const details=document.getElementById('focusDayManualDetails');if(details)details.open=true;state.operationalDashboard ||= {foci:[]};if(!Array.isArray(state.operationalDashboard.foci))state.operationalDashboard.foci=[];state.operationalDashboard.foci.push('');save();renderOperationalFoci();document.querySelector('#operationalFociList [data-operational-focus="'+(state.operationalDashboard.foci.length-1)+'"]')?.focus();});}
 if(!window.__operationalFocusJumpBound){window.__operationalFocusJumpBound=true;document.addEventListener('click',event=>{
  const button=event.target.closest('#operationalFocusJump');if(!button)return;
- const host=document.getElementById('operationalFociList');host?.scrollIntoView({behavior:'smooth',block:'nearest'});
- const first=host?.querySelector('[data-operational-focus]');if(first){first.focus({preventScroll:true})}else document.getElementById('operationalFocusAdd')?.click();
+ state.operationalDashboard ||= {foci:[]};
+ if(!Array.isArray(state.operationalDashboard.foci))state.operationalDashboard.foci=[];
+ state.operationalDashboard.foci.push('');
+ const index=state.operationalDashboard.foci.length-1;
+ save();renderOperationalFoci();
+ const host=document.getElementById('operationalFociList');host?.scrollTo({top:host.scrollHeight,behavior:'smooth'});
+ requestAnimationFrame(()=>document.querySelector('#operationalFociList [data-operational-focus="'+index+'"]')?.focus({preventScroll:true}));
 });}
 function renderOperationalFoci(){
  const host=document.getElementById('operationalFociList');if(!host)return;
