@@ -1147,6 +1147,23 @@ async function renderDailyContext() {
 }
 
 
+// Life Navigator overview tile opens the complete workspace in a modal.
+document.getElementById('lifeNavigatorOpen')?.addEventListener('click',()=>{
+ const dialog=document.getElementById('lifeNavigatorDialog');
+ if(!dialog)return;
+ if(typeof dialog.showModal==='function'&&!dialog.open)dialog.showModal();
+ else dialog.setAttribute('open','');
+ renderLifeNavigator();
+});
+document.getElementById('lifeNavigatorClose')?.addEventListener('click',()=>{
+ const dialog=document.getElementById('lifeNavigatorDialog');
+ if(dialog?.open&&typeof dialog.close==='function')dialog.close();
+ else dialog?.removeAttribute('open');
+});
+document.getElementById('lifeNavigatorDialog')?.addEventListener('click',event=>{
+ if(event.target===event.currentTarget&&typeof event.currentTarget.close==='function')event.currentTarget.close();
+});
+
 // Daily context popup attached to the moon phase in the profile header.
 document.getElementById('dailyContextOpen')?.addEventListener('click',event=>{
  const dialog=document.getElementById('dailyContextDialog');
