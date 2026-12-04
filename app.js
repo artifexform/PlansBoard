@@ -1519,6 +1519,7 @@ function lifeNavHistoryRecord(i,answer,type,taskRefs){
 }
 function renderLifeNavigator(){
  const root=document.getElementById('lifeNavigator');if(!root)return;lifeNavEnsure();
+ renderLifeMapWheel(null,'lifeNavigatorScoreChartSvg');
  const allRows=collectTaskHubItems(),activeRows=allRows.filter(r=>!r.task.done);
  const quadrantMarkup=LIFE_NAV_QUADRANTS.map(q=>{
   const rows=activeRows.filter(r=>lifeNavQuadrantForRow(r)===q[0]),open=lifeNavQuadrant===q[0];
@@ -1549,9 +1550,9 @@ function renderLifeNavigator(){
   answerForm.addEventListener('change',e=>{const type=e.target.closest('[name="entryType"]');if(type){const box=answerForm.querySelector('.life-nav-task-create');if(box)box.hidden=type.value!=='task';const i=answerForm.dataset.navAnswer;state.lifeNavigator.answerTypes[i]=type.value}});
   const createButton=answerForm.querySelector('[data-nav-create]');if(createButton)createButton.onclick=e=>{e.preventDefault();lifeNavCreate(answerForm)};
  }
- const history=state.lifeNavigator.history.slice().reverse(),count=document.getElementById('lifeNavigatorHistoryCount'),historyHost=document.getElementById('lifeNavigatorHistory');
+ const history=state.lifeNavigator.history.slice().sort((a,b)=>{const ay=new Date(Number(a.createdAt)||Date.now()).getFullYear(),by=new Date(Number(b.createdAt)||Date.now()).getFullYear(),current=new Date().getFullYear();return (ay===current?-1:by===current?1:by-ay)||Number(b.createdAt||0)-Number(a.createdAt||0)}),count=document.getElementById('lifeNavigatorHistoryCount'),historyHost=document.getElementById('lifeNavigatorHistory');
  if(count)count.textContent=history.length?'· '+history.length:'';
- if(historyHost)historyHost.innerHTML=history.length?history.map(entry=>'<article class="life-nav-history-entry"><small>'+esc(new Date(entry.createdAt).toLocaleString('ru-RU',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}))+' · '+esc(entry.question||'Ответ')+' · '+esc(entry.typeLabel||lifeNavType(entry.type))+'</small><p>'+esc(entry.answer)+'</p>'+(entry.taskRefs||[]).map(ref=>'<button type="button" class="life-nav-history-link" data-nav-open-task="'+esc(ref)+'">Открыть связанную задачу ↗</button>').join('')+'</article>').join(''):'<p class="muted small">Сохранённые ответы появятся здесь.</p>';
+ if(historyHost){const currentYear=new Date().getFullYear(),years=[...new Set(history.map(entry=>new Date(Number(entry.createdAt)||Date.now()).getFullYear()))].sort((a,b)=>a===currentYear?-1:b===currentYear?1:b-a);historyHost.innerHTML=history.length?years.map(year=>'<section class="life-nav-history-year"><h4>'+year+'</h4>'+history.filter(entry=>new Date(Number(entry.createdAt)||Date.now()).getFullYear()===year).map(entry=>'<article class="life-nav-history-entry"><small>'+esc(new Date(Number(entry.createdAt)||Date.now()).toLocaleString('ru-RU',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}))+' · '+esc(entry.question||'Ответ')+' · '+esc(entry.typeLabel||lifeNavType(entry.type))+'</small><p>'+esc(entry.answer)+'</p>'+(entry.taskRefs||[]).map(ref=>'<button type="button" class="life-nav-history-link" data-nav-open-task="'+esc(ref)+'">Открыть связанную задачу ↗</button>').join('')+'</article>').join('')+'</section>').join(''):'<p class="muted small">Сохранённые ответы появятся здесь.</p>'}
 }
 function lifeNavSave(form){
  lifeNavEnsure();const i=+form.dataset.navAnswer,answer=form.elements.answer.value.trim(),type=form.elements.entryType.value;
