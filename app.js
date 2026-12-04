@@ -1431,7 +1431,7 @@ function lifeNavCreate(form){
   let task=state.quickTasks.find(t=>!t.done&&String(t.title||'').trim().toLocaleLowerCase('ru')===title.toLocaleLowerCase('ru'));
   if(task){task.navigatorQuadrant||=quadrant;task.navigatorEntryId||=entry.id}
   else{
-   task={id:makeId('task'),title,done:false,priority:'normal',createdAt:Date.now(),navigatorQuadrant:quadrant,navigatorEntryId:entry.id};
+   task={id:'navtask-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),title,done:false,priority:'normal',createdAt:Date.now(),navigatorQuadrant:quadrant,navigatorEntryId:entry.id};
    state.quickTasks.push(task);added.push(task);
   }
   refs.push('quick:'+task.id);
