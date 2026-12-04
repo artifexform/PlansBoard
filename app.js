@@ -1424,7 +1424,7 @@ function renderSmartFocus(){
   }));
   target.querySelectorAll('.smart-focus-item').forEach(row=>row.addEventListener('click',event=>{
    if(event.target.closest('input,button,select,textarea,a,[data-smart-step-form-ref]'))return;
-   const ref=row.dataset.taskRef;if(ref)openTaskByRef(ref);
+   const ref=row.dataset.taskRef;if(ref)openFocusActionDialog(ref);
   }));
   const getStepRow=ref=>collectTaskHubItems({includeArchived:true}).find(item=>item.taskRef===ref);
   const getStepStore=row=>{
