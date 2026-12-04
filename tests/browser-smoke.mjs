@@ -116,6 +116,17 @@ try {
   await page.locator('#headerExpenseDialog[open]').waitFor({ state: 'visible' });
   await page.waitForFunction(() => document.activeElement?.id === 'headerQuickExpenseAmount', null, { timeout: 5000 });
 
+  await page.locator('#headerExpenseDialog button[data-close-header-dialog]').click().catch(()=>{});
+  await page.locator('#headerTurningPointsBtn').click();
+  await page.locator('#turningPointsDialog[open]').waitFor({ state: 'visible' });
+  await page.locator('[data-turning-open="turning-point-dima"]').click();
+  const turningAnswer='Этот опыт изменил мои критерии выбора.';
+  await page.locator('#turningPointsQuestionList [data-turning-answer="9"]').fill(turningAnswer);
+  await page.locator('#turningPointsSaveBtn').click();
+  await page.waitForFunction(text => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').turningPointEvents?.some(item => item.id==='turning-point-dima' && item.answers?.[9]===text), turningAnswer);
+  await page.locator('#turningPointsDialog [data-turning-close]').click();
+  await page.locator('#turningPointsDialog').waitFor({state:'hidden'});
+
   if (errors.length) throw new Error('Browser errors: ' + errors.join('\n'));
   console.log('PASS: navigation, goal grid task/subtask completion, archive/restore data preservation, quick capture and header dialogs.');
 } finally {
