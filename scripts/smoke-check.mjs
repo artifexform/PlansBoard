@@ -26,7 +26,7 @@ for (const token of ['function renderMindMap()', 'function renderTasks()', 'func
 }
 assert.ok(css.includes('.life-map-layout{') && css.includes('.life-map-wheel-wrap{') && css.includes('.life-area-goal-tasks{'), 'Life map and goal styles missing');
 assert.ok(css.includes('LIFE MAP — compact layout') && css.includes('.life-area-goal-tasks{max-height:190px;overflow-y:auto'), 'Compact goal-list overrides must be present');
-assert.ok(html.includes('style.css?v=turning-points-v2-20261204'), 'HTML must request the refreshed compact stylesheet');
+assert.ok(html.includes('style.css?v=turning-points-header-v4-20261204'), 'HTML must request the refreshed compact stylesheet');
 assert.ok(html.includes('id="financeHistory"') && html.includes('id="financeHistoryImportBtn"') && html.includes('Операции за выбранный месяц'), 'Annual finance history and collapsed monthly operations must be present');
 assert.ok(!html.includes('Новые операции за выбранный месяц') && js.includes('function renderFinanceSourceHistory()') && js.includes('finance-source-monthly') && css.includes('.finance-year-accordion'), 'Finance page must render yearly accordions and reference-style monthly tables');
 assert.ok(js.includes("['машина','автомобиль','покупка автомобиля'].includes(String(item?.category||'').trim().toLocaleLowerCase('ru-RU'))") && js.includes('Крупные покупки из накоплений') && js.includes('Остаток месяца без крупных покупок'), 'Car purchase must be separated from ordinary expenses and monthly balance');
