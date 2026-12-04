@@ -1974,14 +1974,22 @@ function renderLifeMapWheel(selected,targetId='lifeMapWheel'){
  const svg=document.getElementById(targetId);if(!svg)return;
  const cx=280,cy=280,R=174,areas=LIFE_AREAS.map(area=>({...area,score:Math.max(1,Math.min(10,Number(state.wheelScores?.[area.id]??5)))})),calculated=computedLifeScores(),angles=areas.map((_,i)=>-Math.PI/2+i*Math.PI/4),pt=(r,a)=>[cx+Math.cos(a)*r,cy+Math.sin(a)*r];
  let h='';
- areas.forEach((area,i)=>{const a=angles[i],p1=pt(R,a-Math.PI/8),p2=pt(R,a+Math.PI/8);h+=`<path data-life-sector="${area.id}" class="${selected===area.id?'selected':''}" d="M ${cx} ${cy} L ${p1[0]} ${p1[1]} A ${R} ${R} 0 0 1 ${p2[0]} ${p2[1]} Z" fill="${area.color}" fill-opacity=".26" stroke="#fffaf6" stroke-width="2"><title>${area.name}: ${area.score.toFixed(1)}/10</title></path>`});
- for(let n=1;n<=10;n++)h+=`<circle cx="${cx}" cy="${cy}" r="${R*n/10}" fill="none" stroke="#bfa9a1" stroke-opacity="${n===10?'.72':'.28'}" stroke-width="${n===10?1.5:'.8'}" pointer-events="none"/>`;
- angles.forEach(a=>{const p=pt(R,a);h+=`<line x1="${cx}" y1="${cy}" x2="${p[0]}" y2="${p[1]}" stroke="#bfa9a1" stroke-opacity=".35" pointer-events="none"/>`});
- const poly=areas.map((a,i)=>pt(R*a.score/10,angles[i]));
- h+=`<polygon points="${poly.map(p=>p.join(',')).join(' ')}" fill="#c58e8c" fill-opacity=".34" stroke="#ae7778" stroke-width="2.6" stroke-linejoin="round" pointer-events="none"/>`;
- poly.forEach((p,i)=>h+=`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="${areas[i].color}" stroke="#fffaf6" stroke-width="2" pointer-events="none"/>`);
- areas.forEach((a,i)=>{const p=pt(R+48,angles[i]);h+=`<text x="${p[0]}" y="${p[1]}" text-anchor="middle" dominant-baseline="middle" class="life-map-wheel-label">${a.short}</text><text x="${p[0]}" y="${p[1]+15}" text-anchor="middle" class="life-map-wheel-score">${a.score.toFixed(1)}</text>`});
- h+=`<circle cx="${cx}" cy="${cy}" r="26" fill="#fffaf6" stroke="#d9bdb5" stroke-width="1.5" pointer-events="none"/><text x="${cx}" y="${cy+5}" text-anchor="middle" class="wheel-center" pointer-events="none">Я</text>`;
+ if(targetId==='overviewLifeWheel'){
+  const left=42,top=18,bottom=208,plotH=bottom-top,slot=62.5,barW=34;
+  const labels=[['Финансы'],['Здоровье'],['Карьера'],['Партнёр'],['Семья'],['Друзья'],['Личное','время'],['Призвание']];
+  for(let n=0;n<=10;n+=2){const y=bottom-plotH*n/10;h+=`<line x1="${left}" y1="${y}" x2="552" y2="${y}" stroke="#bba59c" stroke-opacity="${n===0?'.65':'.24'}" stroke-width="${n===0?1.3:1}" />`;h+=`<text x="30" y="${y+4}" text-anchor="end" font-size="12" fill="#a88b83">${n}</text>`;}
+  areas.forEach((area,i)=>{const x=left+slot*i+12,barH=plotH*area.score/10,y=bottom-barH,label=labels[i]||[area.short];h+=`<rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="6" fill="${area.color}" stroke="#fffaf6" stroke-width="1.5"><title>${area.name}: ${area.score.toFixed(1)}/10</title></rect>`;h+=`<text x="${x+barW/2}" y="${Math.max(top+12,y-7)}" text-anchor="middle" font-size="12" font-weight="650" fill="#795652">${area.score.toFixed(1).replace('.',',')}</text>`;h+=`<text x="${x+barW/2}" y="226" text-anchor="middle" font-size="10.5" fill="#795652">${label.map((line,j)=>`<tspan x="${x+barW/2}" dy="${j===0?0:12}">${line}</tspan>`).join('')}</text>`;});
+  svg.setAttribute('viewBox','0 0 560 250');svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.setAttribute('aria-label','Столбчатый график оценок сфер жизни от 1 до 10');
+ }else{
+  areas.forEach((area,i)=>{const a=angles[i],p1=pt(R,a-Math.PI/8),p2=pt(R,a+Math.PI/8);h+=`<path data-life-sector="${area.id}" class="${selected===area.id?'selected':''}" d="M ${cx} ${cy} L ${p1[0]} ${p1[1]} A ${R} ${R} 0 0 1 ${p2[0]} ${p2[1]} Z" fill="${area.color}" fill-opacity=".26" stroke="#fffaf6" stroke-width="2"><title>${area.name}: ${area.score.toFixed(1)}/10</title></path>`});
+  for(let n=1;n<=10;n++)h+=`<circle cx="${cx}" cy="${cy}" r="${R*n/10}" fill="none" stroke="#bfa9a1" stroke-opacity="${n===10?'.72':'.28'}" stroke-width="${n===10?1.5:'.8'}" pointer-events="none"/>`;
+  angles.forEach(a=>{const p=pt(R,a);h+=`<line x1="${cx}" y1="${cy}" x2="${p[0]}" y2="${p[1]}" stroke="#bfa9a1" stroke-opacity=".35" pointer-events="none"/>`});
+  const poly=areas.map((a,i)=>pt(R*a.score/10,angles[i]));
+  h+=`<polygon points="${poly.map(p=>p.join(',')).join(' ')}" fill="#c58e8c" fill-opacity=".34" stroke="#ae7778" stroke-width="2.6" stroke-linejoin="round" pointer-events="none"/>`;
+  poly.forEach((p,i)=>h+=`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="${areas[i].color}" stroke="#fffaf6" stroke-width="2" pointer-events="none"/>`);
+  areas.forEach((a,i)=>{const p=pt(R+48,angles[i]);h+=`<text x="${p[0]}" y="${p[1]}" text-anchor="middle" dominant-baseline="middle" class="life-map-wheel-label">${a.short}</text><text x="${p[0]}" y="${p[1]+15}" text-anchor="middle" class="life-map-wheel-score">${a.score.toFixed(1)}</text>`});
+  h+=`<circle cx="${cx}" cy="${cy}" r="26" fill="#fffaf6" stroke="#d9bdb5" stroke-width="1.5" pointer-events="none"/><text x="${cx}" y="${cy+5}" text-anchor="middle" class="wheel-center" pointer-events="none">Я</text>`;
+ }
  svg.innerHTML=h;
  const avg=areas.reduce((n,a)=>n+a.score,0)/areas.length;
  const average=document.getElementById('lifeMapAverage');if(average)average.textContent=avg.toFixed(1).replace('.',',')+'/10';
