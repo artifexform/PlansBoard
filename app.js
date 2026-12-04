@@ -2036,9 +2036,9 @@ function renderLifeMapWheel(selected,targetId='lifeMapWheel'){
  const svg=document.getElementById(targetId);if(!svg)return;
  const cx=280,cy=280,R=174,areas=LIFE_AREAS.map(area=>({...area,score:Math.max(1,Math.min(10,Number(state.wheelScores?.[area.id]??5)))})),calculated=computedLifeScores(),angles=areas.map((_,i)=>-Math.PI/2+i*Math.PI/4),pt=(r,a)=>[cx+Math.cos(a)*r,cy+Math.sin(a)*r];
  let h='';
- if(targetId==='overviewLifeWheel'){
+ if(targetId==='overviewLifeWheel'||targetId==='dashboardLifeWheel'){
   const left=42,top=18,bottom=208,plotH=bottom-top,slot=62.5,barW=34;
-  const labels=[['Финансы'],['Здоровье'],['Карьера'],['Партнёр'],['Семья'],['Друзья'],['Личное','время'],['Призвание']];
+  const labels=areas.map(area=>area.short.split(' '));
   for(let n=0;n<=10;n+=2){const y=bottom-plotH*n/10;h+=`<line x1="${left}" y1="${y}" x2="552" y2="${y}" stroke="#bba59c" stroke-opacity="${n===0?'.65':'.24'}" stroke-width="${n===0?1.3:1}" />`;h+=`<text x="30" y="${y+4}" text-anchor="end" font-size="12" fill="#a88b83">${n}</text>`;}
   areas.forEach((area,i)=>{const x=left+slot*i+12,barH=plotH*area.score/10,y=bottom-barH,label=labels[i]||[area.short];h+=`<rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="6" fill="${area.color}" stroke="#fffaf6" stroke-width="1.5"><title>${area.name}: ${area.score.toFixed(1)}/10</title></rect>`;h+=`<text x="${x+barW/2}" y="${Math.max(top+12,y-7)}" text-anchor="middle" font-size="12" font-weight="650" fill="#795652">${area.score.toFixed(1).replace('.',',')}</text>`;h+=`<text x="${x+barW/2}" y="226" text-anchor="middle" font-size="10.5" fill="#795652">${label.map((line,j)=>`<tspan x="${x+barW/2}" dy="${j===0?0:12}">${line}</tspan>`).join('')}</text>`;});
   svg.setAttribute('viewBox','0 0 560 250');svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.setAttribute('aria-label','Столбчатый график оценок сфер жизни от 1 до 10');
