@@ -1241,20 +1241,7 @@ function renderOperationalFoci(){
  if(!Array.isArray(state.operationalDashboard.foci))state.operationalDashboard.foci=[];
  const foci=state.operationalDashboard.foci;
  const today=localISODate();
- const focusTasks=collectTaskHubItems({includeArchived:true}).filter(row=>{
-  if(row.task?.done)return false;
-  const due=String(row.dueDate||'').slice(0,10);
-  return row.task?.focusDay===true||row.priority==='urgent'||row.priority==='important'||due===today;
- }).sort((a,b)=>{
-  const order=state.operationalDashboard.focusOrder||[],ai=order.indexOf(a.taskRef),bi=order.indexOf(b.taskRef);
-  if(ai>=0||bi>=0){if(ai<0)return 1;if(bi<0)return -1;return ai-bi}
-  const rank=row=>row.priority==='urgent'?0:row.priority==='important'?1:String(row.dueDate||'').slice(0,10)===today?2:3;
-  return rank(a)-rank(b)||String(a.dueDate||'9999-12-31').localeCompare(String(b.dueDate||'9999-12-31'));
- });
- const tasksHtml=focusTasks.length?'<div class="focus-day-tasks"><div class="focus-day-subtitle">ЗАДАЧИ И ДЕЛА</div>'+focusTasks.map(row=>{
-  const ref=esc(row.taskRef),title=esc(row.title),priority=row.priority==='urgent'?'Срочно':row.priority==='important'?'Важно':'Сегодня';
-  return '<div class="focus-day-task-row" data-focus-day-sort="'+ref+'"><input type="checkbox" data-focus-day-done="'+ref+'" aria-label="Выполнить '+title+'"><button type="button" class="focus-day-task-title" data-focus-day-open="'+ref+'">'+title+'</button><small>'+priority+'</small></div>';
- }).join('')+'</div>':'';
+ const tasksHtml='';
  host.innerHTML=tasksHtml+'<div class="focus-day-manual-list">'+foci.map((focus,index)=>'<div class="operational-focus-row" data-operational-focus-sort="'+index+'"><input type="text" maxlength="160" value="'+esc(focus)+'" data-operational-focus="'+index+'" aria-label="Фокус дня '+(index+1)+'" placeholder="Добавить личный фокус"><button type="button" data-operational-focus-remove="'+index+'" aria-label="Удалить фокус" title="Удалить">×</button></div>').join('')+'</div><button class="btn operational-focus-add" type="button" id="operationalFocusAdd">＋ Добавить фокус</button>';
  initLifeDragSort(host.querySelector('.focus-day-tasks'),'[data-focus-day-sort]',row=>row.dataset.focusDaySort,order=>{state.operationalDashboard.focusOrder=order;save()});
  initLifeDragSort(host.querySelector('.focus-day-manual-list'),'[data-operational-focus-sort]',row=>row.dataset.operationalFocusSort,order=>{const current=state.operationalDashboard.foci.slice();state.operationalDashboard.foci=order.map(index=>current[Number(index)]);save();renderOperationalFoci()});
@@ -1314,7 +1301,7 @@ function renderSmartFocus(){
   const badge=reason+(priorityText&&!['urgent','important'].includes(reasonCode)?' · '+priorityText:'');
   return {...row,reasonCode,reason,rank,pinned,badge};
  }).filter(Boolean).sort((a,b)=>a.rank-b.rank||(priorityRank[a.priority]??2)-(priorityRank[b.priority]??2)||String(a.dueDate||'9999-12-31').localeCompare(String(b.dueDate||'9999-12-31')));
- const visible=items.slice(0,7),remaining=Math.max(0,items.length-visible.length);
+ const visible=items.slice(0,3),remaining=Math.max(0,items.length-visible.length);
  const completed=allRows.filter(row=>row.task.done).sort((a,b)=>Number(b.task.completedAt||b.task.doneAt||0)-Number(a.task.completedAt||a.task.doneAt||0));
  const host=document.getElementById('smartFocusList');if(!host)return;
  const renderRow=(row,index,archived=false)=>{
