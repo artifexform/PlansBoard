@@ -3888,7 +3888,7 @@ ensureTurningPointEvents();renderTurningPointCards();
   try{recognition.start()}catch(e){recognition.onend()}
  }
  function attach(field){
-  if(!(field instanceof HTMLElement)||field.matches('[type="password"],[type="hidden"],[type="checkbox"],[type="radio"],[type="button"],[type="submit"],[type="reset"],[type="file"],[type="color"],[type="range"]'))return;
+  if(!(field instanceof HTMLElement)||field.hasAttribute('data-voice-native')||field.matches('[type="password"],[type="hidden"],[type="checkbox"],[type="radio"],[type="button"],[type="submit"],[type="reset"],[type="file"],[type="color"],[type="range"]'))return;
   if(micButtons.has(field))return;
   const button=document.createElement('button');button.type='button';button.className='life-space-voice-mic';button.textContent='🎙';button.title='Голосовой ввод';button.setAttribute('aria-label','Голосовой ввод');button._voiceField=field;
   button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();toggleVoice(field,button)});
