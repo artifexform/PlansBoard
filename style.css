@@ -2382,3 +2382,39 @@ main>.content>.page:not(#page-overview){display:none!important}
 #lifeNavigator .life-nav-history-entry p{margin:6px 0;font-size:11px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
 #lifeNavigator .life-nav-history-link{border:0;background:transparent;padding:4px 0;color:#a87880;font-size:10px;font-weight:700}
 @media(max-width:620px){#lifeNavigator{padding:13px}#lifeNavigator .life-navigator-quadrants{grid-template-columns:1fr}#lifeNavigator .life-nav-answer-actions{align-items:stretch}#lifeNavigator .life-nav-answer-actions label{flex:1;min-width:130px}}
+
+
+/* Compact city clocks and categorized voice quick-note */
+.header-clock-pair{display:flex!important;flex:0 0 auto!important;align-items:center;gap:4px;padding:0!important;margin:0 2px}
+.header-clock-btn{display:flex;align-items:center;gap:5px;border:1px solid #eadbd4;border-radius:10px;background:rgba(255,250,246,.78);padding:6px 7px;color:#7f6963;cursor:pointer;white-space:nowrap;line-height:1}
+.header-clock-btn>span{font-size:8px;font-weight:800;letter-spacing:.04em;color:#b18b83}
+.header-clock-btn time{font-size:11px;font-weight:750;font-variant-numeric:tabular-nums;color:#5d514c}
+.header-clock-btn:hover,.header-clock-btn:focus-visible{background:#fff;border-color:#cba49b;outline:none}
+.header-clock-dialog{width:min(440px,calc(100vw - 28px))}
+.header-clock-detail{display:grid;gap:6px;padding:16px;border:1px solid var(--line);border-radius:14px;background:#fffaf6}
+.header-clock-detail b{font:600 34px/1.1 'Playfair Display',serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.header-clock-detail span{text-transform:capitalize;font-size:13px;color:var(--ink)}
+.header-clock-detail small{font-size:10px;color:var(--muted)}
+.header-clock-both{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.header-clock-both>div{display:grid;gap:4px;padding:11px;border:1px solid var(--line);border-radius:12px;background:#fffdfa}
+.header-clock-both small,.header-clock-both span{font-size:10px;color:var(--muted)}
+.header-clock-both b{font-size:19px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.header-clock-both p{grid-column:1/-1;margin:2px 0 0;font-size:11px;color:var(--muted)}
+.header-note-destination{margin:0 0 13px}
+#headerWheelSphereWrap{margin-top:3px}
+.header-note-voice-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:9px}
+.header-note-voice-row .btn{padding:8px 12px}
+.header-note-voice-row small{font-size:10px;color:var(--muted)}
+.header-quick-dialog textarea{min-height:96px}
+@media(max-width:1050px){
+ .header-clock-pair{gap:3px}
+ .header-clock-btn{padding:5px 6px}
+ .header-clock-btn>span{font-size:7px}
+ .header-clock-btn time{font-size:10px}
+}
+@media(max-width:720px){
+ .header-clock-pair{grid-column:1/-1;justify-content:flex-start}
+ .header-clock-btn{padding:6px 9px}
+ .header-clock-btn>span{font-size:8px}
+ .header-clock-btn time{font-size:11px}
+}
