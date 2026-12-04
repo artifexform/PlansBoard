@@ -1,4 +1,4 @@
-const CACHE_NAME = 'life-os-v1028';
+const CACHE_NAME = 'life-os-v1029';
 const ASSETS = ['./', './index.html', './style.css?v=life-20261204-navigator1', './app.js?v=life-20261204-navigator1', './manifest.json'];
 
 self.addEventListener('install', event => {
