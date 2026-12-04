@@ -3914,3 +3914,16 @@ ensureTurningPointEvents();renderTurningPointCards();
  document.addEventListener('click',()=>requestAnimationFrame(positionAll),true);
  document.addEventListener('scroll',positionAll,true);window.addEventListener('resize',positionAll);
 })();
+
+
+/* Dashboard list scrolling: hide native scrollbar and add subtle scroll arrows */
+(()=>{
+ const scope='#page-overview';
+ const selector=scope+' *';
+ const managed=new WeakMap();
+ function canScroll(el){if(!(el instanceof HTMLElement)||el.matches('button,input,textarea,select,svg'))return false;const style=getComputedStyle(el);return /(auto|scroll)/.test(style.overflowY)&&el.scrollHeight>el.clientHeight+8&&el.clientHeight>45}
+ function update(el){const controls=managed.get(el);if(!controls)return;const up=controls.querySelector('[data-list-up]'),down=controls.querySelector('[data-list-down]');up.hidden=el.scrollTop<=2;down.hidden=el.scrollTop+el.clientHeight>=el.scrollHeight-2;controls.hidden=up.hidden&&down.hidden}
+ function attach(el){if(managed.has(el)||!canScroll(el))return;el.classList.add('life-list-scroll-enhanced');const controls=document.createElement('div');controls.className='life-list-scroll-arrows';const up=document.createElement('button');up.type='button';up.className='life-list-scroll-arrow';up.dataset.listUp='';up.textContent='⌃';up.title='Прокрутить вверх';up.setAttribute('aria-label','Прокрутить список вверх');const down=document.createElement('button');down.type='button';down.className='life-list-scroll-arrow';down.dataset.listDown='';down.textContent='⌄';down.title='Прокрутить вниз';down.setAttribute('aria-label','Прокрутить список вниз');controls.append(up,down);el.appendChild(controls);managed.set(el,controls);up.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();el.scrollBy({top:-Math.max(90,el.clientHeight*.65),behavior:'smooth'})});down.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();el.scrollBy({top:Math.max(90,el.clientHeight*.65),behavior:'smooth'})});el.addEventListener('scroll',()=>update(el),{passive:true});update(el)}
+ function scan(root=document){root.querySelectorAll?.(selector).forEach(attach);if(root.matches?.(selector))attach(root)}
+ scan();const observer=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1)scan(node)})));observer.observe(document.documentElement,{childList:true,subtree:true});window.addEventListener('resize',()=>document.querySelectorAll(scope+' .life-list-scroll-enhanced').forEach(update));
+})();
