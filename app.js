@@ -1345,9 +1345,13 @@ function renderLifeNavigator(){
   return '<section class="life-nav-quadrant"><button class="life-nav-quadrant-toggle" type="button" data-nav-quadrant="'+q[0]+'" aria-expanded="'+open+'"><span>'+q[1]+'</span><b>'+rows.length+'</b></button>'+(open?'<div class="life-nav-quadrant-tasks">'+(rows.length?rows.map(r=>'<div class="life-nav-task"><label><input type="checkbox" data-nav-done="'+esc(r.taskRef)+'" '+(r.task.done?'checked':'')+'><span>'+esc(r.title)+'</span></label><button type="button" data-nav-open-task="'+esc(r.taskRef)+'" aria-label="Открыть задачу">↗</button></div>').join(''):'<p class="muted small">Задач пока нет.</p>')+'</div>':'')+'</section>';
  }).join('');
  const questionHost=document.getElementById('lifeNavigatorQuestions');
- if(questionHost)questionHost.innerHTML=LIFE_NAV_QUESTIONS.map((q,i)=>'<button type="button" class="life-nav-question '+(lifeNavQuestion===i?'active':'')+'" data-nav-question="'+i+'" aria-expanded="'+(lifeNavQuestion===i)+'">'+esc(q)+'<span>'+(lifeNavQuestion===i?'−':'＋')+'</span></button>').join('');
  const host=document.getElementById('lifeNavigatorAnswer');
- if(!host)return;
+ if(!questionHost||!host)return;
+ // Keep the answer editor attached to the selected question, not after the entire list.
+ if(host.parentElement===questionHost)questionHost.removeChild(host);
+ questionHost.innerHTML=LIFE_NAV_QUESTIONS.map((q,i)=>'<div class="life-nav-question-item" data-nav-question-wrap="'+i+'"><button type="button" class="life-nav-question '+(lifeNavQuestion===i?'active':'')+'" data-nav-question="'+i+'" aria-expanded="'+(lifeNavQuestion===i)+'">'+esc(q)+'<span>'+(lifeNavQuestion===i?'−':'＋')+'</span></button></div>').join('');
+ const activeQuestion=lifeNavQuestion>=0?questionHost.querySelector('[data-nav-question-wrap="'+lifeNavQuestion+'"]'):null;
+ if(activeQuestion)activeQuestion.appendChild(host);else questionHost.appendChild(host);
  if(lifeNavQuestion<0){host.hidden=true;host.innerHTML=''}else{
   const i=lifeNavQuestion,type=state.lifeNavigator.answerTypes[i]||'reflection',txt=state.lifeNavigator.answers[i]||'';
   host.hidden=false;
