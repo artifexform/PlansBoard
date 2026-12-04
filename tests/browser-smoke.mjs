@@ -22,6 +22,7 @@ try {
       notes: [],
       wheelScores: {},
       wheelHistory: [],
+      lifeNavigator: { answers: {}, answerTypes: {}, history: [{ id: 'test-history', questionIndex: 0, question: 'Что снизит градус напряжения?', answer: 'Проверочная запись', type: 'reflection', typeLabel: 'Размышление', createdAt: Date.now(), taskRefs: [] }] },
       branches: [{ id: 'test-goal', title: 'Проверочная цель', sphere: 'career', items: [{ title: 'Этап цели', done: false, subtasks: [{ title: 'Подзадача цели', done: false }] }] }],
       projects: { active: [], inDevelopment: [], onHold: [], completed: [] }
     }));
@@ -44,6 +45,8 @@ try {
   await page.locator('#financeHistory .finance-annual-summary').waitFor({ state: 'visible' });
   const annualHeaders = await page.locator('#financeHistory > .finance-year-table-wrap > table.finance-annual-summary > thead th').allTextContents();
   if (annualHeaders.join('|')!=='Год|Доходы / расходы|Остаток') throw new Error('Annual finance table must show year, income, expense, balance: '+annualHeaders.join('|'));
+  const firstAnnualYear=await page.locator('#financeHistory [data-finance-annual-toggle] .finance-year-label').first().textContent();
+  if (firstAnnualYear!==String(new Date().getFullYear())) throw new Error('Current year must be the first annual finance row: '+firstAnnualYear);
   const annualRow=page.locator('#financeHistory [data-finance-annual-toggle]').first();
   await annualRow.click();
   await page.waitForFunction(() => { const row=document.querySelector('#financeHistory [data-finance-annual-toggle]'); return row?.getAttribute('aria-expanded')==='true'&&!row.nextElementSibling.hidden; });
@@ -185,6 +188,25 @@ try {
   const quickNoteText = 'Проверка быстрой заметки';
   // The overview's quick-capture card is intentionally hidden to keep the dashboard compact.
   // Use the visible header entry point to exercise the same quick-note dialog.
+  const wheelMetrics=await page.locator('#dashboardLifeWheel').evaluate(svg=>({bars:svg.querySelectorAll('rect').length,width:svg.getBoundingClientRect().width,viewBox:svg.getAttribute('viewBox')}));
+  if(wheelMetrics.bars!==8||wheelMetrics.width<220||wheelMetrics.viewBox!=='0 0 560 250')throw new Error('Life score bar chart must show eight 1–10 bars at full card width: '+JSON.stringify(wheelMetrics));
+
+  await page.locator('#lifeNavigatorOpen').click();
+  await page.locator('#lifeNavigatorDialog[open]').waitFor({state:'visible'});
+  await page.locator('#lifeNavigatorHistoryCount').waitFor({state:'visible'});
+  if((await page.locator('#lifeNavigatorHistoryCount').textContent()).trim()!=='· 1')throw new Error('Matrix answer history must show its saved entry count');
+  await page.locator('#lifeNavigatorTitle').click();
+  await page.waitForFunction(()=>[...document.querySelectorAll('#lifeNavigator .life-navigator-section')].every(section=>section.open));
+  await page.locator('#lifeNavigator [data-nav-quadrant="important-urgent"]').click();
+  await page.waitForFunction(()=>document.querySelector('#lifeNavigator [data-nav-quadrant="important-urgent"]')?.getAttribute('aria-expanded')==='true');
+  await page.locator('#lifeNavigator [data-nav-quadrant="important-not-urgent"]').click();
+  await page.waitForFunction(()=>document.querySelector('#lifeNavigator [data-nav-quadrant="important-not-urgent"]')?.getAttribute('aria-expanded')==='true'&&document.querySelector('#lifeNavigator [data-nav-quadrant="important-urgent"]')?.getAttribute('aria-expanded')==='false');
+  await page.locator('#lifeNavigatorClose').click();
+  await page.locator('#dashboardPriorityQuadrants [data-nav-quadrant="not-important-urgent"]').click();
+  await page.locator('#lifeNavigatorDialog[open]').waitFor({state:'visible'});
+  await page.waitForFunction(()=>document.querySelector('#lifeNavigator [data-nav-quadrant="not-important-urgent"]')?.getAttribute('aria-expanded')==='true');
+  await page.locator('#lifeNavigatorClose').click();
+
   await page.locator('#headerNotesBtn').click();
   await page.locator('#headerNotesDialog[open]').waitFor({ state: 'visible' });
   await page.locator('#headerQuickNoteText').fill(quickNoteText);
