@@ -41,6 +41,14 @@ try {
   await page.locator('#financeCurrencyButtons [data-finance-control="currency"][data-value="USD"]').click();
   await page.locator('#financeYearButtons [data-finance-control="year"][data-value="2025"]').click();
   await page.locator('#financeMonthButtons [data-finance-control="month"][data-value="01"]').click();
+  await page.locator('#financeHistory .finance-annual-summary').waitFor({ state: 'visible' });
+  const annualHeaders = await page.locator('#financeHistory .finance-annual-summary thead th').allTextContents();
+  if (annualHeaders.join('|')!=='Год|Доходы|Расходы|Остаток') throw new Error('Annual finance table must show year, income, expense, balance: '+annualHeaders.join('|'));
+  const annualRow=page.locator('#financeHistory [data-finance-annual-toggle]').first();
+  await annualRow.click();
+  await page.waitForFunction(row=>row.getAttribute('aria-expanded')==='true'&&!row.nextElementSibling.hidden,await annualRow.elementHandle());
+  await annualRow.click();
+  await page.waitForFunction(row=>row.getAttribute('aria-expanded')==='false'&&row.nextElementSibling.hidden,await annualRow.elementHandle());
   const financeControls = await page.evaluate(() => ({
     currency: document.getElementById('financeDisplayCurrency').value,
     year: document.getElementById('financeYear').value,
