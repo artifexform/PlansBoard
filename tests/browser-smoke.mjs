@@ -60,7 +60,7 @@ try {
     month: document.getElementById('financeMonth').value,
     currencyActive: document.querySelector('#financeCurrencyButtons [data-value="USD"]')?.getAttribute('aria-selected'),
     yearActive: document.querySelector('#financeYearButtons [data-value="2025"]')?.getAttribute('aria-selected'),
-    monthActive: document.querySelector('#financeMonthButtons [data-value="01"]')?.getAttribute('aria-selected'),
+    monthActive: document.querySelector('#financeMonthButtons [data-value="02"]')?.getAttribute('aria-selected'),
     dropdownCount: ['currency','year','month'].map(kind=>document.querySelectorAll('#financeTopControls [data-finance-dropdown-trigger="'+kind+'"]').length)
   }));
   if (financeControls.currency!=='USD'||financeControls.year!=='2025'||financeControls.month!=='02'||financeControls.currencyActive!=='true'||financeControls.yearActive!=='true'||financeControls.monthActive!=='true'||financeControls.dropdownCount.some(count=>count!==1)) throw new Error('Finance top buttons must update and reflect the selected currency/year/month: '+JSON.stringify(financeControls));
