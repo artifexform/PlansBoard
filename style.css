@@ -3779,3 +3779,9 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
 .section-modal-header-actions>.finance-header-portal .finance-year-buttons,.section-modal-header-actions>.finance-header-portal .finance-month-buttons{display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:4px!important}
 @media(max-width:1050px){.section-modal-header{gap:8px!important;padding-left:14px!important;padding-right:14px!important}.section-modal-header-actions{justify-content:flex-start!important}.section-modal-header-actions>.finance-header-portal #financeTopRateDate{display:none!important}}
 @media(max-width:700px){.section-modal-header{align-items:flex-start!important;flex-wrap:wrap!important}.section-modal-header-actions{flex:1 1 100%!important;max-width:100%!important;justify-content:flex-start!important}.section-modal-header-actions>.section-modal-home{display:inline-flex!important}}
+
+
+/* Header shortcut to the movie site */
+.top-actions>.top-film-link{width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 34px!important;border-radius:10px!important}
+.top-film-icon{display:block;width:18px;height:18px;flex:none}
+.top-actions>.top-film-link:focus-visible{outline:2px solid var(--accent,#bd8291);outline-offset:2px}
