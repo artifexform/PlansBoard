@@ -59,9 +59,10 @@ const publicSource=(html+js).replace(/Владивосток/g,'');
 assert.ok(!/@milana|159 см/.test(publicSource), 'Public source contains personal profile data');
 assert.ok(!js.includes('679611'), 'Public source contains a personal financial balance');
 
-assert.ok(html.includes('id="headerTurningPointsBtn"') && html.includes('id="turningPointsDialog"') && html.includes('Поворотные события и выводы'), 'Turning points header button and dialog must exist');
+assert.ok(html.includes('id="headerTurningPointsBtn"') && html.includes('id="turningPointsDialog"') && html.includes('Поворотные события</button>') && html.includes('Поворотные события</h2>'), 'Turning points header button and dialog must exist');
 assert.ok(js.includes('const TURNING_POINT_QUESTIONS=') && js.includes('Отношения с Димой') && js.includes('Какие знакомства, знания, события или возможности не произошли бы без этого опыта?') && js.includes('state.turningPointEvents'), 'Turning point reflection prompts and persisted events must exist');
-assert.ok(css.includes('.turning-points-grid{display:grid') && css.includes('.turning-point-question textarea'), 'Turning points must render compact event tiles and answer fields');
+assert.ok(css.includes('.turning-points-grid{display:grid') && css.includes('.turning-point-question textarea') && html.includes('id="turningPointsNetwork"') && html.includes('id="turningPointsLinkForm"') && js.includes('function renderTurningPointNetwork()'), 'Turning points must render event tiles, reflection fields, and editable links');
+assert.ok(js.includes('state.turningPointSeedVersion!==1') && js.includes('state.turningPointSeedVersion=1'), 'Starter events must migrate once so deleted events do not reappear');
 assert.ok(css.includes('.header-day-context>:nth-child(4){grid-column:4!important;grid-row:1!important}'), 'Mobile daily context cells must be forced into one row');
-assert.ok(serviceWorker.includes("style.css?v=turning-points-header-v5-20261204") && serviceWorker.includes("app.js?v=turning-points-header-v5-20261204") && serviceWorker.includes("life-os-v1058"), 'Service worker must precache turning points assets');
+assert.ok(serviceWorker.includes("style.css?v=turning-points-header-v5-20261204") && serviceWorker.includes("app.js?v=turning-points-header-v5-20261204") && serviceWorker.includes("life-os-v1061"), 'Service worker must precache turning points assets');
 console.log('LIFE SPACE structural smoke checks passed.');
