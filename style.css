@@ -3572,3 +3572,7 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
 #financeOperationDialogClose{position:static!important;top:auto!important;margin:0!important;display:grid!important;place-items:center!important;visibility:visible!important;opacity:1!important;z-index:2!important;align-self:center!important;flex:0 0 36px!important;min-width:36px!important;width:36px!important;height:36px!important}
 .finance-operation-dialog-card>.card-title{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-right:0!important}
 .finance-operation-dialog-card>.card-title h3{margin:0;min-width:0}
+
+.finance-annual-summary .finance-year-toggle{display:inline-flex;align-items:center;gap:8px;padding:0;border:0;background:transparent;color:var(--ink);font:inherit;cursor:pointer}
+.finance-annual-summary .finance-year-toggle:focus-visible{outline:2px solid #b77e83;outline-offset:3px;border-radius:4px}
+.finance-annual-summary .finance-year-toggle .finance-year-chevron{font-size:18px}
