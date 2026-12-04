@@ -34,8 +34,8 @@ if ('serviceWorker' in navigator) {
 </aside>
 <main>
 <header class="topbar"><button class="header-profile" id="headerProfileBtn" type="button" aria-haspopup="dialog" aria-controls="sectionModal" aria-label="Открыть профиль"><img src="images/about.png" alt=""><span><b>MILANA · LIFE SPACE</b><small>МОЙ НАВИГАТОР ЖИЗНИ</small></span></button><div class="crumb" id="crumb">ЛИЧНОЕ ПРОСТРАНСТВО / ОБЗОР</div><div class="smart-top-bar compact-day-context header-day-context" aria-label="Контекст дня">
-  <div class="smart-date-block"><div class="eyebrow">СЕГОДНЯ</div><time id="smartTodayDate">Загружаем дату…</time></div>
-  <div class="smart-weather-block"><span id="smartWeatherIcon" aria-hidden="true">☁️</span><div><b id="smartWeatherTemp">Погода загружается</b><small id="smartWeatherPressure">Город не выбран</small></div></div>
+  <button class="smart-date-block smart-date-trigger" id="smartDateOpen" type="button" aria-label="Открыть календарь"><span class="eyebrow">СЕГОДНЯ</span><time id="smartTodayDate">Загружаем дату…</time></button>
+  <div class="smart-weather-block"><button type="button" class="smart-weather-icon-trigger" id="smartWeatherOpen" aria-label="Открыть подробный прогноз погоды" aria-haspopup="dialog" aria-controls="headerWeatherDialog"><span id="smartWeatherIcon" aria-hidden="true">☁️</span></button><div><b id="smartWeatherTemp">Погода загружается</b><small id="smartWeatherPressure">Город не выбран</small></div></div>
   <button type="button" class="smart-moon-block smart-moon-trigger" id="dailyContextOpen" aria-haspopup="dialog" aria-controls="dailyContextDialog" aria-label="Открыть рекомендации на сегодня"><span id="smartMoonIcon" aria-hidden="true">🌙</span><span class="smart-moon-trigger-copy"><b id="smartMoonPhase">Фаза Луны</b><small>Что учесть сегодня</small></span></button>
   <div class="header-clock-pair" aria-label="Местное время"><button type="button" class="header-clock-btn" data-header-clock="Asia/Vladivostok" aria-label="Подробности времени Владивостока"><span>ВЛД</span><time id="headerClockVladivostok">--:--</time></button><button type="button" class="header-clock-btn" data-header-clock="Europe/Moscow" aria-label="Подробности времени Москвы"><span>МСК</span><time id="headerClockMoscow">--:--</time></button></div>
  </div><div class="top-actions"><button class="btn" type="button" id="headerNotesBtn" aria-haspopup="dialog" aria-controls="headerNotesDialog">Заметки</button><button class="btn" type="button" id="headerExpenseBtn" aria-haspopup="dialog" aria-controls="headerExpenseDialog">Расходы</button><a class="btn primary" id="relationshipSupportLink" href="https://artifexform.github.io/oporaform/#home" target="_blank" rel="noopener noreferrer" aria-label="Открыть сайт Опора отношений">Опора отношений</a><button class="btn legacy-data-action" id="exportBtn"><img class="ui-action-icon" src="images/05_export.png" alt="">Экспорт данных</button><button class="btn legacy-data-action" id="importBtn"><img class="ui-action-icon" src="images/08_import.png" alt="">Импорт</button></div></header>
@@ -55,6 +55,12 @@ if ('serviceWorker' in navigator) {
  <div class="header-dialog-top"><div><div class="eyebrow">МЕСТНОЕ ВРЕМЯ</div><h2 id="headerClockDialogTitle">Владивосток</h2></div><button class="header-dialog-close" type="button" data-close-header-dialog aria-label="Закрыть">×</button></div>
  <div class="header-clock-detail" id="headerClockDetail"></div><div class="header-clock-both" id="headerClockBoth"></div>
  <div class="header-dialog-actions"><button class="btn primary" type="button" data-close-header-dialog>Закрыть</button></div>
+</dialog>
+<dialog class="header-quick-dialog header-weather-dialog" id="headerWeatherDialog" aria-labelledby="headerWeatherTitle">
+ <div class="header-dialog-top"><div><div class="eyebrow">ПОДРОБНЫЙ ПРОГНОЗ</div><h2 id="headerWeatherTitle">Погода во Владивостоке</h2></div><button class="header-dialog-close" type="button" data-close-weather-dialog aria-label="Закрыть">×</button></div>
+ <p class="muted small">Подробный прогноз Gismeteo. Если встроенная страница не загрузится, открой прогноз по ссылке ниже.</p>
+ <iframe class="header-weather-frame" id="headerWeatherFrame" title="Подробный прогноз погоды Gismeteo во Владивостоке" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+ <div class="header-dialog-actions"><a class="btn primary" href="https://www.gismeteo.ru/weather-vladivostok-4877/" target="_blank" rel="noopener noreferrer">Открыть Gismeteo ↗</a><button class="btn" type="button" data-close-weather-dialog>Закрыть</button></div>
 </dialog>
 <dialog class="header-quick-dialog" id="headerExpenseDialog" aria-labelledby="headerExpenseTitle">
  <form id="headerQuickExpenseForm">
