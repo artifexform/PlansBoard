@@ -2789,3 +2789,11 @@ main>.content>.page:not(#page-overview){display:none!important}
 .turning-points-detail-actions{display:flex;justify-content:space-between;gap:10px;margin-top:16px}.turning-points-empty{padding:18px;text-align:center;color:#99888e;font-size:12px}
 @media(max-width:680px){.turning-points-dialog{width:calc(100vw - 16px);max-height:90vh;border-radius:16px}.turning-points-shell{max-height:90vh}.turning-points-dialog .header-dialog-top{padding:15px}.turning-points-content{padding:13px}.turning-points-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.turning-point-tile{min-height:100px;padding:11px}.turning-point-tile b{font-size:12px}.turning-points-question-list{grid-template-columns:1fr;gap:9px}.turning-point-question{padding:11px}.turning-points-add-form{flex-wrap:wrap}.turning-points-add-form input{flex-basis:100%}.turning-points-detail-heading h3{font-size:19px}.turning-points-detail-actions .btn{font-size:10px;padding:8px 10px}}
 
+
+/* Force the four compact daily-context cells into one explicit mobile row. */
+@media(max-width:720px){
+ .header-day-context>:nth-child(1){grid-column:1!important;grid-row:1!important}
+ .header-day-context>:nth-child(2){grid-column:2!important;grid-row:1!important}
+ .header-day-context>:nth-child(3){grid-column:3!important;grid-row:1!important}
+ .header-day-context>:nth-child(4){grid-column:4!important;grid-row:1!important}
+}
