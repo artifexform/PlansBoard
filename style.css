@@ -3724,3 +3724,33 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
 #page-finance .finance-savings-total-details>summary{min-height:34px!important}
 @media(max-width:760px){#page-finance #savingsPots{grid-template-columns:repeat(2,minmax(0,1fr))!important}#page-finance #financeTopRateDate{display:none!important}#page-finance #financeTopRefreshCBR{font-size:10px!important;padding:5px 6px!important}#page-finance>.page-head .finance-header-actions>.btn,#page-finance>.page-head>.form-row>.btn{padding:5px 7px!important;font-size:11px!important}}
 @media(max-width:440px){#page-finance>.page-head .finance-header-actions,#page-finance>.page-head>.form-row{max-width:100%;overflow-x:auto}#page-finance #savingsPots{grid-template-columns:1fr!important}}
+
+
+/* Correct the finance modal header: its action group is the last direct child. */
+#page-finance>.page-head>div:last-child{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:6px!important;white-space:nowrap!important;min-width:0!important;overflow-x:auto!important}
+#page-finance>.page-head>div:last-child>.btn{flex:0 0 auto!important;min-height:30px!important;padding:6px 10px!important;font-size:12px!important;white-space:nowrap!important}
+#page-finance #savingsPots{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;margin-top:6px!important}
+#page-finance #savingsPots>.finance-savings-pot{padding:9px 11px!important;min-height:0!important;border-radius:11px!important;gap:4px!important}
+#page-finance .finance-savings-pot .card-title{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important;margin:0!important;min-height:22px!important}
+#page-finance .finance-savings-pot .card-title h3{font-size:12px!important;line-height:1.15!important;margin:0!important;overflow-wrap:anywhere!important}
+#page-finance .finance-savings-pot .finance-delete{width:20px!important;height:20px!important;min-width:20px!important;font-size:13px!important}
+#page-finance .finance-savings-pot .big-number{font-size:clamp(18px,1.7vw,23px)!important;line-height:1.1!important;margin:2px 0 0!important}
+#page-finance .finance-savings-pot .muted.small{display:none!important}
+#page-finance .finance-savings-action{margin:5px 0!important;padding:0!important;border:1px solid var(--line)!important;border-radius:9px!important;background:var(--surface,transparent)!important}
+#page-finance .finance-savings-action>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:31px;padding:6px 10px;cursor:pointer;list-style:none;font-size:12px;font-weight:650}
+#page-finance .finance-savings-action>summary::-webkit-details-marker{display:none}
+#page-finance .finance-savings-action>summary::before{content:'›';font-size:15px;color:var(--muted);margin-right:2px}
+#page-finance .finance-savings-action[open]>summary::before{content:'⌄'}
+#page-finance .finance-savings-action>.form-row{padding:6px 9px 9px!important;gap:7px!important}
+#page-finance .finance-savings-action .field{gap:3px!important}
+#page-finance .finance-savings-action .field label{font-size:10px!important}
+#page-finance .finance-savings-action input,#page-finance .finance-savings-action select{min-height:32px!important;height:32px!important;padding:5px 8px!important;font-size:12px!important}
+#page-finance .finance-savings-action .btn{min-height:32px!important;padding:5px 9px!important;font-size:11px!important}
+#page-finance .finance-savings-history-list{padding:0 9px 7px!important}
+#page-finance .finance-savings-history-list .metric-row{min-height:27px!important;padding:4px 0!important;font-size:11px!important}
+#page-finance .finance-savings-total-details>summary strong{font-size:17px!important;font-weight:700!important;font-variant-numeric:tabular-nums!important}
+#page-finance .finance-savings-total-details .savings-total-lines{padding:0 10px 8px!important;gap:4px!important}
+#page-finance .finance-savings-total-details .savings-total-lines>div{min-height:25px!important;font-size:11px!important}
+#page-finance .finance-savings-total-details .savings-total-lines b{font-size:12px!important}
+@media(max-width:760px){#page-finance #savingsPots{grid-template-columns:repeat(2,minmax(0,1fr))!important}#page-finance>.page-head>div:last-child>.btn{padding:5px 7px!important;font-size:11px!important}}
+@media(max-width:440px){#page-finance #savingsPots{grid-template-columns:1fr!important}}

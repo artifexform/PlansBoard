@@ -4,11 +4,11 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8f3ed">
 <title>MILANA · LIFE SPACE</title>
-<link rel="stylesheet" href="style.css?v=life-dashboard-matrix-chart-v13-20261204">
+<link rel="stylesheet" href="style.css?v=life-dashboard-matrix-chart-v14-20261204">
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=life-dashboard-matrix-chart-v13-20261204')
+    navigator.serviceWorker.register('./sw.js?v=life-dashboard-matrix-chart-v14-20261204')
       .then(registration => registration.update())
       .catch(() => {});
   });
@@ -354,10 +354,10 @@ if ('serviceWorker' in navigator) {
   <div class="grid two-col"><div><div class="card-title"><h3 style="font-size:15px">Расходы</h3><button class="btn" type="button" id="addExpenseCategory">＋ Добавить</button></div><div id="expenseCategoryList" class="finance-category-list"></div></div><div><div class="card-title"><h3 style="font-size:15px">Доходы</h3><button class="btn" type="button" id="addIncomeCategory">＋ Добавить</button></div><div id="incomeCategoryList" class="finance-category-list"></div></div></div>
  </div></details>
  <details class="card panel finance-secondary-section"><summary class="finance-section-summary"><span>Копилки и накопления</span><span class="muted small">Цели и переводы</span></summary><div class="finance-section-content">
-  <div class="form-row finance-filter" style="align-items:end"><div class="field"><label for="savingsName">Название новой копилки</label><input id="savingsName" maxlength="60" placeholder="Например, Подушка безопасности"></div><div class="field finance-actions"><label>&nbsp;</label><button class="btn" id="addSavingsPot" type="button">＋ Создать копилку</button></div></div>
-  <div id="savingsPots" class="grid two-col" style="margin-top:14px"></div>
-  <div class="divider" style="height:1px;background:var(--line);margin:18px 0"></div><h3 style="font-size:15px">Переместить деньги</h3>
-  <div class="form-row finance-filter"><div class="field"><label for="savingsPotSelect">Копилка</label><select id="savingsPotSelect"></select></div><div class="field"><label for="savingsAction">Действие</label><select id="savingsAction"><option value="deposit">Отложить в копилку</option><option value="withdraw">Вернуть из копилки</option></select></div><div class="field"><label for="savingsAmount">Сумма · <span id="savingsCurrencyLabel">RUB</span></label><input id="savingsAmount" type="number" min="0.01" step="0.01" placeholder="0"></div><div class="field finance-actions"><label>&nbsp;</label><button class="btn primary" id="moveSavings" type="button">Перевести</button></div></div><div id="savingsHistory" style="margin-top:12px"></div><div id="savingsTotalSummary" class="savings-total-summary" aria-live="polite"></div>
+  <details class="finance-savings-action"><summary>＋ Создать копилку</summary><div class="form-row finance-filter" style="align-items:end"><div class="field"><label for="savingsName">Название новой копилки</label><input id="savingsName" maxlength="60" placeholder="Например, Подушка безопасности"></div><div class="field finance-actions"><label>&nbsp;</label><button class="btn" id="addSavingsPot" type="button">Создать</button></div></div></details>
+  <div id="savingsPots" class="grid two-col finance-savings-pots" style="margin-top:6px"></div>
+  <details class="finance-savings-action"><summary>Переместить деньги</summary><div class="form-row finance-filter"><div class="field"><label for="savingsPotSelect">Копилка</label><select id="savingsPotSelect"></select></div><div class="field"><label for="savingsAction">Действие</label><select id="savingsAction"><option value="deposit">Отложить в копилку</option><option value="withdraw">Вернуть из копилки</option></select></div><div class="field"><label for="savingsAmount">Сумма · <span id="savingsCurrencyLabel">RUB</span></label><input id="savingsAmount" type="number" min="0.01" step="0.01" placeholder="0"></div><div class="field finance-actions"><label>&nbsp;</label><button class="btn primary" id="moveSavings" type="button">Перевести</button></div></div></details>
+  <div id="savingsHistory" class="finance-savings-history" style="margin-top:6px"></div><div id="savingsTotalSummary" class="savings-total-summary" aria-live="polite"></div>
  </div></details>
 </section>
 <section class="page" id="page-notes">
@@ -587,5 +587,5 @@ if ('serviceWorker' in navigator) {
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="app.js?v=life-dashboard-matrix-chart-v13-20261204" defer></script>
+<script src="app.js?v=life-dashboard-matrix-chart-v14-20261204" defer></script>
 </body></html>
