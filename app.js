@@ -1300,7 +1300,7 @@ function renderSmartFocus(){
   const priorityText=row.priority==='urgent'?'срочно':row.priority==='important'?'важно':'';
   const badge=reason+(priorityText&&!['urgent','important'].includes(reasonCode)?' · '+priorityText:'');
   return {...row,reasonCode,reason,rank,pinned,badge};
- }).filter(Boolean).sort((a,b)=>a.rank-b.rank||(priorityRank[a.priority]??2)-(priorityRank[b.priority]??2)||String(a.dueDate||'9999-12-31').localeCompare(String(b.dueDate||'9999-12-31')));
+ }).filter(Boolean).sort((a,b)=>{const order=state.operationalDashboard?.focusOrder||[],ai=order.indexOf(a.taskRef),bi=order.indexOf(b.taskRef);if(ai>=0||bi>=0){if(ai<0)return 1;if(bi<0)return -1;return ai-bi}return a.rank-b.rank||(priorityRank[a.priority]??2)-(priorityRank[b.priority]??2)||String(a.dueDate||'9999-12-31').localeCompare(String(b.dueDate||'9999-12-31'))});
  const visible=items.slice(0,3),remaining=Math.max(0,items.length-visible.length);
  const completed=allRows.filter(row=>row.task.done).sort((a,b)=>Number(b.task.completedAt||b.task.doneAt||0)-Number(a.task.completedAt||a.task.doneAt||0));
  const host=document.getElementById('smartFocusList');if(!host)return;
@@ -1316,6 +1316,7 @@ function renderSmartFocus(){
  host.innerHTML=(visible.length?visible.map((row,index)=>renderRow(row,index,false)).join(''):'<div class="smart-focus-empty">В фокус пока нечего выносить.</div>')+
   (remaining?'<div class="smart-focus-more">Ещё '+remaining+' задач — в общем списке</div>':'')+
   (completed.length?'<details class="smart-focus-archive"><summary>Выполненные · '+completed.length+'</summary><div class="smart-focus-archive-list">'+completed.map((row,index)=>renderRow(row,index,true)).join('')+'</div></details>':'');
+ initLifeDragSort(host,'[data-task-ref]:not(.smart-focus-completed)',row=>row.dataset.taskRef,order=>{state.operationalDashboard ||= {foci:[]};state.operationalDashboard.focusOrder=order;save();renderSmartFocus()});
  host.querySelectorAll('[data-smart-done-ref]').forEach(el=>el.addEventListener('change',()=>{
   const row=collectTaskHubItems({includeArchived:true}).find(item=>item.taskRef===el.dataset.smartDoneRef);if(!row)return;
   if(row.source==='project'&&row.project){row.project.nextStepDone=el.checked;row.project.nextStepDoneFor=String(row.project.nextStep||'')}
