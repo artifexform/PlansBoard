@@ -3301,3 +3301,44 @@ main>.content>.page:not(#page-overview){display:none!important}
 #page-overview .operational-focus-heading-actions .dashboard-head-action{display:inline-flex!important;white-space:nowrap!important;align-self:flex-start!important}
 #page-overview .personal-focus-caption-with-add .section-add-btn{display:none!important}
 @media(max-width:720px){#page-overview>#smartFocusBlock,#page-overview>.operational-foci-card,#page-overview>.overview-week-card{height:400px!important;min-height:400px!important;max-height:400px!important}#page-overview>.operational-foci-card .focus-day-task-list,#page-overview>.operational-foci-card .focus-day-manual-host{flex:1 1 50%!important;min-height:0!important}}
+
+
+/* Final dashboard sizing: use all available room, scroll only overflow */
+#page-overview>#smartFocusBlock,
+#page-overview>.operational-foci-card,
+#page-overview>.overview-week-card{
+ box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
+ height:400px!important;min-height:400px!important;max-height:400px!important;overflow:hidden!important;
+}
+#page-overview>#smartFocusBlock .smart-focus-list,
+#page-overview>.operational-foci-card .focus-day-task-list,
+#page-overview>.operational-foci-card .focus-day-manual-host,
+#page-overview>.overview-week-card .overview-week-list{
+ box-sizing:border-box!important;flex:1 1 0!important;min-height:0!important;
+ height:auto!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;
+ overscroll-behavior:contain!important;scrollbar-width:none!important;
+}
+#page-overview>#smartFocusBlock .smart-focus-list,
+#page-overview>.overview-week-card .overview-week-list{width:100%!important}
+#page-overview>.operational-foci-card .focus-day-task-list{margin:0 0 6px!important;gap:6px!important}
+#page-overview>.operational-foci-card .focus-day-manual-host{margin:0!important}
+#page-overview>.operational-foci-card .focus-day-manual-host .focus-day-manual-list,
+#page-overview>.overview-week-card .overview-week-list{display:flex!important;flex-direction:column!important;gap:6px!important;align-content:stretch!important}
+#page-overview .smart-focus-item,
+#page-overview .overview-week-item,
+#page-overview .operational-focus-row{
+ box-sizing:border-box!important;flex:0 0 38px!important;height:38px!important;min-height:38px!important;max-height:38px!important;
+ padding:5px 9px!important;overflow:hidden!important;align-items:center!important;
+}
+#page-overview .operational-focus-row input{box-sizing:border-box!important;flex:1 1 auto!important;width:100%!important;height:28px!important;min-height:28px!important;max-height:28px!important;padding:4px 8px!important}
+#page-overview .smart-focus-item .smart-focus-title,
+#page-overview .overview-week-title{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;line-height:1.2!important}
+#page-overview .smart-focus-list::-webkit-scrollbar,
+#page-overview .focus-day-task-list::-webkit-scrollbar,
+#page-overview .focus-day-manual-host::-webkit-scrollbar,
+#page-overview .overview-week-list::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+@media(max-width:720px){
+ #page-overview>#smartFocusBlock,#page-overview>.operational-foci-card,#page-overview>.overview-week-card{height:400px!important;min-height:400px!important;max-height:400px!important}
+ #page-overview>.operational-foci-card .focus-day-task-list,
+ #page-overview>.operational-foci-card .focus-day-manual-host{flex:1 1 0!important;min-height:0!important;max-height:none!important}
+}
