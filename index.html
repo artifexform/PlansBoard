@@ -46,7 +46,7 @@ if ('serviceWorker' in navigator) {
    <option value="journal">Дневник — мысли дня</option><option value="event">Дневник — событие дня</option><option value="business">Бизнес-идея</option><option value="joy">Что радует</option><option value="task">Что сделать сейчас</option><option value="wheel">Заметка для Колеса жизни</option>
   </select>
   <div id="headerWheelSphereWrap" hidden><label for="headerWheelSphere">Сфера Колеса жизни</label><select id="headerWheelSphere" class="header-note-destination" required></select></div>
-  <label for="headerQuickNoteText">Текст или голос</label><textarea id="headerQuickNoteText" rows="4" maxlength="5000" placeholder="Запиши мысль, идею или действие…" required></textarea>
+  <label for="headerQuickNoteText">Текст или голос</label><textarea id="headerQuickNoteText" data-voice-native rows="4" maxlength="5000" placeholder="Запиши мысль, идею или действие…" required></textarea>
   <div class="header-note-voice-row"><button type="button" class="btn" id="headerNoteVoiceBtn">🎙 Голосовой ввод</button><small id="headerNoteVoiceStatus" aria-live="polite">Можно надиктовать текст</small></div>
   <div class="header-dialog-actions"><button class="btn" type="button" data-close-header-dialog>Отмена</button><button class="btn primary" type="submit">Сохранить</button></div>
  </form>
@@ -363,7 +363,7 @@ if ('serviceWorker' in navigator) {
  <div class="card">
   <div class="card-title"><h3>Новая запись</h3><span class="pill">Голос + текст</span></div>
   <div class="voice-panel"><div class="voice-orb" id="voiceOrb">🎙</div><div class="voice-copy"><b id="voiceState">Готова записывать</b><span class="muted small" id="voiceHint">Нажми на микрофон и говори. Текст появится в поле ниже.</span></div><button class="btn primary" id="voiceToggle" type="button">● Начать диктовку</button></div>
-  <div class="field"><label for="noteInput">Текст заметки</label><textarea id="noteInput" rows="6" placeholder="Здесь появится распознанная речь. Можно также печатать вручную..."></textarea></div>
+  <div class="field"><label for="noteInput">Текст заметки</label><textarea id="noteInput" data-voice-native rows="6" placeholder="Здесь появится распознанная речь. Можно также печатать вручную..."></textarea></div>
   <div class="form-row"><button class="btn primary" id="saveNote" type="button">Сохранить заметку</button><button class="btn" id="clearNote" type="button">Очистить</button></div>
   <p class="muted small">Диктовка использует распознавание речи браузера. Браузер может запросить доступ к микрофону; качество зависит от устройства и языка распознавания. Это текстовая расшифровка, аудиофайл не записывается.</p>
   <div id="notesList" style="margin-top:15px"></div>
