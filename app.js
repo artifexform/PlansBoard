@@ -1215,7 +1215,8 @@ function renderSmartFocus(){
  }).join('<span class="smart-event-separator"> · </span>'):'Событий на сегодня нет';
  const todayDate=localISODate(today),horizonDate=localISODate(new Date(today.getTime()+7*86400000));
  const priorityRank={urgent:0,important:1,normal:2},reasonRank={overdue:0,today:1,urgent:2,pinned:3,soon:4,project:5,important:6};
- const items=collectTaskHubItems().filter(row=>!row.task.done).map(row=>{
+ const allRows=collectTaskHubItems({includeArchived:true});
+ const items=allRows.filter(row=>!row.task.done).map(row=>{
   const due=String(row.dueDate||'').slice(0,10),pinned=row.source==='project'?!!row.project?.nextStepPinned:!!row.task.isPinned;
   const overdue=!!due&&due<todayDate,todayDue=due===todayDate,soon=!!due&&due>todayDate&&due<=horizonDate;
   const urgent=row.priority==='urgent',important=row.priority==='important',isProject=row.source==='project';
@@ -1233,32 +1234,34 @@ function renderSmartFocus(){
   const badge=reason+(priorityText&&!['urgent','important'].includes(reasonCode)?' · '+priorityText:'');
   return {...row,reasonCode,reason,rank,pinned,badge};
  }).filter(Boolean).sort((a,b)=>a.rank-b.rank||(priorityRank[a.priority]??2)-(priorityRank[b.priority]??2)||String(a.dueDate||'9999-12-31').localeCompare(String(b.dueDate||'9999-12-31')));
+ const visible=items.slice(0,7),remaining=Math.max(0,items.length-visible.length);
+ const completed=allRows.filter(row=>row.task.done).sort((a,b)=>Number(b.task.completedAt||b.task.doneAt||0)-Number(a.task.completedAt||a.task.doneAt||0));
  const host=document.getElementById('smartFocusList');if(!host)return;
- const visible=items.slice(0,3),remaining=Math.max(0,items.length-visible.length);
- if(!visible.length)host.innerHTML='<div class="smart-focus-empty">В фокус пока нечего выносить. Добавь срок, отметь важность или закрепи задачу — она появится здесь.</div>';
- else host.innerHTML=visible.map((row,index)=>{
-  const urgentClass=['overdue','today','urgent'].includes(row.reasonCode)?' urgent':'',pinClass=row.pinned?' pinned':'';
+ const renderRow=(row,index,archived=false)=>{
+  const token=(archived?'c':'a')+index,urgentClass=!archived&&['overdue','today','urgent'].includes(row.reasonCode)?' urgent':'',pinClass=!archived&&row.pinned?' pinned':'';
   const note=String(row.task?.note||row.task?.description||row.project?.notes||'').trim();
-  const details=[row.context,row.badge,note].filter((value,index,array)=>value&&array.indexOf(value)===index);
+  const details=[row.context,row.badge||'',note].filter((value,i,array)=>value&&array.indexOf(value)===i);
   const due=row.dueDate?formatTaskDueDate(row.dueDate):'Без срока';
   const priority=row.priority==='urgent'?'Срочно':row.priority==='important'?'Важно':'Обычный приоритет';
-  return '<article class="smart-focus-item'+urgentClass+pinClass+'" data-task-ref="'+esc(row.taskRef)+'"><input type="checkbox" data-smart-done="'+index+'" aria-label="Отметить выполненной задачу"><div class="smart-focus-task-copy"><button type="button" class="smart-focus-title" data-smart-details="'+index+'" aria-expanded="false" aria-controls="smartFocusDetail-'+index+'">'+esc(row.title)+'</button><div class="smart-focus-detail" id="smartFocusDetail-'+index+'" hidden><p>'+details.map(value=>esc(value)).join('<br>')+'</p><small>'+esc(due+' · '+priority)+'</small></div></div><div class="smart-focus-actions"><button type="button" class="smart-focus-open" data-smart-open="'+index+'" aria-label="Редактировать задачу" title="Редактировать">✎</button><button type="button" class="smart-pin-button '+(row.pinned?'active':'')+'" data-smart-pin="'+index+'" aria-label="'+(row.pinned?'Открепить':'Закрепить')+'" title="'+(row.pinned?'Открепить':'Закрепить')+'">📌</button></div></article>';
- }).join('')+(remaining?'<div class="smart-focus-more">Ещё '+remaining+' дел — в общем списке задач</div>':'');
- host.querySelectorAll('[data-smart-done]').forEach(el=>el.addEventListener('change',()=>{
-  const row=visible[Number(el.dataset.smartDone)];if(!row)return;
+  const ref=esc(row.taskRef);
+  return '<article class="smart-focus-item'+urgentClass+pinClass+(archived?' smart-focus-completed':'')+'" data-task-ref="'+ref+'"><input type="checkbox" data-smart-done-ref="'+ref+'" '+(archived?'checked':'')+' aria-label="'+(archived?'Вернуть задачу в активные':'Отметить выполненной')+'"><div class="smart-focus-task-copy"><button type="button" class="smart-focus-title" data-smart-details="'+token+'" aria-expanded="false" aria-controls="smartFocusDetail-'+token+'">'+esc(row.title)+'</button><div class="smart-focus-detail" id="smartFocusDetail-'+token+'" hidden><p>'+details.map(value=>esc(value)).join('<br>')+'</p><small>'+esc(due+' · '+priority)+'</small></div></div>'+(archived?'':'<div class="smart-focus-actions"><button type="button" class="smart-focus-open" data-smart-open-ref="'+ref+'" aria-label="Редактировать задачу" title="Редактировать">✎</button><button type="button" class="smart-pin-button '+(row.pinned?'active':'')+'" data-smart-pin-ref="'+ref+'" aria-label="'+(row.pinned?'Открепить':'Закрепить')+'" title="'+(row.pinned?'Открепить':'Закрепить')+'">📌</button></div>')+'</article>';
+ };
+ host.innerHTML=(visible.length?visible.map((row,index)=>renderRow(row,index,false)).join(''):'<div class="smart-focus-empty">В фокус пока нечего выносить.</div>')+
+  (remaining?'<div class="smart-focus-more">Ещё '+remaining+' задач — в общем списке</div>':'')+
+  (completed.length?'<details class="smart-focus-archive"><summary>Выполненные · '+completed.length+'</summary><div class="smart-focus-archive-list">'+completed.map((row,index)=>renderRow(row,index,true)).join('')+'</div></details>':'');
+ host.querySelectorAll('[data-smart-done-ref]').forEach(el=>el.addEventListener('change',()=>{
+  const row=collectTaskHubItems({includeArchived:true}).find(item=>item.taskRef===el.dataset.smartDoneRef);if(!row)return;
   if(row.source==='project'&&row.project){row.project.nextStepDone=el.checked;row.project.nextStepDoneFor=String(row.project.nextStep||'')}
   else row.task.done=el.checked;
   save();
  }));
- host.querySelectorAll('[data-smart-pin]').forEach(el=>el.addEventListener('click',()=>{
-  const row=visible[Number(el.dataset.smartPin)];if(!row)return;
+ host.querySelectorAll('[data-smart-pin-ref]').forEach(el=>el.addEventListener('click',()=>{
+  const row=collectTaskHubItems({includeArchived:true}).find(item=>item.taskRef===el.dataset.smartPinRef);if(!row)return;
   if(row.source==='project'&&row.project)row.project.nextStepPinned=!row.project.nextStepPinned;
   else row.task.isPinned=!row.task.isPinned;
   save();
  }));
- host.querySelectorAll('[data-smart-open]').forEach(el=>el.addEventListener('click',()=>{
-  const row=visible[Number(el.dataset.smartOpen)];if(row)openTaskByRef(row.taskRef);
- }));
+ host.querySelectorAll('[data-smart-open-ref]').forEach(el=>el.addEventListener('click',()=>openTaskByRef(el.dataset.smartOpenRef)));
  host.querySelectorAll('[data-smart-details]').forEach(button=>button.addEventListener('click',()=>{
   const detail=document.getElementById('smartFocusDetail-'+button.dataset.smartDetails);if(!detail)return;
   detail.hidden=!detail.hidden;button.setAttribute('aria-expanded',String(!detail.hidden));button.closest('.smart-focus-item')?.classList.toggle('expanded',!detail.hidden);
@@ -1266,7 +1269,6 @@ function renderSmartFocus(){
  const caption=document.getElementById('smartFocusCaption');
  if(caption)caption.textContent=visible.length?'Нажми на задачу — подробности. '+visible.length+' из '+items.length:'Нет задач в фокусе';
 }
-
 function renderOnboardingStart(){
  const panel=document.getElementById('onboardingStart');if(!panel)return;
  const hasData=(state.branches||[]).length||(state.quickTasks||[]).length||(state.events||[]).length||(state.notes||[]).length||(state.wishes||[]).length||(state.journal||[]).length||(state.transactions||[]).length||(state.health?.vitamins||[]).length||(state.health?.medicalArchive||[]).length||(state.health?.practices||[]).length||(state.health?.microbiota?.foods||[]).length||(state.health?.microbiota?.probiotics||[]).length||Object.values(state.about||{}).some(value=>String(value||'').trim())||['active','inDevelopment','onHold','completed'].some(key=>(state.projects?.[key]||[]).length>0);
