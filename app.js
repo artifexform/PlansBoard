@@ -3700,15 +3700,44 @@ const TURNING_POINT_QUESTIONS=[
  'Какой смысл я сама могу придать этому опыту сегодня — даже если он был болезненным?'
 ];
 function ensureTurningPointEvents(){
- if(!Array.isArray(state.turningPointEvents))state.turningPointEvents=[{id:'turning-point-dima',title:'Отношения с Димой',createdAt:new Date().toISOString(),answers:{}}];
+ if(!Array.isArray(state.turningPointEvents))state.turningPointEvents=[];
+ const seedEvents=[
+  ['turning-point-vladivostok','Осталась во Владивостоке',{}],
+  ['turning-point-dima','Встретила Диму',{}],
+  ['turning-point-live-dima','Захотела жить с Димой',{}],
+  ['turning-point-car','Купила машину',{}],
+  ['turning-point-georgia','Жила в Грузии',{}],
+  ['turning-point-realization','Поняла, что жить с Димой невозможно',{}],
+  ['turning-point-sergey','Вызвала Сергея',{}],
+  ['turning-point-moscow','Сергей увёз меня на машине в Москву',{}]
+ ];
+ seedEvents.forEach(([id,title,answers])=>{if(!state.turningPointEvents.some(item=>item&&item.id===id||item&&item.title===title))state.turningPointEvents.push({id,title,createdAt:new Date().toISOString(),answers})});
+ if(!Array.isArray(state.turningPointLinks))state.turningPointLinks=[
+  {id:'tp-link-1',from:'turning-point-vladivostok',to:'turning-point-dima',label:'в этот период жизни'},
+  {id:'tp-link-2',from:'turning-point-dima',to:'turning-point-live-dima',label:'отношения привели к желанию жить вместе'},
+  {id:'tp-link-3',from:'turning-point-live-dima',to:'turning-point-car',label:'решение подготовило переезд'},
+  {id:'tp-link-4',from:'turning-point-car',to:'turning-point-georgia',label:'машина дала возможность уехать'},
+  {id:'tp-link-5',from:'turning-point-georgia',to:'turning-point-realization',label:'совместная жизнь показала, что это невозможно'},
+  {id:'tp-link-6',from:'turning-point-realization',to:'turning-point-sergey',label:'после этого вызвала Сергея'},
+  {id:'tp-link-7',from:'turning-point-sergey',to:'turning-point-moscow',label:'Сергей увёз меня на этой машине'},
+  {id:'tp-link-8',from:'turning-point-dima',to:'turning-point-moscow',label:'финансовая поддержка Димы дала возможность уехать'}
+ ];
  state.turningPointEvents=state.turningPointEvents.filter(item=>item&&typeof item==='object').map((item,index)=>({id:String(item.id||('turning-point-'+Date.now().toString(36)+'-'+index)),title:String(item.title||'Поворотное событие'),createdAt:item.createdAt||new Date().toISOString(),answers:item.answers&&typeof item.answers==='object'?item.answers:{}}));
  return state.turningPointEvents;
 }
 let activeTurningPointId='',turningPointSaveTimer=null;
 function getTurningPoint(id){return ensureTurningPointEvents().find(item=>item.id===id)||null}
+function renderTurningPointNetwork(){
+ const host=document.getElementById('turningPointsNetwork');if(!host)return;
+ const events=ensureTurningPointEvents(),links=Array.isArray(state.turningPointLinks)?state.turningPointLinks:[];
+ const valid=links.filter(link=>events.some(item=>item.id===link.from)&&events.some(item=>item.id===link.to));
+ host.innerHTML=valid.map(link=>{const from=getTurningPoint(link.from),to=getTurningPoint(link.to);return '<div class="turning-point-link"><button type="button" class="turning-point-node" data-turning-open="'+esc(from.id)+'">'+esc(from.title)+'</button><span class="turning-point-link-arrow" aria-hidden="true">→</span><div class="turning-point-link-middle"><small>'+esc(link.label||'связано с')+'</small><button type="button" class="turning-point-link-remove" data-turning-link-delete="'+esc(link.id)+'" aria-label="Удалить связь">×</button></div><button type="button" class="turning-point-node" data-turning-open="'+esc(to.id)+'">'+esc(to.title)+'</button></div>'}).join('')||'<p class="turning-points-empty">Связей пока нет — добавь первую ниже.</p>';
+ const from=document.getElementById('turningPointLinkFrom'),to=document.getElementById('turningPointLinkTo');
+ if(from&&to){const options=events.map(item=>'<option value="'+esc(item.id)+'">'+esc(item.title)+'</option>').join('');const prevFrom=from.value,prevTo=to.value;from.innerHTML=options;to.innerHTML=options;if(events.some(item=>item.id===prevFrom))from.value=prevFrom;if(events.some(item=>item.id===prevTo))to.value=prevTo;if(events.length>1&&from.value===to.value)to.selectedIndex=1}
+}
 function renderTurningPointCards(){
  const host=document.getElementById('turningPointsGrid');if(!host)return;
- host.innerHTML=ensureTurningPointEvents().map(item=>{const count=TURNING_POINT_QUESTIONS.filter((_,index)=>String(item.answers[index]||'').trim()).length;return '<button class="turning-point-tile" type="button" data-turning-open="'+esc(item.id)+'"><span class="turning-point-tile-mark" aria-hidden="true">✦</span><b>'+esc(item.title)+'</b><small>'+count+' из '+TURNING_POINT_QUESTIONS.length+' вопросов заполнено</small><span class="turning-point-tile-arrow" aria-hidden="true">↗</span></button>'}).join('')||'<p class="turning-points-empty">Пока нет событий. Добавь первое событие или период.</p>';
+ host.innerHTML=ensureTurningPointEvents().map(item=>{const count=TURNING_POINT_QUESTIONS.filter((_,index)=>String(item.answers[index]||'').trim()).length;return '<button class="turning-point-tile" type="button" data-turning-open="'+esc(item.id)+'"><span class="turning-point-tile-mark" aria-hidden="true">✦</span><b>'+esc(item.title)+'</b><small>'+count+' из '+TURNING_POINT_QUESTIONS.length+' вопросов заполнено</small><span class="turning-point-tile-arrow" aria-hidden="true">↗</span></button>'}).join('')||'<p class="turning-points-empty">Пока нет событий. Добавь первое событие или период.</p>';renderTurningPointNetwork();
 }
 function showTurningPointCards(){activeTurningPointId='';const cards=document.getElementById('turningPointsCardsView'),detail=document.getElementById('turningPointsDetailView');if(cards)cards.hidden=false;if(detail)detail.hidden=true;renderTurningPointCards()}
 function openTurningPointDetail(id){
@@ -3737,6 +3766,20 @@ document.getElementById('turningPointsDialog')?.addEventListener('click',event=>
   state.turningPointEvents=ensureTurningPointEvents().filter(entry=>entry.id!==activeTurningPointId);
   if(save()){showTurningPointCards();toast('Событие удалено')}
  }
+});
+document.getElementById('turningPointsLinkForm')?.addEventListener('submit',event=>{
+ event.preventDefault();const from=document.getElementById('turningPointLinkFrom').value,to=document.getElementById('turningPointLinkTo').value,label=document.getElementById('turningPointLinkLabel').value.trim();
+ if(!from||!to||from===to){toast('Выбери два разных события');return}
+ if(!Array.isArray(state.turningPointLinks))state.turningPointLinks=[];
+ const duplicate=state.turningPointLinks.some(link=>link.from===from&&link.to===to&&link.label===label);
+ if(duplicate){toast('Такая связь уже есть');return}
+ state.turningPointLinks.push({id:'tp-link-'+Date.now().toString(36),from,to,label:label||'связано с'});
+ if(save()){document.getElementById('turningPointLinkLabel').value='';renderTurningPointNetwork();toast('Связь добавлена')}
+});
+document.getElementById('turningPointsDialog')?.addEventListener('click',event=>{
+ const remove=event.target.closest('[data-turning-link-delete]');if(!remove)return;
+ state.turningPointLinks=(Array.isArray(state.turningPointLinks)?state.turningPointLinks:[]).filter(link=>link.id!==remove.dataset.turningLinkDelete);
+ if(save())renderTurningPointNetwork();
 });
 document.getElementById('turningPointsDialog')?.addEventListener('input',event=>{
  const field=event.target.closest('[data-turning-answer]');if(!field||!activeTurningPointId)return;
