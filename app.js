@@ -2291,24 +2291,41 @@ function populateFinanceYearOptions(selectedYear){
 function renderFinanceTopControls(){
  const root=document.getElementById('financeTopControls');if(!root)return;
  const currencySelect=document.getElementById('financeDisplayCurrency'),yearSelect=document.getElementById('financeYear'),monthSelect=document.getElementById('financeMonth');
- const makeButtons=(select,hostId,kind,active)=>{
+ const symbols={RUB:'₽',USD:'$',EUR:'€',CNY:'¥',VND:'₫',THB:'฿',GEL:'₾',GBP:'£'};
+ const makeDropdown=function(select,hostId,kind){
   const host=document.getElementById(hostId);if(!host||!select)return;
-  host.innerHTML=[...select.options].map(option=>'<button type="button" class="finance-choice-btn'+(option.value===active?' active':'')+'" data-finance-control="'+kind+'" data-value="'+esc(option.value)+'" aria-pressed="'+String(option.value===active)+'">'+esc(kind==='currency'?option.value:option.textContent.trim())+'</button>').join('');
+  const active=select.value,option=select.selectedOptions[0];
+  const value=kind==='currency'?(symbols[active]||active)+' '+active:(option?option.textContent.trim():active);
+  const title=kind==='currency'?'Выбрать валюту':kind==='year'?'Выбрать год':'Выбрать месяц';
+  let options='';
+  Array.from(select.options).forEach(function(item){
+   const label=kind==='currency'?(symbols[item.value]||item.value)+' '+item.value:item.textContent.trim();
+   options+='<button type="button" class="finance-dropdown-option'+(item.value===active?' active':'')+'" role="option" aria-selected="'+(item.value===active)+'" data-finance-control="'+kind+'" data-value="'+esc(item.value)+'">'+esc(label)+'</button>';
+  });
+  host.innerHTML='<div class="finance-dropdown" data-finance-dropdown="'+kind+'"><button type="button" class="finance-dropdown-trigger" data-finance-dropdown-trigger="'+kind+'" aria-haspopup="listbox" aria-expanded="false" title="'+title+'"><span class="finance-dropdown-current">'+esc(value)+'</span><span class="finance-dropdown-chevron" aria-hidden="true">⌄</span></button><div class="finance-dropdown-menu" role="listbox" aria-label="'+title+'" hidden>'+options+'</div></div>';
  };
- makeButtons(currencySelect,'financeCurrencyButtons','currency',currencySelect?.value||'RUB');
- makeButtons(yearSelect,'financeYearButtons','year',yearSelect?.value||'');
- makeButtons(monthSelect,'financeMonthButtons','month',monthSelect?.value||'');
- const date=document.getElementById('financeTopRateDate');
- if(date)date.textContent=cbrRateDate?'Курс на '+cbrRateDate:'Курс не загружен';
+ makeDropdown(currencySelect,'financeCurrencyButtons','currency');
+ makeDropdown(yearSelect,'financeYearButtons','year');
+ makeDropdown(monthSelect,'financeMonthButtons','month');
+ const date=document.getElementById('financeTopRateDate');if(date)date.textContent=cbrRateDate?'Курс на '+cbrRateDate:'Курс не загружен';
 }
-document.getElementById('financeTopControls')?.addEventListener('click',event=>{
+document.getElementById('financeTopControls')&&document.getElementById('financeTopControls').addEventListener('click',function(event){
+ const trigger=event.target.closest('[data-finance-dropdown-trigger]');
+ if(trigger){
+  const dropdown=trigger.closest('.finance-dropdown'),menu=dropdown&&dropdown.querySelector('.finance-dropdown-menu'),open=menu&&!menu.hidden;
+  document.querySelectorAll('#financeTopControls .finance-dropdown-menu').forEach(function(item){item.hidden=true;const t=item.closest('.finance-dropdown')&&item.closest('.finance-dropdown').querySelector('[data-finance-dropdown-trigger]');if(t)t.setAttribute('aria-expanded','false')});
+  if(menu&&!open){menu.hidden=false;trigger.setAttribute('aria-expanded','true')}
+  return;
+ }
  const button=event.target.closest('button[data-finance-control]');if(!button)return;
  const kind=button.dataset.financeControl,id=kind==='currency'?'financeDisplayCurrency':kind==='year'?'financeYear':'financeMonth',select=document.getElementById(id);
  if(!select||select.value===button.dataset.value)return;
- select.value=button.dataset.value;
- select.dispatchEvent(new Event('change',{bubbles:true}));
+ select.value=button.dataset.value;select.dispatchEvent(new Event('change',{bubbles:true}));
 });
-document.getElementById('financeTopRefreshCBR')?.addEventListener('click',()=>loadCBRRates(true));
+document.addEventListener('click',function(event){
+ if(event.target.closest('#financeTopControls'))return;
+ document.querySelectorAll('#financeTopControls .finance-dropdown-menu').forEach(function(menu){menu.hidden=true;const t=menu.closest('.finance-dropdown')&&menu.closest('.finance-dropdown').querySelector('[data-finance-dropdown-trigger]');if(t)t.setAttribute('aria-expanded','false')});
+});
 function financePeriod(){return {year:document.getElementById('financeYear').value,month:document.getElementById('financeMonth').value}}
 function financeExpenseCategories(){return state.financeConfig.expenseCategories||FINANCE_EXPENSE_CATEGORIES}function financeIncomeCategories(){return state.financeConfig.incomeCategories||FINANCE_INCOME_CATEGORIES}
 function financeOptions(){const type=document.getElementById('financeType').value,arr=type==='income'?financeIncomeCategories():financeExpenseCategories(),sel=document.getElementById('financeCategory'),prev=sel.value;sel.innerHTML=arr.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');if(arr.includes(prev))sel.value=prev}
