@@ -1102,6 +1102,7 @@ function renderDashboardSummary(){
 }
 function renderOverview(){
  renderSmartFocus();
+ renderLifeMatrix();
  renderDashboardSummary();
  renderWeekAgenda();
  renderLifeNavigatorSummary();
@@ -2856,3 +2857,73 @@ document.getElementById('headerQuickExpenseForm')?.addEventListener('submit',eve
  document.getElementById('financeForm').requestSubmit();
 });
 requestAnimationFrame(()=>restoreScrollForPage(rememberedPage));
+
+/* LIFE NAVIGATOR: answers remain in the existing site state. */
+const LIFE_NAV_QUADRANTS=[
+ {id:'important-urgent',label:'Важно и срочно'},
+ {id:'important',label:'Важно, не срочно'},
+ {id:'not-important',label:'Не важно, не срочно'},
+ {id:'urgent',label:'Срочно, не важно'}
+];
+function lifeNavigatorData(){
+ state.lifeNavigator ||= {};
+ state.lifeNavigator.entries=Array.isArray(state.lifeNavigator.entries)?state.lifeNavigator.entries:[];
+ return state.lifeNavigator;
+}
+function renderLifeMatrix(){
+ const host=document.getElementById('lifeNavigatorMatrix');if(!host)return;
+ const data=lifeNavigatorData(),entries=data.entries;
+ host.querySelectorAll('[data-life-quadrant]').forEach(quadrant=>{
+  const id=quadrant.dataset.lifeQuadrant,rows=quadrant.querySelector('.life-navigator-rows');
+  const matches=entries.filter(item=>item.quadrant===id);
+  rows.innerHTML=matches.length?matches.map(item=>'<article class="life-navigator-row" draggable="true" data-life-entry="'+esc(item.id)+'"><button class="life-navigator-drag" type="button" aria-label="Перетащить строку" title="Перетащить строку">⠿</button><textarea rows="1" maxlength="1200" aria-label="Редактировать ответ">'+esc(item.text||'')+'</textarea><div class="life-navigator-row-actions"><button type="button" data-life-send-focus="'+esc(item.id)+'" title="Добавить в Фокус дня">'+(item.sentTaskId?'В фокусе ✓':'В фокус дня')+'</button><button type="button" data-life-delete-entry="'+esc(item.id)+'" aria-label="Удалить строку" title="Удалить">×</button></div></article>').join(''):'<div class="life-navigator-empty">Перетащи сюда ответ или добавь его через вопросы.</div>';
+ });
+}
+function lifeNavigatorAdd(text,quadrant,question=''){
+ const value=String(text||'').trim();if(!value)return;
+ const data=lifeNavigatorData();data.entries.push({id:'ln-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),text:value,quadrant:LIFE_NAV_QUADRANTS.some(q=>q.id===quadrant)?quadrant:'important',question,createdAt:Date.now(),sentTaskId:''});
+ if(save())renderLifeMatrix();
+}
+function lifeNavigatorBind(){
+ const host=document.getElementById('lifeNavigatorMatrix');if(!host||host.dataset.bound)return;host.dataset.bound='1';
+ let draggedId='';
+ host.addEventListener('input',event=>{
+  const field=event.target.closest('.life-navigator-row textarea');if(!field)return;
+  const row=field.closest('[data-life-entry]'),entry=lifeNavigatorData().entries.find(item=>item.id===row.dataset.lifeEntry);if(entry)entry.text=field.value;
+ });
+ host.addEventListener('change',event=>{
+  const field=event.target.closest('.life-navigator-row textarea');if(!field)return;
+  const entry=lifeNavigatorData().entries.find(item=>item.id===field.closest('[data-life-entry]').dataset.lifeEntry);if(entry){entry.text=field.value;save()}
+ });
+ host.addEventListener('dragstart',event=>{
+  const row=event.target.closest('[data-life-entry]');if(!row)return;
+  draggedId=row.dataset.lifeEntry;row.classList.add('is-dragging');
+  if(event.dataTransfer){event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',draggedId)}
+ });
+ host.addEventListener('dragend',event=>{event.target.closest('[data-life-entry]')?.classList.remove('is-dragging');host.querySelectorAll('.is-drop-target').forEach(el=>el.classList.remove('is-drop-target'));draggedId=''});
+ host.addEventListener('dragover',event=>{const quadrant=event.target.closest('[data-life-quadrant]');if(!quadrant)return;event.preventDefault();quadrant.classList.add('is-drop-target');if(event.dataTransfer)event.dataTransfer.dropEffect='move'});
+ host.addEventListener('dragleave',event=>{const quadrant=event.target.closest('[data-life-quadrant]');if(quadrant&&!quadrant.contains(event.relatedTarget))quadrant.classList.remove('is-drop-target')});
+ host.addEventListener('drop',event=>{
+  const quadrant=event.target.closest('[data-life-quadrant]');if(!quadrant)return;event.preventDefault();quadrant.classList.remove('is-drop-target');
+  const id=event.dataTransfer?.getData('text/plain')||draggedId,entry=lifeNavigatorData().entries.find(item=>item.id===id);if(!entry)return;
+  entry.quadrant=quadrant.dataset.lifeQuadrant;save();renderLifeMatrix();
+ });
+ host.addEventListener('click',event=>{
+  const del=event.target.closest('[data-life-delete-entry]');if(del){const data=lifeNavigatorData();data.entries=data.entries.filter(item=>item.id!==del.dataset.lifeDeleteEntry);save();renderLifeMatrix();return}
+  const send=event.target.closest('[data-life-send-focus]');if(!send)return;
+  const entry=lifeNavigatorData().entries.find(item=>item.id===send.dataset.lifeSendFocus);if(!entry||entry.sentTaskId)return;
+  state.quickTasks ||= [];const taskId='qt-life-'+Date.now().toString(36);
+  state.quickTasks.push({id:taskId,title:entry.text,done:false,isPinned:false,createdAt:Date.now(),dueDate:localISODate(),priority:'important',lifeNavigatorEntryId:entry.id});
+  entry.sentTaskId=taskId;if(save()){renderSmartFocus();renderLifeMatrix()}
+ });
+ document.querySelectorAll('.life-navigator-prompt').forEach(form=>form.addEventListener('submit',event=>{
+  event.preventDefault();const field=form.querySelector('textarea'),select=form.querySelector('select');if(!field?.value.trim())return;
+  lifeNavigatorAdd(field.value,select?.value,form.dataset.lifePrompt);field.value='';
+ }));
+ document.getElementById('lifeNavigatorQuickAdd')?.addEventListener('submit',event=>{
+  event.preventDefault();const field=document.getElementById('lifeNavigatorQuickInput'),select=document.getElementById('lifeNavigatorQuickQuadrant');if(!field?.value.trim())return;
+  lifeNavigatorAdd(field.value,select?.value);field.value='';field.focus();
+ });
+ renderLifeMatrix();
+}
+lifeNavigatorBind();
