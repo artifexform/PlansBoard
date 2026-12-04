@@ -125,7 +125,7 @@ try {
   await page.locator('#headerNotesDialog[open]').waitFor({ state: 'visible' });
   await page.locator('#headerQuickNoteText').fill(quickNoteText);
   await page.locator('#headerQuickNoteForm button[type="submit"]').click();
-  await page.waitForFunction(text => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').notes?.some(note => note.text === text), quickNoteText);
+  await page.waitForFunction(text => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').journal?.some(entry => entry.text === text), quickNoteText);
 
   await page.locator('#headerNotesBtn').click();
   await page.locator('#headerNotesDialog[open]').waitFor({ state: 'visible' });
