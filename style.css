@@ -3545,3 +3545,6 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
 .finance-annual-summary .finance-year-flow>span{display:inline-flex;gap:6px;align-items:baseline;color:var(--muted);font-size:12px}
 .finance-annual-summary .finance-year-flow b{color:var(--ink);font-size:13px;font-weight:650}
 @media(max-width:640px){.finance-annual-summary .finance-year-flow{gap:12px}.finance-annual-summary .finance-year-flow>span{font-size:11px}.finance-annual-summary .finance-year-flow b{font-size:12px}}
+
+/* Keep the modal's close control visibly available above its scrollable form */
+#financeOperationDialogClose{display:inline-grid!important;place-items:center!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:10000!important;align-self:center!important;flex:0 0 36px!important;min-width:36px!important;width:36px!important;height:36px!important}
