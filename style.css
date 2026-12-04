@@ -3587,3 +3587,9 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
 .finance-operation-dialog-card>.card-title{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;padding-right:46px!important;position:static!important;min-height:36px!important}
 .finance-operation-dialog-card>.card-title h3{margin:0!important;min-width:0}
 #financeOperationDialogClose{position:absolute!important;top:14px!important;right:14px!important;margin:0!important;display:grid!important;place-items:center!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;z-index:10000!important;flex:0 0 36px!important;min-width:36px!important;width:36px!important;height:36px!important}
+
+/* Finance dialog: persistent close action while the form scrolls */
+.finance-operation-dialog-close-row{position:sticky!important;top:0!important;display:flex!important;justify-content:flex-end!important;align-items:center!important;min-height:48px!important;padding:8px 12px 0!important;margin:0!important;background:var(--paper,#fffdfa)!important;z-index:10002!important;box-sizing:border-box!important}
+#financeOperationDialogClose{position:static!important;top:auto!important;right:auto!important;margin:0!important;display:grid!important;place-items:center!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;z-index:10003!important;flex:0 0 36px!important;min-width:36px!important;width:36px!important;height:36px!important}
+.finance-operation-dialog-card>.card-title{display:flex!important;align-items:center!important;justify-content:flex-start!important;padding-right:0!important;position:static!important;min-height:0!important}
+.finance-operation-dialog-card>.card-title h3{margin:0!important;min-width:0}
