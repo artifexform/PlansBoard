@@ -3020,6 +3020,7 @@ projectsPage?.addEventListener('submit',e=>{
 /* Unified task hub: one view over existing quick tasks and goal tasks.
    Source records remain in their original collections to preserve compatibility. */
 let taskHubFilter='active';
+let taskHubSelectedRef='';
 function cleanGoalTitle(value){return String(value||'Цель').trim().replace(/^\d{1,3}\s*[·.)-]\s*/,'').trim()||'Цель'}
 function goalDisplayTitle(value){return cleanGoalTitle(value).replace(/^\p{Extended_Pictographic}(?:\uFE0F|\uFE0E|\p{Emoji_Modifier}|\u200D\p{Extended_Pictographic})*\s*/u,'').trim()||'Цель'}
 
@@ -3132,9 +3133,9 @@ function renderEventTaskOptions(selectedValue){
 }
 
 function openTaskByRef(ref){
- const row=collectTaskHubItems().find(item=>item.taskRef===ref);
- if(!row){toast('Эта задача больше не отображается в активном списке. Проверь архив цели или проекта.');return}
- taskHubFilter='all';const search=document.getElementById('taskHubSearch');if(search)search.value='';goto('tasks');renderTasks();
+ const row=collectTaskHubItems({includeArchived:true}).find(item=>item.taskRef===ref);
+ if(!row){toast('Задача больше не найдена. Проверь архив цели или проекта.');return}
+ taskHubSelectedRef=ref;taskHubFilter='all';const search=document.getElementById('taskHubSearch');if(search)search.value='';goto('tasks');renderTasks();
  requestAnimationFrame(()=>{
   const target=[...document.querySelectorAll('#taskHubList .task-hub-row')].find(item=>item.dataset.taskRef===ref);
   if(!target)return;
@@ -3173,6 +3174,7 @@ function renderTasks(){
  const active=all.filter(row=>!row.task.done);
  const done=all.filter(row=>row.task.done);
  const visible=all.filter(row=>{
+  if(taskHubSelectedRef&&row.taskRef!==taskHubSelectedRef)return false;
   if(taskHubFilter==='active'&&row.task.done)return false;
   if(taskHubFilter==='done'&&!row.task.done)return false;
   return !search||(row.title+' '+row.context).toLocaleLowerCase('ru').includes(search);
