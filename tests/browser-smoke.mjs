@@ -57,6 +57,8 @@ try {
   const navTaskRefs = await page.evaluate(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').lifeNavigator?.history?.some(entry => entry.taskRefs?.length === 2));
   if (!navTaskRefs) throw new Error('Navigator-created tasks must link back to the saved answer');
 
+  await page.locator('#lifeNavigatorClose').click().catch(()=>{});
+  await page.locator('#lifeNavigatorDialog').waitFor({ state: 'hidden' });
   await page.locator('#headerExpenseDialog button[data-close-header-dialog]').click().catch(()=>{});
   await page.locator('#headerTurningPointsBtn').click();
   await page.locator('#turningPointsDialog[open]').waitFor({ state: 'visible' });
