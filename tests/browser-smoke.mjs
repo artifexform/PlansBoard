@@ -119,7 +119,9 @@ try {
 
   await page.evaluate(() => window.goto('overview'));
   const quickNoteText = 'Проверка быстрой заметки';
-  await page.locator('#quickCaptureOpenBtn').click();
+  // The overview's quick-capture card is intentionally hidden to keep the dashboard compact.
+  // Use the visible header entry point to exercise the same quick-note dialog.
+  await page.locator('#headerNotesBtn').click();
   await page.locator('#headerNotesDialog[open]').waitFor({ state: 'visible' });
   await page.locator('#headerQuickNoteText').fill(quickNoteText);
   await page.locator('#headerQuickNoteForm button[type="submit"]').click();
