@@ -37,15 +37,24 @@ if ('serviceWorker' in navigator) {
   <div class="smart-date-block"><div class="eyebrow">СЕГОДНЯ</div><time id="smartTodayDate">Загружаем дату…</time></div>
   <div class="smart-weather-block"><span id="smartWeatherIcon" aria-hidden="true">☁️</span><div><b id="smartWeatherTemp">Погода загружается</b><small id="smartWeatherPressure">Город не выбран</small></div></div>
   <div class="smart-moon-block"><span id="smartMoonIcon" aria-hidden="true">🌙</span><div><b id="smartMoonPhase">Фаза Луны</b><small>Фаза Луны</small></div></div>
-  <div class="smart-kp-block"><span aria-hidden="true">☀</span><div><b id="smartKpValue">Kp н/д</b><small id="smartKpLabel">Магнитная активность</small></div></div>
+  <div class="smart-kp-block"><span aria-hidden="true">☀</span><div><b id="smartKpValue">Kp н/д</b><small id="smartKpLabel">Магнитная активность</small></div></div><div class="header-clock-pair" aria-label="Местное время"><button type="button" class="header-clock-btn" data-header-clock="Asia/Vladivostok" aria-label="Подробности времени Владивостока"><span>ВЛД</span><time id="headerClockVladivostok">--:--</time></button><button type="button" class="header-clock-btn" data-header-clock="Europe/Moscow" aria-label="Подробности времени Москвы"><span>МСК</span><time id="headerClockMoscow">--:--</time></button></div>
  </div><div class="top-actions"><button class="btn" type="button" id="headerNotesBtn" aria-haspopup="dialog" aria-controls="headerNotesDialog">Заметки</button><button class="btn" type="button" id="headerExpenseBtn" aria-haspopup="dialog" aria-controls="headerExpenseDialog">Расходы</button><button class="btn primary" id="quickAdd"><img class="ui-action-icon" src="images/01_add.png" alt="">Быстрая запись</button><button class="btn legacy-data-action" id="exportBtn"><img class="ui-action-icon" src="images/05_export.png" alt="">Экспорт данных</button><button class="btn legacy-data-action" id="importBtn"><img class="ui-action-icon" src="images/08_import.png" alt="">Импорт</button></div></header>
 <dialog class="header-quick-dialog" id="headerNotesDialog" aria-labelledby="headerNotesTitle">
  <form id="headerQuickNoteForm">
-  <div class="header-dialog-top"><div><div class="eyebrow">ИДЕИ И ЗАМЕТКИ</div><h2 id="headerNotesTitle">Быстрая заметка</h2></div><button class="header-dialog-close" type="button" data-close-header-dialog aria-label="Закрыть">×</button></div>
-  <label for="headerQuickNoteText">Запиши мысль, чтобы не потерять</label>
-  <textarea id="headerQuickNoteText" rows="5" maxlength="2000" placeholder="Идея, наблюдение или напоминание…" required></textarea>
-  <div class="header-dialog-actions"><button class="btn" type="button" data-close-header-dialog>Отмена</button><button class="btn primary" type="submit">Сохранить заметку</button></div>
+  <div class="header-dialog-top"><div><div class="eyebrow">БЫСТРАЯ ЗАПИСЬ</div><h2 id="headerNotesTitle">Куда сохранить?</h2></div><button class="header-dialog-close" type="button" data-close-header-dialog aria-label="Закрыть">×</button></div>
+  <label for="headerQuickNoteDestination">Раздел</label><select id="headerQuickNoteDestination" class="header-note-destination" required>
+   <option value="journal">Дневник — мысли дня</option><option value="event">Дневник — событие дня</option><option value="business">Бизнес-идея</option><option value="joy">Что радует</option><option value="task">Что сделать сейчас</option><option value="wheel">Заметка для Колеса жизни</option>
+  </select>
+  <div id="headerWheelSphereWrap" hidden><label for="headerWheelSphere">Сфера Колеса жизни</label><select id="headerWheelSphere" class="header-note-destination" required></select></div>
+  <label for="headerQuickNoteText">Текст или голос</label><textarea id="headerQuickNoteText" rows="4" maxlength="5000" placeholder="Запиши мысль, идею или действие…" required></textarea>
+  <div class="header-note-voice-row"><button type="button" class="btn" id="headerNoteVoiceBtn">🎙 Голосовой ввод</button><small id="headerNoteVoiceStatus" aria-live="polite">Можно надиктовать текст</small></div>
+  <div class="header-dialog-actions"><button class="btn" type="button" data-close-header-dialog>Отмена</button><button class="btn primary" type="submit">Сохранить</button></div>
  </form>
+</dialog>
+<dialog class="header-quick-dialog header-clock-dialog" id="headerClockDialog" aria-labelledby="headerClockDialogTitle">
+ <div class="header-dialog-top"><div><div class="eyebrow">МЕСТНОЕ ВРЕМЯ</div><h2 id="headerClockDialogTitle">Владивосток</h2></div><button class="header-dialog-close" type="button" data-close-header-dialog aria-label="Закрыть">×</button></div>
+ <div class="header-clock-detail" id="headerClockDetail"></div><div class="header-clock-both" id="headerClockBoth"></div>
+ <div class="header-dialog-actions"><button class="btn primary" type="button" data-close-header-dialog>Закрыть</button></div>
 </dialog>
 <dialog class="header-quick-dialog" id="headerExpenseDialog" aria-labelledby="headerExpenseTitle">
  <form id="headerQuickExpenseForm">
