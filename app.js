@@ -3541,3 +3541,82 @@ document.getElementById('headerQuickExpenseForm')?.addEventListener('submit',eve
  document.getElementById('financeForm').requestSubmit();
 });
 requestAnimationFrame(()=>restoreScrollForPage(rememberedPage));
+
+
+/* MY ACTIVITY — personal interests, notes and resource links */
+const LIFE_ACTIVITY_ITEMS=[
+ {id:'ai-tools',icon:'✦',title:'ИИ и нейросети',caption:'Изучение и эксперименты',description:'Изучаю возможности искусственного интеллекта, пробую новые инструменты и ищу способы применять их в творчестве и повседневных задачах.'},
+ {id:'life-space',icon:'▦',title:'LIFE SPACE',caption:'Мой навигатор жизни',description:'Разрабатываю и улучшаю собственный борд MILANA · LIFE SPACE: структуру, интерфейс, функции и удобные способы организовать жизнь.'},
+ {id:'processes',icon:'↗',title:'Оптимизация',caption:'Документы и процессы',description:'Упрощаю документы, систематизирую информацию и проектирую более понятные и эффективные процессы.'},
+ {id:'ai-art',icon:'◈',title:'ИИ-картины',caption:'Визуальное творчество',description:'Создаю изображения с помощью нейросетей, экспериментирую со стилями, образами и визуальными идеями.'},
+ {id:'ai-stories',icon:'✎',title:'ИИ-истории',caption:'Сюжеты и миры',description:'Создаю истории, персонажей и вымышленные миры с помощью ИИ, развиваю сюжеты и художественные концепции.'}
+];
+function activityStorage(id){
+ state.lifeActivities ||= {};
+ state.lifeActivities[id] ||= {notes:'',links:[]};
+ const item=state.lifeActivities[id];
+ item.notes=String(item.notes||'');
+ item.links=Array.isArray(item.links)?item.links:[];
+ return item;
+}
+function renderActivityCards(){
+ const host=document.getElementById('activityCardGrid');if(!host)return;
+ host.innerHTML=LIFE_ACTIVITY_ITEMS.map(item=>'<button class="activity-tile" type="button" data-activity-open="'+item.id+'"><span class="activity-tile-icon" aria-hidden="true">'+item.icon+'</span><span class="activity-tile-title">'+esc(item.title)+'</span><span class="activity-tile-caption">'+esc(item.caption)+'</span></button>').join('');
+}
+let activeActivityId='';
+function renderActivityLinks(){
+ const host=document.getElementById('activityLinkList');if(!host)return;
+ const item=activityStorage(activeActivityId);
+ host.innerHTML=item.links.length?item.links.map((link,index)=>'<div class="activity-link-row"><a href="'+esc(link.url)+'" target="_blank" rel="noopener noreferrer">'+esc(link.title||link.url)+'</a><button type="button" data-activity-remove-link="'+index+'" aria-label="Удалить ссылку" title="Удалить ссылку">×</button></div>').join('':'<div class="activity-no-links">Добавь полезные ссылки, материалы или инструменты.</div>';
+}
+function openActivityDetail(id){
+ const item=LIFE_ACTIVITY_ITEMS.find(activity=>activity.id===id);if(!item)return;
+ activeActivityId=id;const data=activityStorage(id);
+ document.getElementById('activityCardsView').hidden=true;
+ document.getElementById('activityDetailView').hidden=false;
+ document.getElementById('activityDetailIcon').textContent=item.icon;
+ document.getElementById('activityDetailTitle').textContent=item.title;
+ document.getElementById('activityDetailSubtitle').textContent=item.caption;
+ document.getElementById('activityDetailDescription').textContent=item.description;
+ document.getElementById('activityDetailNotes').value=data.notes;
+ document.getElementById('activityLinkTitle').value='';
+ document.getElementById('activityLinkUrl').value='';
+ renderActivityLinks();
+}
+function showActivityCards(){
+ activeActivityId='';
+ const detail=document.getElementById('activityDetailView'),cards=document.getElementById('activityCardsView');
+ if(detail)detail.hidden=true;if(cards)cards.hidden=false;
+ renderActivityCards();
+}
+function openActivityDialog(){
+ const dialog=document.getElementById('headerActivityDialog');if(!dialog)return;
+ showActivityCards();if(!dialog.open)dialog.showModal();
+}
+document.getElementById('headerActivityBtn')?.addEventListener('click',openActivityDialog);
+document.getElementById('headerActivityDialog')?.addEventListener('click',event=>{
+ const dialog=event.currentTarget;
+ if(event.target===dialog){dialog.close();return}
+ if(event.target.closest('[data-activity-close]')){dialog.close();return}
+ const card=event.target.closest('[data-activity-open]');if(card){openActivityDetail(card.dataset.activityOpen);return}
+ if(event.target.closest('#activityBack')){showActivityCards();return}
+ const remove=event.target.closest('[data-activity-remove-link]');if(remove&&activeActivityId){
+  const data=activityStorage(activeActivityId),index=Number(remove.dataset.activityRemoveLink);
+  if(Number.isInteger(index)&&index>=0&&index<data.links.length){data.links.splice(index,1);if(save())renderActivityLinks()}
+ }
+});
+document.getElementById('activitySaveDetails')?.addEventListener('click',()=>{
+ if(!activeActivityId)return;
+ activityStorage(activeActivityId).notes=document.getElementById('activityDetailNotes').value;
+ if(save())toast('Подробности сохранены');
+});
+document.getElementById('activityAddLinkForm')?.addEventListener('submit',event=>{
+ event.preventDefault();if(!activeActivityId)return;
+ const title=document.getElementById('activityLinkTitle').value.trim(),raw=document.getElementById('activityLinkUrl').value.trim();
+ let url;try{url=new URL(raw)}catch(error){toast('Проверь адрес ссылки');return}
+ if(!['http:','https:'].includes(url.protocol)){toast('Можно добавить только веб-ссылку');return}
+ const data=activityStorage(activeActivityId);data.links.push({title:title||url.hostname,url:url.href});
+ if(save()){document.getElementById('activityLinkTitle').value='';document.getElementById('activityLinkUrl').value='';renderActivityLinks();toast('Ссылка сохранена')}
+});
+document.getElementById('headerActivityDialog')?.addEventListener('close',showActivityCards);
+renderActivityCards();
