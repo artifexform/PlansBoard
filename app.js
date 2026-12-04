@@ -2167,7 +2167,8 @@ function renderFinanceSourceHistory(){
   const body=categoryRows('Расходы',data.expense||[],yearIndex,true)+totalRow('Итого расходов',data.expenseTotals,data.expenseTotal,'expense-total')+categoryRows('Доходы',data.income||[],yearIndex,true)+totalRow('Итого доходов',data.incomeTotals,data.incomeTotal,'income-total')+totalRow('Остатки месяца',data.monthlyBalance,data.monthlyBalance?.reduce((a,b)=>a+(Number(b)||0),0),'closing-total');
   return '<div class="finance-year-table-wrap"><table class="data-table finance-source-history finance-source-monthly">'+header+'<tbody>'+body+'</tbody></table></div>';
  };
- host.innerHTML=years.map((year,yearIndex)=>{
+ const needsMonthly2025=!monthlyByYear['2025'];
+ host.innerHTML=(needsMonthly2025?'<div class="finance-source-update-notice">Для помесячной таблицы 2025 года импортируй обновлённый JSON из исходного Excel. Текущие локальные данные пока содержат только годовые суммы.</div>':'')+years.map((year,yearIndex)=>{
   const detail=monthlyByYear[String(year)],income=detail?.incomeTotal??source.summary.income[yearIndex],expense=detail?.expenseTotal??source.summary.expense[yearIndex];
   const info='Доходы '+financeSourceRub(income)+' · Расходы '+financeSourceRub(expense);
   const contents=detail?monthlyTable(yearIndex,detail):annualTable(yearIndex,'Расходы',source.expense)+annualTable(yearIndex,'Доходы',source.income)+'<div class="finance-year-balance"><span>Остаток на начало года</span><b>'+financeSourceRub(source.summary.opening[yearIndex])+'</b><span>Остаток на конец года</span><b>'+financeSourceRub(source.summary.closing[yearIndex])+'</b></div>';
