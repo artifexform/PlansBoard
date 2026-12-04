@@ -3178,3 +3178,13 @@ main>.content>.page:not(#page-overview){display:none!important}
  .task-hub-row>.task-hub-state,.task-hub-row>.task-hub-plan-event,.task-hub-row>.task-hub-delete{grid-column:2;justify-self:start}
  .task-hub-row>.task-hub-state{grid-row:auto}
 }
+
+
+/* Dashboard: compact activity shortcuts replace duplicate priority matrix */
+#page-overview .dashboard-activities-summary{min-width:0}
+#page-overview .dashboard-activity-list{display:flex;flex-direction:column;gap:5px;min-width:0}
+#page-overview .dashboard-activity-item{display:grid;grid-template-columns:20px minmax(0,1fr) 12px;align-items:center;gap:8px;width:100%;min-width:0;padding:7px 9px;border:1px solid var(--line,#e7ded6);border-radius:9px;background:rgba(255,255,255,.55);color:inherit;text-align:left;font:inherit;font-size:12px;line-height:1.25;cursor:pointer}
+#page-overview .dashboard-activity-item:hover{border-color:#c9a961;background:#fff}
+#page-overview .dashboard-activity-item span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#page-overview .dashboard-activity-item span:first-child{color:var(--muted,#857a7e);text-align:center}
+#page-overview .dashboard-activity-item span:last-child{color:var(--muted,#857a7e);font-size:10px}
