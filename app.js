@@ -1376,8 +1376,8 @@ function renderLifeNavigator(){
  const answerForm=host.querySelector('#lifeNavigatorAnswerForm');
  if(answerForm){
   answerForm.addEventListener('submit',e=>{e.preventDefault();lifeNavSave(answerForm)});
-  answerForm.addEventListener('input',e=>{if(e.target.matches('textarea[name="answer"]')){const i=answerForm.dataset.navAnswer;state.lifeNavigator.answers[i]=e.target.value;state.lifeNavigator.answerTypes[i]=answerForm.elements.entryType.value;save()}});
-  answerForm.addEventListener('change',e=>{const type=e.target.closest('[name="entryType"]');if(type){const box=answerForm.querySelector('.life-nav-task-create');if(box)box.hidden=type.value!=='task';const i=answerForm.dataset.navAnswer;state.lifeNavigator.answerTypes[i]=type.value;save()}});
+  answerForm.addEventListener('input',e=>{if(e.target.matches('textarea[name="answer"]')){const i=answerForm.dataset.navAnswer;state.lifeNavigator.answers[i]=e.target.value;state.lifeNavigator.answerTypes[i]=answerForm.elements.entryType.value}});
+  answerForm.addEventListener('change',e=>{const type=e.target.closest('[name="entryType"]');if(type){const box=answerForm.querySelector('.life-nav-task-create');if(box)box.hidden=type.value!=='task';const i=answerForm.dataset.navAnswer;state.lifeNavigator.answerTypes[i]=type.value}});
   const createButton=answerForm.querySelector('[data-nav-create]');if(createButton)createButton.onclick=e=>{e.preventDefault();lifeNavCreate(answerForm)};
  }
  const history=state.lifeNavigator.history.slice().reverse(),count=document.getElementById('lifeNavigatorHistoryCount'),historyHost=document.getElementById('lifeNavigatorHistory');
@@ -1387,6 +1387,7 @@ function renderLifeNavigator(){
 function lifeNavSave(form){
  lifeNavEnsure();const i=+form.dataset.navAnswer,answer=form.elements.answer.value.trim(),type=form.elements.entryType.value;
  if(!answer){toast('Сначала запиши ответ');return}
+ if(type==='task'){lifeNavCreate(form);return}
  state.lifeNavigator.answers[i]=answer;state.lifeNavigator.answerTypes[i]=type;
  lifeNavHistoryRecord(i,answer,type,[]);
  if(save()){lifeNavQuestion=-1;document.querySelector('#lifeNavigator details:not(.life-navigator-history)')?.removeAttribute('open');renderLifeNavigator();toast('Ответ сохранён')}
