@@ -1280,6 +1280,71 @@ function renderOperationalFoci(){
  host.querySelectorAll('[data-operational-focus]').forEach(input=>input.addEventListener('change',()=>{const index=Number(input.dataset.operationalFocus);if(!Number.isInteger(index))return;state.operationalDashboard.foci[index]=input.value.trim();save();}));
  host.querySelectorAll('[data-operational-focus-remove]').forEach(button=>button.addEventListener('click',()=>{state.operationalDashboard.foci.splice(Number(button.dataset.operationalFocus),1);save();renderOperationalFoci();}));
 }
+function focusActionStore(row){
+ if(!row)return null;
+ if(row.source==='project'){row.project.nextStepActions=Array.isArray(row.project.nextStepActions)?row.project.nextStepActions:[];return row.project.nextStepActions}
+ row.task.actions=Array.isArray(row.task.actions)?row.task.actions:[];return row.task.actions;
+}
+function focusActionStepStore(action){
+ action.steps=Array.isArray(action.steps)?action.steps:[];return action.steps;
+}
+function closeFocusActionDialog(){document.getElementById('focusActionDialog')?.remove();document.removeEventListener('keydown',focusActionDialogKey)}
+function focusActionDialogKey(event){if(event.key==='Escape')closeFocusActionDialog()}
+function openFocusActionDialog(ref){
+ const row=collectTaskHubItems({includeArchived:true}).find(item=>item.taskRef===ref);
+ if(!row){toast('Задача не найдена');return}
+ closeFocusActionDialog();
+ const overlay=document.createElement('div');overlay.id='focusActionDialog';overlay.className='focus-action-overlay';
+ overlay.innerHTML='<div class="focus-action-dialog" role="dialog" aria-modal="true" aria-labelledby="focusActionTitle"><button type="button" class="focus-action-close" aria-label="Закрыть">×</button><section class="focus-action-main"><small class="focus-action-kicker">ЦЕЛЬ</small><h2 id="focusActionTitle"></h2><form class="focus-action-add"><input name="action" maxlength="160" placeholder="Новое действие" aria-label="Новое действие" required><button type="submit" aria-label="Добавить действие">＋</button></form><div class="focus-action-list" role="list"></div><details class="focus-action-extra"><summary>Дополнительно</summary><div class="focus-action-extra-content"></div></details></section><section class="focus-action-steps" hidden><button type="button" class="focus-action-back">← Действия</button><small class="focus-action-kicker">ПОРЯДОК ВЫПОЛНЕНИЯ</small><h3 class="focus-action-step-title"></h3><form class="focus-action-step-add"><input name="step" maxlength="180" placeholder="Следующий шаг" aria-label="Следующий шаг" required><button type="submit" aria-label="Добавить шаг">＋</button></form><ol class="focus-action-step-list"></ol><details class="focus-action-extra focus-action-step-extra"><summary>Дополнительно</summary><div class="focus-action-extra-content"></div></details></section></div>';
+ document.body.appendChild(overlay);
+ const dialog=overlay.querySelector('.focus-action-dialog'),main=overlay.querySelector('.focus-action-main'),stepsPanel=overlay.querySelector('.focus-action-steps');
+ overlay.querySelector('#focusActionTitle').textContent=row.title;
+ const actionList=overlay.querySelector('.focus-action-list'),extra=overlay.querySelector('.focus-action-extra-content');
+ const taskNote=String(row.task?.note||row.task?.description||row.project?.notes||'').trim();
+ extra.textContent=taskNote||'Дополнительной информации нет.';
+ const actions=focusActionStore(row);let selectedActionId=null;
+ const makeId=prefix=>prefix+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
+ const renderActions=()=>{
+  actionList.innerHTML=actions.length?actions.map((action,index)=>'<button type="button" class="focus-action-item" data-focus-action="'+esc(action.id)+'"><span class="focus-action-number">'+(index+1)+'</span><span class="focus-action-item-title">'+esc(action.title||'Действие')+'</span><span class="focus-action-chevron">›</span></button>').join(''):'<p class="focus-action-empty">Добавь первое действие</p>';
+ };
+ const renderSteps=()=>{
+  const action=actions.find(item=>item.id===selectedActionId);if(!action)return;
+  const list=focusActionStepStore(action),listHost=stepsPanel.querySelector('.focus-action-step-list');
+  stepsPanel.querySelector('.focus-action-step-title').textContent=action.title||'Действие';
+  listHost.innerHTML=list.length?list.map((step,index)=>{const item=typeof step==='string'?{text:step,done:false}:step;return '<li class="'+(item.done?'done':'')+'"><label><input type="checkbox" data-focus-step-check="'+index+'" '+(item.done?'checked':'')+'><span>'+esc(item.text||item.title||'Шаг')+'</span></label><div class="focus-action-step-controls"><button type="button" data-focus-step-up="'+index+'" aria-label="Переместить вверх" '+(index===0?'disabled':'')+'>↑</button><button type="button" data-focus-step-down="'+index+'" aria-label="Переместить вниз" '+(index===list.length-1?'disabled':'')+'>↓</button><button type="button" data-focus-step-delete="'+index+'" aria-label="Удалить шаг">×</button></div></li>'}).join(''):'<li class="focus-action-empty-step">Добавь первый шаг</li>';
+  const detail=String(action.note||action.description||'').trim();stepsPanel.querySelector('.focus-action-step-extra .focus-action-extra-content').textContent=detail||'Дополнительной информации нет.';
+ };
+ const openAction=actionId=>{selectedActionId=actionId;renderSteps();dialog.classList.add('has-action');stepsPanel.hidden=false;stepsPanel.querySelector('.focus-action-step-add input').focus()};
+ const saveRow=()=>{if(!save())return false;return true};
+ overlay.querySelector('.focus-action-close').addEventListener('click',closeFocusActionDialog);
+ overlay.addEventListener('click',event=>{if(event.target===overlay)closeFocusActionDialog()});
+ overlay.querySelector('.focus-action-back').addEventListener('click',()=>{dialog.classList.remove('has-action');stepsPanel.hidden=true;selectedActionId=null;});
+ overlay.querySelector('.focus-action-add').addEventListener('submit',event=>{
+  event.preventDefault();const input=event.currentTarget.elements.action,title=input.value.trim();if(!title)return;
+  actions.push({id:makeId('action'),title,steps:[]});if(saveRow()){input.value='';renderActions();}else actions.pop();
+ });
+ actionList.addEventListener('click',event=>{const button=event.target.closest('[data-focus-action]');if(button)openAction(button.dataset.focusAction)});
+ overlay.querySelector('.focus-action-step-add').addEventListener('submit',event=>{
+  event.preventDefault();const input=event.currentTarget.elements.step,text=input.value.trim(),action=actions.find(item=>item.id===selectedActionId);if(!text||!action)return;
+  const list=focusActionStepStore(action);list.push({id:makeId('step'),text,done:false});if(saveRow()){input.value='';renderSteps()}else list.pop();
+ });
+ stepsPanel.addEventListener('change',event=>{
+  const checkbox=event.target.closest('[data-focus-step-check]');if(!checkbox)return;
+  const action=actions.find(item=>item.id===selectedActionId),list=action&&focusActionStepStore(action),index=Number(checkbox.dataset.focusStepCheck);if(!list||!list[index])return;
+  if(typeof list[index]==='string')list[index]={text:list[index],done:checkbox.checked};else list[index].done=checkbox.checked;
+  if(saveRow())renderSteps();
+ });
+ stepsPanel.addEventListener('click',event=>{
+  const up=event.target.closest('[data-focus-step-up]'),down=event.target.closest('[data-focus-step-down]'),del=event.target.closest('[data-focus-step-delete]');
+  if(!up&&!down&&!del)return;
+  const action=actions.find(item=>item.id===selectedActionId),list=action&&focusActionStepStore(action);if(!list)return;
+  const index=Number((up||down||del).dataset.focusStepUp??(up||down||del).dataset.focusStepDown??(up||down||del).dataset.focusStepDelete);
+  if(del)list.splice(index,1);else{const next=index+(up?-1:1);if(next<0||next>=list.length)return;[list[index],list[next]]=[list[next],list[index]]}
+  if(saveRow())renderSteps();
+ });
+ renderActions();document.addEventListener('keydown',focusActionDialogKey);
+ overlay.querySelector('.focus-action-add input').focus();
+}
 function renderSmartFocus(){
  if(!smartWeatherRequested){smartWeatherRequested=true;loadOperationalWeather()}
  const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
@@ -1354,11 +1419,8 @@ function renderSmartFocus(){
    save();renderSmartFocus();renderTasks();
   }));
 
-  target.querySelectorAll('[data-smart-details-ref]').forEach(button=>button.addEventListener('click',()=>{
-   const detail=document.getElementById(button.getAttribute('aria-controls'));if(!detail)return;
-   const expanded=button.getAttribute('aria-expanded')==='true';
-   button.setAttribute('aria-expanded',String(!expanded));detail.hidden=expanded;
-    const taskRow=button.closest('.smart-focus-item');if(taskRow)taskRow.classList.toggle('expanded',!expanded);
+  target.querySelectorAll('[data-smart-details-ref]').forEach(button=>button.addEventListener('click',event=>{
+   event.preventDefault();event.stopPropagation();openFocusActionDialog(button.dataset.smartDetailsRef);
   }));
   target.querySelectorAll('.smart-focus-item').forEach(row=>row.addEventListener('click',event=>{
    if(event.target.closest('input,button,select,textarea,a,[data-smart-step-form-ref]'))return;
