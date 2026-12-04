@@ -3598,3 +3598,13 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
 #financeOperationDialog{position:fixed!important;top:5vh!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translateX(-50%)!important;margin:0!important}
 #financeOperationDialogClose{position:fixed!important;top:calc(5vh + 14px)!important;right:max(24px,calc((100vw - 820px)/2 + 18px))!important;margin:0!important;display:grid!important;place-items:center!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;z-index:2147483000!important;flex:0 0 36px!important;min-width:36px!important;width:36px!important;height:36px!important}
 .finance-operation-dialog-close-row{position:static!important;min-height:48px!important}
+
+/* LIFE NAVIGATOR — life sphere score chart */
+.life-navigator-score-chart{margin:12px 0 16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,253,250,.72);min-width:0}
+.life-navigator-score-chart-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.life-navigator-score-chart-head h3{margin:0;font:600 16px 'Playfair Display',Georgia,serif;color:#795652}
+.life-navigator-score-chart-head span{font-size:10px;color:var(--muted);white-space:nowrap}
+#lifeNavigatorScoreChartSvg{display:block;width:100%;height:auto;max-height:300px;overflow:visible}
+.life-nav-history-year{margin:8px 0 14px}
+.life-nav-history-year>h4{margin:0 0 7px;padding:5px 0;border-bottom:1px solid var(--line);font:600 14px 'Playfair Display',Georgia,serif;color:#795652}
+@media(max-width:620px){.life-navigator-score-chart{padding:9px 7px}.life-navigator-score-chart-head h3{font-size:14px}#lifeNavigatorScoreChartSvg{min-height:180px}}
