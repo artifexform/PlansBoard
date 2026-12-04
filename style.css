@@ -2450,3 +2450,21 @@ main>.content>.page:not(#page-overview){display:none!important}
 #page-overview .smart-focus-actions{display:flex!important;flex:0 0 auto!important;flex-direction:row!important;align-items:center!important;gap:3px!important}
 #page-overview .smart-focus-open,#page-overview .smart-pin-button{width:30px!important;height:30px!important;min-width:30px!important;padding:0!important}
 @media(max-width:600px){#page-overview .smart-focus-item{gap:6px!important;padding:6px 8px!important}#page-overview .smart-focus-title{font-size:11px!important}}
+
+/* Shorter task rows and collapsible completed-task archive */
+#page-overview .smart-focus-list{gap:5px!important}
+#page-overview .smart-focus-item{gap:7px!important;padding:3px 8px!important;min-height:0!important;height:auto!important;align-items:center!important}
+#page-overview .smart-focus-item>input[type="checkbox"]{width:14px!important;height:14px!important;min-width:14px!important;margin:0!important}
+#page-overview .smart-focus-task-copy{flex:1 1 auto!important;min-width:0!important}
+#page-overview .smart-focus-title{font-size:11px!important;line-height:1.2!important;min-height:0!important}
+#page-overview .smart-focus-actions{gap:3px!important}
+#page-overview .smart-focus-open,#page-overview .smart-pin-button{width:22px!important;height:22px!important;min-width:22px!important;font-size:12px!important;border-radius:7px!important}
+#page-overview .smart-focus-item.smart-focus-completed{opacity:.72;background:rgba(242,235,229,.48)!important}
+#page-overview .smart-focus-completed .smart-focus-title{text-decoration:line-through!important;color:var(--muted)!important}
+#page-overview .smart-focus-archive{margin-top:7px;padding-top:6px;border-top:1px solid var(--line);font-size:10px;color:var(--muted)}
+#page-overview .smart-focus-archive>summary{cursor:pointer;list-style:none;font-size:10px;padding:3px 2px}
+#page-overview .smart-focus-archive>summary::-webkit-details-marker{display:none}
+#page-overview .smart-focus-archive>summary::before{content:"＋";display:inline-block;width:15px;color:#a8847b}
+#page-overview .smart-focus-archive[open]>summary::before{content:"−"}
+#page-overview .smart-focus-archive-list{display:flex;flex-direction:column;gap:4px;padding-top:5px}
+#page-overview .smart-focus-archive .smart-focus-item{border-style:dashed!important}
