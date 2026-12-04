@@ -85,6 +85,8 @@ try {
   await page.locator('#lifeNavigatorDialog[open]').waitFor({ state: 'visible' });
   await page.locator('#lifeNavigator').waitFor({ state: 'visible' });
   if (await page.locator('#lifeNavigatorQuadrants .life-nav-quadrant').count() !== 4) throw new Error('Life Navigator must render four priority quadrants');
+  await page.locator('#lifeNavigatorScoreChartSvg').waitFor({state:'attached'});
+  if(await page.locator('#lifeNavigatorScoreChartSvg rect').count()!==8)throw new Error('Life Navigator score chart must render one bar for each of the eight spheres');
   await page.locator('#lifeNavigator .life-navigator-section').first().locator('summary').click();
   await page.locator('[data-nav-question="0"]').click();
   await page.locator('#lifeNavigatorAnswer').waitFor({ state: 'visible' });
@@ -202,6 +204,8 @@ try {
   await page.locator('#lifeNavigatorAnswerForm button[type="submit"]').click();
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}').lifeNavigator?.history?.length===1);
   if((await page.locator('#lifeNavigatorHistoryCount').textContent()).trim()!=='· 1')throw new Error('Matrix answer history must show the saved entry count');
+   const firstHistoryYear=await page.locator('#lifeNavigatorHistory .life-nav-history-year h4').first().textContent();
+   if(firstHistoryYear!==String(new Date().getFullYear()))throw new Error('Current year must appear first in matrix answer history');
   await page.locator('#lifeNavigator [data-nav-quadrant="important-urgent"]').click();
   await page.waitForFunction(()=>document.querySelector('#lifeNavigator [data-nav-quadrant="important-urgent"]')?.getAttribute('aria-expanded')==='true');
   await page.locator('#lifeNavigator [data-nav-quadrant="important-not-urgent"]').click();
