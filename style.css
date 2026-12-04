@@ -2842,3 +2842,15 @@ main>.content>.page:not(#page-overview){display:none!important}
 #page-overview>#lifeNavigator{grid-column:1/-1!important;grid-row:3!important;margin:0!important}
 @media(max-width:1050px){#page-overview.page.active{grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:start!important}#page-overview>#smartFocusBlock{grid-column:1!important;grid-row:1!important}#page-overview>.overview-week-card{grid-column:2!important;grid-row:1!important}#page-overview>.dashboard-summary-grid{grid-column:1/-1!important;grid-row:2!important}#page-overview>#lifeNavigator{grid-column:1/-1!important;grid-row:3!important}}
 @media(max-width:720px){#page-overview.page.active{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}#page-overview>#smartFocusBlock,#page-overview>.overview-week-card,#page-overview>.dashboard-summary-grid,#page-overview>#lifeNavigator{grid-column:1!important;grid-row:auto!important}}
+
+
+/* Focus day: personal-focus editor stays collapsed until requested */
+.smart-focus-title-row{display:flex;align-items:center;gap:8px;min-width:0}
+.smart-focus-title-row h2{margin:0;flex:0 1 auto}
+.smart-focus-add{display:inline-flex;align-items:center;justify-content:center;width:27px;height:27px;flex:0 0 27px;border:1px solid var(--line,#e6d9cd);border-radius:50%;background:transparent;color:var(--text,#6b5147);font:inherit;font-size:20px;line-height:1;cursor:pointer;padding:0;transition:background .15s,transform .15s}
+.smart-focus-add:hover{background:rgba(201,169,97,.14);transform:scale(1.04)}
+.focus-day-manual-area{margin-top:8px;padding-top:0;border-top:0}
+.focus-day-manual-area[open]{padding-top:10px;border-top:1px solid var(--line,#e6d9cd)}
+.focus-day-manual-area>.focus-day-subtitle{display:block;cursor:pointer;margin:0 0 8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.focus-day-manual-area>.focus-day-subtitle::marker{color:var(--muted,#9b8a80)}
+.focus-day-manual-area:not([open])>.focus-day-subtitle{margin-bottom:0}
