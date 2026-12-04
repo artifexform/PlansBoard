@@ -1325,7 +1325,7 @@ function renderSmartFocus(){
    if(!text)return '';
    return '<div class="smart-focus-implementation-step"><label><input type="checkbox" data-smart-step-done-ref="'+ref+'" data-smart-step-index="'+stepIndex+'" '+(item.done?'checked':'')+'><span class="'+(item.done?'is-done':'')+'">'+esc(text)+'</span></label><button type="button" data-smart-step-remove-ref="'+ref+'" data-smart-step-index="'+stepIndex+'" aria-label="Удалить шаг">×</button></div>';
   }).join('');
-  return '<article class="smart-focus-item'+urgentClass+pinClass+(archived?' smart-focus-completed':'')+'" data-task-ref="'+ref+'"><input type="checkbox" data-smart-done-ref="'+ref+'" '+(archived?'checked':'')+' aria-label="'+(archived?'Вернуть задачу в активные':'Отметить выполненной')+'"><div class="smart-focus-task-copy"><button type="button" class="smart-focus-title" data-smart-open-task-ref="'+ref+'">'+esc(row.title)+'</button><div class="smart-focus-detail" id="smartFocusDetail-'+token+'" hidden><p>'+details.map(value=>esc(value)).join('<br>')+'</p><small>'+esc(due+' · '+priority)+'</small><section class="smart-focus-detail-section"><b>Связанные события</b><div class="smart-focus-related-events">'+eventMarkup+'</div></section><section class="smart-focus-detail-section"><b>Шаги по реализации</b><div class="smart-focus-implementation-list">'+(stepsMarkup||'<p class="smart-focus-empty-note">Добавь первый шаг, чтобы разбить задачу на действия.</p>')+'</div><form class="smart-focus-step-form" data-smart-step-form-ref="'+ref+'"><input type="text" data-smart-step-input placeholder="Добавить шаг…" aria-label="Добавить шаг по реализации"><button type="submit">＋</button></form></section></div></div>'+(archived?'':'<div class="smart-focus-actions"><button type="button" class="smart-focus-open" data-smart-open-ref="'+ref+'" aria-label="Редактировать задачу" title="Редактировать">✎</button></div>')+'</article>';
+  return '<article class="smart-focus-item'+urgentClass+pinClass+(archived?' smart-focus-completed':'')+'" data-task-ref="'+ref+'"><input type="checkbox" data-smart-done-ref="'+ref+'" '+(archived?'checked':'')+' aria-label="'+(archived?'Вернуть задачу в активные':'Отметить выполненной')+'"><div class="smart-focus-task-copy"><button type="button" class="smart-focus-title" data-smart-open-task-ref="'+ref+'">'+esc(row.title)+'</button><div class="smart-focus-detail" id="smartFocusDetail-'+token+'" hidden><p>'+details.map(value=>esc(value)).join('<br>')+'</p><small>'+esc(due+' · '+priority)+'</small><section class="smart-focus-detail-section"><b>Связанные события</b><div class="smart-focus-related-events">'+eventMarkup+'</div></section><section class="smart-focus-detail-section"><b>Шаги по реализации</b><div class="smart-focus-implementation-list">'+(stepsMarkup||'<p class="smart-focus-empty-note">Добавь первый шаг, чтобы разбить задачу на действия.</p>')+'</div><form class="smart-focus-step-form" data-smart-step-form-ref="'+ref+'"><input type="text" data-smart-step-input placeholder="Добавить шаг…" aria-label="Добавить шаг по реализации"><button type="submit">＋</button></form></section></div></div>'++'</article>';
  };
  const renderTaskList=(target,prefix='')=>{
   if(!target)return;
@@ -1338,8 +1338,12 @@ function renderSmartFocus(){
    else row.task.done=el.checked;
    save();renderSmartFocus();renderTasks();
   }));
-  target.querySelectorAll('[data-smart-open-ref]').forEach(el=>el.addEventListener('click',()=>openTaskByRef(el.dataset.smartOpenRef)));
+
   target.querySelectorAll('[data-smart-open-task-ref]').forEach(button=>button.addEventListener('click',()=>openTaskByRef(button.dataset.smartOpenTaskRef)));
+  target.querySelectorAll('.smart-focus-item').forEach(row=>row.addEventListener('click',event=>{
+   if(event.target.closest('input,button,select,textarea,a,[data-smart-step-form-ref]'))return;
+   const ref=row.dataset.taskRef;if(ref)openTaskByRef(ref);
+  }));
   const getStepRow=ref=>collectTaskHubItems({includeArchived:true}).find(item=>item.taskRef===ref);
   const getStepStore=row=>{
    if(!row)return null;
@@ -1532,13 +1536,13 @@ function renderWeekAgenda(){
  host.innerHTML=rows.map(row=>{
   const label=row.dayOffset===0?'Сегодня':row.dayOffset===1?'Завтра':row.date.toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short'}),relation=taskRelationLabel(row.event);
   const detail=String(row.event.detail||row.event.description||row.event.notes||'').trim(),location=String(row.event.location||'').trim();
-  return '<article class="overview-week-item" data-week-event="'+row.index+'"><div class="overview-week-date"><b>'+esc(label)+'</b><small>'+esc(row.time)+'</small></div><div class="overview-week-copy"><button type="button" class="overview-week-title" data-week-event-toggle="'+row.index+'" aria-expanded="false">'+esc(row.event.title||'Событие')+'</button><div class="overview-week-event-details" data-week-event-details="'+row.index+'" hidden>'+(detail?'<p>'+esc(detail)+'</p>':'<p>Подробности события не добавлены.</p>')+(location?'<small>Место: '+esc(location)+'</small>':'')+(relation?'<small class="overview-week-link">Связано: '+esc(relation)+'</small>':'')+'</div></div><button type="button" class="overview-week-edit" data-week-event-edit="'+row.index+'" aria-label="Редактировать событие" title="Редактировать событие">✎</button></article>';
+  return '<article class="overview-week-item" data-week-event="'+row.index+'" role="button" tabindex="0" aria-label="Изменить событие: '+esc(row.event.title||'Событие')+'"><div class="overview-week-date"><b>'+esc(label)+'</b><small>'+esc(row.time)+'</small></div><div class="overview-week-copy"><span class="overview-week-title">'+esc(row.event.title||'Событие')+'</span><div class="overview-week-event-details">'+(detail?'<p>'+esc(detail)+'</p>':'')+(location?'<small>Место: '+esc(location)+'</small>':'')+(relation?'<small class="overview-week-link">Связано: '+esc(relation)+'</small>':'')+'</div></div></article>';
  }).join('');
- host.querySelectorAll('[data-week-event-toggle]').forEach(button=>button.addEventListener('click',()=>{
-  const details=host.querySelector('[data-week-event-details="'+button.dataset.weekEventToggle+'"]');if(!details)return;
-  details.hidden=!details.hidden;button.setAttribute('aria-expanded',String(!details.hidden));button.closest('.overview-week-item')?.classList.toggle('expanded',!details.hidden);
- }));
- host.querySelectorAll('[data-week-event-edit]').forEach(button=>button.addEventListener('click',()=>openEventDetail(Number(button.dataset.weekEventEdit))));
+ host.querySelectorAll('.overview-week-item').forEach(row=>{
+  const edit=()=>openEventDetail(Number(row.dataset.weekEvent));
+  row.addEventListener('click',edit);
+  row.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();edit()}});
+ });
 }
 function renderDashboardSummary(){
  const now=new Date(),monthKey=localISODate(now).slice(0,7),yearKey=String(now.getFullYear());
