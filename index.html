@@ -129,7 +129,7 @@ if ('serviceWorker' in navigator) {
  </section>
  <dialog class="life-navigator-dialog" id="lifeNavigatorDialog" aria-labelledby="lifeNavigatorTitle">
   <section class="life-navigator card" id="lifeNavigator" aria-labelledby="lifeNavigatorTitle">
-   <div class="life-navigator-heading"><h3 id="lifeNavigatorTitle">Навигатор жизни</h3><button type="button" class="life-navigator-close" id="lifeNavigatorClose" aria-label="Закрыть навигатор">×</button></div>
+   <div class="life-navigator-heading"><h3 id="lifeNavigatorTitle">Матрица приоритетов</h3><button type="button" class="life-navigator-close" id="lifeNavigatorClose" aria-label="Закрыть навигатор">×</button></div>
    <div id="lifeNavigatorQuadrants" class="life-navigator-quadrants"></div>
    <details class="life-navigator-section"><summary>Разбор ситуации</summary><div id="lifeNavigatorQuestions" class="life-navigator-questions"></div><div id="lifeNavigatorAnswer" class="life-navigator-answer" hidden></div></details>
    <details class="life-navigator-section life-navigator-history"><summary>История ответов <span id="lifeNavigatorHistoryCount" class="muted small"></span></summary><div id="lifeNavigatorHistory"></div></details>
@@ -155,13 +155,13 @@ if ('serviceWorker' in navigator) {
   <div class="card-title"><div><div class="eyebrow">СОСТОЯНИЕ</div><h3>Колесо жизни и дневник</h3></div><button class="btn" type="button" data-goto="journal">Дневник ↗</button></div>
   <div class="dashboard-wheel-diary-content"><button class="dashboard-wheel-link" type="button" data-goto="map" data-map-tab-open="wheel" aria-label="Открыть колесо жизни"><svg id="dashboardLifeWheel" viewBox="0 0 560 560" role="img" aria-label="Колесо жизни"></svg></button><div class="dashboard-journal-preview" id="dashboardJournalPreview"><span class="muted small">Последняя запись появится здесь</span></div></div>
  </article>
- <article class="card dashboard-ideas-summary dashboard-priorities-summary">
-  <div class="card-title"><div><div class="eyebrow">НАВИГАТОР</div><h3>Матрица приоритетов</h3></div><button class="btn" type="button" data-goto="tasks">Все задачи ↗</button></div>
-  <div id="dashboardPriorityQuadrants" class="life-navigator-quadrants dashboard-priority-quadrants"></div>
- </article>
+ <article class="card dashboard-ideas-summary dashboard-activities-summary">
+   <div class="card-title"><div><div class="eyebrow">ИНТЕРЕСЫ · ПРОЕКТЫ</div><h3>Мои активности</h3></div><button class="btn" type="button" id="dashboardActivitiesOpen">Подробнее ↗</button></div>
+   <div id="dashboardActivityList" class="dashboard-activity-list"></div>
+  </article>
  <article class="card dashboard-life-navigator-summary">
   <button type="button" class="life-navigator-launch" id="lifeNavigatorOpen" aria-haspopup="dialog" aria-controls="lifeNavigatorDialog">
-   <span class="dashboard-life-nav-heading"><span><span class="eyebrow">ПЛАНИРОВАНИЕ</span><strong>Навигатор жизни</strong></span><span class="life-navigator-launch-arrow" aria-hidden="true">↗</span></span>
+   <span class="dashboard-life-nav-heading"><span><span class="eyebrow">ПЛАНИРОВАНИЕ</span><strong>Матрица приоритетов</strong></span><span class="life-navigator-launch-arrow" aria-hidden="true">↗</span></span>
    <span class="life-navigator-launch-grid" aria-hidden="true"><span>Важно и срочно</span><span>Важно, не срочно</span><span>Срочно, не важно</span><span>Не важно и не срочно</span></span>
    <span class="life-navigator-launch-hint">Нажми, чтобы открыть</span>
   </button>
