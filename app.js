@@ -3375,6 +3375,20 @@ document.getElementById('headerProfileOpenAbout')?.addEventListener('click',()=>
  headerProfileDialog?.close();goto('about');
 });
 
+// Header shortcuts: date opens the calendar, weather icon opens the Gismeteo forecast.
+document.getElementById('smartDateOpen')?.addEventListener('click',()=>goto('calendar'));
+const headerWeatherDialog=document.getElementById('headerWeatherDialog');
+const headerWeatherFrame=document.getElementById('headerWeatherFrame');
+document.getElementById('smartWeatherOpen')?.addEventListener('click',()=>{
+ if(!headerWeatherDialog)return;
+ if(headerWeatherFrame&&!headerWeatherFrame.src)headerWeatherFrame.src='https://www.gismeteo.ru/weather-vladivostok-4877/';
+ headerWeatherDialog.showModal();
+});
+document.querySelectorAll('[data-close-weather-dialog]').forEach(button=>button.addEventListener('click',()=>headerWeatherDialog?.close()));
+headerWeatherDialog?.addEventListener('click',event=>{
+ if(event.target===headerWeatherDialog)headerWeatherDialog.close();
+});
+
 const headerClockDialog=document.getElementById('headerClockDialog');
 const headerClockDetail=document.getElementById('headerClockDetail');
 const headerClockBoth=document.getElementById('headerClockBoth');
