@@ -3811,7 +3811,7 @@ ensureTurningPointEvents();renderTurningPointCards();
   if(!rect.width||!rect.height||!field.isConnected){button.style.display='none';return}
   button.style.display='inline-flex';
   button.style.left=Math.max(4,Math.min(window.innerWidth-34,rect.right-34))+'px';
-  button.style.top=Math.max(4,Math.min(window.innerHeight-34,rect.top+(rect.height-30)/2))+'px';
+  button.style.top=Math.max(4,Math.min(window.innerHeight-34,(field.tagName==='TEXTAREA'||field.isContentEditable?rect.top+8:rect.top+(rect.height-30)/2)))+'px';
  }
  function positionAll(){document.querySelectorAll('.life-space-voice-mic').forEach(button=>{const field=button._voiceField;if(field)placeButton(field,button)})}
  function insertText(field,text){
