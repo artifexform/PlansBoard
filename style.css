@@ -3494,3 +3494,5 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
  .finance-month-buttons .finance-choice-btn{width:100%;padding:8px 4px;font-size:12px}
  .finance-currency-buttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+
+#financeCurrencyButtons{display:flex;flex-wrap:wrap;gap:6px}
