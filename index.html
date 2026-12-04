@@ -4,11 +4,11 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8f3ed">
 <title>MILANA · LIFE SPACE</title>
-<link rel="stylesheet" href="style.css?v=finance-operation-dialog-v1-20261204">
+<link rel="stylesheet" href="style.css?v=finance-annual-expand-table-v1-20261204">
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=finance-operation-dialog-v1-20261204')
+    navigator.serviceWorker.register('./sw.js?v=finance-annual-expand-table-v1-20261204')
       .then(registration => registration.update())
       .catch(() => {});
   });
@@ -335,23 +335,15 @@ if ('serviceWorker' in navigator) {
    </form>
   </div>
  </dialog>
-  <div class="card">
-   <div class="card-title"><h3>Итог выбранного месяца</h3><span class="pill" id="financePeriodLabel">Ноябрь 2026</span></div>
-   <div class="metric-row"><span>Доходы</span><b id="monthIncome">0 ₽</b></div>
-   <div class="metric-row"><span>Расходы</span><b id="monthExpense">0 ₽</b></div>
-   <div class="metric-row"><span>Разница за месяц</span><b id="monthNet">0 ₽</b></div>
-   <div class="progress" style="margin:14px 0 8px"><i id="financeExpenseBar" style="width:0%"></i></div>
-   <p class="muted small" id="financeMonthHint">Суммы за 2026 перенесены из Excel; новые операции добавляются поверх этих данных.</p>
-   <div class="divider" style="height:1px;background:var(--line);margin:16px 0"></div>
-   <h3 style="font-size:15px">Расходы по категориям</h3><div id="financeCategoryTotals" class="finance-category-totals"></div>
-   <div class="divider" style="height:1px;background:var(--line);margin:16px 0"></div>
-   <h3 style="font-size:15px">Доходы по категориям</h3><div id="financeIncomeCategoryTotals" class="finance-category-totals"></div>
+  <div class="card panel finance-annual-overview-card">
+   <div class="card-title"><h3>Финансы по годам</h3><button class="btn" type="button" id="financeHistoryImportBtn">Импортировать историю</button><input id="financeHistoryImportFile" type="file" accept=".json,application/json" hidden></div>
+   <p class="muted small">Годовая сводка: доходы, расходы и остаток. Нажми на строку года, чтобы раскрыть подробную помесячную таблицу из исходного учёта.</p>
+   <div id="financeHistory" class="finance-year-list"><div class="muted finance-source-empty">История ещё не загружена в этот браузер.</div></div>
+   <div class="finance-hidden-runtime" hidden>
+    <span id="financePeriodLabel">Ноябрь 2026</span><span id="monthIncome">0 ₽</span><span id="monthExpense">0 ₽</span><span id="monthNet">0 ₽</span><i id="financeExpenseBar"></i><span id="financeMonthHint"></span>
+    <div id="financeCategoryTotals" class="finance-category-totals"></div><div id="financeIncomeCategoryTotals" class="finance-category-totals"></div>
+   </div>
   </div>
- </div>
- <div class="card panel finance-year-history-panel">
-  <div class="card-title"><h3>История финансов по годам</h3><button class="btn" type="button" id="financeHistoryImportBtn">Импортировать историю</button><input id="financeHistoryImportFile" type="file" accept=".json,application/json" hidden></div>
-  <p class="muted small">Каждый год раскрывается отдельно. Таблица повторяет исходный учёт; нажми на категорию в первом столбце, чтобы открыть комментарии и уточнения.</p>
-  <div id="financeHistory" class="finance-year-list"><div class="muted finance-source-empty">История ещё не загружена в этот браузер.</div></div>
  </div>
  <details class="card panel finance-month-operations">
   <summary class="finance-month-operations-summary"><span>Операции за выбранный месяц</span><span class="small muted" id="financeOperationCount">0 записей</span></summary>
@@ -597,5 +589,5 @@ if ('serviceWorker' in navigator) {
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="app.js?v=finance-operation-dialog-v1-20261204" defer></script>
+<script src="app.js?v=finance-annual-expand-table-v1-20261204" defer></script>
 </body></html>
