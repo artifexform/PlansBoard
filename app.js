@@ -1154,19 +1154,19 @@ document.getElementById('dailyContextOpen')?.addEventListener('click',event=>{
  if(!dialog)return;
  if(typeof dialog.showModal==='function'&&!dialog.open)dialog.showModal();
  else dialog.setAttribute('open','');
- const anchor=event.currentTarget.getBoundingClientRect();
- const width=Math.min(760,window.innerWidth-28);
- const left=Math.max(14,Math.min(anchor.left,window.innerWidth-width-14));
- dialog.style.width=width+'px';
- dialog.style.left=left+'px';
- dialog.style.top='14px';
- requestAnimationFrame(()=>{
+ const placeDialog=()=>{
+  const anchor=document.getElementById('dailyContextOpen')?.getBoundingClientRect();
+  if(!anchor)return;
+  const width=Math.min(760,window.innerWidth-28);
+  const left=Math.max(14,Math.min(anchor.left,window.innerWidth-width-14));
+  dialog.style.width=width+'px';dialog.style.left=left+'px';dialog.style.top='14px';
   const height=dialog.getBoundingClientRect().height;
   let top=anchor.bottom+8;
   if(top+height>window.innerHeight-14)top=Math.max(14,anchor.top-height-8);
-  dialog.style.top=Math.min(top,window.innerHeight-height-14)+'px';
- });
- renderDailyContext();
+  dialog.style.top=Math.max(14,Math.min(top,window.innerHeight-height-14))+'px';
+ };
+ placeDialog();
+ renderDailyContext().then(()=>requestAnimationFrame(placeDialog));
 });
 document.getElementById('dailyContextClose')?.addEventListener('click',()=>{
  const dialog=document.getElementById('dailyContextDialog');
