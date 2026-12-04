@@ -1251,7 +1251,8 @@ function initLifeDragSort(container,selector,keyOf,onOrder){
   });
  });
 }
-if(!window.__overviewTaskPlusBound){window.__overviewTaskPlusBound=true;document.addEventListener('click',event=>{const button=event.target.closest('[data-open-task-create]');if(!button)return;goto('tasks');requestAnimationFrame(()=>{const input=document.getElementById('taskHubInput');input?.focus();input?.scrollIntoView({behavior:'smooth',block:'center'});});});}
+if(!window.__overviewAllTasksBound){window.__overviewAllTasksBound=true;document.addEventListener('click',event=>{if(!event.target.closest('[data-open-all-tasks]'))return;taskHubSelectedRef='';taskHubFilter='active';goto('tasks');renderTasks();});}
+if(!window.__overviewTaskPlusBound){window.__overviewTaskPlusBound=true;document.addEventListener('click',event=>{const button=event.target.closest('[data-open-task-create]');if(!button)return;taskHubSelectedRef='';taskHubFilter='active';goto('tasks');renderTasks();requestAnimationFrame(()=>{const input=document.getElementById('taskHubInput');input?.focus();input?.scrollIntoView({behavior:'smooth',block:'center'});});});}
 if(!window.__focusPlusBound){window.__focusPlusBound=true;document.addEventListener('click',event=>{const button=event.target.closest('#operationalFocusAdd');if(!button)return;const details=document.getElementById('focusDayManualDetails');if(details)details.open=true;state.operationalDashboard ||= {foci:[]};if(!Array.isArray(state.operationalDashboard.foci))state.operationalDashboard.foci=[];state.operationalDashboard.foci.push('');save();renderOperationalFoci();document.querySelector('#operationalFociList [data-operational-focus="'+(state.operationalDashboard.foci.length-1)+'"]')?.focus();});}
 function renderOperationalFoci(){
  const host=document.getElementById('operationalFociList');if(!host)return;
@@ -3177,7 +3178,7 @@ function renderTasks(){
   return !search||(row.title+' '+row.context).toLocaleLowerCase('ru').includes(search);
  });
  const summary=document.getElementById('taskHubSummary');
- if(summary)summary.textContent=active.length+' активных · '+done.length+' выполнено';
+ if(summary){if(taskHubSelectedRef){const selected=all.find(row=>row.taskRef===taskHubSelectedRef);summary.innerHTML='<span>Открыта одна задача: '+esc(selected?.title||'Задача')+'</span> <button type="button" class="task-hub-show-all" data-task-show-all>Показать все задачи</button>'}else summary.textContent=active.length+' активных · '+done.length+' выполнено'}
  document.querySelectorAll('[data-task-filter]').forEach(button=>{
   const selected=button.dataset.taskFilter===taskHubFilter;
   button.classList.toggle('active',selected);
@@ -3243,6 +3244,7 @@ document.getElementById('taskHubList')?.addEventListener('change',event=>{
  }
  if(save()){renderTasks();renderSmartFocus();renderMap();renderProjects()}
 });
+document.getElementById('taskHubSummary')?.addEventListener('click',event=>{if(!event.target.closest('[data-task-show-all]'))return;taskHubSelectedRef='';taskHubFilter='active';renderTasks()});
 document.getElementById('taskHubList')?.addEventListener('click',event=>{
  const detailToggle=event.target.closest('[data-task-detail-toggle]');if(detailToggle){const row=detailToggle.closest('.task-hub-row'),detail=row?.querySelector('.task-hub-detail');if(detail){detail.hidden=!detail.hidden;detailToggle.setAttribute('aria-expanded',String(!detail.hidden));row.classList.toggle('is-expanded',!detail.hidden)}return}
  const remove=event.target.closest('[data-task-delete]');
