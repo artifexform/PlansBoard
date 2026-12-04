@@ -4,11 +4,11 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8f3ed">
 <title>MILANA · LIFE SPACE</title>
-<link rel="stylesheet" href="style.css?v=life-20261204-threecards">
+<link rel="stylesheet" href="style.css?v=life-20261204-moonpopup">
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=life-20261204-threecards')
+    navigator.serviceWorker.register('./sw.js?v=life-20261204-moonpopup')
       .then(registration => registration.update())
       .catch(() => {});
   });
@@ -36,7 +36,7 @@ if ('serviceWorker' in navigator) {
 <header class="topbar"><button class="header-profile" id="headerProfileBtn" type="button" aria-haspopup="dialog" aria-controls="sectionModal" aria-label="Открыть профиль"><img src="images/about.png" alt=""><span><b>MILANA · LIFE SPACE</b><small>МОЙ НАВИГАТОР ЖИЗНИ</small></span></button><div class="crumb" id="crumb">ЛИЧНОЕ ПРОСТРАНСТВО / ОБЗОР</div><div class="smart-top-bar compact-day-context header-day-context" aria-label="Контекст дня">
   <div class="smart-date-block"><div class="eyebrow">СЕГОДНЯ</div><time id="smartTodayDate">Загружаем дату…</time></div>
   <div class="smart-weather-block"><span id="smartWeatherIcon" aria-hidden="true">☁️</span><div><b id="smartWeatherTemp">Погода загружается</b><small id="smartWeatherPressure">Город не выбран</small></div></div>
-  <div class="smart-moon-block"><span id="smartMoonIcon" aria-hidden="true">🌙</span><div><b id="smartMoonPhase">Фаза Луны</b><small>Фаза Луны</small></div></div>
+  <button type="button" class="smart-moon-block smart-moon-trigger" id="dailyContextOpen" aria-haspopup="dialog" aria-controls="dailyContextDialog" aria-label="Открыть рекомендации на сегодня"><span id="smartMoonIcon" aria-hidden="true">🌙</span><span class="smart-moon-trigger-copy"><b id="smartMoonPhase">Фаза Луны</b><small>Что учесть сегодня</small></span></button>
   <div class="header-clock-pair" aria-label="Местное время"><button type="button" class="header-clock-btn" data-header-clock="Asia/Vladivostok" aria-label="Подробности времени Владивостока"><span>ВЛД</span><time id="headerClockVladivostok">--:--</time></button><button type="button" class="header-clock-btn" data-header-clock="Europe/Moscow" aria-label="Подробности времени Москвы"><span>МСК</span><time id="headerClockMoscow">--:--</time></button></div>
  </div><div class="top-actions"><button class="btn" type="button" id="headerNotesBtn" aria-haspopup="dialog" aria-controls="headerNotesDialog">Заметки</button><button class="btn" type="button" id="headerExpenseBtn" aria-haspopup="dialog" aria-controls="headerExpenseDialog">Расходы</button><a class="btn primary" id="relationshipSupportLink" href="https://artifexform.github.io/oporaform/#home" target="_blank" rel="noopener noreferrer" aria-label="Открыть сайт Опора отношений">Опора отношений</a><button class="btn legacy-data-action" id="exportBtn"><img class="ui-action-icon" src="images/05_export.png" alt="">Экспорт данных</button><button class="btn legacy-data-action" id="importBtn"><img class="ui-action-icon" src="images/08_import.png" alt="">Импорт</button></div></header>
 <dialog class="header-quick-dialog" id="headerNotesDialog" aria-labelledby="headerNotesTitle">
@@ -97,11 +97,13 @@ if ('serviceWorker' in navigator) {
    <button class="btn" type="button" data-goto="tasks">Открыть задачи →</button>
   </div>
  </section>
+ <dialog class="daily-context-dialog" id="dailyContextDialog" aria-labelledby="dailyContextTitle">
  <section class="card daily-context-card" aria-labelledby="dailyContextTitle">
-  <div class="card-title"><div><div class="eyebrow">ПОГОДА И ЛИЧНЫЕ ОРИЕНТИРЫ</div><h3 id="dailyContextTitle">Что учесть сегодня</h3></div><span class="muted small">Факты, не предсказания</span></div>
+  <div class="card-title"><div><div class="eyebrow">ПОГОДА И ЛИЧНЫЕ ОРИЕНТИРЫ</div><h3 id="dailyContextTitle">Что учесть сегодня</h3><span class="muted small" id="dailyContextDate">Обновляется ежедневно</span></div><div class="daily-context-dialog-head-actions"><span class="muted small">Факты, не предсказания</span><button type="button" class="daily-context-close" id="dailyContextClose" aria-label="Закрыть рекомендации">×</button></div></div>
   <div id="dailyContextSignals" class="daily-context-signals" aria-live="polite"><div class="daily-context-signal neutral"><div class="daily-context-signal-content"><b>Проверяем погодные данные</b><div class="muted">Рекомендации появятся после загрузки актуальных значений.</div></div></div></div>
   <div id="dailyContextAstroContent" class="daily-context-astro-content" aria-live="polite"></div>
  </section>
+</dialog>
  <section class="card overview-week-card" aria-labelledby="overviewWeekTitle">
   <div class="card-title"><div><div class="eyebrow">ПЛАНЫ И ВСТРЕЧИ</div><h3 id="overviewWeekTitle">Ближайшие события</h3></div><button class="btn" type="button" data-goto="calendar">Открыть календарь →</button></div>
   <div id="overviewWeekList" class="overview-week-list" aria-live="polite"></div>
@@ -538,5 +540,5 @@ if ('serviceWorker' in navigator) {
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="app.js?v=life-20261204-threecards" defer></script>
+<script src="app.js?v=life-20261204-moonpopup" defer></script>
 </body></html>
