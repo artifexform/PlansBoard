@@ -3271,3 +3271,33 @@ main>.content>.page:not(#page-overview){display:none!important}
 #page-overview .operational-focus-row button{flex:0 0 24px!important;width:24px!important;height:24px!important}
 #page-overview .smart-focus-list::-webkit-scrollbar,#page-overview .overview-week-list::-webkit-scrollbar,#page-overview .focus-day-manual-host::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 @media(max-width:720px){#page-overview>#smartFocusBlock,#page-overview>.operational-foci-card,#page-overview>.overview-week-card{height:400px!important;min-height:400px!important;max-height:400px!important;overflow:hidden!important}#page-overview>#smartFocusBlock .smart-focus-list,#page-overview>.operational-foci-card .focus-day-task-list,#page-overview>.overview-week-card .overview-week-list{overflow-y:auto!important;max-height:none!important}}
+
+
+/* Dashboard: identical compact rows; use all available card space before scrolling */
+#page-overview>#smartFocusBlock,#page-overview>.operational-foci-card,#page-overview>.overview-week-card{height:400px!important;min-height:400px!important;max-height:400px!important;display:flex!important;flex-direction:column!important;box-sizing:border-box!important;overflow:hidden!important}
+#page-overview>#smartFocusBlock .smart-focus-list,
+#page-overview>.operational-foci-card .focus-day-task-list,
+#page-overview>.overview-week-card .overview-week-list,
+#page-overview>.operational-foci-card .focus-day-manual-host{min-height:0!important;max-height:none!important;height:auto!important;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:none!important;overscroll-behavior:contain!important}
+#page-overview>#smartFocusBlock .smart-focus-list{flex:1 1 auto!important;gap:6px!important}
+#page-overview>.operational-foci-card .focus-day-task-list{flex:1 1 50%!important;max-height:none!important;height:auto!important;margin:0 0 6px!important;gap:6px!important}
+#page-overview>.operational-foci-card .focus-day-manual-host{flex:1 1 50%!important;overflow-y:auto!important;overflow-x:hidden!important}
+#page-overview>.operational-foci-card .focus-day-manual-host .focus-day-manual-list{display:flex!important;flex-direction:column!important;gap:6px!important}
+#page-overview>.overview-week-card .overview-week-list{flex:1 1 auto!important;display:flex!important;flex-direction:column!important;gap:6px!important;align-content:stretch!important}
+#page-overview .smart-focus-item,
+#page-overview .overview-week-item,
+#page-overview .operational-focus-row{box-sizing:border-box!important;height:38px!important;min-height:38px!important;max-height:38px!important;padding:5px 9px!important;overflow:hidden!important;align-items:center!important}
+#page-overview .smart-focus-item .smart-focus-title,
+#page-overview .overview-week-title{font-size:11px!important;line-height:1.2!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#page-overview .operational-focus-row input{box-sizing:border-box!important;height:38px!important;min-height:38px!important;max-height:38px!important;padding:7px 10px!important;font-size:11px!important}
+#page-overview .smart-focus-list::-webkit-scrollbar,
+#page-overview .focus-day-task-list::-webkit-scrollbar,
+#page-overview .focus-day-manual-host::-webkit-scrollbar,
+#page-overview .overview-week-list::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+#page-overview .smart-focus-footer,
+#page-overview .smart-focus-more-action,
+#page-overview .focus-day-footer-action{display:none!important}
+#page-overview .smart-focus-heading .dashboard-head-action,
+#page-overview .operational-focus-heading-actions .dashboard-head-action{display:inline-flex!important;white-space:nowrap!important;align-self:flex-start!important}
+#page-overview .personal-focus-caption-with-add .section-add-btn{display:none!important}
+@media(max-width:720px){#page-overview>#smartFocusBlock,#page-overview>.operational-foci-card,#page-overview>.overview-week-card{height:400px!important;min-height:400px!important;max-height:400px!important}#page-overview>.operational-foci-card .focus-day-task-list,#page-overview>.operational-foci-card .focus-day-manual-host{flex:1 1 50%!important;min-height:0!important}}
