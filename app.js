@@ -514,6 +514,27 @@ requestAnimationFrame(updateMobileHeaderCollapse);
 window.addEventListener('pagehide',()=>{try{save()}catch(error){console.error('LIFE SPACE final save failed',error)}persistView()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){try{save()}catch(error){console.error('LIFE SPACE background save failed',error)}persistView()}});
 let sectionModalPage=null,sectionModalPlaceholder=null,sectionModalPortals=[],sectionModalScrollY=0;
+function portalFinanceHeaderControls(){
+ const page=sectionModalPage;
+ const actions=document.querySelector('.section-modal-header-actions');
+ if(!page||page.id!=='page-finance'||!actions)return;
+ const home=actions.querySelector('#sectionModalHome');
+ const pageHead=page.querySelector(':scope > .page-head');
+ const financeActions=pageHead?.querySelector(':scope > .form-row');
+ const controls=page.querySelector('#financeTopControls');
+ for(const node of [financeActions,controls]){
+  if(!node||node.parentElement===actions)continue;
+  const placeholder=document.createComment('finance header control placeholder');
+  node.parentNode.insertBefore(placeholder,node);
+  if(node===controls)node.classList.add('finance-header-portal');
+  if(node===financeActions){
+   node.classList.add('finance-header-actions-portal');
+   node.id='financeHeaderActionsPortal';
+  }
+  actions.insertBefore(node,home||null);
+  sectionModalPortals.push({node,placeholder});
+ }
+}
 function portalSectionModalOverlays(content){
  for(const id of ['modal','wishPlanModal']){
   const node=document.getElementById(id);
@@ -528,6 +549,11 @@ function restoreSectionModalPortals(){
  for(const item of [...sectionModalPortals].reverse()){
   if(item.placeholder.parentNode)item.placeholder.parentNode.insertBefore(item.node,item.placeholder);
   item.placeholder.remove();
+  if(item.node.id==='financeTopControls')item.node.classList.remove('finance-header-portal');
+  if(item.node.classList.contains('finance-header-actions-portal')){
+   item.node.classList.remove('finance-header-actions-portal');
+   item.node.removeAttribute('id');
+  }
  }
  sectionModalPortals=[];
 }
@@ -563,6 +589,7 @@ function openSectionModal(p,target){
  target.parentNode.insertBefore(sectionModalPlaceholder,target);
  target.classList.add('section-modal-page');
  content.appendChild(target);
+ if(p==='finance')portalFinanceHeaderControls();
  portalSectionModalOverlays(content);
  const labels={map:'Цели и колесо жизни',inner:'Внутренняя опора',projects:'Проекты',tasks:'Задачи',calendar:'Календарь',finance:'Финансы',notes:'Идеи и заметки',wishes:'Желания',journal:'Дневник',stats:'Статистика',archive:'Архив',about:'Обо мне',relationships:'Отношения',health:'Состояние',genealogy:'Родословная'};
  title.textContent=labels[p]||'Раздел';

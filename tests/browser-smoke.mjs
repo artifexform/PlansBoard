@@ -38,6 +38,14 @@ try {
   // Finance controls are button-based and keep the existing selects in sync.
   await page.evaluate(() => window.goto('finance'));
   await page.locator('#financeTopControls').waitFor({ state: 'visible' });
+  await page.locator('#sectionModalHome').waitFor({ state: 'visible' });
+  const financeHeaderLayout=await page.evaluate(()=>{
+    const ids=['#sectionModalHome','#sectionModalClose','#financeHeaderActionsPortal button','#financeTopControls button'];
+    const elements=ids.flatMap(selector=>[...document.querySelectorAll(selector)]).filter(el=>el.offsetParent!==null);
+    const rects=elements.map(el=>{const r=el.getBoundingClientRect();return {top:Math.round(r.top),height:Math.round(r.height),text:el.textContent.trim()}});
+    return {controlsInHeader:document.querySelector('#financeTopControls')?.parentElement?.classList.contains('section-modal-header-actions'),actionsInHeader:document.querySelector('#financeHeaderActionsPortal')?.parentElement?.classList.contains('section-modal-header-actions'),rects};
+  });
+  if(!financeHeaderLayout.controlsInHeader||!financeHeaderLayout.actionsInHeader||financeHeaderLayout.rects.some(r=>r.height!==34)||new Set(financeHeaderLayout.rects.map(r=>r.top)).size!==1)throw new Error('Finance controls, finance actions, Home and Close must be one row with equal button heights: '+JSON.stringify(financeHeaderLayout));
   await page.locator('#financeCurrencyButtons [data-finance-dropdown-trigger="currency"]').click();
   await page.locator('#financeCurrencyButtons [data-finance-control="currency"][data-value="USD"]').click();
   await page.locator('#financeYearButtons [data-finance-dropdown-trigger="year"]').click();
