@@ -3665,6 +3665,16 @@ function activityStorage(id){
  item.links=Array.isArray(item.links)?item.links:[];
  return item;
 }
+function renderDashboardActivityList(){
+ const host=document.getElementById('dashboardActivityList');if(!host)return;
+ host.innerHTML=LIFE_ACTIVITY_ITEMS.map(item=>'<button type="button" class="dashboard-activity-item" data-dashboard-activity="'+item.id+'"><span aria-hidden="true">'+item.icon+'</span><span>'+esc(item.title)+'</span><span aria-hidden="true">↗</span></button>').join('');
+}
+document.getElementById('dashboardActivitiesOpen')?.addEventListener('click',openActivityDialog);
+document.getElementById('dashboardActivityList')?.addEventListener('click',event=>{
+ const button=event.target.closest('[data-dashboard-activity]');if(!button)return;
+ const dialog=document.getElementById('headerActivityDialog');if(dialog&&!dialog.open)openActivityDialog();
+ openActivityDetail(button.dataset.dashboardActivity);
+});
 function renderActivityCards(){
  const host=document.getElementById('activityCardGrid');if(!host)return;
  host.innerHTML=LIFE_ACTIVITY_ITEMS.map(item=>'<button class="activity-tile" type="button" data-activity-open="'+item.id+'"><span class="activity-tile-icon" aria-hidden="true">'+item.icon+'</span><span class="activity-tile-title">'+esc(item.title)+'</span><span class="activity-tile-caption">'+esc(item.caption)+'</span></button>').join('');
@@ -3726,6 +3736,7 @@ document.getElementById('activityAddLinkForm')?.addEventListener('submit',event=
 });
 document.getElementById('headerActivityDialog')?.addEventListener('close',showActivityCards);
 renderActivityCards();
+renderDashboardActivityList();
 
 
 /* TURNING POINTS: saved event reflections */
