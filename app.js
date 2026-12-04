@@ -2060,7 +2060,7 @@ function renderLifeMapWheel(selected,targetId='lifeMapWheel'){
  const svg=document.getElementById(targetId);if(!svg)return;
  const cx=280,cy=280,R=174,areas=LIFE_AREAS.map(area=>({...area,score:Math.max(1,Math.min(10,Number(state.wheelScores?.[area.id]??5)))})),calculated=computedLifeScores(),angles=areas.map((_,i)=>-Math.PI/2+i*Math.PI/4),pt=(r,a)=>[cx+Math.cos(a)*r,cy+Math.sin(a)*r];
  let h='';
- if(targetId==='overviewLifeWheel'||targetId==='dashboardLifeWheel'){
+ if(targetId==='overviewLifeWheel'||targetId==='dashboardLifeWheel'||targetId==='lifeNavigatorScoreChartSvg'){
   const left=42,top=18,bottom=208,plotH=bottom-top,slot=62.5,barW=34;
   const labels=areas.map(area=>area.short.split(' '));
   for(let n=0;n<=10;n+=2){const y=bottom-plotH*n/10;h+=`<line x1="${left}" y1="${y}" x2="552" y2="${y}" stroke="#bba59c" stroke-opacity="${n===0?'.65':'.24'}" stroke-width="${n===0?1.3:1}" />`;h+=`<text x="30" y="${y+4}" text-anchor="end" font-size="12" fill="#a88b83">${n}</text>`;}
