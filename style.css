@@ -3580,3 +3580,10 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
 /* Anchor the finance close control to the title row instead of relying on sticky flow */
 .finance-operation-dialog-card>.card-title{display:block!important;position:relative!important;min-height:36px!important;padding-right:46px!important}
 #financeOperationDialogClose{position:absolute!important;top:0!important;right:0!important;margin:0!important;display:grid!important;place-items:center!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;z-index:10!important;flex:0 0 36px!important;min-width:36px!important;width:36px!important;height:36px!important}
+
+/* Center finance dialog explicitly and anchor its close action to the card */
+#financeOperationDialog{position:fixed!important;top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;margin:0!important}
+.finance-operation-dialog-card{position:relative!important}
+.finance-operation-dialog-card>.card-title{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;padding-right:46px!important;position:static!important;min-height:36px!important}
+.finance-operation-dialog-card>.card-title h3{margin:0!important;min-width:0}
+#financeOperationDialogClose{position:absolute!important;top:14px!important;right:14px!important;margin:0!important;display:grid!important;place-items:center!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;z-index:10000!important;flex:0 0 36px!important;min-width:36px!important;width:36px!important;height:36px!important}
