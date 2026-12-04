@@ -1167,6 +1167,11 @@ document.getElementById('lifeNavigatorOpen')?.addEventListener('click',()=>{
  else dialog.setAttribute('open','');
  renderLifeNavigator();
 });
+document.getElementById('lifeNavigatorTitle')?.addEventListener('click',()=>{
+ const sections=[...document.querySelectorAll('#lifeNavigator .life-navigator-section')];
+ const open=sections.some(section=>!section.open);
+ sections.forEach(section=>{section.open=open});
+});
 document.getElementById('lifeNavigatorClose')?.addEventListener('click',()=>{
  const dialog=document.getElementById('lifeNavigatorDialog');
  if(dialog?.open&&typeof dialog.close==='function')dialog.close();
@@ -1580,7 +1585,14 @@ function bindLifeNavigator(){
  if(!document.getElementById('lifeNavigator'))return;
  document.addEventListener('click',e=>{
   const q=e.target.closest('[data-nav-quadrant]');
-  if(q&&(q.closest('#lifeNavigator')||q.closest('.dashboard-priority-quadrants'))){lifeNavQuadrant=lifeNavQuadrant===q.dataset.navQuadrant?'':q.dataset.navQuadrant;renderLifeNavigator();return}
+  if(q&&q.closest('#dashboardPriorityQuadrants')){
+   lifeNavQuadrant=q.dataset.navQuadrant;
+   const dialog=document.getElementById('lifeNavigatorDialog');
+   if(dialog&&!dialog.open&&typeof dialog.showModal==='function')dialog.showModal();
+   else if(dialog&&!dialog.open)dialog.setAttribute('open','');
+   renderLifeNavigator();return;
+  }
+  if(q&&q.closest('#lifeNavigator')){lifeNavQuadrant=lifeNavQuadrant===q.dataset.navQuadrant?'':q.dataset.navQuadrant;renderLifeNavigator();return}
   const question=e.target.closest('[data-nav-question]');
   if(question&&question.closest('#lifeNavigator')){lifeNavQuestion=lifeNavQuestion===+question.dataset.navQuestion?-1:+question.dataset.navQuestion;renderLifeNavigator();return}
   const open=e.target.closest('[data-nav-open-task]');
@@ -2315,7 +2327,7 @@ function renderFinanceSourceHistory(){
  const host=document.getElementById('financeHistory');if(!host)return;
  const source=state.financeConfig?.sourceHistory;
  if(!source||!Array.isArray(source.years)||!Array.isArray(source.expense)||!Array.isArray(source.income)||!source.summary){
-  const yearly=state.financeConfig?.yearlyBalances||{},years=new Set([...Object.keys(yearly).filter(year=>/^\d{4}$/.test(year)),...(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&/^\d{4}-/.test(String(t.date||''))).map(t=>String(t.date).slice(0,4)),...(state.financeConfig?.legacy2026?['2026']:[]),String(document.getElementById('financeYear')?.value||new Date().getFullYear())]);
+  const yearly=state.financeConfig?.yearlyBalances||{},years=new Set([...Object.keys(yearly).filter(year=>/^\d{4}$/.test(year)),...(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&/^\d{4}-/.test(String(t.date||''))).map(t=>String(t.date).slice(0,4)),...(state.financeConfig?.legacy2026?['2026']:[]),String(new Date().getFullYear()),String(document.getElementById('financeYear')?.value||new Date().getFullYear())]);
   const ordered=[...years].sort((a,b)=>Number(b)-Number(a));
   const rows=ordered.map(year=>{
    const baseline=financeYearBaseline(year),items=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(year+'-')),income=baseline.income+items.filter(t=>t.type==='income'||t.kind==='Доход').reduce((sum,t)=>sum+rubValue(t),0),expense=baseline.expense+items.filter(t=>t.type!=='income'&&t.kind!=='Доход').reduce((sum,t)=>sum+rubValue(t),0),closing=baseline.openingBalance+income-expense;
@@ -2352,7 +2364,7 @@ function renderFinanceSourceHistory(){
   const contents=detail?monthlyTable(yearIndex,detail):annualTable(yearIndex,'Расходы',source.expense)+annualTable(yearIndex,'Доходы',source.income)+'<div class="finance-year-balance"><span>Остаток на начало года</span><b>'+financeSourceRub(opening)+'</b><span>Остаток на конец года</span><b>'+financeSourceRub(closing)+'</b></div>';
   return '<tr class="finance-annual-row" data-finance-annual-toggle tabindex="0" role="button" aria-expanded="false"><th scope="row"><span class="finance-year-label">'+esc(year)+'</span><span class="finance-year-chevron">›</span></th><td><div class="finance-year-flow"><span>Доходы <b>'+financeSourceRub(income)+'</b></span><span>Расходы <b>'+financeSourceRub(expense)+'</b></span></div></td><td><b>'+financeSourceRub(closing)+'</b></td></tr><tr class="finance-annual-detail" hidden><td colspan="3">'+contents+'</td></tr>';
  }).join('');
- const extraYears=new Set([...Object.keys(state.financeConfig?.yearlyBalances||{}),...(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&/^\d{4}-/.test(String(t.date||''))).map(t=>String(t.date).slice(0,4)),...(state.financeConfig?.legacy2026?['2026']:[])]);
+ const extraYears=new Set([...Object.keys(state.financeConfig?.yearlyBalances||{}),...(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&/^\d{4}-/.test(String(t.date||''))).map(t=>String(t.date).slice(0,4)),...(state.financeConfig?.legacy2026?['2026']:[]),String(new Date().getFullYear())]);
  const extras=[...extraYears].filter(year=>!years.map(String).includes(String(year))).sort((a,b)=>Number(b)-Number(a)).map(year=>{
   const baseline=financeYearBaseline(year),items=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(year+'-')),income=baseline.income+items.filter(t=>t.type==='income'||t.kind==='Доход').reduce((sum,t)=>sum+rubValue(t),0),expense=baseline.expense+items.filter(t=>t.type!=='income'&&t.kind!=='Доход').reduce((sum,t)=>sum+rubValue(t),0),closing=baseline.openingBalance+income-expense;
   return '<tr class="finance-annual-row" data-finance-annual-toggle tabindex="0" role="button" aria-expanded="false"><th scope="row"><span class="finance-year-label">'+esc(year)+'</span><span class="finance-year-chevron">›</span></th><td><div class="finance-year-flow"><span>Доходы <b>'+money(income)+'</b></span><span>Расходы <b>'+money(expense)+'</b></span></div></td><td><b>'+money(closing)+'</b></td></tr><tr class="finance-annual-detail" hidden><td colspan="3">'+renderAnnualDetail({year:Number(year)})+'</td></tr>';
