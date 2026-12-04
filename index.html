@@ -4,11 +4,11 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8f3ed">
 <title>MILANA · LIFE SPACE</title>
-<link rel="stylesheet" href="style.css?v=life-dashboard-matrix-chart-v8-20261204">
+<link rel="stylesheet" href="style.css?v=life-dashboard-matrix-chart-v9-20261204">
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=life-dashboard-matrix-chart-v8-20261204')
+    navigator.serviceWorker.register('./sw.js?v=life-dashboard-matrix-chart-v9-20261204')
       .then(registration => registration.update())
       .catch(() => {});
   });
@@ -325,8 +325,9 @@ if ('serviceWorker' in navigator) {
  </div>
  <div class="grid two-col finance-main-grid">
   <dialog id="financeOperationDialog" class="finance-operation-dialog" aria-labelledby="financeOperationDialogTitle">
+  <div class="finance-operation-dialog-close-row"><button class="finance-operation-dialog-close" type="button" id="financeOperationDialogClose" aria-label="Закрыть окно">×</button></div>
   <div class="card finance-operation-dialog-card">
-   <div class="card-title"><h3 id="financeOperationDialogTitle">Добавить операцию</h3><button class="finance-operation-dialog-close" type="button" id="financeOperationDialogClose" aria-label="Закрыть окно">×</button></div>
+   <div class="card-title"><h3 id="financeOperationDialogTitle">Добавить операцию</h3></div>
    <form id="financeForm">
     <div class="field"><label for="financeType">Тип операции</label><select id="financeType"><option value="expense">Расход</option><option value="income">Доход</option></select></div>
     <div class="field"><label for="financeCategory">Категория</label><select id="financeCategory"></select></div>
@@ -591,5 +592,5 @@ if ('serviceWorker' in navigator) {
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="app.js?v=life-dashboard-matrix-chart-v8-20261204" defer></script>
+<script src="app.js?v=life-dashboard-matrix-chart-v9-20261204" defer></script>
 </body></html>
