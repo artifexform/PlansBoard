@@ -2807,3 +2807,21 @@ main>.content>.page:not(#page-overview){display:none!important}
 .header-clock-btn>span{font-size:8px}.header-clock-btn time{font-size:10px}
 .top-actions{gap:6px}.top-actions>.btn{padding:9px 11px;white-space:nowrap}
 @media(max-width:760px){.header-clock-pair{height:38px}.header-clock-btn{height:18px;padding:1px 6px}.header-clock-btn time{font-size:9px}.top-actions>.btn{padding:8px 9px}}
+
+/* Header audit: equal-height controls and a scrollable tablet action row */
+.top-actions>.btn{height:34px;min-height:34px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;padding:0 10px;line-height:1.1}
+.header-clock-pair{height:34px!important;grid-template-rows:repeat(2,16px)!important;gap:2px!important;align-self:center!important}
+.header-clock-btn{height:16px!important;min-height:16px!important;box-sizing:border-box;padding:1px 7px!important;justify-content:space-between!important}
+@media (min-width:761px) and (max-width:1200px){
+ .topbar{height:auto!important;min-height:0!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important;padding:9px 14px!important;align-items:stretch!important}
+ .topbar .header-profile,.topbar .crumb{display:none!important}
+ .topbar .header-day-context{width:100%!important;min-width:0!important;flex:0 0 auto!important;order:0!important}
+ .topbar .top-actions{width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:auto!important;overflow-y:hidden!important;flex-wrap:nowrap!important;scrollbar-width:none!important;order:1!important;gap:6px!important}
+ .topbar .top-actions::-webkit-scrollbar{display:none!important}
+ .topbar .top-actions>.btn{flex:0 0 auto!important}
+}
+@media(max-width:760px){
+ .top-actions>.btn{height:32px;min-height:32px;padding:0 9px}
+ .header-clock-pair{height:32px!important;grid-template-rows:repeat(2,15px)!important;gap:2px!important}
+ .header-clock-btn{height:15px!important;min-height:15px!important;padding:1px 6px!important}
+}
