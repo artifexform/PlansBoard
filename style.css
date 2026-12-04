@@ -2547,3 +2547,6 @@ main>.content>.page:not(#page-overview){display:none!important}
  .daily-context-dialog .daily-context-signal:first-child{grid-column:auto}
  .daily-context-dialog-head-actions>.muted{display:none}
 }
+
+/* Anchor daily advice popover beside the moon button */
+.daily-context-dialog{position:fixed!important;inset:auto!important;margin:0!important;transform:none!important}
