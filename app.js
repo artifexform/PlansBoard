@@ -1374,11 +1374,13 @@ function lifeNavHistoryRecord(i,answer,type,taskRefs){
 function renderLifeNavigator(){
  const root=document.getElementById('lifeNavigator');if(!root)return;lifeNavEnsure();
  const allRows=collectTaskHubItems(),activeRows=allRows.filter(r=>!r.task.done);
- const quadrantHost=document.getElementById('lifeNavigatorQuadrants');
- if(quadrantHost)quadrantHost.innerHTML=LIFE_NAV_QUADRANTS.map(q=>{
+ const quadrantMarkup=LIFE_NAV_QUADRANTS.map(q=>{
   const rows=activeRows.filter(r=>lifeNavQuadrantForRow(r)===q[0]),open=lifeNavQuadrant===q[0];
   return '<section class="life-nav-quadrant"><button class="life-nav-quadrant-toggle" type="button" data-nav-quadrant="'+q[0]+'" aria-expanded="'+open+'"><span>'+q[1]+'</span><b>'+rows.length+'</b></button>'+(open?'<div class="life-nav-quadrant-tasks">'+(rows.length?rows.map(r=>'<div class="life-nav-task"><label><input type="checkbox" data-nav-done="'+esc(r.taskRef)+'" '+(r.task.done?'checked':'')+'><span>'+esc(r.title)+'</span></label><button type="button" data-nav-open-task="'+esc(r.taskRef)+'" aria-label="Открыть задачу">↗</button></div>').join(''):'<p class="muted small">Задач пока нет.</p>')+'</div>':'')+'</section>';
  }).join('');
+ const quadrantHost=document.getElementById('lifeNavigatorQuadrants'),priorityHost=document.getElementById('dashboardPriorityQuadrants');
+ if(quadrantHost)quadrantHost.innerHTML=quadrantMarkup;
+ if(priorityHost)priorityHost.innerHTML=quadrantMarkup;
  const questionHost=document.getElementById('lifeNavigatorQuestions');
  const host=document.getElementById('lifeNavigatorAnswer');
  if(!questionHost||!host)return;
