@@ -2825,3 +2825,9 @@ main>.content>.page:not(#page-overview){display:none!important}
  .header-clock-pair{height:32px!important;grid-template-rows:repeat(2,15px)!important;gap:2px!important}
  .header-clock-btn{height:15px!important;min-height:15px!important;padding:1px 6px!important}
 }
+
+/* Calm daily dashboard: limit the visual weight of today's task list */
+.smart-focus-caption{max-width:42rem}
+.smart-focus-list{gap:7px}
+.smart-focus-item{padding:10px 12px}
+.operational-foci-card .card-title .muted{max-width:13rem;text-align:right}
