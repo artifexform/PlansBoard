@@ -38,7 +38,7 @@ try {
   await page.locator('#calmModeDialog').waitFor({ state: 'visible' });
   await page.locator('[data-calm-choice="fatigue"]').click();
   if (!(await page.locator('#calmModeResult').innerText()).includes('10 минут отдыха')) throw new Error('Calm mode fatigue path should suggest rest');
-  await page.locator('[data-calm-close]').click();
+  await page.locator('#calmModeResult [data-calm-close]').click();
   await page.locator('#calmModeOpenBtn').click();
   await page.locator('[data-calm-choice="meaning"]').click();
   await page.locator('#calmModeAction').fill('Сделать один небольшой шаг');
