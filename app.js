@@ -2124,7 +2124,7 @@ document.querySelectorAll('[data-year-toggle]').forEach(row=>{const toggle=()=>{
  renderDashboardSummary();
 }
 
-function renderNotes(){document.getElementById('notesList').innerHTML=state.notes.map((n,i)=>`<div class="list-row"><span>${esc(n.text)}<small>${esc(n.date)}</small></span><button class="delete" data-note="${i}">×</button></div>`).join('');document.querySelectorAll('[data-note]').forEach(x=>x.onclick=()=>{state.notes.splice(+x.dataset.note,1);save();renderNotes()});renderDashboardSummary()}
+function renderNotes(){const labels={'business-idea':'Бизнес-идея','wheel-note':'Колесо жизни'};document.getElementById('notesList').innerHTML=state.notes.map((n,i)=>{const label=labels[n.type]||(n.type==='idea'?'Идея':'Заметка'),sphere=n.sphereName?' · '+n.sphereName:'';return `<div class="list-row"><span>${esc(n.text)}<small>${esc(label+sphere+' · '+(n.date||''))}</small></span><button class="delete" data-note="${i}" aria-label="Удалить заметку">×</button></div>`}).join('');document.querySelectorAll('[data-note]').forEach(x=>x.onclick=()=>{state.notes.splice(+x.dataset.note,1);save();renderNotes()});renderDashboardSummary()}
 let activeEventTaskRef='',activeEventTrigger=null,editingEventIndex=null;
 function openEventDetail(index){
  const event=state.events?.[index];if(!event)return;
@@ -3341,9 +3341,49 @@ document.getElementById('headerProfileOpenAbout')?.addEventListener('click',()=>
  headerProfileDialog?.close();goto('about');
 });
 
+const headerClockDialog=document.getElementById('headerClockDialog');
+const headerClockDetail=document.getElementById('headerClockDetail');
+const headerClockBoth=document.getElementById('headerClockBoth');
+const HEADER_CLOCKS=[{zone:'Asia/Vladivostok',name:'Владивосток',short:'ВЛД',timeId:'headerClockVladivostok'},{zone:'Europe/Moscow',name:'Москва',short:'МСК',timeId:'headerClockMoscow'}];
+function headerClockParts(zone){
+ const now=new Date();
+ const time=new Intl.DateTimeFormat('ru-RU',{timeZone:zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now);
+ const date=new Intl.DateTimeFormat('ru-RU',{timeZone:zone,weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now);
+ const offsetLabel=new Intl.DateTimeFormat('en-US',{timeZone:zone,timeZoneName:'shortOffset'}).formatToParts(now).find(part=>part.type==='timeZoneName')?.value||'GMT';
+ const match=offsetLabel.match(/GMT([+-])(\d{1,2})(?::(\d{2}))?/);
+ const offset=match?(match[1]==='-'?-1:1)*(Number(match[2])*60+Number(match[3]||0)):0;
+ return {time,date,offsetLabel:offsetLabel.replace('GMT','UTC'),offset};
+}
+function updateHeaderClocks(){
+ HEADER_CLOCKS.forEach(clock=>{const el=document.getElementById(clock.timeId);if(el)el.textContent=headerClockParts(clock.zone).time});
+ if(headerClockDialog?.open){const selected=headerClockDialog.dataset.zone||HEADER_CLOCKS[0].zone;showHeaderClockDetail(selected)}
+}
+function showHeaderClockDetail(zone){
+ const clock=HEADER_CLOCKS.find(item=>item.zone===zone)||HEADER_CLOCKS[0],parts=headerClockParts(clock.zone),other=HEADER_CLOCKS.find(item=>item.zone!==clock.zone),otherParts=headerClockParts(other.zone);
+ const delta=parts.offset-otherParts.offset,diff=Math.abs(delta)/60,deltaLabel=delta===0?'Одинаковое время':(delta>0?'Опережает':'Отстаёт')+' '+diff+' ч';
+ headerClockDialog.dataset.zone=clock.zone;
+ document.getElementById('headerClockDialogTitle').textContent=clock.name;
+ if(headerClockDetail)headerClockDetail.innerHTML='<b>'+esc(parts.time)+'</b><span>'+esc(parts.date)+'</span><small>'+esc(parts.offsetLabel)+' · '+esc(clock.zone)+'</small>';
+ if(headerClockBoth)headerClockBoth.innerHTML=HEADER_CLOCKS.map(item=>{const p=headerClockParts(item.zone);return '<div><small>'+esc(item.name)+'</small><b>'+esc(p.time)+'</b><span>'+esc(p.offsetLabel)+'</span></div>'}).join('')+'<p>'+esc(clock.name+' '+deltaLabel+' по сравнению с '+other.name)+'</p>';
+}
+document.querySelectorAll('[data-header-clock]').forEach(button=>button.addEventListener('click',()=>{
+ const zone=button.dataset.headerClock;showHeaderClockDetail(zone);headerClockDialog?.showModal();
+}));
+updateHeaderClocks();setInterval(updateHeaderClocks,15000);
+const headerNoteDestination=document.getElementById('headerQuickNoteDestination');
+const headerWheelSphereWrap=document.getElementById('headerWheelSphereWrap');
+const headerWheelSphere=document.getElementById('headerWheelSphere');
+if(headerWheelSphere)headerWheelSphere.innerHTML=LIFE_AREAS.map(area=>'<option value="'+esc(area.id)+'">'+esc(area.name)+'</option>').join('');
+function updateHeaderNoteDestination(){
+ const isWheel=headerNoteDestination?.value==='wheel';
+ if(headerWheelSphereWrap)headerWheelSphereWrap.hidden=!isWheel;
+ if(headerWheelSphere)headerWheelSphere.required=isWheel;
+}
+headerNoteDestination?.addEventListener('change',updateHeaderNoteDestination);
+updateHeaderNoteDestination();
 document.getElementById('headerNotesBtn')?.addEventListener('click',()=>{
  if(!headerNotesDialog)return;
- headerNotesDialog.showModal();
+ updateHeaderNoteDestination();headerNotesDialog.showModal();
  requestAnimationFrame(()=>document.getElementById('headerQuickNoteText')?.focus());
 });
 document.getElementById('headerExpenseBtn')?.addEventListener('click',()=>{
@@ -3355,13 +3395,41 @@ document.getElementById('headerExpenseBtn')?.addEventListener('click',()=>{
  requestAnimationFrame(()=>document.getElementById('headerQuickExpenseAmount')?.focus());
 });
 document.querySelectorAll('[data-close-header-dialog]').forEach(button=>button.addEventListener('click',()=>button.closest('dialog')?.close()));
-[headerNotesDialog,headerExpenseDialog,headerProfileDialog].filter(Boolean).forEach(dialog=>dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()}));
+[headerNotesDialog,headerExpenseDialog,headerProfileDialog,headerClockDialog].filter(Boolean).forEach(dialog=>dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()}));
+let headerNoteRecognition=null;
+document.getElementById('headerNoteVoiceBtn')?.addEventListener('click',()=>{
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition,status=document.getElementById('headerNoteVoiceStatus'),button=document.getElementById('headerNoteVoiceBtn');
+ if(!SpeechRecognition){if(status)status.textContent='Голосовой ввод не поддерживается этим браузером';return}
+ if(headerNoteRecognition){headerNoteRecognition.stop();headerNoteRecognition=null;return}
+ const recognition=new SpeechRecognition();headerNoteRecognition=recognition;recognition.lang='ru-RU';recognition.continuous=true;recognition.interimResults=false;
+ if(status)status.textContent='Слушаю… нажми кнопку, чтобы остановить';if(button)button.textContent='■ Остановить запись';
+ recognition.onresult=event=>{const input=document.getElementById('headerQuickNoteText'),parts=[];for(let i=event.resultIndex;i<event.results.length;i++)if(event.results[i].isFinal)parts.push(event.results[i][0].transcript.trim());if(parts.length&&input){input.value=(input.value.trim()?input.value.trim()+' ':'')+parts.join(' ');input.dispatchEvent(new Event('input',{bubbles:true}))}};
+ recognition.onerror=event=>{if(status)status.textContent=event.error==='not-allowed'?'Разреши доступ к микрофону':'Не удалось распознать речь'};
+ recognition.onend=()=>{headerNoteRecognition=null;if(button)button.textContent='🎙 Голосовой ввод';if(status&&status.textContent==='Слушаю… нажми кнопку, чтобы остановить')status.textContent='Голосовой ввод завершён'};
+ recognition.start();
+});
 document.getElementById('headerQuickNoteForm')?.addEventListener('submit',event=>{
  event.preventDefault();
- const input=document.getElementById('headerQuickNoteText'),textValue=input.value.trim();
+ const input=document.getElementById('headerQuickNoteText'),textValue=input.value.trim(),destination=headerNoteDestination?.value;
  if(!textValue)return;
- if(!handleQuickCapture(textValue,'idea'))return;
- input.value='';headerNotesDialog?.close();
+ const now=Date.now(),date=localISODate();
+ if(destination==='journal'){
+  state.journal||=[];state.journal.push({id:'j'+now,mood:'Мысли дня',text:textValue,date,createdAt:now});
+ }else if(destination==='event'){
+  state.events||=[];const current=new Date(),time=String(current.getHours()).padStart(2,'0')+':'+String(current.getMinutes()).padStart(2,'0');
+  state.events.push({id:'ev'+now,title:textValue,detail:'',date,start:date+'T'+time,createdAt:now});
+ }else if(destination==='business'){
+  state.notes||=[];state.notes.push({id:'in'+now,text:textValue,type:'business-idea',date,createdAt:now});
+ }else if(destination==='joy'){
+  state.wishes||=[];if(!state.wishes.includes(textValue))state.wishes.push(textValue);
+ }else if(destination==='task'){
+  state.quickTasks||=[];state.quickTasks.push({id:'qt'+now,title:textValue,done:false,createdAt:now,dueDate:date,priority:'normal'});
+ }else if(destination==='wheel'){
+  const sphereId=headerWheelSphere?.value,area=LIFE_AREAS.find(item=>item.id===sphereId);if(!area){toast('Выбери сферу Колеса жизни');return}
+  state.notes||=[];state.notes.push({id:'in'+now,text:textValue,type:'wheel-note',sphereId,sphereName:area.name,date,createdAt:now});
+ }else{toast('Выбери, куда сохранить запись');return}
+ if(!save())return;
+ input.value='';headerNotesDialog?.close();renderAll();toast('Запись сохранена');
 });
 document.getElementById('headerQuickExpenseForm')?.addEventListener('submit',event=>{
  event.preventDefault();
