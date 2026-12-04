@@ -2654,3 +2654,11 @@ main>.content>.page:not(#page-overview){display:none!important}
 .focus-day-task-row small{flex:0 0 auto;font-size:9px;color:var(--muted);white-space:nowrap}
 .focus-day-manual-list{display:flex;flex-direction:column;gap:4px}
 .focus-day-manual-list .operational-focus-row{min-height:38px;height:38px}
+
+/* Drag-and-drop ordering in Focus Day */
+.focus-day-task-row[draggable="true"],
+.operational-focus-row[draggable="true"]{cursor:grab;touch-action:pan-y}
+.focus-day-task-row.is-dragging,
+.operational-focus-row.is-dragging{opacity:.45;outline:1px dashed var(--line);outline-offset:1px}
+.focus-day-task-row[draggable="true"]:active,
+.operational-focus-row[draggable="true"]:active{cursor:grabbing}
