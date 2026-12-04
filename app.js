@@ -1303,7 +1303,6 @@ function renderSmartFocus(){
   const due=String(row.dueDate||'').slice(0,10),pinned=row.source==='project'?!!row.project?.nextStepPinned:!!row.task.isPinned;
   const overdue=!!due&&due<todayDate,todayDue=due===todayDate,soon=!!due&&due>todayDate&&due<=horizonDate;
   const urgent=row.priority==='urgent',important=row.priority==='important',isProject=row.source==='project';
-  if(!(overdue||todayDue||urgent||pinned||soon||isProject||important))return null;
   let reasonCode,reason,rank;
   if(overdue){reasonCode='overdue';reason='Просрочено'}
   else if(todayDue){reasonCode='today';reason='Срок сегодня'}
@@ -1311,13 +1310,14 @@ function renderSmartFocus(){
   else if(pinned){reasonCode='pinned';reason='Закреплено'}
   else if(soon){reasonCode='soon';reason='Ближайший срок'}
   else if(isProject){reasonCode='project';reason='Следующий шаг проекта'}
-  else{reasonCode='important';reason='Важная задача'}
-  rank=reasonRank[reasonCode];
+  else if(important){reasonCode='important';reason='Важная задача'}
+  else{reasonCode='other';reason='В общем списке'}
+  rank=reasonRank[reasonCode]??7;
   const priorityText=row.priority==='urgent'?'срочно':row.priority==='important'?'важно':'';
   const badge=reason+(priorityText&&!['urgent','important'].includes(reasonCode)?' · '+priorityText:'');
   return {...row,reasonCode,reason,rank,pinned,badge};
  }).filter(Boolean).sort((a,b)=>{const order=state.operationalDashboard?.focusOrder||[],ai=order.indexOf(a.taskRef),bi=order.indexOf(b.taskRef);if(ai>=0||bi>=0){if(ai<0)return 1;if(bi<0)return -1;return ai-bi}return a.rank-b.rank||(priorityRank[a.priority]??2)-(priorityRank[b.priority]??2)||String(a.dueDate||'9999-12-31').localeCompare(String(b.dueDate||'9999-12-31'))});
- const visible=items.slice(0,7),remaining=Math.max(0,items.length-visible.length);
+ const visible=items;
  const completed=allRows.filter(row=>row.task.done).sort((a,b)=>Number(b.task.completedAt||b.task.doneAt||0)-Number(a.task.completedAt||a.task.doneAt||0));
  const host=document.getElementById('smartFocusList');if(!host)return;
  const renderRow=(row,index,archived=false,prefix='')=>{
@@ -1345,7 +1345,7 @@ function renderSmartFocus(){
  const renderTaskList=(target,prefix='')=>{
   if(!target)return;
   target.innerHTML=(visible.length?visible.map((row,index)=>renderRow(row,index,false,prefix)).join(''):'<div class="smart-focus-empty">В фокус пока нечего выносить.</div>')+
-   (remaining?'<div class="smart-focus-more">Ещё '+remaining+' задач — в общем списке</div>':'')+
+   ''+
    (completed.length?'<details class="smart-focus-archive"><summary>Выполненные · '+completed.length+'</summary><div class="smart-focus-archive-list">'+completed.map((row,index)=>renderRow(row,index,true,prefix)).join('')+'</div></details>':'');
   target.querySelectorAll('[data-smart-done-ref]').forEach(el=>el.addEventListener('change',()=>{
    const row=collectTaskHubItems({includeArchived:true}).find(item=>item.taskRef===el.dataset.smartDoneRef);if(!row)return;
@@ -1395,7 +1395,7 @@ function renderSmartFocus(){
  renderTaskList(host);
  renderTaskList(document.getElementById('focusDayTaskList'),'f');
  const caption=document.getElementById('smartFocusCaption');
- if(caption)caption.textContent=visible.length?'Нажми на задачу — подробности. '+visible.length+' из '+items.length:'Нет задач в фокусе';
+ if(caption)caption.textContent=visible.length?'Нажми на задачу — подробности. '+visible.length+' задач':'Нет задач в фокусе';
 }
 function renderOnboardingStart(){
  const panel=document.getElementById('onboardingStart');if(!panel)return;
