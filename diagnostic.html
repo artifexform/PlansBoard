@@ -26,20 +26,20 @@ ul{padding-left:22px;margin:20px 0 0}li{margin:8px 0}.note{font-size:14px;color:
   const stamp=Date.now();
   const [htmlResponse,cssResponse,appResponse,swResponse]=await Promise.all([
    fetch('./index.html?diagnostic_check='+stamp,{cache:'no-store'}),
-   fetch('./style.css?v=turning-points-header-v5-20261204&diagnostic_check='+stamp,{cache:'no-store'}),
-   fetch('./app.js?v=turning-points-header-v5-20261204&diagnostic_check='+stamp,{cache:'no-store'}),
-   fetch('./sw.js?v=turning-points-header-v5-20261204&diagnostic_check='+stamp,{cache:'no-store'})
+   fetch('./style.css?v=turning-points-header-v6-20261204&diagnostic_check='+stamp,{cache:'no-store'}),
+   fetch('./app.js?v=turning-points-header-v6-20261204&diagnostic_check='+stamp,{cache:'no-store'}),
+   fetch('./sw.js?v=turning-points-header-v6-20261204&diagnostic_check='+stamp,{cache:'no-store'})
   ]);
   if(!htmlResponse.ok||!cssResponse.ok||!appResponse.ok||!swResponse.ok)throw new Error('HTTP '+htmlResponse.status+' / '+cssResponse.status+' / '+appResponse.status+' / '+swResponse.status);
   const [html,css,app,sw]=await Promise.all([htmlResponse.text(),cssResponse.text(),appResponse.text(),swResponse.text()]);
   const checks=[
-   ['HTML запрашивает актуальную версию CSS',html.includes('style.css?v=turning-points-header-v5-20261204')],
-   ['HTML запрашивает актуальную версию приложения',html.includes('app.js?v=turning-points-header-v5-20261204')],
+   ['HTML запрашивает актуальную версию CSS',html.includes('style.css?v=turning-points-header-v6-20261204')],
+   ['HTML запрашивает актуальную версию приложения',html.includes('app.js?v=turning-points-header-v6-20261204')],
    ['Навигатор жизни присутствует на Обзоре и содержит вопросы',html.includes('id="lifeNavigator"')&&html.includes('id="lifeNavigatorQuestions"')&&app.includes('const LIFE_NAV_QUESTIONS=')&&app.includes('function lifeNavCreate(')],
    ['Компактные стили колеса и целей опубликованы',css.includes('LIFE MAP — compact layout')&&css.includes('.life-area-goal-tasks{max-height:190px;overflow-y:auto')],
    ['Рендер целей присутствует',html.includes('id="mindMapBranches"')&&app.includes('function renderMindMap(){')],
-   ['Service Worker обновлён',sw.includes("const CACHE_NAME = 'life-os-v1061'")&&sw.includes('turning-points-header-v5-20261204')],
-   ['Браузер запускает обновление Service Worker',html.includes("navigator.serviceWorker.register('./sw.js?v=turning-points-header-v5-20261204'")&&html.includes('registration.update()')],
+   ['Service Worker обновлён',sw.includes("const CACHE_NAME = 'life-os-v1061'")&&sw.includes('turning-points-header-v6-20261204')],
+   ['Браузер запускает обновление Service Worker',html.includes("navigator.serviceWorker.register('./sw.js?v=turning-points-header-v6-20261204'")&&html.includes('registration.update()')],
    ['Рекомендации по давлению и фазам Луны присутствуют',app.includes('currentPressure<1010')&&app.includes('currentPressure>1020')&&app.includes('Полнолуние · пауза перед ответом')&&app.includes('Новолуние · постановка целей')&&app.includes('Убывающая Луна · завершение')&&app.includes('Растущая Луна · начать')],
    ['Подсказки по дням недели и опора на факты присутствуют',app.includes('Вторник · фокус-блок')&&app.includes('Пятница · проверь накопленную усталость')&&app.includes('Эмоции возможны — опирайся на факты')],
    ['Колесо содержит согласованные 8 сфер',app.includes('Финансы и безопасность')&&app.includes('Здоровье и тело')&&app.includes('Карьера и развитие')&&app.includes('Дом и быт')&&app.includes('Отношения и окружение')&&app.includes('Личное время и хобби')&&app.includes("id:'pets'")&&app.includes("id:'contribution'")&&!app.includes("id:'family',name:'Семья'")],

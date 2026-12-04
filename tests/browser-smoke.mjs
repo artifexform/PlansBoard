@@ -34,6 +34,15 @@ try {
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
   await page.locator('#page-overview').waitFor({ state: 'visible' });
   await page.waitForFunction(() => window.lifeSpaceActions?.setGoalArchived && document.getElementById('mindMapBranches'));
+  await page.locator('#calmModeOpenBtn').click();
+  await page.locator('#calmModeDialog').waitFor({ state: 'visible' });
+  await page.locator('[data-calm-choice="fatigue"]').click();
+  if (!(await page.locator('#calmModeResult').innerText()).includes('10 минут отдыха')) throw new Error('Calm mode fatigue path should suggest rest');
+  await page.locator('#calmModeResult [data-calm-close]').click();
+  await page.locator('#calmModeOpenBtn').click();
+  await page.locator('[data-calm-choice="meaning"]').click();
+  await page.locator('#calmModeAction').fill('Сделать один небольшой шаг');
+  await page.locator('[data-calm-close]').click();
   await page.locator('#lifeNavigator').waitFor({ state: 'visible' });
   if (await page.locator('#lifeNavigatorQuadrants .life-nav-quadrant').count() !== 4) throw new Error('Life Navigator must render four priority quadrants');
   await page.locator('#lifeNavigator .life-navigator-section').first().locator('summary').click();
