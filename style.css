@@ -2854,3 +2854,25 @@ main>.content>.page:not(#page-overview){display:none!important}
 .focus-day-manual-area>.focus-day-subtitle{display:block;cursor:pointer;margin:0 0 8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
 .focus-day-manual-area>.focus-day-subtitle::marker{color:var(--muted,#9b8a80)}
 .focus-day-manual-area:not([open])>.focus-day-subtitle{margin-bottom:0}
+
+
+/* Dashboard: three balanced summary cards; priorities replace the ideas preview */
+#page-overview .dashboard-summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;align-items:stretch!important}
+#page-overview .dashboard-summary-grid>.card{height:204px!important;min-height:204px!important;max-height:204px!important;display:flex!important;flex-direction:column!important;min-width:0!important;overflow:hidden!important}
+#page-overview .dashboard-summary-grid>.card>.card-title{flex:0 0 auto!important;min-height:30px!important;margin-bottom:8px!important}
+#page-overview .dashboard-finance-metrics{flex:1 1 auto!important;min-height:0!important;margin:0!important;grid-template-rows:1fr 1fr!important;gap:7px!important}
+#page-overview .dashboard-finance-metrics>div{min-height:0!important;padding:8px!important;gap:3px!important;align-content:center!important}
+#page-overview .dashboard-finance-metrics .dashboard-balance{grid-column:span 2!important}
+#page-overview .dashboard-wheel-diary-content{flex:1 1 auto!important;min-height:0!important;grid-template-columns:minmax(72px,.42fr) minmax(0,1fr)!important;align-items:center!important;gap:8px!important}
+#page-overview #dashboardLifeWheel{max-height:128px!important}
+#page-overview .dashboard-journal-preview{min-width:0!important;max-height:125px!important;overflow:auto!important}
+#page-overview .dashboard-priorities-summary .card-title{margin-bottom:6px!important}
+#page-overview .dashboard-priority-quadrants{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;gap:7px!important;flex:1 1 auto!important;min-height:0!important;overflow:hidden!important}
+#page-overview .dashboard-priority-quadrants .life-nav-quadrant{display:flex!important;flex-direction:column!important;min-width:0!important;min-height:0!important;border:1px solid var(--line)!important;border-radius:10px!important;overflow:hidden!important}
+#page-overview .dashboard-priority-quadrants .life-nav-quadrant-toggle{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important;width:100%!important;flex:1 1 auto!important;min-height:0!important;padding:8px!important;font-size:10px!important;line-height:1.35!important;text-align:left!important}
+#page-overview .dashboard-priority-quadrants .life-nav-quadrant-toggle span{overflow-wrap:anywhere!important}
+#page-overview .dashboard-priority-quadrants .life-nav-quadrant-toggle b{flex:0 0 auto!important;font-size:11px!important}
+#page-overview .dashboard-priority-quadrants .life-nav-quadrant-tasks{flex:0 1 auto!important;max-height:72px!important;overflow:auto!important;padding:0 7px 6px!important}
+#page-overview .dashboard-priority-quadrants .life-nav-task{gap:4px!important;font-size:9px!important}
+@media(max-width:1000px){#page-overview .dashboard-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#page-overview .dashboard-summary-grid>.dashboard-priorities-summary{grid-column:1/-1!important}}
+@media(max-width:720px){#page-overview .dashboard-summary-grid{grid-template-columns:minmax(0,1fr)!important}#page-overview .dashboard-summary-grid>.card{height:204px!important;min-height:204px!important;max-height:204px!important}#page-overview .dashboard-summary-grid>.dashboard-priorities-summary{grid-column:1!important}}
