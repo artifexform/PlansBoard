@@ -3457,7 +3457,16 @@ document.getElementById('calendarEventForm').onsubmit=e=>{
 for(const id of ['googleConnect','saveGoogleClient','googleRefresh']){const button=document.getElementById(id);if(button){button.disabled=true;button.title='Синхронизация Google Calendar пока не подключена';}}
 const googleStatus=document.getElementById('googleStatus');if(googleStatus)googleStatus.textContent='Доступен локальный календарь';
 
-document.getElementById('addTransaction').onclick=()=>{goto('finance');document.getElementById('financeAmount').focus()};
+document.getElementById('addTransaction').onclick=()=>{
+ goto('finance');
+ const dialog=document.getElementById('financeOperationDialog');
+ if(dialog&&!dialog.open)dialog.showModal();
+ requestAnimationFrame(()=>document.getElementById('financeAmount')?.focus());
+};
+document.getElementById('financeOperationDialogClose')?.addEventListener('click',()=>document.getElementById('financeOperationDialog')?.close());
+document.getElementById('financeOperationDialog')?.addEventListener('click',event=>{
+ if(event.target===event.currentTarget)event.currentTarget.close();
+});
 document.getElementById('financeType').onchange=financeOptions;
 document.getElementById('financeYear').onchange=()=>{state.uiSettings ||= {};state.uiSettings.financeYear=document.getElementById('financeYear').value;save();renderFinance()};document.getElementById('financeMonth').onchange=()=>{state.uiSettings ||= {};state.uiSettings.financeMonth=document.getElementById('financeMonth').value;save();renderFinance()};
 
@@ -3475,6 +3484,7 @@ document.getElementById('financeForm').onsubmit=async e=>{
  document.getElementById('financeYear').value=date.slice(0,4);
  document.getElementById('financeMonth').value=date.slice(5,7);
  if(!save()){state.transactions=state.transactions.filter(item=>item!==transaction);return}
+ document.getElementById('financeOperationDialog')?.close();
  document.getElementById('financeForm').reset();
  document.getElementById('financeDate').value=localISODate();
  document.getElementById('financeTransactionCurrency').value='RUB';
