@@ -1286,12 +1286,6 @@ function renderSmartFocus(){
   else row.task.done=el.checked;
   save();
  }));
- host.querySelectorAll('[data-smart-pin-ref]').forEach(el=>el.addEventListener('click',()=>{
-  const row=collectTaskHubItems({includeArchived:true}).find(item=>item.taskRef===el.dataset.smartPinRef);if(!row)return;
-  if(row.source==='project'&&row.project)row.project.nextStepPinned=!row.project.nextStepPinned;
-  else row.task.isPinned=!row.task.isPinned;
-  save();
- }));
  host.querySelectorAll('[data-smart-open-ref]').forEach(el=>el.addEventListener('click',()=>openTaskByRef(el.dataset.smartOpenRef)));
  host.querySelectorAll('[data-smart-details]').forEach(button=>button.addEventListener('click',()=>{
   const detail=document.getElementById('smartFocusDetail-'+button.dataset.smartDetails);if(!detail)return;
