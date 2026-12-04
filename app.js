@@ -3798,3 +3798,63 @@ document.getElementById('turningPointsAddForm')?.addEventListener('submit',event
 document.getElementById('turningPointsDialog')?.addEventListener('close',()=>{if(turningPointSaveTimer){clearTimeout(turningPointSaveTimer);turningPointSaveTimer=null;save()}showTurningPointCards()});
 ensureTurningPointEvents();renderTurningPointCards();
 
+
+
+/* Global voice input for text fields */
+(()=>{
+ const selector='textarea,input[type="text"],input:not([type]),input[type="search"],input[type="email"],input[type="url"],input[type="tel"],[contenteditable="true"]';
+ let activeRecognition=null,activeField=null,activeButton=null;
+ const micButtons=new WeakMap();
+ const supported=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
+ function placeButton(field,button){
+  const rect=field.getBoundingClientRect();
+  if(!rect.width||!rect.height||!field.isConnected){button.style.display='none';return}
+  button.style.display='inline-flex';
+  button.style.left=Math.max(4,Math.min(window.innerWidth-34,rect.right-34))+'px';
+  button.style.top=Math.max(4,Math.min(window.innerHeight-34,rect.top+(rect.height-30)/2))+'px';
+ }
+ function positionAll(){document.querySelectorAll('.life-space-voice-mic').forEach(button=>{const field=button._voiceField;if(field)placeButton(field,button)})}
+ function insertText(field,text){
+  if(field.isContentEditable){
+   field.focus();const selection=window.getSelection();
+   if(selection&&selection.rangeCount){const range=selection.getRangeAt(0);range.deleteContents();const node=document.createTextNode(text);range.insertNode(node);range.setStartAfter(node);range.collapse(true);selection.removeAllRanges();selection.addRange(range)}
+   else field.append(document.createTextNode(text));
+  }else{
+   const start=typeof field.selectionStart==='number'?field.selectionStart:field.value.length,end=typeof field.selectionEnd==='number'?field.selectionEnd:start;
+   const before=field.value.slice(0,start),after=field.value.slice(end),prefix=before&&!/\s$/.test(before)?' ':'';
+   const spoken=text.trim();field.setRangeText(prefix+spoken+' ',start,end,'end');
+  }
+  field.dispatchEvent(new Event('input',{bubbles:true}));
+  field.dispatchEvent(new Event('change',{bubbles:true}));
+ }
+ function stopVoice(){
+  if(activeRecognition){try{activeRecognition.stop()}catch(e){}}
+ }
+ function toggleVoice(field,button){
+  const SR=supported();
+  if(!SR){button.title='Распознавание речи не поддерживается этим браузером';button.setAttribute('aria-label',button.title);return}
+  if(activeRecognition){if(activeField===field){stopVoice();return}stopVoice()}
+  const recognition=new SR();activeRecognition=recognition;activeField=field;activeButton=button;
+  recognition.lang='ru-RU';recognition.continuous=true;recognition.interimResults=false;
+  button.classList.add('is-listening');button.textContent='■';button.title='Остановить голосовой ввод';button.setAttribute('aria-label',button.title);
+  field.classList.add('voice-input-listening');
+  recognition.onresult=event=>{for(let i=event.resultIndex;i<event.results.length;i++){if(event.results[i].isFinal)insertText(field,event.results[i][0].transcript)}};
+  recognition.onerror=event=>{button.title=event.error==='not-allowed'?'Разреши доступ к микрофону':'Не удалось распознать речь';button.setAttribute('aria-label',button.title)};
+  recognition.onend=()=>{button.classList.remove('is-listening');button.textContent='🎙';button.title='Голосовой ввод';button.setAttribute('aria-label','Голосовой ввод');field.classList.remove('voice-input-listening');if(activeRecognition===recognition){activeRecognition=null;activeField=null;activeButton=null}positionAll()};
+  try{recognition.start()}catch(e){recognition.onend()}
+ }
+ function attach(field){
+  if(!(field instanceof HTMLElement)||field.matches('[type="password"],[type="hidden"],[type="checkbox"],[type="radio"],[type="button"],[type="submit"],[type="reset"],[type="file"],[type="color"],[type="range"]'))return;
+  if(micButtons.has(field))return;
+  const button=document.createElement('button');button.type='button';button.className='life-space-voice-mic';button.textContent='🎙';button.title='Голосовой ввод';button.setAttribute('aria-label','Голосовой ввод');button._voiceField=field;
+  button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();toggleVoice(field,button)});
+  document.body.appendChild(button);micButtons.set(field,button);placeButton(field,button);
+  field.classList.add('life-space-voice-field');
+ }
+ function scan(root=document){root.querySelectorAll?.(selector).forEach(attach);if(root.matches?.(selector))attach(root)}
+ scan();
+ new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1)scan(node)}))).observe(document.documentElement,{childList:true,subtree:true});
+ document.addEventListener('focusin',event=>{if(event.target.matches?.(selector)){attach(event.target);requestAnimationFrame(positionAll)}});
+ document.addEventListener('click',()=>requestAnimationFrame(positionAll),true);
+ document.addEventListener('scroll',positionAll,true);window.addEventListener('resize',positionAll);
+})();
