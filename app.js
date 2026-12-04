@@ -2141,7 +2141,7 @@ function financePeriod(){return {year:document.getElementById('financeYear').val
 function financeExpenseCategories(){return state.financeConfig.expenseCategories||FINANCE_EXPENSE_CATEGORIES}function financeIncomeCategories(){return state.financeConfig.incomeCategories||FINANCE_INCOME_CATEGORIES}
 function financeOptions(){const type=document.getElementById('financeType').value,arr=type==='income'?financeIncomeCategories():financeExpenseCategories(),sel=document.getElementById('financeCategory'),prev=sel.value;sel.innerHTML=arr.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');if(arr.includes(prev))sel.value=prev}
 /* FINANCE SOURCE HISTORY — imported privately into this browser's local state */
-function financeSourceRub(value){return new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:0}).format(Number(value)||0)}
+function financeSourceRub(value){return new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:2}).format(Number(value)||0)}
 function renderFinanceSourceHistory(){
  const host=document.getElementById('financeHistory');if(!host)return;
  const source=state.financeConfig?.sourceHistory;
