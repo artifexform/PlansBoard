@@ -2825,3 +2825,10 @@ main>.content>.page:not(#page-overview){display:none!important}
  .header-clock-pair{height:32px!important;grid-template-rows:repeat(2,15px)!important;gap:2px!important}
  .header-clock-btn{height:15px!important;min-height:15px!important;padding:1px 6px!important}
 }
+
+/* Unified Focus Day: tasks and editable personal focus share one compact card */
+#page-overview .focus-day-manual-area{margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}
+#page-overview .focus-day-manual-area>.focus-day-subtitle{margin:0 0 6px;font-size:9px;letter-spacing:.13em;color:var(--muted);font-weight:800}
+#page-overview .focus-day-manual-host{display:block;min-width:0}
+#page-overview .focus-day-manual-host .focus-day-manual-list{display:flex;flex-direction:column;gap:4px}
+#page-overview .focus-day-manual-host .operational-focus-add{margin-top:5px}
