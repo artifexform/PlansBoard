@@ -4,11 +4,11 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8f3ed">
 <title>MILANA · LIFE SPACE</title>
-<link rel="stylesheet" href="style.css?v=finance-annual-expand-table-v3-20261204">
+<link rel="stylesheet" href="style.css?v=life-dashboard-matrix-chart-v4-20261204">
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=finance-annual-expand-table-v3-20261204')
+    navigator.serviceWorker.register('./sw.js?v=life-dashboard-matrix-chart-v4-20261204')
       .then(registration => registration.update())
       .catch(() => {});
   });
@@ -128,7 +128,7 @@ if ('serviceWorker' in navigator) {
  </section>
  <dialog class="life-navigator-dialog" id="lifeNavigatorDialog" aria-labelledby="lifeNavigatorTitle">
   <section class="life-navigator card" id="lifeNavigator" aria-labelledby="lifeNavigatorTitle">
-   <div class="life-navigator-heading"><h3 id="lifeNavigatorTitle">Матрица приоритетов</h3><button type="button" class="life-navigator-close" id="lifeNavigatorClose" aria-label="Закрыть навигатор">×</button></div>
+   <div class="life-navigator-heading"><button type="button" class="life-navigator-title-toggle" id="lifeNavigatorTitle">Матрица приоритетов</button><button type="button" class="life-navigator-close" id="lifeNavigatorClose" aria-label="Закрыть навигатор">×</button></div>
    <div id="lifeNavigatorQuadrants" class="life-navigator-quadrants"></div>
    <details class="life-navigator-section"><summary>Разбор ситуации</summary><div id="lifeNavigatorQuestions" class="life-navigator-questions"></div><div id="lifeNavigatorAnswer" class="life-navigator-answer" hidden></div></details>
    <details class="life-navigator-section life-navigator-history"><summary>История ответов <span id="lifeNavigatorHistoryCount" class="muted small"></span></summary><div id="lifeNavigatorHistory"></div></details>
@@ -159,11 +159,13 @@ if ('serviceWorker' in navigator) {
   <div id="dashboardActivityList" class="dashboard-activity-list"></div>
  </article>
  <article class="card dashboard-life-navigator-summary">
-  <button type="button" class="life-navigator-launch" id="lifeNavigatorOpen" aria-haspopup="dialog" aria-controls="lifeNavigatorDialog">
-   <span class="dashboard-life-nav-heading"><span><span class="eyebrow">ПЛАНИРОВАНИЕ</span><strong>Матрица приоритетов</strong></span><span class="life-navigator-launch-arrow" aria-hidden="true">↗</span></span>
-   <span class="life-navigator-launch-grid" id="dashboardPriorityQuadrants" aria-hidden="true"><span>Важно и срочно</span><span>Важно, не срочно</span><span>Срочно, не важно</span><span>Не важно и не срочно</span></span>
-   <span class="life-navigator-launch-hint">Нажми, чтобы открыть</span>
-  </button>
+  <div class="life-navigator-launch">
+   <button type="button" class="dashboard-life-nav-heading" id="lifeNavigatorOpen" aria-haspopup="dialog" aria-controls="lifeNavigatorDialog">
+    <span><span class="eyebrow">ПЛАНИРОВАНИЕ</span><strong>Матрица приоритетов</strong></span><span class="life-navigator-launch-arrow" aria-hidden="true">↗</span>
+   </button>
+   <div class="life-navigator-launch-grid" id="dashboardPriorityQuadrants"><span>Важно и срочно</span><span>Важно, не срочно</span><span>Срочно, не важно</span><span>Не важно и не срочно</span></div>
+   <div class="life-navigator-launch-hint">Нажми на название или нужный квадрат</div>
+  </div>
  </article>
 </section>
 
@@ -590,5 +592,5 @@ if ('serviceWorker' in navigator) {
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="app.js?v=finance-annual-expand-table-v3-20261204" defer></script>
+<script src="app.js?v=life-dashboard-matrix-chart-v4-20261204" defer></script>
 </body></html>
