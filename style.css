@@ -3057,3 +3057,26 @@ main>.content>.page:not(#page-overview){display:none!important}
     height:auto!important;min-height:0!important;max-height:none!important;
   }
 }
+
+
+/* Task expanded details: related calendar events + actionable implementation checklist */
+.smart-focus-detail-section{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);display:grid;gap:7px}
+.smart-focus-detail-section>b{color:var(--ink);font-size:11px;font-weight:800;letter-spacing:.02em}
+.smart-focus-related-events{display:grid;gap:5px}
+.smart-focus-related-event{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fffdfa;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.smart-focus-related-event b{font-size:11px;font-weight:700;overflow-wrap:anywhere}
+.smart-focus-related-event small{flex:0 0 auto;margin:0;color:var(--muted);font-size:10px}
+.smart-focus-related-event:hover{border-color:#d6a5ad;background:#fff}
+.smart-focus-empty-note{margin:0;color:var(--muted);font-size:11px}
+.smart-focus-implementation-list{display:grid;gap:5px}
+.smart-focus-implementation-step{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:5px 7px;border:1px solid var(--line);border-radius:8px;background:#fffdfa}
+.smart-focus-implementation-step label{display:flex;align-items:flex-start;gap:7px;min-width:0;color:var(--ink);font-size:11px;cursor:pointer}
+.smart-focus-implementation-step input{flex:0 0 auto;margin:2px 0 0;accent-color:var(--accent,#b9828b)}
+.smart-focus-implementation-step label span{overflow-wrap:anywhere}
+.smart-focus-implementation-step label span.is-done{text-decoration:line-through;color:var(--muted)}
+.smart-focus-implementation-step>button{flex:0 0 auto;width:22px;height:22px;border:0;border-radius:6px;background:transparent;color:var(--muted);font-size:16px;cursor:pointer}
+.smart-focus-implementation-step>button:hover{background:#f4e8e5;color:var(--ink)}
+.smart-focus-step-form{display:flex;align-items:center;gap:6px;margin-top:3px}
+.smart-focus-step-form input{flex:1;min-width:0;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fffdfa;color:var(--ink);font:inherit;font-size:11px}
+.smart-focus-step-form button{flex:0 0 auto;width:32px;height:32px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);font:inherit;font-size:17px;cursor:pointer}
+.smart-focus-step-form button:hover{border-color:#d6a5ad}
