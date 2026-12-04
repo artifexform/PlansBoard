@@ -2609,3 +2609,30 @@ main>.content>.page:not(#page-overview){display:none!important}
  #page-overview .overview-week-item{grid-template-columns:64px minmax(0,1fr) 24px!important;gap:6px!important}
  #page-overview .smart-focus-title,#page-overview .overview-week-title{font-size:10px!important}
 }
+
+/* Clickable date and weather shortcuts, without changing header geometry */
+.smart-date-trigger{
+ border:0!important;background:transparent!important;padding:0!important;
+ color:inherit!important;text-align:left!important;cursor:pointer!important;
+ appearance:none!important;min-width:0!important;
+}
+.smart-date-trigger:focus-visible,.smart-weather-icon-trigger:focus-visible{
+ outline:2px solid #b98d98;outline-offset:3px;border-radius:8px;
+}
+.smart-weather-icon-trigger{
+ display:grid;place-items:center;flex:0 0 auto;
+ width:36px;height:36px;padding:0;border:0;border-radius:50%;
+ background:transparent;color:inherit;cursor:pointer;
+}
+.smart-weather-icon-trigger:hover{background:#f4e9e4}
+.smart-weather-icon-trigger>span{font-size:25px;line-height:1}
+.header-weather-dialog{width:min(720px,calc(100vw - 28px))}
+.header-weather-frame{
+ display:block;width:100%;height:min(58vh,520px);min-height:320px;
+ border:1px solid var(--line);border-radius:12px;background:#fff;
+}
+.header-weather-dialog .header-dialog-actions{align-items:center}
+@media(max-width:600px){
+ .smart-weather-icon-trigger{width:28px;height:32px}
+ .header-weather-frame{height:55vh;min-height:260px}
+}
