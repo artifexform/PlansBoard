@@ -1251,6 +1251,7 @@ function initLifeDragSort(container,selector,keyOf,onOrder){
   });
  });
 }
+if(!window.__overviewTaskPlusBound){window.__overviewTaskPlusBound=true;document.addEventListener('click',event=>{const button=event.target.closest('[data-open-task-create]');if(!button)return;goto('tasks');requestAnimationFrame(()=>{const input=document.getElementById('taskHubInput');input?.focus();input?.scrollIntoView({behavior:'smooth',block:'center'});});});}
 if(!window.__focusPlusBound){window.__focusPlusBound=true;document.addEventListener('click',event=>{const button=event.target.closest('#operationalFocusAdd');if(!button)return;const details=document.getElementById('focusDayManualDetails');if(details)details.open=true;state.operationalDashboard ||= {foci:[]};if(!Array.isArray(state.operationalDashboard.foci))state.operationalDashboard.foci=[];state.operationalDashboard.foci.push('');save();renderOperationalFoci();document.querySelector('#operationalFociList [data-operational-focus="'+(state.operationalDashboard.foci.length-1)+'"]')?.focus();});}
 function renderOperationalFoci(){
  const host=document.getElementById('operationalFociList');if(!host)return;
