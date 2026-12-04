@@ -2550,3 +2550,12 @@ main>.content>.page:not(#page-overview){display:none!important}
 
 /* Anchor daily advice popover beside the moon button */
 .daily-context-dialog{position:fixed!important;inset:auto!important;margin:0!important;transform:none!important}
+
+/* Place the navigator response directly under the expanded question */
+#lifeNavigatorQuestions{display:block}
+#lifeNavigatorQuestions .life-nav-question-item{display:block;min-width:0}
+#lifeNavigatorQuestions .life-nav-question{width:100%;margin:0}
+#lifeNavigatorQuestions .life-nav-question-item:has(.life-navigator-answer:not([hidden])){padding-bottom:8px;border-bottom:1px solid var(--line)}
+#lifeNavigatorQuestions .life-navigator-answer{margin:0;padding:12px 4px 10px 12px;border-left:2px solid #c5a27c}
+#lifeNavigatorQuestions .life-navigator-answer[hidden]{display:none!important}
+#lifeNavigatorQuestions .life-navigator-answer form{margin:0}
