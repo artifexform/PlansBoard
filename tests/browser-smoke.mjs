@@ -43,7 +43,7 @@ try {
   await page.locator('#financeYearButtons [data-finance-dropdown-trigger="year"]').click();
   await page.locator('#financeYearButtons [data-finance-control="year"][data-value="2025"]').click();
   await page.locator('#financeMonthButtons [data-finance-dropdown-trigger="month"]').click();
-  await page.locator('#financeMonthButtons [data-finance-control="month"][data-value="01"]').click();
+  await page.locator('#financeMonthButtons [data-finance-control="month"][data-value="02"]').click();
   await page.locator('#financeHistory .finance-annual-summary').waitFor({ state: 'visible' });
   const annualHeaders = await page.locator('#financeHistory > .finance-year-table-wrap > table.finance-annual-summary > thead th').allTextContents();
   if (annualHeaders.join('|')!=='Год|Доходы / расходы|Остаток') throw new Error('Annual finance table must show year, income, expense, balance: '+annualHeaders.join('|'));
@@ -63,7 +63,7 @@ try {
     monthActive: document.querySelector('#financeMonthButtons [data-value="01"]')?.getAttribute('aria-selected'),
     dropdownCount: ['currency','year','month'].map(kind=>document.querySelectorAll('#financeTopControls [data-finance-dropdown-trigger="'+kind+'"]').length)
   }));
-  if (financeControls.currency!=='USD'||financeControls.year!=='2025'||financeControls.month!=='01'||financeControls.currencyActive!=='true'||financeControls.yearActive!=='true'||financeControls.monthActive!=='true'||financeControls.dropdownCount.some(count=>count!==1)) throw new Error('Finance top buttons must update and reflect the selected currency/year/month: '+JSON.stringify(financeControls));
+  if (financeControls.currency!=='USD'||financeControls.year!=='2025'||financeControls.month!=='02'||financeControls.currencyActive!=='true'||financeControls.yearActive!=='true'||financeControls.monthActive!=='true'||financeControls.dropdownCount.some(count=>count!==1)) throw new Error('Finance top buttons must update and reflect the selected currency/year/month: '+JSON.stringify(financeControls));
 
   await page.locator('#addTransaction').click();
   await page.locator('#financeOperationDialog[open]').waitFor({ state: 'visible' });

@@ -2319,7 +2319,11 @@ document.getElementById('financeTopControls')&&document.getElementById('financeT
  }
  const button=event.target.closest('button[data-finance-control]');if(!button)return;
  const kind=button.dataset.financeControl,id=kind==='currency'?'financeDisplayCurrency':kind==='year'?'financeYear':'financeMonth',select=document.getElementById(id);
- if(!select||select.value===button.dataset.value)return;
+ if(!select)return;
+ if(select.value===button.dataset.value){
+  document.querySelectorAll('#financeTopControls .finance-dropdown-menu').forEach(function(menu){menu.hidden=true;const t=menu.closest('.finance-dropdown')&&menu.closest('.finance-dropdown').querySelector('[data-finance-dropdown-trigger]');if(t)t.setAttribute('aria-expanded','false')});
+  return;
+ }
  select.value=button.dataset.value;select.dispatchEvent(new Event('change',{bubbles:true}));
 });
 document.addEventListener('click',function(event){
