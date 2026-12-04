@@ -871,7 +871,7 @@ async function getDailyContextWeather() {
   try {
    const location=state.lifeNavigator||{};
    if(!Number.isFinite(Number(location.latitude))||!Number.isFinite(Number(location.longitude)))return null;
-   const params=new URLSearchParams({latitude:String(location.latitude),longitude:String(location.longitude),hourly:'pressure_msl,wind_speed_10m,relative_humidity_2m,cloud_cover',daily:'sunrise,sunset',forecast_days:'2',past_days:'1',wind_speed_unit:'ms',timezone:'auto'});
+   const params=new URLSearchParams({latitude:String(location.latitude),longitude:String(location.longitude),hourly:'pressure_msl,wind_speed_10m,relative_humidity_2m,cloud_cover',daily:'sunrise,sunset',forecast_days:'2',past_days:'1',wind_speed_unit:'ms',timezone:location.timezone||'Asia/Vladivostok'});
    const url='https://api.open-meteo.com/v1/forecast?'+params.toString();
    const response = await fetch(url);
    if (!response.ok) throw new Error(`Open-Meteo HTTP ${response.status}`);
