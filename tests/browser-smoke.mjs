@@ -22,7 +22,6 @@ try {
       notes: [],
       wheelScores: {},
       wheelHistory: [],
-      lifeNavigator: { answers: {}, answerTypes: {}, history: [{ id: 'test-history', questionIndex: 0, question: 'Что снизит градус напряжения?', answer: 'Проверочная запись', type: 'reflection', typeLabel: 'Размышление', createdAt: Date.now(), taskRefs: [] }] },
       branches: [{ id: 'test-goal', title: 'Проверочная цель', sphere: 'career', items: [{ title: 'Этап цели', done: false, subtasks: [{ title: 'Подзадача цели', done: false }] }] }],
       projects: { active: [], inDevelopment: [], onHold: [], completed: [] }
     }));
@@ -70,9 +69,9 @@ try {
     title: document.getElementById('financeOperationDialogTitle')?.textContent?.trim()
   }));
   if (!operationDialogState.open || !operationDialogState.formInside || operationDialogState.title!=='Добавить операцию') throw new Error('Top New Operation button must open the existing transaction form in a dialog: '+JSON.stringify(operationDialogState));
-  const closeMetrics=await page.locator('#financeOperationDialogClose').evaluate(el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect(),p=el.parentElement,pr=p.getBoundingClientRect(),d=document.getElementById('financeOperationDialog'),dr=d.getBoundingClientRect();return {display:s.display,visibility:s.visibility,opacity:s.opacity,position:s.position,width:r.width,height:r.height,top:r.top,left:r.left,parentDisplay:getComputedStyle(p).display,parentVisibility:getComputedStyle(p).visibility,parentRect:{top:pr.top,left:pr.left,width:pr.width,height:pr.height},dialogRect:{top:dr.top,left:dr.left,width:dr.width,height:dr.height},scrollTop:d.scrollTop,html:el.outerHTML}});
-  console.log('Finance dialog close metrics: '+JSON.stringify(closeMetrics));
-  await page.locator('#financeOperationDialogClose').click({force:true});
+  const closeMetrics=await page.locator('#financeOperationDialogClose').evaluate(el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return {display:s.display,visibility:s.visibility,opacity:s.opacity,width:r.width,height:r.height}});
+  if(closeMetrics.display==='none'||closeMetrics.visibility!=='visible'||Number(closeMetrics.opacity)===0||closeMetrics.width<30||closeMetrics.height<30)throw new Error('Finance dialog close control must remain visible: '+JSON.stringify(closeMetrics));
+  await page.locator('#financeOperationDialogClose').click();
   await page.waitForFunction(() => !document.getElementById('financeOperationDialog')?.open);
   await page.evaluate(() => window.goto('overview'));
 
@@ -196,9 +195,13 @@ try {
   await page.locator('#lifeNavigatorOpen').click();
   await page.locator('#lifeNavigatorDialog[open]').waitFor({state:'visible'});
   await page.locator('#lifeNavigatorHistoryCount').waitFor({state:'visible'});
-  if((await page.locator('#lifeNavigatorHistoryCount').textContent()).trim()!=='· 1')throw new Error('Matrix answer history must show its saved entry count');
   await page.locator('#lifeNavigatorTitle').click();
   await page.waitForFunction(()=>[...document.querySelectorAll('#lifeNavigator .life-navigator-section')].every(section=>section.open));
+  await page.locator('#lifeNavigator [data-nav-question="0"]').click();
+  await page.locator('#lifeNavigatorText').fill('Проверочный ответ матрицы');
+  await page.locator('#lifeNavigatorAnswerForm button[type="submit"]').click();
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}').lifeNavigator?.history?.length===1);
+  if((await page.locator('#lifeNavigatorHistoryCount').textContent()).trim()!=='· 1')throw new Error('Matrix answer history must show the saved entry count');
   await page.locator('#lifeNavigator [data-nav-quadrant="important-urgent"]').click();
   await page.waitForFunction(()=>document.querySelector('#lifeNavigator [data-nav-quadrant="important-urgent"]')?.getAttribute('aria-expanded')==='true');
   await page.locator('#lifeNavigator [data-nav-quadrant="important-not-urgent"]').click();
