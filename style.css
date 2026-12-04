@@ -3233,3 +3233,12 @@ main>.content>.page:not(#page-overview){display:none!important}
  #page-overview>.operational-foci-card .focus-day-task-list,
  #page-overview>.overview-week-card .overview-week-list{max-height:168px!important;overflow-y:auto!important;}
 }
+
+
+/* Dashboard rows open editing directly; remove the need for pencil buttons */
+#page-overview .smart-focus-item:not(.smart-focus-completed),
+#page-overview .overview-week-item{cursor:pointer}
+#page-overview .smart-focus-item .smart-focus-title{cursor:pointer}
+#page-overview .overview-week-item:focus-visible{outline:1px solid rgba(165,128,112,.55);outline-offset:2px}
+#page-overview .smart-focus-item .smart-focus-actions,
+#page-overview .overview-week-edit{display:none!important}
