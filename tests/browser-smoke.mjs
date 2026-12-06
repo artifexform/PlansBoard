@@ -309,6 +309,8 @@ try {
   if((await page.locator('#lifeNavigatorHistoryCount').textContent()).trim()!=='· '+savedHistoryCount)throw new Error('Matrix answer history must show the actual saved entry count');
   const firstHistoryYear=await page.locator('#lifeNavigatorHistory .life-nav-history-year h4').first().textContent();
   if(firstHistoryYear!==String(new Date().getFullYear()))throw new Error('Current year must appear first in matrix answer history: '+firstHistoryYear);
+  await page.evaluate(()=>window.goto('tasks'));
+  await page.locator('#page-tasks').waitFor({state:'visible'});
   // Ensure the click opens the target even if a prior test left it selected.
   await page.locator('.task-hub-priority-matrix [data-nav-quadrant="important-not-urgent"]').click();
   await page.locator('.task-hub-priority-matrix [data-nav-quadrant="important-urgent"]').click();
