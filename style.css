@@ -3788,7 +3788,7 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
 
 
 /* Drag tasks between Current tasks and Focus day */
-#page-overview .smart-focus-drag-handle{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 18px!important;width:18px!important;height:24px!important;padding:0!important;border:0!important;background:transparent!important;color:var(--muted,#9b8c88)!important;cursor:grab!important;font-size:17px!important;line-height:1!important;opacity:.65!important;touch-action:none!important}
+#page-overview .smart-focus-drag-handle{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 18px!important;width:18px!important;height:24px!important;padding:0!important;border:0!important;background:transparent!important;color:var(--muted,#9b8c88)!important;cursor:grab!important;font-size:17px!important;line-height:1!important;opacity:.65!important;touch-action:none!important};user-select:none!important;-webkit-user-drag:element!important
 #page-overview .smart-focus-drag-handle:active{cursor:grabbing!important}
 #page-overview .smart-focus-item.is-cross-dragging{opacity:.4!important}
 #page-overview .smart-focus-list.is-drag-over{outline:1px dashed var(--accent,#bd8291)!important;outline-offset:3px!important;border-radius:8px!important;background:rgba(189,130,145,.06)!important}

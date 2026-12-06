@@ -1432,9 +1432,7 @@ function renderSmartFocus(){
  state.operationalDashboard.excludedUrgentRefs=Array.isArray(state.operationalDashboard.excludedUrgentRefs)?state.operationalDashboard.excludedUrgentRefs:[];
  const manualFocusRefs=state.operationalDashboard.manualFocusRefs;
  const excludedUrgentRefs=state.operationalDashboard.excludedUrgentRefs;
- const urgentQuadrantRows=items.filter(row=>row.task.navigatorQuadrant==='important-urgent'&&!excludedUrgentRefs.includes(row.taskRef));
- const manuallySelectedRows=items.filter(row=>manualFocusRefs.includes(row.taskRef)&&row.task.navigatorQuadrant!=='important-urgent');
- const focusRows=[...new Map([...urgentQuadrantRows,...manuallySelectedRows].map(row=>[row.taskRef,row])).values()];
+ const focusRows=items.filter(row=>!excludedUrgentRefs.includes(row.taskRef));
  const completed=allRows.filter(row=>row.task.done).sort((a,b)=>Number(b.task.completedAt||b.task.doneAt||0)-Number(a.task.completedAt||a.task.doneAt||0));
  const host=document.getElementById('smartFocusList');if(!host)return;
  const renderRow=(row,index,archived=false,prefix='')=>{
@@ -1457,7 +1455,7 @@ function renderSmartFocus(){
    if(!text)return '';
    return '<div class="smart-focus-implementation-step"><label><input type="checkbox" data-smart-step-done-ref="'+ref+'" data-smart-step-index="'+stepIndex+'" '+(item.done?'checked':'')+'><span class="'+(item.done?'is-done':'')+'">'+esc(text)+'</span></label><button type="button" data-smart-step-remove-ref="'+ref+'" data-smart-step-index="'+stepIndex+'" aria-label="Удалить шаг">×</button></div>';
   }).join('');
-  return '<article class="smart-focus-item'+urgentClass+pinClass+(archived?' smart-focus-completed':'')+'" data-task-ref="'+ref+'"><button type="button" class="smart-focus-drag-handle" data-task-drag-handle aria-label="Перетащить задачу" title="Перетащить">⠿</button><input type="checkbox" data-smart-done-ref="'+ref+'" '+(archived?'checked':'')+' aria-label="'+(archived?'Вернуть задачу в активные':'Отметить выполненной')+'"><div class="smart-focus-task-copy"><button type="button" class="smart-focus-title" data-smart-details-ref="'+ref+'" aria-expanded="false" aria-controls="smartFocusDetail-'+token+'">'+esc(row.title)+'</button><div class="smart-focus-detail" id="smartFocusDetail-'+token+'" hidden><p>'+details.map(value=>esc(value)).join('<br>')+'</p><small>'+esc(due+' · '+priority)+'</small><section class="smart-focus-detail-section"><b>Связанные события</b><div class="smart-focus-related-events">'+eventMarkup+'</div></section><section class="smart-focus-detail-section"><b>Шаги по реализации</b><div class="smart-focus-implementation-list">'+(stepsMarkup||'<p class="smart-focus-empty-note">Добавь первый шаг, чтобы разбить задачу на действия.</p>')+'</div><form class="smart-focus-step-form" data-smart-step-form-ref="'+ref+'"><input type="text" data-smart-step-input placeholder="Добавить шаг…" aria-label="Добавить шаг по реализации"><button type="submit">＋</button></form></section></div></div></article>';
+  return '<article class="smart-focus-item'+urgentClass+pinClass+(archived?' smart-focus-completed':'')+'" data-task-ref="'+ref+'"><button type="button" class="smart-focus-drag-handle" data-task-drag-handle draggable="true" aria-label="Перетащить задачу" title="Перетащить">⠿</button><input type="checkbox" data-smart-done-ref="'+ref+'" '+(archived?'checked':'')+' aria-label="'+(archived?'Вернуть задачу в активные':'Отметить выполненной')+'"><div class="smart-focus-task-copy"><button type="button" class="smart-focus-title" data-smart-details-ref="'+ref+'" aria-expanded="false" aria-controls="smartFocusDetail-'+token+'">'+esc(row.title)+'</button><div class="smart-focus-detail" id="smartFocusDetail-'+token+'" hidden><p>'+details.map(value=>esc(value)).join('<br>')+'</p><small>'+esc(due+' · '+priority)+'</small><section class="smart-focus-detail-section"><b>Связанные события</b><div class="smart-focus-related-events">'+eventMarkup+'</div></section><section class="smart-focus-detail-section"><b>Шаги по реализации</b><div class="smart-focus-implementation-list">'+(stepsMarkup||'<p class="smart-focus-empty-note">Добавь первый шаг, чтобы разбить задачу на действия.</p>')+'</div><form class="smart-focus-step-form" data-smart-step-form-ref="'+ref+'"><input type="text" data-smart-step-input placeholder="Добавить шаг…" aria-label="Добавить шаг по реализации"><button type="submit">＋</button></form></section></div></div></article>';
  };
  const renderTaskList=(target,prefix='',rows=visible,isFocusDay=false)=>{
   if(!target)return;
@@ -1519,13 +1517,13 @@ function renderSmartFocus(){
   let activeDragRef='';
   let activeDragSource='';
   document.addEventListener('dragstart',event=>{
-   const handle=event.target.closest('[data-task-drag-handle]');
+   const handle=event.target.closest?.('[data-task-drag-handle]');
    const row=handle?.closest('.smart-focus-item[data-task-ref]');
    if(!row)return;
    activeDragRef=row.dataset.taskRef;
    activeDragSource=row.closest('#focusDayTaskList')?'focus':'all';
    row.classList.add('is-cross-dragging');
-   try{event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',activeDragRef)}catch(_){}
+   try{event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',activeDragRef);event.dataTransfer.setDragImage(row,Math.min(24,row.offsetWidth/4),Math.min(18,row.offsetHeight/2))}catch(_){}
   });
   document.addEventListener('dragover',event=>{
    const zone=event.target.closest('#smartFocusList,#focusDayTaskList');
@@ -1556,7 +1554,7 @@ function renderSmartFocus(){
     toast('Задача добавлена в фокус дня');
    }else{
     state.operationalDashboard.manualFocusRefs=state.operationalDashboard.manualFocusRefs.filter(ref=>ref!==activeDragRef);
-    if(row?.task?.navigatorQuadrant==='important-urgent'&&!state.operationalDashboard.excludedUrgentRefs.includes(activeDragRef))state.operationalDashboard.excludedUrgentRefs.push(activeDragRef);
+    if(row&&!state.operationalDashboard.excludedUrgentRefs.includes(activeDragRef))state.operationalDashboard.excludedUrgentRefs.push(activeDragRef);
     toast('Задача убрана из фокуса дня');
    }
    zone.classList.remove('is-drag-over');

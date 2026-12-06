@@ -35,6 +35,15 @@ try {
   await page.locator('#page-overview').waitFor({ state: 'visible' });
   await page.waitForFunction(() => window.lifeSpaceActions?.setGoalArchived && document.getElementById('mindMapBranches'));
   await page.waitForFunction(() => [...document.querySelectorAll('.life-space-voice-mic')].some(button => button._voiceField?.id === 'taskHubInput'));
+  const focusAutoRows=await page.locator('#focusDayTaskList .smart-focus-item').count();
+  if(focusAutoRows!==1)throw new Error('All active tasks should appear in Focus day by default; expected 1 existing important task, got '+focusAutoRows);
+  const taskDragHandle=page.locator('#smartFocusList [data-task-drag-handle]').first();
+  if(await taskDragHandle.getAttribute('draggable')!=='true')throw new Error('Task drag handle must be natively draggable');
+  await taskDragHandle.dragTo(page.locator('#focusDayTaskList'),{targetPosition:{x:12,y:12}});
+  await page.waitForFunction(()=>document.querySelectorAll('#focusDayTaskList .smart-focus-item').length===2);
+  await page.locator('#focusDayTaskList [data-task-drag-handle]').last().dragTo(page.locator('#smartFocusList'),{targetPosition:{x:12,y:12}});
+  await page.waitForFunction(()=>document.querySelectorAll('#focusDayTaskList .smart-focus-item').length===1);
+
   // Finance controls are button-based and keep the existing selects in sync.
   await page.evaluate(() => window.goto('finance'));
   await page.locator('#financeTopControls').waitFor({ state: 'visible' });
