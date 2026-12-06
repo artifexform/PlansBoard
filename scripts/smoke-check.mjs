@@ -16,6 +16,7 @@ assert.ok(js.includes("row.task.globalGoal!==true&&row.task.dashboardSection!=='
 assert.ok(js.includes("'🛒 СПИСОК ПОКУПОК'") && js.includes("lines.join('\\n')") && js.includes("'☐ '+categoryIcon(item.category)+' '+name+price"), 'Shopping List copy must produce a readable multiline checklist with category emojis');
 assert.ok(html.includes('id="activityAssetAdd"') && html.includes('id="activityAssetFile"') && js.includes("indexedDB.open(ACTIVITY_FILES_DB,1)") && js.includes("data.files.push({id:fileId,name:file.name"), 'Activity project cards must allow adding and persisting project files');
 assert.equal((html.match(/id="activityAddLinkForm"/g)||[]).length, 1, 'Activity project must have exactly one link-add form');
+assert.ok(js.includes("lifeNavQuadrantForRow(row)==='important-not-urgent'") && js.includes("lifeNavQuadrantForRow(row)!=='important-not-urgent'") && js.includes("navigatorQuadrant:fromFocusDay?'not-important-urgent':fromGlobalGoals?'important-not-urgent':''") && js.includes("lifeNavQuadrantForRow({task,dueDate:task.dueDate,priority:task.priority})==='important-not-urgent'"), 'Global Goals must be the same canonical Important-but-not-urgent quadrant, including all its tasks and persistence');
 const ids = [...html.matchAll(/id="([^"]+)"/g)].map(match => match[1]);
 assert.equal(new Set(ids).size, ids.length, 'HTML must not contain duplicate IDs');
 
