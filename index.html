@@ -126,6 +126,12 @@ if ('serviceWorker' in navigator) {
    <div id="smartFocusList" class="smart-focus-list"></div>
   </details>
  </section>
+ <article class="card dashboard-shopping-summary">
+  <div class="card-title"><div><div class="eyebrow">ПОКУПКИ</div><h3>Список покупок</h3></div><span class="small muted" id="shoppingListSummary">Покупки</span></div>
+  <form class="shopping-list-form" id="shoppingListForm"><input id="shoppingListName" maxlength="120" placeholder="Что купить?" aria-label="Название покупки" required><input id="shoppingListPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Цена ₽" aria-label="Цена покупки"><button type="submit" aria-label="Добавить покупку" title="Добавить">＋</button></form>
+  <div class="shopping-list-items" id="shoppingListItems" aria-live="polite"></div>
+  <p class="shopping-list-note">Отметь купленное — откроется запись расхода</p>
+ </article>
  <dialog class="life-navigator-dialog" id="lifeNavigatorDialog" aria-labelledby="lifeNavigatorTitle">
   <section class="life-navigator card" id="lifeNavigator" aria-labelledby="lifeNavigatorTitle">
    <div class="life-navigator-heading"><button type="button" class="life-navigator-title-toggle" id="lifeNavigatorTitle">Матрица приоритетов</button><button type="button" class="life-navigator-close" id="lifeNavigatorClose" aria-label="Закрыть навигатор">×</button></div>
@@ -158,12 +164,7 @@ if ('serviceWorker' in navigator) {
   <div class="card-title"><div><div class="eyebrow">ИНТЕРЕСЫ · ПРОЕКТЫ</div><h3>Мои активности</h3></div><button class="btn" type="button" id="dashboardActivitiesOpen">Подробнее ↗</button></div>
   <div id="dashboardActivityList" class="dashboard-activity-list"></div>
  </article>
- <article class="card dashboard-shopping-summary">
-  <div class="card-title"><div><div class="eyebrow">ПОКУПКИ</div><h3>Список покупок</h3></div><span class="small muted" id="shoppingListSummary">Покупки</span></div>
-  <form class="shopping-list-form" id="shoppingListForm"><input id="shoppingListName" maxlength="120" placeholder="Что купить?" aria-label="Название покупки" required><input id="shoppingListPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Цена ₽" aria-label="Цена покупки"><button type="submit" aria-label="Добавить покупку" title="Добавить">＋</button></form>
-  <div class="shopping-list-items" id="shoppingListItems" aria-live="polite"></div>
-  <p class="shopping-list-note">Отметь купленное — откроется запись расхода</p>
- </article>
+ 
  <article class="card dashboard-life-navigator-summary">
   <div class="life-navigator-launch">
    <button type="button" class="dashboard-life-nav-heading" id="lifeNavigatorOpen" aria-haspopup="dialog" aria-controls="lifeNavigatorDialog">
