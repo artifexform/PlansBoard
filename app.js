@@ -380,6 +380,7 @@ function load(){
  try{
   const mirror=JSON.parse(localStorage.getItem(GLOBAL_GOALS_BACKUP_KEY)||'[]');
   if(Array.isArray(mirror)&&mirror.length){
+   mirror.forEach(task=>{if(task&&task.globalGoal===true){task.dashboardSection='globalGoals';task.navigatorQuadrant='important-not-urgent';task.priority='important'}});
    result.quickTasks=Array.isArray(result.quickTasks)?result.quickTasks:[];
    const ids=new Set(result.quickTasks.map(task=>task&&String(task.id)).filter(Boolean));
    mirror.forEach(task=>{if(task&&task.id&&!ids.has(String(task.id))){result.quickTasks.push(structuredClone(task));ids.add(String(task.id))}});
@@ -1436,7 +1437,8 @@ function renderSmartFocus(){
  const todayDate=localISODate(today),horizonDate=localISODate(new Date(today.getTime()+7*86400000));
  const priorityRank={urgent:0,important:1,normal:2},reasonRank={overdue:0,today:1,urgent:2,pinned:3,soon:4,project:5,important:6};
  const allRows=collectTaskHubItems({includeArchived:true});
- const items=allRows.filter(row=>!row.task.done).map(row=>{
+ // A Global Goal belongs only to its own dashboard block. Do not duplicate it in Focus Day's task/quadrant lists.
+ const items=allRows.filter(row=>!row.task.done&&row.task.globalGoal!==true&&row.task.dashboardSection!=='globalGoals').map(row=>{
   const due=String(row.dueDate||'').slice(0,10),pinned=row.source==='project'?!!row.project?.nextStepPinned:!!row.task.isPinned;
   const overdue=!!due&&due<todayDate,todayDue=due===todayDate,soon=!!due&&due>todayDate&&due<=horizonDate;
   const urgent=row.priority==='urgent',important=row.priority==='important',isProject=row.source==='project';
@@ -1640,7 +1642,7 @@ function renderSmartFocus(){
   const quadrant=button.dataset.smartQuadrantAdd,label=LIFE_NAV_QUADRANTS.find(item=>item[0]===quadrant)?.[1]||'категорию';
   const title=window.prompt('Новая задача · '+label);if(!title||!title.trim())return;
   state.quickTasks ||= [];
-  const task={id:'qt'+Date.now(),title:title.trim(),done:false,isPinned:quadrant==='important-urgent',createdAt:Date.now(),dueDate:'',priority:quadrant==='important-urgent'||quadrant==='important-not-urgent'?'important':quadrant==='not-important-urgent'?'urgent':'normal',navigatorQuadrant:quadrant};
+  const task={id:'qt'+Date.now(),title:title.trim(),done:false,isPinned:quadrant==='important-urgent',dashboardSection:'focusDay',createdAt:Date.now(),dueDate:'',priority:quadrant==='important-urgent'||quadrant==='important-not-urgent'?'important':quadrant==='not-important-urgent'?'urgent':'normal',navigatorQuadrant:quadrant};
   state.quickTasks.push(task);
   if(!save()){state.quickTasks.pop();return;}
   renderSmartFocus();
@@ -1869,7 +1871,7 @@ function renderLifeNavigatorSummary(){
 
 function renderWeekAgenda(){
  const host=document.getElementById('overviewWeekList');if(!host)return;
- const rows=collectTaskHubItems({includeArchived:true}).filter(row=>!row.task?.done&&lifeNavQuadrantForRow(row)==='important-not-urgent');
+ const rows=collectTaskHubItems({includeArchived:true}).filter(row=>!row.task?.done&&(row.task?.globalGoal===true||row.task?.dashboardSection==='globalGoals'));
  if(!rows.length){host.innerHTML='<div class="overview-week-empty">Глобальные цели пока не добавлены.<br><small>Добавляй сюда задачи, которые важны для долгосрочного развития и не требуют срочного выполнения.</small></div>';return}
  host.innerHTML=rows.map(row=>'<article class="overview-week-item global-goal-row" data-global-goal="'+esc(row.taskRef)+'" role="button" tabindex="0" aria-label="Открыть глобальную цель: '+esc(row.title)+'"><span class="global-goal-dot" aria-hidden="true">◇</span><span class="overview-week-title">'+esc(row.title)+'</span><span class="global-goal-open" aria-hidden="true">↗</span></article>').join('');
  host.querySelectorAll('.global-goal-row').forEach(row=>{
@@ -3828,7 +3830,7 @@ document.getElementById('modalForm').onsubmit=e=>{
  try{
   if(m.type==='branch'){const colors=['#ff4d8d','#a855f7','#f59e0b','#10b981','#3b82f6','#ec4899','#8b5cf6','#f97316'];const branch={id:'b'+Date.now(),n:String(state.branches.length+1).padStart(2,'0'),title,createdAt:Date.now(),deadline:date||null,color:colors[state.branches.length%colors.length],x:600,y:100+state.branches.length*125,items:makeGoalItems(title),sphere:m.sphereId||document.getElementById('modalSphere')?.value||'growth'};state.branches.push(branch);addedItem=branch;collection=state.branches}
   if(m.type==='task'){const b=state.branches.find(x=>x.id===m.branchId);if(b){addedItem={title,note:detail,done:false,subtasks:[]};b.items.push(addedItem);collection=b.items}}
-  if(m.type==='quickTask'){state.quickTasks ||= [];const fromFocusDay=m.origin==='focusDay',fromGlobalGoals=m.origin==='globalGoals';addedItem={id:'qt'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),title,note:detail,done:false,isPinned:!fromFocusDay&&!fromGlobalGoals,globalGoal:fromGlobalGoals,createdAt:Date.now(),dueDate:'',priority:fromFocusDay?'urgent':fromGlobalGoals?'important':'normal',navigatorQuadrant:fromFocusDay?'not-important-urgent':fromGlobalGoals?'important-not-urgent':'',source:'dashboard'};state.quickTasks.push(addedItem);collection=state.quickTasks}
+  if(m.type==='quickTask'){state.quickTasks ||= [];const fromFocusDay=m.origin==='focusDay',fromGlobalGoals=m.origin==='globalGoals';addedItem={id:'qt'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),title,note:detail,done:false,isPinned:!fromFocusDay&&!fromGlobalGoals,globalGoal:fromGlobalGoals,dashboardSection:fromGlobalGoals?'globalGoals':fromFocusDay?'focusDay':'',createdAt:Date.now(),dueDate:'',priority:fromFocusDay?'urgent':fromGlobalGoals?'important':'normal',navigatorQuadrant:fromFocusDay?'not-important-urgent':fromGlobalGoals?'important-not-urgent':'',source:'dashboard'};state.quickTasks.push(addedItem);collection=state.quickTasks}
   if(m.type==='event'){addedItem={title,detail,date};state.events.push(addedItem);collection=state.events}
   if(m.type==='transaction'){addedItem={title,kind:detail||'Расход',amount:Number(date)||0,date:new Date().toLocaleDateString('ru-RU')};state.transactions.push(addedItem);collection=state.transactions}
   if(!save()){if(collection&&addedItem){const index=collection.indexOf(addedItem);if(index>=0)collection.splice(index,1)}return}
