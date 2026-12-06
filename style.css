@@ -4047,3 +4047,32 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
 #page-overview .overview-week-event-details{display:none!important}
 
 #page-overview .overview-week-date{display:flex!important;align-items:center!important;gap:4px!important;min-width:0!important;overflow:hidden!important}
+
+
+/* Separate editable Current tasks card, moved out of Focus day. */
+#page-overview>.current-tasks-card{
+ grid-column:1/-1!important;grid-row:2!important;
+ box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
+ min-width:0!important;min-height:0!important;height:auto!important;max-height:300px!important;
+ margin:0!important;padding:14px 18px!important;overflow:hidden!important;
+}
+#page-overview>.current-tasks-card>.card-title{flex:0 0 auto!important;align-items:center!important;margin:0 0 9px!important}
+#page-overview>.current-tasks-card .current-tasks-heading-actions{display:flex!important;align-items:center!important;gap:8px!important}
+#page-overview>.current-tasks-card .current-tasks-list{display:block!important;flex:1 1 auto!important;min-height:0!important;max-height:240px!important;overflow-y:auto!important;overflow-x:hidden!important;padding:0 3px 2px 0!important}
+#page-overview>.current-tasks-card .current-tasks-list>.focus-day-manual-list{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px 12px!important;align-content:start!important}
+#page-overview>.current-tasks-card .operational-focus-row{box-sizing:border-box!important;display:flex!important;align-items:center!important;gap:6px!important;min-width:0!important;height:36px!important;min-height:36px!important;max-height:36px!important}
+#page-overview>.current-tasks-card .operational-focus-row input{box-sizing:border-box!important;height:30px!important;min-width:0!important;font-size:11px!important;padding:5px 9px!important;border-radius:8px!important}
+#page-overview>.current-tasks-card .operational-focus-row button{flex:0 0 22px!important;width:22px!important;height:22px!important;font-size:15px!important}
+#page-overview>.current-tasks-card .current-tasks-list::-webkit-scrollbar{width:5px}
+#page-overview>.current-tasks-card .current-tasks-list::-webkit-scrollbar-thumb{background:var(--line,#e6d9cd);border-radius:8px}
+#page-overview>.dashboard-summary-grid{grid-row:3!important}
+@media(max-width:1050px){
+ #page-overview>.current-tasks-card{grid-column:1/-1!important;grid-row:3!important}
+ #page-overview>.dashboard-summary-grid{grid-column:1/-1!important;grid-row:4!important}
+ #page-overview>.current-tasks-card .current-tasks-list>.focus-day-manual-list{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:720px){
+ #page-overview>.current-tasks-card{grid-column:1!important;grid-row:auto!important;max-height:280px!important;padding:12px!important}
+ #page-overview>.current-tasks-card .current-tasks-list>.focus-day-manual-list{grid-template-columns:minmax(0,1fr)!important}
+ #page-overview>.dashboard-summary-grid{grid-column:1!important;grid-row:auto!important}
+}
