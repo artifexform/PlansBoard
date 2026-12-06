@@ -9,6 +9,7 @@ const diagnostic = fs.readFileSync('diagnostic.html', 'utf8');
 const manifest = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
 const browserTest = fs.readFileSync('tests/browser-smoke.mjs', 'utf8');
 
+assert.ok(html.includes('id="lifeNavigatorDialogQuadrants"') && html.includes('РАСПРЕДЕЛЕНИЕ ЗАДАЧ') && !html.includes('lifeNavigatorScoreChartSvg') && js.includes("dialogQuadrantHost.innerHTML=quadrantMarkup"), 'Priority Matrix dialog must show task distribution quadrants instead of Situation Analysis');
 const ids = [...html.matchAll(/id="([^"]+)"/g)].map(match => match[1]);
 assert.equal(new Set(ids).size, ids.length, 'HTML must not contain duplicate IDs');
 
