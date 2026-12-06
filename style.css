@@ -4193,3 +4193,61 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
 }
 
 /* Final regression baseline: dashboard rows 29px; all overview card headings share typography. */
+
+
+/* Four operational cards in one equal-width row; list rhythm is 0.2× row height. */
+#page-overview.page.active{
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ grid-template-rows:360px auto!important;
+ column-gap:12px!important;
+ row-gap:12px!important;
+}
+#page-overview.page.active>#smartFocusBlock,
+#page-overview.page.active>.current-tasks-card,
+#page-overview.page.active>.dashboard-shopping-summary,
+#page-overview.page.active>.overview-week-card{
+ grid-column:auto!important;
+ grid-row:1!important;
+ width:100%!important;
+ min-width:0!important;
+ height:360px!important;
+ min-height:360px!important;
+ max-height:360px!important;
+}
+#page-overview.page.active>.dashboard-summary-grid{grid-column:1/-1!important;grid-row:2!important}
+#page-overview.page.active .focus-day-task-list,
+#page-overview.page.active .shopping-list-items,
+#page-overview.page.active .overview-week-list,
+#page-overview.page.active .current-tasks-list .focus-day-manual-list{
+ row-gap:6px!important;
+ column-gap:6px!important;
+}
+#page-overview.page.active .focus-day-task-list>.smart-focus-item,
+#page-overview.page.active .shopping-list-items>.shopping-list-row,
+#page-overview.page.active .overview-week-list>.overview-week-item,
+#page-overview.page.active .current-tasks-list .operational-focus-row{
+ flex-basis:29px!important;height:29px!important;min-height:29px!important;max-height:29px!important;
+}
+#page-overview.page.active .life-space-voice-field{padding-right:30px!important}
+.life-space-voice-mic{
+ width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important;
+ max-width:22px!important;max-height:22px!important;
+ border-radius:6px!important;font-size:11px!important;line-height:1!important;
+ box-shadow:none!important;
+}
+.life-space-voice-mic.is-listening{animation:none!important;box-shadow:0 0 0 2px rgba(189,130,145,.2)!important}
+@media(max-width:1250px){
+ #page-overview.page.active{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:auto!important}
+ #page-overview.page.active>#smartFocusBlock,
+ #page-overview.page.active>.current-tasks-card,
+ #page-overview.page.active>.dashboard-shopping-summary,
+ #page-overview.page.active>.overview-week-card{grid-column:auto!important;grid-row:auto!important}
+ #page-overview.page.active>.dashboard-summary-grid{grid-column:1/-1!important;grid-row:auto!important}
+}
+@media(max-width:720px){
+ #page-overview.page.active{grid-template-columns:minmax(0,1fr)!important}
+ #page-overview.page.active>#smartFocusBlock,
+ #page-overview.page.active>.current-tasks-card,
+ #page-overview.page.active>.dashboard-shopping-summary,
+ #page-overview.page.active>.overview-week-card{grid-column:1!important;grid-row:auto!important}
+}
