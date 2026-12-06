@@ -111,6 +111,10 @@ try {
   await generalTask.dblclick();
   await page.waitForFunction(()=>!!document.querySelector('#focusDayTaskList [data-task-ref="quick:test-general-task"]')&&!document.querySelector('#smartFocusList [data-task-ref="quick:test-general-task"]'));
   console.log('PASS: double-click moves a general task into Focus day.');
+   await page.locator('#focusDayTaskList [data-task-ref="quick:test-general-task"] [data-smart-pin-ref]').click();
+   await page.waitForFunction(()=>{const row=document.querySelector('#focusDayTaskList [data-task-ref="quick:test-general-task"]');const data=JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}');const task=data.quickTasks?.find(item=>item.id==='test-general-task');return !!row&&task?.navigatorQuadrant==='important-urgent'&&!data.operationalDashboard?.excludedUrgentRefs?.includes('quick:test-general-task');});
+   if(!(await page.locator('#focusDayTaskList [data-task-ref="quick:test-general-task"]').count()))throw new Error('Star must move a task to Important and urgent without removing it from Focus day');
+   console.log('PASS: starring a Focus day task keeps it visible in Focus day.');
   await page.locator('#focusDayAllTasksDialog').evaluate(el=>el.close());
   await page.locator('#focusDayTaskList [data-task-ref="quick:test-general-task"] [data-smart-details-ref]').dblclick();
   await page.waitForFunction(()=>!!document.querySelector('#smartFocusList [data-task-ref="quick:test-general-task"]')&&!document.querySelector('#focusDayTaskList [data-task-ref="quick:test-general-task"]'));
