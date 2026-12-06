@@ -4465,7 +4465,7 @@ ensureTurningPointEvents();renderTurningPointCards();
   field.classList.add('voice-input-listening');
   recognition.onresult=event=>{for(let i=event.resultIndex;i<event.results.length;i++){if(event.results[i].isFinal)insertText(field,event.results[i][0].transcript)}};
   recognition.onerror=event=>{button.title=event.error==='not-allowed'?'Разреши доступ к микрофону':'Не удалось распознать речь';button.setAttribute('aria-label',button.title)};
-  recognition.onend=()=>{button.classList.remove('is-listening');button.textContent='🎙';button.title='Голосовой ввод';button.setAttribute('aria-label','Голосовой ввод');field.classList.remove('voice-input-listening');if(activeRecognition===recognition){activeRecognition=null;activeField=null;activeButton=null}positionAll()};
+  recognition.onend=()=>{button.classList.remove('is-listening');button.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><rect x="9" y="2" width="6" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';button.title='Голосовой ввод';button.setAttribute('aria-label','Голосовой ввод');field.classList.remove('voice-input-listening');if(activeRecognition===recognition){activeRecognition=null;activeField=null;activeButton=null}positionAll()};
   try{recognition.start()}catch(e){recognition.onend()}
  }
  function attach(field){
