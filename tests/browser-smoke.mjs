@@ -231,8 +231,9 @@ try {
   const quickNoteText = 'Проверка быстрой заметки';
   // The overview's quick-capture card is intentionally hidden to keep the dashboard compact.
   // Use the visible header entry point to exercise the same quick-note dialog.
-  const wheelMetrics=await page.locator('#dashboardLifeWheel').evaluate(svg=>({bars:svg.querySelectorAll('rect').length,width:svg.getBoundingClientRect().width,viewBox:svg.getAttribute('viewBox')}));
-  if(wheelMetrics.bars!==8||wheelMetrics.width<220||wheelMetrics.viewBox!=='0 0 560 250')throw new Error('Life score bar chart must show eight 1–10 bars at full card width: '+JSON.stringify(wheelMetrics));
+  const wheelLauncherVisible=await page.locator('#dashboardOpenLifeWheel').isVisible();
+  const wheelMovedToAbout=await page.locator('#dashboardLifeWheel').evaluate(svg=>svg.closest('#aboutLifeWheelPanel')!==null);
+  if(!wheelLauncherVisible||!wheelMovedToAbout)throw new Error('Life balance chart should be moved to About behind a launcher');
 
   await page.locator('#lifeNavigatorOpen').click();
   await page.locator('#lifeNavigatorDialog[open]').waitFor({state:'visible'});
@@ -276,7 +277,7 @@ try {
   await page.locator('.nav button[data-page="overview"]').click();
   await page.locator('#dashboardOpenLifeWheel').click();
   await page.waitForFunction(()=>document.getElementById('page-about')?.classList.contains('active')&&!document.getElementById('aboutLifeWheelPanel')?.hidden);
-  await page.waitForFunction(()=>document.querySelectorAll('#lifeMapWheel [data-life-sector]').length===8);
+  await page.waitForFunction(()=>document.querySelectorAll('#dashboardLifeWheel rect').length===8&&document.getElementById('dashboardLifeWheel')?.getAttribute('viewBox')==='0 0 560 250');
   await page.locator('#aboutLifeWheelToggle').click();
   await page.waitForFunction(()=>document.getElementById('aboutLifeWheelPanel')?.hidden===true);
   await page.locator('#aboutLifeWheelToggle').click();
