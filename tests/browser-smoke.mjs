@@ -36,7 +36,7 @@ try {
       ],
       journal: [],
       wishes: [],
-      quickTasks: [{ id: 'test-task', title: 'Проверочная задача с деталями', done: false, isPinned: true, priority: 'important', steps: [{ id: 'step-test-1', text: 'Подготовить черновик', done: false }] }, { id: 'test-general-task', title: 'Общая задача для двойного щелчка', done: false, priority: 'normal', dueDate: '2027-01-20' }, ...Array.from({length:28},(_,i)=>({id:'test-general-'+i,title:'Прокручиваемая общая задача '+(i+1),done:false,priority:'normal'}))],
+      quickTasks: [{ id: 'test-task', title: 'Проверочная задача с деталями', done: false, isPinned: true, priority: 'urgent', navigatorQuadrant: 'important-urgent', steps: [{ id: 'step-test-1', text: 'Подготовить черновик', done: false }] }, { id: 'test-general-task', title: 'Общая задача для двойного щелчка', done: false, priority: 'normal', dueDate: '2027-01-20' }, ...Array.from({length:28},(_,i)=>({id:'test-general-'+i,title:'Прокручиваемая общая задача '+(i+1),done:false,priority:'normal'}))],
       notes: [],
       wheelScores: {},
       wheelHistory: [],
