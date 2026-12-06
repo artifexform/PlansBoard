@@ -115,8 +115,10 @@ assert.ok(css.includes('#page-overview>.dashboard-shopping-summary{') && css.inc
 
 assert.ok(html.includes('id="focusDayAllTasksOpen"') && html.includes('id="focusDayAllTasksDialog"') && html.includes('id="smartFocusList"') && !html.includes('<details class="focus-day-all-tasks"'), 'General tasks must open in a dedicated popup rather than expand inline');
 assert.ok(js.includes("focusDayAllTasksDialog") && js.includes("dialog.showModal()") && js.includes("focusDayAllTasksClose"), 'General tasks popup must have working open and close actions');
-assert.ok(css.includes('.focus-day-all-tasks-dialog .smart-focus-list{') && css.includes('overflow-y:auto') && css.includes('overscroll-behavior:contain'), 'General tasks popup list must scroll independently with the mouse wheel');
-assert.ok(browserTest.includes('general tasks open in a popup with mouse-wheel scrolling') && browserTest.includes('page.mouse.wheel(0,600)'), 'Browser smoke test must verify mouse-wheel scrolling in the general tasks popup');
+assert.ok(css.includes('.focus-day-all-tasks-dialog .smart-focus-quadrant-list{') && css.includes('height:auto!important') && css.includes('max-height:none!important') && css.includes('overflow:visible!important'), 'Expanded priority groups must show their full content without an inner scroll area');
+assert.ok(css.includes('#page-overview .focus-day-all-tasks-dialog #smartFocusList{') && css.includes('overflow-y:auto!important'), 'The whole general tasks popup list must scroll with the mouse wheel');
+assert.ok(browserTest.includes('full popup scrolls with the mouse wheel') && browserTest.includes('page.mouse.wheel(0,600)'), 'Browser smoke test must verify mouse-wheel scrolling in the full general tasks popup');
+assert.ok(browserTest.includes('right-click task menu moves a task into the selected quadrant'), 'Browser smoke test must verify right-click quadrant reassignment');
 
 assert.ok(html.includes('БЛИЖАЙШИЕ 3 ДНЯ') && html.includes('Ближайшие события'), 'Dashboard events card must be titled Upcoming events');
 assert.ok(js.includes("offset>2") && js.includes("Послезавтра") && js.includes("Завтра"), 'Dashboard must show today, tomorrow and the day after tomorrow only');
