@@ -7,6 +7,7 @@ const css = fs.readFileSync('style.css', 'utf8');
 const serviceWorker = fs.readFileSync('sw.js', 'utf8');
 const diagnostic = fs.readFileSync('diagnostic.html', 'utf8');
 const manifest = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
+const browserTest = fs.readFileSync('tests/browser-smoke.mjs', 'utf8');
 
 const ids = [...html.matchAll(/id="([^"]+)"/g)].map(match => match[1]);
 assert.equal(new Set(ids).size, ids.length, 'HTML must not contain duplicate IDs');
