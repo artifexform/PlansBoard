@@ -23,18 +23,18 @@ ul{padding-left:22px;margin:20px 0 0}li{margin:8px 0}.note{font-size:14px;color:
 (async()=>{
  const result=document.getElementById('diagnosticResult'),list=document.getElementById('diagnosticChecks');
  try{
-  const stamp=Date.now(),version='life-dashboard-shopping-list-v19-20261206';
+  const stamp=Date.now(),styleVersion='life-dashboard-shopping-list-v19-20261206',appVersion='life-dashboard-shopping-list-v20-20261206',swVersion='life-dashboard-shopping-list-v20-20261206';
   const [hr,cr,ar,sr]=await Promise.all([
    fetch('./index.html?diagnostic_check='+stamp,{cache:'no-store'}),
-   fetch('./style.css?v='+version+'&diagnostic_check='+stamp,{cache:'no-store'}),
-   fetch('./app.js?v='+version+'&diagnostic_check='+stamp,{cache:'no-store'}),
-   fetch('./sw.js?v='+version+'&diagnostic_check='+stamp,{cache:'no-store'})
+   fetch('./style.css?v='+styleVersion+'&diagnostic_check='+stamp,{cache:'no-store'}),
+   fetch('./app.js?v='+appVersion+'&diagnostic_check='+stamp,{cache:'no-store'}),
+   fetch('./sw.js?v='+swVersion+'&diagnostic_check='+stamp,{cache:'no-store'})
   ]);
   if(!hr.ok||!cr.ok||!ar.ok||!sr.ok)throw new Error('HTTP '+hr.status+' / '+cr.status+' / '+ar.status+' / '+sr.status);
   const [html,css,app,sw]=await Promise.all([hr.text(),cr.text(),ar.text(),sr.text()]);
   const checks=[
-   ['HTML подключает актуальный CSS',html.includes('style.css?v='+version)],
-   ['HTML подключает актуальный JavaScript',html.includes('app.js?v='+version)],
+   ['HTML подключает актуальный CSS',html.includes('style.css?v='+styleVersion)],
+   ['HTML подключает актуальный JavaScript',html.includes('app.js?v='+appVersion)],
    ['Полноэкранное окно разделов присутствует',html.includes('id="sectionModal"')&&html.includes('id="sectionModalContent"')&&app.includes('function openSectionModal(p,target)')],
    ['В финансовом окне скрыт повторный заголовок',css.includes('.section-modal-content>#page-finance.section-modal-page>.page-head>div:first-child{display:none!important;')],
    ['Фоновая страница блокируется при открытом окне',css.includes('html:has(body.section-modal-open){overflow:hidden!important;}')&&app.includes("document.body.classList.add('section-modal-open')")],
@@ -44,7 +44,7 @@ ul{padding-left:22px;margin:20px 0 0}li{margin:8px 0}.note{font-size:14px;color:
  ['Кнопка «Новая операция» открывает существующую форму в диалоговом окне',html.includes('id=\"financeOperationDialog\"')&&html.includes('id=\"financeOperationDialogClose\"')&&app.includes('dialog.showModal()')&&app.includes('financeOperationDialog')&&css.includes('.finance-operation-dialog::backdrop')],
  ['Годовая финансовая таблица раскрывает помесячную детализацию',html.includes('finance-annual-overview-card')&&html.includes('id=\"financeHistory\"')&&app.includes('function bindFinanceAnnualRows(host)')&&app.includes('data-finance-annual-toggle')&&css.includes('.finance-annual-summary tbody .finance-annual-row')],
    ['Навигатор и задачи присутствуют',html.includes('id="lifeNavigator"')&&app.includes('function renderTasks()')],
-   ['Service Worker обновлён и использует новый кэш',sw.includes("const CACHE_NAME = 'life-os-v1096'")&&sw.includes(version)&&html.includes("registration.update()")]
+   ['Service Worker обновлён и использует новый кэш',sw.includes("const CACHE_NAME = 'life-os-v1097'")&&sw.includes(styleVersion)&&sw.includes(appVersion)&&html.includes("sw.js?v='+swVersion")&&html.includes("registration.update()")]
   ];
   const passed=checks.every(x=>x[1]);
   result.dataset.status=passed?'pass':'fail';
