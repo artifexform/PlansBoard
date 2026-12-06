@@ -1747,16 +1747,18 @@ function renderLifeNavigator(){
    toast('Не удалось сохранить перенос задач. Проверь свободное место в хранилище.');
   }
  }
- renderLifeMapWheel(null,'lifeNavigatorScoreChartSvg');
+ // Priority Matrix dialog now displays the same live task distribution as the Common Tasks window.
+
  const allRows=collectTaskHubItems(),activeRows=allRows.filter(r=>!r.task.done);
  const quadrantMarkup=LIFE_NAV_QUADRANTS.map(q=>{
   const rows=activeRows.filter(r=>lifeNavQuadrantForRow(r)===q[0]),open=lifeNavQuadrant===q[0];
   const label=q[0]==='important-not-urgent'?'Важно, но не срочно <small>(глобальные цели)</small>':esc(q[1]);
   return '<section class="life-nav-quadrant"><button class="life-nav-quadrant-toggle" type="button" data-nav-quadrant="'+q[0]+'" aria-expanded="'+open+'"><span>'+label+'</span><b>'+rows.length+'</b></button>'+(open?'<div class="life-nav-quadrant-tasks">'+(rows.length?rows.map(r=>'<div class="life-nav-task"><label><input type="checkbox" data-nav-done="'+esc(r.taskRef)+'" '+(r.task.done?'checked':'')+'><span>'+esc(r.title)+'</span></label><button type="button" data-nav-open-task="'+esc(r.taskRef)+'" aria-label="Открыть задачу">↗</button></div>').join(''):'<p class="muted small">Задач пока нет.</p>')+'</div>':'')+'</section>';
  }).join('');
- const quadrantHost=document.getElementById('lifeNavigatorQuadrants'),priorityHost=document.getElementById('dashboardPriorityQuadrants');
+ const quadrantHost=document.getElementById('lifeNavigatorQuadrants'),priorityHost=document.getElementById('dashboardPriorityQuadrants'),dialogQuadrantHost=document.getElementById('lifeNavigatorDialogQuadrants');
  if(quadrantHost)quadrantHost.innerHTML=quadrantMarkup;
  if(priorityHost)priorityHost.innerHTML=quadrantMarkup;
+ if(dialogQuadrantHost)dialogQuadrantHost.innerHTML=quadrantMarkup;
  const questionHost=document.getElementById('lifeNavigatorQuestions');
  const host=document.getElementById('lifeNavigatorAnswer');
  if(!questionHost||!host)return;
