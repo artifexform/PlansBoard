@@ -3860,7 +3860,7 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
 .about-tabs .about-wheel-tab{background:#f2e4e6;color:#9e6373;border-color:#e7cbd0;font-weight:800;white-space:nowrap}
 .about-life-wheel-panel{margin:0 0 16px}
 .dashboard-today-events{display:flex;flex-direction:column;min-width:0}
-.dashboard-today-events-list{display:flex;flex:1 1 auto;flex-direction:column;gap:7px;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+.dashboard-today-events-list{display:flex;flex:1 1 auto;flex-direction:column;gap:7px;min-height:0;max-height:160px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line,#e8ded4) transparent}
 .dashboard-today-events-list .dashboard-today-event{flex:0 0 auto;cursor:pointer}
 .dashboard-today-events-list .dashboard-today-event:focus-visible{outline:2px solid #c9a961;outline-offset:2px}
 .dashboard-today-empty{display:grid;place-items:center;flex:1;min-height:72px;padding:12px;text-align:center;color:var(--muted);font-size:11px;line-height:1.5;border:1px dashed var(--line);border-radius:12px}
