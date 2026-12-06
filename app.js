@@ -1572,6 +1572,9 @@ function renderSmartFocus(){
    if(!row)return;
    event.preventDefault();
    contextTaskRef=row.dataset.taskRef;
+   // A native dialog lives in the browser's top layer; place its context menu there too.
+   const activeDialog=row.closest('dialog[open]');
+   (activeDialog||document.body).appendChild(menu);
    menu.hidden=false;
    const width=menu.offsetWidth||220,height=menu.offsetHeight||220;
    menu.style.left=Math.max(8,Math.min(event.clientX,window.innerWidth-width-8))+'px';
