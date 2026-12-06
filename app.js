@@ -1823,6 +1823,7 @@ document.getElementById('shoppingListItems')?.addEventListener('click',event=>{
  state.shoppingList=state.shoppingList.filter(item=>item.id!==button.dataset.shoppingRemove);save();renderShoppingList();
 });
 document.getElementById('financeOperationDialog')?.addEventListener('close',()=>{
+ document.getElementById('financeOperationDialogTitle').textContent='Добавить операцию';
  if(pendingShoppingPurchaseId){pendingShoppingPurchaseId=null;renderShoppingList()}
 });
 
