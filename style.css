@@ -4037,3 +4037,11 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
  #page-overview .shopping-list-row,
  #page-overview .overview-week-item{min-height:24px!important;height:24px!important;max-height:24px!important}
 }
+
+/* Keep every compact dashboard row within the shared 24px row rhythm. */
+#page-overview .smart-focus-item .smart-focus-drag-handle{flex:0 0 16px!important;width:16px!important;height:18px!important;font-size:12px!important;line-height:1!important}
+#page-overview .smart-focus-item>input[type="checkbox"]{flex:0 0 12px!important;width:12px!important;height:12px!important;margin:0!important}
+#page-overview .shopping-list-meta{display:flex!important;align-items:center!important;gap:4px!important;white-space:nowrap!important;overflow:hidden!important;font-size:9px!important;line-height:1.1!important}
+#page-overview .shopping-list-meta small{display:none!important}
+#page-overview .shopping-list-remove{flex:0 0 16px!important;width:16px!important;height:18px!important;padding:0!important;font-size:13px!important;line-height:1!important}
+#page-overview .overview-week-event-details{display:none!important}
