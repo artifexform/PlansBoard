@@ -10,6 +10,7 @@ try {
   await page.addInitScript(() => {
     const today=new Date();
     const todayISO=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
+    const dateOffset=days=>{const d=new Date(today.getFullYear(),today.getMonth(),today.getDate()+days);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
     localStorage.setItem('milana_life_space_v2', JSON.stringify({
       genealogyVersion: 2,
       genealogy: { me: { name: 'Тестовый профиль' }, parents: [], paternal: [], maternal: [], unconfirmed: [], lazarevBranch: [], dna: {} },
@@ -17,7 +18,11 @@ try {
       health: { medicalArchive: [] },
       financeConfig: { openingBalance: 12345, savingsPots: [] },
       transactions: [{ id: 'test-transaction', type: 'income', amount: 500, category: 'Тест', date: '2026-12-01' }],
-      events: [{ id: 'test-linked-event', title: 'Связанная встреча', start: todayISO, allDay: true, relatedTaskRef: 'quick:test-task' }],
+      events: [
+        { id: 'test-linked-event', title: 'Связанная встреча', start: todayISO, allDay: true, relatedTaskRef: 'quick:test-task' },
+        ...Array.from({length:9},(_,i)=>({id:'test-upcoming-'+i,title:'Событие ближайших дней '+(i+1),start:dateOffset(i%3),allDay:true})),
+        { id: 'test-outside-window', title: 'Событие за пределами трёх дней', start: dateOffset(3), allDay: true }
+      ],
       journal: [],
       wishes: [],
       quickTasks: [{ id: 'test-task', title: 'Проверочная задача с деталями', done: false, isPinned: true, priority: 'important', steps: [{ id: 'step-test-1', text: 'Подготовить черновик', done: false }] }, { id: 'test-general-task', title: 'Общая задача для двойного щелчка', done: false, priority: 'normal', dueDate: '2027-01-20' }, ...Array.from({length:28},(_,i)=>({id:'test-general-'+i,title:'Прокручиваемая общая задача '+(i+1),done:false,priority:'normal'}))],
@@ -44,7 +49,13 @@ try {
   console.log('PASS: shopping list is in the top row beside Focus day.');
   await page.waitForFunction(() => window.lifeSpaceActions?.setGoalArchived && document.getElementById('mindMapBranches'));
   await page.waitForFunction(()=>document.querySelector('#dashboardTodayEvents')?.textContent.includes('Связанная встреча'));
-  console.log('PASS: dashboard shows events scheduled for today.');
+  const upcomingEvents=await page.locator('#dashboardTodayEvents').innerText();
+  if(!upcomingEvents.includes('Сегодня')||!upcomingEvents.includes('Завтра')||!upcomingEvents.includes('Послезавтра')||upcomingEvents.includes('Событие за пределами трёх дней'))throw new Error('Dashboard must show only events within the next three days: '+upcomingEvents);
+  const eventScroll=await page.locator('#dashboardTodayEvents').evaluate(el=>({overflow:getComputedStyle(el).overflowY,scrollHeight:el.scrollHeight,clientHeight:el.clientHeight}));
+  if(eventScroll.overflow!=='auto'||eventScroll.scrollHeight<=eventScroll.clientHeight)throw new Error('Upcoming events list must scroll independently: '+JSON.stringify(eventScroll));
+  await page.locator('#dashboardTodayEvents').hover();await page.mouse.wheel(0,500);
+  await page.waitForFunction(()=>document.getElementById('dashboardTodayEvents')?.scrollTop>0);
+  console.log('PASS: dashboard shows only the next three days of events and scrolls with the mouse wheel.');
   // The balance wheel launcher is a tab-style button inside About, not a separate dashboard card.
   await page.locator('#headerProfileBtn').click();
   await page.waitForFunction(()=>document.getElementById('sectionModal')?.open&&document.querySelector('#aboutTabs #aboutLifeWheelToggle'));
