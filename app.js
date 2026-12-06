@@ -1785,22 +1785,44 @@ function renderShoppingList(){
  host.innerHTML=items.length?items.map(item=>'<div class="shopping-list-row" data-shopping-item="'+esc(item.id)+'"><label class="shopping-list-check"><input type="checkbox" data-shopping-purchased="'+esc(item.id)+'" aria-label="Куплено: '+esc(item.name)+'"><span class="shopping-list-name">'+esc(item.name)+'</span></label><div class="shopping-list-meta">'+(Number(item.price)>0?'<b>'+money(Number(item.price))+'</b>':'<span class="muted">Цена не указана</span>')+(item.category?'<small>'+esc(item.category)+'</small>':'')+'</div><button type="button" class="shopping-list-remove" data-shopping-remove="'+esc(item.id)+'" aria-label="Удалить из списка" title="Удалить">×</button></div>').join(''):'<div class="shopping-list-empty">Список пока пуст</div>';
  const summary=document.getElementById('shoppingListSummary');if(summary)summary.textContent=items.length?items.length+' '+(items.length===1?'покупка':items.length<5?'покупки':'покупок'):'Покупки';
 }
+// Переносим диалог из скрываемой страницы «Финансы» в общий слой документа.
+const shoppingFinanceDialog=document.getElementById('financeOperationDialog');
+if(shoppingFinanceDialog&&shoppingFinanceDialog.parentElement!==document.body)document.body.appendChild(shoppingFinanceDialog);
+
 function openShoppingPurchase(itemId){
- const item=state.shoppingList.find(entry=>entry.id===itemId);if(!item)return;
- pendingShoppingPurchaseId=itemId;
- const form=document.getElementById('financeForm'),dialog=document.getElementById('financeOperationDialog');if(!form||!dialog){pendingShoppingPurchaseId=null;return}
- form.reset();
- document.getElementById('financeType').value='expense';financeOptions();
- document.getElementById('financeAmount').value=Number(item.price)>0?String(item.price):'';
- document.getElementById('financeTransactionCurrency').value='RUB';
- document.getElementById('financeDate').value=localISODate();
- document.getElementById('financeComment').value=item.name;
- const category=item.category||'Другое',select=document.getElementById('financeCategory');
- if([...select.options].some(option=>option.value===category))select.value=category;
- lastTransactionCurrency='RUB';transactionRateForDate='';updateTransactionRateInfo();refreshOperationDateRate(false);
- document.getElementById('financeOperationDialogTitle').textContent='Записать покупку в расходы';
- if(!dialog.open)dialog.showModal();
- requestAnimationFrame(()=>document.getElementById('financeAmount')?.focus());
+ const item=(state.shoppingList||[]).find(entry=>String(entry.id)===String(itemId));
+ if(!item){toast('Не удалось найти покупку.');renderShoppingList();return}
+ const form=document.getElementById('financeForm');
+ const dialog=document.getElementById('financeOperationDialog');
+ if(!form||!dialog){toast('Форма расходов не найдена.');return}
+ try{
+  pendingShoppingPurchaseId=item.id;
+  form.reset();
+  document.getElementById('financeType').value='expense';
+  financeOptions();
+  document.getElementById('financeAmount').value=Number(item.price)>0?String(item.price):'';
+  document.getElementById('financeTransactionCurrency').value='RUB';
+  const date=localISODate();
+  document.getElementById('financeDate').value=date;
+  document.getElementById('financeComment').value=item.name;
+  const select=document.getElementById('financeCategory');
+  const category=item.category||inferShoppingCategory(item.name)||'Другое';
+  const matching=[...select.options].find(option=>financeCategoryKey(option.value)===financeCategoryKey(category));
+  select.value=matching?.value||[...select.options].find(option=>option.value==='Другое')?.value||select.options[0]?.value||'';
+  lastTransactionCurrency='RUB';
+  transactionRateDate=date;
+  transactionRateForDate=date;
+  updateTransactionRateInfo();
+  document.getElementById('financeOperationDialogTitle').textContent='Записать покупку в расходы';
+  if(!dialog.isConnected)document.body.appendChild(dialog);
+  if(!dialog.open)dialog.showModal();
+  requestAnimationFrame(()=>document.getElementById('financeAmount')?.focus());
+ }catch(error){
+  console.error('Ошибка открытия формы расхода по покупке:',error);
+  pendingShoppingPurchaseId=null;
+  renderShoppingList();
+  toast('Не удалось открыть форму расходов. Покупка осталась в списке.');
+ }
 }
 document.getElementById('shoppingListForm')?.addEventListener('submit',event=>{
  event.preventDefault();
@@ -1812,10 +1834,13 @@ document.getElementById('shoppingListForm')?.addEventListener('submit',event=>{
  if(!save())return;
  event.currentTarget.reset();renderShoppingList();
 });
-document.getElementById('shoppingListItems')?.addEventListener('change',event=>{
- const checkbox=event.target.closest('[data-shopping-purchased]');if(!checkbox||!checkbox.checked)return;
+document.addEventListener('change',event=>{
+ const target=event.target;
+ if(!(target instanceof Element))return;
+ const checkbox=target.closest('#shoppingListItems [data-shopping-purchased]');
+ if(!checkbox||!checkbox.checked)return;
  openShoppingPurchase(checkbox.dataset.shoppingPurchased);
-});
+},true);
 document.getElementById('shoppingListItems')?.addEventListener('click',event=>{
  const button=event.target.closest('[data-shopping-remove]');if(!button)return;
  state.shoppingList=state.shoppingList.filter(item=>item.id!==button.dataset.shoppingRemove);save();renderShoppingList();
