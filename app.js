@@ -4274,6 +4274,7 @@ function activityStorage(id){
  const item=state.lifeActivities[id];
  item.notes=String(item.notes||'');
  item.links=Array.isArray(item.links)?item.links:[];
+ item.files=Array.isArray(item.files)?item.files:[];
  return item;
 }
 function renderDashboardActivityList(){
@@ -4294,7 +4295,9 @@ let activeActivityId='';
 function renderActivityLinks(){
  const host=document.getElementById('activityLinkList');if(!host)return;
  const item=activityStorage(activeActivityId);
- host.innerHTML=item.links.length?item.links.map((link,index)=>'<div class="activity-link-row"><a href="'+esc(link.url)+'" target="_blank" rel="noopener noreferrer">'+esc(link.title||link.url)+'</a><button type="button" data-activity-remove-link="'+index+'" aria-label="Удалить ссылку" title="Удалить ссылку">×</button></div>').join(''):'<div class="activity-no-links">Добавь полезные ссылки, материалы или инструменты.</div>';
+ const links=item.links.map((link,index)=>'<div class="activity-link-row"><a href="'+esc(link.url)+'" target="_blank" rel="noopener noreferrer">🔗 '+esc(link.title||link.url)+'</a><button type="button" data-activity-remove-link="'+index+'" aria-label="Удалить ссылку" title="Удалить ссылку">×</button></div>').join('');
+ const files=item.files.map((file,index)=>'<div class="activity-link-row"><button type="button" class="activity-file-open" data-activity-open-file="'+index+'">📎 '+esc(file.name)+' <span>'+esc(file.sizeLabel||'Файл')+'</span></button><button type="button" data-activity-remove-file="'+index+'" aria-label="Удалить файл" title="Удалить файл">×</button></div>').join('');
+ host.innerHTML=links+files||( '<div class="activity-no-links">Добавь полезные ссылки, материалы или файлы проекта.</div>');
 }
 function openActivityDetail(id){
  const item=LIFE_ACTIVITY_ITEMS.find(activity=>activity.id===id);if(!item)return;
@@ -4306,6 +4309,8 @@ function openActivityDetail(id){
  document.getElementById('activityDetailSubtitle').textContent=item.caption;
  document.getElementById('activityDetailDescription').textContent=item.description;
  document.getElementById('activityDetailNotes').value=data.notes;
+ document.getElementById('activityAssetPanel').hidden=true;
+ document.getElementById('activityAssetFile').value='';
  document.getElementById('activityLinkTitle').value='';
  document.getElementById('activityLinkUrl').value='';
  renderActivityLinks();
@@ -4344,6 +4349,59 @@ document.getElementById('activityAddLinkForm')?.addEventListener('submit',event=
  if(!['http:','https:'].includes(url.protocol)){toast('Можно добавить только веб-ссылку');return}
  const data=activityStorage(activeActivityId);data.links.push({title:title||url.hostname,url:url.href});
  if(save()){document.getElementById('activityLinkTitle').value='';document.getElementById('activityLinkUrl').value='';renderActivityLinks();toast('Ссылка сохранена')}
+});
+const ACTIVITY_FILES_DB='milana-life-space-activity-files-v1';
+function activityFilesDb(){
+ return new Promise((resolve,reject)=>{
+  const request=indexedDB.open(ACTIVITY_FILES_DB,1);
+  request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains('files'))db.createObjectStore('files',{keyPath:'id'})};
+  request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+ });
+}
+async function storeActivityFile(id,file){
+ const db=await activityFilesDb();return new Promise((resolve,reject)=>{
+  const tx=db.transaction('files','readwrite');tx.objectStore('files').put({id,blob:file,name:file.name,type:file.type||'application/octet-stream'});
+  tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)};
+ });
+}
+async function readActivityFile(id){
+ const db=await activityFilesDb();return new Promise((resolve,reject)=>{
+  const tx=db.transaction('files','readonly'),request=tx.objectStore('files').get(id);
+  request.onsuccess=()=>{db.close();resolve(request.result||null)};request.onerror=()=>{db.close();reject(request.error)};
+ });
+}
+async function deleteActivityFile(id){
+ const db=await activityFilesDb();return new Promise((resolve,reject)=>{
+  const tx=db.transaction('files','readwrite');tx.objectStore('files').delete(id);
+  tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)};
+ });
+}
+document.getElementById('activityAssetAdd')?.addEventListener('click',()=>{
+ const panel=document.getElementById('activityAssetPanel');panel.hidden=!panel.hidden;
+ if(!panel.hidden)document.getElementById('activityAssetFile').focus();
+});
+document.getElementById('activityAssetUpload')?.addEventListener('click',async()=>{
+ if(!activeActivityId)return;
+ const input=document.getElementById('activityAssetFile'),file=input.files?.[0];if(!file){toast('Выбери файл');return}
+ if(file.size>25*1024*1024){toast('Размер файла не должен превышать 25 МБ');return}
+ const fileId='activity-file-'+activeActivityId+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
+ try{
+  await storeActivityFile(fileId,file);
+  const data=activityStorage(activeActivityId);
+  data.files.push({id:fileId,name:file.name,type:file.type||'application/octet-stream',sizeLabel:file.size<1024*1024?Math.max(1,Math.round(file.size/1024))+' КБ':(file.size/1024/1024).toFixed(1)+' МБ'});
+  if(save()){input.value='';renderActivityLinks();toast('Файл добавлен к проекту')}else{await deleteActivityFile(fileId)}
+ }catch(error){console.error('Не удалось сохранить файл проекта',error);toast('Не удалось сохранить файл')}
+});
+document.getElementById('activityLinkList')?.addEventListener('click',async event=>{
+ const open=event.target.closest('[data-activity-open-file]');
+ if(open&&activeActivityId){
+  const file=activityStorage(activeActivityId).files[Number(open.dataset.activityOpenFile)];if(!file)return;
+  try{const stored=await readActivityFile(file.id);if(!stored?.blob){toast('Файл не найден в хранилище браузера');return}
+   const url=URL.createObjectURL(stored.blob),link=document.createElement('a');link.href=url;link.download=stored.name||file.name;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  }catch(error){console.error(error);toast('Не удалось открыть файл')}
+ }
+ const remove=event.target.closest('[data-activity-remove-file]');
+ if(remove&&activeActivityId){const data=activityStorage(activeActivityId),index=Number(remove.dataset.activityRemoveFile),file=data.files[index];if(file){try{await deleteActivityFile(file.id)}catch(error){console.warn(error)}data.files.splice(index,1);if(save())renderActivityLinks()}}
 });
 document.getElementById('headerActivityDialog')?.addEventListener('close',showActivityCards);
 renderActivityCards();
