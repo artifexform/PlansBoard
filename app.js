@@ -1493,7 +1493,7 @@ function renderSmartFocus(){
     if(row.classList.contains('smart-focus-completed')||event.target.closest('input,select,textarea,[data-smart-step-form-ref]'))return;
     event.preventDefault();event.stopPropagation();
     if(taskOpenTimer)clearTimeout(taskOpenTimer);taskOpenTimer=null;
-    moveTaskBetweenLists(row.dataset.taskRef,!!isFocusDay);
+    moveTaskBetweenLists(row.dataset.taskRef,!isFocusDay);
    });
   });
   const getStepRow=ref=>collectTaskHubItems({includeArchived:true}).find(item=>item.taskRef===ref);
