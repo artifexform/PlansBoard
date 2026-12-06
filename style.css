@@ -4583,3 +4583,49 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
  #page-overview.page.active>.dashboard-summary-grid{width:100%!important;margin-left:0!important;margin-right:0!important}
  #page-overview.page.active>.dashboard-summary-grid>*{box-sizing:border-box!important;min-width:0!important;max-width:100%!important}
 }
+
+/* Mobile final layout: keep every dashboard section in the page flow and reserve space below the browser controls. */
+@media (max-width:720px){
+ .app{padding-bottom:calc(150px + env(safe-area-inset-bottom))!important}
+ #page-overview.page.active{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:none!important;
+  grid-auto-flow:row!important;gap:12px!important;width:100%!important;min-width:0!important;
+  max-width:100%!important;height:auto!important;min-height:0!important;overflow:visible!important;
+  padding-bottom:calc(80px + env(safe-area-inset-bottom))!important;
+ }
+ #page-overview.page.active>#smartFocusBlock{grid-column:1!important;grid-row:auto!important;order:1!important}
+ #page-overview.page.active>#currentTasksCard,
+ #page-overview.page.active>.current-tasks-card{grid-column:1!important;grid-row:auto!important;order:2!important}
+ #page-overview.page.active>.dashboard-shopping-summary{grid-column:1!important;grid-row:auto!important;order:3!important}
+ #page-overview.page.active>.overview-week-card{grid-column:1!important;grid-row:auto!important;order:4!important}
+ #page-overview.page.active>.dashboard-summary-grid{
+  grid-column:1!important;grid-row:auto!important;order:5!important;
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-flow:row!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;
+ }
+ #page-overview.page.active> :is(.card,article,section):not(dialog){
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  margin-inline:0!important;box-sizing:border-box!important;overflow:visible!important;
+ }
+ #page-overview.page.active>.dashboard-summary-grid>*{
+  grid-column:1!important;width:100%!important;min-width:0!important;max-width:100%!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+ }
+ #page-overview.page.active .focus-day-task-list,
+ #page-overview.page.active .shopping-list-items,
+ #page-overview.page.active .overview-week-list,
+ #page-overview.page.active .current-tasks-list{max-height:240px!important;overflow-y:auto!important;overflow-x:hidden!important}
+ #page-overview.page.active .life-space-voice-field{padding-right:42px!important}
+ .life-space-voice-mic{
+  position:var(--voice-mic-position,fixed)!important;z-index:10020!important;
+  width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;
+  max-width:28px!important;max-height:28px!important;padding:0!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  border-radius:8px!important;box-sizing:border-box!important;transform:none!important;
+ }
+ .life-space-voice-mic svg{display:block!important;width:17px!important;height:17px!important;flex:0 0 17px!important}
+ .life-space-voice-mic.is-listening{animation:none!important}
+ .focus-day-all-tasks-dialog{max-height:calc(100dvh - 24px)!important}
+ .focus-day-all-tasks-dialog .smart-focus-list{max-height:calc(100dvh - 180px)!important}
+}
