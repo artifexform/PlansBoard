@@ -177,6 +177,7 @@ try {
   await secondGeneralRow.click({button:'right'});
   await quadrantMenu.getByRole('menuitem',{name:'Важно, но не срочно'}).click();
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}').quickTasks?.find(item=>item.id==='test-general-0')?.navigatorQuadrant==='important-not-urgent');
+  await page.locator('#smartFocusList [data-smart-quadrant="important-not-urgent"]').evaluate(el=>{el.open=true});
   const firstInQuadrant=page.locator('#smartFocusList [data-smart-quadrant="important-not-urgent"] [data-task-ref="quick:test-general-task"]');
   const secondInQuadrant=page.locator('#smartFocusList [data-smart-quadrant="important-not-urgent"] [data-task-ref="quick:test-general-0"]');
   await firstInQuadrant.waitFor({state:'visible'});await secondInQuadrant.waitFor({state:'visible'});
