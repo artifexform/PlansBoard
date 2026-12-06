@@ -392,9 +392,10 @@ try {
     const ids=['smartFocusBlock','currentTasksCard'];
     const nodes=[...ids.map(id=>document.getElementById(id)),page.querySelector('.dashboard-shopping-summary'),page.querySelector('.overview-week-card')].filter(Boolean);
     const rects=nodes.map(el=>{const r=el.getBoundingClientRect();return {id:el.id||el.className,left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width}});
-    return {viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,pageWidth:page.clientWidth,pageScrollWidth:page.scrollWidth,rects};
+    const voiceMisaligned=[...document.querySelectorAll('.life-space-voice-mic')].map(button=>{const field=button._voiceField;if(!field)return null;const f=field.getBoundingClientRect(),b=button.getBoundingClientRect();return {field:field.id||field.placeholder,leftDelta:Math.abs(b.left-(f.right-b.width-4)),topDelta:Math.abs(b.top-(f.top+(f.height-b.height)/2)),visible:f.width>0&&f.height>0&&f.bottom>0&&f.top<innerHeight}}).filter(x=>x&&x.visible&&(x.leftDelta>8||x.topDelta>8));
+    return {viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,pageWidth:page.clientWidth,pageScrollWidth:page.scrollWidth,rects,voiceMisaligned};
   });
-  if(mobileLayout.documentWidth>mobileLayout.viewport+2||mobileLayout.pageScrollWidth>mobileLayout.pageWidth+8||mobileLayout.rects.some(r=>r.left< -1||r.right>mobileLayout.viewport+2)||mobileLayout.rects.some((r,i)=>i>0&&r.top<mobileLayout.rects[i-1].bottom-2))throw new Error('Mobile dashboard cards must fit viewport and stack without overlap: '+JSON.stringify(mobileLayout));
+  if(mobileLayout.documentWidth>mobileLayout.viewport+2||mobileLayout.pageScrollWidth>mobileLayout.pageWidth+8||mobileLayout.rects.some(r=>r.left< -1||r.right>mobileLayout.viewport+2)||mobileLayout.rects.some((r,i)=>i>0&&r.top<mobileLayout.rects[i-1].bottom-2)||mobileLayout.voiceMisaligned.length)throw new Error('Mobile dashboard cards and voice buttons must fit and align: '+JSON.stringify(mobileLayout));
   console.log('PASS: mobile dashboard cards fit the viewport and stack vertically.');
   await mobile.close();
   if (errors.length||localNetworkErrors.length) throw new Error('Browser errors: '+[...errors,...localNetworkErrors].join('\n'));
