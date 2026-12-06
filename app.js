@@ -1579,7 +1579,7 @@ function renderSmartFocus(){
   let contextTaskRef='';
   const hideMenu=()=>{menu.hidden=true;contextTaskRef='';};
   document.addEventListener('contextmenu',event=>{
-   const row=event.target.closest?.('.smart-focus-item[data-task-ref]');
+   const row=event.target.closest?.('.smart-focus-item[data-task-ref],.life-nav-task[data-task-ref]');
    if(!row)return;
    event.preventDefault();
    contextTaskRef=row.dataset.taskRef;
@@ -1753,15 +1753,30 @@ function renderLifeNavigator(){
  // Priority Matrix dialog now displays the same live task distribution as the Common Tasks window.
 
  const allRows=collectTaskHubItems(),activeRows=allRows.filter(r=>!r.task.done);
+ state.operationalDashboard ||= {};
+ const quadrantOrder=state.operationalDashboard.quadrantOrder=state.operationalDashboard.quadrantOrder&&typeof state.operationalDashboard.quadrantOrder==='object'?state.operationalDashboard.quadrantOrder:{};
  const quadrantMarkup=LIFE_NAV_QUADRANTS.map(q=>{
-  const rows=activeRows.filter(r=>lifeNavQuadrantForRow(r)===q[0]),open=lifeNavQuadrant===q[0];
+  const order=Array.isArray(quadrantOrder[q[0]])?quadrantOrder[q[0]]:[];
+  const rows=activeRows.filter(r=>lifeNavQuadrantForRow(r)===q[0]).sort((a,b)=>{const ai=order.indexOf(a.taskRef),bi=order.indexOf(b.taskRef);return (ai<0?Number.MAX_SAFE_INTEGER:ai)-(bi<0?Number.MAX_SAFE_INTEGER:bi)});
+  const open=lifeNavQuadrant===q[0];
   const label=q[0]==='important-not-urgent'?'Важно, но не срочно <small>(глобальные цели)</small>':esc(q[1]);
-  return '<section class="life-nav-quadrant"><button class="life-nav-quadrant-toggle" type="button" data-nav-quadrant="'+q[0]+'" aria-expanded="'+open+'"><span>'+label+'</span><b>'+rows.length+'</b></button>'+(open?'<div class="life-nav-quadrant-tasks">'+(rows.length?rows.map(r=>'<div class="life-nav-task"><label><input type="checkbox" data-nav-done="'+esc(r.taskRef)+'" '+(r.task.done?'checked':'')+'><span>'+esc(r.title)+'</span></label><button type="button" data-nav-open-task="'+esc(r.taskRef)+'" aria-label="Открыть задачу">↗</button></div>').join(''):'<p class="muted small">Задач пока нет.</p>')+'</div>':'')+'</section>';
+  return '<section class="life-nav-quadrant"><button class="life-nav-quadrant-toggle" type="button" data-nav-quadrant="'+q[0]+'" aria-expanded="'+open+'"><span>'+label+'</span><b>'+rows.length+'</b></button>'+(open?'<div class="life-nav-quadrant-tasks" data-life-nav-quadrant-list="'+q[0]+'">'+(rows.length?rows.map(r=>'<div class="life-nav-task" data-task-ref="'+esc(r.taskRef)+'"><label><input type="checkbox" data-nav-done="'+esc(r.taskRef)+'" '+(r.task.done?'checked':'')+'><span>'+esc(r.title)+'</span></label><button type="button" data-nav-open-task="'+esc(r.taskRef)+'" aria-label="Открыть задачу">↗</button></div>').join(''):'<p class="muted small">Задач пока нет.</p>')+'</div>':'')+'</section>';
  }).join('');
  const quadrantHost=document.getElementById('lifeNavigatorQuadrants'),priorityHost=document.getElementById('dashboardPriorityQuadrants'),dialogQuadrantHost=document.getElementById('lifeNavigatorDialogQuadrants');
  if(quadrantHost)quadrantHost.innerHTML=quadrantMarkup;
  if(priorityHost)priorityHost.innerHTML=quadrantMarkup;
  if(dialogQuadrantHost)dialogQuadrantHost.innerHTML=quadrantMarkup;
+ [quadrantHost,priorityHost,dialogQuadrantHost].filter(Boolean).forEach(host=>{
+  host.querySelectorAll('[data-life-nav-quadrant-list]').forEach(list=>{
+   const key=list.dataset.lifeNavQuadrantList;
+   initLifeDragSort(list,'.life-nav-task[data-task-ref]',row=>row.dataset.taskRef,order=>{
+    state.operationalDashboard ||= {};
+    state.operationalDashboard.quadrantOrder ||= {};
+    state.operationalDashboard.quadrantOrder[key]=order;
+    save();renderLifeNavigator();renderSmartFocus();
+   });
+  });
+ });
  const questionHost=document.getElementById('lifeNavigatorQuestions');
  const host=document.getElementById('lifeNavigatorAnswer');
  if(!questionHost||!host)return;
