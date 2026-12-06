@@ -116,11 +116,11 @@ const DEFAULT_PROJECTS={
  spheres:{career:"Карьера и дело",business:"Бизнес и деньги",creativity:"Творчество",health:"Здоровье",lifestyle:"Образ жизни"}
 };
 
-const initial={genealogyVersion:2,genealogy:structuredClone(DEFAULT_GENEALOGY),innerCore:structuredClone(DEFAULT_INNER_CORE),relationships:structuredClone(DEFAULT_RELATIONSHIPS),health:structuredClone(DEFAULT_HEALTH),projects:structuredClone(DEFAULT_PROJECTS),branches:[],events:[],notes:[],wishes:[],journal:[],transactions:[],financeConfig:{openingBalance:0},done:[]};
-let state=load(),activeModal=null,scale=Number(state.uiSettings?.mapScale)||.72,tx=Number(state.uiSettings?.mapX)||0,ty=Number(state.uiSettings?.mapY)||0;
+const initial={genealogyVersion:2,genealogy:structuredClone(DEFAULT_GENEALOGY),innerCore:structuredClone(DEFAULT_INNER_CORE),relationships:structuredClone(DEFAULT_RELATIONSHIPS),health:structuredClone(DEFAULT_HEALTH),projects:structuredClone(DEFAULT_PROJECTS),branches:[],events:[],notes:[],wishes:[],journal:[],transactions:[],shoppingList:[],financeConfig:{openingBalance:0},done:[]};
+let state=load(),activeModal=null,pendingShoppingPurchaseId=null,scale=Number(state.uiSettings?.mapScale)||.72,tx=Number(state.uiSettings?.mapX)||0,ty=Number(state.uiSettings?.mapY)||0;
 let cbrRates={RUB:1},cbrRateDate="",financeDisplayCurrency=state.financeConfig?.displayCurrency||"RUB",lastTransactionCurrency="RUB";
 
-state.financeConfig ||= {openingBalance:0};state=migrateLifeFinanceData(state);state.financeConfig ||= {openingBalance:0};state.financeConfig.savingsPots ||= [];state.financeConfig.savingsMoves ||= [];
+state.shoppingList=Array.isArray(state.shoppingList)?state.shoppingList:[];state.financeConfig ||= {openingBalance:0};state=migrateLifeFinanceData(state);state.financeConfig ||= {openingBalance:0};state.financeConfig.savingsPots ||= [];state.financeConfig.savingsMoves ||= [];
 const VEHICLE_MONTH_FIX_BACKUP_KEY='milana_life_space_vehicle_month_fix_backup_20261202';
 function repairVehiclePurchaseMonth(){
  const legacy=state.financeConfig?.legacy2026;
@@ -1764,9 +1764,72 @@ function renderDashboardSummary(){
   ideasHost.innerHTML=ideas.length?ideas.map(item=>'<div class="dashboard-idea-item">'+esc(String(item.text||'').slice(0,150))+'</div>').join(''):'<div class="dashboard-empty">Сохраняй идеи здесь — они появятся в этом списке.</div>';
  }
 }
+function inferShoppingCategory(name){
+ const value=String(name||'').toLocaleLowerCase('ru-RU'),rules=[
+  [/\b(корм|наполнитель|кошк|кот[а-я]*|собак|питомц|ветеринар)/i,'Питомцы'],
+  [/(молок|хлеб|яйц|круп|рис|греч|макарон|мяс|рыб|овощ|фрукт|сыр|масл|йогурт|творог|кофе|чай|продукт|вода пить)/i,'Продукты'],
+  [/(шампун|крем|космет|тушь|сыворотк|маск[аи] для лиц|уход за волос)/i,'Уход за собой'],
+  [/(аптек|лекарств|таблет|витамин|медицин|пластыр)/i,'Здоровье'],
+  [/(порошок|средство для убор|моющ|губк|салфетк|туалетн бума|бумажн полот|пакет для мусор|домашн хим)/i,'Дом и быт'],
+  [/(футболк|джинс|плать|обув|куртк|носк|бель[её])/i,'Одежда и украшения'],
+  [/(наушник|зарядк|кабел|мыш[ьи]|клавиатур|ламп[ауы]|техник|аккумулятор)/i,'Техника и оборудование'],
+  [/(билет|чемодан|путешеств|отел|виза)/i,'Путешествия и переезд'],
+  [/(проезд|бензин|такси|парковк)/i,'Транспорт'],
+  [/(подарок|открытк)/i,'Подарки']
+ ];
+ const found=rules.find(([pattern])=>pattern.test(value));if(!found)return '';
+ const categories=financeExpenseCategories();return categories.includes(found[1])?found[1]:categories.find(category=>financeCategoryKey(category)===financeCategoryKey(found[1]))||'';
+}
+function renderShoppingList(){
+ const host=document.getElementById('shoppingListItems');if(!host)return;
+ state.shoppingList=Array.isArray(state.shoppingList)?state.shoppingList:[];
+ const items=state.shoppingList;
+ host.innerHTML=items.length?items.map(item=>'<div class="shopping-list-row" data-shopping-item="'+esc(item.id)+'"><label class="shopping-list-check"><input type="checkbox" data-shopping-purchased="'+esc(item.id)+'" aria-label="Куплено: '+esc(item.name)+'"><span class="shopping-list-name">'+esc(item.name)+'</span></label><div class="shopping-list-meta">'+(Number(item.price)>0?'<b>'+money(Number(item.price))+'</b>':'<span class="muted">Цена не указана</span>')+(item.category?'<small>'+esc(item.category)+'</small>':'')+'</div><button type="button" class="shopping-list-remove" data-shopping-remove="'+esc(item.id)+'" aria-label="Удалить из списка" title="Удалить">×</button></div>').join(''):'<div class="shopping-list-empty">Список пока пуст</div>';
+ const summary=document.getElementById('shoppingListSummary');if(summary)summary.textContent=items.length?items.length+' '+(items.length===1?'покупка':items.length<5?'покупки':'покупок'):'Покупки';
+}
+function openShoppingPurchase(itemId){
+ const item=state.shoppingList.find(entry=>entry.id===itemId);if(!item)return;
+ pendingShoppingPurchaseId=itemId;
+ const form=document.getElementById('financeForm'),dialog=document.getElementById('financeOperationDialog');if(!form||!dialog){pendingShoppingPurchaseId=null;return}
+ form.reset();
+ document.getElementById('financeType').value='expense';financeOptions();
+ document.getElementById('financeAmount').value=Number(item.price)>0?String(item.price):'';
+ document.getElementById('financeTransactionCurrency').value='RUB';
+ document.getElementById('financeDate').value=localISODate();
+ document.getElementById('financeComment').value=item.name;
+ const category=item.category||'Другое',select=document.getElementById('financeCategory');
+ if([...select.options].some(option=>option.value===category))select.value=category;
+ lastTransactionCurrency='RUB';transactionRateForDate='';updateTransactionRateInfo();refreshOperationDateRate(false);
+ document.getElementById('financeOperationDialogTitle').textContent='Записать покупку в расходы';
+ if(!dialog.open)dialog.showModal();
+ requestAnimationFrame(()=>document.getElementById('financeAmount')?.focus());
+}
+document.getElementById('shoppingListForm')?.addEventListener('submit',event=>{
+ event.preventDefault();
+ const name=document.getElementById('shoppingListName')?.value.trim();if(!name)return;
+ const priceValue=document.getElementById('shoppingListPrice')?.value,price=priceValue===''?null:Number(priceValue);
+ if(price!==null&&(!(price>=0)||!Number.isFinite(price))){toast('Проверь цену покупки');return}
+ state.shoppingList ||= [];
+ state.shoppingList.push({id:'buy-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name,price,category:inferShoppingCategory(name),createdAt:Date.now()});
+ if(!save())return;
+ event.currentTarget.reset();renderShoppingList();
+});
+document.getElementById('shoppingListItems')?.addEventListener('change',event=>{
+ const checkbox=event.target.closest('[data-shopping-purchased]');if(!checkbox||!checkbox.checked)return;
+ openShoppingPurchase(checkbox.dataset.shoppingPurchased);
+});
+document.getElementById('shoppingListItems')?.addEventListener('click',event=>{
+ const button=event.target.closest('[data-shopping-remove]');if(!button)return;
+ state.shoppingList=state.shoppingList.filter(item=>item.id!==button.dataset.shoppingRemove);save();renderShoppingList();
+});
+document.getElementById('financeOperationDialog')?.addEventListener('close',()=>{
+ if(pendingShoppingPurchaseId){pendingShoppingPurchaseId=null;renderShoppingList()}
+});
+
 function renderOverview(){
  renderSmartFocus();
  renderOperationalFoci();
+ renderShoppingList();
  renderDashboardSummary();
  renderWeekAgenda();
  renderLifeNavigatorSummary();
@@ -3631,10 +3694,13 @@ document.getElementById('financeForm').onsubmit=async e=>{
  if(transactionRateForDate!==date||!rate){toast('Нет подтверждённого курса ЦБ на дату операции. Операция не сохранена.');return}
  const transaction={id:'tx'+Date.now(),type:document.getElementById('financeType').value,category:document.getElementById('financeCategory').value,amount,currency,rateToRub:rate,rateDate:transactionRateDate?new Date(transactionRateDate).toLocaleDateString('ru-RU'):'',date,comment:document.getElementById('financeComment').value.trim()};
  state.transactions.push(transaction);
+ const previousShoppingList=state.shoppingList.slice();
+ if(pendingShoppingPurchaseId)state.shoppingList=state.shoppingList.filter(item=>item.id!==pendingShoppingPurchaseId);
  populateFinanceYearOptions(date.slice(0,4));
  document.getElementById('financeYear').value=date.slice(0,4);
  document.getElementById('financeMonth').value=date.slice(5,7);
- if(!save()){state.transactions=state.transactions.filter(item=>item!==transaction);return}
+ if(!save()){state.transactions=state.transactions.filter(item=>item!==transaction);state.shoppingList=previousShoppingList;return}
+ if(pendingShoppingPurchaseId){pendingShoppingPurchaseId=null;save();renderShoppingList()}
  document.getElementById('financeOperationDialog')?.close();
  document.getElementById('financeForm').reset();
  document.getElementById('financeDate').value=localISODate();

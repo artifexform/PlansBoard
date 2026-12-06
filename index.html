@@ -4,11 +4,11 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8f3ed">
 <title>MILANA · LIFE SPACE</title>
-<link rel="stylesheet" href="style.css?v=life-dashboard-matrix-chart-v18-20261206">
+<link rel="stylesheet" href="style.css?v=life-dashboard-shopping-list-v19-20261206">
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=life-dashboard-matrix-chart-v18-20261206')
+    navigator.serviceWorker.register('./sw.js?v=life-dashboard-shopping-list-v19-20261206')
       .then(registration => registration.update())
       .catch(() => {});
   });
@@ -157,6 +157,12 @@ if ('serviceWorker' in navigator) {
  <article class="card dashboard-activities-summary">
   <div class="card-title"><div><div class="eyebrow">ИНТЕРЕСЫ · ПРОЕКТЫ</div><h3>Мои активности</h3></div><button class="btn" type="button" id="dashboardActivitiesOpen">Подробнее ↗</button></div>
   <div id="dashboardActivityList" class="dashboard-activity-list"></div>
+ </article>
+ <article class="card dashboard-shopping-summary">
+  <div class="card-title"><div><div class="eyebrow">ПОКУПКИ</div><h3>Список покупок</h3></div><span class="small muted" id="shoppingListSummary">Покупки</span></div>
+  <form class="shopping-list-form" id="shoppingListForm"><input id="shoppingListName" maxlength="120" placeholder="Что купить?" aria-label="Название покупки" required><input id="shoppingListPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Цена ₽" aria-label="Цена покупки"><button type="submit" aria-label="Добавить покупку" title="Добавить">＋</button></form>
+  <div class="shopping-list-items" id="shoppingListItems" aria-live="polite"></div>
+  <p class="shopping-list-note">Отметь купленное — откроется запись расхода</p>
  </article>
  <article class="card dashboard-life-navigator-summary">
   <div class="life-navigator-launch">
@@ -587,5 +593,5 @@ if ('serviceWorker' in navigator) {
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="app.js?v=life-dashboard-matrix-chart-v18-20261206" defer></script>
+<script src="app.js?v=life-dashboard-shopping-list-v19-20261206" defer></script>
 </body></html>
