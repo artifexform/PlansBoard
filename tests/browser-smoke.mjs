@@ -329,6 +329,9 @@ try {
   await page.waitForFunction(()=>document.querySelector('.task-hub-priority-matrix [data-nav-quadrant="important-urgent"]')?.getAttribute('aria-expanded')==='true');
   await page.locator('.task-hub-priority-matrix [data-nav-quadrant="important-not-urgent"]').click();
   await page.waitForFunction(()=>document.querySelector('.task-hub-priority-matrix [data-nav-quadrant="important-not-urgent"]')?.getAttribute('aria-expanded')==='true'&&document.querySelector('.task-hub-priority-matrix [data-nav-quadrant="important-urgent"]')?.getAttribute('aria-expanded')==='false');
+  await page.locator('#sectionModalClose').click();
+  await page.evaluate(()=>window.goto('overview'));
+  await page.locator('#dashboardPriorityQuadrants').waitFor({state:'visible'});
   await page.locator('#dashboardPriorityQuadrants [data-nav-quadrant="not-important-urgent"]').click();
   await page.locator('#lifeNavigatorDialog[open]').waitFor({state:'visible'});
   await page.waitForFunction(()=>document.querySelector('.task-hub-priority-matrix [data-nav-quadrant="not-important-urgent"]')?.getAttribute('aria-expanded')==='true');
