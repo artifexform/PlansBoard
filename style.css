@@ -4191,3 +4191,5 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
  text-transform:none!important;
  margin:0!important;
 }
+
+/* Final regression baseline: dashboard rows 29px; all overview card headings share typography. */
