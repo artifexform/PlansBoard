@@ -171,6 +171,7 @@ try {
   const quadrantMoveDebug=await page.evaluate(()=>{const data=JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}'),task=data.quickTasks?.find(item=>item.id==='test-general-task'),menu=document.getElementById('taskQuadrantContextMenu');return {task:task&&{quadrant:task.navigatorQuadrant,priority:task.priority,pinned:task.isPinned},menuRef:menu?.dataset.taskRef,menuHidden:menu?.hidden,focusRow:!!document.querySelector('#focusDayTaskList [data-task-ref="quick:test-general-task"]'),quadrantRow:!!document.querySelector('#smartFocusList [data-smart-quadrant="important-not-urgent"] [data-task-ref="quick:test-general-task"]'),taskRefs:[...document.querySelectorAll('#smartFocusList [data-task-ref]')].filter(el=>el.dataset.taskRef==='quick:test-general-task').map(el=>el.closest('[data-smart-quadrant]')?.dataset.smartQuadrant||'none')}}); 
   if(quadrantMoveDebug.task?.quadrant!=='important-not-urgent'||!quadrantMoveDebug.quadrantRow)throw new Error('Right-click quadrant move did not persist/render correctly: '+JSON.stringify(quadrantMoveDebug));
   console.log('PASS: right-click task menu moves a task into the selected quadrant and persists it.');
+  await quadrant.evaluate(el=>{el.open=true});
   const secondGeneralRow=page.locator('#smartFocusList [data-task-ref="quick:test-general-0"]');
   await secondGeneralRow.waitFor({state:'visible'});
   await secondGeneralRow.click({button:'right'});
