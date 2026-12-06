@@ -128,6 +128,15 @@ if ('serviceWorker' in navigator) {
     <div id="smartFocusList" class="smart-focus-list" tabindex="0" aria-label="Прокручиваемый список общих задач"></div>
    </section>
   </dialog>
+  <details class="focus-day-priority-accordion" id="lifeNavigatorAccordion">
+   <summary>Матрица приоритетов</summary>
+  <section class="life-navigator card" id="lifeNavigator" aria-labelledby="lifeNavigatorTitle">
+   <div class="life-navigator-heading"><button type="button" class="life-navigator-title-toggle" id="lifeNavigatorTitle">Матрица приоритетов</button><button type="button" class="life-navigator-close" id="lifeNavigatorClose" aria-label="Свернуть матрицу">×</button></div>
+   <details class="life-navigator-section"><summary>Разбор ситуации</summary><section class="life-navigator-score-chart" aria-labelledby="lifeNavigatorScoreChartTitle"><div class="life-navigator-score-chart-head"><h3 id="lifeNavigatorScoreChartTitle">Оценки сфер жизни</h3><span>Шкала 1–10</span></div><svg id="lifeNavigatorScoreChartSvg" viewBox="0 0 560 250" role="img" aria-label="Столбчатый график оценок восьми сфер жизни от 1 до 10"></svg></section><div id="lifeNavigatorQuestions" class="life-navigator-questions"></div><div id="lifeNavigatorAnswer" class="life-navigator-answer" hidden></div></details>
+   <details class="life-navigator-section life-navigator-history"><summary>История ответов <span id="lifeNavigatorHistoryCount" class="muted small"></span></summary><div id="lifeNavigatorHistory"></div></details>
+  </section>
+
+  </details>
  </section>
  <article class="card current-tasks-card" id="currentTasksCard" aria-labelledby="currentTasksTitle">
   <div class="card-title"><div><div class="eyebrow">МОЙ СПИСОК</div><h3 id="currentTasksTitle">Текущие задачи</h3></div><div class="current-tasks-heading-actions"><span class="small muted" id="currentTasksCount">0</span><button type="button" class="section-add-btn" id="operationalFocusJump" aria-label="Добавить текущую задачу" title="Добавить текущую задачу">＋</button></div></div>
@@ -139,13 +148,7 @@ if ('serviceWorker' in navigator) {
   <div class="shopping-list-items" id="shoppingListItems" aria-live="polite"></div>
   <p class="shopping-list-note">Отметь купленное — откроется запись расхода</p>
  </article>
- <dialog class="life-navigator-dialog" id="lifeNavigatorDialog" aria-labelledby="lifeNavigatorTitle">
-  <section class="life-navigator card" id="lifeNavigator" aria-labelledby="lifeNavigatorTitle">
-   <div class="life-navigator-heading"><button type="button" class="life-navigator-title-toggle" id="lifeNavigatorTitle">Матрица приоритетов</button><button type="button" class="life-navigator-close" id="lifeNavigatorClose" aria-label="Закрыть навигатор">×</button></div>
-   <details class="life-navigator-section"><summary>Разбор ситуации</summary><section class="life-navigator-score-chart" aria-labelledby="lifeNavigatorScoreChartTitle"><div class="life-navigator-score-chart-head"><h3 id="lifeNavigatorScoreChartTitle">Оценки сфер жизни</h3><span>Шкала 1–10</span></div><svg id="lifeNavigatorScoreChartSvg" viewBox="0 0 560 250" role="img" aria-label="Столбчатый график оценок восьми сфер жизни от 1 до 10"></svg></section><div id="lifeNavigatorQuestions" class="life-navigator-questions"></div><div id="lifeNavigatorAnswer" class="life-navigator-answer" hidden></div></details>
-   <details class="life-navigator-section life-navigator-history"><summary>История ответов <span id="lifeNavigatorHistoryCount" class="muted small"></span></summary><div id="lifeNavigatorHistory"></div></details>
-  </section>
- </dialog>
+
  <dialog class="daily-context-dialog" id="dailyContextDialog" aria-labelledby="dailyContextTitle">
  <section class="card daily-context-card" aria-labelledby="dailyContextTitle">
   <div class="card-title"><div><div class="eyebrow">ПОГОДА И ЛИЧНЫЕ ОРИЕНТИРЫ</div><h3 id="dailyContextTitle">Что учесть сегодня</h3><span class="muted small" id="dailyContextDate">Обновляется ежедневно</span></div><div class="daily-context-dialog-head-actions"><span class="muted small">Факты, не предсказания</span><button type="button" class="daily-context-close" id="dailyContextClose" aria-label="Закрыть рекомендации">×</button></div></div>
