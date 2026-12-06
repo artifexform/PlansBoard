@@ -95,8 +95,12 @@ try {
   await generalTask.dblclick();
   await page.waitForFunction(()=>!!document.querySelector('#focusDayTaskList [data-task-ref="quick:test-general-task"]')&&!document.querySelector('#smartFocusList [data-task-ref="quick:test-general-task"]'));
   console.log('PASS: double-click moves a general task into Focus day.');
+  await page.locator('#focusDayAllTasksDialog').evaluate(el=>el.close());
   await page.locator('#focusDayTaskList [data-task-ref="quick:test-general-task"] [data-smart-details-ref]').dblclick();
   await page.waitForFunction(()=>!!document.querySelector('#smartFocusList [data-task-ref="quick:test-general-task"]')&&!document.querySelector('#focusDayTaskList [data-task-ref="quick:test-general-task"]'));
+  await page.locator('#focusDayAllTasksOpen').click();
+  await page.waitForFunction(()=>!!document.querySelector('#smartFocusList [data-task-ref="quick:test-general-task"]'));
+  console.log('PASS: double-click moves a Focus day task back into the popup general list.');
 
 
   // Finance controls are button-based and keep the existing selects in sync.
