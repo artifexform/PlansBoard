@@ -272,6 +272,16 @@ try {
   await page.locator('#headerExpenseDialog[open]').waitFor({ state: 'visible' });
   await page.waitForFunction(() => document.activeElement?.id === 'headerQuickExpenseAmount', null, { timeout: 5000 });
 
+  // Life balance wheel moved from the dashboard/map page into About and opens on demand.
+  await page.locator('.nav button[data-page="overview"]').click();
+  await page.locator('#dashboardOpenLifeWheel').click();
+  await page.waitForFunction(()=>document.getElementById('page-about')?.classList.contains('active')&&!document.getElementById('aboutLifeWheelPanel')?.hidden);
+  await page.waitForFunction(()=>document.querySelectorAll('#lifeMapWheel [data-life-sector]').length===8);
+  await page.locator('#aboutLifeWheelToggle').click();
+  await page.waitForFunction(()=>document.getElementById('aboutLifeWheelPanel')?.hidden===true);
+  await page.locator('#aboutLifeWheelToggle').click();
+  await page.waitForFunction(()=>document.getElementById('aboutLifeWheelPanel')?.hidden===false&&document.getElementById('aboutLifeWheelToggle')?.getAttribute('aria-expanded')==='true');
+
   if (errors.length) throw new Error('Browser errors: ' + errors.join('\n'));
   console.log('PASS: navigation, goal grid task/subtask completion, archive/restore data preservation, quick capture and header dialogs.');
 } finally {
