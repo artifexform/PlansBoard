@@ -644,7 +644,7 @@ document.getElementById('sectionModalHome')?.addEventListener('click',()=>goto('
 const overviewHome=document.getElementById('page-overview');
 const overviewEvents=overviewHome?.querySelector('.overview-week-card');
 const overviewFocus=overviewHome?.querySelector('#smartFocusBlock');
-if(overviewEvents&&overviewFocus)overviewHome.insertBefore(overviewEvents,overviewFocus);
+if(overviewEvents&&overviewFocus&&overviewEvents.previousElementSibling!==overviewFocus)overviewFocus.after(overviewEvents);
 const aboutHead=document.querySelector('#page-about .page-head');
 if(aboutHead){
  const dataActions=document.createElement('div');dataActions.className='about-data-actions';dataActions.setAttribute('aria-label','Управление данными');
@@ -1188,26 +1188,23 @@ async function renderDailyContext() {
 }
 
 
-// Life Navigator overview tile opens the complete workspace in a modal.
-document.getElementById('lifeNavigatorOpen')?.addEventListener('click',()=>{
- const dialog=document.getElementById('lifeNavigatorDialog');
- if(!dialog)return;
- if(typeof dialog.showModal==='function'&&!dialog.open)dialog.showModal();
- else dialog.setAttribute('open','');
+// Life Navigator opens as an accordion inside Focus day.
+function openLifeNavigatorAccordion(){
+ const accordion=document.getElementById('lifeNavigatorAccordion');
+ if(!accordion)return;
+ accordion.open=true;
  renderLifeNavigator();
-});
+ requestAnimationFrame(()=>accordion.scrollIntoView({behavior:'smooth',block:'nearest'}));
+}
+document.getElementById('lifeNavigatorOpen')?.addEventListener('click',openLifeNavigatorAccordion);
 document.getElementById('lifeNavigatorTitle')?.addEventListener('click',()=>{
  const sections=[...document.querySelectorAll('#lifeNavigator .life-navigator-section')];
  const open=sections.some(section=>!section.open);
  sections.forEach(section=>{section.open=open});
 });
 document.getElementById('lifeNavigatorClose')?.addEventListener('click',()=>{
- const dialog=document.getElementById('lifeNavigatorDialog');
- if(dialog?.open&&typeof dialog.close==='function')dialog.close();
- else dialog?.removeAttribute('open');
-});
-document.getElementById('lifeNavigatorDialog')?.addEventListener('click',event=>{
- if(event.target===event.currentTarget&&typeof event.currentTarget.close==='function')event.currentTarget.close();
+ const accordion=document.getElementById('lifeNavigatorAccordion');
+ if(accordion)accordion.open=false;
 });
 
 // Daily context popup attached to the moon phase in the profile header.
@@ -1797,10 +1794,7 @@ function bindLifeNavigator(){
   }
   if(q&&q.closest('#dashboardPriorityQuadrants')){
    lifeNavQuadrant=q.dataset.navQuadrant;
-   const dialog=document.getElementById('lifeNavigatorDialog');
-   if(dialog&&!dialog.open&&typeof dialog.showModal==='function')dialog.showModal();
-   else if(dialog&&!dialog.open)dialog.setAttribute('open','');
-   renderLifeNavigator();return;
+   openLifeNavigatorAccordion();return;
   }
   if(q&&q.closest('#lifeNavigator')){lifeNavQuadrant=q.dataset.navQuadrant;renderLifeNavigator();return}
   const question=e.target.closest('[data-nav-question]');
