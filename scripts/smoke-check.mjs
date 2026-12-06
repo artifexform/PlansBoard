@@ -58,7 +58,7 @@ assert.ok(js.includes('function renderOperationalFoci') && js.includes('state.op
 assert.ok(js.includes('renderOperationalFoci();') && js.includes('renderWeekAgenda();'), 'Operational foci and upcoming events must render on overview');
 assert.ok(html.includes('Ближайшие события') && html.includes('ЛИЧНЫЕ ФОКУСЫ') && !html.toLowerCase().includes('гороскоп'), 'Dashboard labels must be compact and horoscope-free');
 assert.ok(serviceWorker.includes("style.css?v=life-dashboard-shopping-list-v22-20261206") && serviceWorker.includes("app.js?v=life-dashboard-shopping-list-v22-20261206"), 'Service worker must precache the current versioned assets');
-assert.ok(diagnostic.includes('ОБНОВЛЕНИЕ И ФИНАНСОВОЕ ОКНО ПРОВЕРЕНЫ') && diagnostic.includes("const stamp=Date.now(),styleVersion='life-dashboard-shopping-list-v21-20261206',appVersion='life-dashboard-shopping-list-v22-20261206',swVersion='life-dashboard-shopping-list-v22-20261206'") && diagnostic.includes("fetch('./style.css?v='+styleVersion"), 'Diagnostic page must verify the published HTML and app script');
+assert.ok(diagnostic.includes('ОБНОВЛЕНИЕ И ФИНАНСОВОЕ ОКНО ПРОВЕРЕНЫ') && diagnostic.includes("const stamp=Date.now(),styleVersion='life-dashboard-shopping-list-v22-20261206',appVersion='life-dashboard-shopping-list-v22-20261206',swVersion='life-dashboard-shopping-list-v23-20261206'") && diagnostic.includes("fetch('./style.css?v='+styleVersion"), 'Diagnostic page must verify the published HTML and app script');
 assert.equal(manifest.short_name, 'Навигатор', 'PWA manifest must use the Russian app name');
 const publicSource=(html+js).replace(/Владивосток/g,'');
 assert.ok(!/@milana|159 см/.test(publicSource), 'Public source contains personal profile data');
