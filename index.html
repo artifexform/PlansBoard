@@ -140,7 +140,6 @@ if ('serviceWorker' in navigator) {
  <dialog class="life-navigator-dialog" id="lifeNavigatorDialog" aria-labelledby="lifeNavigatorTitle">
   <section class="life-navigator card" id="lifeNavigator" aria-labelledby="lifeNavigatorTitle">
    <div class="life-navigator-heading"><button type="button" class="life-navigator-title-toggle" id="lifeNavigatorTitle">Матрица приоритетов</button><button type="button" class="life-navigator-close" id="lifeNavigatorClose" aria-label="Закрыть навигатор">×</button></div>
-   <div id="lifeNavigatorQuadrants" class="life-navigator-quadrants"></div>
    <details class="life-navigator-section"><summary>Разбор ситуации</summary><section class="life-navigator-score-chart" aria-labelledby="lifeNavigatorScoreChartTitle"><div class="life-navigator-score-chart-head"><h3 id="lifeNavigatorScoreChartTitle">Оценки сфер жизни</h3><span>Шкала 1–10</span></div><svg id="lifeNavigatorScoreChartSvg" viewBox="0 0 560 250" role="img" aria-label="Столбчатый график оценок восьми сфер жизни от 1 до 10"></svg></section><div id="lifeNavigatorQuestions" class="life-navigator-questions"></div><div id="lifeNavigatorAnswer" class="life-navigator-answer" hidden></div></details>
    <details class="life-navigator-section life-navigator-history"><summary>История ответов <span id="lifeNavigatorHistoryCount" class="muted small"></span></summary><div id="lifeNavigatorHistory"></div></details>
   </section>
@@ -286,6 +285,10 @@ if ('serviceWorker' in navigator) {
   <div id="taskHubList" class="task-hub-list"></div>
  </section>
  <p class="task-hub-note">Задачи, созданные внутри целей, остаются привязанными к своей цели. Здесь ими удобно управлять из общего списка.</p>
+ <section class="card task-hub-priority-matrix" aria-labelledby="taskHubPriorityTitle">
+  <div class="card-title"><div><div class="eyebrow">РАСПРЕДЕЛЕНИЕ ЗАДАЧ</div><h2 id="taskHubPriorityTitle">Матрица приоритетов</h2></div></div>
+  <div id="lifeNavigatorQuadrants" class="life-navigator-quadrants task-hub-priority-quadrants"></div>
+ </section>
 </section>
 <section class="page" id="page-calendar">
  <div class="page-head"><div><div class="eyebrow">ДАТЫ И СОБЫТИЯ</div><h1>Календарь</h1><p>Встречи, личные события и сроки на ближайшее время.</p></div><div class="form-row"><button class="btn primary" id="addEvent"><img class="ui-action-icon" src="images/01_add.png" alt="">Событие</button></div></div>
