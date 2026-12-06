@@ -23,7 +23,7 @@ ul{padding-left:22px;margin:20px 0 0}li{margin:8px 0}.note{font-size:14px;color:
 (async()=>{
  const result=document.getElementById('diagnosticResult'),list=document.getElementById('diagnosticChecks');
  try{
-  const stamp=Date.now(),styleVersion='life-dashboard-priority-groups-v50-20261206',appVersion='life-dashboard-priority-groups-v50-20261206',swVersion='life-dashboard-priority-groups-v50-20261206';
+  const stamp=Date.now(),styleVersion='life-dashboard-priority-groups-v51-20261206',appVersion='life-dashboard-priority-groups-v51-20261206',swVersion='life-dashboard-priority-groups-v51-20261206';
   const [hr,cr,ar,sr]=await Promise.all([
    fetch('./index.html?diagnostic_check='+stamp,{cache:'no-store'}),
    fetch('./style.css?v='+styleVersion+'&diagnostic_check='+stamp,{cache:'no-store'}),
