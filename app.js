@@ -1436,7 +1436,7 @@ function renderSmartFocus(){
   const priorityText=row.priority==='urgent'?'срочно':row.priority==='important'?'важно':'';
   const badge=reason+(priorityText&&!['urgent','important'].includes(reasonCode)?' · '+priorityText:'');
   return {...row,reasonCode,reason,rank,pinned,badge};
- }).filter(Boolean).sort((a,b)=>{const order=state.operationalDashboard?.focusOrder||[],ai=order.indexOf(a.taskRef),bi=order.indexOf(b.taskRef);if(ai>=0||bi>=0){if(ai<0)return 1;if(bi<0)return -1;return ai-bi}return a.rank-b.rank||(priorityRank[a.priority]??2)-(priorityRank[b.priority]??2)||String(a.dueDate||'9999-12-31').localeCompare(String(b.dueDate||'9999-12-31'))});
+ }).filter(Boolean).sort((a,b)=>{if(!!a.pinned!==!!b.pinned)return a.pinned?-1:1;const order=state.operationalDashboard?.focusOrder||[],ai=order.indexOf(a.taskRef),bi=order.indexOf(b.taskRef);if(ai>=0||bi>=0){if(ai<0)return 1;if(bi<0)return -1;return ai-bi}return a.rank-b.rank||(priorityRank[a.priority]??2)-(priorityRank[b.priority]??2)||String(a.dueDate||'9999-12-31').localeCompare(String(b.dueDate||'9999-12-31'))});
  const visible=items;
  state.operationalDashboard ||= {};
  state.operationalDashboard.manualFocusRefs=Array.isArray(state.operationalDashboard.manualFocusRefs)?state.operationalDashboard.manualFocusRefs:[];
@@ -1444,6 +1444,9 @@ function renderSmartFocus(){
  const manualFocusRefs=state.operationalDashboard.manualFocusRefs;
  const excludedUrgentRefs=state.operationalDashboard.excludedUrgentRefs;
  const focusRows=items.filter(row=>!excludedUrgentRefs.includes(row.taskRef)&&(lifeNavQuadrantForRow(row)!=='not-important-not-urgent'||manualFocusRefs.includes(row.taskRef)));
+ // Every item shown in Focus Day belongs to the urgent, not-important quadrant.
+ focusRows.forEach(row=>{if(row.source==='project')row.project.nextStepNavigatorQuadrant='not-important-urgent';else row.task.navigatorQuadrant='not-important-urgent';});
+ const setRowQuadrant=(ref,quadrant)=>{const item=collectTaskHubItems({includeArchived:true}).find(entry=>entry.taskRef===ref);if(!item)return;if(item.source==='project')item.project.nextStepNavigatorQuadrant=quadrant;else item.task.navigatorQuadrant=quadrant;};
  const completed=allRows.filter(row=>row.task.done).sort((a,b)=>Number(b.task.completedAt||b.task.doneAt||0)-Number(a.task.completedAt||a.task.doneAt||0));
  const host=document.getElementById('smartFocusList');if(!host)return;
  const focusHost=document.getElementById('focusDayTaskList');
@@ -1467,7 +1470,7 @@ function renderSmartFocus(){
    if(!text)return '';
    return '<div class="smart-focus-implementation-step"><label><input type="checkbox" data-smart-step-done-ref="'+ref+'" data-smart-step-index="'+stepIndex+'" '+(item.done?'checked':'')+'><span class="'+(item.done?'is-done':'')+'">'+esc(text)+'</span></label><button type="button" data-smart-step-remove-ref="'+ref+'" data-smart-step-index="'+stepIndex+'" aria-label="Удалить шаг">×</button></div>';
   }).join('');
-  return '<article class="smart-focus-item'+urgentClass+pinClass+(archived?' smart-focus-completed':'')+'" data-task-ref="'+ref+'"><button type="button" class="smart-focus-drag-handle" data-task-drag-handle draggable="true" aria-label="Перетащить задачу" title="Перетащить">⠿</button><input type="checkbox" data-smart-done-ref="'+ref+'" '+(archived?'checked':'')+' aria-label="'+(archived?'Вернуть задачу в активные':'Отметить выполненной')+'"><div class="smart-focus-task-copy"><button type="button" class="smart-focus-title" data-smart-details-ref="'+ref+'" aria-expanded="false" aria-controls="smartFocusDetail-'+token+'">'+esc(row.title)+'</button><div class="smart-focus-detail" id="smartFocusDetail-'+token+'" hidden><p>'+details.map(value=>esc(value)).join('<br>')+'</p><small>'+esc(due+' · '+priority)+'</small><section class="smart-focus-detail-section"><b>Связанные события</b><div class="smart-focus-related-events">'+eventMarkup+'</div></section><section class="smart-focus-detail-section"><b>Шаги по реализации</b><div class="smart-focus-implementation-list">'+(stepsMarkup||'<p class="smart-focus-empty-note">Добавь первый шаг, чтобы разбить задачу на действия.</p>')+'</div><form class="smart-focus-step-form" data-smart-step-form-ref="'+ref+'"><input type="text" data-smart-step-input placeholder="Добавить шаг…" aria-label="Добавить шаг по реализации"><button type="submit">＋</button></form></section></div></div></article>';
+  return '<article class="smart-focus-item'+urgentClass+pinClass+(archived?' smart-focus-completed':'')+'" data-task-ref="'+ref+'"><button type="button" class="smart-focus-drag-handle" data-task-drag-handle draggable="true" aria-label="Перетащить задачу" title="Перетащить">⠿</button><input type="checkbox" data-smart-done-ref="'+ref+'" '+(archived?'checked':'')+' aria-label="'+(archived?'Вернуть задачу в активные':'Отметить выполненной')+'"><button type="button" class="smart-focus-pin" data-smart-pin-ref="'+ref+'" aria-label="Важная и срочная задача" title="Важно и срочно">★</button><div class="smart-focus-task-copy"><button type="button" class="smart-focus-title" data-smart-details-ref="'+ref+'" aria-expanded="false" aria-controls="smartFocusDetail-'+token+'">'+esc(row.title)+'</button><div class="smart-focus-detail" id="smartFocusDetail-'+token+'" hidden><p>'+details.map(value=>esc(value)).join('<br>')+'</p><small>'+esc(due+' · '+priority)+'</small><section class="smart-focus-detail-section"><b>Связанные события</b><div class="smart-focus-related-events">'+eventMarkup+'</div></section><section class="smart-focus-detail-section"><b>Шаги по реализации</b><div class="smart-focus-implementation-list">'+(stepsMarkup||'<p class="smart-focus-empty-note">Добавь первый шаг, чтобы разбить задачу на действия.</p>')+'</div><form class="smart-focus-step-form" data-smart-step-form-ref="'+ref+'"><input type="text" data-smart-step-input placeholder="Добавить шаг…" aria-label="Добавить шаг по реализации"><button type="submit">＋</button></form></section></div></div></article>';
  };
  let taskOpenTimer=null;
  const queueTaskOpen=(ref,clickCount=1)=>{if(taskOpenTimer)clearTimeout(taskOpenTimer);if(clickCount>1){taskOpenTimer=null;return}taskOpenTimer=setTimeout(()=>{taskOpenTimer=null;openFocusActionDialog(ref)},260)};
@@ -1475,8 +1478,8 @@ function renderSmartFocus(){
   state.operationalDashboard ||= {};
   const manual=state.operationalDashboard.manualFocusRefs=Array.isArray(state.operationalDashboard.manualFocusRefs)?state.operationalDashboard.manualFocusRefs:[];
   const excluded=state.operationalDashboard.excludedUrgentRefs=Array.isArray(state.operationalDashboard.excludedUrgentRefs)?state.operationalDashboard.excludedUrgentRefs:[];
-  if(toFocus){if(!manual.includes(ref))manual.push(ref);state.operationalDashboard.excludedUrgentRefs=excluded.filter(item=>item!==ref);toast('Задача перенесена в фокус дня')}
-  else{state.operationalDashboard.manualFocusRefs=manual.filter(item=>item!==ref);if(!excluded.includes(ref))excluded.push(ref);toast('Задача возвращена в общие задачи')}
+  if(toFocus){if(!manual.includes(ref))manual.push(ref);state.operationalDashboard.excludedUrgentRefs=excluded.filter(item=>item!==ref);setRowQuadrant(ref,'not-important-urgent');toast('Задача перенесена в фокус дня')}
+  else{state.operationalDashboard.manualFocusRefs=manual.filter(item=>item!==ref);if(!excluded.includes(ref))excluded.push(ref);setRowQuadrant(ref,'important-not-urgent');toast('Задача перенесена в «Важно, но не срочно»')}
   save();renderSmartFocus();
  };
  const renderTaskList=(target,prefix='',rows=visible,isFocusDay=false,showArchive=true)=>{
@@ -1494,6 +1497,17 @@ function renderSmartFocus(){
 
   target.querySelectorAll('[data-smart-details-ref]').forEach(button=>button.addEventListener('click',event=>{
    event.preventDefault();event.stopPropagation();queueTaskOpen(button.dataset.smartDetailsRef,event.detail||1);
+  }));
+  target.querySelectorAll('[data-smart-pin-ref]').forEach(button=>button.addEventListener('click',event=>{
+   event.preventDefault();event.stopPropagation();
+   const ref=button.dataset.smartPinRef,item=collectTaskHubItems({includeArchived:true}).find(entry=>entry.taskRef===ref);if(!item)return;
+   const pinned=item.source==='project'?!!item.project.nextStepPinned:!!item.task.isPinned;
+   if(item.source==='project'){item.project.nextStepPinned=!pinned;item.project.nextStepNavigatorQuadrant=pinned?'not-important-urgent':'important-urgent';}
+   else{item.task.isPinned=!pinned;item.task.navigatorQuadrant=pinned?'not-important-urgent':'important-urgent';}
+   const order=state.operationalDashboard.focusOrder=Array.isArray(state.operationalDashboard.focusOrder)?state.operationalDashboard.focusOrder:[];
+   state.operationalDashboard.focusOrder=order.filter(value=>value!==ref);
+   if(!pinned)state.operationalDashboard.focusOrder.unshift(ref);
+   save();renderSmartFocus();
   }));
   target.querySelectorAll('.smart-focus-item').forEach(row=>{
    row.addEventListener('click',event=>{
