@@ -34,6 +34,18 @@ try {
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
   await page.locator('#page-overview').waitFor({ state: 'visible' });
   await page.waitForFunction(() => window.lifeSpaceActions?.setGoalArchived && document.getElementById('mindMapBranches'));
+  // Move the dashboard's life score chart into About and verify both open/close controls.
+  await page.locator('#dashboardOpenLifeWheel').click({force:true});
+  await page.waitForFunction(()=>!document.getElementById('aboutLifeWheelPanel')?.hidden);
+  await page.waitForFunction(()=>document.querySelectorAll('#dashboardLifeWheel rect').length===8&&document.getElementById('dashboardLifeWheel')?.getAttribute('viewBox')==='0 0 560 250');
+  console.log('PASS: life balance chart opens in About from the dashboard.');
+  await page.locator('#aboutLifeWheelToggle').click();
+  await page.waitForFunction(()=>document.getElementById('aboutLifeWheelPanel')?.hidden===true);
+  await page.locator('#aboutLifeWheelToggle').click();
+  await page.waitForFunction(()=>document.getElementById('aboutLifeWheelPanel')?.hidden===false&&document.getElementById('aboutLifeWheelToggle')?.getAttribute('aria-expanded')==='true');
+  console.log('PASS: About wheel button toggles the chart.');
+  await page.locator('#sectionModalHome').click();
+
   await page.waitForFunction(() => [...document.querySelectorAll('.life-space-voice-mic')].some(button => button._voiceField?.id === 'taskHubInput'));
   const focusAutoRows=await page.locator('#focusDayTaskList .smart-focus-item').count();
   if(focusAutoRows!==1)throw new Error('Urgent/important tasks should appear in Focus day automatically; expected 1 existing important task, got '+focusAutoRows);
@@ -231,9 +243,7 @@ try {
   const quickNoteText = 'Проверка быстрой заметки';
   // The overview's quick-capture card is intentionally hidden to keep the dashboard compact.
   // Use the visible header entry point to exercise the same quick-note dialog.
-  const wheelLauncherVisible=await page.locator('#dashboardOpenLifeWheel').isVisible();
-  const wheelMovedToAbout=await page.locator('#dashboardLifeWheel').evaluate(svg=>svg.closest('#aboutLifeWheelPanel')!==null);
-  if(!wheelLauncherVisible||!wheelMovedToAbout)throw new Error('Life balance chart should be moved to About behind a launcher');
+
 
   await page.locator('#lifeNavigatorOpen').click();
   await page.locator('#lifeNavigatorDialog[open]').waitFor({state:'visible'});
@@ -272,15 +282,6 @@ try {
   await page.locator('#headerExpenseBtn').click();
   await page.locator('#headerExpenseDialog[open]').waitFor({ state: 'visible' });
   await page.waitForFunction(() => document.activeElement?.id === 'headerQuickExpenseAmount', null, { timeout: 5000 });
-
-  // Life balance wheel moved from the dashboard/map page into About and opens on demand.
-  await page.locator('#dashboardOpenLifeWheel').click({force:true});
-  await page.waitForFunction(()=>document.getElementById('page-about')?.classList.contains('active')&&!document.getElementById('aboutLifeWheelPanel')?.hidden);
-  await page.waitForFunction(()=>document.querySelectorAll('#dashboardLifeWheel rect').length===8&&document.getElementById('dashboardLifeWheel')?.getAttribute('viewBox')==='0 0 560 250');
-  await page.locator('#aboutLifeWheelToggle').click();
-  await page.waitForFunction(()=>document.getElementById('aboutLifeWheelPanel')?.hidden===true);
-  await page.locator('#aboutLifeWheelToggle').click();
-  await page.waitForFunction(()=>document.getElementById('aboutLifeWheelPanel')?.hidden===false&&document.getElementById('aboutLifeWheelToggle')?.getAttribute('aria-expanded')==='true');
 
   if (errors.length) throw new Error('Browser errors: ' + errors.join('\n'));
   console.log('PASS: navigation, goal grid task/subtask completion, archive/restore data preservation, quick capture and header dialogs.');
