@@ -1,3 +1,5 @@
+/* Priority quadrant labels are initialized before any early save/render can call renderSmartFocus. */
+const LIFE_NAV_QUADRANTS=[['important-urgent','Важно и срочно'],['important-not-urgent','Важно, но не срочно'],['not-important-urgent','Срочно, но не важно'],['not-important-not-urgent','Не важно и не срочно']];
 /* EARLY ABOUT NAVIGATION SAFETY NET
    Register before application initialization so dossier tabs remain usable
    even if an unrelated widget fails during startup. */
@@ -1540,14 +1542,11 @@ function renderSmartFocus(){
  };
  const focusRefs=new Set(focusRows.map(row=>row.taskRef));
  const generalRows=items.filter(row=>!focusRefs.has(row.taskRef));
- // Общие задачи группируются по тем же четырём квадрантам, что и матрица приоритетов.
- host.innerHTML='<div class="smart-focus-quadrant-groups">'+LIFE_NAV_QUADRANTS.map(([key,label])=>{
-  const rows=generalRows.filter(row=>lifeNavQuadrantForRow(row)===key);
-  return '<details class="smart-focus-quadrant" data-smart-quadrant="'+key+'"><summary><span>'+esc(label)+'</span><b>'+rows.length+'</b><span class="smart-focus-quadrant-chevron" aria-hidden="true">⌄</span></summary><div class="smart-focus-quadrant-list smart-focus-list" data-smart-quadrant-list="'+key+'"></div></details>';
- }).join('')+'</div>';
- host.querySelectorAll('[data-smart-quadrant-list]').forEach(target=>{
-  const key=target.dataset.smartQuadrantList;
-  const rows=generalRows.filter(row=>lifeNavQuadrantForRow(row)===key);
+ // Keep the four priority groups visible even if a single task has incomplete metadata.
+ const quadrantRows=LIFE_NAV_QUADRANTS.map(([key,label])=>({key,label,rows:generalRows.filter(row=>lifeNavQuadrantForRow(row)===key)}));
+ host.innerHTML='<div class="smart-focus-quadrant-groups">'+quadrantRows.map(({key,label,rows})=>'<details class="smart-focus-quadrant" data-smart-quadrant="'+key+'"><summary><span>'+esc(label)+'</span><b>'+rows.length+'</b><span class="smart-focus-quadrant-chevron" aria-hidden="true">⌄</span></summary><div class="smart-focus-quadrant-list smart-focus-list" data-smart-quadrant-list="'+key+'"></div></details>').join('')+'</div>';
+ quadrantRows.forEach(({key,rows})=>{
+  const target=host.querySelector('[data-smart-quadrant-list="'+key+'"]');
   renderTaskList(target,'q'+key,rows,false,false);
  });
  renderTaskList(focusHost,'f',focusRows,true);
@@ -1625,12 +1624,11 @@ function renderOnboardingStart(){
 
 
 const LIFE_NAV_QUESTIONS=['Что снизит градус напряжения?','Что сделать, чтобы стало лучше?','Что тебя порадует?','Какие незаконченные дела сейчас есть?','Какие решения нужно принять?','Какие решения уже приняты? Какие критерии и причины определили выбор?'];
-const LIFE_NAV_QUADRANTS=[['important-urgent','Важно и срочно'],['important-not-urgent','Важно, но не срочно'],['not-important-urgent','Срочно, но не важно'],['not-important-not-urgent','Не важно и не срочно']];
 let lifeNavQuestion=-1,lifeNavQuadrant='';
 function lifeNavEnsure(){state.lifeNavigator||={};state.lifeNavigator.answers||={};state.lifeNavigator.answerTypes||={};state.lifeNavigator.history||=[];state.quickTasks||=[]}
 function lifeNavType(t){return({reflection:'Размышление',task:'Задача',wish:'Желание',decision:'Решение',need:'Потребность'})[t]||'Размышление'}
 function lifeNavQuadrantForRow(row){
- const explicit=row.task.navigatorQuadrant;
+ const explicit=row.task?.navigatorQuadrant||row.project?.nextStepNavigatorQuadrant||'';
  if(LIFE_NAV_QUADRANTS.some(q=>q[0]===explicit))return explicit;
  const today=localISODate(),due=String(row.dueDate||'').slice(0,10),urgent=row.priority==='urgent'||!!due&&due<=today,important=row.priority==='important'||row.priority==='urgent';
  if(important&&urgent)return 'important-urgent';
