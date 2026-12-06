@@ -20,7 +20,7 @@ try {
       events: [{ id: 'test-linked-event', title: 'Связанная встреча', start: todayISO, allDay: true, relatedTaskRef: 'quick:test-task' }],
       journal: [],
       wishes: [],
-      quickTasks: [{ id: 'test-task', title: 'Проверочная задача с деталями', done: false, isPinned: true, priority: 'important', steps: [{ id: 'step-test-1', text: 'Подготовить черновик', done: false }] }, { id: 'test-general-task', title: 'Общая задача для двойного щелчка', done: false, priority: 'normal', dueDate: '2027-01-20' }],
+      quickTasks: [{ id: 'test-task', title: 'Проверочная задача с деталями', done: false, isPinned: true, priority: 'important', steps: [{ id: 'step-test-1', text: 'Подготовить черновик', done: false }] }, { id: 'test-general-task', title: 'Общая задача для двойного щелчка', done: false, priority: 'normal', dueDate: '2027-01-20' }, ...Array.from({length:28},(_,i)=>({id:'test-general-'+i,title:'Прокручиваемая общая задача '+(i+1),done:false,priority:'normal'}))],
       notes: [],
       wheelScores: {},
       wheelHistory: [],
@@ -80,7 +80,16 @@ try {
   await page.locator('#financeForm button[type="submit"]').click();
   await page.waitForFunction(()=>{const data=JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}');return data.transactions?.some(t=>t.comment==='Тестовая покупка'&&Number(t.amount)===1300&&t.currency==='RUB'&&t.type==='expense')&&!data.shoppingList?.some(x=>x.name==='Тестовая покупка')});
   console.log('PASS: shopping checkbox opens a prefilled RUB expense and saves it.');
-  await page.locator('#focusDayAllTasks summary').click();
+  await page.locator('#focusDayAllTasksOpen').click();
+  await page.locator('#focusDayAllTasksDialog[open]').waitFor({state:'visible'});
+  const generalList=page.locator('#smartFocusList');
+  const scrollBefore=await generalList.evaluate(el=>({overflow:getComputedStyle(el).overflowY,scrollHeight:el.scrollHeight,clientHeight:el.clientHeight}));
+  if(scrollBefore.overflow!=='auto'||scrollBefore.scrollHeight<=scrollBefore.clientHeight)throw new Error('General tasks popup list must be vertically scrollable: '+JSON.stringify(scrollBefore));
+  await generalList.hover();
+  await page.mouse.wheel(0,600);
+  await page.waitForFunction(()=>document.getElementById('smartFocusList')?.scrollTop>0);
+  await generalList.evaluate(el=>el.scrollTop=0);
+  console.log('PASS: general tasks open in a popup with mouse-wheel scrolling.');
   const generalTask=page.locator('#smartFocusList [data-task-ref="quick:test-general-task"] [data-smart-details-ref]');
   await generalTask.waitFor({state:'visible'});
   await generalTask.dblclick();
