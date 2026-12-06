@@ -4251,3 +4251,5 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
  #page-overview.page.active>.dashboard-shopping-summary,
  #page-overview.page.active>.overview-week-card{grid-column:1!important;grid-row:auto!important}
 }
+
+.life-space-voice-mic svg{display:block;width:16px!important;height:16px!important;flex:0 0 16px!important;pointer-events:none}
