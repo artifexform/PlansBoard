@@ -36,8 +36,10 @@ try {
   await page.waitForFunction(() => window.lifeSpaceActions?.setGoalArchived && document.getElementById('mindMapBranches'));
   await page.waitForFunction(() => [...document.querySelectorAll('.life-space-voice-mic')].some(button => button._voiceField?.id === 'taskHubInput'));
   const focusAutoRows=await page.locator('#focusDayTaskList .smart-focus-item').count();
-  if(focusAutoRows!==1)throw new Error('All active tasks should appear in Focus day by default; expected 1 existing important task, got '+focusAutoRows);
-  const taskDragHandle=page.locator('#smartFocusList [data-task-drag-handle]').first();
+  if(focusAutoRows!==1)throw new Error('Urgent/important tasks should appear in Focus day automatically; expected 1 existing important task, got '+focusAutoRows);
+  const taskToMoveIndex=await page.locator('#smartFocusList .smart-focus-item').evaluateAll(rows=>rows.findIndex(row=>!document.querySelector('#focusDayTaskList [data-task-ref="'+row.dataset.taskRef+'"]')));
+  if(taskToMoveIndex<0)throw new Error('A lower-priority task should remain available in the general list for manual dragging');
+  const taskDragHandle=page.locator('#smartFocusList .smart-focus-item').nth(taskToMoveIndex).locator('[data-task-drag-handle]');
   if(await taskDragHandle.getAttribute('draggable')!=='true')throw new Error('Task drag handle must be natively draggable');
   await taskDragHandle.dragTo(page.locator('#focusDayTaskList'),{targetPosition:{x:12,y:12}});
   await page.waitForFunction(()=>document.querySelectorAll('#focusDayTaskList .smart-focus-item').length===2);
