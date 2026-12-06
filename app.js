@@ -2372,7 +2372,7 @@ function setAboutLifeWheelOpen(open,scrollToPanel=true){
  toggle.setAttribute('aria-expanded',String(open));
  toggle.textContent=open?'Свернуть колесо ↑':'Открыть колесо ↗';
  if(open){
-  renderLifeMapWheel(state.uiSettings?.selectedLifeArea||'');
+  renderLifeMapWheel(null,'dashboardLifeWheel');
   if(scrollToPanel)requestAnimationFrame(()=>panel.scrollIntoView({behavior:'smooth',block:'start'}));
  }
 }
