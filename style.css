@@ -4464,3 +4464,61 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
 .finance-workbook-edit-category:hover,.finance-workbook-edit-value:hover{background:rgba(160,120,110,.12)}
 .finance-source-monthly td,.finance-source-monthly th{white-space:nowrap}
 .finance-source-monthly{min-width:1100px}
+
+
+/* Mobile dashboard repair: later desktop ordering rules must not force four narrow columns on phones. */
+@media (max-width:720px){
+ #page-overview.page.active{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:auto!important;
+  grid-auto-flow:row!important;
+  gap:12px!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  overflow:visible!important;
+ }
+ #page-overview.page.active>#smartFocusBlock,
+ #page-overview.page.active>#currentTasksCard,
+ #page-overview.page.active>.current-tasks-card,
+ #page-overview.page.active>.dashboard-shopping-summary,
+ #page-overview.page.active>.overview-week-card{
+  grid-column:1!important;
+  grid-row:auto!important;
+  order:initial!important;
+  width:100%!important;
+  min-width:0!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  box-sizing:border-box!important;
+ }
+ #page-overview.page.active>#smartFocusBlock{order:1!important}
+ #page-overview.page.active>.dashboard-shopping-summary{order:2!important}
+ #page-overview.page.active>#currentTasksCard,
+ #page-overview.page.active>.current-tasks-card{order:3!important}
+ #page-overview.page.active>.overview-week-card{order:4!important}
+ #page-overview.page.active>.dashboard-summary-grid{
+  grid-column:1!important;grid-row:auto!important;order:5!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;
+ }
+ #page-overview.page.active>.dashboard-shopping-summary,
+ #page-overview.page.active>.overview-week-card{
+  height:300px!important;min-height:300px!important;max-height:300px!important;
+ }
+ #page-overview.page.active .card-title,
+ #page-overview.page.active .card-title>div{min-width:0!important;max-width:100%!important}
+ #page-overview.page.active .card-title h2,
+ #page-overview.page.active .card-title h3{overflow-wrap:anywhere!important;word-break:normal!important}
+ #page-overview.page.active .shopping-list-items,
+ #page-overview.page.active .overview-week-list,
+ #page-overview.page.active .current-tasks-list,
+ #page-overview.page.active .focus-day-task-list{min-width:0!important;max-width:100%!important;overflow-x:hidden!important}
+}
+@media (max-width:390px){
+ #page-overview.page.active{gap:10px!important}
+ #page-overview.page.active>.dashboard-shopping-summary,
+ #page-overview.page.active>.overview-week-card{height:280px!important;min-height:280px!important;max-height:280px!important}
+ #page-overview.page.active .card{padding:13px!important}
+}
