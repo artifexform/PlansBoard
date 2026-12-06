@@ -2399,7 +2399,7 @@ function lifeFinanceScore(){
  const baseline=financeYearBaseline(year),baseIncome=baseline.income,baseExpense=baseline.expense;
  const income=baseIncome+txs.filter(t=>t.type==='income'||t.kind==='Доход').reduce((n,t)=>n+rubValue(t),0);
  const expense=baseExpense+txs.filter(t=>t.type!=='income'&&t.kind!=='Доход').reduce((n,t)=>n+rubValue(t),0);
- const balance=baseline.openingBalance+income-expense-(state.financeConfig?.savingsPots||[]).reduce((n,p)=>n+Number(p.balance||0),0);
+ const balance=income-expense-(state.financeConfig?.savingsPots||[]).reduce((n,p)=>n+Number(p.balance||0),0);
  const hasData=income>0||expense>0||txs.length>0;
  if(!hasData)return null;
  const cashflow=income-expense;
@@ -2905,7 +2905,7 @@ function renderFinance(){
  const yearItems=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(year+'-'));
  const baseline=financeYearBaseline(year),baseYearIncome=baseline.income,baseYearExpense=baseline.expense;
  const yearIncome=baseYearIncome+yearItems.filter(t=>t.type==='income'||t.kind==='Доход').reduce((s,t)=>s+rubValue(t),0),yearExpense=baseYearExpense+yearItems.filter(t=>t.type!=='income'&&t.kind!=='Доход').reduce((s,t)=>s+rubValue(t),0);
- const opening=baseline.openingBalance,savingsTotal=(state.financeConfig?.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0),balanceYear=String(new Date().getFullYear()),balanceBaseline=financeYearBaseline(balanceYear),balanceOps=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(balanceYear+'-')),totalBalance=balanceBaseline.openingBalance+balanceBaseline.income-balanceBaseline.expense+balanceOps.reduce((sum,t)=>sum+((t.type==='income'||t.kind==='Доход')?1:-1)*rubValue(t),0),freeBalance=totalBalance-savingsTotal;
+ const opening=baseline.openingBalance,savingsTotal=(state.financeConfig?.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0),balanceYear=String(new Date().getFullYear()),balanceBaseline=financeYearBaseline(balanceYear),balanceOps=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(balanceYear+'-')),totalBalance=balanceBaseline.income-balanceBaseline.expense+balanceOps.reduce((sum,t)=>sum+((t.type==='income'||t.kind==='Доход')?1:-1)*rubValue(t),0),freeBalance=totalBalance-savingsTotal;
  if(document.getElementById('financeOpening'))document.getElementById('financeOpening').textContent=money(opening);document.getElementById('financeIncome').textContent=money(income);document.getElementById('financeExpense').textContent=money(expense);document.getElementById('financeTotalBalance').textContent=money(totalBalance);document.getElementById('financeBalance').textContent=money(freeBalance);
  document.getElementById('monthIncome').textContent=money(income);document.getElementById('monthExpense').textContent=money(expense);document.getElementById('monthNet').textContent=money(income-expense);
  document.getElementById('financePeriodLabel').textContent=document.getElementById('financeMonth').selectedOptions[0].text+' '+year;
