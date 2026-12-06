@@ -310,15 +310,15 @@ try {
   const firstHistoryYear=await page.locator('#lifeNavigatorHistory .life-nav-history-year h4').first().textContent();
   if(firstHistoryYear!==String(new Date().getFullYear()))throw new Error('Current year must appear first in matrix answer history: '+firstHistoryYear);
   // Ensure the click opens the target even if a prior test left it selected.
-  await page.locator('#taskHubPriorityMatrix [data-nav-quadrant="important-not-urgent"]').click();
-  await page.locator('#taskHubPriorityMatrix [data-nav-quadrant="important-urgent"]').click();
-  await page.waitForFunction(()=>document.querySelector('#taskHubPriorityMatrix [data-nav-quadrant="important-urgent"]')?.getAttribute('aria-expanded')==='true');
-  await page.locator('#taskHubPriorityMatrix [data-nav-quadrant="important-not-urgent"]').click();
-  await page.waitForFunction(()=>document.querySelector('#taskHubPriorityMatrix [data-nav-quadrant="important-not-urgent"]')?.getAttribute('aria-expanded')==='true'&&document.querySelector('#taskHubPriorityMatrix [data-nav-quadrant="important-urgent"]')?.getAttribute('aria-expanded')==='false');
+  await page.locator('.task-hub-priority-matrix [data-nav-quadrant="important-not-urgent"]').click();
+  await page.locator('.task-hub-priority-matrix [data-nav-quadrant="important-urgent"]').click();
+  await page.waitForFunction(()=>document.querySelector('.task-hub-priority-matrix [data-nav-quadrant="important-urgent"]')?.getAttribute('aria-expanded')==='true');
+  await page.locator('.task-hub-priority-matrix [data-nav-quadrant="important-not-urgent"]').click();
+  await page.waitForFunction(()=>document.querySelector('.task-hub-priority-matrix [data-nav-quadrant="important-not-urgent"]')?.getAttribute('aria-expanded')==='true'&&document.querySelector('.task-hub-priority-matrix [data-nav-quadrant="important-urgent"]')?.getAttribute('aria-expanded')==='false');
   await page.locator('#lifeNavigatorClose').click();
   await page.locator('#dashboardPriorityQuadrants [data-nav-quadrant="not-important-urgent"]').click();
   await page.locator('#lifeNavigatorDialog[open]').waitFor({state:'visible'});
-  await page.waitForFunction(()=>document.querySelector('#taskHubPriorityMatrix [data-nav-quadrant="not-important-urgent"]')?.getAttribute('aria-expanded')==='true');
+  await page.waitForFunction(()=>document.querySelector('.task-hub-priority-matrix [data-nav-quadrant="not-important-urgent"]')?.getAttribute('aria-expanded')==='true');
   await page.locator('#lifeNavigatorClose').click();
 
   await page.locator('#headerNotesBtn').click();
