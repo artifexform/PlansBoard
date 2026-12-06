@@ -1188,24 +1188,27 @@ async function renderDailyContext() {
 }
 
 
-// Life Navigator opens as an accordion inside Focus day.
-function openLifeNavigatorAccordion(){
- const accordion=document.getElementById('lifeNavigatorAccordion');
- if(!accordion)return;
- accordion.open=true;
+// Life Navigator opens in a dedicated modal; it no longer expands inside Focus day.
+function openLifeNavigatorDialog(){
+ const dialog=document.getElementById('lifeNavigatorDialog');
+ if(!dialog)return;
  renderLifeNavigator();
- requestAnimationFrame(()=>accordion.scrollIntoView({behavior:'smooth',block:'nearest'}));
+ if(typeof dialog.showModal==='function'&&!dialog.open)dialog.showModal();
+ else dialog.setAttribute('open','');
+ requestAnimationFrame(()=>{positionVoiceButtons();dialog.querySelector('.life-navigator')?.scrollTo({top:0,behavior:'auto'})});
 }
-document.getElementById('lifeNavigatorOpen')?.addEventListener('click',openLifeNavigatorAccordion);
+document.getElementById('lifeNavigatorOpen')?.addEventListener('click',openLifeNavigatorDialog);
+document.getElementById('lifeNavigatorDashboardOpen')?.addEventListener('click',openLifeNavigatorDialog);
 document.getElementById('lifeNavigatorTitle')?.addEventListener('click',()=>{
  const sections=[...document.querySelectorAll('#lifeNavigator .life-navigator-section')];
  const open=sections.some(section=>!section.open);
  sections.forEach(section=>{section.open=open});
 });
 document.getElementById('lifeNavigatorClose')?.addEventListener('click',()=>{
- const accordion=document.getElementById('lifeNavigatorAccordion');
- if(accordion)accordion.open=false;
+ const dialog=document.getElementById('lifeNavigatorDialog');if(dialog?.open)dialog.close();
 });
+document.getElementById('lifeNavigatorDialog')?.addEventListener('click',event=>{if(event.target===event.currentTarget)event.currentTarget.close()});
+document.getElementById('lifeNavigatorDialog')?.addEventListener('close',()=>requestAnimationFrame(positionVoiceButtons));
 
 // Daily context popup attached to the moon phase in the profile header.
 document.getElementById('dailyContextOpen')?.addEventListener('click',event=>{
@@ -4438,11 +4441,17 @@ ensureTurningPointEvents();renderTurningPointCards();
    }
    parent=parent.parentElement;
   }
+  // Native dialogs are top-layer elements. Keep their microphone controls inside
+  // the same dialog so they cannot fall behind it or remain at stale coordinates.
+  const layer=field.closest('dialog[open]')||document.body;
+  if(button.parentElement!==layer)layer.appendChild(button);
   button.style.display='inline-flex';
-  button.style.left=Math.max(4,Math.min(window.innerWidth-22,rect.right-22))+'px';
-  button.style.top=Math.max(4,Math.min(window.innerHeight-22,rect.top+(rect.height-22)/2))+'px';
+  const size=22,left=Math.max(4,Math.min(window.innerWidth-size-4,rect.right-size-3));
+  const top=Math.max(4,Math.min(window.innerHeight-size-4,rect.top+(rect.height-size)/2));
+  button.style.left=Math.round(left)+'px';button.style.top=Math.round(top)+'px';
  }
  function positionAll(){document.querySelectorAll('.life-space-voice-mic').forEach(button=>{const field=button._voiceField;if(field)placeButton(field,button)})}
+ window.positionVoiceButtons=positionAll;
  function insertText(field,text){
   if(field.isContentEditable){
    field.focus();const selection=window.getSelection();
@@ -4486,6 +4495,11 @@ ensureTurningPointEvents();renderTurningPointCards();
  document.addEventListener('focusin',event=>{if(event.target.matches?.(selector)){attach(event.target);requestAnimationFrame(positionAll)}});
  document.addEventListener('click',()=>requestAnimationFrame(positionAll),true);
  document.addEventListener('scroll',positionAll,true);window.addEventListener('resize',positionAll);
+ // Dialog open/close changes layout and top-layer stacking; reposition on every state change.
+ document.addEventListener('toggle',event=>{if(event.target.matches?.('dialog'))requestAnimationFrame(positionAll)},true);
+ document.querySelectorAll('dialog').forEach(dialog=>{dialog.addEventListener('close',()=>requestAnimationFrame(positionAll));dialog.addEventListener('click',()=>requestAnimationFrame(positionAll),true)});
+ new MutationObserver(records=>{if(records.some(record=>record.attributeName==='open'))requestAnimationFrame(positionAll)}).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['open']});
+ requestAnimationFrame(positionAll);
 })();
 
 
