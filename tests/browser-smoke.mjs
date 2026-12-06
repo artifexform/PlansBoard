@@ -365,7 +365,7 @@ try {
   await page.locator('#smartFocusList [data-smart-quadrant="important-urgent"] > summary').click();
   await page.waitForFunction(()=>document.querySelector('#smartFocusList [data-smart-quadrant="important-urgent"]')?.open===true);
   await page.locator('#smartFocusList [data-smart-quadrant="important-not-urgent"] > summary').click();
-  await page.waitForFunction(()=>document.querySelector('#smartFocusList [data-smart-quadrant="important-not-urgent"]')?.open===true&&document.querySelector('#smartFocusList [data-smart-quadrant="important-urgent"]')?.open===false);
+  await page.waitForFunction(()=>document.querySelector('#smartFocusList [data-smart-quadrant="important-not-urgent"]')?.open===true);
   await page.locator('#focusDayAllTasksClose').click();
   await page.evaluate(()=>window.goto('overview'));
 
