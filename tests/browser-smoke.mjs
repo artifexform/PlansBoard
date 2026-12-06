@@ -18,7 +18,7 @@ try {
       events: [{ id: 'test-linked-event', title: 'Связанная встреча', start: '2026-12-05', allDay: true, relatedTaskRef: 'quick:test-task' }],
       journal: [],
       wishes: [],
-      quickTasks: [{ id: 'test-task', title: 'Проверочная задача с деталями', done: false, isPinned: true, priority: 'important', steps: [{ id: 'step-test-1', text: 'Подготовить черновик', done: false }] }],
+      quickTasks: [{ id: 'test-task', title: 'Проверочная задача с деталями', done: false, isPinned: true, priority: 'important', steps: [{ id: 'step-test-1', text: 'Подготовить черновик', done: false }] }, { id: 'test-general-task', title: 'Общая задача для двойного щелчка', done: false, priority: 'normal', dueDate: '2027-01-20' }],
       notes: [],
       wheelScores: {},
       wheelHistory: [],
@@ -66,14 +66,14 @@ try {
   await page.locator('#financeForm button[type="submit"]').click();
   await page.waitForFunction(()=>{const data=JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}');return data.transactions?.some(t=>t.comment==='Тестовая покупка'&&Number(t.amount)===1300&&t.currency==='RUB'&&t.type==='expense')&&!data.shoppingList?.some(x=>x.name==='Тестовая покупка')});
   console.log('PASS: shopping checkbox opens a prefilled RUB expense and saves it.');
-  const taskToMoveIndex=await page.locator('#smartFocusList .smart-focus-item').evaluateAll(rows=>rows.findIndex(row=>!document.querySelector('#focusDayTaskList [data-task-ref="'+row.dataset.taskRef+'"]')));
-  if(taskToMoveIndex<0)throw new Error('A lower-priority task should remain available in the general list for manual dragging');
-  const taskDragHandle=page.locator('#smartFocusList .smart-focus-item').nth(taskToMoveIndex).locator('[data-task-drag-handle]');
-  if(await taskDragHandle.getAttribute('draggable')!=='true')throw new Error('Task drag handle must be natively draggable');
-  await taskDragHandle.dragTo(page.locator('#focusDayTaskList'),{targetPosition:{x:12,y:12}});
-  await page.waitForFunction(()=>document.querySelectorAll('#focusDayTaskList .smart-focus-item').length===2);
-  await page.locator('#focusDayTaskList [data-task-drag-handle]').last().dragTo(page.locator('#smartFocusList'),{targetPosition:{x:12,y:12}});
-  await page.waitForFunction(()=>document.querySelectorAll('#focusDayTaskList .smart-focus-item').length===1);
+  const generalTask=page.locator('#smartFocusList [data-task-ref="quick:test-general-task"] [data-smart-details-ref]');
+  await generalTask.waitFor({state:'visible'});
+  await generalTask.dblclick();
+  await page.waitForFunction(()=>document.querySelectorAll('#focusDayTaskList .smart-focus-item').length===2&&document.querySelectorAll('#smartFocusList .smart-focus-item').length===0);
+  console.log('PASS: double-click moves a general task into Focus day.');
+  await page.locator('#focusDayTaskList [data-task-ref="quick:test-general-task"] [data-smart-details-ref]').dblclick();
+  await page.waitForFunction(()=>document.querySelectorAll('#focusDayTaskList .smart-focus-item').length===1&&document.querySelectorAll('#smartFocusList .smart-focus-item').length===1);
+  console.log('PASS: double-click returns a Focus day task to general tasks.');
 
   // Finance controls are button-based and keep the existing selects in sync.
   await page.evaluate(() => window.goto('finance'));
