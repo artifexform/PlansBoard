@@ -1779,7 +1779,7 @@ function renderLifeNavigator(){
   if(changed.length&&!save()){
    for(let i=changed.length-1;i>=0;i--){const [obj,key,value]=changed[i];if(value===undefined)delete obj[key];else obj[key]=value}
    toast('Не удалось восстановить распределение глобальных целей. Проверь свободное место в хранилище.');
-  }else if(changed.length)toast('Восстановлено распределение задач «Важно, но не срочно»');
+  }else if(changed.length){toast('Восстановлено распределение задач «Важно, но не срочно»');renderWeekAgenda();renderSmartFocus();renderTasks()}
  }
  // Priority Matrix dialog now displays the same live task distribution as the Common Tasks window.
 
