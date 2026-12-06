@@ -35,6 +35,13 @@ try {
 
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
   await page.locator('#page-overview').waitFor({ state: 'visible' });
+  const shoppingPlacement=await page.evaluate(()=>{
+    const page=document.getElementById('page-overview'),focus=document.getElementById('smartFocusBlock'),shopping=page.querySelector('.dashboard-shopping-summary'),events=page.querySelector('.overview-week-card');
+    const x=el=>el.getBoundingClientRect().left;
+    return {direct:shopping?.parentElement===page,focusX:x(focus),shoppingX:x(shopping),eventsX:x(events),shoppingColumn:getComputedStyle(shopping).gridColumnStart};
+  });
+  if(!shoppingPlacement.direct||!(shoppingPlacement.focusX<shoppingPlacement.shoppingX&&shoppingPlacement.shoppingX<shoppingPlacement.eventsX)||shoppingPlacement.shoppingColumn!=='2')throw new Error('Shopping list is not placed beside Focus day: '+JSON.stringify(shoppingPlacement));
+  console.log('PASS: shopping list is in the top row beside Focus day.');
   await page.waitForFunction(() => window.lifeSpaceActions?.setGoalArchived && document.getElementById('mindMapBranches'));
   await page.waitForFunction(()=>document.querySelector('#dashboardTodayEvents')?.textContent.includes('Связанная встреча'));
   console.log('PASS: dashboard shows events scheduled for today.');
