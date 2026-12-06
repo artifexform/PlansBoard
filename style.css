@@ -3945,3 +3945,8 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
 .smart-focus-pin{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 28px!important;width:28px!important;height:28px!important;padding:0!important;border:1px solid var(--line,#e6d9cd)!important;border-radius:50%!important;background:transparent!important;color:#b8aaa0!important;font-size:16px!important;line-height:1!important;cursor:pointer!important;}
 .smart-focus-item.pinned .smart-focus-pin{color:#c49a43!important;background:#fbf4e3!important;border-color:#e8d7ad!important;}
 .smart-focus-pin:hover{background:#f6eee6!important;color:#a77b32!important;}
+
+.smart-focus-quadrant summary{display:flex!important;align-items:center!important;gap:12px!important;}
+.smart-focus-quadrant-add{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 28px!important;width:28px!important;height:28px!important;margin-left:auto!important;padding:0!important;border:1px solid var(--line,#e6d9cd)!important;border-radius:50%!important;background:#fffaf6!important;color:var(--ink,#51453f)!important;font-size:19px!important;line-height:1!important;cursor:pointer!important;}
+.smart-focus-quadrant-add:hover{background:#f4ece4!important;border-color:#cdbba9!important;}
+.smart-focus-quadrant-chevron{flex:0 0 14px!important;text-align:center!important;}
