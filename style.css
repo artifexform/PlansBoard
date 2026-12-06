@@ -4432,3 +4432,11 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
 .life-nav-task[data-task-ref]{cursor:grab}
 .life-nav-task[data-task-ref]:active{cursor:grabbing}
 .life-nav-task.is-dragging{opacity:.45;outline:1px dashed var(--line);outline-offset:1px}
+
+
+/* Finance: clear separation of total and free balance */
+.finance-kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+@media(max-width:900px){.finance-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:520px){.finance-kpis{grid-template-columns:1fr!important}}
+.finance-kpis .card{min-width:0}
+.finance-kpis .big-number{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
