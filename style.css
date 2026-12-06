@@ -3950,3 +3950,19 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
 .smart-focus-quadrant-add{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 28px!important;width:28px!important;height:28px!important;margin-left:auto!important;padding:0!important;border:1px solid var(--line,#e6d9cd)!important;border-radius:50%!important;background:#fffaf6!important;color:var(--ink,#51453f)!important;font-size:19px!important;line-height:1!important;cursor:pointer!important;}
 .smart-focus-quadrant-add:hover{background:#f4ece4!important;border-color:#cdbba9!important;}
 .smart-focus-quadrant-chevron{flex:0 0 14px!important;text-align:center!important;}
+
+
+/* Priority matrix is part of the bottom of the unified tasks page. */
+.task-hub-priority-matrix{margin-top:22px;padding:18px;border-radius:16px;}
+.task-hub-priority-matrix .card-title{margin-bottom:14px;}
+.task-hub-priority-matrix .card-title h2{margin:0;font:600 20px 'Playfair Display',serif;color:var(--ink);}
+.task-hub-priority-quadrants{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.task-hub-priority-quadrants .life-nav-quadrant{border:1px solid var(--line);border-radius:11px;min-width:0;overflow:hidden;background:transparent;}
+.task-hub-priority-quadrants .life-nav-quadrant-toggle{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:13px 14px;border:0;background:transparent;text-align:left;color:var(--ink);font-size:13px;font-weight:700;cursor:pointer;}
+.task-hub-priority-quadrants .life-nav-quadrant-tasks{padding:0 14px 10px;border-top:1px solid var(--line);}
+.task-hub-priority-quadrants .life-nav-task{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #f1e8e2;}
+.task-hub-priority-quadrants .life-nav-task label{display:flex;gap:8px;min-width:0;font-size:12px;line-height:1.45;}
+.task-hub-priority-quadrants .life-nav-task label span{overflow-wrap:anywhere;}
+.task-hub-priority-quadrants .life-nav-task input{accent-color:#bd8291;margin:2px 0 0;}
+.task-hub-priority-quadrants .life-nav-task>button{border:0;background:transparent;color:#9e7b80;cursor:pointer;}
+@media(max-width:620px){.task-hub-priority-matrix{padding:13px}.task-hub-priority-quadrants{grid-template-columns:minmax(0,1fr);}}
