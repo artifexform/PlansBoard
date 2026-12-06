@@ -4,11 +4,11 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8f3ed">
 <title>MILANA · LIFE SPACE</title>
-<link rel="stylesheet" href="style.css?v=life-dashboard-finance-workbook-v79-20261206">
+<link rel="stylesheet" href="style.css?v=life-dashboard-finance-workbook-v80-20261206">
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=life-dashboard-finance-workbook-v79-20261206')
+    navigator.serviceWorker.register('./sw.js?v=life-dashboard-finance-workbook-v80-20261206')
       .then(registration => registration.update())
       .catch(() => {});
   });
@@ -323,7 +323,7 @@ if ('serviceWorker' in navigator) {
   <div class="card"><div class="muted small">Расходы за выбранный месяц</div><div class="big-number finance-money" id="financeExpense">••••••</div><span class="small muted">По операциям и книге учёта</span></div>
   <div class="card"><div class="muted small">Общий остаток</div><div class="big-number finance-money" id="financeTotalBalance">••••••</div><span class="small muted">Включая деньги в копилках</span></div>
   <div class="card"><div class="muted small">Свободный остаток</div><div class="big-number finance-money" id="financeBalance">••••••</div><span class="small muted">После вычета копилок</span></div>
-  <div class="card finance-savings-total-card"><div class="muted small">В копилках</div><div class="big-number finance-money" id="financeSavingsTotal">0 ₽</div><span class="small muted">Отложенные средства</span></div>
+  <div class="card finance-savings-total-card"><div class="card-title"><span class="muted small">В копилках</span><button type="button" class="finance-delete" id="financeAddPotQuick" aria-label="Создать копилку">＋</button></div><div class="big-number finance-money" id="financeSavingsTotal">0 ₽</div><span class="small muted">Отложенные средства</span></div>
   <div id="savingsPots" class="finance-savings-pots-inline"></div>
  </div>
   <div class="card panel finance-control-source" id="financeCurrencyPanel" style="margin-top:16px">
@@ -618,5 +618,5 @@ if ('serviceWorker' in navigator) {
 </dialog>
 <div class="toast" id="toast"></div>
 
-<script src="app.js?v=life-dashboard-finance-workbook-v79-20261206" defer></script>
+<script src="app.js?v=life-dashboard-finance-workbook-v80-20261206" defer></script>
 </body></html>
