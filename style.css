@@ -4127,56 +4127,67 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
 }
 
 
-/* Final consistency pass: same row height and card-heading typography everywhere. */
-#page-overview .focus-day-task-list .smart-focus-item,
-#page-overview .shopping-list-row,
-#page-overview .overview-week-item,
-#page-overview>.current-tasks-card .operational-focus-row{
+/* Authoritative dashboard rhythm: 38px Focus day rows ÷ 1.3 = 29.23px, rounded to 29px. */
+#page-overview.page.active .focus-day-task-list>.smart-focus-item,
+#page-overview.page.active .shopping-list-items>.shopping-list-row,
+#page-overview.page.active .overview-week-list>.overview-week-item,
+#page-overview.page.active .current-tasks-list .operational-focus-row{
  box-sizing:border-box!important;
- height:24px!important;min-height:24px!important;max-height:24px!important;
- padding:2px 6px!important;gap:6px!important;align-items:center!important;
+ flex:0 0 29px!important;
+ height:29px!important;
+ min-height:29px!important;
+ max-height:29px!important;
+ margin:0!important;
+ padding:2px 6px!important;
+ gap:6px!important;
+ align-items:center!important;
+ overflow:hidden!important;
 }
-#page-overview>.current-tasks-card .operational-focus-row input{
- box-sizing:border-box!important;height:20px!important;min-height:20px!important;max-height:20px!important;
- padding:2px 8px!important;font-size:11px!important;line-height:1.2!important;
+#page-overview.page.active .focus-day-task-list,
+#page-overview.page.active .shopping-list-items,
+#page-overview.page.active .overview-week-list,
+#page-overview.page.active .current-tasks-list .focus-day-manual-list{
+ justify-content:flex-start!important;
+ align-content:start!important;
+ row-gap:5px!important;
 }
-#page-overview>.current-tasks-card .operational-focus-row button{
- flex:0 0 18px!important;width:18px!important;height:18px!important;min-height:18px!important;
- padding:0!important;font-size:13px!important;line-height:1!important;
-}
-#page-overview>#smartFocusBlock .card-title h3,
-#page-overview>.current-tasks-card .card-title h3,
-#page-overview>.dashboard-shopping-summary .card-title h3,
-#page-overview>.overview-week-card .card-title h3,
-#page-overview>.dashboard-summary-grid .card-title h3,
-#page-overview>.operational-foci-card .card-title h3,
-#page-overview .compact-focus .smart-focus-heading h2{
- font-family:'Playfair Display',Georgia,serif!important;
- font-size:16px!important;font-weight:600!important;line-height:1.2!important;
- color:#795652!important;margin:0!important;
-}
-
-
-/* Screenshot correction: set a single compact 26px rhythm for every visible dashboard list row. */
-#page-overview .focus-day-task-list .smart-focus-item,
-#page-overview .shopping-list-row,
-#page-overview .overview-week-item,
-#page-overview>.current-tasks-card .operational-focus-row{
+#page-overview.page.active .current-tasks-list .operational-focus-row input{
  box-sizing:border-box!important;
- height:26px!important;min-height:26px!important;max-height:26px!important;
- padding:2px 6px!important;gap:6px!important;align-items:center!important;
+ flex:1 1 auto!important;
+ width:100%!important;
+ min-width:0!important;
+ height:25px!important;
+ min-height:25px!important;
+ max-height:25px!important;
+ margin:0!important;
+ padding:2px 8px!important;
+ font-family:Manrope,Inter,Arial,sans-serif!important;
+ font-size:11px!important;
+ line-height:1.2!important;
 }
-#page-overview .focus-day-task-list .smart-focus-item{flex:0 0 26px!important}
-#page-overview>.current-tasks-card .operational-focus-row input{
- box-sizing:border-box!important;height:22px!important;min-height:22px!important;max-height:22px!important;
- padding:2px 8px!important;font-size:11px!important;line-height:1.2!important;
+#page-overview.page.active .current-tasks-list .operational-focus-row button{
+ flex:0 0 18px!important;
+ width:18px!important;
+ min-width:18px!important;
+ height:18px!important;
+ min-height:18px!important;
+ max-height:18px!important;
+ margin:0!important;
+ padding:0!important;
+ font-size:13px!important;
+ line-height:1!important;
 }
-#page-overview>.current-tasks-card .operational-focus-row button{
- flex:0 0 18px!important;width:18px!important;height:18px!important;min-height:18px!important;
- padding:0!important;font-size:13px!important;line-height:1!important;
-}
-#page-overview .card-title h3{
+/* One title style for every overview card, including the priority-matrix tile. */
+#page-overview.page.active .card-title h2,
+#page-overview.page.active .card-title h3,
+#page-overview.page.active .dashboard-life-nav-heading strong,
+#page-overview.page.active .compact-focus .smart-focus-heading h2{
  font-family:'Playfair Display',Georgia,serif!important;
- font-size:16px!important;font-weight:600!important;line-height:1.2!important;
- color:#795652!important;margin:0!important;
+ font-size:16px!important;
+ font-weight:600!important;
+ line-height:1.2!important;
+ color:#795652!important;
+ letter-spacing:0!important;
+ text-transform:none!important;
+ margin:0!important;
 }
