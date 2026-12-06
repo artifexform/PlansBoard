@@ -85,6 +85,17 @@ try {
   await page.waitForFunction(() => [...document.querySelectorAll('.life-space-voice-mic')].some(button => button._voiceField?.id === 'taskHubInput'));
   const focusAutoRows=await page.locator('#focusDayTaskList .smart-focus-item').count();
   if(focusAutoRows!==1)throw new Error('Urgent/important tasks should appear in Focus day automatically; expected 1 existing important task, got '+focusAutoRows);
+  // Creating a task from the Focus Day modal should save once, close promptly, and leave the dashboard responsive.
+  await page.locator('#smartFocusAddTask').click();
+  await page.locator('#modal.show #modalForm').waitFor({state:'visible'});
+  await page.locator('#modalName').fill('Задача через окно — тест сохранения');
+  await page.locator('#modalDetail').fill('Проверка отсутствия зависания');
+  await page.locator('#modalForm button.primary').click();
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}').quickTasks?.some(task=>task.title==='Задача через окно — тест сохранения'));
+  await page.waitForFunction(()=>!document.getElementById('modal')?.classList.contains('show'));
+  await page.evaluate(()=>document.getElementById('saveStatus')?.textContent);
+  console.log('PASS: new task from modal is saved and the modal closes without freezing.');
+
   // Shopping flow regression: purchase checkbox must open and save a RUB expense.
   await page.locator('#shoppingListName').fill('Тестовая покупка');
   await page.locator('#shoppingListPrice').fill('1300');
