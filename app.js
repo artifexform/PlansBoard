@@ -1565,7 +1565,17 @@ function renderSmartFocus(){
  const generalRows=items.filter(row=>!focusRefs.has(row.taskRef));
  // Keep the four priority groups visible even if a single task has incomplete metadata.
  const quadrantRows=LIFE_NAV_QUADRANTS.map(([key,label])=>({key,label,rows:generalRows.filter(row=>lifeNavQuadrantForRow(row)===key)}));
- host.innerHTML='<div class="smart-focus-quadrant-groups">'+quadrantRows.map(({key,label,rows})=>'<details class="smart-focus-quadrant" data-smart-quadrant="'+key+'"><summary><span>'+esc(label)+'</span><b>'+rows.length+'</b><span class="smart-focus-quadrant-chevron" aria-hidden="true">⌄</span></summary><div class="smart-focus-quadrant-list smart-focus-list" data-smart-quadrant-list="'+key+'"></div></details>').join('')+'</div>';
+ host.innerHTML='<div class="smart-focus-quadrant-groups">'+quadrantRows.map(({key,label,rows})=>'<details class="smart-focus-quadrant" data-smart-quadrant="'+key+'"><summary><span>'+esc(label)+'</span><b>'+rows.length+'</b><button type="button" class="smart-focus-quadrant-add" data-smart-quadrant-add="'+key+'" aria-label="Добавить задачу: '+esc(label)+'" title="Добавить задачу">＋</button><span class="smart-focus-quadrant-chevron" aria-hidden="true">⌄</span></summary><div class="smart-focus-quadrant-list smart-focus-list" data-smart-quadrant-list="'+key+'"></div></details>').join('')+'</div>';
+ host.querySelectorAll('[data-smart-quadrant-add]').forEach(button=>button.addEventListener('click',event=>{
+  event.preventDefault();event.stopPropagation();
+  const quadrant=button.dataset.smartQuadrantAdd,label=LIFE_NAV_QUADRANTS.find(item=>item[0]===quadrant)?.[1]||'категорию';
+  const title=window.prompt('Новая задача · '+label);if(!title||!title.trim())return;
+  state.quickTasks ||= [];
+  const task={id:'qt'+Date.now(),title:title.trim(),done:false,isPinned:quadrant==='important-urgent',createdAt:Date.now(),dueDate:'',priority:quadrant==='important-urgent'||quadrant==='important-not-urgent'?'important':quadrant==='not-important-urgent'?'urgent':'normal',navigatorQuadrant:quadrant};
+  state.quickTasks.push(task);
+  if(!save()){state.quickTasks.pop();return;}
+  renderSmartFocus();
+ }));
  quadrantRows.forEach(({key,rows})=>{
   const target=host.querySelector('[data-smart-quadrant-list="'+key+'"]');
   renderTaskList(target,'q'+key,rows,false,false);
