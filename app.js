@@ -3791,13 +3791,27 @@ function renderAll(){renderTasks();renderOverview();renderDailyContext();renderR
 function openModal(type,branchId,sphereId){if(type==='event'){resetCalendarEventForm();goto('calendar');requestAnimationFrame(()=>document.getElementById('eventTitle')?.focus());return}activeModal={type,branchId,sphereId};document.getElementById('modalForm').reset();document.getElementById('modalTitle').textContent=({branch:'Новое направление',task:'Новая задача',quickTask:'Новая задача',event:'Новое событие',transaction:'Новая финансовая запись'}[type]);const dateInput=document.getElementById('modalDate');const dateLabel=document.getElementById('modalDateWrap').querySelector('label');dateInput.type=type==='transaction'?'number':'date';dateInput.placeholder=type==='transaction'?'Сумма в рублях':'';dateLabel.textContent=type==='transaction'?'Сумма в рублях': 'Дата';document.getElementById('modalDateWrap').style.display=['branch','event','transaction'].includes(type)?'grid':'none';if(type==='branch')dateLabel.textContent='Дедлайн цели (необязательно)';const sphereWrap=document.getElementById('modalSphereWrap'),sphereSelect=document.getElementById('modalSphere');if(sphereWrap&&sphereSelect){sphereSelect.innerHTML=LIFE_AREAS.map(a=>'<option value="'+a.id+'">'+a.name+'</option>').join('');sphereWrap.hidden=type!=='branch';sphereWrap.style.display=type==='branch'?'grid':'none';if(sphereId)sphereSelect.value=sphereId;}document.getElementById('modal').classList.add('show')}
 function closeModal(){document.getElementById('modal').classList.remove('show');activeModal=null}
 document.getElementById('modalCancel').onclick=closeModal;document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
-document.getElementById('modalForm').onsubmit=e=>{e.preventDefault();if(!activeModal)return;const title=document.getElementById('modalName').value.trim(),detail=document.getElementById('modalDetail').value.trim(),date=document.getElementById('modalDate').value;const m=activeModal;
-if(m.type==='branch'){const colors=['#ff4d8d','#a855f7','#f59e0b','#10b981','#3b82f6','#ec4899','#8b5cf6','#f97316'];const branch={id:'b'+Date.now(),n:String(state.branches.length+1).padStart(2,'0'),title,createdAt:Date.now(),deadline:date||null,color:colors[state.branches.length%colors.length],x:600,y:100+state.branches.length*125,items:makeGoalItems(title),sphere:m.sphereId||document.getElementById('modalSphere')?.value||'growth'};state.branches.push(branch)}
-if(m.type==='task'){const b=state.branches.find(x=>x.id===m.branchId);if(b)b.items.push({title,note:detail,done:false,subtasks:[]})}
-if(m.type==='quickTask'){state.quickTasks ||= [];state.quickTasks.push({id:'qt'+Date.now(),title,note:detail,done:false,isPinned:true,createdAt:Date.now(),dueDate:'',priority:'normal',source:'dashboard'});}
-if(m.type==='event')state.events.push({title,detail,date});
-if(m.type==='transaction')state.transactions.push({title,kind:detail||'Расход',amount:Number(date)||0,date:new Date().toLocaleDateString('ru-RU')});
-save();closeModal();renderAll()};
+document.getElementById('modalForm').onsubmit=e=>{
+ e.preventDefault();if(!activeModal)return;
+ const title=document.getElementById('modalName').value.trim(),detail=document.getElementById('modalDetail').value.trim(),date=document.getElementById('modalDate').value,m=activeModal;
+ if(!title){document.getElementById('modalName').focus();return}
+ let addedItem=null,collection=null;
+ try{
+  if(m.type==='branch'){const colors=['#ff4d8d','#a855f7','#f59e0b','#10b981','#3b82f6','#ec4899','#8b5cf6','#f97316'];const branch={id:'b'+Date.now(),n:String(state.branches.length+1).padStart(2,'0'),title,createdAt:Date.now(),deadline:date||null,color:colors[state.branches.length%colors.length],x:600,y:100+state.branches.length*125,items:makeGoalItems(title),sphere:m.sphereId||document.getElementById('modalSphere')?.value||'growth'};state.branches.push(branch);addedItem=branch;collection=state.branches}
+  if(m.type==='task'){const b=state.branches.find(x=>x.id===m.branchId);if(b){addedItem={title,note:detail,done:false,subtasks:[]};b.items.push(addedItem);collection=b.items}}
+  if(m.type==='quickTask'){state.quickTasks ||= [];addedItem={id:'qt'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),title,note:detail,done:false,isPinned:true,createdAt:Date.now(),dueDate:'',priority:'normal',source:'dashboard'};state.quickTasks.push(addedItem);collection=state.quickTasks}
+  if(m.type==='event'){addedItem={title,detail,date};state.events.push(addedItem);collection=state.events}
+  if(m.type==='transaction'){addedItem={title,kind:detail||'Расход',amount:Number(date)||0,date:new Date().toLocaleDateString('ru-RU')};state.transactions.push(addedItem);collection=state.transactions}
+  if(!save()){if(collection&&addedItem){const index=collection.indexOf(addedItem);if(index>=0)collection.splice(index,1)}return}
+  closeModal();
+  if(m.type==='quickTask'){renderSmartFocus();renderOperationalFoci();toast('Задача добавлена');return}
+  renderAll();
+ }catch(error){
+  if(collection&&addedItem){const index=collection.indexOf(addedItem);if(index>=0)collection.splice(index,1)}
+  console.error('LIFE SPACE task creation error',error);
+  toast('Не удалось сохранить задачу. Проверь место в хранилище браузера.');
+ }
+};
 document.getElementById('addEvent').onclick=()=>{if(editingEventIndex!==null)resetCalendarEventForm();goto('calendar');document.getElementById('eventTitle').focus()};
 const eventAllDayToggle=document.getElementById('eventAllDay'),eventEndField=document.getElementById('eventEndField'),eventStartLabel=document.getElementById('eventStartLabel');
 function syncCalendarAllDay(){
