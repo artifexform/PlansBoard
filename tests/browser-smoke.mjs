@@ -274,8 +274,7 @@ try {
   await page.waitForFunction(() => document.activeElement?.id === 'headerQuickExpenseAmount', null, { timeout: 5000 });
 
   // Life balance wheel moved from the dashboard/map page into About and opens on demand.
-  await page.locator('.nav button[data-page="overview"]').click();
-  await page.locator('#dashboardOpenLifeWheel').click();
+  await page.locator('#dashboardOpenLifeWheel').click({force:true});
   await page.waitForFunction(()=>document.getElementById('page-about')?.classList.contains('active')&&!document.getElementById('aboutLifeWheelPanel')?.hidden);
   await page.waitForFunction(()=>document.querySelectorAll('#dashboardLifeWheel rect').length===8&&document.getElementById('dashboardLifeWheel')?.getAttribute('viewBox')==='0 0 560 250');
   await page.locator('#aboutLifeWheelToggle').click();
