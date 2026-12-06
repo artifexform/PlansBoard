@@ -1622,7 +1622,14 @@ function renderSmartFocus(){
  const focusRefs=new Set(focusRows.map(row=>row.taskRef));
  const generalRows=items.filter(row=>!focusRefs.has(row.taskRef));
  // Keep the four priority groups visible even if a single task has incomplete metadata.
- const quadrantRows=LIFE_NAV_QUADRANTS.map(([key,label])=>({key,label,rows:generalRows.filter(row=>lifeNavQuadrantForRow(row)===key)}));
+ state.operationalDashboard ||= {};
+ const quadrantOrder=state.operationalDashboard.quadrantOrder=state.operationalDashboard.quadrantOrder&&typeof state.operationalDashboard.quadrantOrder==='object'?state.operationalDashboard.quadrantOrder:{};
+ const quadrantRows=LIFE_NAV_QUADRANTS.map(([key,label])=>{
+  const order=Array.isArray(quadrantOrder[key])?quadrantOrder[key]:[];
+  const rows=generalRows.filter(row=>lifeNavQuadrantForRow(row)===key);
+  rows.sort((a,b)=>{const ai=order.indexOf(a.taskRef),bi=order.indexOf(b.taskRef);return (ai<0?Number.MAX_SAFE_INTEGER:ai)-(bi<0?Number.MAX_SAFE_INTEGER:bi)});
+  return {key,label,rows};
+ });
  host.innerHTML='<div class="smart-focus-quadrant-groups">'+quadrantRows.map(({key,label,rows})=>'<details class="smart-focus-quadrant" data-smart-quadrant="'+key+'"><summary><span>'+esc(label)+'</span><b>'+rows.length+'</b><button type="button" class="smart-focus-quadrant-add" data-smart-quadrant-add="'+key+'" aria-label="Добавить задачу: '+esc(label)+'" title="Добавить задачу">＋</button><span class="smart-focus-quadrant-chevron" aria-hidden="true">⌄</span></summary><div class="smart-focus-quadrant-list smart-focus-list" data-smart-quadrant-list="'+key+'"></div></details>').join('')+'</div>';
  host.querySelectorAll('[data-smart-quadrant-add]').forEach(button=>button.addEventListener('click',event=>{
   event.preventDefault();event.stopPropagation();
@@ -1637,6 +1644,11 @@ function renderSmartFocus(){
  quadrantRows.forEach(({key,rows})=>{
   const target=host.querySelector('[data-smart-quadrant-list="'+key+'"]');
   renderTaskList(target,'q'+key,rows,false,false);
+  initLifeDragSort(target,'.smart-focus-item[data-task-ref]',row=>row.dataset.taskRef,order=>{
+   state.operationalDashboard.quadrantOrder ||= {};
+   state.operationalDashboard.quadrantOrder[key]=order;
+   save();renderSmartFocus();
+  });
  });
  renderTaskList(focusHost,'f',focusRows,true);
  const generalCount=document.getElementById('focusDayAllTasksCount'),dialogCount=document.getElementById('focusDayAllTasksDialogCount');if(generalCount||dialogCount){const n=generalRows.length,label=n%10===1&&n%100!==11?n+' задача':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?n+' задачи':n+' задач';if(generalCount)generalCount.textContent=label+' · открыть';if(dialogCount)dialogCount.textContent=label+' вне фокуса дня'}
