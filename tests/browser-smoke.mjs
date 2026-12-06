@@ -255,16 +255,15 @@ try {
     duplicateMicCount: [...document.querySelectorAll('.life-space-voice-mic')].filter(button => ['noteInput','headerQuickNoteText'].includes(button._voiceField?.id)).length
   }));
   if (voiceFieldAudit.taskMicCount !== 1 || voiceFieldAudit.duplicateMicCount !== 0) throw new Error('Voice input controls must provide one mic per ordinary text field and avoid duplicate controls: '+JSON.stringify(voiceFieldAudit));
-  // Priority Matrix modal shows task distribution, not the Situation Analysis questionnaire.
-  await page.locator('#lifeNavigatorOpen').click();
-  await page.locator('#lifeNavigatorDialog[open]').waitFor({state:'visible'});
-  await page.locator('#lifeNavigatorDialogQuadrants .life-nav-quadrant').waitFor({state:'visible'});
-  if(await page.locator('#lifeNavigatorDialogQuadrants .life-nav-quadrant').count()!==4)throw new Error('Priority Matrix dialog must show four task quadrants');
-  if(await page.locator('#lifeNavigatorScoreChartSvg,#lifeNavigatorQuestions,#lifeNavigatorHistory').count()!==0)throw new Error('Situation Analysis and answer history must not appear in the Priority Matrix dialog');
-  await page.locator('#lifeNavigatorDialogQuadrants [data-nav-quadrant="not-important-urgent"]').click();
-  await page.waitForFunction(()=>document.querySelector('#lifeNavigatorDialogQuadrants [data-nav-quadrant="not-important-urgent"]')?.getAttribute('aria-expanded')==='true');
-  await page.locator('#lifeNavigatorClose').click();
-  await page.locator('#lifeNavigatorDialog').waitFor({state:'hidden'});
+  // General tasks and the four priority sectors are one shared system in one popup.
+  await page.locator('#focusDayAllTasksOpen').click();
+  await page.locator('#focusDayAllTasksDialog[open]').waitFor({state:'visible'});
+  const priorityGroups=page.locator('#smartFocusList .smart-focus-quadrant');
+  if(await priorityGroups.count()!==4)throw new Error('General tasks popup must contain exactly four priority sectors');
+  await page.locator('#smartFocusList [data-smart-quadrant="not-important-urgent"] > summary').click();
+  await page.waitForFunction(()=>document.querySelector('#smartFocusList [data-smart-quadrant="not-important-urgent"]')?.open===true);
+  await page.locator('#focusDayAllTasksClose').click();
+  await page.locator('#focusDayAllTasksDialog').waitFor({state:'hidden'});
   await page.locator('#headerExpenseDialog button[data-close-header-dialog]').click().catch(()=>{});
   await page.locator('#headerTurningPointsBtn').click();
   await page.locator('#turningPointsDialog[open]').waitFor({ state: 'visible' });
@@ -351,27 +350,15 @@ try {
   // Use the visible header entry point to exercise the same quick-note dialog.
 
 
-  await page.locator('#lifeNavigatorOpen').click();
-  await page.locator('#lifeNavigatorDialog[open]').waitFor({state:'visible'});
-  if(await page.locator('#lifeNavigatorDialogQuadrants .life-nav-quadrant').count()!==4)throw new Error('Priority Matrix modal must contain four quadrants');
-  await page.locator('#lifeNavigatorDialogQuadrants [data-nav-quadrant="important-urgent"]').click();
-  await page.waitForFunction(()=>document.querySelector('#lifeNavigatorDialogQuadrants [data-nav-quadrant="important-urgent"]')?.getAttribute('aria-expanded')==='true');
-  await page.locator('#lifeNavigatorClose').click();
-  await page.evaluate(()=>window.goto('tasks'));
-  await page.locator('#page-tasks').waitFor({state:'visible'});
-  // Ensure the click opens the target even if a prior test left it selected.
-  await page.locator('.task-hub-priority-matrix [data-nav-quadrant="important-not-urgent"]').click();
-  await page.locator('.task-hub-priority-matrix [data-nav-quadrant="important-urgent"]').click();
-  await page.waitForFunction(()=>document.querySelector('.task-hub-priority-matrix [data-nav-quadrant="important-urgent"]')?.getAttribute('aria-expanded')==='true');
-  await page.locator('.task-hub-priority-matrix [data-nav-quadrant="important-not-urgent"]').click();
-  await page.waitForFunction(()=>document.querySelector('.task-hub-priority-matrix [data-nav-quadrant="important-not-urgent"]')?.getAttribute('aria-expanded')==='true'&&document.querySelector('.task-hub-priority-matrix [data-nav-quadrant="important-urgent"]')?.getAttribute('aria-expanded')==='false');
-  await page.locator('#sectionModalClose').click();
+  await page.locator('#focusDayAllTasksOpen').click();
+  await page.locator('#focusDayAllTasksDialog[open]').waitFor({state:'visible'});
+  if(await page.locator('#smartFocusList .smart-focus-quadrant').count()!==4)throw new Error('Common task system must contain exactly four priority sectors');
+  await page.locator('#smartFocusList [data-smart-quadrant="important-urgent"] > summary').click();
+  await page.waitForFunction(()=>document.querySelector('#smartFocusList [data-smart-quadrant="important-urgent"]')?.open===true);
+  await page.locator('#smartFocusList [data-smart-quadrant="important-not-urgent"] > summary').click();
+  await page.waitForFunction(()=>document.querySelector('#smartFocusList [data-smart-quadrant="important-not-urgent"]')?.open===true&&document.querySelector('#smartFocusList [data-smart-quadrant="important-urgent"]')?.open===false);
+  await page.locator('#focusDayAllTasksClose').click();
   await page.evaluate(()=>window.goto('overview'));
-  await page.locator('#dashboardPriorityQuadrants').waitFor({state:'visible'});
-  await page.locator('#dashboardPriorityQuadrants [data-nav-quadrant="not-important-urgent"]').click();
-  await page.locator('#lifeNavigatorDialog[open]').waitFor({state:'visible'});
-  await page.waitForFunction(()=>document.querySelector('.task-hub-priority-matrix [data-nav-quadrant="not-important-urgent"]')?.getAttribute('aria-expanded')==='true');
-  await page.locator('#lifeNavigatorClose').click();
 
   await page.locator('#headerNotesBtn').click();
   await page.locator('#headerNotesDialog[open]').waitFor({ state: 'visible' });
