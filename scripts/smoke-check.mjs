@@ -36,7 +36,7 @@ assert.ok(js.includes("['машина','автомобиль','покупка а
 assert.ok(js.includes('finance-source-update-notice') && js.includes('monthlyByYear[\'2025\']'), 'Existing local finance history must request reimport for missing 2025 monthly data');
 assert.ok(html.includes('app.js?v=life-dashboard-shopping-list-v20-20261206'), 'HTML must request the current app script version');
 assert.ok(html.includes("navigator.serviceWorker.register('./sw.js?v=life-dashboard-shopping-list-v20-20261206'") && html.includes('registration.update()'), 'HTML must register and force-update the current service worker');
-assert.ok(serviceWorker.includes("const CACHE_NAME = 'life-os-v1096'"), 'Service worker cache must be refreshed');
+assert.ok(serviceWorker.includes("const CACHE_NAME = 'life-os-v1097'"), 'Service worker cache must be refreshed');
 assert.ok(css.includes('.header-day-context{display:grid!important;grid-template-columns:minmax(0,.82fr)') && css.includes('.topbar.is-scrolled-compact .header-profile') && js.includes('function updateMobileHeaderCollapse()'), 'Mobile header must show all daily indicators in one row and collapse on scroll');
 assert.ok(css.includes('grid-template-rows:minmax(0,1fr)!important;grid-auto-flow:row!important'), 'Mobile daily context must stay on one row');
 assert.ok(css.includes('.header-day-context>:nth-child(n+5){display:none!important}'), 'Extra mobile header children must not wrap indicators');
