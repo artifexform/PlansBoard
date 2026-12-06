@@ -3804,7 +3804,7 @@ document.getElementById('modalForm').onsubmit=e=>{
   if(m.type==='transaction'){addedItem={title,kind:detail||'Расход',amount:Number(date)||0,date:new Date().toLocaleDateString('ru-RU')};state.transactions.push(addedItem);collection=state.transactions}
   if(!save()){if(collection&&addedItem){const index=collection.indexOf(addedItem);if(index>=0)collection.splice(index,1)}return}
   closeModal();
-  if(m.type==='quickTask'){renderSmartFocus();renderOperationalFoci();toast('Задача добавлена');return}
+  if(m.type==='quickTask'){toast('Задача добавлена');return}
   renderAll();
  }catch(error){
   if(collection&&addedItem){const index=collection.indexOf(addedItem);if(index>=0)collection.splice(index,1)}
