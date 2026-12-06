@@ -3915,3 +3915,19 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
 .focus-day-all-tasks-dialog .smart-focus-list>.smart-focus-item .smart-focus-title{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}
 .focus-day-all-tasks-dialog .smart-focus-list:focus-visible{outline:2px solid var(--accent,#bd8291);outline-offset:2px}
 @media(max-width:620px){.focus-day-all-tasks-dialog{width:calc(100vw - 16px);max-height:calc(100dvh - 16px);border-radius:16px}.focus-day-all-tasks-modal{max-height:calc(100dvh - 16px);padding:14px}.focus-day-all-tasks-modal-header h3{font-size:22px}.focus-day-all-tasks-dialog .smart-focus-list{max-height:calc(100dvh - 170px)}.focus-day-all-tasks-dialog .focus-day-all-tasks-actions{justify-content:flex-start;flex-wrap:wrap}}
+
+
+/* Общие задачи: четыре раскрывающихся списка матрицы приоритетов */
+.focus-day-all-tasks-dialog .smart-focus-quadrant-groups{display:flex;flex-direction:column;gap:8px;min-height:0}
+.focus-day-all-tasks-dialog .smart-focus-quadrant{border:1px solid var(--line,#e6d6cc);border-radius:12px;background:#fffdfa;overflow:hidden}
+.focus-day-all-tasks-dialog .smart-focus-quadrant>summary{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 15px;list-style:none;cursor:pointer;user-select:none;font:500 14px var(--font-body,Arial,sans-serif);color:var(--ink,#302b28)}
+.focus-day-all-tasks-dialog .smart-focus-quadrant>summary::-webkit-details-marker{display:none}
+.focus-day-all-tasks-dialog .smart-focus-quadrant>summary>span:first-child{flex:1}
+.focus-day-all-tasks-dialog .smart-focus-quadrant>summary>b{display:grid;place-items:center;min-width:25px;height:25px;padding:0 7px;border-radius:20px;background:#f3eee9;color:var(--muted,#81766f);font-size:11px;font-weight:600}
+.focus-day-all-tasks-dialog .smart-focus-quadrant-chevron{color:var(--muted,#81766f);font-size:18px;transition:transform .18s ease}
+.focus-day-all-tasks-dialog .smart-focus-quadrant[open]>summary{border-bottom:1px solid var(--line,#e6d6cc);background:#fcf8f4}
+.focus-day-all-tasks-dialog .smart-focus-quadrant[open] .smart-focus-quadrant-chevron{transform:rotate(180deg)}
+.focus-day-all-tasks-dialog .smart-focus-quadrant-list{display:grid;gap:7px;padding:10px;max-height:34vh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.focus-day-all-tasks-dialog .smart-focus-quadrant-list .smart-focus-item{padding:9px 10px}
+.focus-day-all-tasks-dialog .smart-focus-quadrant-list .smart-focus-empty{padding:12px;border:0;background:#faf7f3}
+.focus-day-all-tasks-dialog #smartFocusList{display:block;flex:1 1 auto;min-height:0;max-height:calc(100dvh - 190px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:var(--line,#d9cbc3) transparent}
