@@ -3927,7 +3927,7 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
 .focus-day-all-tasks-dialog .smart-focus-quadrant-chevron{color:var(--muted,#81766f);font-size:18px;transition:transform .18s ease}
 .focus-day-all-tasks-dialog .smart-focus-quadrant[open]>summary{border-bottom:1px solid var(--line,#e6d6cc);background:#fcf8f4}
 .focus-day-all-tasks-dialog .smart-focus-quadrant[open] .smart-focus-quadrant-chevron{transform:rotate(180deg)}
-.focus-day-all-tasks-dialog .smart-focus-quadrant-list{display:flex;flex-direction:column;flex:0 1 auto;box-sizing:border-box;width:100%;height:34vh;max-height:34vh;min-height:0;gap:7px;padding:10px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line,#d9cbc3) transparent}
+.focus-day-all-tasks-dialog .smart-focus-quadrant-list{display:flex;flex-direction:column;flex:0 0 22vh!important;box-sizing:border-box;width:100%;height:22vh!important;max-height:22vh!important;min-height:0!important;gap:7px;padding:10px;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line,#d9cbc3) transparent}
 .focus-day-all-tasks-dialog .smart-focus-quadrant-list .smart-focus-item{padding:9px 10px}
 .focus-day-all-tasks-dialog .smart-focus-quadrant-list .smart-focus-empty{padding:12px;border:0;background:#faf7f3}
 .focus-day-all-tasks-dialog #smartFocusList{display:block;flex:1 1 auto;min-height:0;max-height:calc(100dvh - 190px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:var(--line,#d9cbc3) transparent}
