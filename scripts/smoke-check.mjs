@@ -113,8 +113,8 @@ assert.ok(html.includes('id="dashboardTodayEvents"') && html.includes('Ближ�
 
 const focusBlockIndex=html.indexOf('id="smartFocusBlock"');
 const shoppingBlockIndex=html.indexOf('class="card dashboard-shopping-summary"');
-const focusMatrixAccordionIndex=html.indexOf('id="lifeNavigatorAccordion"');
-assert.ok(focusBlockIndex>=0 && focusMatrixAccordionIndex>focusBlockIndex && shoppingBlockIndex>focusBlockIndex, 'Priority matrix accordion must be inside Focus day and Shopping must remain a separate dashboard card');
+const focusMatrixDialogIndex=html.indexOf('id="lifeNavigatorDialog"');
+assert.ok(focusBlockIndex>=0 && focusMatrixDialogIndex>focusBlockIndex && shoppingBlockIndex>focusBlockIndex && !html.includes('id="lifeNavigatorAccordion"'), 'Priority matrix must open in a popup, while Focus day and Shopping remain separate dashboard cards');
 const summaryGridStart=html.indexOf('class="dashboard-summary-grid"');
 const summaryGridEnd=html.indexOf('</section>',summaryGridStart);
 assert.ok(!html.slice(summaryGridStart,summaryGridEnd).includes('dashboard-shopping-summary'), 'Shopping list must be removed from the lower summary row');
