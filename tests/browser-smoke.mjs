@@ -70,6 +70,9 @@ try {
     const task=JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}').quickTasks.find(task=>task.id===id);
     return task?.navigatorQuadrant==='important-urgent'&&task.priority==='urgent'&&task.isPinned===true;
   },focusTask.id);
+  // Pinning moves the task to the Important + Urgent sector; expand that sector before interacting.
+  const importantUrgentGroup=page.locator('#smartFocusList [data-smart-quadrant="important-urgent"]');
+  if(await importantUrgentGroup.getAttribute('open')===null)await importantUrgentGroup.locator('summary').click();
   await focusTaskRow.waitFor({state:'visible'});
   await focusTaskRow.locator('[data-smart-done-ref]').check();
   await page.waitForFunction(id=>JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}').quickTasks.find(task=>task.id===id)?.done===true,focusTask.id);
