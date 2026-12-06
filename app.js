@@ -4471,7 +4471,7 @@ ensureTurningPointEvents();renderTurningPointCards();
  function attach(field){
   if(!(field instanceof HTMLElement)||field.hasAttribute('data-voice-native')||field.matches('[type="password"],[type="hidden"],[type="checkbox"],[type="radio"],[type="button"],[type="submit"],[type="reset"],[type="file"],[type="color"],[type="range"]'))return;
   if(micButtons.has(field))return;
-  const button=document.createElement('button');button.type='button';button.className='life-space-voice-mic';button.textContent='🎙';button.title='Голосовой ввод';button.setAttribute('aria-label','Голосовой ввод');button._voiceField=field;
+  const button=document.createElement('button');button.type='button';button.className='life-space-voice-mic';button.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><rect x="9" y="2" width="6" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';button.title='Голосовой ввод';button.setAttribute('aria-label','Голосовой ввод');button._voiceField=field;
   button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();toggleVoice(field,button)});
   document.body.appendChild(button);micButtons.set(field,button);placeButton(field,button);
   field.classList.add('life-space-voice-field');
