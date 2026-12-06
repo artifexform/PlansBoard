@@ -26,7 +26,7 @@ for (const token of ['function renderMindMap()', 'function renderTasks()', 'func
 }
 assert.ok(css.includes('.life-map-layout{') && css.includes('.life-map-wheel-wrap{') && css.includes('.life-area-goal-tasks{'), 'Life map and goal styles missing');
 assert.ok(css.includes('LIFE MAP — compact layout') && css.includes('.life-area-goal-tasks{max-height:190px;overflow-y:auto'), 'Compact goal-list overrides must be present');
-assert.ok(html.includes('style.css?v=life-dashboard-shopping-list-v21-20261206'), 'HTML must request the refreshed compact stylesheet');
+assert.ok(html.includes('style.css?v=life-dashboard-shopping-list-v22-20261206'), 'HTML must request the refreshed compact stylesheet');
 assert.ok(html.includes('id="financeHistory"') && html.includes('id="financeHistoryImportBtn"') && html.includes('Операции за выбранный месяц'), 'Annual finance history and collapsed monthly operations must be present');
 assert.ok(html.includes('id="financeTopControls"') && html.includes('id="financeCurrencyButtons"') && html.includes('id="financeYearButtons"') && html.includes('id="financeMonthButtons"') && js.includes('function renderFinanceTopControls()') && js.includes("makeDropdown(currencySelect,'financeCurrencyButtons','currency'") && js.includes('data-finance-dropdown-trigger') && js.includes("select.dispatchEvent(new Event('change'") && css.includes('.finance-dropdown-option.active') && css.includes('#page-finance .finance-control-source{display:none!important}'), 'Finance currency, year, and month must be available as active top buttons');
 assert.ok(html.includes('id="financeOperationDialog"') && html.includes('id="financeOperationDialogClose"') && html.includes('id="addTransaction"') && js.includes("document.getElementById('financeOperationDialog').onclick")===false && js.includes("document.getElementById('financeOperationDialog')?.close()") && js.includes("dialog.showModal()") && css.includes('.finance-operation-dialog::backdrop'), 'New Operation header button must open a modal containing the existing finance form');
@@ -35,8 +35,8 @@ assert.ok(!html.includes('Новые операции за выбранный м
 assert.ok(js.includes("['машина','автомобиль','покупка автомобиля'].includes(String(item?.category||'').trim().toLocaleLowerCase('ru-RU'))") && js.includes('Крупные покупки из накоплений') && js.includes('Остаток месяца без крупных покупок'), 'Car purchase must be separated from ordinary expenses and monthly balance');
 assert.ok(js.includes('finance-source-update-notice') && js.includes('monthlyByYear[\'2025\']'), 'Existing local finance history must request reimport for missing 2025 monthly data');
 assert.ok(html.includes('app.js?v=life-dashboard-shopping-list-v22-20261206'), 'HTML must request the current app script version');
-assert.ok(html.includes("navigator.serviceWorker.register('./sw.js?v=life-dashboard-shopping-list-v22-20261206'") && html.includes('registration.update()'), 'HTML must register and force-update the current service worker');
-assert.ok(serviceWorker.includes("const CACHE_NAME = 'life-os-v1099'"), 'Service worker cache must be refreshed');
+assert.ok(html.includes("navigator.serviceWorker.register('./sw.js?v=life-dashboard-shopping-list-v23-20261206'") && html.includes('registration.update()'), 'HTML must register and force-update the current service worker');
+assert.ok(serviceWorker.includes("const CACHE_NAME = 'life-os-v1100'"), 'Service worker cache must be refreshed');
 assert.ok(css.includes('.header-day-context{display:grid!important;grid-template-columns:minmax(0,.82fr)') && css.includes('.topbar.is-scrolled-compact .header-profile') && js.includes('function updateMobileHeaderCollapse()'), 'Mobile header must show all daily indicators in one row and collapse on scroll');
 assert.ok(css.includes('grid-template-rows:minmax(0,1fr)!important;grid-auto-flow:row!important'), 'Mobile daily context must stay on one row');
 assert.ok(css.includes('.header-day-context>:nth-child(n+5){display:none!important}'), 'Extra mobile header children must not wrap indicators');
@@ -57,7 +57,7 @@ assert.ok(js.includes('async function renderOperationalKp') && js.includes("valu
 assert.ok(js.includes('function renderOperationalFoci') && js.includes('state.operationalDashboard.foci'), 'Manual focus editor and persistence missing');
 assert.ok(js.includes('renderOperationalFoci();') && js.includes('renderWeekAgenda();'), 'Operational foci and upcoming events must render on overview');
 assert.ok(html.includes('Ближайшие события') && html.includes('ЛИЧНЫЕ ФОКУСЫ') && !html.toLowerCase().includes('гороскоп'), 'Dashboard labels must be compact and horoscope-free');
-assert.ok(serviceWorker.includes("style.css?v=life-dashboard-shopping-list-v21-20261206") && serviceWorker.includes("app.js?v=life-dashboard-shopping-list-v22-20261206"), 'Service worker must precache the current versioned assets');
+assert.ok(serviceWorker.includes("style.css?v=life-dashboard-shopping-list-v22-20261206") && serviceWorker.includes("app.js?v=life-dashboard-shopping-list-v22-20261206"), 'Service worker must precache the current versioned assets');
 assert.ok(diagnostic.includes('ОБНОВЛЕНИЕ И ФИНАНСОВОЕ ОКНО ПРОВЕРЕНЫ') && diagnostic.includes("const stamp=Date.now(),styleVersion='life-dashboard-shopping-list-v21-20261206',appVersion='life-dashboard-shopping-list-v22-20261206',swVersion='life-dashboard-shopping-list-v22-20261206'") && diagnostic.includes("fetch('./style.css?v='+styleVersion"), 'Diagnostic page must verify the published HTML and app script');
 assert.equal(manifest.short_name, 'Навигатор', 'PWA manifest must use the Russian app name');
 const publicSource=(html+js).replace(/Владивосток/g,'');
@@ -69,7 +69,7 @@ assert.ok(js.includes('const TURNING_POINT_QUESTIONS=') && js.includes('Отно
 assert.ok(css.includes('.turning-points-grid{display:grid') && css.includes('.turning-point-question textarea') && html.includes('id="turningPointsNetwork"') && html.includes('id="turningPointsLinkForm"') && js.includes('function renderTurningPointNetwork()'), 'Turning points must render event tiles, reflection fields, and editable links');
 assert.ok(js.includes('state.turningPointSeedVersion!==1') && js.includes('state.turningPointSeedVersion=1'), 'Starter events must migrate once so deleted events do not reappear');
 assert.ok(css.includes('.header-day-context>:nth-child(4){grid-column:4!important;grid-row:1!important}'), 'Mobile daily context cells must be forced into one row');
-assert.ok(serviceWorker.includes("style.css?v=life-dashboard-shopping-list-v21-20261206") && serviceWorker.includes("app.js?v=life-dashboard-shopping-list-v22-20261206") && serviceWorker.includes("life-os-v1099"), 'Service worker must precache the current finance header assets');
+assert.ok(serviceWorker.includes("style.css?v=life-dashboard-shopping-list-v22-20261206") && serviceWorker.includes("app.js?v=life-dashboard-shopping-list-v22-20261206") && serviceWorker.includes("life-os-v1100"), 'Service worker must precache the current finance header assets');
 
 assert.ok(html.includes('id="operationalFociList" class="operational-foci-list focus-day-manual-host"') && html.includes('class="card operational-foci-card"') && html.includes('id="focusDayTaskList"') && html.includes('id="focusDayAllTasks"') && html.includes('id="focusDayAllTasksCount"'), 'Focus Day must contain its main list, personal-focus editor, and collapsed general tasks');
 assert.ok(html.includes('id="smartFocusList"') && html.includes('Общие задачи') && html.includes('id="dashboardPriorityQuadrants"') && html.includes('Матрица приоритетов') && js.includes("document.getElementById('dashboardPriorityQuadrants')"), 'Overview must keep the collapsed general task list and priority matrix preview');
@@ -100,3 +100,12 @@ assert.ok(js.includes('function inferShoppingCategory(name)') && js.includes('fu
 
 assert.ok(html.includes('id="aboutTabs"') && html.includes('class="about-wheel-tab"') && html.includes('id="aboutLifeWheelToggle"') && !html.includes('id="dashboardOpenLifeWheel"'), 'Balance wheel must be a tab-style button inside About, not a separate dashboard card');
 assert.ok(html.includes('id="dashboardTodayEvents"') && html.includes('События дня') && js.includes('function renderTodayEvents()') && js.includes('renderTodayEvents();') && js.includes('localISODate(date)!==todayKey'), 'Dashboard summary must render events scheduled for the current day');
+
+const focusBlockIndex=html.indexOf('id="smartFocusBlock"');
+const shoppingBlockIndex=html.indexOf('class="card dashboard-shopping-summary"');
+const wheelDialogIndex=html.indexOf('id="lifeNavigatorDialog"');
+assert.ok(focusBlockIndex>=0 && shoppingBlockIndex>focusBlockIndex && shoppingBlockIndex<wheelDialogIndex, 'Shopping list must be a direct dashboard block immediately after Focus day');
+const summaryGridStart=html.indexOf('class="dashboard-summary-grid"');
+const summaryGridEnd=html.indexOf('</section>',summaryGridStart);
+assert.ok(!html.slice(summaryGridStart,summaryGridEnd).includes('dashboard-shopping-summary'), 'Shopping list must be removed from the lower summary row');
+assert.ok(css.includes('#page-overview>.dashboard-shopping-summary{') && css.includes('grid-column:2!important;grid-row:1!important;') && css.includes('#page-overview>.overview-week-card{grid-column:3!important;grid-row:1!important}'), 'Shopping list must occupy the middle top column beside Focus day');
