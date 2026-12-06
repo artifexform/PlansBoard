@@ -4155,3 +4155,28 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
  font-size:16px!important;font-weight:600!important;line-height:1.2!important;
  color:#795652!important;margin:0!important;
 }
+
+
+/* Screenshot correction: set a single compact 26px rhythm for every visible dashboard list row. */
+#page-overview .focus-day-task-list .smart-focus-item,
+#page-overview .shopping-list-row,
+#page-overview .overview-week-item,
+#page-overview>.current-tasks-card .operational-focus-row{
+ box-sizing:border-box!important;
+ height:26px!important;min-height:26px!important;max-height:26px!important;
+ padding:2px 6px!important;gap:6px!important;align-items:center!important;
+}
+#page-overview .focus-day-task-list .smart-focus-item{flex:0 0 26px!important}
+#page-overview>.current-tasks-card .operational-focus-row input{
+ box-sizing:border-box!important;height:22px!important;min-height:22px!important;max-height:22px!important;
+ padding:2px 8px!important;font-size:11px!important;line-height:1.2!important;
+}
+#page-overview>.current-tasks-card .operational-focus-row button{
+ flex:0 0 18px!important;width:18px!important;height:18px!important;min-height:18px!important;
+ padding:0!important;font-size:13px!important;line-height:1!important;
+}
+#page-overview .card-title h3{
+ font-family:'Playfair Display',Georgia,serif!important;
+ font-size:16px!important;font-weight:600!important;line-height:1.2!important;
+ color:#795652!important;margin:0!important;
+}
