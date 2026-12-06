@@ -1444,8 +1444,8 @@ function renderSmartFocus(){
  const manualFocusRefs=state.operationalDashboard.manualFocusRefs;
  const excludedUrgentRefs=state.operationalDashboard.excludedUrgentRefs;
  const focusRows=items.filter(row=>!excludedUrgentRefs.includes(row.taskRef)&&(lifeNavQuadrantForRow(row)!=='not-important-not-urgent'||manualFocusRefs.includes(row.taskRef)));
- // Every item shown in Focus Day belongs to the urgent, not-important quadrant.
- focusRows.forEach(row=>{if(row.source==='project')row.project.nextStepNavigatorQuadrant='not-important-urgent';else row.task.navigatorQuadrant='not-important-urgent';});
+ // Keep an explicit user-selected quadrant; assign the Focus Day default only when no valid quadrant is stored.
+ focusRows.forEach(row=>{const current=row.source==='project'?row.project?.nextStepNavigatorQuadrant:row.task?.navigatorQuadrant;if(!LIFE_NAV_QUADRANTS.some(q=>q[0]===current)){if(row.source==='project')row.project.nextStepNavigatorQuadrant='not-important-urgent';else row.task.navigatorQuadrant='not-important-urgent';}});
  const setRowQuadrant=(ref,quadrant)=>{const item=collectTaskHubItems({includeArchived:true}).find(entry=>entry.taskRef===ref);if(!item)return;if(item.source==='project')item.project.nextStepNavigatorQuadrant=quadrant;else item.task.navigatorQuadrant=quadrant;};
  const completed=allRows.filter(row=>row.task.done).sort((a,b)=>Number(b.task.completedAt||b.task.doneAt||0)-Number(a.task.completedAt||a.task.doneAt||0));
  const host=document.getElementById('smartFocusList');if(!host)return;
@@ -1556,6 +1556,60 @@ function renderSmartFocus(){
   }));
   initLifeDragSort(target,'.smart-focus-item:not(.smart-focus-completed)',row=>row.dataset.taskRef,order=>{state.operationalDashboard ||= {};state.operationalDashboard.focusOrder=order;save();renderSmartFocus()});
  };
+ if(!window.__taskQuadrantContextBound){
+  window.__taskQuadrantContextBound=true;
+  const menu=document.createElement('div');
+  menu.id='taskQuadrantContextMenu';
+  menu.className='task-quadrant-context-menu';
+  menu.hidden=true;
+  menu.setAttribute('role','menu');
+  menu.innerHTML='<div class="task-quadrant-context-title">Переместить в сектор</div>'+LIFE_NAV_QUADRANTS.map(([key,label])=>'<button type="button" role="menuitem" data-task-quadrant-choice="'+key+'">'+esc(label)+'</button>').join('');
+  document.body.appendChild(menu);
+  let contextTaskRef='';
+  const hideMenu=()=>{menu.hidden=true;contextTaskRef='';};
+  document.addEventListener('contextmenu',event=>{
+   const row=event.target.closest?.('.smart-focus-item[data-task-ref]');
+   if(!row)return;
+   event.preventDefault();
+   contextTaskRef=row.dataset.taskRef;
+   menu.hidden=false;
+   const width=menu.offsetWidth||220,height=menu.offsetHeight||220;
+   menu.style.left=Math.max(8,Math.min(event.clientX,window.innerWidth-width-8))+'px';
+   menu.style.top=Math.max(8,Math.min(event.clientY,window.innerHeight-height-8))+'px';
+  });
+  menu.addEventListener('click',event=>{
+   const choice=event.target.closest('[data-task-quadrant-choice]');
+   if(!choice||!contextTaskRef)return;
+   const ref=contextTaskRef,quadrant=choice.dataset.taskQuadrantChoice;
+   const row=collectTaskHubItems({includeArchived:true}).find(item=>item.taskRef===ref);
+   if(!row)return hideMenu();
+   const priority=quadrant==='important-urgent'?'urgent':quadrant==='important-not-urgent'?'important':quadrant==='not-important-urgent'?'urgent':'normal';
+   const pinned=quadrant==='important-urgent';
+   if(row.source==='project'){
+    row.project.nextStepNavigatorQuadrant=quadrant;
+    row.project.nextStepPriority=priority;
+    row.project.nextStepPinned=pinned;
+   }else{
+    row.task.navigatorQuadrant=quadrant;
+    row.task.priority=priority;
+    row.task.isPinned=pinned;
+   }
+   state.operationalDashboard ||= {};
+   const manual=state.operationalDashboard.manualFocusRefs=Array.isArray(state.operationalDashboard.manualFocusRefs)?state.operationalDashboard.manualFocusRefs:[];
+   const excluded=state.operationalDashboard.excludedUrgentRefs=Array.isArray(state.operationalDashboard.excludedUrgentRefs)?state.operationalDashboard.excludedUrgentRefs:[];
+   if(quadrant==='not-important-urgent'){
+    state.operationalDashboard.excludedUrgentRefs=excluded.filter(item=>item!==ref);
+    if(!manual.includes(ref))manual.push(ref);
+   }else{
+    state.operationalDashboard.manualFocusRefs=manual.filter(item=>item!==ref);
+    if(!excluded.includes(ref))excluded.push(ref);
+   }
+   hideMenu();
+   if(save()){renderSmartFocus();renderTasks();renderLifeNavigator();}
+  });
+  document.addEventListener('click',event=>{if(!menu.contains(event.target))hideMenu();});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape')hideMenu();});
+ }
  const focusRefs=new Set(focusRows.map(row=>row.taskRef));
  const generalRows=items.filter(row=>!focusRefs.has(row.taskRef));
  // Keep the four priority groups visible even if a single task has incomplete metadata.
