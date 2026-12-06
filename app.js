@@ -2792,7 +2792,7 @@ async function importFinanceSourceHistory(file){
  const raw=await file.text(),source=JSON.parse(raw);
  if(source?.type==='LIFE_SPACE_FINANCE_WORKBOOK_2026_V1'){
   const validRows=rows=>Array.isArray(rows)&&rows.every(row=>typeof row.category==='string'&&Array.isArray(row.months)&&row.months.length===12&&row.months.every(value=>Number.isFinite(Number(value)))&&Number.isFinite(Number(row.total)));
-  const valid=Number(source.opening)===679611&&Number.isFinite(Number(source.incomeTotal))&&Number.isFinite(Number(source.expenseTotal))&&Number.isFinite(Number(source.decemberIncome))&&Number.isFinite(Number(source.decemberExpense))&&validRows(source.expenses)&&validRows(source.income);
+  const valid=Number.isFinite(Number(source.opening))&&Number.isFinite(Number(source.incomeTotal))&&Number.isFinite(Number(source.expenseTotal))&&Number.isFinite(Number(source.decemberIncome))&&Number.isFinite(Number(source.decemberExpense))&&validRows(source.expenses)&&validRows(source.income);
   if(!valid)throw new Error('Файл истории 2026 не прошёл проверку структуры');
   const previous=structuredClone(state.financeConfig||{});state.financeConfig ||= {};state.financeConfig.workbook2026=source;
   if(!save()){state.financeConfig=previous;throw new Error('Не удалось сохранить историю Excel в браузере')}
