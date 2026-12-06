@@ -4412,3 +4412,17 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
 .shopping-list-copy-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .shopping-list-copy-btn:hover{background:var(--surface,#f5eee7);color:var(--ink,#3c302b);border-color:var(--accent,#c9a961)}
 .shopping-list-copy-btn:focus-visible{outline:2px solid var(--accent,#c9a961);outline-offset:2px}
+
+
+/* Project materials: plus button and browser-local file attachments. */
+.activity-detail-title-wrap{min-width:0;flex:1}
+.activity-asset-add-btn{flex:none;width:36px;height:36px;border:1px solid var(--line,#e7ded6);border-radius:11px;background:#fffdfa;color:var(--ink,#30282d);font:400 25px/1 sans-serif;cursor:pointer;display:grid;place-items:center}
+.activity-asset-add-btn:hover{background:#f4eee8;border-color:var(--accent,#c9a961)}
+.activity-asset-panel{margin:0 0 14px;padding:13px;border:1px dashed var(--line,#e7ded6);border-radius:12px;background:#fffdfa}
+.activity-asset-panel-title{font:600 14px 'Playfair Display',serif;margin-bottom:10px}
+.activity-asset-panel label{display:block;font-size:12px;color:var(--muted,#857a7e);margin-bottom:6px}
+.activity-asset-file-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.activity-asset-file-row input{min-width:0;flex:1;font:inherit;font-size:12px}
+.activity-asset-hint{margin:8px 0 0;font-size:11px;color:var(--muted,#857a7e)}
+.activity-file-open{flex:1;min-width:0;display:flex;gap:7px;align-items:center;text-align:left;border:0;background:transparent;color:var(--ink,#30282d);font:inherit;font-size:13px;cursor:pointer;overflow-wrap:anywhere}
+.activity-file-open span{margin-left:auto;color:var(--muted,#857a7e);font-size:11px;white-space:nowrap}
