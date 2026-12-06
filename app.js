@@ -1999,21 +1999,10 @@ function openShoppingPurchase(itemId){
 document.getElementById('shoppingListCopy')?.addEventListener('click',async()=>{
  const items=Array.isArray(state.shoppingList)?state.shoppingList:[];
  if(!items.length){toast('Список покупок пуст');return}
- const categoryIcon=category=>{
-  const value=String(category||'').toLowerCase();
-  if(/продукт|еда|молоч|сыр|мяс/.test(value))return '🥬';
-  if(/аптек|лекар|здоров/.test(value))return '💊';
-  if(/дом|быт|хоз/.test(value))return '🧽';
-  if(/космет|уход|красот/.test(value))return '🧴';
-  if(/живот|питом/.test(value))return '🐾';
-  if(/одеж|обув/.test(value))return '👕';
-  return '🛍️';
- };
  const lines=['🛒 СПИСОК ПОКУПОК',''];
  items.forEach(item=>{
   const name=String(item.name||'').trim();if(!name)return;
-  const price=Number(item.price)>0?' · '+money(Number(item.price)):'';
-  lines.push('☐ '+categoryIcon(item.category)+' '+name+price);
+  lines.push('▫️ '+name);
  });
  const text=lines.join('\n');
  try{
