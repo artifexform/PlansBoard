@@ -1464,7 +1464,7 @@ function renderSmartFocus(){
   target.dataset.focusDropzone=isFocusDay?'true':'false';
   target.innerHTML=(rows.length?rows.map((row,index)=>renderRow(row,index,false,prefix)).join(''):'<div class="smart-focus-empty">'+(isFocusDay?'Перетащи сюда задачи из общего списка':'В фокус пока нечего выносить.')+'</div>')+
    ''+
-   (completed.length?'<details class="smart-focus-archive"><summary>Выполненные · '+completed.length+'</summary><div class="smart-focus-archive-list">'+completed.map((row,index)=>renderRow(row,index,true,prefix)).join('')+'</div></details>':'');
+   (completed.length&&!isFocusDay?'<details class="smart-focus-archive"><summary>Выполненные · '+completed.length+'</summary><div class="smart-focus-archive-list">'+completed.map((row,index)=>renderRow(row,index,true,prefix)).join('')+'</div></details>':'');
   target.querySelectorAll('[data-smart-done-ref]').forEach(el=>el.addEventListener('change',()=>{
    const row=collectTaskHubItems({includeArchived:true}).find(item=>item.taskRef===el.dataset.smartDoneRef);if(!row)return;
    if(row.source==='project'&&row.project){row.project.nextStepDone=el.checked;row.project.nextStepDoneFor=String(row.project.nextStep||'')}
