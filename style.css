@@ -4045,3 +4045,5 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
 #page-overview .shopping-list-meta small{display:none!important}
 #page-overview .shopping-list-remove{flex:0 0 16px!important;width:16px!important;height:18px!important;padding:0!important;font-size:13px!important;line-height:1!important}
 #page-overview .overview-week-event-details{display:none!important}
+
+#page-overview .overview-week-date{display:flex!important;align-items:center!important;gap:4px!important;min-width:0!important;overflow:hidden!important}
