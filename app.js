@@ -1701,7 +1701,7 @@ function renderOnboardingStart(){
 
 
 const LIFE_NAV_QUESTIONS=['Что снизит градус напряжения?','Что сделать, чтобы стало лучше?','Что тебя порадует?','Какие незаконченные дела сейчас есть?','Какие решения нужно принять?','Какие решения уже приняты? Какие критерии и причины определили выбор?'];
-let lifeNavQuestion=-1,lifeNavQuadrant='';
+let lifeNavQuestion=-1,lifeNavQuadrant='',lifeNavPriorityMigrationDone=false;
 function lifeNavEnsure(){state.lifeNavigator||={};state.lifeNavigator.answers||={};state.lifeNavigator.answerTypes||={};state.lifeNavigator.history||=[];state.quickTasks||=[]}
 function lifeNavType(t){return({reflection:'Размышление',task:'Задача',wish:'Желание',decision:'Решение',need:'Потребность'})[t]||'Размышление'}
 function lifeNavQuadrantForRow(row){
@@ -1722,11 +1722,26 @@ function lifeNavHistoryRecord(i,answer,type,taskRefs){
 }
 function renderLifeNavigator(){
  const root=document.getElementById('lifeNavigator');if(!root)return;lifeNavEnsure();
+ // One-time move: all entries formerly in Important, not urgent are assigned to Important and urgent.
+ if(!lifeNavPriorityMigrationDone){
+  lifeNavPriorityMigrationDone=true;
+  const rows=collectTaskHubItems({includeArchived:true}),changed=[];
+  rows.forEach(row=>{
+   if(lifeNavQuadrantForRow(row)!=='important-not-urgent')return;
+   if(row.source==='project'){changed.push([row.project,'nextStepNavigatorQuadrant',row.project.nextStepNavigatorQuadrant]);row.project.nextStepNavigatorQuadrant='important-urgent'}
+   else if(row.task){changed.push([row.task,'navigatorQuadrant',row.task.navigatorQuadrant]);row.task.navigatorQuadrant='important-urgent'}
+  });
+  if(changed.length&&!save()){
+   changed.forEach(([obj,key,value])=>{if(value===undefined)delete obj[key];else obj[key]=value});
+   toast('Не удалось сохранить перенос задач. Проверь свободное место в хранилище.');
+  }
+ }
  renderLifeMapWheel(null,'lifeNavigatorScoreChartSvg');
  const allRows=collectTaskHubItems(),activeRows=allRows.filter(r=>!r.task.done);
  const quadrantMarkup=LIFE_NAV_QUADRANTS.map(q=>{
   const rows=activeRows.filter(r=>lifeNavQuadrantForRow(r)===q[0]),open=lifeNavQuadrant===q[0];
-  return '<section class="life-nav-quadrant"><button class="life-nav-quadrant-toggle" type="button" data-nav-quadrant="'+q[0]+'" aria-expanded="'+open+'"><span>'+q[1]+'</span><b>'+rows.length+'</b></button>'+(open?'<div class="life-nav-quadrant-tasks">'+(rows.length?rows.map(r=>'<div class="life-nav-task"><label><input type="checkbox" data-nav-done="'+esc(r.taskRef)+'" '+(r.task.done?'checked':'')+'><span>'+esc(r.title)+'</span></label><button type="button" data-nav-open-task="'+esc(r.taskRef)+'" aria-label="Открыть задачу">↗</button></div>').join(''):'<p class="muted small">Задач пока нет.</p>')+'</div>':'')+'</section>';
+  const label=q[0]==='important-not-urgent'?'Важно, но не срочно <small>(глобальные цели)</small>':esc(q[1]);
+  return '<section class="life-nav-quadrant"><button class="life-nav-quadrant-toggle" type="button" data-nav-quadrant="'+q[0]+'" aria-expanded="'+open+'"><span>'+label+'</span><b>'+rows.length+'</b></button>'+(open?'<div class="life-nav-quadrant-tasks">'+(rows.length?rows.map(r=>'<div class="life-nav-task"><label><input type="checkbox" data-nav-done="'+esc(r.taskRef)+'" '+(r.task.done?'checked':'')+'><span>'+esc(r.title)+'</span></label><button type="button" data-nav-open-task="'+esc(r.taskRef)+'" aria-label="Открыть задачу">↗</button></div>').join(''):'<p class="muted small">Задач пока нет.</p>')+'</div>':'')+'</section>';
  }).join('');
  const quadrantHost=document.getElementById('lifeNavigatorQuadrants'),priorityHost=document.getElementById('dashboardPriorityQuadrants');
  if(quadrantHost)quadrantHost.innerHTML=quadrantMarkup;
@@ -1829,29 +1844,13 @@ function renderLifeNavigatorSummary(){
 
 function renderWeekAgenda(){
  const host=document.getElementById('overviewWeekList');if(!host)return;
- const now=new Date(),todayStart=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
- const rows=(state.events||[]).map((event,index)=>{
-  if(!event)return null;
-  const raw=String(event.allDay?(event.date||event.start):(event.start||event.date)||'').trim();
-  if(!raw)return null;
-  const date=smartItemDate(raw);if(!date)return null;
-  const dayStart=new Date(date.getFullYear(),date.getMonth(),date.getDate()).getTime();
-  const dayOffset=Math.round((dayStart-todayStart)/86400000);
-  if(dayOffset<0||dayOffset>6)return null;
-  const allDay=!!event.allDay||!raw.includes('T');
-  const time=allDay?'Весь день':raw.slice(11,16);
-  return {event,index,date,dayOffset,time,stamp:date.getTime(),allDay};
- }).filter(Boolean).filter(row=>row.dayOffset!==0||row.allDay||row.date.getTime()>=now.getTime()).sort((a,b)=>a.stamp-b.stamp||(a.allDay===b.allDay? a.time.localeCompare(b.time):(a.allDay?-1:1))).slice(0,4);
- if(!rows.length){host.innerHTML='<div class="overview-week-empty">На ближайшие 7 дней событий нет.</div>';return}
- host.innerHTML=rows.map(row=>{
-  const label=row.dayOffset===0?'Сегодня':row.dayOffset===1?'Завтра':row.date.toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short'}),relation=taskRelationLabel(row.event);
-  const detail=String(row.event.detail||row.event.description||row.event.notes||'').trim(),location=String(row.event.location||'').trim();
-  return '<article class="overview-week-item" data-week-event="'+row.index+'" role="button" tabindex="0" aria-label="Изменить событие: '+esc(row.event.title||'Событие')+'"><div class="overview-week-date"><b>'+esc(label)+'</b><small>'+esc(row.time)+'</small></div><div class="overview-week-copy"><span class="overview-week-title">'+esc(row.event.title||'Событие')+'</span><div class="overview-week-event-details">'+(detail?'<p>'+esc(detail)+'</p>':'')+(location?'<small>Место: '+esc(location)+'</small>':'')+(relation?'<small class="overview-week-link">Связано: '+esc(relation)+'</small>':'')+'</div></div></article>';
- }).join('');
- host.querySelectorAll('.overview-week-item').forEach(row=>{
-  const edit=()=>openEventDetail(Number(row.dataset.weekEvent));
-  row.addEventListener('click',edit);
-  row.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();edit()}});
+ const rows=collectTaskHubItems({includeArchived:true}).filter(row=>!row.task?.done&&lifeNavQuadrantForRow(row)==='important-not-urgent');
+ if(!rows.length){host.innerHTML='<div class="overview-week-empty">Глобальные цели пока не добавлены.<br><small>Добавляй сюда задачи, которые важны для долгосрочного развития и не требуют срочного выполнения.</small></div>';return}
+ host.innerHTML=rows.map(row=>'<article class="overview-week-item global-goal-row" data-global-goal="'+esc(row.taskRef)+'" role="button" tabindex="0" aria-label="Открыть глобальную цель: '+esc(row.title)+'"><span class="global-goal-dot" aria-hidden="true">◇</span><span class="overview-week-title">'+esc(row.title)+'</span><span class="global-goal-open" aria-hidden="true">↗</span></article>').join('');
+ host.querySelectorAll('.global-goal-row').forEach(row=>{
+  const open=()=>openTaskByRef(row.dataset.globalGoal);
+  row.addEventListener('click',open);
+  row.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open()}});
  });
 }
 
