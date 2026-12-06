@@ -323,9 +323,9 @@ if ('serviceWorker' in navigator) {
   <div class="card"><div class="muted small">Расходы за выбранный месяц</div><div class="big-number finance-money" id="financeExpense">••••••</div><span class="small muted">По операциям и книге учёта</span></div>
   <div class="card"><div class="muted small">Общий остаток</div><div class="big-number finance-money" id="financeTotalBalance">••••••</div><span class="small muted">Включая деньги в копилках</span></div>
   <div class="card"><div class="muted small">Свободный остаток</div><div class="big-number finance-money" id="financeBalance">••••••</div><span class="small muted">После вычета копилок</span></div>
- </div>
   <div class="card finance-savings-total-card"><div class="muted small">В копилках</div><div class="big-number finance-money" id="financeSavingsTotal">0 ₽</div><span class="small muted">Отложенные средства</span></div>
   <div id="savingsPots" class="finance-savings-pots-inline"></div>
+ </div>
   <div class="card panel finance-control-source" id="financeCurrencyPanel" style="margin-top:16px">
   <div class="card-title"><h3>Валюта и курсы</h3><span class="pill" id="cbrRateDate">Курс не загружен</span></div>
   <div class="form-row finance-filter"><div class="field"><label for="financeDisplayCurrency">Валюта отображения итогов</label><select id="financeDisplayCurrency"><option value="RUB">Российский рубль · RUB</option><option value="USD">Доллар США · USD</option><option value="EUR">Евро · EUR</option><option value="CNY">Китайский юань · CNY</option><option value="VND">Вьетнамский донг · VND</option><option value="THB">Тайский бат · THB</option><option value="GEL">Грузинский лари · GEL</option><option value="GBP">Фунт стерлингов · GBP</option></select></div><div class="field finance-actions"><label>&nbsp;</label><button class="btn" id="refreshCBR">Обновить курс ЦБ</button></div></div>
