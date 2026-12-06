@@ -4602,7 +4602,7 @@ ensureTurningPointEvents();renderTurningPointCards();
   const layer=field.closest('dialog[open]')||document.body;
   if(button.parentElement!==layer)layer.appendChild(button);
   button.style.display='inline-flex';
-  const size=22,dialogLayer=layer.matches('dialog[open]'),layerRect=dialogLayer?layer.getBoundingClientRect():{left:0,top:0};
+  const size=28,dialogLayer=layer.matches('dialog[open]'),layerRect=dialogLayer?layer.getBoundingClientRect():{left:0,top:0};
   const viewportLeft=visualViewportRef?.offsetLeft||0,viewportTop=visualViewportRef?.offsetTop||0;
   const viewportWidth=visualViewportRef?.width||window.innerWidth,viewportHeight=visualViewportRef?.height||window.innerHeight;
   const left=Math.max(4,Math.min(viewportWidth-size-4,rect.right-viewportLeft-size-4))-layerRect.left;
