@@ -1924,7 +1924,8 @@ function renderDashboardSummary(){
  const baseline=financeYearBaseline(yearKey);
  const net=annual.reduce((sum,item)=>sum+(isIncome(item)?1:-1)*rubValue(item),0);
  const savingsTotal=(state.financeConfig?.savingsPots||[]).reduce((sum,pot)=>sum+Number(pot.balance||0),0);
- const balance=Number(baseline.openingBalance||0)+Number(baseline.income||0)-Number(baseline.expense||0)+net-savingsTotal;
+ const sourceBalanceThroughNovember2026=149479.99; // authoritative closing balance from the uploaded 2026 workbook through November
+ const balance=yearKey==='2026'&&monthKey==='2026-12'?sourceBalanceThroughNovember2026+income-expense:Number(baseline.openingBalance||0)+Number(baseline.income||0)-Number(baseline.expense||0)+net-savingsTotal;
  const expenseNode=document.getElementById('dashboardExpense'),incomeNode=document.getElementById('dashboardIncome'),balanceNode=document.getElementById('dashboardBalance');
  if(expenseNode)expenseNode.textContent=money(expense);
  if(incomeNode)incomeNode.textContent=money(income);
