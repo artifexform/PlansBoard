@@ -87,6 +87,8 @@ try {
   if(focusAutoRows!==1)throw new Error('Urgent/important tasks should appear in Focus day automatically; expected 1 existing important task, got '+focusAutoRows);
   // Return to the dashboard first; this control is intentionally hidden on other pages.
   await page.evaluate(() => window.goto('overview'));
+  await page.locator('#focusDayAllTasksOpen').click();
+  await page.locator('#focusDayAllTasksDialog[open]').waitFor({state:'visible'});
   await page.locator('#smartFocusAddTask').waitFor({state:'visible'});
   // Creating a task from the Focus Day modal should save once, close promptly, and leave the dashboard responsive.
   await page.locator('#smartFocusAddTask').click();
