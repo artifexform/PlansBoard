@@ -4440,3 +4440,19 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
 @media(max-width:520px){.finance-kpis{grid-template-columns:1fr!important}}
 .finance-kpis .card{min-width:0}
 .finance-kpis .big-number{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+
+
+/* Finance page: compact hierarchy, currency as one top control, savings in the KPI row */
+#financeCurrencyPanel,#financePeriodPanel{display:none!important}
+#financeTopControls .finance-rate-actions{display:none!important}
+.finance-top-controls{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0 0 10px!important}
+.finance-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))!important;gap:10px!important;margin:0 0 14px!important}
+.finance-kpis>.card,.finance-savings-total-card,.finance-savings-pot{min-width:0;padding:14px!important}
+.finance-savings-pots-inline{display:contents}
+.finance-savings-pots-inline:empty{display:none}
+.finance-savings-pots-inline .finance-savings-pot{height:100%;background:var(--card-bg,rgba(255,255,255,.55))}
+.finance-savings-pot .card-title{margin:0 0 8px}
+.finance-annual-overview-card{margin-top:8px!important}
+.finance-annual-summary .finance-annual-detail>td{padding:10px!important}
+.finance-annual-summary .finance-year-flow{gap:12px;flex-wrap:wrap}
+@media(max-width:700px){.finance-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
