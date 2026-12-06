@@ -1997,7 +1997,23 @@ function openShoppingPurchase(itemId){
 document.getElementById('shoppingListCopy')?.addEventListener('click',async()=>{
  const items=Array.isArray(state.shoppingList)?state.shoppingList:[];
  if(!items.length){toast('Список покупок пуст');return}
- const text=items.map((item,index)=>{const price=Number(item.price)>0?' — '+money(Number(item.price)):'';return (index+1)+'. '+String(item.name||'').trim()+price+(item.category?' ('+item.category+')':'')}).join('\\n');
+ const categoryIcon=category=>{
+  const value=String(category||'').toLowerCase();
+  if(/продукт|еда|молоч|сыр|мяс/.test(value))return '🥬';
+  if(/аптек|лекар|здоров/.test(value))return '💊';
+  if(/дом|быт|хоз/.test(value))return '🧽';
+  if(/космет|уход|красот/.test(value))return '🧴';
+  if(/живот|питом/.test(value))return '🐾';
+  if(/одеж|обув/.test(value))return '👕';
+  return '🛍️';
+ };
+ const lines=['🛒 СПИСОК ПОКУПОК',''];
+ items.forEach(item=>{
+  const name=String(item.name||'').trim();if(!name)return;
+  const price=Number(item.price)>0?' · '+money(Number(item.price)):'';
+  lines.push('☐ '+categoryIcon(item.category)+' '+name+price);
+ });
+ const text=lines.join('\n');
  try{
   if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(text);
   else{const area=document.createElement('textarea');area.value=text;area.setAttribute('readonly','');area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();const copied=document.execCommand('copy');area.remove();if(!copied)throw new Error('copy failed')}
