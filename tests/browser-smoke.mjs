@@ -181,7 +181,7 @@ try {
   const firstInQuadrant=page.locator('#smartFocusList [data-smart-quadrant="important-not-urgent"] [data-task-ref="quick:test-general-task"]');
   const secondInQuadrant=page.locator('#smartFocusList [data-smart-quadrant="important-not-urgent"] [data-task-ref="quick:test-general-0"]');
   await firstInQuadrant.waitFor({state:'visible'});await secondInQuadrant.waitFor({state:'visible'});
-  await firstInQuadrant.locator('[data-task-drag-handle]').dragTo(secondInQuadrant);
+  await firstInQuadrant.locator('[data-task-drag-handle]').dragTo(secondInQuadrant,{targetPosition:{x:12,y:26}});
   await page.waitForTimeout(250);
   const quadrantOrderDebug=await page.evaluate(()=>{const data=JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}'),order=data.operationalDashboard?.quadrantOrder?.['important-not-urgent']||[],rows=[...document.querySelectorAll('#smartFocusList [data-smart-quadrant="important-not-urgent"] [data-task-ref]')].map(el=>el.dataset.taskRef);return {order,rows,expected:['quick:test-general-task','quick:test-general-0']}}); 
   if(!(quadrantOrderDebug.order.indexOf('quick:test-general-task')>quadrantOrderDebug.order.indexOf('quick:test-general-0')&&quadrantOrderDebug.order.includes('quick:test-general-task')&&quadrantOrderDebug.order.includes('quick:test-general-0')))throw new Error('Quadrant drag sort did not persist: '+JSON.stringify(quadrantOrderDebug));
