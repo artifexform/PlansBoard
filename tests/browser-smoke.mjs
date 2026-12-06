@@ -186,6 +186,7 @@ try {
   const quadrantOrderDebug=await page.evaluate(()=>{const data=JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}'),order=data.operationalDashboard?.quadrantOrder?.['important-not-urgent']||[],rows=[...document.querySelectorAll('#smartFocusList [data-smart-quadrant="important-not-urgent"] [data-task-ref]')].map(el=>el.dataset.taskRef);return {order,rows,expected:['quick:test-general-task','quick:test-general-0']}}); 
   if(!(quadrantOrderDebug.order.indexOf('quick:test-general-task')>quadrantOrderDebug.order.indexOf('quick:test-general-0')&&quadrantOrderDebug.order.includes('quick:test-general-task')&&quadrantOrderDebug.order.includes('quick:test-general-0')))throw new Error('Quadrant drag sort did not persist: '+JSON.stringify(quadrantOrderDebug));
   console.log('PASS: tasks reorder inside their quadrant and the order persists.');
+  await page.locator('#smartFocusList [data-smart-quadrant="important-not-urgent"]').evaluate(el=>{el.open=true});
   const generalTask=page.locator('#smartFocusList [data-task-ref="quick:test-general-task"] [data-smart-details-ref]');
   await generalTask.waitFor({state:'visible'});
   await generalTask.dblclick();
