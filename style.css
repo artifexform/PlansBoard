@@ -4404,3 +4404,11 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
 .life-navigator-dialog #lifeNavigatorTitle{margin:4px 0 0;color:var(--ink);font:600 clamp(24px,3vw,34px) 'Playfair Display',serif}
 .life-navigator-dialog .life-navigator-dialog-priority-matrix{margin-top:0;padding-top:0;border-top:0}
 .life-navigator-dialog .life-navigator-dialog-priority-matrix .life-navigator-quadrants{margin-top:0}
+
+
+/* Copy-list control beside the Shopping List heading. */
+.shopping-list-heading-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.shopping-list-copy-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:7px;border:1px solid var(--line,#e6dcd2);border-radius:10px;background:var(--card,#fffaf5);color:var(--muted,#85756c);cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.shopping-list-copy-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.shopping-list-copy-btn:hover{background:var(--surface,#f5eee7);color:var(--ink,#3c302b);border-color:var(--accent,#c9a961)}
+.shopping-list-copy-btn:focus-visible{outline:2px solid var(--accent,#c9a961);outline-offset:2px}
