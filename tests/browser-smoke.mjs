@@ -8,6 +8,8 @@ page.on('pageerror', error => errors.push(error.message));
 
 try {
   await page.addInitScript(() => {
+    const today=new Date();
+    const todayISO=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
     localStorage.setItem('milana_life_space_v2', JSON.stringify({
       genealogyVersion: 2,
       genealogy: { me: { name: 'Тестовый профиль' }, parents: [], paternal: [], maternal: [], unconfirmed: [], lazarevBranch: [], dna: {} },
@@ -15,7 +17,7 @@ try {
       health: { medicalArchive: [] },
       financeConfig: { openingBalance: 12345, savingsPots: [] },
       transactions: [{ id: 'test-transaction', type: 'income', amount: 500, category: 'Тест', date: '2026-12-01' }],
-      events: [{ id: 'test-linked-event', title: 'Связанная встреча', start: '2026-12-05', allDay: true, relatedTaskRef: 'quick:test-task' }],
+      events: [{ id: 'test-linked-event', title: 'Связанная встреча', start: todayISO, allDay: true, relatedTaskRef: 'quick:test-task' }],
       journal: [],
       wishes: [],
       quickTasks: [{ id: 'test-task', title: 'Проверочная задача с деталями', done: false, isPinned: true, priority: 'important', steps: [{ id: 'step-test-1', text: 'Подготовить черновик', done: false }] }, { id: 'test-general-task', title: 'Общая задача для двойного щелчка', done: false, priority: 'normal', dueDate: '2027-01-20' }],
@@ -34,11 +36,16 @@ try {
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
   await page.locator('#page-overview').waitFor({ state: 'visible' });
   await page.waitForFunction(() => window.lifeSpaceActions?.setGoalArchived && document.getElementById('mindMapBranches'));
-  // Move the dashboard's life score chart into About and verify both open/close controls.
-  await page.locator('#dashboardOpenLifeWheel').click({force:true});
+  await page.waitForFunction(()=>document.querySelector('#dashboardTodayEvents')?.textContent.includes('Связанная встреча'));
+  console.log('PASS: dashboard shows events scheduled for today.');
+  // The balance wheel launcher is a tab-style button inside About, not a separate dashboard card.
+  await page.locator('.nav button[data-page="about"]').click();
+  await page.waitForFunction(()=>document.getElementById('sectionModal')?.open&&document.querySelector('#aboutTabs #aboutLifeWheelToggle'));
+  if(await page.locator('#dashboardOpenLifeWheel').count())throw new Error('Dashboard must not contain a separate life-wheel launcher.');
+  await page.locator('#aboutTabs #aboutLifeWheelToggle').click();
   await page.waitForFunction(()=>!document.getElementById('aboutLifeWheelPanel')?.hidden);
   await page.waitForFunction(()=>document.querySelectorAll('#dashboardLifeWheel rect').length===8&&document.getElementById('dashboardLifeWheel')?.getAttribute('viewBox')==='0 0 560 250');
-  console.log('PASS: life balance chart opens in About from the dashboard.');
+  console.log('PASS: About tabs include the balance wheel button and open the chart.');
   await page.locator('#aboutLifeWheelToggle').click();
   await page.waitForFunction(()=>document.getElementById('aboutLifeWheelPanel')?.hidden===true);
   await page.locator('#aboutLifeWheelToggle').click();
