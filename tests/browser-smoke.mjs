@@ -167,6 +167,17 @@ try {
   await quadrantMenu.getByRole('menuitem',{name:'Важно, но не срочно'}).click();
   await page.waitForFunction(()=>{const data=JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}'),task=data.quickTasks?.find(item=>item.id==='test-general-task');return task?.navigatorQuadrant==='important-not-urgent'&&!!document.querySelector('#smartFocusList [data-smart-quadrant="important-not-urgent"] [data-task-ref="quick:test-general-task"]')});
   console.log('PASS: right-click task menu moves a task into the selected quadrant and persists it.');
+  const secondGeneralRow=page.locator('#smartFocusList [data-task-ref="quick:test-general-0"]');
+  await secondGeneralRow.waitFor({state:'visible'});
+  await secondGeneralRow.click({button:'right'});
+  await quadrantMenu.getByRole('menuitem',{name:'Важно, но не срочно'}).click();
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}').quickTasks?.find(item=>item.id==='test-general-0')?.navigatorQuadrant==='important-not-urgent');
+  const firstInQuadrant=page.locator('#smartFocusList [data-smart-quadrant="important-not-urgent"] [data-task-ref="quick:test-general-task"]');
+  const secondInQuadrant=page.locator('#smartFocusList [data-smart-quadrant="important-not-urgent"] [data-task-ref="quick:test-general-0"]');
+  await firstInQuadrant.waitFor({state:'visible'});await secondInQuadrant.waitFor({state:'visible'});
+  await firstInQuadrant.locator('[data-task-drag-handle]').dragTo(secondInQuadrant);
+  await page.waitForFunction(()=>{const data=JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}'),order=data.operationalDashboard?.quadrantOrder?.['important-not-urgent']||[];return order.indexOf('quick:test-general-task')>order.indexOf('quick:test-general-0')&&order.includes('quick:test-general-task')&&order.includes('quick:test-general-0')});
+  console.log('PASS: tasks reorder inside their quadrant and the order persists.');
   const generalTask=page.locator('#smartFocusList [data-task-ref="quick:test-general-task"] [data-smart-details-ref]');
   await generalTask.waitFor({state:'visible'});
   await generalTask.dblclick();
