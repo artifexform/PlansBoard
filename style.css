@@ -3927,7 +3927,7 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
 .focus-day-all-tasks-dialog .smart-focus-quadrant-chevron{color:var(--muted,#81766f);font-size:18px;transition:transform .18s ease}
 .focus-day-all-tasks-dialog .smart-focus-quadrant[open]>summary{border-bottom:1px solid var(--line,#e6d6cc);background:#fcf8f4}
 .focus-day-all-tasks-dialog .smart-focus-quadrant[open] .smart-focus-quadrant-chevron{transform:rotate(180deg)}
-.focus-day-all-tasks-dialog .smart-focus-quadrant-list{display:flex;flex-direction:column;flex:0 0 22vh!important;box-sizing:border-box;width:100%;height:22vh!important;max-height:22vh!important;min-height:0!important;gap:7px;padding:10px;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line,#d9cbc3) transparent}
+.focus-day-all-tasks-dialog .smart-focus-quadrant-list{display:flex;flex-direction:column;flex:0 0 auto!important;box-sizing:border-box;width:100%;height:auto!important;max-height:none!important;min-height:0!important;gap:7px;padding:10px;overflow:visible!important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line,#d9cbc3) transparent}
 .focus-day-all-tasks-dialog .smart-focus-quadrant-list .smart-focus-item{padding:9px 10px}
 .focus-day-all-tasks-dialog .smart-focus-quadrant-list .smart-focus-empty{padding:12px;border:0;background:#faf7f3}
 .focus-day-all-tasks-dialog #smartFocusList{display:block;flex:1 1 auto;min-height:0;max-height:calc(100dvh - 190px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:var(--line,#d9cbc3) transparent}
@@ -3938,7 +3938,7 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
 #page-overview .focus-day-all-tasks-dialog #smartFocusList .smart-focus-quadrant-groups{display:flex!important;flex:0 0 auto!important;flex-direction:column!important;gap:8px!important;width:100%!important;min-height:0!important;visibility:visible!important;}
 #page-overview .focus-day-all-tasks-dialog #smartFocusList .smart-focus-quadrant{display:block!important;flex:0 0 auto!important;min-height:0!important;visibility:visible!important;}
 #page-overview .focus-day-all-tasks-dialog #smartFocusList .smart-focus-quadrant>summary{display:flex!important;min-height:48px!important;visibility:visible!important;}
-#page-overview .focus-day-all-tasks-dialog #smartFocusList .smart-focus-quadrant-list{display:flex!important;flex:0 0 22vh!important;box-sizing:border-box!important;width:100%!important;height:22vh!important;max-height:22vh!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;}
+#page-overview .focus-day-all-tasks-dialog #smartFocusList .smart-focus-quadrant-list{display:flex!important;flex:0 0 auto!important;box-sizing:border-box!important;width:100%!important;height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;overscroll-behavior:contain!important;}
 
 
 /* Star action in task rows: compact, visible and independent from opening the task. */
@@ -3966,3 +3966,11 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
 .task-hub-priority-quadrants .life-nav-task input{accent-color:#bd8291;margin:2px 0 0;}
 .task-hub-priority-quadrants .life-nav-task>button{border:0;background:transparent;color:#9e7b80;cursor:pointer;}
 @media(max-width:620px){.task-hub-priority-matrix{padding:13px}.task-hub-priority-quadrants{grid-template-columns:minmax(0,1fr);}}
+
+
+/* Right-click task quadrant picker */
+.task-quadrant-context-menu{position:fixed;z-index:100000;min-width:220px;max-width:min(280px,calc(100vw - 16px));padding:7px;border:1px solid var(--line,#e6d9cd);border-radius:12px;background:var(--paper,#fffdfa);box-shadow:0 12px 36px rgba(48,36,32,.2);color:var(--ink,#302b28)}
+.task-quadrant-context-menu[hidden]{display:none!important}
+.task-quadrant-context-title{padding:7px 9px 8px;color:var(--muted,#8b8178);font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+.task-quadrant-context-menu button{display:block;width:100%;padding:9px;border:0;border-radius:7px;background:transparent;text-align:left;color:inherit;font:inherit;font-size:12px;cursor:pointer}
+.task-quadrant-context-menu button:hover,.task-quadrant-context-menu button:focus-visible{background:#f4ece6;outline:none}
