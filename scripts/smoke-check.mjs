@@ -144,3 +144,8 @@ assert.ok(css.includes('#page-overview.page.active #focusDayTaskList>.smart-focu
 
 assert.ok(html.includes('<details class="focus-day-priority-accordion" id="lifeNavigatorAccordion">') && html.includes('Разбор ситуации') && html.includes('История ответов'), 'Matrix analysis and answer history must be nested inside the Focus day accordion');
 assert.ok(css.includes('.focus-day-priority-accordion>summary') && css.includes('.focus-day-priority-accordion>.life-navigator'), 'Inline matrix accordion must have dedicated compact styling');
+
+assert.ok(html.includes('class="card overview-week-card global-goals-card"') && html.includes('id="overviewWeekTitle">Глобальные цели</h3>') && !html.includes('id="overviewWeekTitle">Ближайшие события</h3>'), 'The former upcoming-events card must be replaced with Global goals');
+assert.ok(js.includes("let lifeNavQuestion=-1,lifeNavQuadrant='',lifeNavPriorityMigrationDone=false;") && js.includes("if(lifeNavQuadrantForRow(row)!=='important-not-urgent')return;") && js.includes("row.task.navigatorQuadrant='important-urgent'") && js.includes("row.project.nextStepNavigatorQuadrant='important-urgent'"), 'Tasks previously in Important, not urgent must be persistently moved to Important and urgent');
+assert.ok(js.includes('Глобальные цели пока не добавлены.') && js.includes('function renderWeekAgenda()') && js.includes("lifeNavQuadrantForRow(row)==='important-not-urgent'"), 'Global goals card must display tasks assigned to the Global goals quadrant');
+assert.ok(js.includes('Важно, но не срочно <small>(глобальные цели)</small>') && css.includes('.life-nav-quadrant-toggle small{font-size:9px!important'), 'Quadrant label must show Global goals in small parentheses');
