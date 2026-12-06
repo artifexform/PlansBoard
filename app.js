@@ -1577,12 +1577,13 @@ function renderSmartFocus(){
   menu.innerHTML='<div class="task-quadrant-context-title">Переместить в сектор</div>'+LIFE_NAV_QUADRANTS.map(([key,label])=>'<button type="button" role="menuitem" data-task-quadrant-choice="'+key+'">'+esc(label)+'</button>').join('');
   document.body.appendChild(menu);
   let contextTaskRef='';
-  const hideMenu=()=>{menu.hidden=true;contextTaskRef='';};
+  const hideMenu=()=>{menu.hidden=true;contextTaskRef='';menu.dataset.taskRef='';};
   document.addEventListener('contextmenu',event=>{
    const row=event.target.closest?.('.smart-focus-item[data-task-ref],.life-nav-task[data-task-ref]');
    if(!row)return;
    event.preventDefault();
    contextTaskRef=row.dataset.taskRef;
+   menu.dataset.taskRef=contextTaskRef;
    // A native dialog lives in the browser's top layer; place its context menu there too.
    const activeDialog=row.closest('dialog[open]');
    (activeDialog||document.body).appendChild(menu);
@@ -1593,8 +1594,9 @@ function renderSmartFocus(){
   });
   menu.addEventListener('click',event=>{
    const choice=event.target.closest('[data-task-quadrant-choice]');
-   if(!choice||!contextTaskRef)return;
-   const ref=contextTaskRef,quadrant=choice.dataset.taskQuadrantChoice;
+   const ref=menu.dataset.taskRef||contextTaskRef;
+   if(!choice||!ref)return;
+   const quadrant=choice.dataset.taskQuadrantChoice;
    const row=collectTaskHubItems({includeArchived:true}).find(item=>item.taskRef===ref);
    if(!row)return hideMenu();
    const priority=quadrant==='important-urgent'?'urgent':quadrant==='important-not-urgent'?'important':quadrant==='not-important-urgent'?'urgent':'normal';
