@@ -3974,3 +3974,66 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
 .task-quadrant-context-title{padding:7px 9px 8px;color:var(--muted,#8b8178);font-size:10px;text-transform:uppercase;letter-spacing:.08em}
 .task-quadrant-context-menu button{display:block;width:100%;padding:9px;border:0;border-radius:7px;background:transparent;text-align:left;color:inherit;font:inherit;font-size:12px;cursor:pointer}
 .task-quadrant-context-menu button:hover,.task-quadrant-context-menu button:focus-visible{background:#f4ece6;outline:none}
+
+
+/* Dashboard refinement: uniform compact rows and matching card headings. */
+#page-overview>#smartFocusBlock .card-title h3,
+#page-overview>.dashboard-shopping-summary .card-title h3,
+#page-overview>.overview-week-card .card-title h3,
+#page-overview>.operational-foci-card .card-title h3,
+#page-overview>.compact-focus .smart-focus-heading h2{
+ font-family:'Playfair Display',Georgia,serif!important;
+ font-size:16px!important;
+ font-weight:600!important;
+ line-height:1.2!important;
+ color:#795652!important;
+ margin:0!important;
+}
+#page-overview>.dashboard-shopping-summary .card-title,
+#page-overview>.overview-week-card .card-title,
+#page-overview>#smartFocusBlock .card-title,
+#page-overview>.operational-foci-card .card-title{align-items:center!important}
+#page-overview .focus-day-task-list .smart-focus-item,
+#page-overview .shopping-list-row,
+#page-overview .overview-week-item{
+ box-sizing:border-box!important;
+ min-height:24px!important;
+ height:24px!important;
+ max-height:24px!important;
+ padding:3px 6px!important;
+ gap:6px!important;
+ border-radius:7px!important;
+ align-items:center!important;
+ overflow:hidden!important;
+}
+#page-overview .focus-day-task-list .smart-focus-item{flex:0 0 24px!important}
+#page-overview .focus-day-task-list .smart-focus-title,
+#page-overview .shopping-list-row .shopping-list-name,
+#page-overview .overview-week-title,
+#page-overview .overview-week-copy b{
+ font-size:11px!important;
+ line-height:1.2!important;
+ white-space:nowrap!important;
+ overflow:hidden!important;
+ text-overflow:ellipsis!important;
+}
+#page-overview .focus-day-task-list .smart-focus-pin{
+ flex:0 0 18px!important;width:18px!important;height:18px!important;
+ font-size:11px!important;line-height:1!important;
+}
+#page-overview .shopping-list-row .shopping-list-check input{width:12px!important;height:12px!important}
+#page-overview .overview-week-item{grid-template-columns:78px minmax(0,1fr)!important;gap:7px!important}
+#page-overview .overview-week-date{gap:0!important}
+#page-overview .overview-week-date b,
+#page-overview .overview-week-date small,
+#page-overview .overview-week-copy small{font-size:9px!important;line-height:1.15!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#page-overview .overview-week-copy{gap:0!important}
+#page-overview .focus-day-task-list,
+#page-overview .shopping-list-items,
+#page-overview .overview-week-list{gap:5px!important}
+@media(max-width:720px){
+ #page-overview .overview-week-item{grid-template-columns:78px minmax(0,1fr)!important}
+ #page-overview .focus-day-task-list .smart-focus-item,
+ #page-overview .shopping-list-row,
+ #page-overview .overview-week-item{min-height:24px!important;height:24px!important;max-height:24px!important}
+}
