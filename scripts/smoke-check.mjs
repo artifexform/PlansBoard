@@ -91,6 +91,6 @@ assert.ok(css.includes('.section-modal-header-actions>.finance-header-portal') &
 assert.ok(html.includes('class="btn top-film-link" href="https://artifexform.github.io/movie/"') && html.includes('class="top-film-icon" viewBox="0 0 24 24"'), 'Dashboard header must include the accessible filmstrip link to the movie site');
 assert.ok(css.includes('.top-actions>.top-film-link') && css.includes('.top-film-icon{'), 'Movie shortcut must render as a compact icon button in the header');
 
-assert.ok(app.includes("navigatorQuadrant==='important-urgent'") && app.includes('manualFocusRefs') && app.includes('excludedUrgentRefs'), 'Focus day must combine urgent-quadrant tasks and manually selected tasks');
-assert.ok(app.includes('data-task-drag-handle') && app.includes('__focusDayCrossDragBound') && app.includes("toast('Задача добавлена в фокус дня')"), 'Tasks must be movable between current tasks and focus day by drag and drop');
+assert.ok(js.includes("navigatorQuadrant==='important-urgent'") && app.includes('manualFocusRefs') && app.includes('excludedUrgentRefs'), 'Focus day must combine urgent-quadrant tasks and manually selected tasks');
+assert.ok(js.includes('data-task-drag-handle') && app.includes('__focusDayCrossDragBound') && app.includes("toast('Задача добавлена в фокус дня')"), 'Tasks must be movable between current tasks and focus day by drag and drop');
 assert.ok(html.includes('focus-day-drag-hint') && css.includes('.smart-focus-drag-handle'), 'Dashboard must show a drag affordance for task transfer');
