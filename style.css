@@ -3939,3 +3939,9 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
 #page-overview .focus-day-all-tasks-dialog #smartFocusList .smart-focus-quadrant{display:block!important;flex:0 0 auto!important;min-height:0!important;visibility:visible!important;}
 #page-overview .focus-day-all-tasks-dialog #smartFocusList .smart-focus-quadrant>summary{display:flex!important;min-height:48px!important;visibility:visible!important;}
 #page-overview .focus-day-all-tasks-dialog #smartFocusList .smart-focus-quadrant-list{display:flex!important;flex:0 0 22vh!important;box-sizing:border-box!important;width:100%!important;height:22vh!important;max-height:22vh!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;}
+
+
+/* Star action in task rows: compact, visible and independent from opening the task. */
+.smart-focus-pin{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 28px!important;width:28px!important;height:28px!important;padding:0!important;border:1px solid var(--line,#e6d9cd)!important;border-radius:50%!important;background:transparent!important;color:#b8aaa0!important;font-size:16px!important;line-height:1!important;cursor:pointer!important;}
+.smart-focus-item.pinned .smart-focus-pin{color:#c49a43!important;background:#fbf4e3!important;border-color:#e8d7ad!important;}
+.smart-focus-pin:hover{background:#f6eee6!important;color:#a77b32!important;}
