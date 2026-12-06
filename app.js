@@ -1533,7 +1533,7 @@ function renderSmartFocus(){
  const generalRows=items.filter(row=>!focusRefs.has(row.taskRef));
  renderTaskList(host,'',generalRows,false);
  renderTaskList(focusHost,'f',focusRows,true);
- const generalCount=document.getElementById('focusDayAllTasksCount');if(generalCount)generalCount.textContent=generalRows.length+' задач · открыть';
+ const generalCount=document.getElementById('focusDayAllTasksCount');if(generalCount){const n=generalRows.length,label=n%10===1&&n%100!==11?n+' задача':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?n+' задачи':n+' задач';generalCount.textContent=label+' · открыть'}
  if(!window.__focusDayCrossDragBound){
   window.__focusDayCrossDragBound=true;
   let activeDragRef='';
