@@ -1754,19 +1754,31 @@ function lifeNavHistoryRecord(i,answer,type,taskRefs){
 }
 function renderLifeNavigator(){
  const root=document.getElementById('lifeNavigator');if(!root)return;lifeNavEnsure();
- // One-time move: all entries formerly in Important, not urgent are assigned to Important and urgent.
+ // Repair tasks affected by the previous incorrect migration, which moved
+ // Important-but-not-urgent items into Important-and-urgent on every page load.
+ // Restore non-urgent items with no due date to their intended quadrant.
  if(!lifeNavPriorityMigrationDone){
   lifeNavPriorityMigrationDone=true;
   const rows=collectTaskHubItems({includeArchived:true}),changed=[];
   rows.forEach(row=>{
-   if(lifeNavQuadrantForRow(row)!=='important-not-urgent')return;
-   if(row.source==='project'){changed.push([row.project,'nextStepNavigatorQuadrant',row.project.nextStepNavigatorQuadrant]);row.project.nextStepNavigatorQuadrant='important-urgent'}
-   else if(row.task){changed.push([row.task,'navigatorQuadrant',row.task.navigatorQuadrant]);row.task.navigatorQuadrant='important-urgent'}
+   const current=row.source==='project'?row.project?.nextStepNavigatorQuadrant:row.task?.navigatorQuadrant;
+   if(current!=='important-urgent'||row.priority==='urgent'||String(row.dueDate||'').trim())return;
+   if(row.source==='project'){
+    changed.push([row.project,'nextStepNavigatorQuadrant',row.project.nextStepNavigatorQuadrant]);
+    changed.push([row.project,'nextStepPriority',row.project.nextStepPriority]);
+    row.project.nextStepNavigatorQuadrant='important-not-urgent';
+    row.project.nextStepPriority='important';
+   }else if(row.task){
+    changed.push([row.task,'navigatorQuadrant',row.task.navigatorQuadrant]);
+    changed.push([row.task,'priority',row.task.priority]);
+    row.task.navigatorQuadrant='important-not-urgent';
+    row.task.priority='important';
+   }
   });
   if(changed.length&&!save()){
-   changed.forEach(([obj,key,value])=>{if(value===undefined)delete obj[key];else obj[key]=value});
-   toast('Не удалось сохранить перенос задач. Проверь свободное место в хранилище.');
-  }
+   for(let i=changed.length-1;i>=0;i--){const [obj,key,value]=changed[i];if(value===undefined)delete obj[key];else obj[key]=value}
+   toast('Не удалось восстановить распределение глобальных целей. Проверь свободное место в хранилище.');
+  }else if(changed.length)toast('Восстановлено распределение задач «Важно, но не срочно»');
  }
  // Priority Matrix dialog now displays the same live task distribution as the Common Tasks window.
 
