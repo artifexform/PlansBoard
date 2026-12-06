@@ -85,6 +85,7 @@ assert.ok(js.includes("q&&q.closest('#dashboardPriorityQuadrants')") && js.inclu
 assert.ok(html.includes('class="life-navigator-title-toggle"') && js.includes("lifeNavigatorTitle')?.addEventListener('click'"), 'Matrix title must expand situation analysis and answer history');
 assert.ok(css.includes('#dashboardLifeWheel{width:100%!important;height:auto!important;max-height:none!important;max-width:none!important}'), 'Dashboard life score bars must use the full card width');
 assert.ok(js.includes("row.task.navigatorQuadrant='not-important-urgent'") && js.includes("setRowQuadrant(ref,'important-not-urgent')") && js.includes("data-smart-pin-ref") && js.includes("important-urgent") && js.includes("state.operationalDashboard.focusOrder.unshift(ref)"), 'Focus Day transfers must update priority quadrants and the star must pin tasks to the top of Important and urgent');
+assert.ok(js.includes('data-smart-quadrant-add') && js.includes("window.prompt('Новая задача · '+label)") && js.includes('navigatorQuadrant:quadrant'), 'Every priority category must provide a quick-add button that assigns the new task to that quadrant');
 console.log('LIFE SPACE structural smoke checks passed.');
 
 assert.ok(js.includes('function portalFinanceHeaderControls()') && js.includes("if(p==='finance')portalFinanceHeaderControls();"), 'Finance quick controls and actions must be portaled into the section header');
