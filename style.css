@@ -3866,3 +3866,33 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
 .dashboard-today-empty{display:grid;place-items:center;flex:1;min-height:72px;padding:12px;text-align:center;color:var(--muted);font-size:11px;line-height:1.5;border:1px dashed var(--line);border-radius:12px}
 #page-overview .dashboard-today-events>.card-title{flex:0 0 auto}
 @media(max-width:720px){.about-tabs .about-wheel-tab{margin-left:0}.dashboard-today-events-list{max-height:160px}}
+
+
+/* Dashboard layout: shopping list sits beside Focus day in the top row. */
+#page-overview.page.active{grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:stretch!important}
+#page-overview>#smartFocusBlock{grid-column:1!important;grid-row:1!important}
+#page-overview>.dashboard-shopping-summary{
+ grid-column:2!important;grid-row:1!important;
+ box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
+ height:400px!important;min-height:400px!important;max-height:400px!important;
+ min-width:0!important;overflow:hidden!important;margin:0!important;padding:16px 18px!important;
+}
+#page-overview>.dashboard-shopping-summary>.card-title{flex:0 0 auto!important;margin-bottom:8px!important}
+#page-overview>.dashboard-shopping-summary .shopping-list-form{flex:0 0 auto!important}
+#page-overview>.dashboard-shopping-summary .shopping-list-items{flex:1 1 auto!important;min-height:0!important;max-height:none!important;overflow-y:auto!important}
+#page-overview>.overview-week-card{grid-column:3!important;grid-row:1!important}
+#page-overview>.dashboard-summary-grid{grid-column:1/-1!important;grid-row:2!important}
+@media(max-width:1050px){
+ #page-overview.page.active{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #page-overview>#smartFocusBlock{grid-column:1!important;grid-row:1!important}
+ #page-overview>.dashboard-shopping-summary{grid-column:2!important;grid-row:1!important}
+ #page-overview>.overview-week-card{grid-column:1/-1!important;grid-row:2!important}
+ #page-overview>.dashboard-summary-grid{grid-column:1/-1!important;grid-row:3!important}
+}
+@media(max-width:720px){
+ #page-overview.page.active{grid-template-columns:minmax(0,1fr)!important}
+ #page-overview>#smartFocusBlock{grid-column:1!important;grid-row:auto!important}
+ #page-overview>.dashboard-shopping-summary{grid-column:1!important;grid-row:auto!important;height:320px!important;min-height:320px!important;max-height:320px!important}
+ #page-overview>.overview-week-card{grid-column:1!important;grid-row:auto!important}
+ #page-overview>.dashboard-summary-grid{grid-column:1!important;grid-row:auto!important}
+}
