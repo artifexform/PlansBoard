@@ -1454,7 +1454,7 @@ function renderSmartFocus(){
  state.operationalDashboard.excludedUrgentRefs=Array.isArray(state.operationalDashboard.excludedUrgentRefs)?state.operationalDashboard.excludedUrgentRefs:[];
  const manualFocusRefs=state.operationalDashboard.manualFocusRefs;
  const excludedUrgentRefs=state.operationalDashboard.excludedUrgentRefs;
- const focusRows=items.filter(row=>!excludedUrgentRefs.includes(row.taskRef)&&(lifeNavQuadrantForRow(row)==='important-urgent'||manualFocusRefs.includes(row.taskRef)));
+ const focusRows=items.filter(row=>!excludedUrgentRefs.includes(row.taskRef)&&(['important-urgent','not-important-urgent'].includes(lifeNavQuadrantForRow(row))||manualFocusRefs.includes(row.taskRef)));
  // Keep an explicit user-selected quadrant; assign the Focus Day default only when no valid quadrant is stored.
  focusRows.forEach(row=>{const current=row.source==='project'?row.project?.nextStepNavigatorQuadrant:row.task?.navigatorQuadrant;if(!LIFE_NAV_QUADRANTS.some(q=>q[0]===current)){if(row.source==='project')row.project.nextStepNavigatorQuadrant='not-important-not-urgent';else row.task.navigatorQuadrant='not-important-not-urgent';}});
  const setRowQuadrant=(ref,quadrant)=>{const item=collectTaskHubItems({includeArchived:true}).find(entry=>entry.taskRef===ref);if(!item)return;if(item.source==='project')item.project.nextStepNavigatorQuadrant=quadrant;else item.task.navigatorQuadrant=quadrant;};
