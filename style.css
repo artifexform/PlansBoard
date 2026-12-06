@@ -4576,3 +4576,10 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
  #page-overview.page.active .current-tasks-list,
  #page-overview.page.active .focus-day-task-list{min-width:0!important;max-width:100%!important;overflow-x:hidden!important}
 }
+
+@media (max-width:720px){
+ #page-overview.page.active,
+ #page-overview.page.active *{box-sizing:border-box!important}
+ #page-overview.page.active>.dashboard-summary-grid{width:100%!important;margin-left:0!important;margin-right:0!important}
+ #page-overview.page.active>.dashboard-summary-grid>*{box-sizing:border-box!important;min-width:0!important;max-width:100%!important}
+}
