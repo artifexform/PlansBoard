@@ -3834,3 +3834,7 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
  .dashboard-wheel-launch p{max-width:none}
  .life-map-layout-goals-only{grid-template-columns:minmax(0,1fr)}
 }
+
+.about-life-wheel-chart{width:100%;max-width:960px;margin:0 auto}
+.about-life-wheel-chart #dashboardLifeWheel{display:block;width:100%;height:auto}
+.about-life-wheel-chart-card{margin:0 0 18px}
