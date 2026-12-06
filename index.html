@@ -151,9 +151,12 @@ if ('serviceWorker' in navigator) {
   <div class="dashboard-finance-metrics"><div><small>Расход за месяц</small><b id="dashboardExpense">—</b></div><div><small>Доход за месяц</small><b id="dashboardIncome">—</b></div><div class="dashboard-balance"><small>Остаток без копилок</small><b id="dashboardBalance">—</b></div></div>
  </article>
  <article class="card dashboard-wheel-diary">
-  <div class="card-title"><div><div class="eyebrow">СОСТОЯНИЕ</div><h3>Колесо жизни</h3></div><button class="btn" type="button" data-goto="journal">Дневник ↗</button></div>
-  <div class="dashboard-wheel-diary-content"><button class="dashboard-wheel-link" type="button" data-goto="map" data-map-tab-open="wheel" aria-label="Открыть колесо жизни"><svg id="dashboardLifeWheel" viewBox="0 0 560 560" role="img" aria-label="Колесо жизни"></svg></button></div>
-  </article>
+  <div class="card-title"><div><div class="eyebrow">СОСТОЯНИЕ</div><h3>Колесо жизни</h3></div></div>
+  <div class="dashboard-wheel-launch">
+   <p>Колесо жизненного баланса перенесено в раздел «Обо мне».</p>
+   <button class="btn primary" type="button" id="dashboardOpenLifeWheel">Открыть колесо ↗</button>
+  </div>
+ </article>
  <article class="card dashboard-activities-summary">
   <div class="card-title"><div><div class="eyebrow">ИНТЕРЕСЫ · ПРОЕКТЫ</div><h3>Мои активности</h3></div><button class="btn" type="button" id="dashboardActivitiesOpen">Подробнее ↗</button></div>
   <div id="dashboardActivityList" class="dashboard-activity-list"></div>
@@ -181,27 +184,11 @@ if ('serviceWorker' in navigator) {
 <section class="page" id="page-map">
  <div class="page-head"><div><div class="eyebrow">МОЯ ЖИЗНЬ · МОИ НАПРАВЛЕНИЯ</div><h1>Цели и баланс</h1><p>Оцени состояние жизненных сфер и превращай важные направления в конкретные шаги.</p></div><div class="form-row"><button class="btn primary" id="addBranch">＋ Новая цель</button></div></div>
  <div class="map-section-tabs" role="tablist" aria-label="Инструменты планирования">
-  <button type="button" class="active" data-map-tab="wheel" role="tab" aria-selected="true">Колесо баланса</button>
+  <button type="button" class="active" data-map-tab="wheel" role="tab" aria-selected="true">Цели по сферам</button>
   <button type="button" data-map-tab="mindmap" role="tab" aria-selected="false">Карта целей</button>
  </div>
  <div id="wheelPanel" class="map-tab-panel">
- <div class="life-map-layout">
-  <section class="card life-map-wheel-card">
-   <div class="journal-section-head"><div><div class="eyebrow">ТВОЯ КАРТИНА СЕЙЧАС</div><h2>Колесо жизненного баланса</h2><p>Оцени каждую из 8 сфер от 1 до 10 по её критериям. Описание сферы и связанные цели находятся в карточке ниже.</p></div></div>
-   <div class="life-map-wheel-wrap"><svg id="lifeMapWheel" viewBox="0 0 560 560" role="img" aria-label="Интерактивное колесо жизненного баланса"></svg></div>
-   <div class="life-map-wheel-footer"><span>1 — требует внимания</span><span>10 — полностью устраивает</span></div>
-   <div class="wheel-overall"><div><span>Средняя оценка по сферам</span><small id="lifeMapAverageLabel">Твоя общая картина</small></div><b id="lifeMapAverage">—</b></div>
-   <details class="life-wheel-criteria"><summary>Критерии оценки 8 сфер</summary><div class="life-wheel-criteria-list">
-    <article><b>Финансы и безопасность</b><p>Доход, бюджет, сбережения, долги, инвестиции, финансовая подушка и общее ощущение защищённости.</p></article>
-    <article><b>Здоровье и тело</b><p>Самочувствие, питание, спорт, сон и профилактика.</p></article>
-    <article><b>Карьера и развитие</b><p>Работа, рост, вовлечённость, коллектив и перспективы.</p></article>
-    <article><b>Партнёр, отношения</b><p>Качество и близость с партнёром, время вдвоём, доверие и честность, общие планы и ценности, забота друг о друге, разрешение конфликтов именно в паре.</p></article>
-    <article><b>Семья, в том числе питомцы</b><p>Близость, поддержка, совместное время, распределение обязанностей и разрешение конфликтов; уход, здоровье и внимание питомцам.</p></article>
-    <article><b>Друзья и окружение</b><p>Надёжные связи, регулярное общение, доверие и влияние окружения.</p></article>
-    <article><b>Личное время и хобби (только для себя)</b><p>Увлечения, восстановление, отключение от задач, творчество для себя, поделки, поездки на природу, кофе утром на веранде.</p></article>
-    <article><b>Призвание / вклад в мир</b><p>Смысл деятельности, реализация талантов, помощь другим, след в сообществе, волонтёрство, наставничество, клуб по интересам и общение в социуме.</p></article>
-   </div></details>
-  </section>
+ <div class="life-map-layout life-map-layout-goals-only">
   <section class="card life-map-areas-card">
    <div class="journal-section-head"><div><div class="eyebrow">МОИ НАПРАВЛЕНИЯ</div><h2>Цели по сферам</h2><p>Каждая цель находится в своей сфере. Открой карточку, чтобы увидеть задачи и отметить прогресс.</p></div></div>
    <div id="lifeMapAreas" class="life-map-areas"></div>
@@ -404,6 +391,30 @@ if ('serviceWorker' in navigator) {
 <section class="page" id="page-about">
  <div class="page-head"><div><div class="eyebrow">ЛИЧНОЕ ДОСЬЕ</div><h1>Обо мне</h1><p>Личная база, которую ты заполняешь сама. Здесь нет заранее опубликованных биографических сведений.</p></div></div>
  <div class="profile-hero"><div class="avatar">Я</div><div><h2>Мой профиль</h2><div class="muted small">Личные сведения хранятся в этом браузере</div><div class="muted small">Локальное хранилище не зашифровано: не используй сайт на чужом или общедоступном устройстве.</div><div class="chips"><span class="chip">Профиль</span><span class="chip">Ценности</span><span class="chip">Развитие</span></div></div></div>
+ <section class="card about-life-wheel-launch-card">
+  <div class="card-title"><div><div class="eyebrow">СОСТОЯНИЕ</div><h3>Колесо жизненного баланса</h3></div>
+   <button class="btn primary" type="button" id="aboutLifeWheelToggle" aria-expanded="false" aria-controls="aboutLifeWheelPanel">Открыть колесо ↗</button>
+  </div>
+  <p class="muted small">Оцени 8 сфер жизни и посмотри их текущее состояние.</p>
+ </section>
+ <div id="aboutLifeWheelPanel" class="about-life-wheel-panel" hidden>
+ <section class="card life-map-wheel-card">
+   <div class="journal-section-head"><div><div class="eyebrow">ТВОЯ КАРТИНА СЕЙЧАС</div><h2>Колесо жизненного баланса</h2><p>Оцени каждую из 8 сфер от 1 до 10 по её критериям. Описание сферы и связанные цели находятся в карточке ниже.</p></div></div>
+   <div class="life-map-wheel-wrap"><svg id="lifeMapWheel" viewBox="0 0 560 560" role="img" aria-label="Интерактивное колесо жизненного баланса"></svg></div>
+   <div class="life-map-wheel-footer"><span>1 — требует внимания</span><span>10 — полностью устраивает</span></div>
+   <div class="wheel-overall"><div><span>Средняя оценка по сферам</span><small id="lifeMapAverageLabel">Твоя общая картина</small></div><b id="lifeMapAverage">—</b></div>
+   <details class="life-wheel-criteria"><summary>Критерии оценки 8 сфер</summary><div class="life-wheel-criteria-list">
+    <article><b>Финансы и безопасность</b><p>Доход, бюджет, сбережения, долги, инвестиции, финансовая подушка и общее ощущение защищённости.</p></article>
+    <article><b>Здоровье и тело</b><p>Самочувствие, питание, спорт, сон и профилактика.</p></article>
+    <article><b>Карьера и развитие</b><p>Работа, рост, вовлечённость, коллектив и перспективы.</p></article>
+    <article><b>Партнёр, отношения</b><p>Качество и близость с партнёром, время вдвоём, доверие и честность, общие планы и ценности, забота друг о друге, разрешение конфликтов именно в паре.</p></article>
+    <article><b>Семья, в том числе питомцы</b><p>Близость, поддержка, совместное время, распределение обязанностей и разрешение конфликтов; уход, здоровье и внимание питомцам.</p></article>
+    <article><b>Друзья и окружение</b><p>Надёжные связи, регулярное общение, доверие и влияние окружения.</p></article>
+    <article><b>Личное время и хобби (только для себя)</b><p>Увлечения, восстановление, отключение от задач, творчество для себя, поделки, поездки на природу, кофе утром на веранде.</p></article>
+    <article><b>Призвание / вклад в мир</b><p>Смысл деятельности, реализация талантов, помощь другим, след в сообществе, волонтёрство, наставничество, клуб по интересам и общение в социуме.</p></article>
+   </div></details>
+  </section>
+ </div>
  <div class="about-tabs" id="aboutTabs">
   <button class="active" data-about="career">Профиль и карьера</button><button data-about="character">Характер</button><button data-about="style">Стиль</button><button data-about="relationshipsProfile">Модель отношений</button><button data-about="values">Ценности</button><button data-about="life">Образ жизни</button><button data-about="interests">Интересы и развитие</button><button data-about="vision">Будущее</button><button data-about="genealogy">Родословная</button><button data-about="projects">Проекты</button><button data-about="relationships">Отношения</button><button data-about="health">Здоровье</button><button data-about="inner">Внутренняя опора</button>
  </div>
