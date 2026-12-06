@@ -39,7 +39,7 @@ try {
   await page.waitForFunction(()=>document.querySelector('#dashboardTodayEvents')?.textContent.includes('Связанная встреча'));
   console.log('PASS: dashboard shows events scheduled for today.');
   // The balance wheel launcher is a tab-style button inside About, not a separate dashboard card.
-  await page.locator('.nav button[data-page="about"]').click();
+  await page.locator('#headerProfileBtn').click();
   await page.waitForFunction(()=>document.getElementById('sectionModal')?.open&&document.querySelector('#aboutTabs #aboutLifeWheelToggle'));
   if(await page.locator('#dashboardOpenLifeWheel').count())throw new Error('Dashboard must not contain a separate life-wheel launcher.');
   await page.locator('#aboutTabs #aboutLifeWheelToggle').click();
