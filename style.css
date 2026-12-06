@@ -4395,3 +4395,12 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
 #page-overview.page.active>.dashboard-shopping-summary{grid-column:2!important;grid-row:1!important;order:2!important}
 #page-overview.page.active>#currentTasksCard{grid-column:3!important;grid-row:1!important;order:3!important}
 #page-overview.page.active>.overview-week-card{grid-column:4!important;grid-row:1!important;order:4!important}
+
+
+/* Compact, clear heading for the task distribution dialog. */
+.life-navigator-dialog .life-navigator-heading{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:14px!important;margin:0 0 20px!important}
+.life-navigator-dialog .life-navigator-heading>div{min-width:0}
+.life-navigator-dialog .life-navigator-heading .eyebrow{font-size:10px;letter-spacing:.14em;color:var(--muted);font-weight:750}
+.life-navigator-dialog #lifeNavigatorTitle{margin:4px 0 0;color:var(--ink);font:600 clamp(24px,3vw,34px) 'Playfair Display',serif}
+.life-navigator-dialog .life-navigator-dialog-priority-matrix{margin-top:0;padding-top:0;border-top:0}
+.life-navigator-dialog .life-navigator-dialog-priority-matrix .life-navigator-quadrants{margin-top:0}
