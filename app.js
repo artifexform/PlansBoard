@@ -2360,7 +2360,6 @@ function lifeDiaryScore(){
  const scores=recent.map(j=>(moodScore(j.mood)+Math.max(1,Math.min(10,Number(j.energy)||5)))/2);
  return scores.reduce((a,b)=>a+b,0)/scores.length;
 }
-const FINANCE_WORKBOOK_2026=(()=>{const raw={"expenses":[{"category":"Прочие расходы · PlansBoard (категория не указана)","months":[0,0,0,0,0,0,0,0,0,0,0,11650]},{"category":"телефон,подписки, карты банка","months":[829,829,334,2534,1352,1152,1152,1152,1152,3081,0,0]},{"category":"благотворительность","months":[500,0,0,0,2580,300,300,200,0,1500,0,0]},{"category":"жильё","months":[20000,20000,48600,32700,31200,0,0,0,0,0,0,0]},{"category":"проезд по городу/бензин","months":[50,4733.25,645,1140,10869,6820,5140,2600,3400,100,824,0]},{"category":"КОТ. Зверюшки","months":[3223,3667.5,780,2565,77300,0,0,0,0,400,0,0]},{"category":"Продукты","months":[6546,18588,10334,35082,22100,33389,24940,27830,8200,1800,220,0]},{"category":"Услуги (помогайки)","months":[0,0,0,150,0,0,0,0,0,0,0,0]},{"category":"Уход за лицом и телом","months":[16283,8104,10938,3480,10050,20655,44950,35070,20060,30400,23985,0]},{"category":"кафе,рестораны","months":[0,0,270,1500,5520,1760,7150,4600,1300,1900,0,0]},{"category":"здоровье (аптека, доктор)","months":[2163,0,2195,0,600,27632,6100,6200,0,0,0,0]},{"category":"для дома\\химия+интерьер","months":[0,0,7409,8093,2490,2630,1030,580,0,9315,354,0]},{"category":"реклама\\зарплата\\мотивация","months":[0,0,0,0,0,0,0,0,0,250,0,0]},{"category":"Машина ","months":[0,570000,0,0,0,0,0,0,0,0,0,0]},{"category":"машина(обслуживание, ремонт)","months":[59623,17255,0,0,0,0,0,0,0,0,0,0]},{"category":"техника","months":[1700,182,0,0,0,15139,1300,1580,500,0,0,0]},{"category":"хобби(тут все)","months":[0,0,620,724,2300,5067,4610,3400,0,501,6200,0]},{"category":"подарки","months":[0,2620,0,0,6000,22550,24470,8800,8900,1200,3000,0]},{"category":"одежда, украшения","months":[1285,1824,619,265,2850,8602,14910,1740,200,5080,0,0]},{"category":"документы,страховка","months":[18130,9735,0,0,7755,0,0,0,0,0,0,0]},{"category":"Обучение, ПСИХОЛОГ,курсы,танцы","months":[4500,4000,0,0,0,4500,4500,0,0,0,720,0]},{"category":"Путшествие, переезд, поездка","months":[0,12000,0,0,14837,89338,0,5550,0,0,0,0]},{"category":"штраф/кража/потеря","months":[0,750,20343.26,9791,12000,7563,9000,10000,9000,28120,0,0]},{"category":"налоги","months":[78,0,0,0,0,0,0,0,360,0,0,0]}],"income":[{"category":"ИП пампаду","months":[1942,0,0,0,0,0,0,0,0,0,0,0]},{"category":"проценты банка /баллы/кэшбек","months":[50,0,0,0,0,0,160,610,1000,1900,0,0]},{"category":"продала не нужное","months":[2622,2000,0,0,0,0,0,0,0,0,0,0]},{"category":"семья","months":[20000,0,0,0,0,0,0,10000,0,2000,10000,0]},{"category":"Доход · PlansBoard (категория не указана)","months":[0,0,0,0,0,0,0,0,0,0,0,1000]},{"category":"от друзей","months":[500,0,0,0,0,0,0,0,0,0,0,0]},{"category":"Шмель :)","months":[0,44000,105440,116000,257330,272000,254200,100000,143000,20000,0,0]},{"category":"Антон","months":[0,0,0,0,0,0,0,0,0,3200,0,0]}]};const months=['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];const rows=list=>list.map(item=>({...item,total:item.months.reduce((sum,value)=>sum+Number(value||0),0)}));return {opening:679611,incomeTotal:1368954,expenseTotal:1909735.01,months,expenses:rows(raw.expenses),income:rows(raw.income)};})();
 function financeYearBaseline(year){
  const target=String(year),config=state.financeConfig||{},yearly=config.yearlyBalances||{};
  const years=new Set([
@@ -2369,7 +2368,8 @@ function financeYearBaseline(year){
  ]);
  let carry=Number(config.openingBalance||0);
  for(const currentYear of [...years].sort((a,b)=>Number(a)-Number(b))){
-  const entry=currentYear==='2026'?{openingBalance:FINANCE_WORKBOOK_2026.opening,income:FINANCE_WORKBOOK_2026.incomeTotal-1000,expense:FINANCE_WORKBOOK_2026.expenseTotal-11650}:(yearly[currentYear]||{}),items=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(currentYear+'-'));
+  const workbook=currentYear==='2026'?config.workbook2026:null;
+  const entry=workbook?{openingBalance:Number(workbook.opening),income:Number(workbook.incomeTotal)-Number(workbook.decemberIncome||0),expense:Number(workbook.expenseTotal)-Number(workbook.decemberExpense||0)}:(yearly[currentYear]||{}),items=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(currentYear+'-'));
   const opening=Number(entry.openingBalance??carry),income=Number(entry.income??entry.baseIncome??0)+items.filter(t=>t.type==='income'||t.kind==='Доход').reduce((sum,t)=>sum+rubValue(t),0),expense=Number(entry.expense??entry.baseExpense??0)+items.filter(t=>t.type!=='income'&&t.kind!=='Доход').reduce((sum,t)=>sum+rubValue(t),0);
   carry=opening+income-expense;
   if(currentYear===target)return {income:Number(entry.income??entry.baseIncome??0),expense:Number(entry.expense??entry.baseExpense??0),openingBalance:opening};
@@ -2739,7 +2739,7 @@ function renderFinanceSourceHistory(){
  const host=document.getElementById('financeHistory');if(!host)return;
  const source=state.financeConfig?.sourceHistory;
  if(!source||!Array.isArray(source.years)||!Array.isArray(source.expense)||!Array.isArray(source.income)||!source.summary){
-  const yearly=state.financeConfig?.yearlyBalances||{},years=new Set([...Object.keys(yearly).filter(year=>/^\d{4}$/.test(year)),...(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&/^\d{4}-/.test(String(t.date||''))).map(t=>String(t.date).slice(0,4)),...(state.financeConfig?.legacy2026?['2026']:[]),String(new Date().getFullYear()),String(document.getElementById('financeYear')?.value||new Date().getFullYear())]);
+  const yearly=state.financeConfig?.yearlyBalances||{},years=new Set([...Object.keys(yearly).filter(year=>/^\d{4}$/.test(year)),...(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&/^\d{4}-/.test(String(t.date||''))).map(t=>String(t.date).slice(0,4)),...(state.financeConfig?.legacy2026||state.financeConfig?.workbook2026?['2026']:[]),String(new Date().getFullYear()),String(document.getElementById('financeYear')?.value||new Date().getFullYear())]);
   const ordered=[...years].sort((a,b)=>Number(b)-Number(a));
   const rows=ordered.map(year=>{
    const baseline=financeYearBaseline(year),items=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(year+'-')),income=baseline.income+items.filter(t=>t.type==='income'||t.kind==='Доход').reduce((sum,t)=>sum+rubValue(t),0),expense=baseline.expense+items.filter(t=>t.type!=='income'&&t.kind!=='Доход').reduce((sum,t)=>sum+rubValue(t),0),closing=baseline.openingBalance+income-expense;
@@ -2790,6 +2790,14 @@ function renderFinanceSourceHistory(){
 }
 async function importFinanceSourceHistory(file){
  const raw=await file.text(),source=JSON.parse(raw);
+ if(source?.type==='LIFE_SPACE_FINANCE_WORKBOOK_2026_V1'){
+  const validRows=rows=>Array.isArray(rows)&&rows.every(row=>typeof row.category==='string'&&Array.isArray(row.months)&&row.months.length===12&&row.months.every(value=>Number.isFinite(Number(value)))&&Number.isFinite(Number(row.total)));
+  const valid=Number(source.opening)===679611&&Number.isFinite(Number(source.incomeTotal))&&Number.isFinite(Number(source.expenseTotal))&&Number.isFinite(Number(source.decemberIncome))&&Number.isFinite(Number(source.decemberExpense))&&validRows(source.expenses)&&validRows(source.income);
+  if(!valid)throw new Error('Файл истории 2026 не прошёл проверку структуры');
+  const previous=structuredClone(state.financeConfig||{});state.financeConfig ||= {};state.financeConfig.workbook2026=source;
+  if(!save()){state.financeConfig=previous;throw new Error('Не удалось сохранить историю Excel в браузере')}
+  renderFinance();renderFinanceSourceHistory();renderSavings();toast('История 2026 загружена из Excel');return;
+ }
  const validYears=Array.isArray(source.years)&&source.years.length===5&&source.years.every((year,index)=>Number(year)===2021+index);
  const validRows=items=>Array.isArray(items)&&items.every(item=>typeof item.category==='string'&&Array.isArray(item.values)&&item.values.length===5&&item.values.every(value=>Number.isFinite(Number(value))));
  const validSummary=source.summary&&['opening','income','expense','closing'].every(key=>Array.isArray(source.summary[key])&&source.summary[key].length===5&&source.summary[key].every(value=>Number.isFinite(Number(value))));
@@ -2809,7 +2817,7 @@ document.getElementById('financeHistoryImportFile')?.addEventListener('change',a
 });
 
 function renderAnnualDetail(summary){
- const year=String(summary.year),legacy=year==='2026'?FINANCE_WORKBOOK_2026:state.financeConfig?.legacy2026;
+ const year=String(summary.year),legacy=year==='2026'?(state.financeConfig?.workbook2026||state.financeConfig?.legacy2026):state.financeConfig?.legacy2026;
  if(year==='2026'&&legacy&&Array.isArray(legacy.expenses)&&Array.isArray(legacy.income)){
   const rows=[...legacy.income.map(item=>({...item,type:'Доход'})),...legacy.expenses.map(item=>({...item,type:'Расход'}))].filter(item=>Number(item.total)!==0);
   const months=['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
