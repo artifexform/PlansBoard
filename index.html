@@ -4,11 +4,11 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8f3ed">
 <title>MILANA · LIFE SPACE</title>
-<link rel="stylesheet" href="style.css?v=life-dashboard-finance-workbook-v78-20261206">
+<link rel="stylesheet" href="style.css?v=life-dashboard-finance-workbook-v79-20261206">
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=life-dashboard-finance-workbook-v78-20261206')
+    navigator.serviceWorker.register('./sw.js?v=life-dashboard-finance-workbook-v79-20261206')
       .then(registration => registration.update())
       .catch(() => {});
   });
@@ -324,7 +324,9 @@ if ('serviceWorker' in navigator) {
   <div class="card"><div class="muted small">Общий остаток</div><div class="big-number finance-money" id="financeTotalBalance">••••••</div><span class="small muted">Включая деньги в копилках</span></div>
   <div class="card"><div class="muted small">Свободный остаток</div><div class="big-number finance-money" id="financeBalance">••••••</div><span class="small muted">После вычета копилок</span></div>
  </div>
- <div class="card panel finance-control-source" id="financeCurrencyPanel" style="margin-top:16px">
+  <div class="card finance-savings-total-card"><div class="muted small">В копилках</div><div class="big-number finance-money" id="financeSavingsTotal">0 ₽</div><span class="small muted">Отложенные средства</span></div>
+  <div id="savingsPots" class="finance-savings-pots-inline"></div>
+  <div class="card panel finance-control-source" id="financeCurrencyPanel" style="margin-top:16px">
   <div class="card-title"><h3>Валюта и курсы</h3><span class="pill" id="cbrRateDate">Курс не загружен</span></div>
   <div class="form-row finance-filter"><div class="field"><label for="financeDisplayCurrency">Валюта отображения итогов</label><select id="financeDisplayCurrency"><option value="RUB">Российский рубль · RUB</option><option value="USD">Доллар США · USD</option><option value="EUR">Евро · EUR</option><option value="CNY">Китайский юань · CNY</option><option value="VND">Вьетнамский донг · VND</option><option value="THB">Тайский бат · THB</option><option value="GEL">Грузинский лари · GEL</option><option value="GBP">Фунт стерлингов · GBP</option></select></div><div class="field finance-actions"><label>&nbsp;</label><button class="btn" id="refreshCBR">Обновить курс ЦБ</button></div></div>
   <p class="muted small" id="cbrRateInfo">Загрузка официальных курсов Банка России. Дата курса будет показана рядом.</p>
@@ -370,7 +372,7 @@ if ('serviceWorker' in navigator) {
  </div></details>
  <details class="card panel finance-secondary-section"><summary class="finance-section-summary"><span>Копилки и накопления</span><span class="muted small">Цели и переводы</span></summary><div class="finance-section-content">
   <details class="finance-savings-action"><summary>＋ Создать копилку</summary><div class="form-row finance-filter" style="align-items:end"><div class="field"><label for="savingsName">Название новой копилки</label><input id="savingsName" maxlength="60" placeholder="Например, Подушка безопасности"></div><div class="field finance-actions"><label>&nbsp;</label><button class="btn" id="addSavingsPot" type="button">Создать</button></div></div></details>
-  <div id="savingsPots" class="grid two-col finance-savings-pots" style="margin-top:6px"></div>
+  
   <details class="finance-savings-action"><summary>Переместить деньги</summary><div class="form-row finance-filter"><div class="field"><label for="savingsPotSelect">Копилка</label><select id="savingsPotSelect"></select></div><div class="field"><label for="savingsAction">Действие</label><select id="savingsAction"><option value="deposit">Отложить в копилку</option><option value="withdraw">Вернуть из копилки</option></select></div><div class="field"><label for="savingsAmount">Сумма · <span id="savingsCurrencyLabel">RUB</span></label><input id="savingsAmount" type="number" min="0.01" step="0.01" placeholder="0"></div><div class="field finance-actions"><label>&nbsp;</label><button class="btn primary" id="moveSavings" type="button">Перевести</button></div></div></details>
   <div id="savingsHistory" class="finance-savings-history" style="margin-top:6px"></div><div id="savingsTotalSummary" class="savings-total-summary" aria-live="polite"></div>
  </div></details>
@@ -616,5 +618,5 @@ if ('serviceWorker' in navigator) {
 </dialog>
 <div class="toast" id="toast"></div>
 
-<script src="app.js?v=life-dashboard-finance-workbook-v78-20261206" defer></script>
+<script src="app.js?v=life-dashboard-finance-workbook-v79-20261206" defer></script>
 </body></html>
