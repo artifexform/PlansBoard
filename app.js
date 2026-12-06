@@ -1430,7 +1430,7 @@ function renderSmartFocus(){
  const priorityRank={urgent:0,important:1,normal:2},reasonRank={overdue:0,today:1,urgent:2,pinned:3,soon:4,project:5,important:6};
  const allRows=collectTaskHubItems({includeArchived:true});
  // A Global Goal belongs only to its own dashboard block. Do not duplicate it in Focus Day's task/quadrant lists.
- const items=allRows.filter(row=>!row.task.done&&lifeNavQuadrantForRow(row)!=='important-not-urgent').map(row=>{
+ const items=allRows.filter(row=>!row.task.done&&!(['branch','subtask'].includes(row.source)&&lifeNavQuadrantForRow(row)==='important-not-urgent')).map(row=>{
   const due=String(row.dueDate||'').slice(0,10),pinned=row.source==='project'?!!row.project?.nextStepPinned:!!row.task.isPinned;
   const overdue=!!due&&due<todayDate,todayDue=due===todayDate,soon=!!due&&due>todayDate&&due<=horizonDate;
   const urgent=row.priority==='urgent',important=row.priority==='important',isProject=row.source==='project';
