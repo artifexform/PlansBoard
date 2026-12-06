@@ -1762,7 +1762,8 @@ function renderLifeNavigator(){
   const rows=collectTaskHubItems({includeArchived:true}),changed=[];
   rows.forEach(row=>{
    const current=row.source==='project'?row.project?.nextStepNavigatorQuadrant:row.task?.navigatorQuadrant;
-   if(current!=='important-urgent'||row.priority==='urgent'||String(row.dueDate||'').trim())return;
+   const due=String(row.dueDate||'').slice(0,10),today=localISODate();
+   if(current!=='important-urgent'||row.priority==='urgent'||due&&due<=today)return;
    if(row.source==='project'){
     changed.push([row.project,'nextStepNavigatorQuadrant',row.project.nextStepNavigatorQuadrant]);
     changed.push([row.project,'nextStepPriority',row.project.nextStepPriority]);
