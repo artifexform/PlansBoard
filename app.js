@@ -1772,7 +1772,6 @@ function renderTodayEvents(){
   const date=smartItemDate(raw);if(!date)return null;
   if(localISODate(date)!==todayKey)return null;
   const allDay=!!event.allDay||!raw.includes('T');
-  if(!allDay&&date.getTime()<now.getTime())return null;
   return {event,index,date,allDay,time:allDay?'Весь день':raw.slice(11,16),stamp:date.getTime()};
  }).filter(Boolean).sort((a,b)=>(a.allDay===b.allDay?a.stamp-b.stamp:(a.allDay?-1:1)));
  if(!rows.length){host.innerHTML='<div class="dashboard-today-empty">На сегодня событий нет.</div>';return}
