@@ -1729,7 +1729,7 @@ function renderOnboardingStart(){
 
 
 const LIFE_NAV_QUESTIONS=['Что снизит градус напряжения?','Что сделать, чтобы стало лучше?','Что тебя порадует?','Какие незаконченные дела сейчас есть?','Какие решения нужно принять?','Какие решения уже приняты? Какие критерии и причины определили выбор?'];
-let lifeNavQuestion=-1,lifeNavQuadrant='',lifeNavPriorityMigrationDone=false;
+let lifeNavQuestion=-1,lifeNavQuadrant='';
 function lifeNavEnsure(){state.lifeNavigator||={};state.lifeNavigator.answers||={};state.lifeNavigator.answerTypes||={};state.lifeNavigator.history||=[];state.quickTasks||=[]}
 function lifeNavType(t){return({reflection:'Размышление',task:'Задача',wish:'Желание',decision:'Решение',need:'Потребность'})[t]||'Размышление'}
 function lifeNavQuadrantForRow(row){
@@ -1754,33 +1754,7 @@ function lifeNavHistoryRecord(i,answer,type,taskRefs){
 }
 function renderLifeNavigator(){
  const root=document.getElementById('lifeNavigator');if(!root)return;lifeNavEnsure();
- // Repair tasks affected by the previous incorrect migration, which moved
- // Important-but-not-urgent items into Important-and-urgent on every page load.
- // Restore non-urgent items with no due date to their intended quadrant.
- if(!lifeNavPriorityMigrationDone){
-  lifeNavPriorityMigrationDone=true;
-  const rows=collectTaskHubItems({includeArchived:true}),changed=[];
-  rows.forEach(row=>{
-   const current=row.source==='project'?row.project?.nextStepNavigatorQuadrant:row.task?.navigatorQuadrant;
-   const due=String(row.dueDate||'').slice(0,10),today=localISODate();
-   if(current!=='important-urgent'||row.priority==='urgent'||due&&due<=today)return;
-   if(row.source==='project'){
-    changed.push([row.project,'nextStepNavigatorQuadrant',row.project.nextStepNavigatorQuadrant]);
-    changed.push([row.project,'nextStepPriority',row.project.nextStepPriority]);
-    row.project.nextStepNavigatorQuadrant='important-not-urgent';
-    row.project.nextStepPriority='important';
-   }else if(row.task){
-    changed.push([row.task,'navigatorQuadrant',row.task.navigatorQuadrant]);
-    changed.push([row.task,'priority',row.task.priority]);
-    row.task.navigatorQuadrant='important-not-urgent';
-    row.task.priority='important';
-   }
-  });
-  if(changed.length&&!save()){
-   for(let i=changed.length-1;i>=0;i--){const [obj,key,value]=changed[i];if(value===undefined)delete obj[key];else obj[key]=value}
-   toast('Не удалось восстановить распределение глобальных целей. Проверь свободное место в хранилище.');
-  }else if(changed.length){toast('Восстановлено распределение задач «Важно, но не срочно»');renderWeekAgenda();renderSmartFocus();renderTasks()}
- }
+ // Do not automatically reclassify tasks on opening the matrix; quadrant changes are user-controlled.
  // Priority Matrix dialog now displays the same live task distribution as the Common Tasks window.
 
  const allRows=collectTaskHubItems(),activeRows=allRows.filter(r=>!r.task.done);
