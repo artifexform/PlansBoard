@@ -4125,3 +4125,33 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
  #page-overview>.overview-week-card{grid-column:1!important;grid-row:auto!important;height:320px!important;min-height:320px!important;max-height:320px!important}
  #page-overview>.dashboard-summary-grid{grid-column:1!important;grid-row:auto!important}
 }
+
+
+/* Final consistency pass: same row height and card-heading typography everywhere. */
+#page-overview .focus-day-task-list .smart-focus-item,
+#page-overview .shopping-list-row,
+#page-overview .overview-week-item,
+#page-overview>.current-tasks-card .operational-focus-row{
+ box-sizing:border-box!important;
+ height:24px!important;min-height:24px!important;max-height:24px!important;
+ padding:2px 6px!important;gap:6px!important;align-items:center!important;
+}
+#page-overview>.current-tasks-card .operational-focus-row input{
+ box-sizing:border-box!important;height:20px!important;min-height:20px!important;max-height:20px!important;
+ padding:2px 8px!important;font-size:11px!important;line-height:1.2!important;
+}
+#page-overview>.current-tasks-card .operational-focus-row button{
+ flex:0 0 18px!important;width:18px!important;height:18px!important;min-height:18px!important;
+ padding:0!important;font-size:13px!important;line-height:1!important;
+}
+#page-overview>#smartFocusBlock .card-title h3,
+#page-overview>.current-tasks-card .card-title h3,
+#page-overview>.dashboard-shopping-summary .card-title h3,
+#page-overview>.overview-week-card .card-title h3,
+#page-overview>.dashboard-summary-grid .card-title h3,
+#page-overview>.operational-foci-card .card-title h3,
+#page-overview .compact-focus .smart-focus-heading h2{
+ font-family:'Playfair Display',Georgia,serif!important;
+ font-size:16px!important;font-weight:600!important;line-height:1.2!important;
+ color:#795652!important;margin:0!important;
+}
