@@ -105,7 +105,7 @@ assert.ok(!html.includes('dashboard-life-nav-heading') && !html.includes('dashbo
 assert.ok(!html.includes('dashboardPriorityQuadrants') && js.includes("lifeNavQuadrantForRow(row)"), 'Priority changes must be driven by the canonical task quadrant data, not a duplicate dashboard matrix');
 assert.ok(!html.includes('id="lifeNavigatorTitle"') && !html.includes('Матрица приоритетов'), 'A separate Priority Matrix title/dialog must not duplicate the common task list');
 assert.ok(css.includes('#dashboardLifeWheel{width:100%!important;height:auto!important;max-height:none!important;max-width:none!important}'), 'Dashboard life score bars must use the full card width');
-assert.ok(js.includes("lifeNavQuadrantForRow(row)==='important-urgent'") && js.includes("toast('Задача добавлена в фокус дня')") && js.includes("data-smart-pin-ref") && js.includes("important-urgent") && js.includes("state.operationalDashboard.focusOrder.unshift(ref)"), 'Focus Day must show Important-and-urgent tasks and the star must pin them');
+assert.ok(js.includes("['important-urgent','not-important-urgent'].includes(lifeNavQuadrantForRow(row))") && js.includes("toast('Задача добавлена в фокус дня')") && js.includes("data-smart-pin-ref") && js.includes("important-urgent") && js.includes("state.operationalDashboard.focusOrder.unshift(ref)"), 'Focus Day must show both urgent quadrants and the star must pin tasks');
 assert.ok(js.includes('data-smart-quadrant-add') && js.includes("window.prompt('Новая задача · '+label)") && js.includes('navigatorQuadrant:quadrant'), 'Every priority category must provide a quick-add button that assigns the new task to that quadrant');
 console.log('LIFE SPACE structural smoke checks passed.');
 
