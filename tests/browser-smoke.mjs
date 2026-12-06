@@ -3,8 +3,19 @@ import { chromium } from 'playwright';
 const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, timezoneId: 'Asia/Vladivostok', serviceWorkers: 'block' });
 const page = await context.newPage();
-const errors = [];
+const errors = [], localNetworkErrors = [];
 page.on('pageerror', error => errors.push(error.message));
+page.on('console', message => {
+  if(message.type()!=='error')return;
+  const url=message.location().url||'';
+  if(url.startsWith('http://127.0.0.1:4173/'))errors.push('Console error: '+message.text());
+});
+page.on('requestfailed', request => {
+  if(request.url().startsWith('http://127.0.0.1:4173/'))localNetworkErrors.push(request.url()+' — '+(request.failure()?.errorText||'request failed'));
+});
+page.on('response', response => {
+  if(response.url().startsWith('http://127.0.0.1:4173/')&&response.status()>=400)localNetworkErrors.push(response.status()+' '+response.url());
+});
 
 try {
   await page.addInitScript(() => {
@@ -336,7 +347,7 @@ try {
   await page.locator('#headerExpenseDialog[open]').waitFor({ state: 'visible' });
   await page.waitForFunction(() => document.activeElement?.id === 'headerQuickExpenseAmount', null, { timeout: 5000 });
 
-  if (errors.length) throw new Error('Browser errors: ' + errors.join('\n'));
+  if (errors.length||localNetworkErrors.length) throw new Error('Browser errors: '+[...errors,...localNetworkErrors].join('\n'));
   console.log('PASS: navigation, goal grid task/subtask completion, archive/restore data preservation, quick capture and header dialogs.');
 } finally {
   await context.close();
