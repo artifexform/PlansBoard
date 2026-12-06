@@ -67,6 +67,8 @@ try {
   await page.locator('#focusDayAllTasksOpen').click();
   await page.locator('#focusDayAllTasksDialog[open]').waitFor({state:'visible'});
   const focusTaskRow=page.locator('#smartFocusList .smart-focus-item[data-task-ref="quick:'+focusTask.id+'"]');
+  const initialImportantUrgent=page.locator('#smartFocusList [data-smart-quadrant="important-urgent"]');
+  if(await initialImportantUrgent.getAttribute('open')===null)await initialImportantUrgent.locator('summary').click();
   await focusTaskRow.waitFor({state:'visible'});
   await focusTaskRow.locator('[data-smart-pin-ref]').click();
   await page.waitForFunction(id=>{
