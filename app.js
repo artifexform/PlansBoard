@@ -1314,27 +1314,31 @@ if(!window.__smartFocusAddTaskBound){window.__smartFocusAddTaskBound=true;docume
  openModal('quickTask',null,null,origin);
  requestAnimationFrame(()=>document.getElementById('modalName')?.focus());
 });}
-if(!window.__focusPlusBound){window.__focusPlusBound=true;document.addEventListener('click',event=>{const button=event.target.closest('#operationalFocusAdd');if(!button)return;const details=document.getElementById('focusDayManualDetails');if(details)details.open=true;state.operationalDashboard ||= {foci:[]};if(!Array.isArray(state.operationalDashboard.foci))state.operationalDashboard.foci=[];state.operationalDashboard.foci.push('');save();renderOperationalFoci();document.querySelector('#operationalFociList [data-operational-focus="'+(state.operationalDashboard.foci.length-1)+'"]')?.focus();});}
+if(!window.__focusPlusBound){window.__focusPlusBound=true;document.addEventListener('click',event=>{const button=event.target.closest('#operationalFocusAdd');if(!button)return;const details=document.getElementById('focusDayManualDetails');if(details)details.open=true;state.operationalDashboard ||= {foci:[]};if(!Array.isArray(state.operationalDashboard.foci))state.operationalDashboard.foci=[];state.operationalDashboard.foci.push('');state.operationalDashboard.fociIds ||= [];state.operationalDashboard.fociIds.push('of'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8));save();renderOperationalFoci();document.querySelector('#operationalFociList [data-operational-focus-sort="'+(state.operationalDashboard.foci.length-1)+'"] input')?.focus();});}
 if(!window.__operationalFocusJumpBound){window.__operationalFocusJumpBound=true;document.addEventListener('click',event=>{
  const button=event.target.closest('#operationalFocusJump');if(!button)return;
  state.operationalDashboard ||= {foci:[]};
  if(!Array.isArray(state.operationalDashboard.foci))state.operationalDashboard.foci=[];
- state.operationalDashboard.foci.push('');
+ state.operationalDashboard.foci.push('');state.operationalDashboard.fociIds ||= [];state.operationalDashboard.fociIds.push('of'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8));
  const index=state.operationalDashboard.foci.length-1;
  save();renderOperationalFoci();
  const host=document.getElementById('operationalFociList');host?.scrollTo({top:host.scrollHeight,behavior:'smooth'});
- requestAnimationFrame(()=>document.querySelector('#operationalFociList [data-operational-focus="'+index+'"]')?.focus({preventScroll:true}));
+ requestAnimationFrame(()=>document.querySelector('#operationalFociList [data-operational-focus-sort="'+index+'"] input')?.focus({preventScroll:true}));
 });}
 function renderOperationalFoci(){
  const host=document.getElementById('operationalFociList');if(!host)return;
  state.operationalDashboard ||= {foci:[]};
  if(!Array.isArray(state.operationalDashboard.foci))state.operationalDashboard.foci=[];
  const foci=state.operationalDashboard.foci;
- host.innerHTML='<div class="focus-day-manual-list">'+foci.map((focus,index)=>'<div class="operational-focus-row" data-operational-focus-sort="'+index+'"><input type="text" maxlength="160" value="'+esc(focus)+'" data-operational-focus="'+index+'" aria-label="Текущая задача '+(index+1)+'" placeholder="Добавить текущую задачу"><button type="button" data-operational-focus-remove="'+index+'" aria-label="Удалить задачу" title="Удалить">×</button></div>').join('')+'</div>';
+ if(!Array.isArray(state.operationalDashboard.fociIds))state.operationalDashboard.fociIds=[];
+ const focusIds=state.operationalDashboard.fociIds;
+ while(focusIds.length<foci.length)focusIds.push('of'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8));
+ if(focusIds.length>foci.length)focusIds.splice(foci.length);
+ host.innerHTML='<div class="focus-day-manual-list">'+foci.map((focus,index)=>'<div class="operational-focus-row" data-operational-focus-sort="'+index+'" data-operational-focus-id="'+focusIds[index]+'"><input type="text" maxlength="160" value="'+esc(focus)+'" data-operational-focus-id="'+focusIds[index]+'" aria-label="Текущая задача '+(index+1)+'" placeholder="Добавить текущую задачу"><button type="button" data-operational-focus-remove-id="'+focusIds[index]+'" aria-label="Удалить задачу" title="Удалить">×</button></div>').join('')+'</div>';
  const summary=document.getElementById('currentTasksCount');if(summary){const count=foci.filter(value=>String(value||'').trim()).length;summary.textContent=count+' '+(count===1?'задача':count<5?'задачи':'задач')}
- initLifeDragSort(host.querySelector('.focus-day-manual-list'),'[data-operational-focus-sort]',row=>row.dataset.operationalFocusSort,order=>{const current=state.operationalDashboard.foci.slice();state.operationalDashboard.foci=order.map(index=>current[Number(index)]);save();renderOperationalFoci()});
- host.querySelectorAll('[data-operational-focus]').forEach(input=>input.addEventListener('change',()=>{const index=Number(input.dataset.operationalFocus);if(!Number.isInteger(index))return;state.operationalDashboard.foci[index]=input.value.trim();save();}));
- host.querySelectorAll('[data-operational-focus-remove]').forEach(button=>button.addEventListener('click',()=>{state.operationalDashboard.foci.splice(Number(button.dataset.operationalFocus),1);save();renderOperationalFoci();}));
+ initLifeDragSort(host.querySelector('.focus-day-manual-list'),'[data-operational-focus-sort]',row=>row.dataset.operationalFocusSort,order=>{const current=state.operationalDashboard.foci.slice(),ids=state.operationalDashboard.fociIds.slice();state.operationalDashboard.foci=order.map(index=>current[Number(index)]);state.operationalDashboard.fociIds=order.map(index=>ids[Number(index)]);save();renderOperationalFoci()});
+ host.querySelectorAll('[data-operational-focus-id]').forEach(input=>input.addEventListener('change',()=>{const id=input.dataset.operationalFocusId,index=state.operationalDashboard.fociIds.indexOf(id);if(index<0)return;state.operationalDashboard.foci[index]=input.value.trim();save();}));
+ host.querySelectorAll('[data-operational-focus-remove-id]').forEach(button=>button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const id=button.dataset.operationalFocusRemoveId,index=state.operationalDashboard.fociIds.indexOf(id);if(index<0)return;state.operationalDashboard.foci.splice(index,1);state.operationalDashboard.fociIds.splice(index,1);save();renderOperationalFoci();}));
 }
 function focusActionStore(row){
  if(!row)return null;
@@ -4451,8 +4455,10 @@ ensureTurningPointEvents();renderTurningPointCards();
   const layer=field.closest('dialog[open]')||document.body;
   if(button.parentElement!==layer)layer.appendChild(button);
   button.style.display='inline-flex';
-  const size=22,left=Math.max(4,Math.min(window.innerWidth-size-4,rect.right-size-3));
-  const top=Math.max(4,Math.min(window.innerHeight-size-4,rect.top+(rect.height-size)/2));
+  const size=22,dialogLayer=layer.matches('dialog[open]'),layerRect=dialogLayer?layer.getBoundingClientRect():{left:0,top:0};
+  const left=Math.max(4,Math.min(window.innerWidth-size-4,rect.right-size-3))-layerRect.left;
+  const top=Math.max(4,Math.min(window.innerHeight-size-4,rect.top+(rect.height-size)/2))-layerRect.top;
+  button.style.setProperty('--voice-mic-position',dialogLayer?'absolute':'fixed');
   button.style.left=Math.round(left)+'px';button.style.top=Math.round(top)+'px';
  }
  function positionAll(){document.querySelectorAll('.life-space-voice-mic').forEach(button=>{const field=button._voiceField;if(field)placeButton(field,button)})}
@@ -4501,8 +4507,8 @@ ensureTurningPointEvents();renderTurningPointCards();
  document.addEventListener('click',()=>requestAnimationFrame(positionAll),true);
  document.addEventListener('scroll',positionAll,true);window.addEventListener('resize',positionAll);
  // Dialog open/close changes layout and top-layer stacking; reposition on every state change.
- document.addEventListener('toggle',event=>{if(event.target.matches?.('dialog'))requestAnimationFrame(positionAll)},true);
- document.querySelectorAll('dialog').forEach(dialog=>{dialog.addEventListener('close',()=>requestAnimationFrame(positionAll));dialog.addEventListener('click',()=>requestAnimationFrame(positionAll),true)});
+ document.addEventListener('toggle',event=>{if(event.target.matches?.('dialog')){requestAnimationFrame(positionAll);requestAnimationFrame(()=>requestAnimationFrame(positionAll))}},true);
+ document.querySelectorAll('dialog').forEach(dialog=>{dialog.addEventListener('close',()=>{requestAnimationFrame(positionAll);requestAnimationFrame(()=>requestAnimationFrame(positionAll))});dialog.addEventListener('click',()=>requestAnimationFrame(positionAll),true)});
  new MutationObserver(records=>{if(records.some(record=>record.attributeName==='open'))requestAnimationFrame(positionAll)}).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['open']});
  requestAnimationFrame(positionAll);
 })();
