@@ -63,12 +63,8 @@ try {
   });
   const focusTask=await page.evaluate(()=>JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}').quickTasks.find(task=>task.title==='Проверка задачи из плюса Фокуса дня'));
   if(focusTask.priority!=='urgent'||focusTask.navigatorQuadrant!=='important-urgent'||focusTask.isPinned!==false)throw new Error('Focus Day plus must create an important/urgent task: '+JSON.stringify(focusTask));
-  // Open the unified task popup before querying its sector groups.
-  await page.locator('#focusDayAllTasksOpen').click();
-  await page.locator('#focusDayAllTasksDialog[open]').waitFor({state:'visible'});
-  const focusTaskRow=page.locator('#smartFocusList .smart-focus-item[data-task-ref="quick:'+focusTask.id+'"]');
-  const initialImportantUrgent=page.locator('#smartFocusList [data-smart-quadrant="important-urgent"]');
-  if(await initialImportantUrgent.getAttribute('open')===null)await initialImportantUrgent.locator('summary').click();
+  // Important + urgent tasks are shown in the Focus Day list, not the general quadrant popup.
+  const focusTaskRow=page.locator('#focusDayTaskList .smart-focus-item[data-task-ref="quick:'+focusTask.id+'"]');
   await focusTaskRow.waitFor({state:'visible'});
   await focusTaskRow.locator('[data-smart-pin-ref]').click();
   await page.waitForFunction(id=>{
@@ -76,8 +72,6 @@ try {
     return task?.navigatorQuadrant==='important-urgent'&&task.priority==='urgent'&&task.isPinned===true;
   },focusTask.id);
   // Pinning moves the task to the Important + Urgent sector; expand that sector before interacting.
-  const importantUrgentGroup=page.locator('#smartFocusList [data-smart-quadrant="important-urgent"]');
-  if(await importantUrgentGroup.getAttribute('open')===null)await importantUrgentGroup.locator('summary').click();
   await focusTaskRow.waitFor({state:'visible'});
   await focusTaskRow.locator('[data-smart-done-ref]').check();
   await page.waitForFunction(id=>JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}').quickTasks.find(task=>task.id===id)?.done===true,focusTask.id);
