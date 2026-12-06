@@ -1297,8 +1297,17 @@ function initLifeDragSort(container,selector,keyOf,onOrder){
 }
 if(!window.__overviewAllTasksBound){window.__overviewAllTasksBound=true;document.addEventListener('click',event=>{if(!event.target.closest('[data-open-all-tasks]'))return;taskHubSelectedRef='';taskHubFilter='active';goto('tasks');renderTasks();});}
 if(!window.__overviewTaskPlusBound){window.__overviewTaskPlusBound=true;document.addEventListener('click',event=>{const button=event.target.closest('[data-open-task-create]');if(!button)return;taskHubSelectedRef='';taskHubFilter='active';goto('tasks');renderTasks();requestAnimationFrame(()=>{const input=document.getElementById('taskHubInput');input?.focus();input?.scrollIntoView({behavior:'smooth',block:'center'});});});}
+if(!window.__focusDayAllTasksPopupBound){window.__focusDayAllTasksPopupBound=true;
+ const dialog=document.getElementById('focusDayAllTasksDialog'),opener=document.getElementById('focusDayAllTasksOpen');
+ opener?.addEventListener('click',()=>{if(dialog&&!dialog.open)dialog.showModal();requestAnimationFrame(()=>document.getElementById('smartFocusList')?.focus({preventScroll:true}))});
+ document.getElementById('focusDayAllTasksClose')?.addEventListener('click',()=>dialog?.close());
+ dialog?.addEventListener('click',event=>{if(event.target===dialog)dialog.close()});
+ dialog?.addEventListener('close',()=>opener?.focus({preventScroll:true}));
+ dialog?.querySelector('[data-goto="tasks"]')?.addEventListener('click',()=>dialog.close());
+}
 if(!window.__smartFocusAddTaskBound){window.__smartFocusAddTaskBound=true;document.addEventListener('click',event=>{
  if(!event.target.closest('#smartFocusAddTask,#focusDayAddTask'))return;
+ document.getElementById('focusDayAllTasksDialog')?.close();
  openModal('quickTask');
  requestAnimationFrame(()=>document.getElementById('modalName')?.focus());
 });}
@@ -1533,7 +1542,7 @@ function renderSmartFocus(){
  const generalRows=items.filter(row=>!focusRefs.has(row.taskRef));
  renderTaskList(host,'',generalRows,false);
  renderTaskList(focusHost,'f',focusRows,true);
- const generalCount=document.getElementById('focusDayAllTasksCount');if(generalCount){const n=generalRows.length,label=n%10===1&&n%100!==11?n+' задача':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?n+' задачи':n+' задач';generalCount.textContent=label+' · открыть'}
+ const generalCount=document.getElementById('focusDayAllTasksCount'),dialogCount=document.getElementById('focusDayAllTasksDialogCount');if(generalCount||dialogCount){const n=generalRows.length,label=n%10===1&&n%100!==11?n+' задача':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?n+' задачи':n+' задач';if(generalCount)generalCount.textContent=label+' · открыть';if(dialogCount)dialogCount.textContent=label+' вне фокуса дня'}
  if(!window.__focusDayCrossDragBound){
   window.__focusDayCrossDragBound=true;
   let activeDragRef='';
