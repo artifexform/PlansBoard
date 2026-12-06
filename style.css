@@ -4532,7 +4532,7 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
   max-width:100%!important;overflow:visible!important;box-sizing:border-box!important;
  }
  #page-overview.page.active> :is(.card,article,section):not(dialog){
-  grid-column:1 / -1!important;grid-row:auto!important;order:initial!important;
+  grid-column:1 / -1!important;grid-row:auto!important;
   width:100%!important;min-width:0!important;max-width:100%!important;
   height:auto!important;min-height:0!important;max-height:none!important;
   margin-left:0!important;margin-right:0!important;box-sizing:border-box!important;
