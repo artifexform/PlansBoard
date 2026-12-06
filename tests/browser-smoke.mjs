@@ -36,7 +36,7 @@ try {
       ],
       journal: [],
       wishes: [],
-      quickTasks: [{ id: 'test-task', title: 'Проверочная задача с деталями', done: false, isPinned: true, priority: 'urgent', navigatorQuadrant: 'important-urgent', steps: [{ id: 'step-test-1', text: 'Подготовить черновик', done: false }] }, { id: 'test-general-task', title: 'Общая задача для двойного щелчка', done: false, priority: 'normal', dueDate: '2027-01-20' }, ...Array.from({length:28},(_,i)=>({id:'test-general-'+i,title:'Прокручиваемая общая задача '+(i+1),done:false,priority:'normal'}))],
+      quickTasks: [{ id: 'test-task', title: 'Проверочная задача с деталями', done: false, isPinned: true, priority: 'urgent', navigatorQuadrant: 'important-urgent', steps: [{ id: 'step-test-1', text: 'Подготовить черновик', done: false }] }, { id: 'test-urgent-unimportant', title: 'Срочная задача не важная', done: false, priority: 'urgent', navigatorQuadrant: 'not-important-urgent' }, { id: 'test-general-task', title: 'Общая задача для двойного щелчка', done: false, priority: 'normal', dueDate: '2027-01-20' }, ...Array.from({length:28},(_,i)=>({id:'test-general-'+i,title:'Прокручиваемая общая задача '+(i+1),done:false,priority:'normal'}))],
       notes: [],
       wheelScores: {},
       wheelHistory: [],
@@ -110,7 +110,7 @@ try {
 
   await page.waitForFunction(() => [...document.querySelectorAll('.life-space-voice-mic')].some(button => button._voiceField?.id === 'taskHubInput'));
   const focusAutoRows=await page.locator('#focusDayTaskList .smart-focus-item').count();
-  if(focusAutoRows!==1)throw new Error('Urgent/important tasks should appear in Focus day automatically; expected 1 existing important task, got '+focusAutoRows);
+  if(focusAutoRows!==2||!(await page.locator('#focusDayTaskList [data-task-ref="quick:test-urgent-unimportant"]').count()))throw new Error('Both urgent quadrants should appear in Focus day automatically; expected 2 existing urgent tasks, got '+focusAutoRows);
   // Return to the dashboard first; this control is intentionally hidden on other pages.
   await page.evaluate(() => window.goto('overview'));
   await page.locator('#focusDayAllTasksOpen').click();
