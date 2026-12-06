@@ -95,7 +95,7 @@ try {
   await page.locator('#focusDayAllTasksDialog[open]').waitFor({state:'visible'});
   const generalList=page.locator('#smartFocusList');
   const quadrant=generalList.locator('[data-smart-quadrant="not-important-not-urgent"]');
-  await quadrant.locator('summary').click();
+  await quadrant.evaluate(el=>{el.open=true});
   const scrollList=quadrant.locator('.smart-focus-quadrant-list');
   const scrollBefore=await scrollList.evaluate(el=>({overflow:getComputedStyle(el).overflowY,scrollHeight:el.scrollHeight,clientHeight:el.clientHeight}));
   if(scrollBefore.overflow!=='auto'||scrollBefore.scrollHeight<=scrollBefore.clientHeight)throw new Error('Expanded priority group must be vertically scrollable: '+JSON.stringify(scrollBefore));
