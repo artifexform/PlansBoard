@@ -115,11 +115,9 @@ if ('serviceWorker' in navigator) {
 <section class="page active" id="page-overview">
  
  <section class="card operational-foci-card" id="smartFocusBlock" aria-labelledby="operationalFocusTitle">
-  <div class="card-title"><div><div class="eyebrow">ОПЕРАТИВНЫЙ ПЛАН</div><h3 id="operationalFocusTitle">Фокус дня</h3></div><div class="operational-focus-heading-actions"><button type="button" class="section-add-btn" id="focusDayAddTask" aria-label="Добавить задачу в фокус дня" title="Добавить задачу">＋</button><button class="btn dashboard-head-action" type="button" id="operationalFocusJump">Личные фокусы</button></div></div>
+  <div class="card-title"><div><div class="eyebrow">ОПЕРАТИВНЫЙ ПЛАН</div><h3 id="operationalFocusTitle">Фокус дня</h3></div><div class="operational-focus-heading-actions"><button type="button" class="section-add-btn" id="focusDayAddTask" aria-label="Добавить задачу в фокус дня" title="Добавить задачу">＋</button></div></div>
   <div class="operational-focus-caption">Задачи на сегодня <span class="focus-day-drag-hint">Двойной щелчок по задаче — переместить</span></div>
   <div id="focusDayTaskList" class="smart-focus-list focus-day-task-list"></div>
-  <div class="operational-focus-caption personal-focus-caption"><span>ЛИЧНЫЕ ФОКУСЫ</span></div>
-  <div id="operationalFociList" class="operational-foci-list focus-day-manual-host"></div>
   <button type="button" class="focus-day-all-tasks-open" id="focusDayAllTasksOpen" aria-haspopup="dialog" aria-controls="focusDayAllTasksDialog">
    <span>Общие задачи</span><span class="focus-day-all-tasks-count" id="focusDayAllTasksCount">Открыть список</span><span class="focus-day-all-tasks-open-icon" aria-hidden="true">＋</span>
   </button>
@@ -131,6 +129,10 @@ if ('serviceWorker' in navigator) {
    </section>
   </dialog>
  </section>
+ <article class="card current-tasks-card" id="currentTasksCard" aria-labelledby="currentTasksTitle">
+  <div class="card-title"><div><div class="eyebrow">МОЙ СПИСОК</div><h3 id="currentTasksTitle">Текущие задачи</h3></div><div class="current-tasks-heading-actions"><span class="small muted" id="currentTasksCount">0</span><button type="button" class="section-add-btn" id="operationalFocusJump" aria-label="Добавить текущую задачу" title="Добавить текущую задачу">＋</button></div></div>
+  <div id="operationalFociList" class="operational-foci-list current-tasks-list"></div>
+ </article>
  <article class="card dashboard-shopping-summary">
   <div class="card-title"><div><div class="eyebrow">ПОКУПКИ</div><h3>Список покупок</h3></div><span class="small muted" id="shoppingListSummary">Покупки</span></div>
   <form class="shopping-list-form" id="shoppingListForm"><input id="shoppingListName" maxlength="120" placeholder="Что купить?" aria-label="Название покупки" required><input id="shoppingListPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Цена ₽" aria-label="Цена покупки"><button type="submit" aria-label="Добавить покупку" title="Добавить">＋</button></form>
