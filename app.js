@@ -3713,8 +3713,15 @@ document.getElementById('financeForm').onsubmit=async e=>{
  const amount=Number(document.getElementById('financeAmount').value),date=document.getElementById('financeDate').value;
  if(!(amount>0)||!date)return;
  const currency=document.getElementById('financeTransactionCurrency').value;
- if(transactionRateForDate!==date){await refreshOperationDateRate(false)}
- const rate=currencyRate(currency);
+ let rate=0;
+ if(currency==='RUB'){
+  rate=1;
+  transactionRateDate=date;
+  transactionRateForDate=date;
+ }else{
+  if(transactionRateForDate!==date)await refreshOperationDateRate(false);
+  rate=currencyRate(currency);
+ }
  if(transactionRateForDate!==date||!rate){toast('Нет подтверждённого курса ЦБ на дату операции. Операция не сохранена.');return}
  const transaction={id:'tx'+Date.now(),type:document.getElementById('financeType').value,category:document.getElementById('financeCategory').value,amount,currency,rateToRub:rate,rateDate:transactionRateDate?new Date(transactionRateDate).toLocaleDateString('ru-RU'):'',date,comment:document.getElementById('financeComment').value.trim()};
  state.transactions.push(transaction);
