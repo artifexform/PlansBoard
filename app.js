@@ -1506,7 +1506,14 @@ function renderSmartFocus(){
    else{item.task.isPinned=!pinned;item.task.navigatorQuadrant=pinned?'not-important-urgent':'important-urgent';}
    const order=state.operationalDashboard.focusOrder=Array.isArray(state.operationalDashboard.focusOrder)?state.operationalDashboard.focusOrder:[];
    state.operationalDashboard.focusOrder=order.filter(value=>value!==ref);
-   if(!pinned)state.operationalDashboard.focusOrder.unshift(ref);
+   if(!pinned){
+    state.operationalDashboard.focusOrder.unshift(ref);
+    state.operationalDashboard.manualFocusRefs=(state.operationalDashboard.manualFocusRefs||[]).filter(value=>value!==ref);
+    const excluded=state.operationalDashboard.excludedUrgentRefs=Array.isArray(state.operationalDashboard.excludedUrgentRefs)?state.operationalDashboard.excludedUrgentRefs:[];
+    if(!excluded.includes(ref))excluded.push(ref);
+   }else{
+    state.operationalDashboard.excludedUrgentRefs=(state.operationalDashboard.excludedUrgentRefs||[]).filter(value=>value!==ref);
+   }
    save();renderSmartFocus();
   }));
   target.querySelectorAll('.smart-focus-item').forEach(row=>{
