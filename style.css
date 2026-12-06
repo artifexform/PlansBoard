@@ -4322,3 +4322,38 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
  #page-overview.page.active>.overview-week-card{grid-column:1!important;grid-row:auto!important}
  #page-overview.page.active>.dashboard-summary-grid{grid-column:1!important;grid-row:auto!important}
 }
+
+
+/* Priority matrix is now an inline accordion inside the Focus day card. */
+#page-overview.page.active .focus-day-priority-accordion{
+ margin-top:10px!important;border-top:1px solid var(--line)!important;padding-top:7px!important;
+ min-width:0!important;
+}
+#page-overview.page.active .focus-day-priority-accordion>summary{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;
+ min-height:30px!important;padding:4px 2px!important;cursor:pointer!important;
+ list-style:none!important;color:var(--ink)!important;font:600 13px 'Playfair Display',Georgia,serif!important;
+}
+#page-overview.page.active .focus-day-priority-accordion>summary::-webkit-details-marker{display:none!important}
+#page-overview.page.active .focus-day-priority-accordion>summary::after{content:'＋';font:400 16px Manrope,Arial,sans-serif!important;color:var(--muted)!important}
+#page-overview.page.active .focus-day-priority-accordion[open]>summary::after{content:'−'}
+#page-overview.page.active .focus-day-priority-accordion>.life-navigator{
+ margin:6px 0 0!important;padding:10px!important;border-radius:12px!important;
+ max-height:none!important;overflow:visible!important;box-shadow:none!important;
+ background:var(--paper)!important;width:100%!important;box-sizing:border-box!important;
+}
+#page-overview.page.active .focus-day-priority-accordion .life-navigator-heading{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:8px!important;margin:0 0 8px!important;
+}
+#page-overview.page.active .focus-day-priority-accordion .life-navigator-title-toggle{
+ font:600 14px 'Playfair Display',Georgia,serif!important;color:var(--ink)!important;
+ background:transparent!important;border:0!important;padding:0!important;text-align:left!important;
+}
+#page-overview.page.active .focus-day-priority-accordion .life-navigator-close{
+ display:grid!important;place-items:center!important;width:22px!important;height:22px!important;
+ min-width:22px!important;padding:0!important;border:1px solid var(--line)!important;border-radius:50%!important;
+ background:transparent!important;font-size:14px!important;line-height:1!important;
+}
+#page-overview.page.active .focus-day-priority-accordion .life-navigator-section{margin:0!important;border-top:1px solid var(--line)!important}
+#page-overview.page.active .focus-day-priority-accordion .life-navigator-section>summary{min-height:32px!important;padding:8px 0!important;font-size:12px!important}
