@@ -4556,3 +4556,23 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
  #page-overview.page.active>.dashboard-shopping-summary,#page-overview.page.active>.overview-week-card{height:280px!important;min-height:280px!important;max-height:280px!important}
  #page-overview.page.active .card{padding:13px!important}
 }
+
+/* Mobile dashboard: enforce actual grid rows, not just visual order. */
+@media (max-width:720px){
+ #page-overview.page.active>#smartFocusBlock{grid-column:1!important;grid-row:1!important;order:1!important;justify-self:stretch!important}
+ #page-overview.page.active>#currentTasksCard{grid-column:1!important;grid-row:2!important;order:2!important;justify-self:stretch!important}
+ #page-overview.page.active>.dashboard-shopping-summary{grid-column:1!important;grid-row:3!important;order:3!important;justify-self:stretch!important}
+ #page-overview.page.active>.overview-week-card{grid-column:1!important;grid-row:4!important;order:4!important;justify-self:stretch!important}
+ #page-overview.page.active>.dashboard-summary-grid{grid-column:1!important;grid-row:5!important;order:5!important;justify-self:stretch!important}
+ #page-overview.page.active>.card,
+ #page-overview.page.active>article,
+ #page-overview.page.active>section{margin-inline:0!important;box-sizing:border-box!important;min-width:0!important;max-width:100%!important}
+ #page-overview.page.active .card-title,
+ #page-overview.page.active .card-title>div,
+ #page-overview.page.active .card-title h2,
+ #page-overview.page.active .card-title h3{min-width:0!important;max-width:100%!important}
+ #page-overview.page.active .shopping-list-items,
+ #page-overview.page.active .overview-week-list,
+ #page-overview.page.active .current-tasks-list,
+ #page-overview.page.active .focus-day-task-list{min-width:0!important;max-width:100%!important;overflow-x:hidden!important}
+}
