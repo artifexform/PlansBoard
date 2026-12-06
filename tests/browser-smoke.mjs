@@ -70,10 +70,10 @@ try {
   const generalTask=page.locator('#smartFocusList [data-task-ref="quick:test-general-task"] [data-smart-details-ref]');
   await generalTask.waitFor({state:'visible'});
   await generalTask.dblclick();
-  await page.waitForFunction(()=>document.querySelectorAll('#focusDayTaskList .smart-focus-item').length===2&&document.querySelectorAll('#smartFocusList .smart-focus-item').length===0);
+  await page.waitForFunction(()=>!!document.querySelector('#focusDayTaskList [data-task-ref="quick:test-general-task"]')&&!document.querySelector('#smartFocusList [data-task-ref="quick:test-general-task"]'));
   console.log('PASS: double-click moves a general task into Focus day.');
   await page.locator('#focusDayTaskList [data-task-ref="quick:test-general-task"] [data-smart-details-ref]').dblclick();
-  await page.waitForFunction(()=>document.querySelectorAll('#focusDayTaskList .smart-focus-item').length===1&&document.querySelectorAll('#smartFocusList .smart-focus-item').length===1);
+  await page.waitForFunction(()=>!!document.querySelector('#smartFocusList [data-task-ref="quick:test-general-task"]')&&!document.querySelector('#focusDayTaskList [data-task-ref="quick:test-general-task"]'));
   console.log('PASS: double-click returns a Focus day task to general tasks.');
 
   // Finance controls are button-based and keep the existing selects in sync.
