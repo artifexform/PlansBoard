@@ -100,7 +100,7 @@ assert.ok(html.includes('class="card dashboard-shopping-summary"') && html.inclu
 assert.ok(js.includes('function inferShoppingCategory(name)') && js.includes('function openShoppingPurchase(itemId)') && js.includes('pendingShoppingPurchaseId') && js.includes('Записать покупку в расходы'), 'Purchased shopping items must open a prefilled expense operation and be removed only after saving');
 
 assert.ok(html.includes('id="aboutTabs"') && html.includes('class="about-wheel-tab"') && html.includes('id="aboutLifeWheelToggle"') && !html.includes('id="dashboardOpenLifeWheel"'), 'Balance wheel must be a tab-style button inside About, not a separate dashboard card');
-assert.ok(html.includes('id="dashboardTodayEvents"') && html.includes('События дня') && js.includes('function renderTodayEvents()') && js.includes('renderTodayEvents();') && js.includes('localISODate(date)!==todayKey'), 'Dashboard summary must render events scheduled for the current day');
+assert.ok(html.includes('id="dashboardTodayEvents"') && html.includes('Ближайшие события') && js.includes('function renderTodayEvents()') && js.includes('renderTodayEvents();') && js.includes('offset>2') && js.includes('Послезавтра'), 'Dashboard summary must render events scheduled for the next three days');
 
 const focusBlockIndex=html.indexOf('id="smartFocusBlock"');
 const shoppingBlockIndex=html.indexOf('class="card dashboard-shopping-summary"');
