@@ -4426,3 +4426,9 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
 .activity-asset-hint{margin:8px 0 0;font-size:11px;color:var(--muted,#857a7e)}
 .activity-file-open{flex:1;min-width:0;display:flex;gap:7px;align-items:center;text-align:left;border:0;background:transparent;color:var(--ink,#30282d);font:inherit;font-size:13px;cursor:pointer;overflow-wrap:anywhere}
 .activity-file-open span{margin-left:auto;color:var(--muted,#857a7e);font-size:11px;white-space:nowrap}
+
+
+/* Drag ordering inside priority quadrants */
+.life-nav-task[data-task-ref]{cursor:grab}
+.life-nav-task[data-task-ref]:active{cursor:grabbing}
+.life-nav-task.is-dragging{opacity:.45;outline:1px dashed var(--line);outline-offset:1px}
