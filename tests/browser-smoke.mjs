@@ -244,33 +244,16 @@ try {
     duplicateMicCount: [...document.querySelectorAll('.life-space-voice-mic')].filter(button => ['noteInput','headerQuickNoteText'].includes(button._voiceField?.id)).length
   }));
   if (voiceFieldAudit.taskMicCount !== 1 || voiceFieldAudit.duplicateMicCount !== 0) throw new Error('Voice input controls must provide one mic per ordinary text field and avoid duplicate controls: '+JSON.stringify(voiceFieldAudit));
-  // The Life Navigator is intentionally a modal workspace, not a permanently visible dashboard section.
+  // Priority Matrix modal shows task distribution, not the Situation Analysis questionnaire.
   await page.locator('#lifeNavigatorOpen').click();
-  await page.locator('#lifeNavigatorDialog[open]').waitFor({ state: 'visible' });
-  await page.locator('#lifeNavigator').waitFor({ state: 'visible' });
-  if (await page.locator('#lifeNavigatorQuadrants .life-nav-quadrant').count() !== 4) throw new Error('Life Navigator must render four priority quadrants');
-  await page.locator('#lifeNavigatorScoreChartSvg').waitFor({state:'attached'});
-  if(await page.locator('#lifeNavigatorScoreChartSvg rect').count()!==8)throw new Error('Life Navigator score chart must render one bar for each of the eight spheres');
-  await page.locator('#lifeNavigator .life-navigator-section').first().locator('summary').click();
-  await page.locator('[data-nav-question="0"]').click();
-  await page.locator('#lifeNavigatorAnswer').waitFor({ state: 'visible' });
-  await page.locator('.life-nav-hint').waitFor({ state: 'visible' });
-  await page.locator('#lifeNavigatorAnswer textarea[name="answer"]').fill('Проверочный ответ Навигатора');
-  await page.locator('#lifeNavigatorAnswerForm button[type="submit"]:not([data-nav-create])').click();
-  await page.waitForFunction(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').lifeNavigator?.answers?.[0] === 'Проверочный ответ Навигатора');
-  await page.locator('#lifeNavigator .life-navigator-section').first().evaluate(section => { section.open = true; });
-  await page.locator('[data-nav-question="5"]').click();
-  await page.locator('#lifeNavigatorAnswer textarea[name="answer"]').fill('Проверочная задача из Навигатора\nВторая задача из Навигатора');
-  await page.locator('#lifeNavigatorAnswer select[name="entryType"]').selectOption('task');
-  await page.locator('#lifeNavigatorAnswerForm [data-nav-create]').evaluate(button => { if (typeof button.onclick !== 'function') throw new Error('Navigator task button handler was not attached'); button.click(); });
-  await page.waitForTimeout(300);
-  const navigatorTaskState = await page.evaluate(() => { const data=JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}'),form=document.getElementById('lifeNavigatorAnswerForm'); return {tasks:data.quickTasks,answers:data.lifeNavigator?.answers,types:data.lifeNavigator?.answerTypes,history:data.lifeNavigator?.history,form:form?{tag:form.tagName,answer:form.elements.answer?.value,quadrant:form.elements.quadrant?.value,entryType:form.elements.entryType?.value,button:!!form.querySelector('[data-nav-create]')}:null}; });
-  if (navigatorTaskState.tasks?.filter(task => task.navigatorEntryId).length !== 2) throw new Error('Navigator task creation/persistence failed: '+JSON.stringify({...navigatorTaskState,pageErrors:errors}));
-  const navTaskRefs = await page.evaluate(() => JSON.parse(localStorage.getItem('milana_life_space_v2') || '{}').lifeNavigator?.history?.some(entry => entry.taskRefs?.length === 2));
-  if (!navTaskRefs) throw new Error('Navigator-created tasks must link back to the saved answer');
-
-  await page.locator('#lifeNavigatorClose').click().catch(()=>{});
-  await page.locator('#lifeNavigatorDialog').waitFor({ state: 'hidden' });
+  await page.locator('#lifeNavigatorDialog[open]').waitFor({state:'visible'});
+  await page.locator('#lifeNavigatorDialogQuadrants .life-nav-quadrant').waitFor({state:'visible'});
+  if(await page.locator('#lifeNavigatorDialogQuadrants .life-nav-quadrant').count()!==4)throw new Error('Priority Matrix dialog must show four task quadrants');
+  if(await page.locator('#lifeNavigatorScoreChartSvg,#lifeNavigatorQuestions,#lifeNavigatorHistory').count()!==0)throw new Error('Situation Analysis and answer history must not appear in the Priority Matrix dialog');
+  await page.locator('#lifeNavigatorDialogQuadrants [data-nav-quadrant="not-important-urgent"]').click();
+  await page.waitForFunction(()=>document.querySelector('#lifeNavigatorDialogQuadrants [data-nav-quadrant="not-important-urgent"]')?.getAttribute('aria-expanded')==='true');
+  await page.locator('#lifeNavigatorClose').click();
+  await page.locator('#lifeNavigatorDialog').waitFor({state:'hidden'});
   await page.locator('#headerExpenseDialog button[data-close-header-dialog]').click().catch(()=>{});
   await page.locator('#headerTurningPointsBtn').click();
   await page.locator('#turningPointsDialog[open]').waitFor({ state: 'visible' });
@@ -359,17 +342,9 @@ try {
 
   await page.locator('#lifeNavigatorOpen').click();
   await page.locator('#lifeNavigatorDialog[open]').waitFor({state:'visible'});
-  await page.locator('#lifeNavigatorHistoryCount').waitFor({state:'visible'});
-  await page.locator('#lifeNavigatorTitle').click();
-  await page.waitForFunction(()=>[...document.querySelectorAll('#lifeNavigator .life-navigator-section')].every(section=>section.open));
-  await page.locator('#lifeNavigator [data-nav-question="0"]').click();
-  await page.locator('#lifeNavigatorText').fill('Проверочный ответ матрицы');
-  await page.locator('#lifeNavigatorAnswerForm button[type="submit"]').click();
-  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}').lifeNavigator?.history?.some(entry=>entry.answer==='Проверочный ответ матрицы'));
-  const savedHistoryCount=await page.evaluate(()=>JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}').lifeNavigator?.history?.length||0);
-  if((await page.locator('#lifeNavigatorHistoryCount').textContent()).trim()!=='· '+savedHistoryCount)throw new Error('Matrix answer history must show the actual saved entry count');
-  const firstHistoryYear=await page.locator('#lifeNavigatorHistory .life-nav-history-year h4').first().textContent();
-  if(firstHistoryYear!==String(new Date().getFullYear()))throw new Error('Current year must appear first in matrix answer history: '+firstHistoryYear);
+  if(await page.locator('#lifeNavigatorDialogQuadrants .life-nav-quadrant').count()!==4)throw new Error('Priority Matrix modal must contain four quadrants');
+  await page.locator('#lifeNavigatorDialogQuadrants [data-nav-quadrant="important-urgent"]').click();
+  await page.waitForFunction(()=>document.querySelector('#lifeNavigatorDialogQuadrants [data-nav-quadrant="important-urgent"]')?.getAttribute('aria-expanded')==='true');
   await page.locator('#lifeNavigatorClose').click();
   await page.evaluate(()=>window.goto('tasks'));
   await page.locator('#page-tasks').waitFor({state:'visible'});
