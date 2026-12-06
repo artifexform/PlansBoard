@@ -51,6 +51,30 @@ try {
 
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
   await page.locator('#page-overview').waitFor({ state: 'visible' });
+
+  // Focus Day plus creates a not-important/urgent task; the star promotes it to important/urgent without removing it.
+  await page.locator('#focusDayAddTask').click();
+  await page.locator('#modal.show #modalForm').waitFor({state:'visible'});
+  await page.locator('#modalName').fill('Проверка задачи из плюса Фокуса дня');
+  await page.locator('#modalForm button.primary').click();
+  const focusCreated=await page.waitForFunction(()=>{
+    const data=JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}');
+    return data.quickTasks?.find(task=>task.title==='Проверка задачи из плюса Фокуса дня');
+  });
+  const focusTask=await page.evaluate(()=>JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}').quickTasks.find(task=>task.title==='Проверка задачи из плюса Фокуса дня'));
+  if(focusTask.priority!=='urgent'||focusTask.navigatorQuadrant!=='not-important-urgent'||focusTask.isPinned!==false)throw new Error('Focus Day plus must create an urgent/not-important task: '+JSON.stringify(focusTask));
+  const focusTaskRow=page.locator('.smart-focus-item[data-task-ref="quick:'+focusTask.id+'"]');
+  await focusTaskRow.waitFor({state:'visible'});
+  await focusTaskRow.locator('[data-smart-pin-ref]').click();
+  await page.waitForFunction(id=>{
+    const task=JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}').quickTasks.find(task=>task.id===id);
+    return task?.navigatorQuadrant==='important-urgent'&&task.priority==='urgent'&&task.isPinned===true;
+  },focusTask.id);
+  await focusTaskRow.waitFor({state:'visible'});
+  await focusTaskRow.locator('[data-smart-done-ref]').check();
+  await page.waitForFunction(id=>JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}').quickTasks.find(task=>task.id===id)?.done===true,focusTask.id);
+  console.log('PASS: Focus Day plus creates urgent/not-important; star promotes to important/urgent and the task stays in Focus Day.');
+
   const shoppingPlacement=await page.evaluate(()=>{
     const page=document.getElementById('page-overview'),focus=document.getElementById('smartFocusBlock'),shopping=page.querySelector('.dashboard-shopping-summary'),events=page.querySelector('.overview-week-card');
     const x=el=>el.getBoundingClientRect().left;
