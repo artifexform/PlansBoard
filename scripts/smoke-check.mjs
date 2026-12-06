@@ -76,7 +76,7 @@ assert.ok(html.includes('id="smartFocusList"') && html.includes('id="dashboardPr
 assert.ok(html.includes('id="lifeNavigatorScoreChartSvg"') && js.includes("renderLifeMapWheel(null,'lifeNavigatorScoreChartSvg')") && js.includes("targetId==='lifeNavigatorScoreChartSvg'") && css.includes('.life-navigator-score-chart{'), 'Life Navigator must include the 1–10 sphere score bar chart');
 assert.ok(html.includes('id="lifeNavigatorQuadrants"') && html.indexOf('id="lifeNavigatorQuadrants"')>html.indexOf('id="lifeNavigator"'), 'Priority quadrants must remain inside Life Navigator');
 assert.ok(!html.includes('id="quickCaptureOpenBtn"'), 'Hidden duplicate quick-capture control must not remain in the overview');
-assert.ok(js.includes("initLifeDragSort(target,'.smart-focus-item:not(.smart-focus-completed)'") && js.includes('state.operationalDashboard.focusOrder=order') && js.includes("renderTaskList(document.getElementById('focusDayTaskList'),'f')"), 'Both task lists must support persistent drag ordering and synced rendering');
+assert.ok(js.includes("initLifeDragSort(target,'.smart-focus-item:not(.smart-focus-completed)'") && js.includes('state.operationalDashboard.focusOrder=order') && js.includes("renderTaskList(document.getElementById('focusDayTaskList'),'f',focusRows,true)"), 'Both task lists must support persistent drag ordering and synced rendering');
 
 assert.ok(js.includes("String(new Date().getFullYear())") && js.includes("const extraYears=new Set"), 'Annual finance history must include the current year so it can appear first');
 assert.ok(html.includes('class="dashboard-life-nav-heading"') && !html.includes('<button type="button" class="life-navigator-launch"'), 'Dashboard matrix title and quadrant controls must not be nested buttons');
