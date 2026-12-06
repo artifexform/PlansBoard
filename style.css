@@ -4368,3 +4368,23 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
 #page-overview.page.active .global-goals-list .overview-week-empty{padding:12px!important;font-size:11px!important;line-height:1.55!important}
 #page-overview.page.active .global-goals-list .overview-week-empty small{font-size:10px!important}
 #page-overview.page.active .life-nav-quadrant-toggle small{font-size:9px!important;font-weight:500!important;opacity:.78!important;white-space:nowrap!important}
+
+
+/* Matrix is a real modal; keep its content scrollable and visually independent of Focus day. */
+.life-navigator-dialog{position:fixed!important;inset:0!important;margin:auto!important;width:min(1080px,calc(100vw - 28px))!important;max-width:calc(100vw - 28px)!important;max-height:calc(100dvh - 28px)!important;height:auto!important;padding:0!important;border:0!important;background:transparent!important;overflow:visible!important;}
+.life-navigator-dialog[open]{display:block!important}
+.life-navigator-dialog .life-navigator{max-height:calc(100dvh - 28px)!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+.life-navigator-dialog .life-navigator-section{margin-top:10px!important}
+.life-navigator-dialog .life-navigator-section>summary{min-height:38px!important;padding:10px 0!important}
+.focus-day-all-tasks-dialog .focus-day-all-tasks-modal{overflow-x:hidden!important;overflow-y:auto!important}
+.focus-day-all-tasks-dialog .smart-focus-list{flex:0 0 auto!important;max-height:min(42dvh,380px)!important}
+.focus-day-all-tasks-dialog .focus-day-modal-priority-matrix{flex:0 0 auto!important;margin:12px 0 0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+.focus-day-all-tasks-dialog .focus-day-modal-priority-matrix .card-title{margin:0 0 8px!important;padding:0!important}
+.focus-day-all-tasks-dialog .focus-day-modal-priority-matrix .card-title h2{font:600 17px 'Playfair Display',Georgia,serif!important;color:var(--ink)!important}
+.focus-day-all-tasks-dialog .focus-day-modal-priority-matrix .life-navigator-quadrants{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;margin:0!important}
+.focus-day-all-tasks-dialog .focus-day-modal-priority-matrix .life-nav-quadrant{min-width:0!important;border:1px solid var(--line)!important;border-radius:10px!important;overflow:hidden!important;background:var(--paper)!important}
+.focus-day-all-tasks-dialog .focus-day-modal-priority-matrix .life-nav-quadrant-toggle{min-height:38px!important;padding:7px 9px!important;gap:6px!important;font-size:11px!important}
+.focus-day-all-tasks-dialog .focus-day-modal-priority-matrix .life-nav-quadrant-toggle small{font-size:9px!important}
+.focus-day-all-tasks-dialog .focus-day-modal-priority-matrix .life-nav-quadrant-tasks{max-height:190px!important;overflow:auto!important}
+.focus-day-all-tasks-dialog .focus-day-all-tasks-actions{flex-wrap:wrap!important}
+@media(max-width:620px){.life-navigator-dialog{width:calc(100vw - 16px)!important;max-width:calc(100vw - 16px)!important;max-height:calc(100dvh - 16px)!important}.life-navigator-dialog .life-navigator{max-height:calc(100dvh - 16px)!important;padding:14px!important}.focus-day-all-tasks-dialog .focus-day-modal-priority-matrix .life-navigator-quadrants{grid-template-columns:minmax(0,1fr)!important}.focus-day-all-tasks-dialog .smart-focus-list{max-height:35dvh!important}}
