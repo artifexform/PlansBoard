@@ -224,7 +224,7 @@ try {
   await goalCard.waitFor({ state: 'visible' });
 
   await page.evaluate(() => window.goto('overview'));
-  const detailTaskButton = page.locator('#smartFocusList [data-smart-details-ref="quick:test-task"]');
+  const detailTaskButton = page.locator('#focusDayTaskList [data-smart-details-ref="quick:test-task"]');
   await detailTaskButton.waitFor({ state: 'visible' });
   await detailTaskButton.click();
   await page.locator('#focusActionDialog').waitFor({ state: 'visible' });
