@@ -78,7 +78,6 @@ document.addEventListener('click',function(event){
 
 const KEY='milana_life_space_v2';
 const RECOVERY_KEY='milana_life_space_recovery_v1';
-const GLOBAL_GOALS_BACKUP_KEY='milana_life_space_global_goals_v1';
 const branches=[];
 
 const FINANCE_EXPENSE_CATEGORIES=['Жильё','Продукты','Транспорт','Здоровье','Уход за собой','Питомцы','Дом и быт','Связь, подписки и банковские услуги','Обучение и развитие','Путешествия и переезд','Подарки','Налоги','Автомобиль: обслуживание и ремонт','Крупная покупка: автомобиль','Техника и оборудование','Работа и бизнес','Реклама и продвижение','Хобби и развлечения','Благотворительность','Кафе и рестораны','Услуги и помощь','Одежда и украшения','Документы и страховка','Документы и путешествия','Штрафы, кражи и потери','Не распределено — сверка','Другое'];
@@ -376,18 +375,8 @@ function load(){
   }
  }catch(e){}
  const result=best||normalizeState(structuredClone(initial));
- // Migrate legacy Global Goals into the canonical Important-but-not-urgent quadrant.
- if(Array.isArray(result.quickTasks))result.quickTasks.forEach(task=>{if(task&&task.globalGoal===true){task.globalGoal=false;task.priority='important';task.navigatorQuadrant='important-not-urgent';task.dashboardSection='globalGoals'}});
- // Recover quadrant tasks that may be missing from an older or stale full-state snapshot.
- try{
-  const mirror=JSON.parse(localStorage.getItem(GLOBAL_GOALS_BACKUP_KEY)||'[]');
-  if(Array.isArray(mirror)&&mirror.length){
-   mirror.forEach(task=>{if(task){task.globalGoal=false;task.dashboardSection='globalGoals';task.navigatorQuadrant='important-not-urgent';task.priority='important'}});
-   result.quickTasks=Array.isArray(result.quickTasks)?result.quickTasks:[];
-   const ids=new Set(result.quickTasks.map(task=>task&&String(task.id)).filter(Boolean));
-   mirror.forEach(task=>{if(task&&task.id&&!ids.has(String(task.id))){result.quickTasks.push(structuredClone(task));ids.add(String(task.id))}});
-  }
- }catch(error){console.warn('Global goals recovery mirror could not be read',error)}
+ // Global Goals are a live view of the canonical quadrant. Never restore or
+ // reclassify tasks from the old mirror: it may contain a corrupted distribution.
  return result;
 }
 function ensureTaskIds(){
@@ -400,7 +389,7 @@ function ensureTaskIds(){
    if(!task.id){task.id=makeId('quick');changed=true}
    if(typeof task.title!=='string')task.title=String(task.title||'Без названия');
    task.done=!!task.done;
-   if(task.globalGoal===true||task.dashboardSection==='globalGoals'){task.globalGoal=false;task.dashboardSection='globalGoals';task.priority='important';task.navigatorQuadrant='important-not-urgent';changed=true}
+   if(task.globalGoal===true||task.dashboardSection==='globalGoals'){task.globalGoal=false;task.dashboardSection='';changed=true}
    if(!['urgent','important','normal'].includes(task.priority))task.priority='normal';
   });
  }
@@ -452,7 +441,7 @@ function save(){
   setLocalStorageSafely(KEY,serialized);
   if(localStorage.getItem(KEY)!==serialized)throw new Error('Проверка сохранения не пройдена');
   try{setLocalStorageSafely(RECOVERY_KEY,serialized)}catch(backupError){console.warn('LIFE SPACE recovery copy unavailable',backupError)}
-  try{setLocalStorageSafely(GLOBAL_GOALS_BACKUP_KEY,JSON.stringify((state.quickTasks||[]).filter(task=>task&&lifeNavQuadrantForRow({task,dueDate:task.dueDate,priority:task.priority})==='important-not-urgent')))}catch(goalBackupError){console.warn('Global goals recovery mirror unavailable',goalBackupError)}
+  try{localStorage.removeItem('milana_life_space_global_goals_v1')}catch(goalBackupError){console.warn('Old Global Goals mirror could not be cleared',goalBackupError)}
   try{setLocalStorageSafely('milana_life_space_finance_v1',JSON.stringify({savedAt:state._savedAt,financeConfig:state.financeConfig||{},transactions:state.transactions||[]}))}catch(financeBackupError){console.warn('LIFE SPACE finance backup unavailable',financeBackupError)}
   const status=document.getElementById('saveStatus');if(status)status.textContent='Сохранено на устройстве';
  }catch(storageError){
@@ -1736,7 +1725,6 @@ function lifeNavQuadrantForRow(row){
  // Global Goals are a view of the same canonical Important-but-not-urgent quadrant.
  // Keep this stable even if an older task lost its explicit quadrant or priority.
  const task=row.task||{};
- if(row.source!=='project'&&(task.globalGoal===true||task.dashboardSection==='globalGoals'))return 'important-not-urgent';
  const explicit=row.task?.navigatorQuadrant||row.project?.nextStepNavigatorQuadrant||'';
  if(LIFE_NAV_QUADRANTS.some(q=>q[0]===explicit))return explicit;
  const today=localISODate(),due=String(row.dueDate||'').slice(0,10),urgent=row.priority==='urgent'||!!due&&due<=today,important=row.priority==='important'||row.priority==='urgent';
@@ -1865,7 +1853,7 @@ function renderLifeNavigatorSummary(){
 
 function renderWeekAgenda(){
  const host=document.getElementById('overviewWeekList');if(!host)return;
- const rows=collectTaskHubItems({includeArchived:true}).filter(row=>!row.task?.done&&(row.task?.globalGoal===true||row.task?.dashboardSection==='globalGoals'||lifeNavQuadrantForRow(row)==='important-not-urgent'));
+ const rows=collectTaskHubItems({includeArchived:true}).filter(row=>!row.task?.done&&lifeNavQuadrantForRow(row)==='important-not-urgent');
  if(!rows.length){host.innerHTML='<div class="overview-week-empty">Глобальные цели пока не добавлены.<br><small>Добавляй сюда задачи, которые важны для долгосрочного развития и не требуют срочного выполнения.</small></div>';return}
  host.innerHTML=rows.map(row=>'<article class="overview-week-item global-goal-row" data-global-goal="'+esc(row.taskRef)+'" role="button" tabindex="0" aria-label="Открыть глобальную цель: '+esc(row.title)+'"><span class="global-goal-dot" aria-hidden="true">◇</span><span class="overview-week-title">'+esc(row.title)+'</span><span class="global-goal-open" aria-hidden="true">↗</span></article>').join('');
  host.querySelectorAll('.global-goal-row').forEach(row=>{
@@ -3829,7 +3817,7 @@ document.getElementById('modalForm').onsubmit=e=>{
  try{
   if(m.type==='branch'){const colors=['#ff4d8d','#a855f7','#f59e0b','#10b981','#3b82f6','#ec4899','#8b5cf6','#f97316'];const branch={id:'b'+Date.now(),n:String(state.branches.length+1).padStart(2,'0'),title,createdAt:Date.now(),deadline:date||null,color:colors[state.branches.length%colors.length],x:600,y:100+state.branches.length*125,items:makeGoalItems(title),sphere:m.sphereId||document.getElementById('modalSphere')?.value||'growth'};state.branches.push(branch);addedItem=branch;collection=state.branches}
   if(m.type==='task'){const b=state.branches.find(x=>x.id===m.branchId);if(b){addedItem={title,note:detail,done:false,subtasks:[]};b.items.push(addedItem);collection=b.items}}
-  if(m.type==='quickTask'){state.quickTasks ||= [];const fromFocusDay=m.origin==='focusDay',fromGlobalGoals=m.origin==='globalGoals';addedItem={id:'qt'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),title,note:detail,done:false,isPinned:!fromFocusDay&&!fromGlobalGoals,globalGoal:false,dashboardSection:fromGlobalGoals?'globalGoals':fromFocusDay?'focusDay':'',createdAt:Date.now(),dueDate:'',priority:fromFocusDay?'urgent':fromGlobalGoals?'important':'normal',navigatorQuadrant:fromFocusDay?'not-important-urgent':fromGlobalGoals?'important-not-urgent':'',source:'dashboard'};state.quickTasks.push(addedItem);collection=state.quickTasks}
+  if(m.type==='quickTask'){state.quickTasks ||= [];const fromFocusDay=m.origin==='focusDay',fromGlobalGoals=m.origin==='globalGoals';addedItem={id:'qt'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),title,note:detail,done:false,isPinned:!fromFocusDay&&!fromGlobalGoals,globalGoal:false,dashboardSection:fromFocusDay?'focusDay':'',createdAt:Date.now(),dueDate:'',priority:fromFocusDay?'urgent':fromGlobalGoals?'important':'normal',navigatorQuadrant:fromFocusDay?'not-important-urgent':fromGlobalGoals?'important-not-urgent':'',source:'dashboard'};state.quickTasks.push(addedItem);collection=state.quickTasks}
   if(m.type==='event'){addedItem={title,detail,date};state.events.push(addedItem);collection=state.events}
   if(m.type==='transaction'){addedItem={title,kind:detail||'Расход',amount:Number(date)||0,date:new Date().toLocaleDateString('ru-RU')};state.transactions.push(addedItem);collection=state.transactions}
   if(!save()){if(collection&&addedItem){const index=collection.indexOf(addedItem);if(index>=0)collection.splice(index,1)}return}
