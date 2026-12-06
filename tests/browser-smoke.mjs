@@ -94,6 +94,8 @@ try {
   await page.locator('#focusDayAllTasksOpen').click();
   await page.locator('#focusDayAllTasksDialog[open]').waitFor({state:'visible'});
   const generalList=page.locator('#smartFocusList');
+  const quadrantHeaders=await generalList.locator('.smart-focus-quadrant > summary').allTextContents();
+  if(quadrantHeaders.length!==4||!quadrantHeaders.some(text=>text.includes('Важно и срочно'))||!quadrantHeaders.some(text=>text.includes('Не важно и не срочно')))throw new Error('General task popup must visibly show all four priority groups: '+JSON.stringify(quadrantHeaders));
   const quadrant=generalList.locator('[data-smart-quadrant="not-important-not-urgent"]');
   await quadrant.evaluate(el=>{el.open=true});
   const scrollList=quadrant.locator('.smart-focus-quadrant-list');
