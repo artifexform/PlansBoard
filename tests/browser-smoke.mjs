@@ -63,7 +63,10 @@ try {
   });
   const focusTask=await page.evaluate(()=>JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}').quickTasks.find(task=>task.title==='Проверка задачи из плюса Фокуса дня'));
   if(focusTask.priority!=='urgent'||focusTask.navigatorQuadrant!=='important-urgent'||focusTask.isPinned!==false)throw new Error('Focus Day plus must create an important/urgent task: '+JSON.stringify(focusTask));
-  const focusTaskRow=page.locator('.smart-focus-item[data-task-ref="quick:'+focusTask.id+'"]');
+  // Open the unified task popup before querying its sector groups.
+  await page.locator('#focusDayAllTasksOpen').click();
+  await page.locator('#focusDayAllTasksDialog[open]').waitFor({state:'visible'});
+  const focusTaskRow=page.locator('#smartFocusList .smart-focus-item[data-task-ref="quick:'+focusTask.id+'"]');
   await focusTaskRow.waitFor({state:'visible'});
   await focusTaskRow.locator('[data-smart-pin-ref]').click();
   await page.waitForFunction(id=>{
