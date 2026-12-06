@@ -1773,20 +1773,24 @@ function renderWeekAgenda(){
 
 function renderTodayEvents(){
  const host=document.getElementById('dashboardTodayEvents');if(!host)return;
- const now=new Date(),todayKey=localISODate(now);
+ const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ const dayKey=date=>localISODate(date);
+ const dayOffset=date=>Math.round((new Date(date.getFullYear(),date.getMonth(),date.getDate()).getTime()-today.getTime())/86400000);
+ const dayLabel=offset=>offset===0?'Сегодня':offset===1?'Завтра':'Послезавтра';
  const rows=(state.events||[]).map((event,index)=>{
   if(!event)return null;
   const raw=String(event.allDay?(event.date||event.start):(event.start||event.date)||'').trim();
   if(!raw)return null;
   const date=smartItemDate(raw);if(!date)return null;
-  if(localISODate(date)!==todayKey)return null;
+  const offset=dayOffset(date);if(offset<0||offset>2)return null;
   const allDay=!!event.allDay||!raw.includes('T');
-  return {event,index,date,allDay,time:allDay?'Весь день':raw.slice(11,16),stamp:date.getTime()};
- }).filter(Boolean).sort((a,b)=>(a.allDay===b.allDay?a.stamp-b.stamp:(a.allDay?-1:1)));
- if(!rows.length){host.innerHTML='<div class="dashboard-today-empty">На сегодня событий нет.</div>';return}
+  return {event,index,date,offset,allDay,time:allDay?'Весь день':raw.slice(11,16),stamp:date.getTime()};
+ }).filter(Boolean).sort((a,b)=>a.offset-b.offset||(a.allDay===b.allDay?a.stamp-b.stamp:(a.allDay?-1:1)));
+ if(!rows.length){host.innerHTML='<div class="dashboard-today-empty">В ближайшие 3 дня событий нет.</div>';return}
  host.innerHTML=rows.map(row=>{
   const detail=String(row.event.location||row.event.detail||row.event.description||row.event.notes||'').trim();
-  return '<article class="overview-week-item dashboard-today-event" data-today-event="'+row.index+'" role="button" tabindex="0" aria-label="Изменить событие: '+esc(row.event.title||'Событие')+'"><div class="overview-week-date"><b>Сегодня</b><small>'+esc(row.time)+'</small></div><div class="overview-week-copy"><span class="overview-week-title">'+esc(row.event.title||'Событие')+'</span>'+(detail?'<div class="overview-week-event-details"><small>'+esc(detail)+'</small></div>':'')+'</div></article>';
+  const dateLabel=row.offset===0?dayLabel(row.offset):dayLabel(row.offset)+' · '+new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short'}).format(row.date);
+  return '<article class="overview-week-item dashboard-today-event" data-today-event="'+row.index+'" role="button" tabindex="0" aria-label="Изменить событие: '+esc(row.event.title||'Событие')+'"><div class="overview-week-date"><b>'+esc(dateLabel)+'</b><small>'+esc(row.time)+'</small></div><div class="overview-week-copy"><span class="overview-week-title">'+esc(row.event.title||'Событие')+'</span>'+(detail?'<div class="overview-week-event-details"><small>'+esc(detail)+'</small></div>':'')+'</div></article>';
  }).join('');
  host.querySelectorAll('.dashboard-today-event').forEach(row=>{
   const edit=()=>openEventDetail(Number(row.dataset.todayEvent));
