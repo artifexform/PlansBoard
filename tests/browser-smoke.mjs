@@ -73,7 +73,7 @@ try {
   },focusTask.id);
   // Pinning moves the task to the Important + Urgent sector; expand that sector before interacting.
   await focusTaskRow.waitFor({state:'visible'});
-  await focusTaskRow.locator('[data-smart-done-ref]').check();
+  await focusTaskRow.locator('[data-smart-done-ref]').click();
   await page.waitForFunction(id=>JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}').quickTasks.find(task=>task.id===id)?.done===true,focusTask.id);
   console.log('PASS: Focus Day plus creates urgent/not-important; star promotes to important/urgent and the task stays in Focus Day.');
 
