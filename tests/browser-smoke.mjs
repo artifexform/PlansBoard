@@ -320,6 +320,7 @@ try {
   if((await page.locator('#lifeNavigatorHistoryCount').textContent()).trim()!=='· '+savedHistoryCount)throw new Error('Matrix answer history must show the actual saved entry count');
   const firstHistoryYear=await page.locator('#lifeNavigatorHistory .life-nav-history-year h4').first().textContent();
   if(firstHistoryYear!==String(new Date().getFullYear()))throw new Error('Current year must appear first in matrix answer history: '+firstHistoryYear);
+  await page.locator('#lifeNavigatorClose').click();
   await page.evaluate(()=>window.goto('tasks'));
   await page.locator('#page-tasks').waitFor({state:'visible'});
   // Ensure the click opens the target even if a prior test left it selected.
@@ -328,7 +329,6 @@ try {
   await page.waitForFunction(()=>document.querySelector('.task-hub-priority-matrix [data-nav-quadrant="important-urgent"]')?.getAttribute('aria-expanded')==='true');
   await page.locator('.task-hub-priority-matrix [data-nav-quadrant="important-not-urgent"]').click();
   await page.waitForFunction(()=>document.querySelector('.task-hub-priority-matrix [data-nav-quadrant="important-not-urgent"]')?.getAttribute('aria-expanded')==='true'&&document.querySelector('.task-hub-priority-matrix [data-nav-quadrant="important-urgent"]')?.getAttribute('aria-expanded')==='false');
-  await page.locator('#lifeNavigatorClose').click();
   await page.locator('#dashboardPriorityQuadrants [data-nav-quadrant="not-important-urgent"]').click();
   await page.locator('#lifeNavigatorDialog[open]').waitFor({state:'visible'});
   await page.waitForFunction(()=>document.querySelector('.task-hub-priority-matrix [data-nav-quadrant="not-important-urgent"]')?.getAttribute('aria-expanded')==='true');
