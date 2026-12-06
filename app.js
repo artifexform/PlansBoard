@@ -4434,9 +4434,20 @@ ensureTurningPointEvents();renderTurningPointCards();
  function placeButton(field,button){
   const rect=field.getBoundingClientRect();
   if(!rect.width||!rect.height||!field.isConnected){button.style.display='none';return}
+  const viewportVisible=rect.bottom>0&&rect.top<window.innerHeight&&rect.right>0&&rect.left<window.innerWidth;
+  if(!viewportVisible){button.style.display='none';return}
+  let parent=field.parentElement;
+  while(parent&&parent!==document.body){
+   const style=getComputedStyle(parent);
+   if(/auto|scroll|hidden|clip/.test(style.overflowY)||/auto|scroll|hidden|clip/.test(style.overflowX)){
+    const clip=parent.getBoundingClientRect();
+    if(rect.bottom<=clip.top||rect.top>=clip.bottom||rect.right<=clip.left||rect.left>=clip.right){button.style.display='none';return}
+   }
+   parent=parent.parentElement;
+  }
   button.style.display='inline-flex';
-  button.style.left=Math.max(4,Math.min(window.innerWidth-26,rect.right-26))+'px';
-  button.style.top=Math.max(4,Math.min(window.innerHeight-26,(field.tagName==='TEXTAREA'||field.isContentEditable?rect.top+5:rect.top+(rect.height-22)/2)))+'px';
+  button.style.left=Math.max(4,Math.min(window.innerWidth-22,rect.right-22))+'px';
+  button.style.top=Math.max(4,Math.min(window.innerHeight-22,rect.top+(rect.height-22)/2))+'px';
  }
  function positionAll(){document.querySelectorAll('.life-space-voice-mic').forEach(button=>{const field=button._voiceField;if(field)placeButton(field,button)})}
  function insertText(field,text){
