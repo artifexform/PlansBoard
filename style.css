@@ -4456,3 +4456,11 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
 .finance-annual-summary .finance-annual-detail>td{padding:10px!important}
 .finance-annual-summary .finance-year-flow{gap:12px;flex-wrap:wrap}
 @media(max-width:700px){.finance-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+.finance-secondary-section{display:none!important}
+.finance-savings-total-card{display:flex;flex-direction:column;justify-content:center;gap:4px}
+.finance-workbook-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin:0 0 10px}
+.finance-workbook-edit-category,.finance-workbook-edit-value{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:3px 4px;border-radius:5px;white-space:nowrap}
+.finance-workbook-edit-category:hover,.finance-workbook-edit-value:hover{background:rgba(160,120,110,.12)}
+.finance-source-monthly td,.finance-source-monthly th{white-space:nowrap}
+.finance-source-monthly{min-width:1100px}
