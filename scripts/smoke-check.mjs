@@ -97,3 +97,6 @@ assert.ok(html.includes('focus-day-drag-hint') && css.includes('.smart-focus-dra
 
 assert.ok(html.includes('class="card dashboard-shopping-summary"') && html.includes('id="shoppingListForm"') && html.includes('id="shoppingListItems"'), 'Dashboard must include the fourth shopping-list block');
 assert.ok(js.includes('function inferShoppingCategory(name)') && js.includes('function openShoppingPurchase(itemId)') && js.includes('pendingShoppingPurchaseId') && js.includes('Записать покупку в расходы'), 'Purchased shopping items must open a prefilled expense operation and be removed only after saving');
+
+assert.ok(html.includes('id="aboutTabs"') && html.includes('class="about-wheel-tab"') && html.includes('id="aboutLifeWheelToggle"') && !html.includes('id="dashboardOpenLifeWheel"'), 'Balance wheel must be a tab-style button inside About, not a separate dashboard card');
+assert.ok(html.includes('id="dashboardTodayEvents"') && html.includes('События дня') && js.includes('function renderTodayEvents()') && js.includes('renderTodayEvents();') && js.includes('localISODate(date)!==todayKey'), 'Dashboard summary must render events scheduled for the current day');
