@@ -66,6 +66,7 @@ try {
   await page.locator('#financeForm button[type="submit"]').click();
   await page.waitForFunction(()=>{const data=JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}');return data.transactions?.some(t=>t.comment==='Тестовая покупка'&&Number(t.amount)===1300&&t.currency==='RUB'&&t.type==='expense')&&!data.shoppingList?.some(x=>x.name==='Тестовая покупка')});
   console.log('PASS: shopping checkbox opens a prefilled RUB expense and saves it.');
+  await page.locator('#focusDayAllTasks summary').click();
   const generalTask=page.locator('#smartFocusList [data-task-ref="quick:test-general-task"] [data-smart-details-ref]');
   await generalTask.waitFor({state:'visible'});
   await generalTask.dblclick();
