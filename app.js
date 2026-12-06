@@ -4580,6 +4580,8 @@ ensureTurningPointEvents();renderTurningPointCards();
  const selector='textarea,input[type="text"],input:not([type]),input[type="search"],input[type="email"],input[type="url"],input[type="tel"],[contenteditable="true"]';
  let activeRecognition=null,activeField=null,activeButton=null;
  const micButtons=new WeakMap();
+ const fieldObservers=new WeakMap();
+ const visualViewportRef=window.visualViewport;
  const supported=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
  function placeButton(field,button){
   const rect=field.getBoundingClientRect();
@@ -4601,8 +4603,10 @@ ensureTurningPointEvents();renderTurningPointCards();
   if(button.parentElement!==layer)layer.appendChild(button);
   button.style.display='inline-flex';
   const size=22,dialogLayer=layer.matches('dialog[open]'),layerRect=dialogLayer?layer.getBoundingClientRect():{left:0,top:0};
-  const left=Math.max(4,Math.min(window.innerWidth-size-4,rect.right-size-3))-layerRect.left;
-  const top=Math.max(4,Math.min(window.innerHeight-size-4,rect.top+(rect.height-size)/2))-layerRect.top;
+  const viewportLeft=visualViewportRef?.offsetLeft||0,viewportTop=visualViewportRef?.offsetTop||0;
+  const viewportWidth=visualViewportRef?.width||window.innerWidth,viewportHeight=visualViewportRef?.height||window.innerHeight;
+  const left=Math.max(4,Math.min(viewportWidth-size-4,rect.right-viewportLeft-size-4))-layerRect.left;
+  const top=Math.max(4,Math.min(viewportHeight-size-4,rect.top-viewportTop+(rect.height-size)/2))-layerRect.top;
   button.style.setProperty('--voice-mic-position',dialogLayer?'absolute':'fixed');
   button.style.left=Math.round(left)+'px';button.style.top=Math.round(top)+'px';
  }
@@ -4643,6 +4647,7 @@ ensureTurningPointEvents();renderTurningPointCards();
   const button=document.createElement('button');button.type='button';button.className='life-space-voice-mic';button.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><rect x="9" y="2" width="6" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';button.title='Голосовой ввод';button.setAttribute('aria-label','Голосовой ввод');button._voiceField=field;
   button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();toggleVoice(field,button)});
   document.body.appendChild(button);micButtons.set(field,button);placeButton(field,button);
+  if('ResizeObserver' in window){const observer=new ResizeObserver(()=>requestAnimationFrame(()=>placeButton(field,button)));observer.observe(field);fieldObservers.set(field,observer)}
   field.classList.add('life-space-voice-field');
  }
  function scan(root=document){root.querySelectorAll?.(selector).forEach(attach);if(root.matches?.(selector))attach(root)}
@@ -4650,7 +4655,9 @@ ensureTurningPointEvents();renderTurningPointCards();
  new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1)scan(node)}))).observe(document.documentElement,{childList:true,subtree:true});
  document.addEventListener('focusin',event=>{if(event.target.matches?.(selector)){attach(event.target);requestAnimationFrame(positionAll)}});
  document.addEventListener('click',()=>requestAnimationFrame(positionAll),true);
- document.addEventListener('scroll',positionAll,true);window.addEventListener('resize',positionAll);
+ document.addEventListener('scroll',()=>requestAnimationFrame(positionAll),true);window.addEventListener('resize',()=>requestAnimationFrame(positionAll));
+ if(visualViewportRef){visualViewportRef.addEventListener('resize',()=>requestAnimationFrame(positionAll));visualViewportRef.addEventListener('scroll',()=>requestAnimationFrame(positionAll))}
+ window.addEventListener('orientationchange',()=>setTimeout(positionAll,120));
  // Dialog open/close changes layout and top-layer stacking; reposition on every state change.
  document.addEventListener('toggle',event=>{if(event.target.matches?.('dialog')){requestAnimationFrame(positionAll);requestAnimationFrame(()=>requestAnimationFrame(positionAll))}},true);
  document.querySelectorAll('dialog').forEach(dialog=>{dialog.addEventListener('close',()=>{requestAnimationFrame(positionAll);requestAnimationFrame(()=>requestAnimationFrame(positionAll))});dialog.addEventListener('click',()=>requestAnimationFrame(positionAll),true)});
