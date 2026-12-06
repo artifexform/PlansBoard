@@ -69,8 +69,12 @@ try {
   await page.locator('#focusDayAllTasks summary').click();
   const generalTask=page.locator('#smartFocusList [data-task-ref="quick:test-general-task"] [data-smart-details-ref]');
   await generalTask.waitFor({state:'visible'});
+  await generalTask.evaluate(el=>el.addEventListener('dblclick',()=>console.log('DBG: native dblclick event fired')));
   await generalTask.dblclick();
-  await page.waitForFunction(()=>!!document.querySelector('#focusDayTaskList [data-task-ref="quick:test-general-task"]')&&!document.querySelector('#smartFocusList [data-task-ref="quick:test-general-task"]'));
+  await page.waitForTimeout(350);
+  const taskTransferDebug=await page.evaluate(()=>({focus:!!document.querySelector('#focusDayTaskList [data-task-ref="quick:test-general-task"]'),general:!!document.querySelector('#smartFocusList [data-task-ref="quick:test-general-task"]'),manual:JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}').operationalDashboard?.manualFocusRefs,excluded:JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}').operationalDashboard?.excludedUrgentRefs}));
+  console.log('DBG task transfer state '+JSON.stringify(taskTransferDebug));
+  if(!taskTransferDebug.focus||taskTransferDebug.general)throw new Error('Double-click transfer did not move task: '+JSON.stringify(taskTransferDebug));
   console.log('PASS: double-click moves a general task into Focus day.');
   await page.locator('#focusDayTaskList [data-task-ref="quick:test-general-task"] [data-smart-details-ref]').dblclick();
   await page.waitForFunction(()=>!!document.querySelector('#smartFocusList [data-task-ref="quick:test-general-task"]')&&!document.querySelector('#focusDayTaskList [data-task-ref="quick:test-general-task"]'));
