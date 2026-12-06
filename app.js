@@ -644,7 +644,7 @@ document.getElementById('sectionModalHome')?.addEventListener('click',()=>goto('
 const overviewHome=document.getElementById('page-overview');
 const overviewEvents=overviewHome?.querySelector('.overview-week-card');
 const overviewFocus=overviewHome?.querySelector('#smartFocusBlock');
-if(overviewEvents&&overviewFocus&&overviewEvents.previousElementSibling!==overviewFocus)overviewFocus.after(overviewEvents);
+// Keep the dashboard's authored order: Focus day, Current tasks, Shopping, Upcoming events.
 const aboutHead=document.querySelector('#page-about .page-head');
 if(aboutHead){
  const dataActions=document.createElement('div');dataActions.className='about-data-actions';dataActions.setAttribute('aria-label','Управление данными');
