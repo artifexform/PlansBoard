@@ -13,6 +13,7 @@ assert.ok(html.includes('id="lifeNavigatorDialogQuadrants"') && html.includes('�
 assert.ok(html.includes('id="shoppingListCopy"') && js.includes("document.getElementById('shoppingListCopy')?.addEventListener('click',async()=>") && js.includes("toast('Список покупок скопирован')"), 'Shopping List heading must have a copy button that copies the current list');
 assert.ok(js.includes('GLOBAL_GOALS_BACKUP_KEY') && js.includes("task.globalGoal===true") && js.includes('Global goals recovery mirror'), 'Global goals must have a separate recovery mirror and restore missing records on load');
 assert.ok(js.includes("row.task.globalGoal!==true&&row.task.dashboardSection!=='globalGoals'") && js.includes("row.task?.globalGoal===true||row.task?.dashboardSection==='globalGoals'") && js.includes("dashboardSection:fromGlobalGoals?'globalGoals':fromFocusDay?'focusDay':''"), 'Dashboard sections must have single ownership: Global Goals must not duplicate in Focus Day and its lists');
+assert.ok(js.includes("'🛒 СПИСОК ПОКУПОК'") && js.includes("lines.join('\\n')") && js.includes("'☐ '+categoryIcon(item.category)+' '+name+price"), 'Shopping List copy must produce a readable multiline checklist with category emojis');
 const ids = [...html.matchAll(/id="([^"]+)"/g)].map(match => match[1]);
 assert.equal(new Set(ids).size, ids.length, 'HTML must not contain duplicate IDs');
 
