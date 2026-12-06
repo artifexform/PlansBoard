@@ -1308,9 +1308,10 @@ if(!window.__focusDayAllTasksPopupBound){window.__focusDayAllTasksPopupBound=tru
  dialog?.querySelector('[data-goto="tasks"]')?.addEventListener('click',()=>dialog.close());
 }
 if(!window.__smartFocusAddTaskBound){window.__smartFocusAddTaskBound=true;document.addEventListener('click',event=>{
- if(!event.target.closest('#smartFocusAddTask,#focusDayAddTask'))return;
+ const button=event.target.closest('#smartFocusAddTask,#focusDayAddTask,#globalGoalsAddTask');if(!button)return;
  document.getElementById('focusDayAllTasksDialog')?.close();
- openModal('quickTask',null,null,'focusDay');
+ const origin=button.id==='globalGoalsAddTask'?'globalGoals':'focusDay';
+ openModal('quickTask',null,null,origin);
  requestAnimationFrame(()=>document.getElementById('modalName')?.focus());
 });}
 if(!window.__focusPlusBound){window.__focusPlusBound=true;document.addEventListener('click',event=>{const button=event.target.closest('#operationalFocusAdd');if(!button)return;const details=document.getElementById('focusDayManualDetails');if(details)details.open=true;state.operationalDashboard ||= {foci:[]};if(!Array.isArray(state.operationalDashboard.foci))state.operationalDashboard.foci=[];state.operationalDashboard.foci.push('');save();renderOperationalFoci();document.querySelector('#operationalFociList [data-operational-focus="'+(state.operationalDashboard.foci.length-1)+'"]')?.focus();});}
@@ -3799,12 +3800,12 @@ document.getElementById('modalForm').onsubmit=e=>{
  try{
   if(m.type==='branch'){const colors=['#ff4d8d','#a855f7','#f59e0b','#10b981','#3b82f6','#ec4899','#8b5cf6','#f97316'];const branch={id:'b'+Date.now(),n:String(state.branches.length+1).padStart(2,'0'),title,createdAt:Date.now(),deadline:date||null,color:colors[state.branches.length%colors.length],x:600,y:100+state.branches.length*125,items:makeGoalItems(title),sphere:m.sphereId||document.getElementById('modalSphere')?.value||'growth'};state.branches.push(branch);addedItem=branch;collection=state.branches}
   if(m.type==='task'){const b=state.branches.find(x=>x.id===m.branchId);if(b){addedItem={title,note:detail,done:false,subtasks:[]};b.items.push(addedItem);collection=b.items}}
-  if(m.type==='quickTask'){state.quickTasks ||= [];const fromFocusDay=m.origin==='focusDay';addedItem={id:'qt'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),title,note:detail,done:false,isPinned:!fromFocusDay,createdAt:Date.now(),dueDate:'',priority:fromFocusDay?'urgent':'normal',navigatorQuadrant:fromFocusDay?'not-important-urgent':'',source:'dashboard'};state.quickTasks.push(addedItem);collection=state.quickTasks}
+  if(m.type==='quickTask'){state.quickTasks ||= [];const fromFocusDay=m.origin==='focusDay',fromGlobalGoals=m.origin==='globalGoals';addedItem={id:'qt'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),title,note:detail,done:false,isPinned:!fromFocusDay&&!fromGlobalGoals,createdAt:Date.now(),dueDate:'',priority:fromFocusDay?'urgent':fromGlobalGoals?'important':'normal',navigatorQuadrant:fromFocusDay?'not-important-urgent':fromGlobalGoals?'important-not-urgent':'',source:'dashboard'};state.quickTasks.push(addedItem);collection=state.quickTasks}
   if(m.type==='event'){addedItem={title,detail,date};state.events.push(addedItem);collection=state.events}
   if(m.type==='transaction'){addedItem={title,kind:detail||'Расход',amount:Number(date)||0,date:new Date().toLocaleDateString('ru-RU')};state.transactions.push(addedItem);collection=state.transactions}
   if(!save()){if(collection&&addedItem){const index=collection.indexOf(addedItem);if(index>=0)collection.splice(index,1)}return}
   closeModal();
-  if(m.type==='quickTask'){if(m.origin==='focusDay'){renderSmartFocus();renderTasks();renderLifeNavigator()}toast('Задача добавлена');return}
+  if(m.type==='quickTask'){if(m.origin==='focusDay'){renderSmartFocus();renderTasks();renderLifeNavigator()}else if(m.origin==='globalGoals'){renderWeekAgenda();renderTasks();renderLifeNavigator();renderLifeNavigatorSummary()}toast('Задача добавлена');return}
   renderAll();
  }catch(error){
   if(collection&&addedItem){const index=collection.indexOf(addedItem);if(index>=0)collection.splice(index,1)}
