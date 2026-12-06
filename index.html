@@ -150,12 +150,9 @@ if ('serviceWorker' in navigator) {
   <div class="card-title"><div><div class="eyebrow">ДЕНЬГИ</div><h3>Финансы</h3></div><button class="btn" type="button" data-goto="finance">Подробнее ↗</button></div>
   <div class="dashboard-finance-metrics"><div><small>Расход за месяц</small><b id="dashboardExpense">—</b></div><div><small>Доход за месяц</small><b id="dashboardIncome">—</b></div><div class="dashboard-balance"><small>Остаток без копилок</small><b id="dashboardBalance">—</b></div></div>
  </article>
- <article class="card dashboard-wheel-diary">
-  <div class="card-title"><div><div class="eyebrow">СОСТОЯНИЕ</div><h3>Колесо жизни</h3></div></div>
-  <div class="dashboard-wheel-launch">
-   <p>Колесо жизненного баланса перенесено в раздел «Обо мне».</p>
-   <button class="btn primary" type="button" id="dashboardOpenLifeWheel">Открыть колесо ↗</button>
-  </div>
+ <article class="card dashboard-today-events" aria-labelledby="dashboardTodayEventsTitle">
+  <div class="card-title"><div><div class="eyebrow">СЕГОДНЯ</div><h3 id="dashboardTodayEventsTitle">События дня</h3></div><button class="btn" type="button" data-goto="calendar">Календарь ↗</button></div>
+  <div id="dashboardTodayEvents" class="dashboard-today-events-list" aria-live="polite"></div>
  </article>
  <article class="card dashboard-activities-summary">
   <div class="card-title"><div><div class="eyebrow">ИНТЕРЕСЫ · ПРОЕКТЫ</div><h3>Мои активности</h3></div><button class="btn" type="button" id="dashboardActivitiesOpen">Подробнее ↗</button></div>
@@ -407,21 +404,16 @@ if ('serviceWorker' in navigator) {
 <section class="page" id="page-about">
  <div class="page-head"><div><div class="eyebrow">ЛИЧНОЕ ДОСЬЕ</div><h1>Обо мне</h1><p>Личная база, которую ты заполняешь сама. Здесь нет заранее опубликованных биографических сведений.</p></div></div>
  <div class="profile-hero"><div class="avatar">Я</div><div><h2>Мой профиль</h2><div class="muted small">Личные сведения хранятся в этом браузере</div><div class="muted small">Локальное хранилище не зашифровано: не используй сайт на чужом или общедоступном устройстве.</div><div class="chips"><span class="chip">Профиль</span><span class="chip">Ценности</span><span class="chip">Развитие</span></div></div></div>
- <section class="card about-life-wheel-launch-card">
-  <div class="card-title"><div><div class="eyebrow">СОСТОЯНИЕ</div><h3>Колесо жизненного баланса</h3></div>
-   <button class="btn primary" type="button" id="aboutLifeWheelToggle" aria-expanded="false" aria-controls="aboutLifeWheelPanel">Открыть колесо ↗</button>
-  </div>
-  <p class="muted small">Оцени 8 сфер жизни и посмотри их текущее состояние.</p>
- </section>
+ <div class="about-tabs" id="aboutTabs">
+  <button class="active" data-about="career">Профиль и карьера</button><button data-about="character">Характер</button><button data-about="style">Стиль</button><button data-about="relationshipsProfile">Модель отношений</button><button data-about="values">Ценности</button><button data-about="life">Образ жизни</button><button data-about="interests">Интересы и развитие</button><button data-about="vision">Будущее</button><button data-about="genealogy">Родословная</button><button data-about="projects">Проекты</button><button data-about="relationships">Отношения</button><button data-about="health">Здоровье</button><button data-about="inner">Внутренняя опора</button>
+ </div
  <div id="aboutLifeWheelPanel" class="about-life-wheel-panel" hidden>
  <section class="card about-life-wheel-chart-card">
   <div class="card-title"><div><div class="eyebrow">СОСТОЯНИЕ ЖИЗНЕННЫХ СФЕР</div><h3>Колесо жизни</h3></div></div>
   <div class="about-life-wheel-chart"><svg id="dashboardLifeWheel" viewBox="0 0 560 250" role="img" aria-label="Столбчатый график оценок восьми сфер жизни"></svg></div>
  </section>
 </div>
- <div class="about-tabs" id="aboutTabs">
-  <button class="active" data-about="career">Профиль и карьера</button><button data-about="character">Характер</button><button data-about="style">Стиль</button><button data-about="relationshipsProfile">Модель отношений</button><button data-about="values">Ценности</button><button data-about="life">Образ жизни</button><button data-about="interests">Интересы и развитие</button><button data-about="vision">Будущее</button><button data-about="genealogy">Родословная</button><button data-about="projects">Проекты</button><button data-about="relationships">Отношения</button><button data-about="health">Здоровье</button><button data-about="inner">Внутренняя опора</button>
- </div>
+ 
  <div class="about-panel active" id="about-career">
   <div class="grid two-col">
    <div class="card"><h3>Мой профессиональный профиль</h3><div class="field"><label>Опыт и профессиональный путь</label><textarea data-about-field="careerProfile" rows="6" placeholder="Опиши опыт, роли, задачи и результаты..."></textarea></div><div class="field"><label>Образование и обучение</label><textarea data-about-field="careerEducation" rows="3" placeholder="Учебные заведения, специальности, курсы..."></textarea></div></div>
