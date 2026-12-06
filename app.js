@@ -2364,6 +2364,28 @@ function activateMapTab(id,shouldSave=false){
 }
 document.querySelectorAll('[data-map-tab]').forEach(button=>button.addEventListener('click',()=>activateMapTab(button.dataset.mapTab,true)));
 
+function setAboutLifeWheelOpen(open,scrollToPanel=true){
+ const panel=document.getElementById('aboutLifeWheelPanel');
+ const toggle=document.getElementById('aboutLifeWheelToggle');
+ if(!panel||!toggle)return;
+ panel.hidden=!open;
+ toggle.setAttribute('aria-expanded',String(open));
+ toggle.textContent=open?'Свернуть колесо ↑':'Открыть колесо ↗';
+ if(open){
+  renderLifeMapWheel(state.uiSettings?.selectedLifeArea||'');
+  if(scrollToPanel)requestAnimationFrame(()=>panel.scrollIntoView({behavior:'smooth',block:'start'}));
+ }
+}
+document.getElementById('aboutLifeWheelToggle')?.addEventListener('click',()=>{
+ const panel=document.getElementById('aboutLifeWheelPanel');
+ setAboutLifeWheelOpen(!!panel?.hidden);
+});
+document.getElementById('dashboardOpenLifeWheel')?.addEventListener('click',()=>{
+ goto('about');
+ setAboutLifeWheelOpen(true);
+});
+
+
 function drawMap(){renderMap()}
 function renderEvents(){
  renderEventTaskOptions();
