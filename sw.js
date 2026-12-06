@@ -1,5 +1,5 @@
-const CACHE_NAME = 'life-os-v1133';
-const ASSETS = ['./', './index.html', './style.css?v=life-dashboard-priority-groups-v57-20261206', './app.js?v=life-dashboard-priority-groups-v57-20261206', './manifest.json'];
+const CACHE_NAME = 'life-os-v1134';
+const ASSETS = ['./', './index.html', './style.css?v=life-dashboard-priority-groups-v58-20261206', './app.js?v=life-dashboard-priority-groups-v58-20261206', './manifest.json'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
