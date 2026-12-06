@@ -1761,6 +1761,32 @@ function renderWeekAgenda(){
   row.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();edit()}});
  });
 }
+
+function renderTodayEvents(){
+ const host=document.getElementById('dashboardTodayEvents');if(!host)return;
+ const now=new Date(),todayKey=localISODate(now);
+ const rows=(state.events||[]).map((event,index)=>{
+  if(!event)return null;
+  const raw=String(event.allDay?(event.date||event.start):(event.start||event.date)||'').trim();
+  if(!raw)return null;
+  const date=smartItemDate(raw);if(!date)return null;
+  if(localISODate(date)!==todayKey)return null;
+  const allDay=!!event.allDay||!raw.includes('T');
+  if(!allDay&&date.getTime()<now.getTime())return null;
+  return {event,index,date,allDay,time:allDay?'Весь день':raw.slice(11,16),stamp:date.getTime()};
+ }).filter(Boolean).sort((a,b)=>(a.allDay===b.allDay?a.stamp-b.stamp:(a.allDay?-1:1)));
+ if(!rows.length){host.innerHTML='<div class="dashboard-today-empty">На сегодня событий нет.</div>';return}
+ host.innerHTML=rows.map(row=>{
+  const detail=String(row.event.location||row.event.detail||row.event.description||row.event.notes||'').trim();
+  return '<article class="overview-week-item dashboard-today-event" data-today-event="'+row.index+'" role="button" tabindex="0" aria-label="Изменить событие: '+esc(row.event.title||'Событие')+'"><div class="overview-week-date"><b>Сегодня</b><small>'+esc(row.time)+'</small></div><div class="overview-week-copy"><span class="overview-week-title">'+esc(row.event.title||'Событие')+'</span>'+(detail?'<div class="overview-week-event-details"><small>'+esc(detail)+'</small></div>':'')+'</div></article>';
+ }).join('');
+ host.querySelectorAll('.dashboard-today-event').forEach(row=>{
+  const edit=()=>openEventDetail(Number(row.dataset.todayEvent));
+  row.addEventListener('click',edit);
+  row.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();edit()}});
+ });
+}
+
 function renderDashboardSummary(){
  const now=new Date(),monthKey=localISODate(now).slice(0,7),yearKey=String(now.getFullYear());
  const transactions=(state.transactions||[]).filter(item=>!isInternalSavingsTransfer(item));
@@ -1777,7 +1803,7 @@ function renderDashboardSummary(){
  if(expenseNode)expenseNode.textContent=money(expense);
  if(incomeNode)incomeNode.textContent=money(income);
  if(balanceNode)balanceNode.textContent=money(balance);
- if(document.getElementById('dashboardLifeWheel'))renderLifeMapWheel('', 'dashboardLifeWheel');
+ if(document.getElementById('dashboardLifeWheel')&&!document.getElementById('aboutLifeWheelPanel')?.hidden)renderLifeMapWheel('', 'dashboardLifeWheel');
  const ideasHost=document.getElementById('dashboardIdeasPreview');
  if(ideasHost){
   const ideas=(state.notes||[]).filter(item=>item&&(!item.type||item.type==='idea')).slice().reverse().slice(0,3);
@@ -1878,6 +1904,7 @@ function renderOverview(){
  renderShoppingList();
  renderDashboardSummary();
  renderWeekAgenda();
+ renderTodayEvents();
  renderLifeNavigatorSummary();
  renderLifeNavigator();
  renderOnboardingStart();
@@ -2402,11 +2429,6 @@ document.getElementById('aboutLifeWheelToggle')?.addEventListener('click',()=>{
  const panel=document.getElementById('aboutLifeWheelPanel');
  setAboutLifeWheelOpen(!!panel?.hidden);
 });
-document.getElementById('dashboardOpenLifeWheel')?.addEventListener('click',()=>{
- goto('about');
- setAboutLifeWheelOpen(true);
-});
-
 
 function drawMap(){renderMap()}
 function renderEvents(){
