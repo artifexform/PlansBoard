@@ -1980,6 +1980,16 @@ function openShoppingPurchase(itemId){
   toast('Не удалось открыть форму расходов. Покупка осталась в списке.');
  }
 }
+document.getElementById('shoppingListCopy')?.addEventListener('click',async()=>{
+ const items=Array.isArray(state.shoppingList)?state.shoppingList:[];
+ if(!items.length){toast('Список покупок пуст');return}
+ const text=items.map((item,index)=>{const price=Number(item.price)>0?' — '+money(Number(item.price)):'';return (index+1)+'. '+String(item.name||'').trim()+price+(item.category?' ('+item.category+')':'')}).join('\\n');
+ try{
+  if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(text);
+  else{const area=document.createElement('textarea');area.value=text;area.setAttribute('readonly','');area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();const copied=document.execCommand('copy');area.remove();if(!copied)throw new Error('copy failed')}
+  toast('Список покупок скопирован');
+ }catch(error){console.error('Не удалось скопировать список покупок:',error);toast('Не удалось скопировать список')}
+});
 document.getElementById('shoppingListForm')?.addEventListener('submit',event=>{
  event.preventDefault();
  const name=document.getElementById('shoppingListName')?.value.trim();if(!name)return;
