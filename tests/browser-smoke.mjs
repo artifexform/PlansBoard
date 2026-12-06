@@ -380,7 +380,8 @@ try {
   await page.waitForFunction(() => document.activeElement?.id === 'headerQuickExpenseAmount', null, { timeout: 5000 });
 
   // Mobile dashboard regression: cards must stack vertically without clipping or overlap.
-  const mobile=await context.newPage({viewport:{width:390,height:844}});
+  const mobile=await context.newPage();
+  await mobile.setViewportSize({width:390,height:844});
   await mobile.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
   await mobile.locator('#page-overview').waitFor({state:'visible'});
   const mobileLayout=await mobile.evaluate(()=>{
