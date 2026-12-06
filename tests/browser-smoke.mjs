@@ -379,6 +379,20 @@ try {
   await page.locator('#headerExpenseDialog[open]').waitFor({ state: 'visible' });
   await page.waitForFunction(() => document.activeElement?.id === 'headerQuickExpenseAmount', null, { timeout: 5000 });
 
+  // Mobile dashboard regression: cards must stack vertically without clipping or overlap.
+  const mobile=await context.newPage({viewport:{width:390,height:844}});
+  await mobile.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
+  await mobile.locator('#page-overview').waitFor({state:'visible'});
+  const mobileLayout=await mobile.evaluate(()=>{
+    const page=document.getElementById('page-overview');
+    const ids=['smartFocusBlock','currentTasksCard'];
+    const nodes=[...ids.map(id=>document.getElementById(id)),page.querySelector('.dashboard-shopping-summary'),page.querySelector('.overview-week-card')].filter(Boolean);
+    const rects=nodes.map(el=>{const r=el.getBoundingClientRect();return {id:el.id||el.className,left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width}});
+    return {viewport:innerWidth,pageWidth:page.clientWidth,pageScrollWidth:page.scrollWidth,rects};
+  });
+  if(mobileLayout.pageScrollWidth>mobileLayout.pageWidth+2||mobileLayout.rects.some(r=>r.left< -1||r.right>mobileLayout.viewport+2)||mobileLayout.rects.some((r,i)=>i>0&&r.top<mobileLayout.rects[i-1].bottom-2))throw new Error('Mobile dashboard cards must fit viewport and stack without overlap: '+JSON.stringify(mobileLayout));
+  console.log('PASS: mobile dashboard cards fit the viewport and stack vertically.');
+  await mobile.close();
   if (errors.length||localNetworkErrors.length) throw new Error('Browser errors: '+[...errors,...localNetworkErrors].join('\n'));
   console.log('PASS: navigation, goal grid task/subtask completion, archive/restore data preservation, quick capture and header dialogs.');
 } finally {
