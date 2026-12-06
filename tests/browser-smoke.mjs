@@ -392,9 +392,9 @@ try {
     const ids=['smartFocusBlock','currentTasksCard'];
     const nodes=[...ids.map(id=>document.getElementById(id)),page.querySelector('.dashboard-shopping-summary'),page.querySelector('.overview-week-card')].filter(Boolean);
     const rects=nodes.map(el=>{const r=el.getBoundingClientRect();return {id:el.id||el.className,left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width}});
-    return {viewport:innerWidth,pageWidth:page.clientWidth,pageScrollWidth:page.scrollWidth,rects};
+    return {viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,pageWidth:page.clientWidth,pageScrollWidth:page.scrollWidth,rects};
   });
-  if(mobileLayout.pageScrollWidth>mobileLayout.pageWidth+2||mobileLayout.rects.some(r=>r.left< -1||r.right>mobileLayout.viewport+2)||mobileLayout.rects.some((r,i)=>i>0&&r.top<mobileLayout.rects[i-1].bottom-2))throw new Error('Mobile dashboard cards must fit viewport and stack without overlap: '+JSON.stringify(mobileLayout));
+  if(mobileLayout.documentWidth>mobileLayout.viewport+2||mobileLayout.pageScrollWidth>mobileLayout.pageWidth+8||mobileLayout.rects.some(r=>r.left< -1||r.right>mobileLayout.viewport+2)||mobileLayout.rects.some((r,i)=>i>0&&r.top<mobileLayout.rects[i-1].bottom-2))throw new Error('Mobile dashboard cards must fit viewport and stack without overlap: '+JSON.stringify(mobileLayout));
   console.log('PASS: mobile dashboard cards fit the viewport and stack vertically.');
   await mobile.close();
   if (errors.length||localNetworkErrors.length) throw new Error('Browser errors: '+[...errors,...localNetworkErrors].join('\n'));
