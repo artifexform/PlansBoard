@@ -2783,6 +2783,22 @@ function renderFinanceSourceHistory(){
  }).join('');
  host.innerHTML=(needsMonthly2025?'<div class="finance-source-update-notice">Для помесячной таблицы 2025 года импортируй обновлённый JSON из исходного Excel.</div>':'')+'<div class="finance-year-table-wrap"><table class="data-table finance-annual-summary"><thead><tr><th>Год</th><th>Доходы / расходы</th><th>Остаток</th></tr></thead><tbody>'+extras+rows+'</tbody></table></div>';
  bindFinanceAnnualRows(host);
+ host.querySelectorAll('[data-finance-add-category]').forEach(button=>button.addEventListener('click',()=>{
+  const kind=button.dataset.financeAddCategory,items=kind==='expense'?state.financeConfig.workbook2026.expenses:state.financeConfig.workbook2026.income,name=prompt(kind==='expense'?'Название новой статьи расхода':'Название нового источника дохода');
+  if(name===null)return;const value=name.trim();if(!value){toast('Название не может быть пустым');return}
+  items.push({category:value,months:Array(12).fill(0),total:0});if(!save())return;renderFinanceSourceHistory();
+ }));
+ host.querySelectorAll('[data-finance-edit-category]').forEach(button=>button.addEventListener('click',()=>{
+  const items=button.dataset.financeEditCategory==='expense'?state.financeConfig.workbook2026.expenses:state.financeConfig.workbook2026.income,item=items[Number(button.dataset.financeRow)];if(!item)return;
+  const name=prompt('Изменить название статьи',item.category);if(name===null)return;const value=name.trim();if(!value)return;item.category=value;if(!save())return;renderFinanceSourceHistory();
+ }));
+ host.querySelectorAll('[data-finance-edit-value]').forEach(button=>button.addEventListener('click',()=>{
+  const items=button.dataset.financeEditValue==='expense'?state.financeConfig.workbook2026.expenses:state.financeConfig.workbook2026.income,item=items[Number(button.dataset.financeRow)],month=Number(button.dataset.financeMonth);if(!item)return;
+  const value=prompt('Сумма за '+['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'][month],String(item.months[month]||0));if(value===null)return;const amount=Number(value.replace(',','.'));if(!Number.isFinite(amount)||amount<0){toast('Укажи корректную сумму');return}
+  item.months[month]=amount;item.total=item.months.reduce((sum,n)=>sum+Number(n||0),0);const key=button.dataset.financeEditValue==='expense'?'expenseTotal':'incomeTotal';state.financeConfig.workbook2026[key]=state.financeConfig.workbook2026[kind==='expense'?'expenseTotal':'incomeTotal'];state.financeConfig.workbook2026[key]=(state.financeConfig.workbook2026[kind==='expense'?'expenses':'income']).reduce((sum,row)=>sum+Number(row.total||0),0);
+  const decKey=button.dataset.financeEditValue==='expense'?'decemberExpense':'decemberIncome';state.financeConfig.workbook2026[decKey]=(state.financeConfig.workbook2026[kind==='expense'?'expenses':'income']).reduce((sum,row)=>sum+Number(row.months[11]||0),0);
+  if(!save())return;renderFinance();renderFinanceSourceHistory();
+ }));
  host.querySelectorAll('[data-source-toggle]').forEach(button=>button.addEventListener('click',()=>{
   const id=button.dataset.sourceToggle,row=host.querySelector('[data-source-note="'+id+'"]'),open=button.getAttribute('aria-expanded')==='true';
   button.setAttribute('aria-expanded',String(!open));if(row)row.hidden=open;button.querySelector('.finance-source-chevron').textContent=open?'›':'⌄';
@@ -2821,7 +2837,7 @@ function renderAnnualDetail(summary){
  if(year==='2026'&&legacy&&Array.isArray(legacy.expenses)&&Array.isArray(legacy.income)){
   const rows=[...legacy.income.map(item=>({...item,type:'Доход'})),...legacy.expenses.map(item=>({...item,type:'Расход'}))].filter(item=>Number(item.total)!==0);
   const months=['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
-  return '<div class="finance-detail-box"><div class="finance-workbook-actions"><button type="button" class="btn" data-finance-add-category="expense">＋ Добавить расход</button><button type="button" class="btn" data-finance-add-category="income">＋ Добавить доход</button></div><div style="overflow:auto"><table class="data-table finance-source-history finance-source-monthly"><thead><tr><th>Тип / категория</th>'+months.map(month=>'<th>'+month+'</th>').join('')+'<th>Итого</th></tr></thead><tbody>'+['Расход','Доход'].map(type=>'<tr class="finance-source-group"><th colspan="14">'+(type==='Расход'?'Расходы':'Доходы')+'</th></tr>'+rows.filter(item=>item.type===type).map(item=>'<tr><td>'+esc(item.category)+'</td>'+item.months.map(value=>'<td>'+(Number(value)?money(value):'—')+'</td>').join('')+'<td><b>'+money(item.total)+'</b></td></tr>').join('')).join('')+'</tbody></table></div></div>';
+  return '<div class="finance-detail-box"><div class="finance-workbook-actions"><button type="button" class="btn" data-finance-add-category="expense">＋ Добавить расход</button><button type="button" class="btn" data-finance-add-category="income">＋ Добавить доход</button></div><div style="overflow:auto"><table class="data-table finance-source-history finance-source-monthly"><thead><tr><th>Тип / категория</th>'+months.map(month=>'<th>'+month+'</th>').join('')+'<th>Итого</th></tr></thead><tbody>'+['Расход','Доход'].map(type=>'<tr class="finance-source-group"><th colspan="14">'+(type==='Расход'?'Расходы':'Доходы')+'</th></tr>'+rows.filter(item=>item.type===type).map(item=>'<tr><td><button type="button" class="finance-workbook-edit-category" data-finance-edit-category="'+(type==='Расход'?'expense':'income')+'" data-finance-row="'+(type==='Расход'?legacy.expenses.indexOf(item):legacy.income.indexOf(item))+'">'+esc(item.category)+' ✎</button></td>'+item.months.map((value,monthIndex)=>'<td><button type="button" class="finance-workbook-edit-value" data-finance-edit-value="'+(type==='Расход'?'expense':'income')+'" data-finance-row="'+(type==='Расход'?legacy.expenses.indexOf(item):legacy.income.indexOf(item))+'" data-finance-month="'+monthIndex+'">'+(Number(value)?money(value):'—')+'</button></td>').join('')+'<td><b>'+money(item.total)+'</b></td></tr>').join('')).join('')+'</tbody></table></div></div>';
  }
  const items=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(year+'-'));
  const groups=new Map();
