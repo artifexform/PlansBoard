@@ -37,6 +37,23 @@ try {
   await page.waitForFunction(() => [...document.querySelectorAll('.life-space-voice-mic')].some(button => button._voiceField?.id === 'taskHubInput'));
   const focusAutoRows=await page.locator('#focusDayTaskList .smart-focus-item').count();
   if(focusAutoRows!==1)throw new Error('Urgent/important tasks should appear in Focus day automatically; expected 1 existing important task, got '+focusAutoRows);
+  // Shopping flow regression: purchase checkbox must open and save a RUB expense.
+  await page.locator('#shoppingListName').fill('Тестовая покупка');
+  await page.locator('#shoppingListPrice').fill('1300');
+  await page.locator('#shoppingListForm button[type="submit"]').click();
+  await page.locator('#shoppingListItems [data-shopping-purchased]').check();
+  await page.locator('#financeOperationDialog[open]').waitFor({state:'visible',timeout:5000});
+  const purchaseForm=await page.evaluate(()=>({
+    type:document.getElementById('financeType')?.value,
+    amount:document.getElementById('financeAmount')?.value,
+    currency:document.getElementById('financeTransactionCurrency')?.value,
+    comment:document.getElementById('financeComment')?.value,
+    date:document.getElementById('financeDate')?.value
+  }));
+  if(purchaseForm.type!=='expense'||purchaseForm.amount!=='1300'||purchaseForm.currency!=='RUB'||purchaseForm.comment!=='Тестовая покупка'||!purchaseForm.date)throw new Error('Shopping purchase did not prefill the expense form: '+JSON.stringify(purchaseForm));
+  await page.locator('#financeForm button[type="submit"]').click();
+  await page.waitForFunction(()=>{const data=JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}');return data.transactions?.some(t=>t.comment==='Тестовая покупка'&&Number(t.amount)===1300&&t.currency==='RUB'&&t.type==='expense')&&!data.shoppingList?.some(x=>x.name==='Тестовая покупка')});
+  console.log('PASS: shopping checkbox opens a prefilled RUB expense and saves it.');
   const taskToMoveIndex=await page.locator('#smartFocusList .smart-focus-item').evaluateAll(rows=>rows.findIndex(row=>!document.querySelector('#focusDayTaskList [data-task-ref="'+row.dataset.taskRef+'"]')));
   if(taskToMoveIndex<0)throw new Error('A lower-priority task should remain available in the general list for manual dragging');
   const taskDragHandle=page.locator('#smartFocusList .smart-focus-item').nth(taskToMoveIndex).locator('[data-task-drag-handle]');
