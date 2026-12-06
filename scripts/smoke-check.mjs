@@ -49,7 +49,7 @@ assert.ok(css.includes('.header-day-context{display:grid!important;grid-template
 assert.ok(css.includes('grid-template-rows:minmax(0,1fr)!important;grid-auto-flow:row!important'), 'Mobile daily context must stay on one row');
 assert.ok(css.includes('.header-day-context>:nth-child(n+5){display:none!important}'), 'Extra mobile header children must not wrap indicators');
 assert.ok(html.includes('id="lifeNavigator"') && html.includes('id="lifeNavigatorQuadrants"') && html.includes('id="lifeNavigatorQuestions"'), 'Life Navigator must be placed on overview');
-assert.ok(html.includes('id="lifeNavigatorOpen"') && html.includes('id="lifeNavigatorDialog"') && html.includes('id="lifeNavigatorClose"') && js.includes("document.getElementById('lifeNavigatorOpen')?.addEventListener('click'"), 'Life Navigator overview tile must open and close a popup dialog');
+assert.ok(html.includes('id="lifeNavigatorOpen"') && html.includes('id="lifeNavigatorAccordion"') && html.includes('id="lifeNavigatorClose"') && js.includes('function openLifeNavigatorAccordion()') && js.includes("document.getElementById('lifeNavigatorOpen')?.addEventListener('click',openLifeNavigatorAccordion)"), 'Life Navigator must expand inside the Focus day accordion');
 assert.ok(html.includes('dashboard-life-navigator-summary') && css.includes('grid-template-columns:repeat(4,minmax(0,1fr))'), 'Life Navigator must be the fourth card in the overview summary row');
 assert.ok(js.includes('const LIFE_NAV_QUESTIONS=') && js.includes('function lifeNavSave(') && js.includes('function lifeNavCreate(') && js.includes('function renderLifeNavigator('), 'Life Navigator answer, task, and render logic must exist');
 assert.ok(js.includes('currentPressure<1000') && js.includes('currentPressure<1010') && js.includes('currentPressure<=1025'), 'Daily context must show grounded pressure ranges');
@@ -113,8 +113,8 @@ assert.ok(html.includes('id="dashboardTodayEvents"') && html.includes('Ближ�
 
 const focusBlockIndex=html.indexOf('id="smartFocusBlock"');
 const shoppingBlockIndex=html.indexOf('class="card dashboard-shopping-summary"');
-const wheelDialogIndex=html.indexOf('id="lifeNavigatorDialog"');
-assert.ok(focusBlockIndex>=0 && shoppingBlockIndex>focusBlockIndex && shoppingBlockIndex<wheelDialogIndex, 'Shopping list must be a direct dashboard block immediately after Focus day');
+const focusMatrixAccordionIndex=html.indexOf('id="lifeNavigatorAccordion"');
+assert.ok(focusBlockIndex>=0 && focusMatrixAccordionIndex>focusBlockIndex && shoppingBlockIndex>focusBlockIndex, 'Priority matrix accordion must be inside Focus day and Shopping must remain a separate dashboard card');
 const summaryGridStart=html.indexOf('class="dashboard-summary-grid"');
 const summaryGridEnd=html.indexOf('</section>',summaryGridStart);
 assert.ok(!html.slice(summaryGridStart,summaryGridEnd).includes('dashboard-shopping-summary'), 'Shopping list must be removed from the lower summary row');
@@ -141,3 +141,6 @@ assert.ok(app.includes('viewBox="0 0 24 24"') && app.includes('className=\'life-
 
 assert.ok(css.includes('Screenshot fix: exact card order, actual rendered 29px rows and 6px list gaps.') && css.includes('#page-overview.page.active>#smartFocusBlock{grid-column:1!important;grid-row:1!important') && css.includes('#page-overview.page.active>#currentTasksCard{grid-column:2!important;grid-row:1!important') && css.includes('#page-overview.page.active>.dashboard-shopping-summary{grid-column:3!important;grid-row:1!important') && css.includes('#page-overview.page.active>.overview-week-card{grid-column:4!important;grid-row:1!important'), 'Overview cards must render in requested order');
 assert.ok(css.includes('#page-overview.page.active #focusDayTaskList>.smart-focus-item') && css.includes('#page-overview.page.active #shoppingListItems>.shopping-list-row') && css.includes('grid-auto-rows:29px!important') && css.includes('gap:6px!important'), 'All four list types must use 29px rows and 6px gaps');
+
+assert.ok(html.includes('<details class="focus-day-priority-accordion" id="lifeNavigatorAccordion">') && html.includes('Разбор ситуации') && html.includes('История ответов'), 'Matrix analysis and answer history must be nested inside the Focus day accordion');
+assert.ok(css.includes('.focus-day-priority-accordion>summary') && css.includes('.focus-day-priority-accordion>.life-navigator'), 'Inline matrix accordion must have dedicated compact styling');
