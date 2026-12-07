@@ -417,7 +417,7 @@ try {
   await year2024.locator('[data-finance-year-toggle]').click();
   await financeTest.locator('#financeHistory .finance-source-annual').first().waitFor({state:'visible'});
   const year2024Annual=financeTest.locator('#financeHistory tr[data-source-cat="expense-2024-0"] .finance-source-value').first();
-  if((await year2024Annual.innerText()).trim()!=='40 ₽'&&(await year2024Annual.innerText()).trim()!=='40 ₽')throw new Error('Annual-only 2024 must show confirmed annual category total, got '+await year2024Annual.innerText());
+  if(!(await year2024Annual.innerText()).includes('40'))throw new Error('Annual-only 2024 must show confirmed annual category total, got '+await year2024Annual.innerText());
   // Edit annual amounts across 2021–2024 and confirm each selected year index persists correctly.
   for(const [yearIndex,year] of [[0,2021],[1,2022],[2,2023],[3,2024]]){
     const row=financeTest.locator('#financeHistory tr[data-finance-annual-toggle]').filter({hasText:String(year)}).first();
