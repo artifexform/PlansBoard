@@ -6430,3 +6430,54 @@ html,body{
   transform:none!important;
   opacity:1!important;
 }
+
+
+/* SHOPPING LIST · show only the add icon until the user starts a new row */
+#page-overview.page.active>.dashboard-shopping-summary .shopping-list-form{
+  display:grid!important;
+  grid-template-columns:0 minmax(0,0) 34px!important;
+  justify-content:end!important;
+  align-items:center!important;
+  gap:0!important;
+  margin:8px 0!important;
+  min-height:34px!important;
+}
+#page-overview.page.active>.dashboard-shopping-summary .shopping-list-form.is-collapsed input{
+  display:none!important;
+}
+#page-overview.page.active>.dashboard-shopping-summary .shopping-list-form.is-collapsed button[type="submit"]{
+  display:grid!important;
+  grid-column:3!important;
+  place-items:center!important;
+  width:34px!important;
+  min-width:34px!important;
+  height:34px!important;
+  min-height:34px!important;
+  margin:0!important;
+  padding:0!important;
+  border:1px solid var(--line,#e8ded8)!important;
+  border-radius:50%!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  font-size:19px!important;
+  line-height:1!important;
+}
+#page-overview.page.active>.dashboard-shopping-summary .shopping-list-form.is-editing{
+  grid-template-columns:minmax(0,1fr) minmax(72px,94px) 34px!important;
+  justify-content:stretch!important;
+  gap:7px!important;
+}
+#page-overview.page.active>.dashboard-shopping-summary .shopping-list-form.is-editing input{
+  display:block!important;
+  min-width:0!important;
+}
+#page-overview.page.active>.dashboard-shopping-summary .shopping-list-form.is-editing button[type="submit"]{
+  display:grid!important;
+  width:34px!important;
+  min-width:34px!important;
+  height:34px!important;
+  min-height:34px!important;
+  border-radius:50%!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
