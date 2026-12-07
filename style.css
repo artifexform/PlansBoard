@@ -6870,3 +6870,9 @@ html,body{
   max-height:36px!important;
   margin:0!important;
 }
+
+
+/* CURRENT TASKS · hide the redundant count beside the card title */
+#page-overview.page.active>.current-tasks-card>.card-title #currentTasksCount{
+  display:none!important;
+}
