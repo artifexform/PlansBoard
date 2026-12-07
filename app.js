@@ -2018,6 +2018,19 @@ document.getElementById('shoppingListCopy')?.addEventListener('click',async()=>{
   toast('Список покупок скопирован');
  }catch(error){console.error('Не удалось скопировать список покупок:',error);toast('Не удалось скопировать список')}
 });
+document.getElementById('shoppingListForm')?.addEventListener('click',event=>{
+ const form=event.currentTarget;
+ if(!form.classList.contains('is-editing')){
+  event.preventDefault();
+  form.classList.remove('is-collapsed');
+  form.classList.add('is-editing');
+  const name=form.querySelector('#shoppingListName');
+  const price=form.querySelector('#shoppingListPrice');
+  if(name)name.disabled=false;
+  if(price)price.disabled=false;
+  name?.focus();
+ }
+});
 document.getElementById('shoppingListForm')?.addEventListener('submit',event=>{
  event.preventDefault();
  const name=document.getElementById('shoppingListName')?.value.trim();if(!name)return;
@@ -2026,7 +2039,7 @@ document.getElementById('shoppingListForm')?.addEventListener('submit',event=>{
  state.shoppingList ||= [];
  state.shoppingList.push({id:'buy-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name,price,category:inferShoppingCategory(name),createdAt:Date.now()});
  if(!save())return;
- event.currentTarget.reset();renderShoppingList();
+ event.currentTarget.reset();event.currentTarget.classList.remove('is-editing');event.currentTarget.classList.add('is-collapsed');const nameInput=event.currentTarget.querySelector('#shoppingListName');const priceInput=event.currentTarget.querySelector('#shoppingListPrice');if(nameInput)nameInput.disabled=true;if(priceInput)priceInput.disabled=true;renderShoppingList();
 });
 document.addEventListener('change',event=>{
  const target=event.target;
