@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8f3ed">
 <title>MILANA · LIFE SPACE</title>
-<link rel="stylesheet" href="style.css?v=life-dashboard-row-height-v99-20261207">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=life-space-typography-v100-20261207">
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
@@ -288,7 +288,7 @@ if ('serviceWorker' in navigator) {
    <div class="field"><label for="eventStart" id="eventStartLabel">Начало</label><input id="eventStart" type="datetime-local" required></div>
    <div class="field" id="eventEndField"><label for="eventEnd">Окончание</label><input id="eventEnd" type="datetime-local" required></div>
    <div class="field"><label for="eventRelatedTask">Связанная задача</label><select id="eventRelatedTask"><option value="">Без привязки</option></select><small class="field-help">Можно связать событие с задачей, целью или следующим шагом проекта через общую цепочку.</small></div>
-   <div class="field" style="align-self:end"><div class="form-row"><button class="btn primary" id="eventFormSubmit" type="submit">Сохранить событие</button><button class="btn" id="eventEditCancel" type="button" hidden>Отменить</button></div></div>
+   <div class="field event-submit-field"><div class="form-row"><button class="btn primary" id="eventFormSubmit" type="submit">Сохранить событие</button><button class="btn" id="eventEditCancel" type="button" hidden>Отменить</button></div></div>
   </form>
  </div>
  <div class="card"><div class="card-title"><h3>События и ближайшие даты</h3><span class="pill" id="calendarCount">0 событий</span></div><div id="eventsList"></div></div>
@@ -305,7 +305,7 @@ if ('serviceWorker' in navigator) {
    <div class="finance-control-group"><span class="finance-control-label">Месяц</span><div class="finance-control-buttons finance-month-buttons" id="financeMonthButtons" role="group" aria-label="Месяц учёта"></div></div>
   </div>
  </div>
- <div class="grid finance-kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+ <div class="grid finance-kpis">
   <div class="card"><div class="muted small">Доходы за выбранный месяц</div><div class="big-number finance-money" id="financeIncome">••••••</div><span class="small muted">По операциям и книге учёта</span></div>
   <div class="card"><div class="muted small">Расходы за выбранный месяц</div><div class="big-number finance-money" id="financeExpense">••••••</div><span class="small muted">По операциям и книге учёта</span></div>
   <div class="card"><div class="muted small">Общий остаток</div><div class="big-number finance-money" id="financeTotalBalance">••••••</div><span class="small muted">Включая деньги в копилках</span></div>
@@ -313,7 +313,7 @@ if ('serviceWorker' in navigator) {
   <div class="card finance-savings-total-card"><div class="card-title"><span class="muted small">В копилках</span><button type="button" class="finance-delete" id="financeAddPotQuick" aria-label="Создать копилку">＋</button></div><div class="big-number finance-money" id="financeSavingsTotal">0 ₽</div><span class="small muted">Отложенные средства</span></div>
   <div id="savingsPots" class="finance-savings-pots-inline"></div>
  </div>
-  <div class="card panel finance-control-source" id="financeCurrencyPanel" style="margin-top:16px">
+  <div class="card panel finance-control-source finance-currency-panel-spacing" id="financeCurrencyPanel">
   <div class="card-title"><h3>Валюта и курсы</h3><span class="pill" id="cbrRateDate">Курс не загружен</span></div>
   <div class="form-row finance-filter"><div class="field"><label for="financeDisplayCurrency">Валюта отображения итогов</label><select id="financeDisplayCurrency"><option value="RUB">Российский рубль · RUB</option><option value="USD">Доллар США · USD</option><option value="EUR">Евро · EUR</option><option value="CNY">Китайский юань · CNY</option><option value="VND">Вьетнамский донг · VND</option><option value="THB">Тайский бат · THB</option><option value="GEL">Грузинский лари · GEL</option><option value="GBP">Фунт стерлингов · GBP</option></select></div><div class="field finance-actions"><label>&nbsp;</label><button class="btn" id="refreshCBR">Обновить курс ЦБ</button></div></div>
   <p class="muted small" id="cbrRateInfo">Загрузка официальных курсов Банка России. Дата курса будет показана рядом.</p>
@@ -355,13 +355,13 @@ if ('serviceWorker' in navigator) {
   <div class="finance-table-wrap"><table class="data-table finance-table"><thead><tr><th>Дата</th><th>Тип</th><th>Категория</th><th>Комментарий</th><th>Сумма</th><th></th></tr></thead><tbody id="financeOperations"></tbody></table></div>
  </details>
  <details class="card panel finance-secondary-section"><summary class="finance-section-summary"><span>Категории расходов и доходов</span><span class="muted small">Справочник</span></summary><div class="finance-section-content">
-  <div class="grid two-col"><div><div class="card-title"><h3 style="font-size:15px">Расходы</h3><button class="btn" type="button" id="addExpenseCategory">＋ Добавить</button></div><div id="expenseCategoryList" class="finance-category-list"></div></div><div><div class="card-title"><h3 style="font-size:15px">Доходы</h3><button class="btn" type="button" id="addIncomeCategory">＋ Добавить</button></div><div id="incomeCategoryList" class="finance-category-list"></div></div></div>
+  <div class="grid two-col"><div><div class="card-title"><h3 class="finance-category-title">Расходы</h3><button class="btn" type="button" id="addExpenseCategory">＋ Добавить</button></div><div id="expenseCategoryList" class="finance-category-list"></div></div><div><div class="card-title"><h3 class="finance-category-title">Доходы</h3><button class="btn" type="button" id="addIncomeCategory">＋ Добавить</button></div><div id="incomeCategoryList" class="finance-category-list"></div></div></div>
  </div></details>
  <details class="card panel finance-secondary-section"><summary class="finance-section-summary"><span>Копилки и накопления</span><span class="muted small">Цели и переводы</span></summary><div class="finance-section-content">
-  <details class="finance-savings-action"><summary>＋ Создать копилку</summary><div class="form-row finance-filter" style="align-items:end"><div class="field"><label for="savingsName">Название новой копилки</label><input id="savingsName" maxlength="60" placeholder="Например, Подушка безопасности"></div><div class="field finance-actions"><label>&nbsp;</label><button class="btn" id="addSavingsPot" type="button">Создать</button></div></div></details>
+  <details class="finance-savings-action"><summary>＋ Создать копилку</summary><div class="form-row finance-filter align-end"><div class="field"><label for="savingsName">Название новой копилки</label><input id="savingsName" maxlength="60" placeholder="Например, Подушка безопасности"></div><div class="field finance-actions"><label>&nbsp;</label><button class="btn" id="addSavingsPot" type="button">Создать</button></div></div></details>
   
   <details class="finance-savings-action"><summary>Переместить деньги</summary><div class="form-row finance-filter"><div class="field"><label for="savingsPotSelect">Копилка</label><select id="savingsPotSelect"></select></div><div class="field"><label for="savingsAction">Действие</label><select id="savingsAction"><option value="deposit">Отложить в копилку</option><option value="withdraw">Вернуть из копилки</option></select></div><div class="field"><label for="savingsAmount">Сумма · <span id="savingsCurrencyLabel">RUB</span></label><input id="savingsAmount" type="number" min="0.01" step="0.01" placeholder="0"></div><div class="field finance-actions"><label>&nbsp;</label><button class="btn primary" id="moveSavings" type="button">Перевести</button></div></div></details>
-  <div id="savingsHistory" class="finance-savings-history" style="margin-top:6px"></div><div id="savingsTotalSummary" class="savings-total-summary" aria-live="polite"></div>
+  <div id="savingsHistory" class="finance-savings-history"></div><div id="savingsTotalSummary" class="savings-total-summary" aria-live="polite"></div>
  </div></details>
 </section>
 <section class="page" id="page-notes">
@@ -372,12 +372,12 @@ if ('serviceWorker' in navigator) {
   <div class="field"><label for="noteInput">Текст заметки</label><textarea id="noteInput" data-voice-native rows="6" placeholder="Здесь появится распознанная речь. Можно также печатать вручную..."></textarea></div>
   <div class="form-row"><button class="btn primary" id="saveNote" type="button">Сохранить заметку</button><button class="btn" id="clearNote" type="button">Очистить</button></div>
   <p class="muted small">Диктовка использует распознавание речи браузера. Браузер может запросить доступ к микрофону; качество зависит от устройства и языка распознавания. Это текстовая расшифровка, аудиофайл не записывается.</p>
-  <div id="notesList" style="margin-top:15px"></div>
+  <div id="notesList" class="notes-list-spacing"></div>
  </div>
 </section>
 <section class="page" id="page-wishes">
  <div class="page-head"><div><div class="eyebrow">МОЁ ХОЧУ</div><h1>Список желаний</h1><p>Не все мечты должны становиться задачами прямо сейчас.</p></div></div>
- <div class="card"><div class="form-row"><input id="wishInput" placeholder="Добавить желание..." style="flex:1;min-width:180px;border:1px solid var(--line);border-radius:10px;padding:10px"><button class="btn primary" id="addWish">＋ Добавить</button></div><div id="wishesList" style="margin-top:12px"></div></div>
+ <div class="card"><div class="form-row"><input id="wishInput" class="wish-input" placeholder="Добавить желание..."><button class="btn primary" id="addWish">＋ Добавить</button></div><div id="wishesList" class="wishes-list-spacing"></div></div>
 </section>
 <section class="page" id="page-journal">
  <div class="page-head journal-hero-head"><div><div class="eyebrow">БЕРЕЖНО К СЕБЕ · МОЯ КАРТА БАЛАНСА</div><h1>Дневник состояния</h1><p>Замечай, что наполняет тебя, где нужен отдых и каким сферам хочется уделить внимание.</p></div><div class="journal-date-chip" id="journalToday"></div></div>
@@ -418,7 +418,7 @@ if ('serviceWorker' in navigator) {
    <div class="card"><h3>Мой профессиональный профиль</h3><div class="field"><label>Опыт и профессиональный путь</label><textarea data-about-field="careerProfile" rows="6" placeholder="Опиши опыт, роли, задачи и результаты..."></textarea></div><div class="field"><label>Образование и обучение</label><textarea data-about-field="careerEducation" rows="3" placeholder="Учебные заведения, специальности, курсы..."></textarea></div></div>
    <div class="card"><h3>Навыки и направления</h3><div class="field"><label>Мои навыки и инструменты</label><textarea data-about-field="careerSkills" rows="5" placeholder="Программы, профессиональные навыки, сильные стороны..."></textarea></div><div class="field"><label>Куда хочу развиваться</label><textarea data-about-field="careerGoals" rows="4" placeholder="Профессиональные цели и интересующие направления..."></textarea></div></div>
   </div>
-  <div class="card" style="margin-top:16px"><h3>Хронология опыта</h3><div class="field"><label>Работа, проекты и важные этапы</label><textarea data-about-field="careerHistory" rows="6" placeholder="Название места или проекта · роль · период · результаты..."></textarea></div></div>
+  <div class="card about-history-card"><h3>Хронология опыта</h3><div class="field"><label>Работа, проекты и важные этапы</label><textarea data-about-field="careerHistory" rows="6" placeholder="Название места или проекта · роль · период · результаты..."></textarea></div></div>
  </div>
  <div class="about-panel" id="about-character"><div class="grid two-col">
   <div class="card"><h3>Мои наблюдения о характере</h3><p class="muted small">Записывай только то, что действительно замечаешь за собой. Это личные наблюдения, а не психологический диагноз.</p><div class="field"><label>Что во мне устойчиво и что я принимаю</label><textarea data-about-field="characterCore" placeholder="Мои особенности..."></textarea></div></div>
@@ -591,7 +591,7 @@ if ('serviceWorker' in navigator) {
   <div class="eyebrow">ПЛАН РЕАЛИЗАЦИИ ЖЕЛАНИЯ</div>
   <h2 id="wishPlanTitle"></h2>
   <p class="muted small wish-plan-subtitle">Разбей большую цель на посильные действия. Отмечай выполненное и возвращай отметку, если планы изменились.</p>
-  <div class="wish-plan-summary"><div class="wish-plan-summary-line"><b id="wishPlanPercent">0%</b><span id="wishPlanCount">0 из 0 шагов</span></div><div class="progress"><i id="wishPlanBar" style="width:0%"></i></div></div>
+  <div class="wish-plan-summary"><div class="wish-plan-summary-line"><b id="wishPlanPercent">0%</b><span id="wishPlanCount">0 из 0 шагов</span></div><div class="progress"><i id="wishPlanBar"></i></div></div>
   <div class="wish-plan-list" id="wishPlanList"></div>
   <form class="wish-plan-add" id="wishPlanAddForm"><input id="wishPlanStepInput" maxlength="180" placeholder="Добавить следующий шаг…" autocomplete="off"><button class="btn primary" type="submit">＋ Шаг</button></form>
   <div class="wish-plan-footer"><span class="muted small">Изменения сохраняются автоматически</span><button type="button" class="btn" id="closeWishPlanBottom">Готово</button></div>
