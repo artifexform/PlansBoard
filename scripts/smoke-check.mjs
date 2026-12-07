@@ -85,8 +85,8 @@ assert.ok(js.includes('async function renderOperationalKp') && js.includes("valu
 assert.ok(js.includes('function renderOperationalFoci') && js.includes('state.operationalDashboard.foci'), 'Manual focus editor and persistence missing');
 assert.ok(js.includes('renderOperationalFoci();') && js.includes('renderWeekAgenda();'), 'Operational foci and upcoming events must render on overview');
 assert.ok(html.includes('Ближайшие события') && html.includes('Текущие задачи') && !html.toLowerCase().includes('гороскоп'), 'Dashboard labels must be compact and horoscope-free');
-assert.ok(serviceWorker.includes('style.css?v=life-space-ui-stability-v118-20261207') && serviceWorker.includes('app.js?v=life-dashboard-mobile-layout-v101-20261207'), 'Service worker must precache the current versioned assets');
-assert.ok(diagnostic.includes('ОБНОВЛЕНИЕ И ФИНАНСОВОЕ ОКНО ПРОВЕРЕНЫ') && diagnostic.includes("styleVersion='life-space-ui-stability-v118-20261207'") && diagnostic.includes("swVersion='life-space-ui-stability-v118-20261207'") && diagnostic.includes("fetch('./style.css?v='+styleVersion"), 'Diagnostic page must verify the current stylesheet and service worker');
+assert.ok(serviceWorker.includes('style.css?v=pb-clean-v1-20261207') && serviceWorker.includes('app.js?v=pb-clean-v1-20261207'), 'Service worker must precache the current versioned assets');
+assert.ok(diagnostic.includes('ОБНОВЛЕНИЕ И ФИНАНСОВОЕ ОКНО ПРОВЕРЕНЫ') && diagnostic.includes("styleVersion='pb-clean-v1-20261207'") && diagnostic.includes("swVersion='pb-clean-v1-20261207'") && diagnostic.includes("fetch('./style.css?v='+styleVersion"), 'Diagnostic page must verify the current stylesheet and service worker');
 assert.equal(manifest.short_name, 'Навигатор', 'PWA manifest must use the Russian app name');
 const publicSource=(html+js).replace(/Владивосток/g,'');
 assert.ok(!/@milana|159 см/.test(publicSource), 'Public source contains personal profile data');
@@ -97,7 +97,7 @@ assert.ok(js.includes('const TURNING_POINT_QUESTIONS=') && js.includes('Отно
 assert.ok(css.includes('.turning-points-grid{display:grid') && css.includes('.turning-point-question textarea') && html.includes('id="turningPointsNetwork"') && html.includes('id="turningPointsLinkForm"') && js.includes('function renderTurningPointNetwork()'), 'Turning points must render event tiles, reflection fields, and editable links');
 assert.ok(js.includes('state.turningPointSeedVersion!==1') && js.includes('state.turningPointSeedVersion=1'), 'Starter events must migrate once so deleted events do not reappear');
 assert.ok(css.includes('.header-day-context>:nth-child(4){grid-column:4!important;grid-row:1!important}'), 'Mobile daily context cells must be forced into one row');
-assert.ok(serviceWorker.includes('style.css?v=life-space-ui-stability-v118-20261207') && serviceWorker.includes('app.js?v=life-dashboard-mobile-layout-v101-20261207') && serviceWorker.includes('life-os-v1198'), 'Service worker must precache current assets and cache version');
+assert.ok(serviceWorker.includes('style.css?v=pb-clean-v1-20261207') && serviceWorker.includes('app.js?v=pb-clean-v1-20261207') && serviceWorker.includes('life-os-v1202'), 'Service worker must precache current assets and cache version');
 
 assert.ok(html.includes('id="operationalFociList" class="operational-foci-list current-tasks-list"') && html.includes('id="currentTasksCard"') && html.includes('id="currentTasksTitle">Текущие задачи</h3>') && html.includes('class="card operational-foci-card"') && html.includes('id="focusDayTaskList"') && html.includes('id="focusDayAllTasksDialog"') && html.includes('id="focusDayAllTasksOpen"') && html.includes('id="focusDayAllTasksCount"'), 'Focus Day and separate Current tasks card must both exist');
 assert.ok(html.includes('id="smartFocusList"') && html.includes('Общие задачи') && !html.includes('dashboardPriorityQuadrants'), 'Overview must keep one common task popup without a duplicate matrix preview');
