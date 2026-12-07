@@ -1339,7 +1339,7 @@ function renderOperationalFoci(){
  const focusIds=state.operationalDashboard.fociIds;
  while(focusIds.length<foci.length)focusIds.push('of'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8));
  if(focusIds.length>foci.length)focusIds.splice(foci.length);
- host.innerHTML='<div class="focus-day-manual-list">'+foci.map((focus,index)=>'<div class="operational-focus-row current-task-row row-item" data-operational-focus-sort="'+index+'" data-operational-focus-id="'+focusIds[index]+'"><span class="current-task-diamond" aria-hidden="true">◇</span><input type="text" maxlength="160" value="'+esc(focus)+'" data-operational-focus-id="'+focusIds[index]+'" aria-label="Текущая задача '+(index+1)+'" placeholder="Добавить текущую задачу"><button type="button" data-operational-focus-remove-id="'+focusIds[index]+'" aria-label="Удалить задачу" title="Удалить">×</button></div>').join('')+'</div>';
+ host.innerHTML='<div class="focus-day-manual-list">'+foci.map((focus,index)=>'<div class="operational-focus-row row-item" data-operational-focus-sort="'+index+'" data-operational-focus-id="'+focusIds[index]+'"><input type="text" maxlength="160" value="'+esc(focus)+'" data-operational-focus-id="'+focusIds[index]+'" aria-label="Текущая задача '+(index+1)+'" placeholder="Добавить текущую задачу"><button type="button" data-operational-focus-remove-id="'+focusIds[index]+'" aria-label="Удалить задачу" title="Удалить">×</button></div>').join('')+'</div>';
  const summary=document.getElementById('currentTasksCount');if(summary){const count=foci.filter(value=>String(value||'').trim()).length;summary.textContent=count+' '+(count===1?'задача':count<5?'задачи':'задач')}
  initLifeDragSort(host.querySelector('.focus-day-manual-list'),'[data-operational-focus-sort]',row=>row.dataset.operationalFocusSort,order=>{const current=state.operationalDashboard.foci.slice(),ids=state.operationalDashboard.fociIds.slice();state.operationalDashboard.foci=order.map(index=>current[Number(index)]);state.operationalDashboard.fociIds=order.map(index=>ids[Number(index)]);save();renderOperationalFoci()});
  host.querySelectorAll('[data-operational-focus-id]').forEach(input=>input.addEventListener('change',()=>{const id=input.dataset.operationalFocusId,index=state.operationalDashboard.fociIds.indexOf(id);if(index<0)return;state.operationalDashboard.foci[index]=input.value.trim();save();}));
@@ -1881,7 +1881,7 @@ function renderWeekAgenda(){
  const host=document.getElementById('overviewWeekList');if(!host)return;
  const rows=collectTaskHubItems({includeArchived:true}).filter(row=>!row.task?.done&&lifeNavQuadrantForRow(row)==='important-not-urgent');
  if(!rows.length){host.innerHTML='<div class="overview-week-empty">Глобальные цели пока не добавлены.<br><small>Добавляй сюда задачи, которые важны для долгосрочного развития и не требуют срочного выполнения.</small></div>';return}
- host.innerHTML=rows.map(row=>'<article class="overview-week-item global-goal-row row-item" data-global-goal="'+esc(row.taskRef)+'" role="button" tabindex="0" aria-label="Открыть глобальную цель: '+esc(row.title)+'"><span class="global-goal-dot" aria-hidden="true">◇</span><span class="overview-week-title">'+esc(row.title)+'</span></article>').join('');
+ host.innerHTML=rows.map(row=>'<article class="overview-week-item global-goal-row row-item" data-global-goal="'+esc(row.taskRef)+'" role="button" tabindex="0" aria-label="Открыть глобальную цель: '+esc(row.title)+'"><span class="global-goal-dot" aria-hidden="true">◇</span><span class="overview-week-title">'+esc(row.title)+'</span><span class="global-goal-open" aria-hidden="true">↗</span></article>').join('');
  host.querySelectorAll('.global-goal-row').forEach(row=>{
   const open=()=>openTaskByRef(row.dataset.globalGoal);
   row.addEventListener('click',open);
@@ -4094,8 +4094,10 @@ document.getElementById('fileInput').onchange=async e=>{
 };
 if(ensureTaskIds()||vehiclePurchaseMonthFixed)save();
 bindLifeNavigator();
-/* renderAll already initializes every section; avoid repeating expensive full-page renders. */
 renderAll();
+if(ONE_PAGE_MODE){
+ renderTasks();renderEvents();renderArchive();renderProjects();renderRelationships();renderHealth();renderInnerCore();renderGenealogy();drawMap();renderJournal();
+}
 activateMapTab(state.uiSettings?.mapTab||'wheel');
 if(state.lifeNavigator?.city){const cityField=document.getElementById('lifeWeatherCity');if(cityField)cityField.value=state.lifeNavigator.city;if(Number.isFinite(Number(state.lifeNavigator.latitude))&&Number.isFinite(Number(state.lifeNavigator.longitude)))loadLifeWeather();else resolveLifeWeatherCity(state.lifeNavigator.city).then(loadLifeWeather).catch(error=>console.warn('Saved weather city could not be resolved:',error));}if(state.uiSettings?.financePrivacy)document.getElementById("page-finance").classList.add("privacy-on");document.getElementById("toggleFinancePrivacy").textContent=state.uiSettings?.financePrivacy?"Показать суммы":"Скрыть суммы";
 /* About dossier tabs and persistent personal notes */
@@ -4341,8 +4343,6 @@ const LIFE_ACTIVITY_ITEMS=[
  {id:'ai-art',icon:'◈',title:'ИИ-картины',caption:'Визуальное творчество',description:'Создаю изображения с помощью нейросетей, экспериментирую со стилями, образами и визуальными идеями.'},
  {id:'ai-stories',icon:'✎',title:'ИИ-истории',caption:'Сюжеты и миры',description:'Создаю истории, персонажей и вымышленные миры с помощью ИИ, развиваю сюжеты и художественные концепции.'}
 ];
-state.lifeActivityCustomItems=Array.isArray(state.lifeActivityCustomItems)?state.lifeActivityCustomItems:[];
-LIFE_ACTIVITY_ITEMS.push(...state.lifeActivityCustomItems.filter(item=>item&&item.id&&item.title&&!LIFE_ACTIVITY_ITEMS.some(existing=>existing.id===item.id)));
 function activityStorage(id){
  state.lifeActivities ||= {};
  state.lifeActivities[id] ||= {notes:'',links:[]};
@@ -4354,7 +4354,7 @@ function activityStorage(id){
 }
 function renderDashboardActivityList(){
  const host=document.getElementById('dashboardActivityList');if(!host)return;
- host.innerHTML=LIFE_ACTIVITY_ITEMS.map(item=>'<button type="button" class="dashboard-activity-item" data-dashboard-activity="'+item.id+'"><span aria-hidden="true">'+item.icon+'</span><span>'+esc(item.title)+'</span></button>').join('');
+ host.innerHTML=LIFE_ACTIVITY_ITEMS.map(item=>'<button type="button" class="dashboard-activity-item" data-dashboard-activity="'+item.id+'"><span aria-hidden="true">'+item.icon+'</span><span>'+esc(item.title)+'</span><span aria-hidden="true">↗</span></button>').join('');
 }
 document.getElementById('dashboardActivitiesOpen')?.addEventListener('click',openActivityDialog);
 document.getElementById('dashboardActivityList')?.addEventListener('click',event=>{
@@ -4405,36 +4405,11 @@ document.getElementById('headerActivityDialog')?.addEventListener('click',event=
  const dialog=event.currentTarget;
  if(event.target===dialog){dialog.close();return}
  if(event.target.closest('[data-activity-close]')){dialog.close();return}
- if(event.target.closest('#activityAddNewToggle')){
-  if(!document.getElementById('activityCardsView')?.hidden){}else showActivityCards();
-  const form=document.getElementById('activityNewForm');
-  if(form){form.hidden=!form.hidden;if(!form.hidden)document.getElementById('activityNewTitle')?.focus();}
-  return;
- }
  const card=event.target.closest('[data-activity-open]');if(card){openActivityDetail(card.dataset.activityOpen);return}
  if(event.target.closest('#activityBack')){showActivityCards();return}
  const remove=event.target.closest('[data-activity-remove-link]');if(remove&&activeActivityId){
   const data=activityStorage(activeActivityId),index=Number(remove.dataset.activityRemoveLink);
   if(Number.isInteger(index)&&index>=0&&index<data.links.length){data.links.splice(index,1);if(save())renderActivityLinks()}
- }
-});
-document.getElementById('activityNewForm')?.addEventListener('submit',event=>{
- event.preventDefault();
- const title=document.getElementById('activityNewTitle').value.trim();
- const description=document.getElementById('activityNewDescription').value.trim();
- if(!title){document.getElementById('activityNewTitle').focus();return}
- const item={id:'custom-activity-'+Date.now().toString(36),icon:'◇',title,caption:'Моя активность',description};
- state.lifeActivityCustomItems.push(item);
- LIFE_ACTIVITY_ITEMS.push(item);
- if(save()){
-  document.getElementById('activityNewForm').reset();
-  document.getElementById('activityNewForm').hidden=true;
-  renderActivityCards();
-  renderDashboardActivityList();
-  toast('Новая активность добавлена');
- }else{
-  state.lifeActivityCustomItems=state.lifeActivityCustomItems.filter(entry=>entry.id!==item.id);
-  LIFE_ACTIVITY_ITEMS.splice(LIFE_ACTIVITY_ITEMS.findIndex(entry=>entry.id===item.id),1);
  }
 });
 document.getElementById('activitySaveDetails')?.addEventListener('click',()=>{
@@ -4664,17 +4639,13 @@ ensureTurningPointEvents();renderTurningPointCards();
   // Current-task mic: anchor to the row itself, not the input's measured
   // rectangle. Inline positioning now agrees with the CSS and remains centered
   // when the input height or row layout changes.
-  if(field.closest('#operationalFociList .operational-focus-row')){
-   const currentTaskRow=field.closest('#operationalFociList .operational-focus-row');
+  const currentTaskRow=field.closest('#operationalFociList .operational-focus-row');
+  if(currentTaskRow){
    const removeButton=currentTaskRow.querySelector('[data-operational-focus-remove-id]');
    if(button.parentElement!==currentTaskRow)currentTaskRow.insertBefore(button,removeButton||null);
-   if(getComputedStyle(currentTaskRow).position==='static')currentTaskRow.style.position='relative';
-   button.style.position='absolute';
-   button.style.left='auto';
-   button.style.right='28px';
-   button.style.top='50%';
-   button.style.bottom='auto';
-   button.style.transform='translateY(-50%)';
+   button.style.position='static';
+   button.style.left='';button.style.right='';button.style.top='';
+   button.style.bottom='';button.style.transform='none';
    button.style.order='2';
    return;
   }
@@ -4797,88 +4768,4 @@ ensureTurningPointEvents();renderTurningPointCards();
   const atBottom=list.scrollTop+list.clientHeight>=list.scrollHeight-1&&event.deltaY>0;
   if(!atTop&&!atBottom){event.preventDefault();list.scrollTop+=event.deltaY}
  },{passive:false});
-})();
-
-/* ACTION ICON ASSETS · enhance static and dynamically rendered action buttons */
-(()=>{
- const iconFiles={
-  add:'01_add.png',complete:'02_complete.png',delete:'03_delete.png',
-  edit:'04_edit.png',export:'05_export.png',favorite:'06_favorite.png',
-  hide:'07_hide.png',import:'08_import.png',info:'09_info.png',
-  notifications:'10_notifications.png',priority:'11_priority.png',
-  show:'14_show.png',search:'search.png',settings:'settings.png'
- };
- const iconSrc=key=>'images/'+iconFiles[key];
- const rules=[
-  {key:'add',re:/^(?:[＋+➕]\s*)?(?:добавить|создать|новая?\s+(?:задача|цель|запись|событие|категория|проект|заметка)|добавить\s+)/i},
-  {key:'complete',re:/^(?:✓|✔|☑)\s*/},
-  {key:'delete',re:/^(?:🗑️?\s*)?(?:удалить|удаление|delete)(?:\b|$)/i},
-  {key:'edit',re:/^(?:✏️?\s*)?(?:редактировать|изменить|править|edit)(?:\b|$)/i},
-  {key:'export',re:/^(?:📤\s*)?(?:экспорт(?:ировать)?|export)(?:\b|$)/i},
-  {key:'import',re:/^(?:📥\s*)?(?:импорт(?:ировать)?|import)(?:\b|$)/i},
-  {key:'priority',re:/^(?:⭐|🌟)\s*(?:приоритет|важное)?/i},
-  {key:'favorite',re:/^(?:(?:⭐|☆|♡|♥)\s*)?(?:избранное|в избранное)/i},
-  {key:'hide',re:/^(?:🙈|🔒\s*)?(?:×|✕|✖|скрыть|закрыть|свернуть|отмена|назад)(?:\b|$)/i},
-  {key:'show',re:/^(?:👁️?\s*)?(?:показать|открыть|развернуть)(?:\b|$)/i},
-  {key:'info',re:/^(?:ℹ️?\s*)?(?:информация|подробнее|справка)(?:\b|$)/i},
-  {key:'notifications',re:/^(?:🔔\s*)?(?:уведомления|уведомить)(?:\b|$)/i},
-  {key:'search',re:/^(?:🔍|🔎)\s*(?:поиск)?/i},
-  {key:'settings',re:/^(?:⚙️?\s*)?(?:настройки|настроить)(?:\b|$)/i}
- ];
- const iconOnlyNames=/^(?:удалить|удаление|редактировать|изменить|править|экспорт|экспортировать|импорт|импортировать|скрыть|закрыть|свернуть|показать|открыть|развернуть|поиск|настройки|информация|справка|избранное|приоритет)$/i;
- function enhanceButton(button){
-  if(!(button instanceof HTMLButtonElement)||button.dataset.actionIconEnhanced)return;
-  const raw=(button.textContent||'').replace(/\s+/g,' ').trim();
-  if(!raw)return;
-  if(button.querySelector('img.ui-action-icon,img.action-image-icon')){button.dataset.actionIconEnhanced='1';return}
-  let match=null,matchedText='';
-  if(/^[＋+➕]$/.test(raw)){match='add';matchedText=raw}
-  else if(/^[♡♥☆]$/.test(raw)){match='favorite';matchedText=raw}
-  else for(const rule of rules){const found=raw.match(rule.re);if(found){match=rule.key;matchedText=found[0];break}}
-  if(!match)return;
-  button.dataset.actionIconEnhanced='1';
-  const accessible=button.getAttribute('aria-label')||button.title||raw;
-  button.setAttribute('aria-label',accessible);
-  if(!button.title)button.title=accessible;
-  const img=document.createElement('img');
-  img.className='action-image-icon';
-  img.src=iconSrc(match);
-  img.alt='';
-  img.setAttribute('aria-hidden','true');
-  img.draggable=false;
-  if(button.children.length===0){
-   const remainder=raw.slice(matchedText.length).trim();
-   const only=iconOnlyNames.test(raw)||!remainder;
-   const visibleLabel=raw.replace(/^[＋+➕]\s*/,'').replace(/^(?:🗑️?|✏️?|📤|📥|🙈|🔒|👁️?|ℹ️?|🔔|🔍|🔎|⚙️?)\s*/,'').trim();
-   button.textContent='';
-   button.appendChild(img);
-   if(!only){
-    const label=document.createElement('span');
-    label.className='icon-button-label';
-    label.textContent=visibleLabel||remainder;
-    button.appendChild(label);
-   }else{
-    const label=document.createElement('span');
-    label.className='icon-button-label sr-only';
-    label.textContent=accessible;
-    button.appendChild(label);
-    button.classList.add('is-icon-only-action');
-   }
-  }else{
-   button.insertBefore(img,button.firstChild);
-  }
- }
- function scan(root){
-  if(root instanceof HTMLButtonElement)enhanceButton(root);
-  root.querySelectorAll?.('button').forEach(enhanceButton);
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>scan(document),{once:true});
- else scan(document);
- const observer=new MutationObserver(records=>{
-  for(const record of records){
-   if(record.target instanceof HTMLButtonElement)enhanceButton(record.target);
-   for(const node of record.addedNodes)if(node.nodeType===1)scan(node);
-  }
- });
- observer.observe(document.documentElement,{childList:true,subtree:true});
 })();
