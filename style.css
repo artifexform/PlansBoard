@@ -7294,3 +7294,46 @@ input[type="checkbox"]:checked{
   z-index:2!important;
 }
 /* Page and modal background decorations remain enabled; never decorate the inside of a card. */
+
+
+/* TOP NAV RESTORE · keep the full header in the page flow and cards below it */
+.topbar{
+  position:sticky!important;
+  top:0!important;
+  inset-block-start:0!important;
+  margin-top:0!important;
+  transform:none!important;
+  translate:none!important;
+  overflow:visible!important;
+  height:auto!important;
+  min-height:76px!important;
+  box-sizing:border-box!important;
+  z-index:50!important;
+}
+/* Header content may wrap; never crop date, weather, or action buttons. */
+.topbar .header-day-context,
+.topbar .top-actions{
+  overflow:visible!important;
+  min-height:0!important;
+}
+main>.content{
+  margin-top:0!important;
+  padding-top:24px!important;
+  position:relative!important;
+  clear:both!important;
+}
+main>.content>.page{
+  margin-top:0!important;
+  scroll-margin-top:calc(var(--topbar-height,76px) + 16px)!important;
+}
+@media(max-width:720px){
+  .topbar{
+    top:0!important;
+    min-height:0!important;
+    padding-top:12px!important;
+    padding-bottom:12px!important;
+  }
+  main>.content{
+    padding-top:18px!important;
+  }
+}
