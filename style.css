@@ -5085,3 +5085,58 @@ h1,h2,h3,h4,h5,h6,
   font-weight:700!important;
   color:#2C2C2C!important;
 }
+
+/* Task-list microphone: clean outline, centered and anchored inside the row */
+.life-space-voice-mic{
+  position:absolute!important;
+  top:50%!important;
+  right:8px!important;
+  left:auto!important;
+  transform:translateY(-50%)!important;
+  box-sizing:border-box!important;
+  width:18px!important;
+  height:18px!important;
+  min-width:18px!important;
+  min-height:18px!important;
+  max-width:18px!important;
+  max-height:18px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding:0!important;
+  margin:0!important;
+  opacity:.5!important;
+  color:currentColor!important;
+  background:transparent!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  filter:none!important;
+  text-shadow:none!important;
+  border-radius:0!important;
+  animation:none!important;
+}
+.life-space-voice-mic:hover,
+.life-space-voice-mic:focus,
+.life-space-voice-mic:active,
+.life-space-voice-mic.is-listening{
+  background:transparent!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  filter:none!important;
+  text-shadow:none!important;
+  animation:none!important;
+}
+.life-space-voice-mic svg{
+  display:block!important;
+  width:18px!important;
+  height:18px!important;
+  min-width:18px!important;
+  min-height:18px!important;
+  flex:0 0 18px!important;
+  stroke:currentColor!important;
+  fill:none!important;
+  filter:none!important;
+  box-shadow:none!important;
+}
