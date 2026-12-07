@@ -1,12 +1,27 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500;600&display=swap');
+
 :root{
-  --font-serif: 'Inter', sans-serif;
+  --font-serif: 'Cormorant Garamond', serif;
   --font-sans: 'Inter', sans-serif;
+  --color-heading: #4A2C2A;
+  --color-eyebrow: #A08070;
   --color-text: #2C2C2C;
-  --color-muted: #8a7e74;
+  --color-muted: #A08070;
+  --bg: #FAF3EE;
+  --paper: #FFFFFF;
+  --ink: #2C2C2C;
+  --muted: #A08070;
+  --line: #EADFD9;
+  --pink: #D99AA8;
+  --pink2: #FF4D8D;
+  --lav: #B8A4D4;
+  --sage: #A6B99E;
+  --terra: #D99A70;
+  --blue: #8DA4C4;
+  --gold: #C9A961;
+  --shadow: 0 12px 35px #604D4410;
   --size-h1: 32px;
-  --size-h2: 22px;
-  --size-h3: 11px;
+  --size-h2: 28px;
+  --size-eyebrow: 11px;
   --size-body: 14px;
   --size-small: 12px;
   --size-big: 28px;
@@ -14,7 +29,7 @@
   --weight-medium: 500;
   --weight-semibold: 600;
   --line-body: 1.5;
-  --line-heading: 1.5;
+  --line-heading: 1.2;
 }
 :root{--bg:#f8f3ed;--paper:#fffdfa;--ink:#38343b;--muted:#928891;--line:#eadfd9;--pink:#d99aa8;--pink2:#ff4d8d;--lav:#b8a4d4;--sage:#a6b99e;--terra:#d99a70;--blue:#8da4c4;--gold:#c9a961;--shadow:0 12px 35px #604d4410}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);}
@@ -4917,333 +4932,107 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
 #page-overview #dashboardActivityList .dashboard-activity-item{display:grid!important;grid-template-columns:18px minmax(0,1fr) 18px!important;gap:7px!important}
 
 
-/* LIFE SPACE · Unified typography system */
-html,body,body *{
- font-family:var(--font-sans)!important;
- color:var(--color-text)!important;
- font-size:var(--size-body)!important;
- font-weight:var(--weight-normal)!important;
- line-height:var(--line-body)!important;
- letter-spacing:normal;
+/* LIFE SPACE · unified reference typography and palette */
+:root{
+  --font-serif: 'Cormorant Garamond', serif;
+  --font-sans: 'Inter', sans-serif;
+  --color-heading: #4A2C2A;
+  --color-eyebrow: #A08070;
+  --color-text: #2C2C2C;
+  --color-muted: #A08070;
+  --bg: #FAF3EE;
+  --paper: #FFFFFF;
+  --ink: #2C2C2C;
+  --muted: #A08070;
+  --size-h2: 28px;
+  --size-eyebrow: 11px;
+  --size-body: 14px;
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+}
+html,body{
+  background:var(--bg);
+  color:var(--color-text);
+  font-family:var(--font-sans);
+  font-size:var(--size-body);
+  font-weight:var(--weight-normal);
+  line-height:var(--line-body);
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+body *{
+  font-family:var(--font-sans);
+  color:var(--color-text);
+  font-size:var(--size-body);
+  font-weight:var(--weight-normal);
+  line-height:var(--line-body);
 }
 h1,.page-head h1{
- font-family:var(--font-serif)!important;
- font-size:var(--size-h1)!important;
- font-weight:700!important;
- line-height:1.5!important;
- color:var(--color-text)!important;
- letter-spacing:normal!important;
- text-transform:none!important;
+  font-family:var(--font-serif);
+  font-weight:600;
+  color:var(--color-heading);
+  line-height:1.15;
 }
-h2,.card-title h3,.finance-category-title,.page-head h2{
- font-family:var(--font-serif)!important;
- font-size:var(--size-h2)!important;
- font-weight:700!important;
- line-height:1.5!important;
- color:var(--color-text)!important;
- letter-spacing:normal!important;
- text-transform:none!important;
+h2,.card-title h2,.card-title h3,.finance-category-title,.page-head h2,
+.header-dialog-top h2,.section-modal-header h2{
+  font-family:var(--font-serif);
+  font-size:var(--size-h2);
+  font-weight:600;
+  color:var(--color-heading);
+  line-height:var(--line-heading);
+  letter-spacing:normal;
+  text-transform:none;
 }
-h3,.eyebrow,.nav-label,.section-label,.field-label{
- font-family:var(--font-sans)!important;
- font-size:var(--size-h3)!important;
- font-weight:700!important;
- line-height:1.5!important;
- letter-spacing:1.5px!important;
- text-transform:uppercase!important;
- color:var(--color-muted)!important;
-}
-p,li,label,input,textarea,select,button,.btn,a,summary,.list-row,.task-row,.goal-row{
- font-family:var(--font-sans)!important;
- font-size:var(--size-body)!important;
- line-height:var(--line-body)!important;
-}
-small,.small,.muted,.field-help,.hint,.caption,.pill,.badge,.meta,.eyebrow small{
- font-family:var(--font-sans)!important;
- font-size:var(--size-small)!important;
- font-weight:var(--weight-normal)!important;
- line-height:1.5!important;
- color:var(--color-muted)!important;
-}
-.big-number,.kpi-value,.finance-money,.life-map-wheel-score{
- font-family:var(--font-serif)!important;
- font-size:var(--size-big)!important;
- font-weight:700!important;
- line-height:1.5!important;
- color:var(--color-text)!important;
-}
-strong,b,th,.btn.primary,.nav button.active{
- font-weight:700!important;
-}
-em,i:not(.ico):not(.dot):not(.progress>i){
- font-family:var(--font-serif)!important;
- font-style:italic;
-}
-button,.btn,input,textarea,select{
- font-weight:var(--weight-normal)!important;
-}
-input::placeholder,textarea::placeholder{
- font-family:var(--font-sans)!important;
- font-size:var(--size-small)!important;
- font-weight:var(--weight-normal)!important;
- color:var(--color-muted)!important;
- opacity:1;
-}
-.card-title h3{
- letter-spacing:normal!important;
- text-transform:none!important;
-}
-.finance-category-title{font-size:var(--size-h2)!important}
-.finance-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
-.event-submit-field{align-self:end}
-.finance-currency-panel-spacing{margin-top:16px}
-.finance-filter.align-end{align-items:end}
-.finance-savings-history{margin-top:6px}
-.notes-list-spacing{margin-top:15px}
-.wish-input{flex:1;min-width:180px;border:1px solid var(--line);border-radius:10px;padding:10px}
-.wishes-list-spacing{margin-top:12px}
-.about-history-card{margin-top:16px}
-#wishPlanBar{width:0}
-
-
-/* =========================================
-   LIFE SPACE — UNIFIED INTER TYPOGRAPHY
-   ========================================= */
-:root{
-  --font-serif: 'Inter', sans-serif;
-  --font-sans: 'Inter', sans-serif;
-  --color-text: #2C2C2C;
-  --color-muted: #8a7e74;
-  --size-h2: 22px;
-  --size-h3: 11px;
-  --size-body: 14px;
-  --size-small: 12px;
-}
-html, body, body *{
-  font-family: 'Inter', sans-serif !important;
-  font-style: normal !important;
-  color: #2C2C2C;
-}
-body, p, span, li, td, th, input, textarea, select, button,
-label, a, summary, .list-row, .task-row, .goal-row{
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 1.5;
-}
-h2, .card-title h3, .finance-category-title, .page-head h2{
-  font-family: 'Inter', sans-serif !important;
-  font-size: 22px !important;
-  font-weight: 700 !important;
-  line-height: 1.5 !important;
-  color: #2C2C2C !important;
-  letter-spacing: normal !important;
-  text-transform: none !important;
-}
-.eyebrow, .nav-label, .section-label, .field-label, h3{
-  font-family: 'Inter', sans-serif !important;
-  font-size: 11px !important;
-  font-weight: 500 !important;
-  line-height: 1.5 !important;
-  letter-spacing: 1.5px !important;
-  text-transform: uppercase !important;
-  color: #8a7e74 !important;
-}
-small, .small, .muted, .field-help, .hint, .caption, .meta,
-.pill, .badge{
-  font-family: 'Inter', sans-serif !important;
-  font-size: 12px !important;
-  font-weight: 400 !important;
-  line-height: 1.5 !important;
-  color: #8a7e74 !important;
-}
-.big-number, .kpi-value, .finance-money, .life-map-wheel-score,
-#page-finance .finance-kpis, #page-finance table{
-  font-variant-numeric: tabular-nums !important;
-}
-.big-number, .kpi-value, .finance-money, .life-map-wheel-score{
-  font-family: 'Inter', sans-serif !important;
-  font-size: 28px !important;
-  font-weight: 600 !important;
-  line-height: 1.5 !important;
-  color: #2C2C2C !important;
-}
-strong, b, th, .btn.primary, .nav button.active{
-  font-weight: 600 !important;
-}
-em, i:not(.ico):not(.dot):not(.progress > i){
-  font-family: 'Inter', sans-serif !important;
-  font-style: normal !important;
-}
-
-/* LIFE SPACE — headings match the bold Inter wordmark */
-h1,h2,h3,h4,h5,h6,
-.page-head h1,.page-head h2,.page-head h3,
-.card-title,.card-title h3,.section-title,.section-heading,
-.finance-category-title,.dashboard-section-title,
-.modal-title,.panel-title,.block-title{
-  font-family:'Inter',sans-serif!important;
-  font-style:normal!important;
-  font-weight:700!important;
-  color:#2C2C2C!important;
-}
-
-/* Task-list microphone: clean outline, centered and anchored inside the row */
-.life-space-voice-mic{
-  position:absolute!important;
-  top:50%!important;
-  right:18px!important;
-  left:auto!important;
-  transform:translateY(-50%)!important;
-  box-sizing:border-box!important;
-  width:18px!important;
-  height:18px!important;
-  min-width:18px!important;
-  min-height:18px!important;
-  max-width:18px!important;
-  max-height:18px!important;
-  display:flex!important;
-  align-items:center!important;
-  justify-content:center!important;
-  padding:0!important;
-  margin:0!important;
-  opacity:.5!important;
-  color:currentColor!important;
-  background:transparent!important;
-  border:0!important;
-  outline:0!important;
-  box-shadow:none!important;
-  filter:none!important;
-  text-shadow:none!important;
-  border-radius:0!important;
-  animation:none!important;
-}
-.life-space-voice-mic:hover,
-.life-space-voice-mic:focus,
-.life-space-voice-mic:active,
-.life-space-voice-mic.is-listening{
-  background:transparent!important;
-  border:0!important;
-  outline:0!important;
-  box-shadow:none!important;
-  filter:none!important;
-  text-shadow:none!important;
-  animation:none!important;
-}
-.life-space-voice-mic svg{
-  display:block!important;
-  width:18px!important;
-  height:18px!important;
-  min-width:18px!important;
-  min-height:18px!important;
-  flex:0 0 18px!important;
-  stroke:currentColor!important;
-  fill:none!important;
-  filter:none!important;
-  box-shadow:none!important;
-}
-
-/* Reserve room for the mic placed beside the row's clear/delete control */
-.life-space-voice-field{padding-right:42px!important}
-
-/* LIFE SPACE — typography from the requested reference */
-:root{
-  --font-heading:'Cormorant Garamond',serif;
-  --font-body:'Inter',sans-serif;
-  --color-text:#2C2C2C;
-  --color-muted:#8a7e74;
-  --size-h2:28px;
-  --size-eyebrow:11px;
-  --size-body:14px;
-  --weight-heading:600;
-  --weight-eyebrow:500;
-  --weight-body:400;
-  --weight-finance:600;
-  --letter-spacing-eyebrow:1.5px;
-  --line-height-body:1.5;
-}
-h2,
-.page-head h2,
-.card-title h3,
-.finance-category-title,
-.section-title,
-.section-heading,
-.dashboard-section-title,
-.modal-title,
-.panel-title,
-.block-title{
-  font-family:var(--font-heading)!important;
-  font-size:var(--size-h2)!important;
-  font-weight:var(--weight-heading)!important;
-  line-height:var(--line-height-body)!important;
-  color:var(--color-text)!important;
-  font-style:normal!important;
-  letter-spacing:normal!important;
-  text-transform:none!important;
-}
-.eyebrow,
-.nav-label,
-.section-label,
-.field-label,
 h3{
-  font-family:var(--font-body)!important;
-  font-size:var(--size-eyebrow)!important;
-  font-weight:var(--weight-eyebrow)!important;
-  line-height:var(--line-height-body)!important;
-  letter-spacing:var(--letter-spacing-eyebrow)!important;
-  text-transform:uppercase!important;
-  color:var(--color-muted)!important;
+  font-family:var(--font-serif);
+  font-size:22px;
+  font-weight:600;
+  color:var(--color-heading);
+  line-height:1.2;
+  letter-spacing:normal;
+  text-transform:none;
 }
-body,
-body p,body span,body li,body td,body th,
-body label,body input,body textarea,body select,
-body button,body .btn,body a,body summary,
-body .list-row,body .task-row,body .goal-row{
-  font-family:var(--font-body)!important;
-  font-size:var(--size-body)!important;
-  font-weight:var(--weight-body)!important;
-  line-height:var(--line-height-body)!important;
+.eyebrow,.nav-label,.section-label,.field-label{
+  font-family:var(--font-sans);
+  font-size:var(--size-eyebrow);
+  font-weight:var(--weight-medium);
+  color:var(--color-eyebrow);
+  line-height:1.4;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+}
+p,li,label,input,textarea,select,button,.btn,a,summary,
+.list-row,.task-row,.goal-row{
+  font-family:var(--font-sans);
+  font-size:var(--size-body);
+  line-height:var(--line-body);
+}
+small,.small,.muted,.field-help,.hint,.caption,.pill,.badge,.meta{
+  font-family:var(--font-sans);
+  font-size:var(--size-small);
+  font-weight:var(--weight-normal);
+  color:var(--color-muted);
+  line-height:1.5;
+}
+.big-number,.kpi-value,.finance-money,.life-map-wheel-score,
+#page-finance .finance-kpis .big-number,
+#page-finance .finance-savings-pot .big-number,
+.finance-source-history td,.finance-source-total td,
+.finance-source-value,.finance-year-balance b,
+.finance-dropdown-current,.finance-savings-total-details>summary strong{
+  font-family:var(--font-sans);
+  font-weight:var(--weight-semibold);
+  font-variant-numeric:tabular-nums;
   color:var(--color-text);
 }
-.big-number,
-.kpi-value,
-.finance-money,
-.life-map-wheel-score,
-#page-finance .finance-kpis,
-#page-finance table{
-  font-family:var(--font-body)!important;
-  font-weight:var(--weight-finance)!important;
-  font-variant-numeric:tabular-nums!important;
-  color:var(--color-text)!important;
+.card,.finance-card,.module-tile{
+  background:var(--paper);
 }
-
-/* FIX: Current tasks — uniform row and microphone alignment */
-#page-overview.page.active #operationalFociList .focus-day-manual-list > .operational-focus-row{
-  position:relative!important;box-sizing:border-box!important;
-  height:38px!important;min-height:38px!important;max-height:38px!important;
-  align-items:center!important;overflow:hidden!important;
-}
-#page-overview.page.active #operationalFociList .focus-day-manual-list > .operational-focus-row > input.life-space-voice-field{
-  box-sizing:border-box!important;height:30px!important;min-height:30px!important;max-height:30px!important;padding-right:42px!important;
-}
-/* Mic inside the input, left of the remove button */
-#page-overview.page.active #operationalFociList .operational-focus-row > .life-space-voice-mic,
-#page-overview.page.active .current-tasks-list .operational-focus-row > .life-space-voice-mic,
-.life-space-voice-mic{
-  position:absolute!important;top:50%!important;right:40px!important;left:auto!important;
-  transform:translateY(-50%)!important;box-sizing:border-box!important;
-  width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;max-width:18px!important;max-height:18px!important;
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  padding:0!important;margin:0!important;opacity:.5!important;
-  background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;
-  filter:none!important;text-shadow:none!important;border-radius:0!important;animation:none!important;
-}
-#page-overview.page.active .life-space-voice-mic svg,.life-space-voice-mic svg{
-  display:block!important;width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;
-  flex:0 0 18px!important;stroke:currentColor!important;fill:none!important;filter:none!important;box-shadow:none!important;
-}
-#page-overview.page.active .life-space-voice-mic:hover,
-#page-overview.page.active .life-space-voice-mic:focus,
-#page-overview.page.active .life-space-voice-mic:active,
-#page-overview.page.active .life-space-voice-mic.is-listening{
-  background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;filter:none!important;animation:none!important;
+input::placeholder,textarea::placeholder{
+  font-family:var(--font-sans);
+  font-size:var(--size-small);
+  font-weight:var(--weight-normal);
+  color:var(--color-muted);
+  opacity:1;
 }
