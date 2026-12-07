@@ -6632,3 +6632,241 @@ html,body{
 #page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>.card-title{
   margin-bottom:8px!important;
 }
+
+
+/* DASHBOARD · make every overview card header match Global Goals */
+#page-overview.page.active>.operational-foci-card>.card-title,
+#page-overview.page.active>.current-tasks-card>.card-title,
+#page-overview.page.active>.dashboard-shopping-summary>.card-title,
+#page-overview.page.active>.overview-week-card>.card-title,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-finance-summary>.card-title,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events>.card-title,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>.card-title{
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:8px!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:36px!important;
+  margin:0 0 8px!important;
+  padding:0!important;
+}
+#page-overview.page.active>.operational-foci-card>.card-title>div:first-child,
+#page-overview.page.active>.current-tasks-card>.card-title>div:first-child,
+#page-overview.page.active>.dashboard-shopping-summary>.card-title>.shopping-list-title-copy,
+#page-overview.page.active>.overview-week-card>.card-title>div:first-child,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-finance-summary>.card-title>div:first-child,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events>.card-title>div:first-child,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>.card-title>div:first-child{
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:center!important;
+  min-width:0!important;
+  max-width:100%!important;
+  margin:0!important;
+  padding:0!important;
+  gap:0!important;
+}
+#page-overview.page.active>.operational-foci-card>.card-title .eyebrow,
+#page-overview.page.active>.current-tasks-card>.card-title .eyebrow,
+#page-overview.page.active>.dashboard-shopping-summary>.card-title .eyebrow,
+#page-overview.page.active>.overview-week-card>.card-title .eyebrow,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-finance-summary>.card-title .eyebrow,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events>.card-title .eyebrow,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>.card-title .eyebrow{
+  display:block!important;
+  margin:0 0 1px!important;
+  padding:0!important;
+  font-size:10px!important;
+  line-height:1!important;
+  opacity:.3!important;
+}
+#page-overview.page.active>.operational-foci-card>.card-title h3,
+#page-overview.page.active>.current-tasks-card>.card-title h3,
+#page-overview.page.active>.dashboard-shopping-summary>.card-title h3,
+#page-overview.page.active>.overview-week-card>.card-title h3,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-finance-summary>.card-title h3,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events>.card-title h3,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>.card-title h3{
+  display:block!important;
+  flex:0 1 auto!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+  font-family:var(--font-serif)!important;
+  font-size:var(--size-h2)!important;
+  font-weight:600!important;
+  line-height:1!important;
+  letter-spacing:-.025em!important;
+  white-space:nowrap!important;
+  word-break:normal!important;
+  overflow-wrap:normal!important;
+  overflow:visible!important;
+  text-overflow:clip!important;
+}
+#page-overview.page.active>.operational-foci-card .operational-focus-heading-actions,
+#page-overview.page.active>.current-tasks-card .current-tasks-heading-actions,
+#page-overview.page.active>.dashboard-shopping-summary .shopping-list-heading-actions{
+  display:flex!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  gap:4px!important;
+  min-width:max-content!important;
+  margin:0!important;
+  padding:0!important;
+}
+#page-overview.page.active>.operational-foci-card .operational-focus-heading-actions .section-add-btn,
+#page-overview.page.active>.current-tasks-card .current-tasks-heading-actions .section-add-btn,
+#page-overview.page.active>.overview-week-card>.card-title>.section-add-btn,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-finance-summary>.card-title>.btn,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events>.card-title>.btn,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>.card-title>.btn{
+  display:inline-flex!important;
+  flex:0 0 18px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  align-self:center!important;
+  width:18px!important;
+  min-width:18px!important;
+  max-width:18px!important;
+  height:20px!important;
+  min-height:20px!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:inherit!important;
+  font-size:0!important;
+  line-height:1!important;
+  text-shadow:none!important;
+  transform:none!important;
+}
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-finance-summary>.card-title>.btn::after,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events>.card-title>.btn::after,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>.card-title>.btn::after{
+  content:"↗";
+  display:block;
+  font-size:17px!important;
+  font-weight:300!important;
+  line-height:1!important;
+  opacity:.72;
+}
+#page-overview.page.active>.current-tasks-card .current-tasks-heading-actions #currentTasksCount{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex:0 0 auto!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  font-size:9px!important;
+  line-height:1!important;
+  white-space:nowrap!important;
+}
+#page-overview.page.active>.dashboard-shopping-summary .shopping-list-copy-btn{
+  display:none!important;
+}
+#page-overview.page.active>.dashboard-shopping-summary .shopping-list-heading-actions{
+  margin-left:auto!important;
+}
+#page-overview.page.active>.dashboard-shopping-summary .shopping-list-form{
+  display:grid!important;
+  grid-template-columns:0 minmax(0,0) 18px!important;
+  align-items:center!important;
+  justify-content:end!important;
+  gap:0!important;
+  width:18px!important;
+  min-width:18px!important;
+  min-height:20px!important;
+  margin:0!important;
+  padding:0!important;
+}
+#page-overview.page.active>.dashboard-shopping-summary .shopping-list-form.is-collapsed input{
+  display:none!important;
+}
+#page-overview.page.active>.dashboard-shopping-summary .shopping-list-form button[type="submit"]{
+  display:grid!important;
+  grid-column:3!important;
+  place-items:center!important;
+  width:18px!important;
+  min-width:18px!important;
+  height:20px!important;
+  min-height:20px!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  font-size:17px!important;
+  font-weight:300!important;
+  line-height:1!important;
+}
+#page-overview.page.active>.dashboard-shopping-summary .shopping-list-form.is-editing{
+  grid-template-columns:minmax(0,1fr) minmax(70px,86px) 18px!important;
+  width:min(100%,250px)!important;
+  min-width:0!important;
+  gap:5px!important;
+}
+#page-overview.page.active>.dashboard-shopping-summary .shopping-list-form.is-editing input{
+  display:block!important;
+  min-width:0!important;
+}
+#page-overview.page.active>.dashboard-shopping-summary .shopping-list-form.is-editing button[type="submit"]{
+  width:18px!important;
+  min-width:18px!important;
+  height:20px!important;
+  min-height:20px!important;
+}
+#page-overview.page.active>.dashboard-shopping-summary #shoppingListSummary,
+#page-overview.page.active>.operational-foci-card>.operational-focus-caption,
+#page-overview.page.active>.dashboard-shopping-summary>.shopping-list-note{
+  display:none!important;
+}
+#page-overview.page.active>.dashboard-shopping-summary>.shopping-list-form{
+  margin:0!important;
+}
+#page-overview.page.active>.dashboard-shopping-summary>.shopping-list-items{
+  margin-top:0!important;
+}
+#page-overview.page.active>.operational-foci-card>.card-title,
+#page-overview.page.active>.current-tasks-card>.card-title,
+#page-overview.page.active>.dashboard-shopping-summary>.card-title,
+#page-overview.page.active>.overview-week-card>.card-title,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-finance-summary>.card-title,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events>.card-title,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>.card-title{
+  margin-bottom:8px!important;
+}
+#page-overview.page.active .global-goals-list,
+#page-overview.page.active .shopping-list-items,
+#page-overview.page.active .focus-day-task-list,
+#page-overview.page.active .current-tasks-list,
+#page-overview.page.active .dashboard-activity-list,
+#page-overview.page.active .dashboard-today-events-list{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:4px!important;
+  row-gap:4px!important;
+}
+#page-overview.page.active .global-goals-list .global-goal-row,
+#page-overview.page.active .shopping-list-items .shopping-list-row,
+#page-overview.page.active .dashboard-activity-list .dashboard-activity-item,
+#page-overview.page.active .dashboard-today-events-list .dashboard-today-event{
+  box-sizing:border-box!important;
+  height:36px!important;
+  min-height:36px!important;
+  max-height:36px!important;
+  margin:0!important;
+}
