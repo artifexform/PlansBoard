@@ -4771,3 +4771,13 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
  grid-template-columns:minmax(0,1fr) auto 18px!important;
  gap:5px!important;
 }
+
+/* The compact activity buttons use the same Global Goals row height too. */
+#page-overview.page.active .dashboard-activity-list{
+ display:flex!important;flex-direction:column!important;gap:6px!important;row-gap:6px!important;
+}
+#page-overview.page.active .dashboard-activity-list>.dashboard-activity-item{
+ box-sizing:border-box!important;display:grid!important;grid-template-columns:18px minmax(0,1fr) 18px!important;
+ flex:0 0 29px!important;width:100%!important;height:29px!important;min-height:29px!important;max-height:29px!important;
+ margin:0!important;padding:2px 6px!important;gap:7px!important;align-items:center!important;overflow:hidden!important;
+}
