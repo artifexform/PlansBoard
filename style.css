@@ -5090,7 +5090,7 @@ h1,h2,h3,h4,h5,h6,
 .life-space-voice-mic{
   position:absolute!important;
   top:50%!important;
-  right:8px!important;
+  right:30px!important;
   left:auto!important;
   transform:translateY(-50%)!important;
   box-sizing:border-box!important;
@@ -5140,3 +5140,6 @@ h1,h2,h3,h4,h5,h6,
   filter:none!important;
   box-shadow:none!important;
 }
+
+/* Reserve room for the mic placed beside the row's clear/delete control */
+.life-space-voice-field{padding-right:54px!important}
