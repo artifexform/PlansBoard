@@ -29,7 +29,7 @@
   --weight-medium: 500;
   --weight-semibold: 600;
   --line-body: 1.5;
-  --line-heading: 1.2;
+  --line-heading: 1.5;
 }
 :root{--bg:#f8f3ed;--paper:#fffdfa;--ink:#38343b;--muted:#928891;--line:#eadfd9;--pink:#d99aa8;--pink2:#ff4d8d;--lav:#b8a4d4;--sage:#a6b99e;--terra:#d99a70;--blue:#8da4c4;--gold:#c9a961;--shadow:0 12px 35px #604d4410}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);}
@@ -4977,12 +4977,12 @@ h1,.page-head h1{
 h2,.card-title h2,.card-title h3,.finance-category-title,.page-head h2,
 .header-dialog-top h2,.section-modal-header h2{
   font-family:var(--font-serif);
-  font-size:var(--size-h2);
-  font-weight:600;
-  color:var(--color-heading);
-  line-height:var(--line-heading);
-  letter-spacing:normal;
-  text-transform:none;
+  font-size:var(--size-h2)!important;
+  font-weight:var(--weight-semibold)!important;
+  color:var(--color-heading)!important;
+  line-height:var(--line-heading)!important;
+  letter-spacing:normal!important;
+  text-transform:none!important;
 }
 h3{
   font-family:var(--font-serif);
@@ -4995,12 +4995,12 @@ h3{
 }
 .eyebrow,.nav-label,.section-label,.field-label{
   font-family:var(--font-sans);
-  font-size:var(--size-eyebrow);
-  font-weight:var(--weight-medium);
-  color:var(--color-eyebrow);
-  line-height:1.4;
-  letter-spacing:1.5px;
-  text-transform:uppercase;
+  font-size:var(--size-eyebrow)!important;
+  font-weight:var(--weight-medium)!important;
+  color:var(--color-eyebrow)!important;
+  line-height:1.4!important;
+  letter-spacing:1.5px!important;
+  text-transform:uppercase!important;
 }
 p,li,label,input,textarea,select,button,.btn,a,summary,
 .list-row,.task-row,.goal-row{
