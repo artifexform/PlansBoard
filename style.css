@@ -5703,3 +5703,49 @@ html,body{
 #page-overview.page.active>.dashboard-shopping-summary .shopping-list-copy-btn{
  flex:0 0 34px!important;align-self:flex-start!important;margin:0!important;
 }
+
+
+/* FOCUS DAY · understated caption and secondary all-tasks link */
+#page-overview.page.active>.operational-foci-card>.operational-focus-caption{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:2px 0 0!important;
+  padding:0!important;
+  overflow:hidden!important;
+  white-space:nowrap!important;
+  text-overflow:ellipsis!important;
+  font-size:11px!important;
+  line-height:1.25!important;
+  font-weight:400!important;
+  opacity:.3!important;
+}
+#page-overview.page.active>.operational-foci-card>.operational-focus-caption .focus-day-drag-hint{
+  white-space:nowrap!important;
+}
+#page-overview.page.active>.operational-foci-card>.focus-day-all-tasks-open{
+  flex:0 0 auto!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:3px 0 0!important;
+  padding:3px 2px!important;
+  gap:5px!important;
+  font-size:10px!important;
+  line-height:1.25!important;
+  font-weight:400!important;
+  opacity:.3!important;
+  border-top:0!important;
+  background:transparent!important;
+  text-align:left!important;
+  transition:opacity .18s ease!important;
+}
+#page-overview.page.active>.operational-foci-card>.focus-day-all-tasks-open,
+#page-overview.page.active>.operational-foci-card>.focus-day-all-tasks-open *{
+  font-size:10px!important;
+  line-height:1.25!important;
+  font-weight:400!important;
+}
+#page-overview.page.active>.operational-foci-card>.focus-day-all-tasks-open:hover,
+#page-overview.page.active>.operational-foci-card>.focus-day-all-tasks-open:focus-visible{
+  opacity:.45!important;
+}
