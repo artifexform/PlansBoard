@@ -4833,9 +4833,9 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
  flex:1 1 auto!important;
  min-width:0!important;
  width:100%!important;
- height:22px!important;
- min-height:22px!important;
- max-height:22px!important;
+ height:35px!important;
+ min-height:35px!important;
+ max-height:35px!important;
  margin:0!important;
  padding:2px 30px 2px 8px!important;
 }
