@@ -7338,9 +7338,56 @@ main>.content>.page{
   }
 }
 
-/* Dashboard compatibility wrapper: preserve the task card as a direct grid item. */
-.operational-foci-card{display:contents!important}
-
-.dashboard-shopping-summary{display:contents!important}
-
-.overview-week-card{display:contents!important}
+/* Dashboard cards are real grid items; inner compact cards fill their wrappers.
+   Do not use display:contents here: it breaks grid placement and lets cards overlap. */
+#page-overview>.operational-foci-card,
+#page-overview>.dashboard-shopping-summary,
+#page-overview>.overview-week-card{
+  display:flex!important;
+  flex-direction:column!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  position:relative!important;
+  align-self:stretch!important;
+}
+#page-overview>.operational-foci-card>.current-tasks-card,
+#page-overview>.dashboard-shopping-summary>.dashboard-shopping-summary-inner,
+#page-overview>.overview-week-card>.global-goals-card-inner{
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  flex:1 1 auto!important;
+  position:relative!important;
+}
+#page-overview>.dashboard-shopping-summary{
+  height:400px!important;
+  min-height:300px!important;
+  max-height:400px!important;
+  overflow:hidden!important;
+}
+#page-overview>.dashboard-shopping-summary>.dashboard-shopping-summary-inner{
+  display:flex!important;
+  flex-direction:column!important;
+  overflow:hidden!important;
+}
+#page-overview>.dashboard-shopping-summary .compact-card-body{
+  min-height:0!important;
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-direction:column!important;
+}
+#page-overview>.dashboard-shopping-summary .shopping-list-items{
+  min-height:0!important;
+  flex:1 1 auto!important;
+  overflow-y:auto!important;
+}
+@media(max-width:720px){
+  #page-overview>.dashboard-shopping-summary{
+    height:320px!important;
+    min-height:320px!important;
+    max-height:320px!important;
+  }
+}
