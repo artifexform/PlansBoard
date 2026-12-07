@@ -1428,7 +1428,9 @@ function renderSmartFocus(){
  }).join('<span class="smart-event-separator"> · </span>'):'Событий на сегодня нет';
  const todayDate=localISODate(today),horizonDate=localISODate(new Date(today.getTime()+7*86400000));
  const priorityRank={urgent:0,important:1,normal:2},reasonRank={overdue:0,today:1,urgent:2,pinned:3,soon:4,project:5,important:6};
- const allRows=collectTaskHubItems({includeArchived:true});
+ // Focus Day is an operational view: exclude archived goals and completed/on-hold projects.
+ // Archived records remain stored and accessible in their own sections; this only filters the dashboard.
+ const allRows=collectTaskHubItems({includeArchived:false});
  // A Global Goal belongs only to its own dashboard block. Do not duplicate it in Focus Day's task/quadrant lists.
  const items=allRows.filter(row=>!row.task.done&&!(['branch','subtask'].includes(row.source)&&lifeNavQuadrantForRow(row)==='important-not-urgent')).map(row=>{
   const due=String(row.dueDate||'').slice(0,10),pinned=row.source==='project'?!!row.project?.nextStepPinned:!!row.task.isPinned;
