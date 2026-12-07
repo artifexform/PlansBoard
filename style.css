@@ -5479,3 +5479,26 @@ html,body{
  .topbar .top-actions{gap:4px!important}
  .topbar .top-actions>.btn{padding-left:7px!important;padding-right:7px!important;font-size:11px!important}
 }
+
+
+/* DASHBOARD CARD HEADINGS · keep each title on a single line */
+#page-overview.page.active .card-title h2,
+#page-overview.page.active .card-title h3,
+#page-overview.page.active .compact-focus .smart-focus-heading h2{
+  display:block!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  overflow-wrap:normal!important;
+  word-break:keep-all!important;
+  min-width:0!important;
+  max-width:100%!important;
+}
+#page-overview.page.active .card-title>div:first-child{
+  flex:1 1 0!important;
+  min-width:0!important;
+  max-width:100%!important;
+}
+#page-overview.page.active .card-title{
+  min-width:0!important;
+}
