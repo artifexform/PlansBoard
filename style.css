@@ -6074,3 +6074,84 @@ html,body{
   opacity:.3!important;
   text-transform:uppercase!important;
 }
+
+
+/* DASHBOARD FIX · consistent top captions; keep large titles fully readable */
+#page-overview.page.active>.operational-foci-card,
+#page-overview.page.active>.current-tasks-card,
+#page-overview.page.active>.dashboard-shopping-summary,
+#page-overview.page.active>.overview-week-card,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-finance-summary,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary{
+  padding-top:10px!important;
+}
+#page-overview.page.active>.operational-foci-card>.card-title,
+#page-overview.page.active>.current-tasks-card>.card-title,
+#page-overview.page.active>.dashboard-shopping-summary>.card-title,
+#page-overview.page.active>.overview-week-card>.card-title,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-finance-summary>.card-title,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events>.card-title,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>.card-title{
+  display:flex!important;
+  flex-wrap:wrap!important;
+  align-items:flex-start!important;
+  justify-content:flex-start!important;
+  row-gap:5px!important;
+  column-gap:8px!important;
+  margin:0 0 10px!important;
+  padding:0!important;
+}
+#page-overview.page.active>.operational-foci-card>.card-title>div:first-child,
+#page-overview.page.active>.current-tasks-card>.card-title>div:first-child,
+#page-overview.page.active>.dashboard-shopping-summary>.card-title>div:first-child,
+#page-overview.page.active>.overview-week-card>.card-title>div:first-child,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-finance-summary>.card-title>div:first-child,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events>.card-title>div:first-child,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>.card-title>div:first-child,
+#page-overview.page.active>.dashboard-shopping-summary .shopping-list-title-copy{
+  flex:1 0 100%!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+  gap:2px!important;
+}
+#page-overview.page.active>.operational-foci-card>.card-title h3,
+#page-overview.page.active>.current-tasks-card>.card-title h3,
+#page-overview.page.active>.dashboard-shopping-summary>.card-title h3,
+#page-overview.page.active>.overview-week-card>.card-title h3,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-finance-summary>.card-title h3,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events>.card-title h3,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>.card-title h3{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  overflow:visible!important;
+  text-overflow:clip!important;
+  white-space:nowrap!important;
+  font-size:var(--size-h2)!important;
+  line-height:var(--line-heading)!important;
+}
+#page-overview.page.active>.operational-foci-card .operational-focus-heading-actions,
+#page-overview.page.active>.current-tasks-card .current-tasks-heading-actions,
+#page-overview.page.active>.dashboard-shopping-summary .shopping-list-heading-actions,
+#page-overview.page.active>.overview-week-card>.card-title>.section-add-btn,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-finance-summary>.card-title>.btn,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events>.card-title>.btn,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>.card-title>.btn{
+  flex:0 0 auto!important;
+  align-self:flex-end!important;
+  margin:0 0 0 auto!important;
+}
+#page-overview.page.active .card-title .eyebrow{
+  display:block!important;
+  margin:0!important;
+  padding:0!important;
+  font-size:10px!important;
+  line-height:1.1!important;
+  font-weight:400!important;
+  letter-spacing:.08em!important;
+  opacity:.3!important;
+  text-transform:uppercase!important;
+}
