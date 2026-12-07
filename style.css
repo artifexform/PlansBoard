@@ -1,6 +1,6 @@
 :root{
-  --font-serif: 'PT Serif', serif;
-  --font-sans: 'PT Sans', sans-serif;
+  --font-serif: 'Cormorant Garamond', serif;
+  --font-sans: 'Inter', sans-serif;
   --color-text: #2C2C2C;
   --color-muted: #8a7e74;
   --size-h1: 32px;
@@ -15,7 +15,6 @@
   --line-body: 1.5;
   --line-heading: 1.5;
 }
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap');
 :root{--bg:#f8f3ed;--paper:#fffdfa;--ink:#38343b;--muted:#928891;--line:#eadfd9;--pink:#d99aa8;--pink2:#ff4d8d;--lav:#b8a4d4;--sage:#a6b99e;--terra:#d99a70;--blue:#8da4c4;--gold:#c9a961;--shadow:0 12px 35px #604d4410}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);}
 button,input,textarea,select{}button{cursor:pointer}
