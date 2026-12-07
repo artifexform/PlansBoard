@@ -6,7 +6,7 @@ const js = fs.readFileSync('app.js', 'utf8');
 const css = fs.readFileSync('style.css', 'utf8');
 const serviceWorker = fs.readFileSync('sw.js', 'utf8');
 const diagnostic = fs.readFileSync('diagnostic.html', 'utf8');
-assert.ok(html.includes('fonts.googleapis.com/css2?family=PT+Sans') && html.includes('PT+Serif') && !/\sstyle\s*=/.test(html), 'Google Fonts must load Cormorant Garamond and Inter, and HTML must contain no inline style attributes');
+assert.ok(html.includes('fonts.googleapis.com/css2?family=Cormorant+Garamond') && html.includes('family=Inter') && !/\sstyle\s*=/.test(html), 'Google Fonts must load Cormorant Garamond and Inter, and HTML must contain no inline style attributes');
 assert.ok(css.startsWith(':root{') && css.includes('--font-serif: \'Cormorant Garamond\', serif;') && css.includes('--font-sans: \'Inter\', sans-serif;') && css.includes('--color-text: #2C2C2C;') && css.includes('--color-muted: #8a7e74;') && css.includes('--size-h1: 32px;') && css.includes('--size-h2: 22px;') && css.includes('--size-h3: 11px;') && css.includes('--size-body: 14px;') && css.includes('--size-small: 12px;') && css.includes('--size-big: 28px;'), 'Typography variables must be at the beginning of style.css and match the requested design system');
 const manifest = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
 const browserTest = fs.readFileSync('tests/browser-smoke.mjs', 'utf8');
@@ -43,7 +43,7 @@ for (const token of ['function renderMindMap()', 'function renderTasks()', 'func
 }
 assert.ok(css.includes('.life-map-layout{') && css.includes('.life-map-wheel-wrap{') && css.includes('.life-area-goal-tasks{'), 'Life map and goal styles missing');
 assert.ok(css.includes('LIFE MAP — compact layout') && css.includes('.life-area-goal-tasks{max-height:190px;overflow-y:auto'), 'Compact goal-list overrides must be present');
-assert.ok(css.includes('--font-serif: \'Playfair Display\', serif;') && css.includes('--font-sans: \'Manrope\', sans-serif;') && css.includes('--size-body: 14px;') && css.includes('--size-h2: 22px;') && css.includes('LIFE SPACE · Unified typography system'), 'The shared typography tokens and global hierarchy must be present');
+assert.ok(css.includes('--font-serif: \'Cormorant Garamond\', serif;') && css.includes('--font-sans: \'Inter\', sans-serif;') && css.includes('--size-body: 14px;') && css.includes('--size-h2: 22px;') && css.includes('LIFE SPACE · Unified typography system'), 'The shared typography tokens and global hierarchy must be present');
 assert.ok(html.includes('id="globalGoalsAddTask"') && js.includes("const origin=button.id==='globalGoalsAddTask'?'globalGoals':'focusDay'") && js.includes("priority:fromFocusDay?'urgent':fromGlobalGoals?'important':'normal'") && js.includes("navigatorQuadrant:fromFocusDay?'important-urgent':fromGlobalGoals?'important-not-urgent':''") && js.includes("else if(m.origin==='globalGoals'){renderWeekAgenda();renderTasks();renderLifeNavigator();renderLifeNavigatorSummary()}"), 'Global goals plus must create and immediately show an important/not-urgent task');
 assert.ok(html.includes('id="currentTasksCard"') && html.includes('id="currentTasksTitle">Текущие задачи</h3>') && html.includes('id="operationalFociList"'), 'Manual focus entries must live in a separate Current tasks card');
 assert.ok(!html.includes('personal-focus-caption') && !html.includes('Личные фокусы'), 'Personal focus editor must no longer appear inside Focus day');
