@@ -4814,9 +4814,9 @@ ensureTurningPointEvents();renderTurningPointCards();
   {key:'edit',re:/^(?:✏️?\s*)?(?:редактировать|изменить|править|edit)(?:\b|$)/i},
   {key:'export',re:/^(?:📤\s*)?(?:экспорт(?:ировать)?|export)(?:\b|$)/i},
   {key:'import',re:/^(?:📥\s*)?(?:импорт(?:ировать)?|import)(?:\b|$)/i},
-  {key:'favorite',re:/^(?:⭐|☆|♡|♥)\s*(?:избранное|в избранное)?/i},
   {key:'priority',re:/^(?:⭐|🌟)\s*(?:приоритет|важное)?/i},
-  {key:'hide',re:/^(?:🙈|🔒\s*)?(?:скрыть|закрыть|свернуть|отмена|назад)(?:\b|$)/i},
+  {key:'favorite',re:/^(?:(?:⭐|☆|♡|♥)\s*)?(?:избранное|в избранное)/i},
+  {key:'hide',re:/^(?:🙈|🔒\s*)?(?:×|✕|✖|скрыть|закрыть|свернуть|отмена|назад)(?:\b|$)/i},
   {key:'show',re:/^(?:👁️?\s*)?(?:показать|открыть|развернуть)(?:\b|$)/i},
   {key:'info',re:/^(?:ℹ️?\s*)?(?:информация|подробнее|справка)(?:\b|$)/i},
   {key:'notifications',re:/^(?:🔔\s*)?(?:уведомления|уведомить)(?:\b|$)/i},
@@ -4844,12 +4844,13 @@ ensureTurningPointEvents();renderTurningPointCards();
   if(button.children.length===0){
    const remainder=raw.slice(matchedText.length).trim();
    const only=iconOnlyNames.test(raw)||!remainder;
+   const visibleLabel=raw.replace(/^[＋+➕]\s*/,'').replace(/^(?:🗑️?|✏️?|📤|📥|🙈|🔒|👁️?|ℹ️?|🔔|🔍|🔎|⚙️?)\s*/,'').trim();
    button.textContent='';
    button.appendChild(img);
    if(!only){
     const label=document.createElement('span');
     label.className='icon-button-label';
-    label.textContent=remainder;
+    label.textContent=visibleLabel||remainder;
     button.appendChild(label);
    }else{
     const label=document.createElement('span');
