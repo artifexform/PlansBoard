@@ -179,7 +179,7 @@ main { margin-left: 0 !important; padding: 20px !important; width: 100% !importa
       <div class="compact-card-body"><div id="operationalFociList" class="operational-foci-list current-tasks-list"></div></div>
     </article></div>
 
-    <article class="card dashboard-shopping-summary compact-card">
+    <div class="card dashboard-shopping-summary"><article class="compact-card dashboard-shopping-summary-inner">
       <div class="card-title shopping-list-card-title" onclick="this.closest('.compact-card').classList.toggle('expanded')">
         <div class="shopping-list-title-copy"><div class="eyebrow">ПОКУПКИ</div><h3 class="playfair-title">Список покупок</h3><span class="small muted" id="shoppingListSummary">Покупки</span></div>
         <div class="shopping-list-heading-actions"><button type="button" class="shopping-list-copy-btn" id="shoppingListCopy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg></button></div>
@@ -188,7 +188,7 @@ main { margin-left: 0 !important; padding: 20px !important; width: 100% !importa
         <form class="shopping-list-form is-collapsed" id="shoppingListForm"><input id="shoppingListName" maxlength="120" placeholder="Что купить?" required disabled><input id="shoppingListPrice" type="number" min="0" step="0.01" placeholder="Цена ₽" disabled><button type="submit">＋</button></form>
         <div class="shopping-list-items" id="shoppingListItems" aria-live="polite"></div>
       </div>
-    </article>
+    </article></div>
 
     <article class="card compact-card dashboard-today-events" aria-labelledby="dashboardTodayEventsTitle">
       <div class="card-title" onclick="this.closest('.compact-card').classList.toggle('expanded')">
