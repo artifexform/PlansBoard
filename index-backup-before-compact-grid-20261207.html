@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8f3ed">
+<title>MILANA · LIFE SPACE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=topbar-restored-v111-20261207">
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js?v=life-dashboard-header-fix-v120-20261207')
+      .then(registration => registration.update())
+      .catch(() => {});
+  });
+}
+</script>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="logo"><button class="logo-mark logo-home" id="homeLogo" type="button" aria-label="На главную" title="Вернуться на главную"><img src="images/about.png" alt=""></button><div><strong>MILANA · LIFE SPACE</strong><small>МОЯ СИСТЕМА ЖИЗНИ</small></div></div>
+ <div class="sidebar-navigation">
+  <nav class="nav" aria-label="Главная навигация">
+   <button class="active" data-page="overview" aria-current="page"><span class="ico"><img src="images/overview.png" alt=""></span><span class="nav-text">Обзор</span></button>
+   <button data-page="map"><span class="ico"><img src="images/mind-map.png" alt=""></span><span class="nav-text">Mind Map</span></button>
+   <button data-page="calendar"><span class="ico"><img src="images/calendar.png" alt=""></span><span class="nav-text">Календарь</span></button>
+   <button data-page="finance"><span class="ico"><img src="images/finance.png" alt=""></span><span class="nav-text">Финансы</span></button>
+   <button data-page="notes"><span class="ico"><img src="images/notes.png" alt=""></span><span class="nav-text">Идеи и заметки</span></button>
+   <button data-page="journal"><span class="ico"><img src="images/journal.png" alt=""></span><span class="nav-text">Дневник</span></button>
+   <button data-page="about"><span class="ico"><img src="images/about.png" alt=""></span><span class="nav-text">Обо мне</span></button>
+  </nav>
+ </div>
+ <div class="sidebar-bottom"><div class="cloud"><i class="dot"></i><span id="saveStatus">Сохранено на устройстве</span></div></div>
+</aside>
+<main>
+<header class="topbar"><button class="header-profile" id="headerProfileBtn" type="button" aria-haspopup="dialog" aria-controls="sectionModal" aria-label="Открыть профиль"><img src="images/about.png" alt=""><span><b>MILANA · LIFE SPACE</b><small>МОЙ НАВИГАТОР ЖИЗНИ</small></span></button><div class="crumb" id="crumb">ЛИЧНОЕ ПРОСТРАНСТВО / ОБЗОР</div><div class="smart-top-bar compact-day-context header-day-context" aria-label="Контекст дня">
+  <button class="smart-date-block smart-date-trigger" id="smartDateOpen" type="button" aria-label="Открыть календарь"><span class="eyebrow">СЕГОДНЯ</span><time id="smartTodayDate">Загружаем дату…</time></button>
+  <div class="smart-weather-block"><button type="button" class="smart-weather-icon-trigger" id="smartWeatherOpen" aria-label="Открыть подробный прогноз погоды" aria-haspopup="dialog" aria-controls="headerWeatherDialog"><span id="smartWeatherIcon" aria-hidden="true">☁️</span></button><div><b id="smartWeatherTemp">Погода загружается</b><small id="smartWeatherPressure">Город не выбран</small></div></div>
+  <button type="button" class="smart-moon-block smart-moon-trigger" id="dailyContextOpen" aria-haspopup="dialog" aria-controls="dailyContextDialog" aria-label="Открыть рекомендации на сегодня"><span id="smartMoonIcon" aria-hidden="true">🌙</span><span class="smart-moon-trigger-copy"><b id="smartMoonPhase">Фаза Луны</b><small>Что учесть сегодня</small></span></button>
+  <div class="header-clock-pair" aria-label="Местное время"><button type="button" class="header-clock-btn" data-header-clock="Asia/Vladivostok" aria-label="Подробности времени Владивостока"><span>ВЛД</span><time id="headerClockVladivostok">--:--</time></button><button type="button" class="header-clock-btn" data-header-clock="Europe/Moscow" aria-label="Подробности времени Москвы"><span>МСК</span><time id="headerClockMoscow">--:--</time></button></div>
+ </div><div class="top-actions"><a class="btn top-film-link" href="https://artifexform.github.io/movie/" target="_blank" rel="noopener noreferrer" title="Открыть кино" aria-label="Открыть сайт кино"><svg class="top-film-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 3v18M16 3v18M3 8h5M3 16h5M16 8h5M16 16h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></a><button class="btn" type="button" id="headerActivityBtn" aria-haspopup="dialog" aria-controls="headerActivityDialog">Активность</button><button class="btn" type="button" id="headerTurningPointsBtn" aria-haspopup="dialog" aria-controls="turningPointsDialog">Поворотные события</button><button class="btn" type="button" id="headerNotesBtn" aria-haspopup="dialog" aria-controls="headerNotesDialog">Заметки</button><button class="btn" type="button" id="headerExpenseBtn" aria-haspopup="dialog" aria-controls="headerExpenseDialog">Расходы</button><a class="btn primary" id="relationshipSupportLink" href="https://artifexform.github.io/oporaform/#home" target="_blank" rel="noopener noreferrer" aria-label="Открыть сайт Опора отношений">Опора отношений</a><button class="btn legacy-data-action" id="exportBtn"><img class="ui-action-icon" src="images/05_export.png" alt="">Экспорт данных</button><button class="btn legacy-data-action" id="importBtn"><img class="ui-action-icon" src="images/08_import.png" alt="">Импорт</button></div></header>
+<dialog class="header-quick-dialog" id="headerNotesDialog" aria-labelledby="headerNotesTitle">
+ <form id="headerQuickNoteForm">
+  <div class="header-dialog-top"><div><div class="eyebrow">БЫСТРАЯ ЗАПИСЬ</div><h2 id="headerNotesTitle">Куда сохранить?</h2></div><button class="header-dialog-close" type="button" data-close-header-dialog aria-label="Закрыть">×</button></div>
+  <label for="headerQuickNoteDestination">Раздел</label><select id="headerQuickNoteDestination" class="header-note-destination" required>
+   <option value="journal">Дневник — мысли дня</option><option value="event">Дневник — событие дня</option><option value="business">Бизнес-идея</option><option value="joy">Что радует</option><option value="task">Что сделать сейчас</option><option value="wheel">Заметка для Колеса жизни</option>
+  </select>
+  <div id="headerWheelSphereWrap" hidden><label for="headerWheelSphere">Сфера Колеса жизни</label><select id="headerWheelSphere" class="header-note-destination" required></select></div>
+  <label for="headerQuickNoteText">Текст или голос</label><textarea id="headerQuickNoteText" data-voice-native rows="4" maxlength="5000" placeholder="Запиши мысль, идею или действие…" required></textarea>
+  <div class="header-note-voice-row"><button type="button" class="btn" id="headerNoteVoiceBtn">🎙 Голосовой ввод</button><small id="headerNoteVoiceStatus" aria-live="polite">Можно надиктовать текст</small></div>
+  <div class="header-dialog-actions"><button class="btn" type="button" data-close-header-dialog>Отмена</button><button class="btn primary" type="submit">Сохранить</button></div>
+ </form>
+</dialog>
+<dialog class="header-quick-dialog header-clock-dialog" id="headerClockDialog" aria-labelledby="headerClockDialogTitle">
+ <div class="header-dialog-top"><div><div class="eyebrow">МЕСТНОЕ ВРЕМЯ</div><h2 id="headerClockDialogTitle">Владивосток</h2></div><button class="header-dialog-close" type="button" data-close-header-dialog aria-label="Закрыть">×</button></div>
+ <div class="header-clock-detail" id="headerClockDetail"></div><div class="header-clock-both" id="headerClockBoth"></div>
+ <div class="header-dialog-actions"><button class="btn primary" type="button" data-close-header-dialog>Закрыть</button></div>
+</dialog>
+<dialog class="header-quick-dialog header-weather-dialog" id="headerWeatherDialog" aria-labelledby="headerWeatherTitle">
+ <div class="header-dialog-top"><div><div class="eyebrow">ПОДРОБНЫЙ ПРОГНОЗ</div><h2 id="headerWeatherTitle">Погода во Владивостоке</h2></div><button class="header-dialog-close" type="button" data-close-weather-dialog aria-label="Закрыть">×</button></div>
+ <p class="muted small">Подробный прогноз Gismeteo. Если встроенная страница не загрузится, открой прогноз по ссылке ниже.</p>
+ <iframe class="header-weather-frame" id="headerWeatherFrame" title="Подробный прогноз погоды Gismeteo во Владивостоке" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+ <div class="header-dialog-actions"><a class="btn primary" href="https://www.gismeteo.ru/weather-vladivostok-4877/" target="_blank" rel="noopener noreferrer">Открыть Gismeteo ↗</a><button class="btn" type="button" data-close-weather-dialog>Закрыть</button></div>
+</dialog>
+<dialog class="header-quick-dialog" id="headerExpenseDialog" aria-labelledby="headerExpenseTitle">
+ <form id="headerQuickExpenseForm">
+  <div class="header-dialog-top"><div><div class="eyebrow">ФИНАНСЫ</div><h2 id="headerExpenseTitle">Быстрый расход</h2></div><button class="header-dialog-close" type="button" data-close-header-dialog aria-label="Закрыть">×</button></div>
+  <div class="header-dialog-grid">
+   <div class="field"><label for="headerQuickExpenseAmount">Сумма, ₽</label><input id="headerQuickExpenseAmount" type="number" min="0.01" step="0.01" placeholder="0" required></div>
+   <div class="field"><label for="headerQuickExpenseDate">Дата</label><input id="headerQuickExpenseDate" type="date" required></div>
+   <div class="field"><label for="headerQuickExpenseCategory">Категория</label><select id="headerQuickExpenseCategory" required></select></div>
+   <div class="field"><label for="headerQuickExpenseComment">Комментарий</label><input id="headerQuickExpenseComment" maxlength="180" placeholder="Покупка, место…"></div>
+  </div>
+  <div class="header-dialog-actions"><button class="btn" type="button" data-close-header-dialog>Отмена</button><button class="btn primary" type="submit">Сохранить расход</button></div>
+ </form>
+</dialog>
+
+<dialog class="header-quick-dialog activity-dialog" id="headerActivityDialog" aria-labelledby="headerActivityTitle">
+ <div class="activity-dialog-shell">
+  <div class="header-dialog-top activity-dialog-top"><div><div class="eyebrow">МОИ ИНТЕРЕСЫ И ПРОЕКТЫ</div><h2 id="headerActivityTitle">Моя активность</h2></div><div class="activity-dialog-header-actions"><button class="activity-header-add-btn" type="button" id="activityAddNewToggle" aria-label="Добавить новую активность" title="Добавить новую активность">＋</button><button class="header-dialog-close" type="button" data-activity-close aria-label="Закрыть">×</button></div></div>
+  <div class="activity-dialog-content">
+   <div id="activityCardsView"><form id="activityNewForm" class="activity-new-form" hidden><label for="activityNewTitle">Название активности</label><input id="activityNewTitle" maxlength="80" placeholder="Например, новое увлечение" required><label for="activityNewDescription">Описание</label><textarea id="activityNewDescription" rows="3" maxlength="500" placeholder="Чем занимаюсь, что хочу создать или изучить…"></textarea><div class="activity-new-form-actions"><button class="btn" type="reset">Очистить</button><button class="btn primary" type="submit">Добавить карточку</button></div></form><p class="activity-intro">То, чем я увлекаюсь, что создаю и изучаю.</p><div class="activity-card-grid" id="activityCardGrid"></div></div>
+   <section id="activityDetailView" class="activity-detail-view" hidden>
+    <button class="activity-back" type="button" id="activityBack">← Все направления</button>
+    <div class="activity-detail-heading"><span id="activityDetailIcon" aria-hidden="true"></span><div class="activity-detail-title-wrap"><h3 id="activityDetailTitle"></h3><p id="activityDetailSubtitle"></p></div><button class="activity-asset-add-btn" type="button" id="activityAssetAdd" aria-label="Добавить файл или ссылку к проекту" title="Добавить файл или ссылку">＋</button></div>
+    <section class="activity-asset-panel" id="activityAssetPanel" hidden><div class="activity-asset-panel-title">Добавить материал к проекту</div><label for="activityAssetFile">Файл с компьютера</label><div class="activity-asset-file-row"><input type="file" id="activityAssetFile"><button class="btn primary" type="button" id="activityAssetUpload">Добавить файл</button></div><p class="activity-asset-hint">Файлы хранятся в этом браузере на этом устройстве.</p><div class="activity-asset-panel-title">Добавить ссылку</div><form id="activityAddLinkForm" class="activity-add-link"><input id="activityLinkTitle" maxlength="100" placeholder="Название ссылки" aria-label="Название ссылки" required><input id="activityLinkUrl" type="url" placeholder="https://…" aria-label="Адрес ссылки" required><button class="btn primary" type="submit">Добавить</button></form></section>
+    <p id="activityDetailDescription" class="activity-detail-description"></p>
+    <label class="activity-detail-label" for="activityDetailNotes">Мои заметки и подробности</label><textarea id="activityDetailNotes" rows="5" maxlength="4000" placeholder="Идеи, текущие работы, что хочу изучить…"></textarea>
+    <div class="activity-links-heading">Ссылки и материалы</div><div id="activityLinkList" class="activity-link-list"></div>
+    
+    <div class="activity-detail-actions"><button class="btn primary" type="button" id="activitySaveDetails">Сохранить</button></div>
+   </section>
+  </div>
+ </div>
+</dialog>
+<dialog class="header-quick-dialog turning-points-dialog" id="turningPointsDialog" aria-labelledby="turningPointsTitle">
+ <div class="turning-points-shell">
+  <div class="header-dialog-top"><div><div class="eyebrow">ОПЫТ · ИЗМЕНЕНИЯ · ВЫВОДЫ</div><h2 id="turningPointsTitle">Поворотные события</h2></div><button class="header-dialog-close" type="button" data-turning-close aria-label="Закрыть">×</button></div>
+  <div class="turning-points-content">
+   <div id="turningPointsCardsView"><p class="turning-points-intro">События, которые повлияли на мой путь. Исследуй не только потери, но и изменения, связи и новые возможности.</p><section class="turning-points-network-section" aria-label="Связи между событиями"><h3>Как события связаны</h3><p>Стрелки показывают причины, последствия и поддержку. Связи можно редактировать.</p><div id="turningPointsNetwork" class="turning-points-network"></div><form id="turningPointsLinkForm" class="turning-points-link-form"><select id="turningPointLinkFrom" aria-label="От какого события"></select><span aria-hidden="true">→</span><select id="turningPointLinkTo" aria-label="К какому событию"></select><input id="turningPointLinkLabel" maxlength="180" placeholder="Почему / как связаны? (например, финансовая поддержка)" aria-label="Описание связи"><button class="btn primary" type="submit">Связать</button></form></section><div class="turning-points-grid" id="turningPointsGrid"></div>
+    <form class="turning-points-add-form" id="turningPointsAddForm"><input id="turningPointsNewTitle" maxlength="120" placeholder="Добавить событие или период…" aria-label="Название поворотного события" required><button class="btn primary" type="submit">＋ Добавить</button></form>
+   </div>
+   <section id="turningPointsDetailView" class="turning-points-detail" hidden>
+    <button class="turning-points-back" type="button" id="turningPointsBack">← Все события</button>
+    <div class="turning-points-detail-heading"><span aria-hidden="true">✦</span><div><h3 id="turningPointsDetailTitle"></h3><p>Разбор опыта — без необходимости считать, что всё было предопределено</p></div></div>
+    <div class="turning-points-question-list" id="turningPointsQuestionList"></div>
+    <div class="turning-points-detail-actions"><button class="btn" type="button" id="turningPointsDeleteBtn">Удалить событие</button><button class="btn primary" type="button" id="turningPointsSaveBtn">Сохранить выводы</button></div>
+   </section>
+  </div>
+ </div>
+</dialog>
+
+
+
+<div class="content">
+<section class="page active" id="page-overview">
+ 
+ <section class="card operational-foci-card" id="smartFocusBlock" aria-labelledby="operationalFocusTitle">
+  <div class="card-title"><div><div class="eyebrow">ОПЕРАТИВНЫЙ ПЛАН</div><h3 id="operationalFocusTitle">Фокус дня</h3></div><div class="operational-focus-heading-actions"><button type="button" class="section-add-btn" id="focusDayAddTask" aria-label="Добавить задачу в фокус дня" title="Добавить задачу">＋</button></div></div>
+  <div class="operational-focus-caption">Задачи на сегодня <span class="focus-day-drag-hint">Двойной щелчок по задаче — переместить</span></div>
+  <div id="focusDayTaskList" class="smart-focus-list focus-day-task-list"></div>
+  <button type="button" class="focus-day-all-tasks-open" id="focusDayAllTasksOpen" aria-haspopup="dialog" aria-controls="focusDayAllTasksDialog">
+   <span>Общие задачи</span><span class="focus-day-all-tasks-count" id="focusDayAllTasksCount">Открыть список</span><span class="focus-day-all-tasks-open-icon" aria-hidden="true">＋</span>
+  </button>
+  <dialog class="focus-day-all-tasks-dialog" id="focusDayAllTasksDialog" aria-labelledby="focusDayAllTasksTitle">
+   <section class="focus-day-all-tasks-modal">
+    <header class="focus-day-all-tasks-modal-header"><div><div class="eyebrow">СПИСОК ЗАДАЧ</div><h3 id="focusDayAllTasksTitle">Общие задачи</h3><span class="muted small" id="focusDayAllTasksDialogCount">Все задачи вне фокуса дня</span></div><button type="button" class="focus-day-all-tasks-close" id="focusDayAllTasksClose" aria-label="Закрыть список задач">×</button></header>
+    <div class="focus-day-all-tasks-actions"><button type="button" class="section-add-btn" id="smartFocusAddTask" aria-label="Добавить общую задачу" title="Добавить задачу">＋</button><button class="btn dashboard-head-action" type="button" data-goto="tasks">Все задачи →</button></div>
+    <div id="smartFocusList" class="smart-focus-list" tabindex="0" aria-label="Прокручиваемый список общих задач"></div>
+   </section>
+  </dialog>
+
+ </section>
+ <article class="card current-tasks-card" id="currentTasksCard" aria-labelledby="currentTasksTitle">
+  <div class="card-title"><div><div class="eyebrow">МОЙ СПИСОК</div><h3 id="currentTasksTitle">Текущие задачи</h3></div><div class="current-tasks-heading-actions"><span class="small muted" id="currentTasksCount">0</span><button type="button" class="section-add-btn" id="operationalFocusJump" aria-label="Добавить текущую задачу" title="Добавить текущую задачу">＋</button></div></div>
+  <div id="operationalFociList" class="operational-foci-list current-tasks-list"></div>
+ </article>
+ <article class="card dashboard-shopping-summary">
+  <div class="card-title shopping-list-card-title"><div class="shopping-list-title-copy"><div class="eyebrow">ПОКУПКИ</div><h3>Список покупок</h3><span class="small muted" id="shoppingListSummary">Покупки</span></div><div class="shopping-list-heading-actions"><form class="shopping-list-form is-collapsed" id="shoppingListForm"><input id="shoppingListName" maxlength="120" placeholder="Что купить?" aria-label="Название покупки" required disabled><input id="shoppingListPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Цена ₽" aria-label="Цена покупки" disabled><button type="submit" aria-label="Добавить покупку" title="Добавить">＋</button></form><button type="button" class="shopping-list-copy-btn" id="shoppingListCopy" aria-label="Скопировать список покупок" title="Скопировать список покупок"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg></button></div></div>
+  <div class="shopping-list-items" id="shoppingListItems" aria-live="polite"></div>
+  <p class="shopping-list-note">Отметь купленное — откроется запись расхода</p>
+ </article>
+
+ <dialog class="daily-context-dialog" id="dailyContextDialog" aria-labelledby="dailyContextTitle">
+ <section class="card daily-context-card" aria-labelledby="dailyContextTitle">
+  <div class="card-title"><div><div class="eyebrow">ПОГОДА И ЛИЧНЫЕ ОРИЕНТИРЫ</div><h3 id="dailyContextTitle">Что учесть сегодня</h3><span class="muted small" id="dailyContextDate">Обновляется ежедневно</span></div><div class="daily-context-dialog-head-actions"><span class="muted small">Факты, не предсказания</span><button type="button" class="daily-context-close" id="dailyContextClose" aria-label="Закрыть рекомендации">×</button></div></div>
+  <div id="dailyContextSignals" class="daily-context-signals" aria-live="polite"><div class="daily-context-signal neutral"><div class="daily-context-signal-content"><b>Проверяем погодные данные</b><div class="muted">Рекомендации появятся после загрузки актуальных значений.</div></div></div></div>
+  <div id="dailyContextAstroContent" class="daily-context-astro-content" aria-live="polite"></div>
+ </section>
+</dialog>
+ <section class="card overview-week-card global-goals-card" aria-labelledby="overviewWeekTitle">
+  <div class="card-title"><div><div class="eyebrow">ПЛАНИРОВАНИЕ</div><h3 id="overviewWeekTitle">Глобальные цели</h3></div><button type="button" class="section-add-btn" id="globalGoalsAddTask" aria-label="Добавить глобальную цель" title="Добавить глобальную цель">＋</button></div>
+  <div id="overviewWeekList" class="overview-week-list global-goals-list" aria-live="polite"></div>
+ </section>
+ <section class="dashboard-summary-grid" aria-label="Краткая сводка">
+ <article class="card dashboard-finance-summary">
+  <div class="card-title"><div><div class="eyebrow">ДЕНЬГИ</div><h3>Финансы</h3></div><button class="btn" type="button" data-goto="finance">Подробнее ↗</button></div>
+  <div class="dashboard-finance-metrics"><div><small>Расход за месяц</small><b id="dashboardExpense">—</b></div><div><small>Доход за месяц</small><b id="dashboardIncome">—</b></div><div class="dashboard-balance"><small>Остаток без копилок</small><b id="dashboardBalance">—</b></div></div>
+ </article>
+ <article class="card dashboard-today-events" aria-labelledby="dashboardTodayEventsTitle">
+  <div class="card-title"><div><div class="eyebrow">БЛИЖАЙШИЕ 3 ДНЯ</div><h3 id="dashboardTodayEventsTitle">Ближайшие события</h3></div><button class="btn" type="button" data-goto="calendar">Календарь ↗</button></div>
+  <div id="dashboardTodayEvents" class="dashboard-today-events-list" aria-live="polite"></div>
+ </article>
+ <article class="card dashboard-activities-summary">
+  <div class="card-title"><div><div class="eyebrow">ИНТЕРЕСЫ · ПРОЕКТЫ</div><h3>Мои активности</h3></div><button class="btn" type="button" id="dashboardActivitiesOpen">Подробнее ↗</button></div>
+  <div id="dashboardActivityList" class="dashboard-activity-list"></div>
+ </article>
+ 
+</section>
+
+</section>
+
+
+<section class="page" id="page-map">
+ <div class="page-head"><div><div class="eyebrow">МОЯ ЖИЗНЬ · МОИ НАПРАВЛЕНИЯ</div><h1>Цели и баланс</h1><p>Оцени состояние жизненных сфер и превращай важные направления в конкретные шаги.</p></div><div class="form-row"><button class="btn primary" id="addBranch">＋ Новая цель</button></div></div>
+ <div class="map-section-tabs" role="tablist" aria-label="Инструменты планирования">
+  <button type="button" class="active" data-map-tab="wheel" role="tab" aria-selected="true">Колесо баланса</button>
+  <button type="button" data-map-tab="mindmap" role="tab" aria-selected="false">Карта целей</button>
+ </div>
+ <div id="wheelPanel" class="map-tab-panel">
+ <div class="life-map-layout">
+  <section class="card life-map-wheel-card">
+   <div class="journal-section-head"><div><div class="eyebrow">ТВОЯ КАРТИНА СЕЙЧАС</div><h2>Колесо жизненного баланса</h2><p>Оцени каждую из 8 сфер от 1 до 10 по её критериям. Описание сферы и связанные цели находятся в карточке ниже.</p></div></div>
+   <div class="life-map-wheel-wrap"><svg id="lifeMapWheel" viewBox="0 0 560 560" role="img" aria-label="Интерактивное колесо жизненного баланса"></svg></div>
+   <div class="life-map-wheel-footer"><span>1 — требует внимания</span><span>10 — полностью устраивает</span></div>
+   <div class="wheel-overall"><div><span>Средняя оценка по сферам</span><small id="lifeMapAverageLabel">Твоя общая картина</small></div><b id="lifeMapAverage">—</b></div>
+   <details class="life-wheel-criteria"><summary>Критерии оценки 8 сфер</summary><div class="life-wheel-criteria-list">
+    <article><b>Финансы и безопасность</b><p>Доход, бюджет, сбережения, долги, инвестиции, финансовая подушка и общее ощущение защищённости.</p></article>
+    <article><b>Здоровье и тело</b><p>Самочувствие, питание, спорт, сон и профилактика.</p></article>
+    <article><b>Карьера и развитие</b><p>Работа, рост, вовлечённость, коллектив и перспективы.</p></article>
+    <article><b>Партнёр, отношения</b><p>Качество и близость с партнёром, время вдвоём, доверие и честность, общие планы и ценности, забота друг о друге, разрешение конфликтов именно в паре.</p></article>
+    <article><b>Семья, в том числе питомцы</b><p>Близость, поддержка, совместное время, распределение обязанностей и разрешение конфликтов; уход, здоровье и внимание питомцам.</p></article>
+    <article><b>Друзья и окружение</b><p>Надёжные связи, регулярное общение, доверие и влияние окружения.</p></article>
+    <article><b>Личное время и хобби (только для себя)</b><p>Увлечения, восстановление, отключение от задач, творчество для себя, поделки, поездки на природу, кофе утром на веранде.</p></article>
+    <article><b>Призвание / вклад в мир</b><p>Смысл деятельности, реализация талантов, помощь другим, след в сообществе, волонтёрство, наставничество, клуб по интересам и общение в социуме.</p></article>
+   </div></details>
+  </section>
+  <section class="card life-map-areas-card">
+   <div class="journal-section-head"><div><div class="eyebrow">МОИ НАПРАВЛЕНИЯ</div><h2>Цели по сферам</h2><p>Каждая цель находится в своей сфере. Открой карточку, чтобы увидеть задачи и отметить прогресс.</p></div></div>
+   <div id="lifeMapAreas" class="life-map-areas"></div>
+  </section>
+ </div>
+ </div>
+ <section id="mindMapPanel" class="map-tab-panel" hidden>
+  <div class="mind-map-intro"><div><b>От большой картины — к следующему шагу</b><p>Каждая карточка — самостоятельная цель. Открой её, чтобы увидеть этапы, отметить выполнение или добавить задачу.</p></div><span id="mindMapCount">0 направлений</span></div>
+  <div class="mind-map-root"><span class="mind-map-root-icon">✦</span><b>МОЯ ЖИЗНЬ</b><small>Сферы, цели и действия</small></div>
+  <div class="mind-map-connector" aria-hidden="true"></div>
+  <div id="mindMapBranches" class="mind-map-branches"></div>
+ </section>
+</section>
+<section class="page" id="page-inner">
+ <div class="page-head"><div><div class="eyebrow">ЛИЧНЫЕ ОРИЕНТИРЫ</div><h1>Внутренняя опора</h1><p>Мои принципы, источники энергии и идеи, к которым я хочу возвращаться.</p></div></div>
+ <div class="inner-tabs" id="innerTabs" role="tablist" aria-label="Разделы внутренней опоры">
+  <button class="active" type="button" data-inner-tab="code" role="tab" aria-selected="true">Мой кодекс</button>
+  <button type="button" data-inner-tab="energy" role="tab" aria-selected="false">Моя энергия</button>
+  <button type="button" data-inner-tab="ideas" role="tab" aria-selected="false">Банк идей</button>
+ </div>
+ <section class="inner-panel active" id="inner-panel-code" role="tabpanel"><div id="innerCodeContent"></div></section>
+ <section class="inner-panel" id="inner-panel-energy" role="tabpanel" hidden><div id="innerEnergyContent"></div></section>
+ <section class="inner-panel" id="inner-panel-ideas" role="tabpanel" hidden><div id="innerIdeasContent"></div></section>
+</section>
+<section class="page" id="page-projects">
+ <div class="page-head"><div><div class="eyebrow">НАПРАВЛЕНИЯ РЕАЛИЗАЦИИ</div><h1>Проекты</h1><p>Проект помогает выполнить конкретную цель. У цели может быть один или несколько проектов; внутри проекта — этапы и задачи.</p></div><button class="btn primary" type="button" data-project-new>＋ Новый проект</button></div>
+ <div class="projects-intro"><span>🚀</span><p>Идея становится целью, когда ты решаешь её реализовать. Цель связывается с проектом, а проект разбивается на этапы и задачи. События календаря помогают выполнить эти задачи вовремя.</p></div>
+ <div class="projects-tabs" id="projectsTabs" role="tablist" aria-label="Разделы проектов">
+  <button class="active" type="button" data-project-tab="active" role="tab" aria-selected="true">Активные проекты</button>
+  <button type="button" data-project-tab="development" role="tab" aria-selected="false">В разработке</button>
+  <button type="button" data-project-tab="archive" role="tab" aria-selected="false">Отложено / Завершено</button>
+  <button type="button" data-project-tab="new" role="tab" aria-selected="false">Новый проект</button>
+ </div>
+ <section class="projects-panel active" id="projects-panel-active" role="tabpanel"><div id="activeProjectsList" class="projects-grid"></div></section>
+ <section class="projects-panel" id="projects-panel-development" role="tabpanel" hidden><div id="developmentProjectsList" class="projects-grid"></div></section>
+ <section class="projects-panel" id="projects-panel-archive" role="tabpanel" hidden><div id="archivedProjectsList" class="projects-archive-list"></div></section>
+ <section class="projects-panel" id="projects-panel-new" role="tabpanel" hidden>
+  <div class="card project-form-card"><div class="eyebrow" id="projectFormEyebrow">НОВОЕ НАПРАВЛЕНИЕ</div><h2 id="projectFormTitle">Создать проект</h2>
+   <form id="projectForm" class="project-form-grid">
+    <input type="hidden" name="projectId"><input type="hidden" name="sourceIdeaId">
+    <div class="field"><label for="projectName">Название</label><input id="projectName" name="name" required maxlength="180"></div>
+    <div class="field"><label for="projectStatus">Статус</label><select id="projectStatus" name="status" required></select></div>
+    <div class="field"><label for="projectSphere">Категория проекта</label><select id="projectSphere" name="sphere" required></select></div>
+    <div class="field"><label for="projectNiche">Ниша</label><input id="projectNiche" name="niche" maxlength="240"></div>
+    <div class="field"><label for="projectPlatforms">Платформы</label><input id="projectPlatforms" name="platforms" maxlength="240" placeholder="Telegram, Kwork, сайт"></div>
+    <div class="field"><label for="projectSeason">Сезон / период</label><input id="projectSeason" name="season" maxlength="120" placeholder="Например, июнь — сентябрь"></div>
+    <div class="field"><label for="projectIncome">Целевой доход</label><input id="projectIncome" name="targetIncome" maxlength="120"></div>
+    <div class="field"><label for="projectNextStep">Следующий шаг</label><input id="projectNextStep" name="nextStep" maxlength="240"></div>
+    <div class="field"><label for="projectGoalLink">Цель, которую реализует проект</label><select id="projectGoalLink" name="goalId"><option value="">Не связывать с целью</option></select><small class="field-help" id="projectGoalContext">Выбери цель, ради которой создан проект. Сфера жизни подтянется из цели автоматически.</small></div>
+    <div class="field"><label for="projectStartDate">Дата старта</label><input id="projectStartDate" name="startDate" maxlength="40" placeholder="2026 или 01.12.2026"></div>
+    <div class="field project-notes-field"><label for="projectNotes">Заметки</label><textarea id="projectNotes" name="notes" rows="3" maxlength="2000"></textarea></div>
+    <div class="project-form-actions"><button class="btn primary" type="submit" id="projectSaveButton">Сохранить проект</button><button class="btn" type="button" data-project-cancel hidden>Отмена</button></div>
+   </form>
+  </div>
+ </section>
+</section>
+<section class="page" id="page-tasks">
+ <div class="page-head"><div><div class="eyebrow">ЕДИНЫЙ СПИСОК ДЕЙСТВИЙ</div><h1>Задачи</h1><p>Задачи из быстрых записей, целей и следующих шагов проектов собраны в одном месте. Изменения отражаются в исходном разделе.</p></div></div>
+ <section class="card task-hub-card">
+  <form id="taskHubForm" class="task-hub-form">
+   <label class="sr-only" for="taskHubInput">Новая задача</label>
+   <input id="taskHubInput" maxlength="180" placeholder="Что нужно сделать?" required>
+   <label class="task-hub-field"><span>Срок</span><input id="taskHubDueDate" type="date" aria-label="Срок выполнения задачи"></label>
+   <label class="task-hub-field"><span>Приоритет</span><select id="taskHubPriority" aria-label="Приоритет задачи"><option value="normal">Обычный</option><option value="important">Важный</option><option value="urgent">Срочный</option></select></label>
+   <button class="btn primary" type="submit">＋ Добавить задачу</button>
+  </form>
+  <div class="task-hub-toolbar">
+   <div class="task-hub-filters" role="group" aria-label="Фильтр задач">
+    <button type="button" class="active" data-task-filter="active">К выполнению</button>
+    <button type="button" data-task-filter="all">Все</button>
+    <button type="button" data-task-filter="done">Выполненные</button>
+   </div>
+   <label class="task-hub-search"><span>Поиск</span><input id="taskHubSearch" type="search" placeholder="Найти задачу…"></label>
+  </div>
+  <div class="task-hub-summary" id="taskHubSummary" aria-live="polite"></div>
+  <div id="taskHubList" class="task-hub-list"></div>
+ </section>
+ <p class="task-hub-note">Задачи, созданные внутри целей, остаются привязанными к своей цели. Здесь ими удобно управлять из общего списка.</p>
+
+</section>
+<section class="page" id="page-calendar">
+ <div class="page-head"><div><div class="eyebrow">ДАТЫ И СОБЫТИЯ</div><h1>Календарь</h1><p>Встречи, личные события и сроки на ближайшее время.</p></div><div class="form-row"><button class="btn primary" id="addEvent"><img class="ui-action-icon" src="images/01_add.png" alt="">Событие</button></div></div>
+ <div class="card calendar-local-note"><div class="card-title"><h3>Локальный календарь</h3><span class="pill" id="googleStatus">Только это устройство</span></div><p class="muted small">События сохраняются в этом браузере. Синхронизация с Google Calendar пока не подключена. Чтобы перенести данные на другое устройство, используй экспорт и импорт.</p></div>
+ <div class="card panel">
+  <div class="card-title"><h3 id="eventFormHeading">Добавить событие</h3><span class="small muted">В LIFE SPACE</span></div>
+  <form id="calendarEventForm" class="grid two-col">
+   <div class="field"><label for="eventTitle">Название</label><input id="eventTitle" required maxlength="160" placeholder="Например, встреча или дедлайн"></div>
+   <div class="field"><label for="eventDetail">Описание</label><input id="eventDetail" placeholder="Место, заметка, подготовка"></div>
+   <label class="calendar-all-day"><input id="eventAllDay" type="checkbox"> Событие на весь день</label>
+   <div class="field"><label for="eventStart" id="eventStartLabel">Начало</label><input id="eventStart" type="datetime-local" required></div>
+   <div class="field" id="eventEndField"><label for="eventEnd">Окончание</label><input id="eventEnd" type="datetime-local" required></div>
+   <div class="field"><label for="eventRelatedTask">Связанная задача</label><select id="eventRelatedTask"><option value="">Без привязки</option></select><small class="field-help">Можно связать событие с задачей, целью или следующим шагом проекта через общую цепочку.</small></div>
+   <div class="field event-submit-field"><div class="form-row"><button class="btn primary" id="eventFormSubmit" type="submit">Сохранить событие</button><button class="btn" id="eventEditCancel" type="button" hidden>Отменить</button></div></div>
+  </form>
+ </div>
+ <div class="card"><div class="card-title"><h3>События и ближайшие даты</h3><span class="pill" id="calendarCount">0 событий</span></div><div id="eventsList"></div></div>
+</section>
+<section class="page" id="page-finance">
+ <div class="page-head"><div><div class="eyebrow">ЛИЧНЫЙ ФИНАНСОВЫЙ УЧЁТ</div><h1>Финансы</h1></div><div class="form-row"><button class="btn" id="toggleFinancePrivacy">Скрыть суммы</button><button class="btn" id="financeExport">Экспорт CSV</button><button class="btn primary" id="addTransaction">＋ Новая операция</button></div></div>
+ <div class="finance-top-controls card" id="financeTopControls" aria-label="Быстрые настройки финансов">
+  <div class="finance-top-currency">
+   <div class="finance-control-group"><span class="finance-control-label">Валюта итогов</span><div class="finance-control-buttons" id="financeCurrencyButtons" role="group" aria-label="Валюта отображения"></div></div>
+   <div class="finance-rate-actions"><span class="pill" id="financeTopRateDate">Курс загружается</span><button class="btn" type="button" id="financeTopRefreshCBR">Обновить курс ЦБ</button></div>
+  </div>
+  <div class="finance-top-period">
+   <div class="finance-control-group"><span class="finance-control-label">Год</span><div class="finance-control-buttons finance-year-buttons" id="financeYearButtons" role="group" aria-label="Год учёта"></div></div>
+   <div class="finance-control-group"><span class="finance-control-label">Месяц</span><div class="finance-control-buttons finance-month-buttons" id="financeMonthButtons" role="group" aria-label="Месяц учёта"></div></div>
+  </div>
+ </div>
+ <div class="grid finance-kpis">
+  <div class="card"><div class="muted small">Доходы за выбранный месяц</div><div class="big-number finance-money" id="financeIncome">••••••</div><span class="small muted">По операциям и книге учёта</span></div>
+  <div class="card"><div class="muted small">Расходы за выбранный месяц</div><div class="big-number finance-money" id="financeExpense">••••••</div><span class="small muted">По операциям и книге учёта</span></div>
+  <div class="card"><div class="muted small">Общий остаток</div><div class="big-number finance-money" id="financeTotalBalance">••••••</div><span class="small muted">Включая деньги в копилках</span></div>
+  <div class="card"><div class="muted small">Свободный остаток</div><div class="big-number finance-money" id="financeBalance">••••••</div><span class="small muted">После вычета копилок</span></div>
+  <div class="card finance-savings-total-card"><div class="card-title"><span class="muted small">В копилках</span><button type="button" class="finance-delete" id="financeAddPotQuick" aria-label="Создать копилку">＋</button></div><div class="big-number finance-money" id="financeSavingsTotal">0 ₽</div><span class="small muted">Отложенные средства</span></div>
+  <div id="savingsPots" class="finance-savings-pots-inline"></div>
+ </div>
+  <div class="card panel finance-control-source finance-currency-panel-spacing" id="financeCurrencyPanel">
+  <div class="card-title"><h3>Валюта и курсы</h3><span class="pill" id="cbrRateDate">Курс не загружен</span></div>
+  <div class="form-row finance-filter"><div class="field"><label for="financeDisplayCurrency">Валюта отображения итогов</label><select id="financeDisplayCurrency"><option value="RUB">Российский рубль · RUB</option><option value="USD">Доллар США · USD</option><option value="EUR">Евро · EUR</option><option value="CNY">Китайский юань · CNY</option><option value="VND">Вьетнамский донг · VND</option><option value="THB">Тайский бат · THB</option><option value="GEL">Грузинский лари · GEL</option><option value="GBP">Фунт стерлингов · GBP</option></select></div><div class="field finance-actions"><label>&nbsp;</label><button class="btn" id="refreshCBR">Обновить курс ЦБ</button></div></div>
+  <p class="muted small" id="cbrRateInfo">Загрузка официальных курсов Банка России. Дата курса будет показана рядом.</p>
+  <p class="muted small">Официальный источник: <a href="https://www.cbr.ru/currency_base/" target="_blank" rel="noopener">Банк России</a>. JSON-зеркало данных: <a href="https://www.cbr-xml-daily.ru/" target="_blank" rel="noopener">cbr-xml-daily.ru</a>.</p>
+ </div>
+ <div class="card panel finance-control-source" id="financePeriodPanel">
+  <div class="card-title"><h3>Период учёта</h3><span class="pill" id="financeBaseCurrency">Итоги в RUB</span></div>
+  <div class="form-row finance-filter">
+   <div class="field"><label for="financeYear">Год</label><select id="financeYear"><option>2026</option><option>2025</option><option>2024</option><option>2023</option><option>2022</option><option>2021</option></select></div>
+   <div class="field"><label for="financeMonth">Месяц</label><select id="financeMonth"><option value="01">Январь</option><option value="02">Февраль</option><option value="03">Март</option><option value="04">Апрель</option><option value="05">Май</option><option value="06">Июнь</option><option value="07">Июль</option><option value="08">Август</option><option value="09">Сентябрь</option><option value="10">Октябрь</option><option value="11">Ноябрь</option><option value="12">Декабрь</option></select></div>
+  </div>
+ </div>
+ <div class="grid two-col finance-main-grid">
+  <dialog id="financeOperationDialog" class="finance-operation-dialog" aria-labelledby="financeOperationDialogTitle">
+  <div class="finance-operation-dialog-close-row"><button class="finance-operation-dialog-close" type="button" id="financeOperationDialogClose" aria-label="Закрыть окно">×</button></div>
+  <div class="card finance-operation-dialog-card">
+   <div class="card-title"><h3 id="financeOperationDialogTitle">Добавить операцию</h3></div>
+   <form id="financeForm">
+    <div class="field"><label for="financeType">Тип операции</label><select id="financeType"><option value="expense">Расход</option><option value="income">Доход</option></select></div>
+    <div class="field"><label for="financeCategory">Категория</label><select id="financeCategory"></select></div>
+    <div class="field"><label for="financeAmount">Сумма</label><input id="financeAmount" type="number" min="0.01" step="0.01" required placeholder="0"></div><div class="field"><label for="financeTransactionCurrency">Валюта операции</label><select id="financeTransactionCurrency"><option value="RUB">RUB</option><option value="USD">USD</option><option value="EUR">EUR</option><option value="CNY">CNY</option><option value="VND">VND</option><option value="THB">THB</option><option value="GEL">GEL</option><option value="GBP">GBP</option></select></div><div class="muted small" id="transactionRateInfo">Курс будет уточнён по данным ЦБ РФ.</div>
+    <div class="field"><label for="financeDate">Дата</label><input id="financeDate" type="date" required></div>
+    <div class="field"><label for="financeComment">Комментарий / место / подробности</label><input id="financeComment" maxlength="180" placeholder="Например, продукты, супермаркет"></div>
+    <button class="btn primary" type="submit">Сохранить операцию</button>
+   </form>
+  </div>
+ </dialog>
+  <div class="card panel finance-annual-overview-card">
+   <div class="card-title"><h3>Финансы по годам</h3><button class="btn" type="button" id="financeHistoryImportBtn">Импортировать историю</button><input id="financeHistoryImportFile" type="file" accept=".json,application/json" hidden></div>
+   <div id="financeHistory" class="finance-year-list"><div class="muted finance-source-empty">История ещё не загружена в этот браузер.</div></div>
+   <div class="finance-hidden-runtime" hidden>
+    <span id="financePeriodLabel">Ноябрь 2026</span><span id="monthIncome">0 ₽</span><span id="monthExpense">0 ₽</span><span id="monthNet">0 ₽</span><i id="financeExpenseBar"></i><span id="financeMonthHint"></span>
+    <div id="financeCategoryTotals" class="finance-category-totals"></div><div id="financeIncomeCategoryTotals" class="finance-category-totals"></div>
+   </div>
+  </div>
+ </div>
+ <details class="card panel finance-month-operations">
+  <summary class="finance-month-operations-summary"><span>Операции за выбранный месяц</span><span class="small muted" id="financeOperationCount">0 записей</span></summary>
+  <div class="finance-table-wrap"><table class="data-table finance-table"><thead><tr><th>Дата</th><th>Тип</th><th>Категория</th><th>Комментарий</th><th>Сумма</th><th></th></tr></thead><tbody id="financeOperations"></tbody></table></div>
+ </details>
+ <details class="card panel finance-secondary-section"><summary class="finance-section-summary"><span>Категории расходов и доходов</span><span class="muted small">Справочник</span></summary><div class="finance-section-content">
+  <div class="grid two-col"><div><div class="card-title"><h3 class="finance-category-title">Расходы</h3><button class="btn" type="button" id="addExpenseCategory">＋ Добавить</button></div><div id="expenseCategoryList" class="finance-category-list"></div></div><div><div class="card-title"><h3 class="finance-category-title">Доходы</h3><button class="btn" type="button" id="addIncomeCategory">＋ Добавить</button></div><div id="incomeCategoryList" class="finance-category-list"></div></div></div>
+ </div></details>
+ <details class="card panel finance-secondary-section"><summary class="finance-section-summary"><span>Копилки и накопления</span><span class="muted small">Цели и переводы</span></summary><div class="finance-section-content">
+  <details class="finance-savings-action"><summary>＋ Создать копилку</summary><div class="form-row finance-filter align-end"><div class="field"><label for="savingsName">Название новой копилки</label><input id="savingsName" maxlength="60" placeholder="Например, Подушка безопасности"></div><div class="field finance-actions"><label>&nbsp;</label><button class="btn" id="addSavingsPot" type="button">Создать</button></div></div></details>
+  
+  <details class="finance-savings-action"><summary>Переместить деньги</summary><div class="form-row finance-filter"><div class="field"><label for="savingsPotSelect">Копилка</label><select id="savingsPotSelect"></select></div><div class="field"><label for="savingsAction">Действие</label><select id="savingsAction"><option value="deposit">Отложить в копилку</option><option value="withdraw">Вернуть из копилки</option></select></div><div class="field"><label for="savingsAmount">Сумма · <span id="savingsCurrencyLabel">RUB</span></label><input id="savingsAmount" type="number" min="0.01" step="0.01" placeholder="0"></div><div class="field finance-actions"><label>&nbsp;</label><button class="btn primary" id="moveSavings" type="button">Перевести</button></div></div></details>
+  <div id="savingsHistory" class="finance-savings-history"></div><div id="savingsTotalSummary" class="savings-total-summary" aria-live="polite"></div>
+ </div></details>
+</section>
+<section class="page" id="page-notes">
+ <div class="page-head"><div><div class="eyebrow">МЫСЛИ И ИДЕИ</div><h1>Голосовой блокнот</h1><p>Наговори мысль — распознавание речи превратит её в текст заметки.</p></div></div>
+ <div class="card">
+  <div class="card-title"><h3>Новая запись</h3><span class="pill">Голос + текст</span></div>
+  <div class="voice-panel"><div class="voice-orb" id="voiceOrb">🎙</div><div class="voice-copy"><b id="voiceState">Готова записывать</b><span class="muted small" id="voiceHint">Нажми на микрофон и говори. Текст появится в поле ниже.</span></div><button class="btn primary" id="voiceToggle" type="button">● Начать диктовку</button></div>
+  <div class="field"><label for="noteInput">Текст заметки</label><textarea id="noteInput" data-voice-native rows="6" placeholder="Здесь появится распознанная речь. Можно также печатать вручную..."></textarea></div>
+  <div class="form-row"><button class="btn primary" id="saveNote" type="button">Сохранить заметку</button><button class="btn" id="clearNote" type="button">Очистить</button></div>
+  <p class="muted small">Диктовка использует распознавание речи браузера. Браузер может запросить доступ к микрофону; качество зависит от устройства и языка распознавания. Это текстовая расшифровка, аудиофайл не записывается.</p>
+  <div id="notesList" class="notes-list-spacing"></div>
+ </div>
+</section>
+<section class="page" id="page-wishes">
+ <div class="page-head"><div><div class="eyebrow">МОЁ ХОЧУ</div><h1>Список желаний</h1><p>Не все мечты должны становиться задачами прямо сейчас.</p></div></div>
+ <div class="card"><div class="form-row"><input id="wishInput" class="wish-input" placeholder="Добавить желание..."><button class="btn primary" id="addWish">＋ Добавить</button></div><div id="wishesList" class="wishes-list-spacing"></div></div>
+</section>
+<section class="page" id="page-journal">
+ <div class="page-head journal-hero-head"><div><div class="eyebrow">БЕРЕЖНО К СЕБЕ · МОЯ КАРТА БАЛАНСА</div><h1>Дневник состояния</h1><p>Замечай, что наполняет тебя, где нужен отдых и каким сферам хочется уделить внимание.</p></div><div class="journal-date-chip" id="journalToday"></div></div>
+ <div class="journal-layout">
+  <section class="card journal-wheel-card"><div class="journal-section-head"><div><div class="eyebrow">МОЁ КОЛЕСО ЖИЗНИ</div><h2>Баланс сфер</h2><p>Оцени каждую сферу от 1 до 10 — не для идеальной оценки, а чтобы увидеть свою картину сейчас.</p></div><span class="journal-round-icon">✿</span></div><div class="wheel-wrap"><svg id="lifeWheel" viewBox="0 0 520 520" role="img" aria-label="Колесо жизненного баланса"></svg></div><div class="wheel-footer"><span>1 — совсем не устраивает</span><span>10 — полностью устраивает</span></div><div class="wheel-overall"><div><span>Средняя оценка баланса</span><small id="wheelBalanceLabel">Твоя картина на сегодня</small></div><b id="wheelAverage">—</b></div></section>
+  <section class="card journal-spheres-card"><div class="journal-section-head"><div><div class="eyebrow">МОЯ ОЦЕНКА</div><h2>8 сфер жизни</h2><p>Нажми на оценку или передвинь ползунок. Колесо обновится автоматически.</p></div></div><div class="sphere-list" id="sphereList"></div></section>
+ </div>
+ <section class="card life-wheel-history-card"><div class="journal-section-head"><div><div class="eyebrow">ДИНАМИКА</div><h2>История колеса баланса</h2><p>Сравнивай оценки сфер по датам. Запись обновляется при изменении оценки.</p></div></div><div id="lifeWheelHistory"></div></section>
+ <section class="card journal-checkin-card"><div class="journal-section-head"><div><div class="eyebrow">СЕГОДНЯ</div><h2>Как я себя чувствую?</h2><p>Небольшая отметка о состоянии — без правильных и неправильных ответов.</p></div><span class="journal-round-icon">♡</span></div><div class="journal-checkin-grid"><div class="field"><label for="moodInput">Настроение</label><select id="moodInput"><option>Спокойно</option><option>Воодушевлённо</option><option>Радостно</option><option>Устала</option><option>Тревожно</option><option>Грустно</option><option>По-разному</option></select></div><div class="field"><label for="energyInput">Уровень энергии</label><select id="energyInput"><option value="5">Средний</option><option value="1">Очень низкий</option><option value="2">Низкий</option><option value="3">Ниже среднего</option><option value="4">Пониженный</option><option value="6">Выше среднего</option><option value="7">Хороший</option><option value="8">Высокий</option><option value="9">Очень высокий</option><option value="10">Максимальный</option></select></div></div><div class="field"><label for="journalInput">Что сегодня важно отметить?</label><textarea id="journalInput" placeholder="Что меня поддержало? Что забрало силы? Чего мне сейчас хочется?"></textarea></div><div class="journal-form-footer"><span class="muted small">Запись останется в твоей личной истории</span><button class="btn primary" id="saveJournal">Сохранить запись</button></div></section>
+ <section class="card journal-history-card"><div class="journal-section-head"><div><div class="eyebrow">МОИ ЗАМЕТКИ</div><h2>История состояния</h2><p>Возвращайся к записям и замечай изменения со временем.</p></div></div><div id="journalList" class="journal-history-list"></div></section>
+</section>
+<section class="page" id="page-stats">
+ <div class="page-head"><div><div class="eyebrow">ДВИЖЕНИЕ ВПЕРЁД</div><h1>Статистика прогресса</h1><p>Выполненные шаги и динамика по направлениям.</p></div></div>
+ <div class="card"><div class="card-title"><h3>Прогресс направлений</h3><span id="statTotal" class="pill">0 задач</span></div><div id="branchStats"></div></div>
+
+</section>
+<section class="page" id="page-archive">
+ <div class="page-head"><div><div class="eyebrow">ЗАВЕРШЁННОЕ И СОХРАНЁННОЕ</div><h1>Архив и завершённое</h1><p>Архивированные и завершённые цели, а также выполненные задачи. Ничего не удаляется автоматически.</p></div></div>
+ <section class="card archive-goals-card"><div class="card-title"><h3>Цели</h3><span class="small muted">Архив и завершённые</span></div><div id="archiveGoalsList" class="archive-goals-list muted small">Здесь появятся архивированные и завершённые цели.</div></section>
+ <section class="card archive-tasks-card"><div class="card-title"><h3>Выполненные задачи</h3><span class="small muted">Отмеченные шаги</span></div><div id="archiveList" class="muted small">Здесь появятся отмеченные выполненными задачи.</div></section>
+</section>
+<section class="page" id="page-about">
+ <div class="page-head"><div><div class="eyebrow">ЛИЧНОЕ ДОСЬЕ</div><h1>Обо мне</h1><p>Личная база, которую ты заполняешь сама. Здесь нет заранее опубликованных биографических сведений.</p></div></div>
+ <div class="profile-hero"><div class="avatar">Я</div><div><h2>Мой профиль</h2><div class="muted small">Личные сведения хранятся в этом браузере</div><div class="muted small">Локальное хранилище не зашифровано: не используй сайт на чужом или общедоступном устройстве.</div><div class="chips"><span class="chip">Профиль</span><span class="chip">Ценности</span><span class="chip">Развитие</span></div></div></div>
+ <div class="about-tabs" id="aboutTabs">
+  <button class="active" data-about="career">Профиль и карьера</button><button data-about="character">Характер</button><button data-about="style">Стиль</button><button data-about="relationshipsProfile">Модель отношений</button><button data-about="values">Ценности</button><button data-about="life">Образ жизни</button><button data-about="interests">Интересы и развитие</button><button data-about="vision">Будущее</button><button data-about="genealogy">Родословная</button><button data-about="projects">Проекты</button><button data-about="relationships">Отношения</button><button data-about="health">Здоровье</button><button data-about="inner">Внутренняя опора</button>
+  <button type="button" class="about-wheel-tab" id="aboutLifeWheelToggle" aria-expanded="false" aria-controls="aboutLifeWheelPanel">Колесо баланса</button>
+ </div>
+ <div id="aboutLifeWheelPanel" class="about-life-wheel-panel" hidden>
+ <section class="card about-life-wheel-chart-card">
+  <div class="card-title"><div><div class="eyebrow">СОСТОЯНИЕ ЖИЗНЕННЫХ СФЕР</div><h3>Колесо жизни</h3></div></div>
+  <div class="about-life-wheel-chart"><svg id="dashboardLifeWheel" viewBox="0 0 560 250" role="img" aria-label="Столбчатый график оценок восьми сфер жизни"></svg></div>
+ </section>
+</div>
+ 
+ <div class="about-panel active" id="about-career">
+  <div class="grid two-col">
+   <div class="card"><h3>Мой профессиональный профиль</h3><div class="field"><label>Опыт и профессиональный путь</label><textarea data-about-field="careerProfile" rows="6" placeholder="Опиши опыт, роли, задачи и результаты..."></textarea></div><div class="field"><label>Образование и обучение</label><textarea data-about-field="careerEducation" rows="3" placeholder="Учебные заведения, специальности, курсы..."></textarea></div></div>
+   <div class="card"><h3>Навыки и направления</h3><div class="field"><label>Мои навыки и инструменты</label><textarea data-about-field="careerSkills" rows="5" placeholder="Программы, профессиональные навыки, сильные стороны..."></textarea></div><div class="field"><label>Куда хочу развиваться</label><textarea data-about-field="careerGoals" rows="4" placeholder="Профессиональные цели и интересующие направления..."></textarea></div></div>
+  </div>
+  <div class="card about-history-card"><h3>Хронология опыта</h3><div class="field"><label>Работа, проекты и важные этапы</label><textarea data-about-field="careerHistory" rows="6" placeholder="Название места или проекта · роль · период · результаты..."></textarea></div></div>
+ </div>
+ <div class="about-panel" id="about-character"><div class="grid two-col">
+  <div class="card"><h3>Мои наблюдения о характере</h3><p class="muted small">Записывай только то, что действительно замечаешь за собой. Это личные наблюдения, а не психологический диагноз.</p><div class="field"><label>Что во мне устойчиво и что я принимаю</label><textarea data-about-field="characterCore" placeholder="Мои особенности..."></textarea></div></div>
+  <div class="card"><h3>Энергия и восстановление</h3><div class="field"><label>Что меня истощает</label><textarea data-about-field="characterDrains" placeholder="Ситуации, нагрузки, окружение..."></textarea></div><div class="field"><label>Что меня восстанавливает</label><textarea data-about-field="characterRestores" placeholder="Отдых, занятия, люди, пространство..."></textarea></div></div>
+ </div></div>
+ <div class="about-panel" id="about-style"><div class="grid two-col">
+  <div class="card"><h3>Мой визуальный стиль</h3><div class="field"><label>Какие образы мне близки</label><textarea data-about-field="styleLikes" placeholder="Стиль, силуэты, ткани, образы..."></textarea></div><div class="field"><label>Что точно не моё</label><textarea data-about-field="styleDislikes" placeholder="Цвета, фасоны, детали..."></textarea></div></div>
+  <div class="card"><h3>Цвета и предпочтения</h3><div class="field"><label>Любимые цвета и украшения</label><textarea data-about-field="styleColors" placeholder="Цвета, металлы, фактуры, аксессуары..."></textarea></div><p class="muted small">Цветотип и рекомендации по внешности можно добавить после отдельного анализа, а не угадывать по неполным данным.</p></div>
+ </div></div>
+ <div class="about-panel" id="about-relationshipsProfile"><div class="grid two-col">
+  <div class="card"><h3>Мои ожидания и границы</h3><div class="field"><label>Что для меня обязательно в отношениях</label><textarea data-about-field="partnerMust" placeholder="Мои потребности и важные качества..."></textarea></div><div class="field"><label>Что для меня неприемлемо</label><textarea data-about-field="partnerNo" placeholder="Границы и красные флаги..."></textarea></div></div>
+  <div class="card"><h3>Моя модель отношений</h3><div class="field"><label>Как я хочу чувствовать себя рядом с партнёром</label><textarea data-about-field="relationshipFeel" placeholder="Мои ощущения и потребности..."></textarea></div><div class="field"><label>Как я проявляю любовь и заботу</label><textarea data-about-field="relationshipGive" placeholder="Что я хочу давать и получать..."></textarea></div><div class="field"><label>Какую совместную жизнь хочу</label><textarea data-about-field="relationshipLife" placeholder="Быт, планы, финансы, личное пространство..."></textarea></div></div>
+ </div></div>
+ <div class="about-panel" id="about-values"><div class="grid two-col">
+  <div class="card"><h3>Мои ценности</h3><p class="muted small">Отметь собственные ориентиры. Необязательно выбирать готовые формулировки — можно записать свои.</p><div class="field"><label>Что для меня важно в жизни</label><textarea data-about-field="valuesCore" placeholder="Главные ценности..."></textarea></div></div>
+  <div class="card"><h3>Мой личный кодекс</h3><div class="field"><label>На что я не согласна ради чужого одобрения</label><textarea data-about-field="valuesBoundaries" placeholder="Мои принципы и границы..."></textarea></div><div class="field"><label>Что означает для меня хорошая жизнь</label><textarea data-about-field="valuesLife" placeholder="Моё собственное определение..."></textarea></div></div>
+ </div></div>
+ <div class="about-panel" id="about-life"><div class="grid two-col">
+  <div class="card"><h3>Мой образ жизни и пространство</h3><div class="field"><label>Мой идеальный дом и личное пространство</label><textarea data-about-field="homeSpace" placeholder="Как должно быть устроено моё место..."></textarea></div><div class="field"><label>Ритм жизни, который мне подходит</label><textarea data-about-field="lifeRhythm" placeholder="Работа, отдых, поездки, сон, общение..."></textarea></div></div>
+  <div class="card"><h3>Мои опоры</h3><div class="field"><label>Что помогает чувствовать устойчивость</label><textarea data-about-field="lifeSupports" placeholder="Люди, привычки, занятия, финансовая опора..."></textarea></div><div class="field"><label>Что я хочу изменить постепенно</label><textarea data-about-field="lifeChanges" placeholder="Изменения без давления и гонки..."></textarea></div></div>
+ </div></div>
+ <div class="about-panel" id="about-interests"><div class="grid two-col">
+  <div class="card"><h3>Интересы</h3><div class="field"><label>Что хочу исследовать глубже</label><textarea data-about-field="interestsExplore" placeholder="Темы, навыки, занятия..."></textarea></div></div>
+  <div class="card"><h3>Обучение и развитие</h3><div class="field"><label>Чему учусь сейчас</label><textarea data-about-field="learningNow" placeholder="Инструменты, программы, навыки..."></textarea></div><div class="field"><label>Какие навыки хочу освоить</label><textarea data-about-field="learningNext" placeholder="Следующие направления..."></textarea></div></div>
+ </div></div>
+ <div class="about-panel" id="about-vision"><div class="grid two-col">
+  <div class="card"><h3>Моё будущее</h3><div class="field"><label>Через год</label><textarea data-about-field="visionYear" placeholder="Какие изменения хочу увидеть..."></textarea></div><div class="field"><label>Через три года</label><textarea data-about-field="visionThree" placeholder="Мои долгосрочные ориентиры..."></textarea></div></div>
+  <div class="card"><h3>Мои ориентиры</h3><div class="field"><label>Что я хочу сохранить в себе</label><textarea data-about-field="visionKeep" placeholder="Качества и интересы..."></textarea></div><div class="field"><label>Какой жизнью хочу жить</label><textarea data-about-field="visionLife" placeholder="Моя личная формула хорошей жизни..."></textarea></div></div>
+ </div></div>
+ <div class="about-panel" id="about-genealogy" hidden>
+  <div class="page-head"><div><div class="eyebrow">СЕМЕЙНАЯ ИСТОРИЯ И ГЕНЕТИЧЕСКИЙ АРХИВ</div><h2>Родословная и ДНК</h2><p>Семейные линии, результаты ДНК-теста и сведения, которые требуют проверки.</p></div></div>
+  <div class="genealogy-tabs" id="genealogyTabs" role="tablist" aria-label="Разделы родословной">
+   <button class="active" type="button" data-genealogy-tab="family" role="tab" aria-selected="true">Семья и архив</button>
+   <button type="button" data-genealogy-tab="dna" role="tab" aria-selected="false">Результаты ДНК</button>
+   <button type="button" data-genealogy-tab="health" role="tab" aria-selected="false">Генетическое здоровье</button>
+  </div>
+  <div class="genealogy-panel active" id="genealogy-family" role="tabpanel"><div id="genealogyFamilyContent" class="genealogy-family-grid"></div></div>
+  <div class="genealogy-panel" id="genealogy-dna" role="tabpanel" hidden><div id="genealogyDnaContent"></div></div>
+  <div class="genealogy-panel" id="genealogy-health" role="tabpanel" hidden><div class="card genealogy-health-card"><div class="genealogy-health-head"><div><div class="eyebrow">ПЕРСОНАЛЬНЫЕ ДАННЫЕ</div><h2 tabindex="0" role="button" aria-label="Показать или скрыть генетические предрасположенности">Генетические предрасположенности</h2><p class="muted small">Информация скрыта от случайного просмотра. Нажми кнопку, чтобы раскрыть список.</p></div><button class="btn primary" id="genealogyHealthReveal" type="button" aria-pressed="false">🔒 Показать данные</button></div><div id="genealogyHealthContent" class="genealogy-health-sensitive is-blurred"></div></div></div>
+ </div>
+</section>
+ <div id="aboutExtraPanels"></div>
+</section>
+<section class="page" id="page-relationships">
+ <div class="page-head">
+  <div><div class="eyebrow">ЛИЧНОЕ ПРОСТРАНСТВО</div><h1>Отношения</h1><p>Мои ориентиры, потребности, границы и личные заметки.</p></div>
+ </div>
+ <div class="relationship-tabs" id="relationshipsTabs" role="tablist" aria-label="Разделы отношений">
+  <button class="active" type="button" data-relationship-tab="partner" role="tab" aria-selected="true">Портрет партнёра</button>
+  <button type="button" data-relationship-tab="needs" role="tab" aria-selected="false">Мои потребности</button>
+  <button type="button" data-relationship-tab="boundaries" role="tab" aria-selected="false">Границы</button>
+  <button type="button" data-relationship-tab="rules" role="tab" aria-selected="false">Мои 5 правил</button>
+  <button type="button" data-relationship-tab="ippp" role="tab" aria-selected="false">Анализы для партнёра</button>
+  <button type="button" data-relationship-tab="private" role="tab" aria-selected="false">Приватные блоки</button>
+ </div>
+ <section class="relationship-panel active" id="relationships-panel-partner" role="tabpanel">
+  <div class="card relationship-list-card"><div class="relationship-section-head"><div class="eyebrow">МОИ ОРИЕНТИРЫ</div><h2>Портрет партнёра</h2><p class="muted small">Качества и поведение, которые для меня важны.</p></div><div id="relationshipPartnerList" class="relationship-check-list"></div></div>
+ </section>
+ <section class="relationship-panel" id="relationships-panel-needs" role="tabpanel" hidden>
+  <div class="card relationship-list-card"><div class="relationship-section-head"><div class="eyebrow">ЧТО МНЕ ВАЖНО</div><h2>Мои потребности</h2><p class="muted small">То, что я хочу видеть во взаимных отношениях.</p></div><div id="relationshipNeedsList" class="relationship-heart-list"></div></div>
+ </section>
+ <section class="relationship-panel" id="relationships-panel-boundaries" role="tabpanel" hidden>
+  <div class="relationship-boundary-grid" id="relationshipBoundaries"></div>
+ </section>
+ <section class="relationship-panel" id="relationships-panel-rules" role="tabpanel" hidden>
+  <div class="card relationship-list-card"><div class="relationship-section-head"><div class="eyebrow">МОЯ ОПОРА</div><h2>Мои 5 правил</h2><p class="muted small">Правила, которые я выбираю для собственного поведения.</p></div><ol id="relationshipRulesList" class="relationship-rules-list"></ol></div>
+ </section>
+ <section class="relationship-panel" id="relationships-panel-ippp" role="tabpanel" hidden>
+  <div class="card relationship-list-card">
+    <div class="relationship-section-head">
+      <div class="eyebrow">ДЛЯ ОБСУЖДЕНИЯ С ПАРТНЁРОМ</div>
+      <h2>Чек-лист ИППП для партнёра</h2>
+      <p class="muted small">Отметь, какие обследования партнёр уже прошёл, и обсудите список с врачом. Набор зависит от контактов, симптомов, вакцинации и сроков после возможного контакта; отдельные тесты не рекомендуются для рутинного скрининга без показаний.</p>
+    </div>
+    <div id="healthIpppChecklist" class="health-ippp-list"></div>
+    <div class="health-check-progress" id="healthIpppProgress"></div>
+  </div>
+ </section>
+ <section class="relationship-panel" id="relationships-panel-private" role="tabpanel" hidden>
+  <div class="relationship-private-grid">
+   <article class="card private-block" id="relationshipSexualityBlock" data-private-block="sexuality">
+    <div class="private-block-head"><div class="eyebrow">ЛИЧНОЕ И ИНТИМНОЕ</div><h2>Сексуальность</h2></div>
+    <div class="private-content blurred" id="relationshipSexualityContent"></div>
+    <div class="private-overlay"><button class="btn primary private-toggle" type="button" data-private-toggle="sexuality">🔒 Показать</button></div>
+   </article>
+   <article class="card private-block" id="relationshipArchiveBlock" data-private-block="archive">
+    <div class="private-block-head"><div class="eyebrow">ЛИЧНЫЙ АРХИВ</div><h2>Анализ прошлого</h2><p class="muted small">Место для осмысления уже пережитого опыта. Записи не являются инструкцией или прогнозом для будущих отношений.</p></div>
+    <div class="private-content blurred" id="relationshipArchiveContent"></div>
+    <div class="private-overlay"><button class="btn primary private-toggle" type="button" data-private-toggle="archive">🔒 Показать</button></div>
+   </article>
+  </div>
+ </section>
+</section>
+
+
+<section class="page" id="page-health">
+ <div class="page-head">
+  <div><div class="eyebrow">ЛИЧНОЕ ПРОСТРАНСТВО</div><h1>Здоровье</h1><p>Медицинские записи, справочные материалы и практики заботы о себе.</p></div>
+ </div>
+ <div class="health-disclaimer" role="note"><span aria-hidden="true">ⓘ</span><p>Этот раздел содержит справочную информацию и личные медицинские данные. Они не заменяют консультацию врача.</p></div>
+ <p class="local-data-note">Медицинские записи сохраняются только в этом браузере и не шифруются приложением. Не используй раздел на общедоступном устройстве.</p>
+ <div class="health-tabs" id="healthTabs" role="tablist" aria-label="Разделы здоровья">
+  <button class="active" type="button" data-health-tab="vitamins" role="tab" aria-selected="true">Мои добавки</button>
+  <button type="button" data-health-tab="microbiota" role="tab" aria-selected="false">Питание и микробиота</button>
+  <button type="button" data-health-tab="archive" role="tab" aria-selected="false">Мой медархив</button>
+  <button type="button" data-health-tab="practices" role="tab" aria-selected="false">Практики</button>
+  <button type="button" data-health-tab="add" role="tab" aria-selected="false">Добавить запись</button>
+ </div>
+ <section class="health-panel active" id="health-panel-vitamins" role="tabpanel">
+  <div class="health-section-head"><div class="eyebrow">МОИ ЗАПИСИ</div><h2>Добавки и препараты</h2><p class="muted small">Записывай только то, что принимаешь или что назначил специалист. Этот список не подбирает лечение и не рассчитывает дозировки.</p></div>
+  <div id="healthVitamins" class="health-vitamins-grid"></div>
+  <form id="healthVitaminForm" class="card health-practice-form">
+   <h3>Добавить запись</h3>
+   <div class="field"><label for="healthVitaminName">Название</label><input id="healthVitaminName" name="name" maxlength="140" required placeholder="Название добавки или препарата"></div>
+   <div class="field"><label for="healthVitaminNote">Дозировка и заметки (по назначению специалиста)</label><textarea id="healthVitaminNote" name="note" rows="2" maxlength="800" placeholder="Только личные заметки, не рекомендация по приёму"></textarea></div>
+   <button class="btn primary" type="submit">＋ Сохранить запись</button>
+  </form>
+ </section>
+ <section class="health-panel" id="health-panel-microbiota" role="tabpanel" hidden>
+  <div class="health-section-head"><div class="eyebrow">ЛИЧНЫЕ НАБЛЮДЕНИЯ</div><h2>Питание и микробиота</h2><p class="muted small">Храни здесь собственные наблюдения и записи. Это не список продуктов или штаммов, которые нужно обязательно принимать.</p></div>
+  <div class="microbiota-grid">
+   <article class="card microbiota-column"><h3>Мои заметки о продуктах</h3><div id="healthFoods" class="health-food-list"></div><form id="healthFoodForm" class="health-mini-form"><input name="item" maxlength="160" required placeholder="Добавить продукт или наблюдение"><button class="btn" type="submit">Добавить</button></form></article>
+   <article class="card microbiota-column"><h3>Мои записи о пробиотиках</h3><div id="healthProbiotics" class="health-food-list"></div><form id="healthProbioticForm" class="health-mini-form"><input name="strain" maxlength="160" required placeholder="Название или штамм"><textarea name="effect" maxlength="500" rows="2" placeholder="Личная заметка или назначение специалиста"></textarea><button class="btn" type="submit">Добавить запись</button></form></article>
+  </div>
+ </section>
+ <section class="health-panel" id="health-panel-archive" role="tabpanel" hidden>
+  <div class="health-section-head"><div class="eyebrow">ИСТОРИЯ ЗДОРОВЬЯ</div><h2>Мой медархив</h2><p class="muted small">Сохраняй даты, названия обследований и результаты в одном месте.</p></div>
+  <div id="healthMedicalArchive" class="health-medical-list"></div>
+ </section>
+ <section class="health-panel" id="health-panel-practices" role="tabpanel" hidden>
+  <div class="health-section-head"><div class="eyebrow">ПОВСЕДНЕВНАЯ ЗАБОТА</div><h2>Мои практики</h2><p class="muted small">Добавляй только те практики, которые подходят тебе и согласованы со специалистом, если это необходимо.</p></div>
+  <div id="healthPractices" class="health-practices-grid"></div>
+  <form id="healthPracticeForm" class="card health-practice-form">
+   <h3>Добавить практику</h3>
+   <div class="field"><label for="healthPracticeName">Название</label><input id="healthPracticeName" name="name" maxlength="140" required placeholder="Название практики"></div>
+   <div class="field"><label for="healthPracticeType">Тип</label><select id="healthPracticeType" name="type"><option value="Практика">Практика</option><option value="Питание">Питание</option><option value="Движение">Движение</option><option value="Восстановление">Восстановление</option><option value="Другое">Другое</option></select></div>
+   <div class="field"><label for="healthPracticeDescription">Описание и личные заметки</label><textarea id="healthPracticeDescription" name="description" rows="3" maxlength="1200" placeholder="Как выполнять, частота, заметки..."></textarea></div>
+   <button class="btn primary" type="submit">＋ Сохранить практику</button>
+  </form>
+ </section>
+ <section class="health-panel" id="health-panel-add" role="tabpanel" hidden>
+  <div class="card health-add-card">
+   <div class="health-section-head"><div class="eyebrow">ЛИЧНЫЕ МЕДИЦИНСКИЕ ДАННЫЕ</div><h2>Добавить запись</h2><p class="muted small">Новая запись появится в разделе «Мой медархив».</p></div>
+   <form id="healthRecordForm" class="health-record-form">
+    <div class="field"><label for="healthRecordType">Тип</label><select id="healthRecordType" name="type" required><option value="Анализ">Анализ</option><option value="Прививка">Прививка</option><option value="Обследование">Обследование</option></select></div>
+    <div class="field"><label for="healthRecordName">Название</label><input id="healthRecordName" name="name" maxlength="180" required placeholder="Например, общий анализ крови"></div>
+    <div class="field"><label for="healthRecordDate">Дата</label><input id="healthRecordDate" name="date" type="date" required></div>
+    <div class="field"><label for="healthRecordNote">Результат / заметка</label><textarea id="healthRecordNote" name="note" rows="4" maxlength="2000" placeholder="Результат, показатели или комментарий"></textarea></div>
+    <button class="btn primary" type="submit">＋ Сохранить запись</button>
+   </form>
+  </div>
+ </section>
+</section>
+
+</div><dialog class="section-modal-dialog" id="sectionModal" aria-labelledby="sectionModalTitle">
+ <div class="section-modal-shell">
+  <header class="section-modal-header">
+   <div><div class="eyebrow">ПОЛНЫЙ РАЗДЕЛ</div><h2 id="sectionModalTitle">Раздел</h2></div>
+   <div class="section-modal-header-actions"><button class="btn section-modal-home" id="sectionModalHome" type="button" aria-label="На главную">⌂ Главная</button><button class="header-dialog-close" id="sectionModalClose" type="button" aria-label="Закрыть">×</button></div>
+  </header>
+  <div class="section-modal-content" id="sectionModalContent"></div>
+ </div>
+</dialog>
+</main></div>
+<div class="modal-backdrop" id="modal"><form class="modal" id="modalForm"><h2 id="modalTitle">Добавить</h2><div class="field"><label>Название</label><input id="modalName" required maxlength="160"></div><div class="field"><label>Подробности</label><textarea id="modalDetail"></textarea></div><div class="field" id="modalSphereWrap" hidden><label for="modalSphere">Сфера жизни</label><select id="modalSphere"></select></div><div class="field" id="modalDateWrap"><label>Дата (если нужна)</label><input id="modalDate" type="date"></div><div class="modal-actions"><button type="button" class="btn" id="modalCancel">Отмена</button><button class="btn primary">Сохранить</button></div></form></div>
+<input type="file" id="fileInput" accept="application/json" hidden><dialog class="event-detail-dialog" id="eventDetailModal" aria-labelledby="eventDetailTitle"><div class="modal event-detail-modal"><button type="button" class="wish-plan-close" id="closeEventDetail" aria-label="Закрыть">×</button><div class="eyebrow">СОБЫТИЕ</div><h2 id="eventDetailTitle"></h2><div class="event-detail-date" id="eventDetailDate"></div><div class="event-detail-description" id="eventDetailDescription"></div><div class="event-detail-relation" id="eventDetailRelation"></div><div class="event-detail-extra" id="eventDetailExtra"></div><div class="modal-actions"><button type="button" class="btn" id="eventDetailOpenTask" hidden>Открыть связанную задачу</button><button type="button" class="btn" id="eventDetailEdit">Изменить событие</button><button type="button" class="btn primary" id="closeEventDetailBottom">Закрыть</button></div></div></dialog>
+<div class="modal-backdrop wish-plan-backdrop" id="wishPlanModal" role="dialog" aria-modal="true" aria-labelledby="wishPlanTitle">
+ <div class="modal wish-plan-modal">
+  <button type="button" class="wish-plan-close" id="closeWishPlan" aria-label="Закрыть">×</button>
+  <div class="eyebrow">ПЛАН РЕАЛИЗАЦИИ ЖЕЛАНИЯ</div>
+  <h2 id="wishPlanTitle"></h2>
+  <p class="muted small wish-plan-subtitle">Разбей большую цель на посильные действия. Отмечай выполненное и возвращай отметку, если планы изменились.</p>
+  <div class="wish-plan-summary"><div class="wish-plan-summary-line"><b id="wishPlanPercent">0%</b><span id="wishPlanCount">0 из 0 шагов</span></div><div class="progress"><i id="wishPlanBar"></i></div></div>
+  <div class="wish-plan-list" id="wishPlanList"></div>
+  <form class="wish-plan-add" id="wishPlanAddForm"><input id="wishPlanStepInput" maxlength="180" placeholder="Добавить следующий шаг…" autocomplete="off"><button class="btn primary" type="submit">＋ Шаг</button></form>
+  <div class="wish-plan-footer"><span class="muted small">Изменения сохраняются автоматически</span><button type="button" class="btn" id="closeWishPlanBottom">Готово</button></div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="app.js?v=clean-headers-v110-20261207" defer></script>
+</body></html>
