@@ -5586,3 +5586,33 @@ html,body{
 #page-overview .smart-focus-item>.smart-focus-pin.is-pinned{opacity:1!important;color:var(--color-accent,#b78391)!important}
 #page-overview .smart-focus-item>.smart-focus-pin.is-pinned svg path{fill:currentColor!important;stroke:currentColor!important}
 
+
+
+/* CURRENT TASKS · Lucide-style outline mic, anchored to its own row before delete. */
+#page-overview.page.active #operationalFociList .operational-focus-row{
+ position:relative!important;display:flex!important;align-items:center!important;
+ min-height:38px!important;overflow:visible!important;
+}
+#page-overview.page.active #operationalFociList .operational-focus-row .life-space-voice-mic{
+ position:absolute!important;top:50%!important;right:28px!important;left:auto!important;
+ transform:translateY(-50%)!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;
+ max-width:18px!important;max-height:18px!important;flex:0 0 18px!important;
+ margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;filter:none!important;
+ color:currentColor!important;opacity:.58!important;z-index:3!important;
+ box-sizing:border-box!important;line-height:1!important;
+}
+#page-overview.page.active #operationalFociList .operational-focus-row .life-space-voice-mic:hover,
+#page-overview.page.active #operationalFociList .operational-focus-row .life-space-voice-mic:focus-visible{
+ background:transparent!important;border:0!important;box-shadow:none!important;filter:none!important;opacity:.9!important;
+}
+#page-overview.page.active #operationalFociList .operational-focus-row .life-space-voice-mic svg{
+ display:block!important;width:16px!important;height:16px!important;flex:0 0 16px!important;
+}
+#page-overview.page.active #operationalFociList .operational-focus-row .life-space-voice-mic svg path{
+ fill:none!important;stroke:currentColor!important;stroke-width:1.7!important;
+ stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+
