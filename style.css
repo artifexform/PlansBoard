@@ -7047,11 +7047,11 @@ body{
 .card{
   position:relative;
   isolation:isolate;
-  overflow:hidden;
   background:rgba(255,255,255,.88)!important;
 }
 .card::before{
   content:"";
+  border-radius:inherit;
   position:absolute;
   inset:0;
   z-index:0;
