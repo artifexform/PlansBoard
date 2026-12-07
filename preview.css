@@ -1,0 +1,22 @@
+/* ТЕСТОВЫЙ ВАРИАНТ: верхняя навигация и компактная сетка */
+.app { display:block !important; }
+main { margin-left:0 !important; width:100% !important; max-width:1600px; margin:0 auto !important; padding:0 24px; }
+.top-nav-bar { display:flex; gap:16px; padding:12px 0; overflow-x:auto; border-bottom:1px solid #e8dfd5; margin-bottom:24px; }
+.top-nav-bar .nav { display:flex; flex-direction:row; gap:8px; min-width:max-content; }
+.top-nav-bar button { white-space:nowrap; padding:8px 16px; border-radius:8px; background:transparent; border:1px solid transparent; cursor:pointer; }
+.top-nav-bar button.active { background:#f8f3ed; border-color:#e8dfd5; font-weight:600; }
+.dashboard-compact-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:20px; align-items:start; }
+.compact-card { transition:all .3s ease; cursor:pointer; height:100%; max-height:250px; overflow:hidden; display:flex; flex-direction:column; }
+.compact-card .card-title { border-bottom:1px solid transparent; transition:border .3s; padding-bottom:8px; cursor:pointer; }
+.compact-card-body { flex:1; overflow-y:auto; padding-top:8px; opacity:.72; transition:opacity .3s; min-height:0; }
+.compact-card.expanded { grid-column:span 2; max-height:800px; z-index:10; box-shadow:0 10px 30px rgba(0,0,0,.08); background:#fff; }
+.compact-card.expanded .card-title { border-bottom:1px solid #e8dfd5; }
+.compact-card.expanded .compact-card-body { opacity:1; }
+.playfair-title { font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:600; margin:0; letter-spacing:-.5px; }
+.main-balance { background:#f8f3ed; padding:12px; border-radius:8px; border:1px solid #e8dfd5; margin-bottom:8px; }
+.finance-big-number { font-family:'Inter',sans-serif; font-size:22px; font-weight:600; display:block; margin-top:4px; color:#332d2a; }
+.sub-balances { display:flex; justify-content:space-between; gap:12px; font-family:'Inter',sans-serif; font-size:12px; color:#8c817a; }
+.smart-focus-list,.operational-foci-list,.shopping-list-items,.dashboard-today-events-list { font-family:'Inter',sans-serif; font-size:13px; }
+.legacy-sidebar-hooks,.legacy-overview-hooks { display:none !important; }
+@media(max-width:900px){main{padding:0 16px}.dashboard-compact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.compact-card.expanded{grid-column:span 2}}
+@media(max-width:600px){main{padding:0 12px}.dashboard-compact-grid{grid-template-columns:minmax(0,1fr)}.compact-card.expanded{grid-column:span 1}.top-nav-bar{margin-bottom:14px}.top-nav-bar .nav{gap:4px}.top-nav-bar button{padding:8px 10px}}
