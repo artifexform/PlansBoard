@@ -137,7 +137,7 @@ if ('serviceWorker' in navigator) {
  </article>
  <article class="card dashboard-shopping-summary">
   <div class="card-title shopping-list-card-title"><div class="shopping-list-title-copy"><div class="eyebrow">ПОКУПКИ</div><h3>Список покупок</h3><span class="small muted" id="shoppingListSummary">Покупки</span></div><div class="shopping-list-heading-actions"><button type="button" class="shopping-list-copy-btn" id="shoppingListCopy" aria-label="Скопировать список покупок" title="Скопировать список покупок"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg></button></div></div>
-  <form class="shopping-list-form" id="shoppingListForm"><input id="shoppingListName" maxlength="120" placeholder="Что купить?" aria-label="Название покупки" required><input id="shoppingListPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Цена ₽" aria-label="Цена покупки"><button type="submit" aria-label="Добавить покупку" title="Добавить">＋</button></form>
+  <form class="shopping-list-form is-collapsed" id="shoppingListForm"><input id="shoppingListName" maxlength="120" placeholder="Что купить?" aria-label="Название покупки" required disabled><input id="shoppingListPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Цена ₽" aria-label="Цена покупки" disabled><button type="submit" aria-label="Добавить покупку" title="Добавить">＋</button></form>
   <div class="shopping-list-items" id="shoppingListItems" aria-live="polite"></div>
   <p class="shopping-list-note">Отметь купленное — откроется запись расхода</p>
  </article>
