@@ -5215,3 +5215,35 @@ body .list-row,body .task-row,body .goal-row{
   font-variant-numeric:tabular-nums!important;
   color:var(--color-text)!important;
 }
+
+/* FIX: Current tasks — uniform row and microphone alignment */
+#page-overview.page.active #operationalFociList .focus-day-manual-list > .operational-focus-row{
+  position:relative!important;box-sizing:border-box!important;
+  height:38px!important;min-height:38px!important;max-height:38px!important;
+  align-items:center!important;overflow:hidden!important;
+}
+#page-overview.page.active #operationalFociList .focus-day-manual-list > .operational-focus-row > input.life-space-voice-field{
+  box-sizing:border-box!important;height:30px!important;min-height:30px!important;max-height:30px!important;padding-right:42px!important;
+}
+/* Mic inside the input, left of the remove button */
+#page-overview.page.active #operationalFociList .operational-focus-row > .life-space-voice-mic,
+#page-overview.page.active .current-tasks-list .operational-focus-row > .life-space-voice-mic,
+.life-space-voice-mic{
+  position:absolute!important;top:50%!important;right:40px!important;left:auto!important;
+  transform:translateY(-50%)!important;box-sizing:border-box!important;
+  width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;max-width:18px!important;max-height:18px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  padding:0!important;margin:0!important;opacity:.5!important;
+  background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;
+  filter:none!important;text-shadow:none!important;border-radius:0!important;animation:none!important;
+}
+#page-overview.page.active .life-space-voice-mic svg,.life-space-voice-mic svg{
+  display:block!important;width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;
+  flex:0 0 18px!important;stroke:currentColor!important;fill:none!important;filter:none!important;box-shadow:none!important;
+}
+#page-overview.page.active .life-space-voice-mic:hover,
+#page-overview.page.active .life-space-voice-mic:focus,
+#page-overview.page.active .life-space-voice-mic:active,
+#page-overview.page.active .life-space-voice-mic.is-listening{
+  background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;filter:none!important;animation:none!important;
+}
