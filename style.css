@@ -7391,3 +7391,135 @@ main>.content>.page{
     max-height:320px!important;
   }
 }
+
+
+/* FINAL DASHBOARD GRID FIX — the overview cards live inside this wrapper. */
+#page-overview.page.active>.dashboard-compact-grid{
+  display:grid!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  grid-auto-flow:row!important;
+  align-items:stretch!important;
+  align-content:start!important;
+  gap:14px!important;
+  margin:0!important;
+  padding:0!important;
+}
+#page-overview>.dashboard-compact-grid>*{
+  position:relative!important;
+  inset:auto!important;
+  float:none!important;
+  transform:none!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  min-height:0!important;
+  box-sizing:border-box!important;
+  margin:0!important;
+  grid-column:auto!important;
+  grid-row:auto!important;
+  align-self:stretch!important;
+  justify-self:stretch!important;
+}
+#page-overview>.dashboard-compact-grid>#smartFocusBlock{
+  grid-column:1!important;
+  grid-row:1!important;
+  min-height:360px!important;
+}
+#page-overview>.dashboard-compact-grid>.dashboard-finance-summary{
+  grid-column:2!important;
+  grid-row:1!important;
+  min-height:160px!important;
+}
+#page-overview>.dashboard-compact-grid>.dashboard-shopping-summary{
+  grid-column:3!important;
+  grid-row:1!important;
+  min-height:300px!important;
+  height:360px!important;
+  max-height:360px!important;
+  overflow:hidden!important;
+}
+#page-overview>.dashboard-compact-grid>.operational-foci-card{
+  grid-column:1!important;
+  grid-row:2!important;
+  min-height:220px!important;
+}
+#page-overview>.dashboard-compact-grid>.dashboard-today-events{
+  grid-column:2!important;
+  grid-row:2!important;
+  min-height:220px!important;
+}
+#page-overview>.dashboard-compact-grid>.overview-week-card{
+  grid-column:3!important;
+  grid-row:2!important;
+  display:flex!important;
+  flex-direction:column!important;
+  gap:12px!important;
+  min-height:220px!important;
+}
+#page-overview>.dashboard-compact-grid>.overview-week-card>.global-goals-card-inner,
+#page-overview>.dashboard-compact-grid>.overview-week-card>.dashboard-activities-summary{
+  width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+}
+#page-overview>.dashboard-compact-grid>.overview-week-card>.dashboard-activities-summary{
+  margin-top:0!important;
+}
+#page-overview>.dashboard-compact-grid>.dashboard-finance-summary,
+#page-overview>.dashboard-compact-grid>.dashboard-today-events,
+#page-overview>.dashboard-compact-grid>.operational-foci-card,
+#page-overview>.dashboard-compact-grid>.overview-week-card{
+  align-self:start!important;
+}
+#page-overview>.dashboard-compact-grid .compact-card{
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  box-sizing:border-box!important;
+}
+#page-overview>.dashboard-compact-grid>.dashboard-shopping-summary .compact-card-body{
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-direction:column!important;
+  min-height:0!important;
+}
+#page-overview>.dashboard-compact-grid>.dashboard-shopping-summary .shopping-list-items{
+  flex:1 1 auto!important;
+  min-height:0!important;
+  overflow-y:auto!important;
+}
+@media(max-width:1050px){
+  #page-overview.page.active>.dashboard-compact-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+  #page-overview>.dashboard-compact-grid>#smartFocusBlock{grid-column:1!important;grid-row:1!important}
+  #page-overview>.dashboard-compact-grid>.dashboard-finance-summary{grid-column:2!important;grid-row:1!important}
+  #page-overview>.dashboard-compact-grid>.dashboard-shopping-summary{grid-column:1!important;grid-row:2!important}
+  #page-overview>.dashboard-compact-grid>.operational-foci-card{grid-column:2!important;grid-row:2!important}
+  #page-overview>.dashboard-compact-grid>.dashboard-today-events{grid-column:1!important;grid-row:3!important}
+  #page-overview>.dashboard-compact-grid>.overview-week-card{grid-column:2!important;grid-row:3!important}
+}
+@media(max-width:720px){
+  #page-overview.page.active>.dashboard-compact-grid{
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:10px!important;
+  }
+  #page-overview>.dashboard-compact-grid>*{
+    grid-column:1!important;
+    grid-row:auto!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+  }
+  #page-overview>.dashboard-compact-grid>#smartFocusBlock{min-height:0!important}
+  #page-overview>.dashboard-compact-grid>.dashboard-shopping-summary{
+    height:320px!important;
+    min-height:320px!important;
+    max-height:320px!important;
+  }
+  #page-overview>.dashboard-compact-grid>.overview-week-card{display:flex!important}
+}
