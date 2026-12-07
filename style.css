@@ -5091,7 +5091,7 @@ h1,h2,h3,h4,h5,h6,
 .life-space-voice-mic{
   position:absolute!important;
   top:50%!important;
-  right:30px!important;
+  right:18px!important;
   left:auto!important;
   transform:translateY(-50%)!important;
   box-sizing:border-box!important;
@@ -5143,7 +5143,7 @@ h1,h2,h3,h4,h5,h6,
 }
 
 /* Reserve room for the mic placed beside the row's clear/delete control */
-.life-space-voice-field{padding-right:54px!important}
+.life-space-voice-field{padding-right:42px!important}
 
 /* LIFE SPACE — typography from the requested reference */
 :root{
