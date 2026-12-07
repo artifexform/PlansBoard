@@ -7148,6 +7148,10 @@ button.is-icon-only-action:hover .action-image-icon{
 input[type="checkbox"]{
   accent-color:var(--pink,#d99aa8);
   cursor:pointer;
+  width:20px;
+  height:20px;
+  min-width:20px;
+  min-height:20px;
 }
 input[type="checkbox"]:checked{
   appearance:none;
