@@ -11,7 +11,7 @@ assert.ok(css.startsWith(':root{') && css.includes('--font-serif: \'Playfair Dis
 const manifest = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
 const browserTest = fs.readFileSync('tests/browser-smoke.mjs', 'utf8');
 const legacyTypography = css.slice(0, css.lastIndexOf('/* LIFE SPACE · Unified typography system */'));
-assert.ok(!/(?<![-\\w])(?:font-family|font|font-size|font-weight|line-height|letter-spacing|text-transform|color)\\s*:/i.test(legacyTypography), 'Legacy CSS must not contain conflicting typography or text-color declarations');
+assert.ok(!/(?<![-\w])(?:font-family|font|font-size|font-weight|line-height|letter-spacing|text-transform|color)\\s*:/i.test(legacyTypography), 'Legacy CSS must not contain conflicting typography or text-color declarations');
 
 assert.ok(html.includes('id="focusDayAllTasksDialog"') && html.includes('id="smartFocusList"') && js.includes("const quadrantRows=LIFE_NAV_QUADRANTS.map") && js.includes("host.innerHTML='<div class=\"smart-focus-quadrant-groups\">"), 'One expandable task list must contain the four priority sectors');
 assert.ok(html.includes('id="shoppingListCopy"') && js.includes("document.getElementById('shoppingListCopy')?.addEventListener('click',async()=>") && js.includes("toast('Список покупок скопирован')"), 'Shopping List heading must have a copy button that copies the current list');
