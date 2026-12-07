@@ -6811,3 +6811,88 @@ html body #page-overview.page.active #dashboardTodayEvents>.dashboard-today-even
 /* активности: название слева, стрелка справа */
 html body #page-overview.page.active #dashboardActivityList>.dashboard-activity-item>:nth-child(2){flex:1 1 auto!important;min-width:0!important;text-align:left!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
 html body #page-overview.page.active #dashboardActivityList>.dashboard-activity-item>:last-child{margin-left:auto!important;flex:0 0 auto!important}
+
+
+/* ==========================================================================
+   PlansBoard clean-up v2 (2026-12-07) — «аккуратный инструмент»
+   Шапка карточки больше не зависит от фиксированных строк сетки (из-за них
+   заголовок со шрифтом Cormorant налезал на список), высота карточек
+   определяется содержимым, списки показывают целое число строк и
+   прокручиваются с «прилипанием» к строке. Колонки и порядок блоков прежние.
+   ========================================================================== */
+html body #page-overview.page.active.page.active.page.active{
+  --pb-pitch:calc(var(--pb-row-h) + var(--pb-list-gap));
+  --pb-list-rows:6;
+  --pb-list-max:calc(var(--pb-row-h)*var(--pb-list-rows) + var(--pb-list-gap)*(var(--pb-list-rows) - 1));
+  grid-template-rows:auto auto!important;grid-auto-rows:auto!important;align-items:stretch!important;
+}
+/* карточки растут по содержимому; в одном ряду выровнены по высоте */
+html body #page-overview.page.active.page.active.page.active>.card.operational-foci-card,
+html body #page-overview.page.active.page.active.page.active>.card.current-tasks-card,
+html body #page-overview.page.active.page.active.page.active>.card.dashboard-shopping-summary,
+html body #page-overview.page.active.page.active.page.active>.card.overview-week-card{
+  height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;
+  display:flex!important;flex-direction:column!important;padding:16px!important;gap:0!important;
+}
+html body #page-overview.page.active.page.active.page.active>.dashboard-summary-grid{grid-template-rows:auto!important;height:auto!important}
+html body #page-overview.page.active.page.active.page.active>.dashboard-summary-grid>.card{height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;padding:16px!important}
+/* шапка карточки: flex вместо сетки с фиксированными строками */
+html body #page-overview.page.active.page.active.page.active .card-title{
+  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:flex-start!important;justify-content:space-between!important;
+  gap:8px!important;height:auto!important;min-height:0!important;margin:0 0 12px!important;padding:0!important;grid-template-rows:none!important;
+}
+html body #page-overview.page.active.page.active.page.active .card-title>div:first-child,
+html body #page-overview.page.active.page.active.page.active .card-title>.shopping-list-title-copy{
+  display:block!important;flex:1 1 auto!important;min-width:0!important;margin:0!important;padding:0!important;
+}
+html body #page-overview.page.active.page.active.page.active .card-title .eyebrow{display:block!important;margin:0 0 4px!important;padding:0!important;grid-area:auto!important}
+html body #page-overview.page.active.page.active.page.active .card-title h3{
+  display:block!important;margin:0!important;padding:0!important;line-height:1.2!important;grid-area:auto!important;
+  white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+html body #page-overview.page.active.page.active.page.active .card-title .small.muted,
+html body #page-overview.page.active.page.active.page.active .card-title #shoppingListSummary{display:block!important;margin:2px 0 0!important;font-size:11px!important;line-height:1.3!important;opacity:.55!important}
+html body #page-overview.page.active.page.active.page.active .card-title>.section-add-btn,
+html body #page-overview.page.active.page.active.page.active .card-title>.btn,
+html body #page-overview.page.active.page.active.page.active .card-title>[class$="heading-actions"]{flex:0 0 auto!important;grid-area:auto!important;align-self:flex-start!important}
+html body #page-overview.page.active.page.active.page.active .card-title>.btn{width:auto!important;max-width:none!important}
+/* прокручиваемые списки: целое число строк, прилипание к строке, мягкое затухание снизу */
+html body #page-overview.page.active.page.active.page.active #focusDayTaskList,
+html body #page-overview.page.active.page.active.page.active #operationalFociList,
+html body #page-overview.page.active.page.active.page.active #shoppingListItems,
+html body #page-overview.page.active.page.active.page.active #overviewWeekList{
+  flex:0 0 auto!important;height:auto!important;max-height:var(--pb-list-max)!important;min-height:0!important;margin:0!important;padding:0!important;
+  overflow-y:auto!important;overflow-x:hidden!important;scroll-snap-type:y proximity;scrollbar-width:thin;scrollbar-color:#e3cfc7 transparent;
+}
+html body #page-overview.page.active.page.active.page.active #focusDayTaskList>*,
+html body #page-overview.page.active.page.active.page.active #operationalFociList .focus-day-manual-list>*,
+html body #page-overview.page.active.page.active.page.active #shoppingListItems>*,
+html body #page-overview.page.active.page.active.page.active #overviewWeekList>*{scroll-snap-align:start;flex:0 0 auto!important}
+html body #page-overview.page.active.page.active.page.active #operationalFociList .focus-day-manual-list{display:flex!important;flex-direction:column!important;gap:var(--pb-list-gap)!important}
+html body #page-overview.page.active.page.active.page.active .overview-week-empty,
+html body #page-overview.page.active.page.active.page.active .shopping-list-empty,
+html body #page-overview.page.active.page.active.page.active .smart-focus-empty{
+  display:flex!important;flex-direction:column!important;justify-content:center!important;min-height:var(--pb-row-h)!important;padding:10px 12px!important;
+  border:1px dashed var(--pb-row-border)!important;border-radius:var(--pb-row-radius)!important;background:transparent!important;font-size:13px!important;line-height:1.35!important;opacity:.8;
+}
+/* подвалы карточек: компактные и прижаты вниз */
+html body #page-overview.page.active.page.active.page.active .shopping-list-note{margin:auto 0 0!important;padding-top:10px!important;font-size:11px!important;line-height:1.35!important;opacity:.6!important;white-space:normal!important}
+html body #page-overview.page.active.page.active.page.active .focus-day-all-tasks-open{margin:auto 0 0!important;padding:10px 0 0!important}
+html body #page-overview.page.active.page.active.page.active .operational-focus-caption{margin:0 0 8px!important;font-size:11px!important;line-height:1.3!important}
+/* нижний ряд: списки на четыре строки */
+html body #page-overview.page.active.page.active.page.active #dashboardActivityList,
+html body #page-overview.page.active.page.active.page.active #dashboardTodayEvents{max-height:calc(var(--pb-row-h)*4 + var(--pb-list-gap)*3)!important;height:auto!important;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:thin;scrollbar-color:#e3cfc7 transparent}
+html body #page-overview.page.active.page.active.page.active .dashboard-today-events-list>.dashboard-today-empty{min-height:var(--pb-row-h)!important;border:1px dashed var(--pb-row-border)!important;border-radius:var(--pb-row-radius)!important;padding:10px 12px!important;font-size:13px!important;display:flex!important;align-items:center!important;justify-content:center!important}
+@media (max-width:760px){
+  html body #page-overview.page.active.page.active.page.active{--pb-list-rows:8}
+  html body #page-overview.page.active.page.active.page.active #focusDayTaskList,
+  html body #page-overview.page.active.page.active.page.active #operationalFociList,
+  html body #page-overview.page.active.page.active.page.active #shoppingListItems,
+  html body #page-overview.page.active.page.active.page.active #overviewWeekList,
+  html body #page-overview.page.active.page.active.page.active #dashboardActivityList,
+  html body #page-overview.page.active.page.active.page.active #dashboardTodayEvents{max-height:none!important;overflow:visible!important}
+  html body #page-overview.page.active.page.active.page.active>.card.operational-foci-card,
+  html body #page-overview.page.active.page.active.page.active>.card.current-tasks-card,
+  html body #page-overview.page.active.page.active.page.active>.card.dashboard-shopping-summary,
+  html body #page-overview.page.active.page.active.page.active>.card.overview-week-card{height:auto!important}
+}
