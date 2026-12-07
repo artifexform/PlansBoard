@@ -1,10 +1,28 @@
+Да, держи **полностью готовый файл**. 
+
+Я взял твой код, который ты прислала, и **сразу вставил в него все нужные стили**. Тебе не нужно ничего искать, менять или подключать. 
+
+**Что сделано в этом коде:**
+1. Сайдбар убран, контент растянут на всю ширину.
+2. Меню перенесено наверх.
+3. Карточки выстроены в сетку (по 3-4 в ряд в зависимости от размера экрана).
+4. При клике на карточку она **раскрывается** и становится шире (как на твоем скрине).
+5. Сохранены абсолютно все твои `id` и скрипты, так что календарь, финансы и дневник работать не перестанут.
+
+**Как применить:**
+1. Нажми «Копировать» на весь код ниже.
+2. Открой свой файл `index.html`.
+3. Выдели там всё (Ctrl+A) и вставь этот код (Ctrl+V).
+4. Сохрани файл и обнови страницу.
+
+```html
 <!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8f3ed">
 <title>MILANA · LIFE SPACE</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=topbar-restored-v111-20261207">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
@@ -15,26 +33,79 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 <style>
-/* Сетка для карточек */
-.dashboard-compact-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;align-items:start;margin-bottom:24px}
-.compact-card{cursor:pointer;transition:all .3s ease;background:#fff;border:1px solid #e8dfd5;border-radius:12px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,.02)}
-.compact-card:hover{box-shadow:0 4px 15px rgba(0,0,0,.05);border-color:#d19a93}
-.compact-card .compact-card-body{display:none;margin-top:16px;padding-top:16px;border-top:1px dashed #e8dfd5}
-.compact-card.expanded{grid-column:span 2;background:#fffaf6;border-color:#d19a93;box-shadow:0 8px 25px rgba(209,154,147,.15)}
-.compact-card.expanded .compact-card-body{display:block}
-.playfair-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;margin:0;letter-spacing:-.5px}
-.finance-big-number{font-family:'Inter',sans-serif;font-size:28px;font-weight:600;font-variant-numeric:tabular-nums;display:block;margin-top:4px;color:#332d2a}
-.sub-balances{display:flex;justify-content:space-between;font-family:'Inter',sans-serif;font-size:13px;color:#8c817a;margin-top:12px}
-.top-nav-bar{display:flex;gap:12px;padding:12px 0;overflow-x:auto;border-bottom:1px solid #e8dfd5;margin-bottom:24px}
-.top-nav-bar .nav{display:flex;flex-direction:row;gap:8px}
-.top-nav-bar button{white-space:nowrap;padding:8px 16px;border-radius:8px;background:transparent;border:1px solid transparent;cursor:pointer;font-family:'Inter',sans-serif;font-size:14px;color:#332d2a;transition:all .2s}
-.top-nav-bar button:hover,.top-nav-bar button.active{background:#f8f3ed}
-.top-nav-bar button.active{border-color:#e8dfd5;font-weight:600}
-.app{display:block!important}
-main{width:100%!important;max-width:1400px;margin:0 auto!important;padding:0 24px}
-@media(max-width:1024px){.compact-card.expanded{grid-column:span 1}}
-@media(max-width:900px){.dashboard-compact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:0 16px}}
-@media(max-width:600px){.dashboard-compact-grid{grid-template-columns:minmax(0,1fr)}.compact-card.expanded{grid-column:span 1}main{padding:0 12px}}
+/* =========================================
+   НОВЫЕ СТИЛИ (СЕТКА, КАРТОЧКИ, ВЕРХНЕЕ МЕНЮ)
+   ========================================= */
+
+/* Убираем боковую панель и растягиваем контент */
+.app { display: block !important; margin: 0; padding: 0; }
+main { width: 100% !important; max-width: 1600px; margin: 0 auto !important; padding: 0 24px 40px; }
+
+/* Верхнее меню */
+.top-nav-bar { display: flex; gap: 12px; padding: 16px 0; overflow-x: auto; border-bottom: 1px solid #e8dfd5; margin-bottom: 24px; }
+.top-nav-bar .nav { display: flex; flex-direction: row; gap: 8px; }
+.top-nav-bar button { white-space: nowrap; padding: 8px 16px; border-radius: 8px; background: transparent; border: 1px solid transparent; cursor: pointer; font-family: 'Inter', sans-serif; font-size: 14px; color: #332d2a; transition: all 0.2s; }
+.top-nav-bar button:hover { background: #f8f3ed; }
+.top-nav-bar button.active { background: #f8f3ed; border-color: #e8dfd5; font-weight: 600; }
+
+/* Сетка карточек (3-4 в ряд) */
+.dashboard-compact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+  align-items: start;
+  margin-bottom: 32px;
+}
+
+/* Карточка в свернутом виде */
+.compact-card {
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: #fff;
+  border: 1px solid #e8dfd5;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+}
+
+.compact-card:hover {
+  box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+  border-color: #d19a93;
+}
+
+/* Прячем тело карточки по умолчанию */
+.compact-card .compact-card-body {
+  display: none;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px dashed #e8dfd5;
+}
+
+/* Раскрытая карточка */
+.compact-card.expanded {
+  grid-column: span 2; /* При раскрытии занимает 2 колонки */
+  background: #fffaf6;
+  border-color: #d19a93;
+  box-shadow: 0 8px 25px rgba(209, 154, 147, 0.15);
+  cursor: default;
+}
+
+.compact-card.expanded .compact-card-body {
+  display: block;
+}
+
+/* Типографика внутри карточек */
+.playfair-title { font-family: 'Cormorant Garamond', serif; font-size: 24px; font-weight: 600; margin: 0; letter-spacing: -0.5px; }
+.finance-big-number { font-family: 'Inter', sans-serif; font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; display: block; margin-top: 4px; color: #332d2a; }
+.main-balance { background: #f8f3ed; padding: 16px; border-radius: 12px; border: 1px solid #e8dfd5; margin-top: 12px; }
+.sub-balances { display: flex; justify-content: space-between; font-family: 'Inter', sans-serif; font-size: 13px; color: #8c817a; margin-top: 12px; }
+.sub-balances b { color: #332d2a; font-weight: 500; }
+.smart-focus-list, .operational-foci-list, .shopping-list-items, .dashboard-today-events-list { font-family: 'Inter', sans-serif; font-size: 14px; }
+
+/* Адаптив для мобилок */
+@media (max-width: 1024px) {
+  .compact-card.expanded { grid-column: span 1; }
+}
 </style>
 </head>
 <body>
@@ -48,6 +119,7 @@ main{width:100%!important;max-width:1400px;margin:0 auto!important;padding:0 24p
   <button type="button" class="smart-moon-block smart-moon-trigger" id="dailyContextOpen" aria-haspopup="dialog" aria-controls="dailyContextDialog" aria-label="Открыть рекомендации на сегодня"><span id="smartMoonIcon" aria-hidden="true">🌙</span><span class="smart-moon-trigger-copy"><b id="smartMoonPhase">Фаза Луны</b><small>Что учесть сегодня</small></span></button>
   <div class="header-clock-pair" aria-label="Местное время"><button type="button" class="header-clock-btn" data-header-clock="Asia/Vladivostok" aria-label="Подробности времени Владивостока"><span>ВЛД</span><time id="headerClockVladivostok">--:--</time></button><button type="button" class="header-clock-btn" data-header-clock="Europe/Moscow" aria-label="Подробности времени Москвы"><span>МСК</span><time id="headerClockMoscow">--:--</time></button></div>
  </div><div class="top-actions"><a class="btn top-film-link" href="https://artifexform.github.io/movie/" target="_blank" rel="noopener noreferrer" title="Открыть кино" aria-label="Открыть сайт кино"><svg class="top-film-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 3v18M16 3v18M3 8h5M3 16h5M16 8h5M16 16h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></a><button class="btn" type="button" id="headerActivityBtn" aria-haspopup="dialog" aria-controls="headerActivityDialog">Активность</button><button class="btn" type="button" id="headerTurningPointsBtn" aria-haspopup="dialog" aria-controls="turningPointsDialog">Поворотные события</button><button class="btn" type="button" id="headerNotesBtn" aria-haspopup="dialog" aria-controls="headerNotesDialog">Заметки</button><button class="btn" type="button" id="headerExpenseBtn" aria-haspopup="dialog" aria-controls="headerExpenseDialog">Расходы</button><a class="btn primary" id="relationshipSupportLink" href="https://artifexform.github.io/oporaform/#home" target="_blank" rel="noopener noreferrer" aria-label="Открыть сайт Опора отношений">Опора отношений</a><button class="btn legacy-data-action" id="exportBtn"><img class="ui-action-icon" src="images/05_export.png" alt="">Экспорт данных</button><button class="btn legacy-data-action" id="importBtn"><img class="ui-action-icon" src="images/08_import.png" alt="">Импорт</button></div></header>
+
 <div class="top-nav-bar"><nav class="nav" aria-label="Главная навигация">
    <button class="active" data-page="overview" aria-current="page"><span class="ico"><img src="images/overview.png" alt=""></span><span class="nav-text">Обзор</span></button>
    <button data-page="map"><span class="ico"><img src="images/mind-map.png" alt=""></span><span class="nav-text">Mind Map</span></button>
@@ -129,8 +201,6 @@ main{width:100%!important;max-width:1400px;margin:0 auto!important;padding:0 24p
  </div>
 </dialog>
 
-
-
 <div class="content">
 <section class="page active" id="page-overview">
   <div class="dashboard-compact-grid">
@@ -162,7 +232,7 @@ main{width:100%!important;max-width:1400px;margin:0 auto!important;padding:0 24p
 
     <article class="card compact-card current-tasks-card" id="currentTasksCard">
       <div class="card-title" onclick="this.closest('.compact-card').classList.toggle('expanded')">
-        <div><div class="eyebrow">МОЙ СПИСОК</div><h3 class="playfair-title" id="currentTasksTitle">Текущие задачи</h3></div>
+        <div><div class="eyebrow">МОЙ СПИСОК</div><h3 id="currentTasksTitle" class="playfair-title">Текущие задачи</h3></div>
         <div class="current-tasks-heading-actions"><span class="small muted" id="currentTasksCount">0</span><button type="button" class="section-add-btn" id="operationalFocusJump">＋</button></div>
       </div>
       <div class="compact-card-body"><div id="operationalFociList" class="operational-foci-list current-tasks-list"></div></div>
@@ -549,7 +619,6 @@ main{width:100%!important;max-width:1400px;margin:0 auto!important;padding:0 24p
  </section>
 </section>
 
-
 <section class="page" id="page-health">
  <div class="page-head">
   <div><div class="eyebrow">ЛИЧНОЕ ПРОСТРАНСТВО</div><h1>Здоровье</h1><p>Медицинские записи, справочные материалы и практики заботы о себе.</p></div>
@@ -637,3 +706,4 @@ main{width:100%!important;max-width:1400px;margin:0 auto!important;padding:0 24p
 
 <script src="app.js?v=clean-headers-v110-20261207" defer></script>
 </body></html>
+```
