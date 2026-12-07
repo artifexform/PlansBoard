@@ -6481,3 +6481,48 @@ html,body{
   background:transparent!important;
   box-shadow:none!important;
 }
+
+
+/* DASHBOARD · equal 8px title-to-content spacing across all overview cards */
+#page-overview.page.active>.operational-foci-card>.card-title,
+#page-overview.page.active>.current-tasks-card>.card-title,
+#page-overview.page.active>.dashboard-shopping-summary>.card-title,
+#page-overview.page.active>.overview-week-card>.card-title,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-finance-summary>.card-title,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events>.card-title,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>.card-title{
+  margin-bottom:8px!important;
+  padding-bottom:0!important;
+}
+#page-overview.page.active>.operational-foci-card>.operational-focus-caption{
+  margin:0 0 4px!important;
+  padding:0!important;
+}
+#page-overview.page.active>.operational-foci-card>#focusDayTaskList,
+#page-overview.page.active>.current-tasks-card>#operationalFociList,
+#page-overview.page.active>.dashboard-shopping-summary>.shopping-list-form,
+#page-overview.page.active>.dashboard-shopping-summary>.shopping-list-items,
+#page-overview.page.active>.overview-week-card>#overviewWeekList,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-finance-summary>.dashboard-finance-metrics,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events>#dashboardTodayEvents,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>#dashboardActivityList{
+  margin-top:0!important;
+  padding-top:0!important;
+}
+#page-overview.page.active>.dashboard-shopping-summary>.shopping-list-form{
+  margin-top:0!important;
+  margin-bottom:8px!important;
+}
+#page-overview.page.active>.dashboard-shopping-summary #shoppingListSummary{
+  margin-top:2px!important;
+  margin-bottom:0!important;
+}
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-finance-summary>.dashboard-finance-metrics{
+  margin-top:0!important;
+}
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events .dashboard-today-empty{
+  margin-top:0!important;
+}
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>.dashboard-activity-list{
+  gap:5px!important;
+}
