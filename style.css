@@ -5502,3 +5502,67 @@ html,body{
 
 
 
+
+
+/* CURRENT TASKS · stable, minimal microphone aligned to the row */
+#page-overview.page.active #operationalFociList .operational-focus-row{
+  position:relative!important;
+  display:flex!important;
+  align-items:center!important;
+  min-height:38px!important;
+  box-sizing:border-box!important;
+}
+#page-overview.page.active #operationalFociList .operational-focus-row input.life-space-voice-field{
+  min-width:0!important;
+  padding-right:52px!important;
+}
+#page-overview.page.active #operationalFociList .operational-focus-row .life-space-voice-mic{
+  position:absolute!important;
+  top:50%!important;
+  right:28px!important;
+  left:auto!important;
+  transform:translateY(-50%)!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:18px!important;
+  height:18px!important;
+  min-width:18px!important;
+  min-height:18px!important;
+  max-width:18px!important;
+  max-height:18px!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  filter:none!important;
+  opacity:.5!important;
+  color:currentColor!important;
+  z-index:3!important;
+  box-sizing:border-box!important;
+}
+#page-overview.page.active #operationalFociList .operational-focus-row .life-space-voice-mic:hover,
+#page-overview.page.active #operationalFociList .operational-focus-row .life-space-voice-mic:focus-visible{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  filter:none!important;
+  opacity:.8!important;
+}
+#page-overview.page.active #operationalFociList .operational-focus-row .life-space-voice-mic.is-listening{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  filter:none!important;
+  animation:none!important;
+  opacity:1!important;
+}
+#page-overview.page.active #operationalFociList .operational-focus-row .life-space-voice-mic svg{
+  display:block!important;
+  width:18px!important;
+  height:18px!important;
+  flex:0 0 18px!important;
+  filter:none!important;
+}
