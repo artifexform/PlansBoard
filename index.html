@@ -171,13 +171,13 @@ main { margin-left: 0 !important; padding: 20px !important; width: 100% !importa
       </div>
     </article>
 
-    <article class="card operational-foci-card current-tasks-card" id="currentTasksCard">
+    <div class="card operational-foci-card"><article class="compact-card current-tasks-card" id="currentTasksCard">
       <div class="card-title" onclick="this.closest('.compact-card').classList.toggle('expanded')">
         <div><div class="eyebrow">МОЙ СПИСОК</div><h3 id="currentTasksTitle">Текущие задачи</h3></div>
         <div class="current-tasks-heading-actions"><span class="small muted" id="currentTasksCount">0</span><button type="button" class="section-add-btn" id="operationalFocusJump">＋</button></div>
       </div>
       <div class="compact-card-body"><div id="operationalFociList" class="operational-foci-list current-tasks-list"></div></div>
-    </article>
+    </article></div>
 
     <article class="card dashboard-shopping-summary compact-card">
       <div class="card-title shopping-list-card-title" onclick="this.closest('.compact-card').classList.toggle('expanded')">
