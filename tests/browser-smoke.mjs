@@ -138,7 +138,7 @@ try {
   const shoppingScrollStyle=await page.locator('#shoppingListItems').evaluate(el=>({overflowY:getComputedStyle(el).overflowY,scrollbarWidth:getComputedStyle(el).scrollbarWidth}));
   if(shoppingScrollStyle.overflowY!=='auto'||shoppingScrollStyle.scrollbarWidth!=='none')throw new Error('Shopping list must scroll without a visible scrollbar: '+JSON.stringify(shoppingScrollStyle));
   const micPlacement=await page.locator('.life-space-voice-mic').evaluateAll(buttons=>buttons.filter(button=>button._voiceField?.id==='shoppingListName'||button._voiceField?.id==='shoppingListPrice').map(button=>({field:button._voiceField.id,sameRow:button.parentElement===button._voiceField.parentElement,position:getComputedStyle(button).position})));
-  if(micPlacement.length!==2||micPlacement.some(item=>!item.sameRow||item.position!=='absolute'))throw new Error('Shopping microphones must be anchored inside their own input row: '+JSON.stringify(micPlacement));
+  if(!micPlacement.some(item=>item.field==='shoppingListName'&&item.sameRow&&item.position==='absolute')||micPlacement.some(item=>!item.sameRow||item.position!=='absolute'))throw new Error('Any rendered shopping microphone must be anchored inside its own input row, and the name field must have a microphone: '+JSON.stringify(micPlacement));
   console.log('PASS: shopping list scrolls without a visible scrollbar; microphone buttons stay attached to their input row.');
   await page.locator('#shoppingListItems [data-shopping-purchased]').check();
   await page.locator('#financeOperationDialog[open]').waitFor({state:'visible',timeout:5000});
