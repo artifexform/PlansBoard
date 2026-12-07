@@ -13,7 +13,7 @@
   --weight-medium: 500;
   --weight-semibold: 600;
   --line-body: 1.5;
-  --line-heading: 1.25;
+  --line-heading: 1.5;
 }
 @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap');
 :root{--bg:#f8f3ed;--paper:#fffdfa;--ink:#38343b;--muted:#928891;--line:#eadfd9;--pink:#d99aa8;--pink2:#ff4d8d;--lav:#b8a4d4;--sage:#a6b99e;--terra:#d99a70;--blue:#8da4c4;--gold:#c9a961;--shadow:0 12px 35px #604d4410}
@@ -4930,7 +4930,7 @@ h1,.page-head h1{
  font-family:var(--font-serif)!important;
  font-size:var(--size-h1)!important;
  font-weight:var(--weight-semibold)!important;
- line-height:var(--line-heading)!important;
+ line-height:1.5!important;
  color:var(--color-text)!important;
  letter-spacing:normal!important;
  text-transform:none!important;
@@ -4939,7 +4939,7 @@ h2,.card-title h3,.finance-category-title,.page-head h2{
  font-family:var(--font-serif)!important;
  font-size:var(--size-h2)!important;
  font-weight:var(--weight-semibold)!important;
- line-height:var(--line-heading)!important;
+ line-height:1.5!important;
  color:var(--color-text)!important;
  letter-spacing:normal!important;
  text-transform:none!important;
@@ -4948,7 +4948,7 @@ h3,.eyebrow,.nav-label,.section-label,.field-label{
  font-family:var(--font-sans)!important;
  font-size:var(--size-h3)!important;
  font-weight:var(--weight-semibold)!important;
- line-height:1.35!important;
+ line-height:1.5!important;
  letter-spacing:1.5px!important;
  text-transform:uppercase!important;
  color:var(--color-muted)!important;
@@ -4962,20 +4962,21 @@ small,.small,.muted,.field-help,.hint,.caption,.pill,.badge,.meta,.eyebrow small
  font-family:var(--font-sans)!important;
  font-size:var(--size-small)!important;
  font-weight:var(--weight-normal)!important;
- line-height:1.4!important;
+ line-height:1.5!important;
  color:var(--color-muted)!important;
 }
 .big-number,.kpi-value,.finance-money,.life-map-wheel-score{
  font-family:var(--font-serif)!important;
  font-size:var(--size-big)!important;
  font-weight:var(--weight-semibold)!important;
- line-height:1.2!important;
+ line-height:1.5!important;
  color:var(--color-text)!important;
 }
 strong,b,th,.btn.primary,.nav button.active{
  font-weight:var(--weight-semibold)!important;
 }
 em,i:not(.ico):not(.dot):not(.progress>i){
+ font-family:var(--font-serif)!important;
  font-style:italic;
 }
 button,.btn,input,textarea,select{
