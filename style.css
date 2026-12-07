@@ -5289,7 +5289,7 @@ input::placeholder,textarea::placeholder{
 #page-overview.page.active .life-space-voice-mic svg{width:15px!important;height:15px!important;flex:0 0 15px!important}
 
 /* Mid-size desktop: give each card a usable text column instead of four narrow slivers. */
-@media(min-width:721px) and (max-width:1450px){
+@media(min-width:721px) and (max-width:1250px){
   #page-overview.page.active{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--dashboard-gap)!important}
   #page-overview.page.active>#smartFocusBlock{grid-column:1!important;grid-row:1!important}
   #page-overview.page.active>#currentTasksCard{grid-column:2!important;grid-row:1!important}
@@ -5347,4 +5347,12 @@ input::placeholder,textarea::placeholder{
   #page-overview.page.active .card{padding:13px!important}
   #page-overview.page.active .shopping-list-row{grid-template-columns:minmax(0,1fr) minmax(0,74px) 22px!important;gap:4px!important}
   #page-overview.page.active .shopping-list-meta{max-width:74px!important}
+}
+
+/* Keep the tested top-row reading order: Focus day → Shopping → Events → Current tasks. */
+@media(min-width:1251px){
+ #page-overview.page.active>#smartFocusBlock{grid-column:1!important;grid-row:1!important}
+ #page-overview.page.active>.dashboard-shopping-summary{grid-column:2!important;grid-row:1!important}
+ #page-overview.page.active>.overview-week-card{grid-column:3!important;grid-row:1!important}
+ #page-overview.page.active>#currentTasksCard{grid-column:4!important;grid-row:1!important}
 }
