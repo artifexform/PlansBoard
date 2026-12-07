@@ -407,7 +407,7 @@ try {
     localStorage.setItem('milana_life_space_v2',JSON.stringify({financeConfig:{openingBalance:0,workbook2026:workbook,savingsPots:[],savingsMoves:[]},transactions:[],events:[],quickTasks:[],notes:[],journal:[],wishes:[],branches:[],done:[]}));
   });
   await financeTest.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
-  await financeTest.locator('button[data-page="finance"]').click();
+  await financeTest.evaluate(()=>window.goto('finance'));
   const years=[2021,2022,2023,2024,2025,2027],values=years.map((_,i)=>(i+1)*10);
   const history={years,expense:[{category:'Проверяемая статья',values,note:''}],income:[{category:'Проверяемый доход',values:values.map(v=>v*2),note:''}],summary:{opening:years.map(()=>0),income:values.map(v=>v*2),expense:values,closing:values.map(v=>v)},monthlyByYear:{'2025':{months:['01.янв','02.фев'],expense:[{category:'Проверяемая статья',values:[0,50],total:50,note:''}],income:[{category:'Проверяемый доход',values:[0,100],total:100,note:''}],expenseTotal:50,incomeTotal:100,expenseTotals:[0,50],incomeTotals:[0,100],monthlyBalance:[0,50]}}};
   await financeTest.locator('#financeHistoryImportFile').setInputFiles({name:'finance-history-dynamic.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(history))});
