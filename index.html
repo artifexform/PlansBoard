@@ -8,7 +8,15 @@
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=life-space-type-cormorant-inter-v105-20261207"app">
+    navigator.serviceWorker.register('./sw.js?v=life-space-type-cormorant-inter-v105-20261207')
+      .then(registration => registration.update())
+      .catch(() => {});
+  });
+}
+</script>
+</head>
+<body>
+<div class="app">
 <aside class="sidebar">
  <div class="logo"><button class="logo-mark logo-home" id="homeLogo" type="button" aria-label="На главную" title="Вернуться на главную"><img src="images/about.png" alt=""></button><div><strong>MILANA · LIFE SPACE</strong><small>МОЯ СИСТЕМА ЖИЗНИ</small></div></div>
  <div class="sidebar-navigation">
