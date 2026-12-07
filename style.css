@@ -6024,3 +6024,53 @@ html,body{
   #page-overview.page.active>.operational-foci-card .operational-focus-heading-actions .section-add-btn,
   #page-overview.page.active>.overview-week-card>.card-title>.section-add-btn{flex-basis:22px!important;width:22px!important;min-width:22px!important;height:22px!important;min-height:22px!important}
 }
+
+
+/* DASHBOARD · unify eyebrow captions and align them close to card top */
+#page-overview.page.active>.operational-foci-card,
+#page-overview.page.active>.current-tasks-card,
+#page-overview.page.active>.dashboard-shopping-summary,
+#page-overview.page.active>.overview-week-card,
+#page-overview.page.active .dashboard-finance-summary,
+#page-overview.page.active .dashboard-today-events,
+#page-overview.page.active .dashboard-activities-summary{
+  padding-top:16px!important;
+}
+#page-overview.page.active>.operational-foci-card>.card-title,
+#page-overview.page.active>.current-tasks-card>.card-title,
+#page-overview.page.active>.dashboard-shopping-summary>.card-title,
+#page-overview.page.active>.overview-week-card>.card-title,
+#page-overview.page.active .dashboard-finance-summary>.card-title,
+#page-overview.page.active .dashboard-today-events>.card-title,
+#page-overview.page.active .dashboard-activities-summary>.card-title{
+  margin-top:0!important;
+  padding-top:0!important;
+}
+#page-overview.page.active>.operational-foci-card>.card-title>div:first-child,
+#page-overview.page.active>.current-tasks-card>.card-title>div:first-child,
+#page-overview.page.active>.dashboard-shopping-summary>.card-title>div:first-child,
+#page-overview.page.active>.overview-week-card>.card-title>div:first-child,
+#page-overview.page.active .dashboard-finance-summary>.card-title>div:first-child,
+#page-overview.page.active .dashboard-today-events>.card-title>div:first-child,
+#page-overview.page.active .dashboard-activities-summary>.card-title>div:first-child{
+  gap:2px!important;
+  margin:0!important;
+  padding:0!important;
+}
+#page-overview.page.active>.operational-foci-card .card-title .eyebrow,
+#page-overview.page.active>.current-tasks-card .card-title .eyebrow,
+#page-overview.page.active>.dashboard-shopping-summary .card-title .eyebrow,
+#page-overview.page.active>.overview-week-card .card-title .eyebrow,
+#page-overview.page.active .dashboard-finance-summary .card-title .eyebrow,
+#page-overview.page.active .dashboard-today-events .card-title .eyebrow,
+#page-overview.page.active .dashboard-activities-summary .card-title .eyebrow{
+  display:block!important;
+  margin:0!important;
+  padding:0!important;
+  font-size:10px!important;
+  line-height:1.1!important;
+  font-weight:400!important;
+  letter-spacing:.08em!important;
+  opacity:.3!important;
+  text-transform:uppercase!important;
+}
