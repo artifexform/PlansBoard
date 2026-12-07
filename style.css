@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500;600&display=swap');
 :root{
   --font-serif: 'Inter', sans-serif;
   --font-sans: 'Inter', sans-serif;
@@ -5143,3 +5144,74 @@ h1,h2,h3,h4,h5,h6,
 
 /* Reserve room for the mic placed beside the row's clear/delete control */
 .life-space-voice-field{padding-right:54px!important}
+
+/* LIFE SPACE — typography from the requested reference */
+:root{
+  --font-heading:'Cormorant Garamond',serif;
+  --font-body:'Inter',sans-serif;
+  --color-text:#2C2C2C;
+  --color-muted:#8a7e74;
+  --size-h2:28px;
+  --size-eyebrow:11px;
+  --size-body:14px;
+  --weight-heading:600;
+  --weight-eyebrow:500;
+  --weight-body:400;
+  --weight-finance:600;
+  --letter-spacing-eyebrow:1.5px;
+  --line-height-body:1.5;
+}
+h2,
+.page-head h2,
+.card-title h3,
+.finance-category-title,
+.section-title,
+.section-heading,
+.dashboard-section-title,
+.modal-title,
+.panel-title,
+.block-title{
+  font-family:var(--font-heading)!important;
+  font-size:var(--size-h2)!important;
+  font-weight:var(--weight-heading)!important;
+  line-height:var(--line-height-body)!important;
+  color:var(--color-text)!important;
+  font-style:normal!important;
+  letter-spacing:normal!important;
+  text-transform:none!important;
+}
+.eyebrow,
+.nav-label,
+.section-label,
+.field-label,
+h3{
+  font-family:var(--font-body)!important;
+  font-size:var(--size-eyebrow)!important;
+  font-weight:var(--weight-eyebrow)!important;
+  line-height:var(--line-height-body)!important;
+  letter-spacing:var(--letter-spacing-eyebrow)!important;
+  text-transform:uppercase!important;
+  color:var(--color-muted)!important;
+}
+body,
+body p,body span,body li,body td,body th,
+body label,body input,body textarea,body select,
+body button,body .btn,body a,body summary,
+body .list-row,body .task-row,body .goal-row{
+  font-family:var(--font-body)!important;
+  font-size:var(--size-body)!important;
+  font-weight:var(--weight-body)!important;
+  line-height:var(--line-height-body)!important;
+  color:var(--color-text);
+}
+.big-number,
+.kpi-value,
+.finance-money,
+.life-map-wheel-score,
+#page-finance .finance-kpis,
+#page-finance table{
+  font-family:var(--font-body)!important;
+  font-weight:var(--weight-finance)!important;
+  font-variant-numeric:tabular-nums!important;
+  color:var(--color-text)!important;
+}
