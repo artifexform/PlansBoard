@@ -6269,3 +6269,164 @@ html,body{
   outline:1px solid currentColor!important;
   outline-offset:2px!important;
 }
+
+
+/* DASHBOARD HEADERS · keep every action inline with its title */
+#page-overview.page.active>.operational-foci-card>.card-title,
+#page-overview.page.active>.current-tasks-card>.card-title,
+#page-overview.page.active>.dashboard-shopping-summary>.card-title,
+#page-overview.page.active>.overview-week-card>.card-title,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-finance-summary>.card-title,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events>.card-title,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>.card-title{
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:6px!important;
+  min-width:0!important;
+  margin-bottom:10px!important;
+}
+#page-overview.page.active>.operational-foci-card>.card-title>div:first-child,
+#page-overview.page.active>.current-tasks-card>.card-title>div:first-child,
+#page-overview.page.active>.dashboard-shopping-summary>.card-title>div:first-child,
+#page-overview.page.active>.overview-week-card>.card-title>div:first-child,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-finance-summary>.card-title>div:first-child,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events>.card-title>div:first-child,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>.card-title>div:first-child,
+#page-overview.page.active>.dashboard-shopping-summary .shopping-list-title-copy{
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:none!important;
+  gap:2px!important;
+}
+#page-overview.page.active>.operational-foci-card>.card-title h3,
+#page-overview.page.active>.current-tasks-card>.card-title h3,
+#page-overview.page.active>.dashboard-shopping-summary>.card-title h3,
+#page-overview.page.active>.overview-week-card>.card-title h3,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-finance-summary>.card-title h3,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events>.card-title h3,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>.card-title h3{
+  flex:0 1 auto!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:100%!important;
+  white-space:normal!important;
+  overflow:visible!important;
+  text-overflow:clip!important;
+  overflow-wrap:anywhere!important;
+  word-break:normal!important;
+  font-size:var(--size-h2)!important;
+  line-height:var(--line-heading)!important;
+  margin:0!important;
+}
+#page-overview.page.active>.operational-foci-card .operational-focus-heading-actions,
+#page-overview.page.active>.current-tasks-card .current-tasks-heading-actions,
+#page-overview.page.active>.dashboard-shopping-summary .shopping-list-heading-actions{
+  display:flex!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  gap:3px!important;
+  width:auto!important;
+  margin:0 0 0 auto!important;
+  padding:0!important;
+}
+#page-overview.page.active>.operational-foci-card .operational-focus-heading-actions .section-add-btn,
+#page-overview.page.active>.current-tasks-card .current-tasks-heading-actions .section-add-btn,
+#page-overview.page.active>.overview-week-card>.card-title>.section-add-btn{
+  display:inline-flex!important;
+  flex:0 0 18px!important;
+  width:18px!important;
+  min-width:18px!important;
+  max-width:18px!important;
+  height:20px!important;
+  min-height:20px!important;
+  margin:0!important;
+  padding:0!important;
+  align-items:center!important;
+  justify-content:center!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:inherit!important;
+  font-size:17px!important;
+  font-weight:300!important;
+  line-height:1!important;
+}
+#page-overview.page.active>.current-tasks-card .current-tasks-heading-actions #currentTasksCount{
+  display:inline-flex!important;
+  flex:0 0 auto!important;
+  min-width:0!important;
+  padding:0 3px!important;
+  margin:0!important;
+  border:0!important;
+  background:transparent!important;
+  font-size:9px!important;
+  line-height:1!important;
+  white-space:nowrap!important;
+}
+#page-overview.page.active>.dashboard-shopping-summary .shopping-list-copy-btn{
+  display:inline-flex!important;
+  flex:0 0 18px!important;
+  width:18px!important;
+  min-width:18px!important;
+  height:20px!important;
+  margin:0!important;
+  padding:0!important;
+  align-items:center!important;
+  justify-content:center!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-finance-summary>.card-title>.btn,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events>.card-title>.btn,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>.card-title>.btn{
+  display:inline-flex!important;
+  flex:0 0 18px!important;
+  width:18px!important;
+  min-width:18px!important;
+  max-width:18px!important;
+  height:20px!important;
+  min-height:20px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  align-self:center!important;
+  margin:0 0 0 auto!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:inherit!important;
+  font-size:0!important;
+  line-height:1!important;
+  text-shadow:none!important;
+  transform:none!important;
+}
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-finance-summary>.card-title>.btn::after,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events>.card-title>.btn::after,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>.card-title>.btn::after{
+  content:"＋";
+  display:block;
+  font-size:17px!important;
+  font-weight:300!important;
+  line-height:1!important;
+  opacity:.72;
+}
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-finance-summary>.card-title>.btn:hover,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events>.card-title>.btn:hover,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>.card-title>.btn:hover{
+  background:transparent!important;
+  box-shadow:none!important;
+  transform:none!important;
+  opacity:1!important;
+}
