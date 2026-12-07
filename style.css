@@ -5804,3 +5804,73 @@ html,body{
   box-sizing:border-box!important;flex:0 0 18px!important;width:18px!important;min-width:18px!important;
   height:18px!important;min-height:18px!important;max-height:18px!important;margin:0!important;padding:0!important;
 }
+
+
+/* DASHBOARD · compact single-line headers for Events and Activities */
+#page-overview.page.active .dashboard-today-events>.card-title,
+#page-overview.page.active .dashboard-activities-summary>.card-title{
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:flex-end!important;
+  justify-content:space-between!important;
+  gap:8px!important;
+  min-width:0!important;
+}
+#page-overview.page.active .dashboard-today-events>.card-title>div:first-child,
+#page-overview.page.active .dashboard-activities-summary>.card-title>div:first-child{
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  min-width:0!important;
+  gap:2px!important;
+}
+#page-overview.page.active .dashboard-today-events>.card-title h3,
+#page-overview.page.active .dashboard-activities-summary>.card-title h3{
+  flex:0 1 auto!important;
+  min-width:0!important;
+  max-width:100%!important;
+  margin:0!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  font-size:clamp(13px,1.15vw,16px)!important;
+  line-height:1.2!important;
+}
+#page-overview.page.active .dashboard-today-events>.card-title>.btn,
+#page-overview.page.active .dashboard-activities-summary>.card-title>.btn{
+  flex:0 0 auto!important;
+  align-self:flex-end!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  white-space:nowrap!important;
+  height:26px!important;
+  min-height:26px!important;
+  padding:0 8px!important;
+  margin:0 0 1px!important;
+  font-size:11px!important;
+  line-height:1!important;
+  font-weight:400!important;
+  border:1px solid var(--line)!important;
+  border-radius:999px!important;
+  background:var(--paper)!important;
+  color:inherit!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+  transform:none!important;
+}
+#page-overview.page.active .dashboard-today-events>.card-title>.btn:hover,
+#page-overview.page.active .dashboard-activities-summary>.card-title>.btn:hover{
+  filter:brightness(.97)!important;
+  transform:none!important;
+}
+@media(max-width:420px){
+  #page-overview.page.active .dashboard-today-events>.card-title,
+  #page-overview.page.active .dashboard-activities-summary>.card-title{gap:5px!important}
+  #page-overview.page.active .dashboard-today-events>.card-title>.btn,
+  #page-overview.page.active .dashboard-activities-summary>.card-title>.btn{height:24px!important;min-height:24px!important;padding:0 6px!important;font-size:10px!important}
+  #page-overview.page.active .dashboard-today-events>.card-title h3,
+  #page-overview.page.active .dashboard-activities-summary>.card-title h3{font-size:13px!important}
+}
