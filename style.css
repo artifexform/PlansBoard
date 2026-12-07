@@ -4629,3 +4629,31 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
  .focus-day-all-tasks-dialog{max-height:calc(100dvh - 24px)!important}
  .focus-day-all-tasks-dialog .smart-focus-list{max-height:calc(100dvh - 180px)!important}
 }
+
+
+/* Dashboard shopping list: keep wheel scrolling, hide the visual scrollbar. */
+#page-overview.page.active>.dashboard-shopping-summary .shopping-list-items{
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  scrollbar-width:none!important;
+  -ms-overflow-style:none!important;
+  overscroll-behavior:contain!important;
+}
+#page-overview.page.active>.dashboard-shopping-summary .shopping-list-items::-webkit-scrollbar{
+  display:none!important;
+  width:0!important;
+  height:0!important;
+}
+
+/* Voice buttons are positioned inside each field's own row by app.js. */
+.life-space-voice-mic{
+  position:absolute!important;
+  z-index:12!important;
+  width:28px!important;
+  height:28px!important;
+  min-width:28px!important;
+  max-width:28px!important;
+  box-sizing:border-box!important;
+  margin:0!important;
+  transform:none!important;
+}
