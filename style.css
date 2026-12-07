@@ -5751,8 +5751,7 @@ html,body{
 }
 
 
-/* DASHBOARD · one shared row rhythm for Focus day, Shopping, Global goals and Current tasks.
-   All list rows use the same 36px border-box height, 4px list gap and 10px horizontal inset. */
+/* DASHBOARD LISTS · one row class, one height, one spacing rule */
 #page-overview.page.active #focusDayTaskList,
 #page-overview.page.active #shoppingListItems,
 #page-overview.page.active #overviewWeekList,
@@ -5763,11 +5762,15 @@ html,body{
   gap:4px!important;
   row-gap:4px!important;
   margin:0!important;
+  padding:0!important;
 }
-#page-overview.page.active #focusDayTaskList>.smart-focus-item,
-#page-overview.page.active #shoppingListItems>.shopping-list-row,
-#page-overview.page.active #overviewWeekList>.global-goal-row,
-#page-overview.page.active #operationalFociList .focus-day-manual-list>.operational-focus-row{
+#page-overview.page.active #focusDayTaskList>.row-item,
+#page-overview.page.active #shoppingListItems>.row-item,
+#page-overview.page.active #overviewWeekList>.row-item,
+#page-overview.page.active #operationalFociList .focus-day-manual-list>.row-item{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
   box-sizing:border-box!important;
   flex:0 0 36px!important;
   width:100%!important;
@@ -5775,49 +5778,29 @@ html,body{
   min-height:36px!important;
   max-height:36px!important;
   margin:0!important;
-  padding:0 10px!important;
-  align-items:center!important;
+  padding:0 12px!important;
   overflow:hidden!important;
 }
-#page-overview.page.active #focusDayTaskList>.smart-focus-item{
-  display:grid!important;
-  grid-template-columns:16px 12px 18px minmax(0,1fr)!important;
-  gap:6px!important;
+/* Row-specific content layout only; row geometry remains shared. */
+#page-overview.page.active #focusDayTaskList>.row-item{gap:6px!important;}
+#page-overview.page.active #focusDayTaskList>.row-item>.smart-focus-task-copy{
+  flex:1 1 0!important;min-width:0!important;overflow:hidden!important;
 }
-#page-overview.page.active #shoppingListItems>.shopping-list-row{
-  display:grid!important;
-  grid-template-columns:minmax(0,1fr) auto 18px!important;
-  gap:5px!important;
+#page-overview.page.active #shoppingListItems>.row-item{gap:5px!important;}
+#page-overview.page.active #shoppingListItems>.row-item>.shopping-list-check{
+  flex:1 1 auto!important;min-width:0!important;
 }
-#page-overview.page.active #overviewWeekList>.global-goal-row{
-  display:grid!important;
-  grid-template-columns:18px minmax(0,1fr) 18px!important;
-  gap:7px!important;
+#page-overview.page.active #shoppingListItems>.row-item>.shopping-list-meta{flex:0 0 auto!important;}
+#page-overview.page.active #overviewWeekList>.row-item{gap:7px!important;}
+#page-overview.page.active #overviewWeekList>.row-item>.overview-week-title{
+  flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
 }
-#page-overview.page.active #operationalFociList .focus-day-manual-list>.operational-focus-row{
-  display:flex!important;
-  gap:6px!important;
-  overflow:visible!important;
+#page-overview.page.active #operationalFociList .focus-day-manual-list>.row-item{gap:6px!important;}
+#page-overview.page.active #operationalFociList .focus-day-manual-list>.row-item>input{
+  box-sizing:border-box!important;flex:1 1 auto!important;min-width:0!important;width:0!important;
+  height:30px!important;min-height:0!important;max-height:30px!important;margin:0!important;padding:0 8px!important;
 }
-#page-overview.page.active #operationalFociList .focus-day-manual-list>.operational-focus-row input{
-  box-sizing:border-box!important;
-  flex:1 1 auto!important;
-  min-width:0!important;
-  width:100%!important;
-  height:34px!important;
-  min-height:34px!important;
-  max-height:34px!important;
-  margin:0!important;
-  padding:0 10px!important;
-}
-#page-overview.page.active #operationalFociList .focus-day-manual-list>.operational-focus-row button{
-  box-sizing:border-box!important;
-  flex:0 0 18px!important;
-  width:18px!important;
-  min-width:18px!important;
-  height:18px!important;
-  min-height:18px!important;
-  max-height:18px!important;
-  margin:0!important;
-  padding:0!important;
+#page-overview.page.active #operationalFociList .focus-day-manual-list>.row-item>button{
+  box-sizing:border-box!important;flex:0 0 18px!important;width:18px!important;min-width:18px!important;
+  height:18px!important;min-height:18px!important;max-height:18px!important;margin:0!important;padding:0!important;
 }
