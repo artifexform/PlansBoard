@@ -1881,7 +1881,7 @@ function renderWeekAgenda(){
  const host=document.getElementById('overviewWeekList');if(!host)return;
  const rows=collectTaskHubItems({includeArchived:true}).filter(row=>!row.task?.done&&lifeNavQuadrantForRow(row)==='important-not-urgent');
  if(!rows.length){host.innerHTML='<div class="overview-week-empty">Глобальные цели пока не добавлены.<br><small>Добавляй сюда задачи, которые важны для долгосрочного развития и не требуют срочного выполнения.</small></div>';return}
- host.innerHTML=rows.map(row=>'<article class="overview-week-item global-goal-row row-item" data-global-goal="'+esc(row.taskRef)+'" role="button" tabindex="0" aria-label="Открыть глобальную цель: '+esc(row.title)+'"><span class="global-goal-dot" aria-hidden="true">◇</span><span class="overview-week-title">'+esc(row.title)+'</span><span class="global-goal-open" aria-hidden="true">↗</span></article>').join('');
+ host.innerHTML=rows.map(row=>'<article class="overview-week-item global-goal-row row-item" data-global-goal="'+esc(row.taskRef)+'" role="button" tabindex="0" aria-label="Открыть глобальную цель: '+esc(row.title)+'"><span class="global-goal-dot" aria-hidden="true">◇</span><span class="overview-week-title">'+esc(row.title)+'</span></article>').join('');
  host.querySelectorAll('.global-goal-row').forEach(row=>{
   const open=()=>openTaskByRef(row.dataset.globalGoal);
   row.addEventListener('click',open);
@@ -4354,7 +4354,7 @@ function activityStorage(id){
 }
 function renderDashboardActivityList(){
  const host=document.getElementById('dashboardActivityList');if(!host)return;
- host.innerHTML=LIFE_ACTIVITY_ITEMS.map(item=>'<button type="button" class="dashboard-activity-item" data-dashboard-activity="'+item.id+'"><span aria-hidden="true">'+item.icon+'</span><span>'+esc(item.title)+'</span><span aria-hidden="true">↗</span></button>').join('');
+ host.innerHTML=LIFE_ACTIVITY_ITEMS.map(item=>'<button type="button" class="dashboard-activity-item" data-dashboard-activity="'+item.id+'"><span aria-hidden="true">'+item.icon+'</span><span>'+esc(item.title)+'</span></button>').join('');
 }
 document.getElementById('dashboardActivitiesOpen')?.addEventListener('click',openActivityDialog);
 document.getElementById('dashboardActivityList')?.addEventListener('click',event=>{
