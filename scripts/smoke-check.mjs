@@ -6,10 +6,12 @@ const js = fs.readFileSync('app.js', 'utf8');
 const css = fs.readFileSync('style.css', 'utf8');
 const serviceWorker = fs.readFileSync('sw.js', 'utf8');
 const diagnostic = fs.readFileSync('diagnostic.html', 'utf8');
-assert.ok(html.includes('fonts.googleapis.com/css2?family=Manrope') && html.includes('Playfair+Display') && !/\\sstyle\\s*=/.test(html), 'Google Fonts must load Playfair Display and Manrope, and HTML must contain no inline style attributes');
+assert.ok(html.includes('fonts.googleapis.com/css2?family=Manrope') && html.includes('Playfair+Display') && !/\sstyle\s*=/.test(html), 'Google Fonts must load Playfair Display and Manrope, and HTML must contain no inline style attributes');
 assert.ok(css.startsWith(':root{') && css.includes('--font-serif: \'Playfair Display\', serif;') && css.includes('--font-sans: \'Manrope\', sans-serif;') && css.includes('--color-text: #2C2C2C;') && css.includes('--color-muted: #8a7e74;') && css.includes('--size-h1: 32px;') && css.includes('--size-h2: 22px;') && css.includes('--size-h3: 11px;') && css.includes('--size-body: 14px;') && css.includes('--size-small: 12px;') && css.includes('--size-big: 28px;'), 'Typography variables must be at the beginning of style.css and match the requested design system');
 const manifest = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
 const browserTest = fs.readFileSync('tests/browser-smoke.mjs', 'utf8');
+const legacyTypography = css.slice(0, css.lastIndexOf('/* LIFE SPACE · Unified typography system */'));
+assert.ok(!/(?<![-\\w])(?:font-family|font|font-size|font-weight|line-height|letter-spacing|text-transform|color)\\s*:/i.test(legacyTypography), 'Legacy CSS must not contain conflicting typography or text-color declarations');
 
 assert.ok(html.includes('id="focusDayAllTasksDialog"') && html.includes('id="smartFocusList"') && js.includes("const quadrantRows=LIFE_NAV_QUADRANTS.map") && js.includes("host.innerHTML='<div class=\"smart-focus-quadrant-groups\">"), 'One expandable task list must contain the four priority sectors');
 assert.ok(html.includes('id="shoppingListCopy"') && js.includes("document.getElementById('shoppingListCopy')?.addEventListener('click',async()=>") && js.includes("toast('Список покупок скопирован')"), 'Shopping List heading must have a copy button that copies the current list');
@@ -152,7 +154,7 @@ assert.ok(css.includes('.card-title h3,.finance-category-title,.page-head h2') &
 assert.ok(css.includes('.card-title h3,.finance-category-title,.page-head h2') && css.includes('font-size:var(--size-h2)!important') && css.includes('font-weight:var(--weight-semibold)!important') && css.includes('color:var(--color-text)!important'), 'Dashboard card headings must use the unified typography tokens');
 assert.ok(css.includes('Four operational cards in one equal-width row; list rhythm is 0.2× row height.') && css.includes('grid-template-columns:repeat(4,minmax(0,1fr))!important') && css.includes('grid-template-rows:360px auto!important'), 'Four main operational cards must share one row and equal dimensions');
 assert.ok(css.includes('row-gap:6px!important') && css.includes('flex-basis:29px!important'), 'List row gap must be about 0.2 of the 29px row height');
-assert.ok(css.includes('width:22px!important;height:22px!important') && css.includes('font-size:11px!important'), 'Voice input buttons must fit within a compact row-sized control');
+assert.ok(css.includes('width:22px!important;height:22px!important') && css.includes('font-family:var(--font-sans)!important'), 'Voice input buttons must fit within a compact row-sized control and use the shared sans font');
 
 assert.ok(js.includes('viewBox="0 0 24 24"') && js.includes('className=\'life-space-voice-mic\';button.innerHTML=') && js.includes('M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8'), 'Voice input button must use the simple outlined microphone glyph');
 
@@ -165,7 +167,7 @@ assert.ok(js.includes("host.innerHTML='<div class=\"smart-focus-quadrant-groups\
 assert.ok(html.includes('class="card overview-week-card global-goals-card"') && html.includes('id="overviewWeekTitle">Глобальные цели</h3>') && !html.includes('id="overviewWeekTitle">Ближайшие события</h3>'), 'The former upcoming-events card must be replaced with Global goals');
 assert.ok(!js.includes("current!=='important-urgent'||row.priority==='urgent'||due&&due<=today") && js.includes("lifeNavQuadrantForRow(row)==='important-not-urgent'"), 'Do not auto-reclassify tasks when legacy priority data is ambiguous');
 assert.ok(js.includes('Глобальные цели пока не добавлены.') && js.includes('function renderWeekAgenda()') && js.includes("lifeNavQuadrantForRow(row)==='important-not-urgent'"), 'Global goals card must display tasks assigned to the Global goals quadrant');
-assert.ok(js.includes('Важно, но не срочно <small>(глобальные цели)</small>') && css.includes('.life-nav-quadrant-toggle small{font-size:9px!important'), 'Quadrant label must show Global goals in small parentheses');
+assert.ok(js.includes('Важно, но не срочно <small>(глобальные цели)</small>') && css.includes('font-size:var(--size-small)!important'), 'Quadrant label must show Global goals in small parentheses using the shared small-text size');
 
 assert.ok(html.includes('id="smartFocusList"') && js.includes("const quadrantRows=LIFE_NAV_QUADRANTS.map") && !html.includes('lifeNavigatorQuadrants'), 'One grouped list is the sole priority system inside the task popup');
 assert.ok(js.includes('const layer=field.parentElement||document.body;') && js.includes('if(button.parentElement!==layer)layer.appendChild(button)') && js.includes("button.style.position='absolute'") && js.includes("button.style.left=Math.round(left+rect.width-34)+'px'"), 'Microphone controls must remain anchored inside their own input row');
