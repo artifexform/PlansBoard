@@ -4620,12 +4620,21 @@ ensureTurningPointEvents();renderTurningPointCards();
   if(button.parentElement!==layer)layer.appendChild(button);
   if(getComputedStyle(layer).position==='static')layer.style.position='relative';
   button.style.display='inline-flex';
-  const layerRect=layer.getBoundingClientRect();
-  const left=rect.left-layerRect.left+layer.scrollLeft-layer.clientLeft;
-  const top=rect.top-layerRect.top+layer.scrollTop-layer.clientTop+(rect.height-18)/2;
-  const right=layerRect.right-rect.right+18+layer.scrollLeft-layer.clientLeft;
   button.style.position='absolute';
   button.style.left='auto';
+  button.style.transform='none';
+  // Current-task mic: anchor to the row itself, not the input's measured
+  // rectangle. Inline positioning now agrees with the CSS and remains centered
+  // when the input height or row layout changes.
+  if(field.closest('#operationalFociList .operational-focus-row')){
+   button.style.right='40px';
+   button.style.top='50%';
+   button.style.transform='translateY(-50%)';
+   return;
+  }
+  const layerRect=layer.getBoundingClientRect();
+  const top=rect.top-layerRect.top+layer.scrollTop-layer.clientTop+(rect.height-18)/2;
+  const right=layerRect.right-rect.right+18+layer.scrollLeft-layer.clientLeft;
   button.style.right=Math.round(right)+'px';
   button.style.top=Math.round(top)+'px';
  }
