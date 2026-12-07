@@ -4115,6 +4115,24 @@ document.getElementById('fileInput').onchange=async e=>{
    const previous=structuredClone(state);
    const currentShopping=Array.isArray(state.shoppingList)?state.shoppingList:[];
    const incomingShopping=Array.isArray(imported.shoppingList)?imported.shoppingList:[];
+   // Cross-device merge: keep the phone's tasks and append only distinct incoming tasks.
+   const currentTasks=Array.isArray(state.quickTasks)?state.quickTasks:[];
+   const incomingTasks=Array.isArray(imported.quickTasks)?imported.quickTasks:[];
+   const taskKey=task=>String(task?.title||task?.text||'').trim().normalize('NFKC').toLocaleLowerCase('ru-RU');
+   const mergedTasks=[...currentTasks],seenTaskKeys=new Set(currentTasks.map(taskKey).filter(Boolean));
+   const seenTaskIds=new Set(currentTasks.map(task=>String(task?.id??'')).filter(Boolean));
+   incomingTasks.forEach((task,index)=>{
+    const key=taskKey(task);
+    if(!key||seenTaskKeys.has(key))return;
+    const copy=structuredClone(task);
+    let id=String(copy?.id??'').trim();
+    if(!id||seenTaskIds.has(id)){
+     const base='transfer-'+Date.now().toString(36)+'-'+index;
+     id=base;let suffix=1;while(seenTaskIds.has(id))id=base+'-'+suffix++;
+     copy.id=id;
+    }
+    seenTaskIds.add(id);seenTaskKeys.add(key);mergedTasks.push(copy);
+   });
    const shoppingKey=item=>String(item?.name||'').trim().toLocaleLowerCase('ru-RU')+'|'+(item?.price==null?'':String(Number(item.price)));
    const seenShopping=new Set(currentShopping.map(shoppingKey));
    const mergedShopping=[...currentShopping];
@@ -4129,10 +4147,11 @@ document.getElementById('fileInput').onchange=async e=>{
    while(mergedIds.length<currentFoci.length)mergedIds.push('transfer-current-'+mergedIds.length);
    while(mergedIds.length<mergedFoci.length)mergedIds.push('transfer-import-'+Date.now().toString(36)+'-'+mergedIds.length);
    state.shoppingList=mergedShopping;
+   state.quickTasks=mergedTasks;
    state.operationalDashboard={...currentDashboard,foci:mergedFoci,fociIds:mergedIds};
    if(!save()){state=previous;renderAll();toast('Не удалось сохранить объединённые списки');return}
    renderAll();renderAboutFields();
-   toast('Списки объединены. Остальные данные телефона сохранены.');
+   toast('Покупки и текущие задачи объединены. Остальные данные телефона сохранены.');
    return;
   }
   if(!confirm('ПОЛНАЯ ЗАМЕНА: заменить все данные LIFE SPACE на содержимое файла? Это затронет все разделы на этом устройстве. Продолжить?'))return;
