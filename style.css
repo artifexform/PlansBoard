@@ -7165,3 +7165,53 @@ input[type="checkbox"]:checked{
   background:transparent url("./images/02_complete.png") center/contain no-repeat;
   box-shadow:none;
 }
+
+
+/* CLEAN SECTION HEADERS · floral artwork belongs only to page/modal backgrounds */
+/* Keep page-level watercolor layers, but remove decorative clipart from cards and their headings. */
+.card,
+.card.panel,
+.focus-card,
+.module-tile,
+.phase,
+.sidebar{
+  background-image:none!important;
+}
+.card::before,
+.card::after,
+.card-title::before,
+.card-title::after,
+.card-title h1::before,
+.card-title h1::after,
+.card-title h2::before,
+.card-title h2::after,
+.card-title h3::before,
+.card-title h3::after,
+.focus-card::before,
+.focus-card::after,
+.module-tile::before,
+.module-tile::after,
+.phase::before,
+.phase::after,
+.sidebar::before,
+.sidebar::after,
+.topbar::before,
+.topbar::after{
+  content:none!important;
+  display:none!important;
+  background-image:none!important;
+}
+/* Functional heading controls stay visible; decorative heading images/pseudo ornaments do not. */
+.card-title,
+.card-title h1,
+.card-title h2,
+.card-title h3{
+  background-image:none!important;
+}
+.card-title .ui-action-icon,
+.card-title .action-image-icon,
+.card-title button,
+.card-title .btn{
+  position:relative!important;
+  z-index:2!important;
+}
