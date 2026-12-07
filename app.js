@@ -4614,18 +4614,18 @@ ensureTurningPointEvents();renderTurningPointCards();
    }
    parent=parent.parentElement;
   }
-  // Native dialogs are top-layer elements. Keep their microphone controls inside
-  // the same dialog so they cannot fall behind it or remain at stale coordinates.
-  const layer=field.closest('dialog[open]')||document.body;
+  // Keep the microphone inside the input's own row. An absolutely positioned
+  // child scrolls with its field and stays clipped by the same scroll container.
+  const layer=field.parentElement||document.body;
   if(button.parentElement!==layer)layer.appendChild(button);
+  if(getComputedStyle(layer).position==='static')layer.style.position='relative';
   button.style.display='inline-flex';
-  const size=28,dialogLayer=layer.matches('dialog[open]'),layerRect=dialogLayer?layer.getBoundingClientRect():{left:0,top:0};
-  const viewportLeft=visualViewportRef?.offsetLeft||0,viewportTop=visualViewportRef?.offsetTop||0;
-  const viewportWidth=visualViewportRef?.width||window.innerWidth,viewportHeight=visualViewportRef?.height||window.innerHeight;
-  const left=Math.max(4,Math.min(viewportWidth-size-4,rect.right-viewportLeft-size-4))-layerRect.left;
-  const top=Math.max(4,Math.min(viewportHeight-size-4,rect.top-viewportTop+(rect.height-size)/2))-layerRect.top;
-  button.style.setProperty('--voice-mic-position',dialogLayer?'absolute':'fixed');
-  button.style.left=Math.round(left)+'px';button.style.top=Math.round(top)+'px';
+  const layerRect=layer.getBoundingClientRect();
+  const left=rect.left-layerRect.left+layer.scrollLeft-layer.clientLeft;
+  const top=rect.top-layerRect.top+layer.scrollTop-layer.clientTop+(rect.height-30)/2;
+  button.style.position='absolute';
+  button.style.left=Math.round(left+rect.width-34)+'px';
+  button.style.top=Math.round(top)+'px';
  }
  function positionAll(){document.querySelectorAll('.life-space-voice-mic').forEach(button=>{const field=button._voiceField;if(field)placeButton(field,button)})}
  window.positionVoiceButtons=positionAll;
