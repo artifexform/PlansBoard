@@ -4408,6 +4408,7 @@ document.getElementById('headerActivityDialog')?.addEventListener('click',event=
  if(event.target===dialog){dialog.close();return}
  if(event.target.closest('[data-activity-close]')){dialog.close();return}
  if(event.target.closest('#activityAddNewToggle')){
+  if(!document.getElementById('activityCardsView')?.hidden){}else showActivityCards();
   const form=document.getElementById('activityNewForm');
   if(form){form.hidden=!form.hidden;if(!form.hidden)document.getElementById('activityNewTitle')?.focus();}
   return;
