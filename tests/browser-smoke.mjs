@@ -398,6 +398,60 @@ try {
   if(mobileLayout.documentWidth>mobileLayout.viewport+2||mobileLayout.pageScrollWidth>mobileLayout.pageWidth+8||mobileLayout.rects.some(r=>r.left< -1||r.right>mobileLayout.viewport+2)||mobileLayout.rects.some((r,i)=>i>0&&r.top<mobileLayout.rects[i-1].bottom-2)||mobileLayout.voiceMisaligned.length)throw new Error('Mobile dashboard cards and voice buttons must fit and align: '+JSON.stringify(mobileLayout));
   console.log('PASS: mobile dashboard cards fit the viewport and stack vertically.');
   await mobile.close();
+  // Finance history regression: dynamic years, annual-only records, blank unknown months, and 2026 workbook edit indices.
+  const financeTestContext=await browser.newContext({viewport:{width:1440,height:1000},timezoneId:'Asia/Vladivostok',serviceWorkers:'block'});
+  const financeTest=await financeTestContext.newPage();
+  await financeTest.addInitScript(()=>{
+    const months=['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
+    const workbook={type:'LIFE_SPACE_FINANCE_WORKBOOK_2026_V1',opening:0,incomeTotal:20,expenseTotal:30,decemberIncome:0,decemberExpense:0,months,monthlyIncome:Array(12).fill(0),monthlyExpense:Array(12).fill(0),income:[{category:'Seed income 2026',months:[20,...Array(11).fill(0)],total:20}],expenses:[{category:'Seed expense 2026',months:[30,...Array(11).fill(0)],total:30}]};
+    localStorage.setItem('milana_life_space_v2',JSON.stringify({financeConfig:{openingBalance:0,workbook2026:workbook,savingsPots:[],savingsMoves:[]},transactions:[],events:[],quickTasks:[],notes:[],journal:[],wishes:[],branches:[],done:[]}));
+  });
+  await financeTest.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
+  await financeTest.locator('button[data-page="finance"]').click();
+  const years=[2021,2022,2023,2024,2025,2027],values=years.map((_,i)=>(i+1)*10);
+  const history={years,expense:[{category:'Проверяемая статья',values,note:''}],income:[{category:'Проверяемый доход',values:values.map(v=>v*2),note:''}],summary:{opening:years.map(()=>0),income:values.map(v=>v*2),expense:values,closing:values.map(v=>v)},monthlyByYear:{'2025':{months:['01.янв','02.фев'],expense:[{category:'Проверяемая статья',values:[0,50],total:50,note:''}],income:[{category:'Проверяемый доход',values:[0,100],total:100,note:''}],expenseTotal:50,incomeTotal:100,expenseTotals:[0,50],incomeTotals:[0,100],monthlyBalance:[0,50]}}};
+  await financeTest.locator('#financeHistoryImportFile').setInputFiles({name:'finance-history-dynamic.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(history))});
+  await financeTest.waitForFunction(()=>JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}').financeConfig?.sourceHistory?.years?.includes(2027));
+  // Annual-only years must keep annual totals and must not fabricate a 12-month table.
+  const year2024=financeTest.locator('#financeHistory tr[data-finance-annual-toggle]').filter({hasText:'2024'}).first();
+  await year2024.locator('[data-finance-year-toggle]').click();
+  await financeTest.locator('#financeHistory .finance-source-annual').first().waitFor({state:'visible'});
+  const year2024Annual=financeTest.locator('#financeHistory tr[data-source-cat="expense-2024-0"] .finance-source-value').first();
+  if((await year2024Annual.innerText()).trim()!=='40 ₽'&&(await year2024Annual.innerText()).trim()!=='40 ₽')throw new Error('Annual-only 2024 must show confirmed annual category total, got '+await year2024Annual.innerText());
+  // Edit annual amounts across 2021–2024 and confirm each selected year index persists correctly.
+  for(const [yearIndex,year] of [[0,2021],[1,2022],[2,2023],[3,2024]]){
+    const row=financeTest.locator('#financeHistory tr[data-finance-annual-toggle]').filter({hasText:String(year)}).first();
+    if(!(await row.getAttribute('aria-expanded'))||await row.getAttribute('aria-expanded')==='false')await row.locator('[data-finance-year-toggle]').click();
+    const edit=financeTest.locator('#financeHistory [data-source-edit-value="expense"][data-source-month="annual"][data-source-year-index="'+yearIndex+'"]').first();
+    financeTest.once('dialog',dialog=>dialog.accept(String(100+yearIndex)));
+    await edit.click();
+    await financeTest.waitForFunction(({yearIndex,amount})=>JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}').financeConfig.sourceHistory.expense[0].values[yearIndex]===amount,{yearIndex,amount:100+yearIndex});
+  }
+  // An unreported month is blank, not a fabricated zero.
+  const year2025=financeTest.locator('#financeHistory tr[data-finance-annual-toggle]').filter({hasText:'2025'}).first();
+  await year2025.locator('[data-finance-year-toggle]').click();
+  const blankMonth=financeTest.locator('#financeHistory tr[data-source-cat="expense-2025-0"] td').nth(0);
+  if((await blankMonth.innerText()).trim()!=='')throw new Error('Missing monthly data must display as blank, not zero or dash');
+  // Future year 2027 remains editable.
+  const year2027=financeTest.locator('#financeHistory tr[data-finance-annual-toggle]').filter({hasText:'2027'}).first();
+  await year2027.locator('[data-finance-year-toggle]').click();
+  financeTest.once('dialog',dialog=>dialog.accept('777'));
+  await financeTest.locator('#financeHistory [data-source-edit-value="expense"][data-source-month="annual"][data-source-year-index="5"]').first().click();
+  await financeTest.waitForFunction(()=>JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}').financeConfig.sourceHistory.expense[0].values[5]===777);
+  // 2026 workbook category/month edits must address the original row, not a cloned display row.
+  const year2026=financeTest.locator('#financeHistory tr[data-finance-annual-toggle]').filter({hasText:'2026'}).first();
+  await year2026.locator('[data-finance-year-toggle]').click();
+  financeTest.once('dialog',dialog=>dialog.accept('Проверенная категория 2026'));
+  await financeTest.locator('#financeHistory [data-finance-edit-category="expense"][data-finance-row="0"]').click();
+  await financeTest.waitForFunction(()=>JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}').financeConfig.workbook2026.expenses[0].category==='Проверенная категория 2026');
+  const year2026Again=financeTest.locator('#financeHistory tr[data-finance-annual-toggle]').filter({hasText:'2026'}).first();
+  await year2026Again.locator('[data-finance-year-toggle]').click();
+  financeTest.once('dialog',dialog=>dialog.accept('456'));
+  await financeTest.locator('#financeHistory [data-finance-edit-value="expense"][data-finance-row="0"][data-finance-month="1"]').click();
+  await financeTest.waitForFunction(()=>JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}').financeConfig.workbook2026.expenses[0].months[1]===456);
+  console.log('PASS: finance history import accepts future years; annual and monthly edits persist for 2021–2027; 2026 workbook edits target correct rows; missing months stay blank.');
+  await financeTestContext.close();
+
   if (errors.length||localNetworkErrors.length) throw new Error('Browser errors: '+[...errors,...localNetworkErrors].join('\n'));
   console.log('PASS: navigation, goal grid task/subtask completion, archive/restore data preservation, quick capture and header dialogs.');
 } finally {
