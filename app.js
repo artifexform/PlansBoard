@@ -4670,9 +4670,13 @@ ensureTurningPointEvents();renderTurningPointCards();
   if(currentTaskRow){
    const removeButton=currentTaskRow.querySelector('[data-operational-focus-remove-id]');
    if(button.parentElement!==currentTaskRow)currentTaskRow.insertBefore(button,removeButton||null);
-   button.style.position='static';
-   button.style.left='';button.style.right='';button.style.top='';
-   button.style.bottom='';button.style.transform='none';
+   if(getComputedStyle(currentTaskRow).position==='static')currentTaskRow.style.position='relative';
+   button.style.position='absolute';
+   button.style.left='auto';
+   button.style.right='28px';
+   button.style.top='50%';
+   button.style.bottom='auto';
+   button.style.transform='translateY(-50%)';
    button.style.order='2';
    return;
   }
