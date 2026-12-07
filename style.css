@@ -1,6 +1,6 @@
 :root{
-  --font-serif: 'Playfair Display', serif;
-  --font-sans: 'Manrope', sans-serif;
+  --font-serif: 'PT Serif', serif;
+  --font-sans: 'PT Sans', sans-serif;
   --color-text: #2C2C2C;
   --color-muted: #8a7e74;
   --size-h1: 32px;
@@ -4929,7 +4929,7 @@ html,body,body *{
 h1,.page-head h1{
  font-family:var(--font-serif)!important;
  font-size:var(--size-h1)!important;
- font-weight:var(--weight-semibold)!important;
+ font-weight:700!important;
  line-height:1.5!important;
  color:var(--color-text)!important;
  letter-spacing:normal!important;
@@ -4938,7 +4938,7 @@ h1,.page-head h1{
 h2,.card-title h3,.finance-category-title,.page-head h2{
  font-family:var(--font-serif)!important;
  font-size:var(--size-h2)!important;
- font-weight:var(--weight-semibold)!important;
+ font-weight:700!important;
  line-height:1.5!important;
  color:var(--color-text)!important;
  letter-spacing:normal!important;
@@ -4947,7 +4947,7 @@ h2,.card-title h3,.finance-category-title,.page-head h2{
 h3,.eyebrow,.nav-label,.section-label,.field-label{
  font-family:var(--font-sans)!important;
  font-size:var(--size-h3)!important;
- font-weight:var(--weight-semibold)!important;
+ font-weight:700!important;
  line-height:1.5!important;
  letter-spacing:1.5px!important;
  text-transform:uppercase!important;
@@ -4968,12 +4968,12 @@ small,.small,.muted,.field-help,.hint,.caption,.pill,.badge,.meta,.eyebrow small
 .big-number,.kpi-value,.finance-money,.life-map-wheel-score{
  font-family:var(--font-serif)!important;
  font-size:var(--size-big)!important;
- font-weight:var(--weight-semibold)!important;
+ font-weight:700!important;
  line-height:1.5!important;
  color:var(--color-text)!important;
 }
 strong,b,th,.btn.primary,.nav button.active{
- font-weight:var(--weight-semibold)!important;
+ font-weight:700!important;
 }
 em,i:not(.ico):not(.dot):not(.progress>i){
  font-family:var(--font-serif)!important;
