@@ -40,8 +40,8 @@ try {
       notes: [],
       wheelScores: {},
       wheelHistory: [],
-      branches: [{ id: 'test-goal', title: 'Проверочная цель', sphere: 'career', items: [{ title: 'Этап цели', done: false, subtasks: [{ title: 'Подзадача цели', done: false }] }] }],
-      projects: { active: [], inDevelopment: [], onHold: [], completed: [] }
+      branches: [{ id: 'test-goal', title: 'Проверочная цель', sphere: 'career', items: [{ title: 'Этап цели', done: false, subtasks: [{ title: 'Подзадача цели', done: false }] }] }, { id: 'test-archived-goal', title: 'Архивная цель не должна попадать в фокус', sphere: 'career', archived: true, items: [{ id: 'archived-task', title: 'АРХИВНАЯ ЗАДАЧА НЕ В ФОКУСЕ', done: false, priority: 'urgent' }] }],
+      projects: { active: [], inDevelopment: [], onHold: [], completed: [{ id: 'test-completed-project', name: 'Завершённый проект', nextStep: 'ШАГ ЗАВЕРШЁННОГО ПРОЕКТА НЕ В ФОКУСЕ', nextStepDone: false, nextStepPriority: 'urgent' }] }
     }));
   });
   await page.route('**/geocoding-api.open-meteo.com/**', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ results: [] }) }));
@@ -51,6 +51,9 @@ try {
 
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
   await page.locator('#page-overview').waitFor({ state: 'visible' });
+  const initialFocusText=await page.locator('#focusDayTaskList').innerText();
+  if(initialFocusText.includes('АРХИВНАЯ ЗАДАЧА НЕ В ФОКУСЕ')||initialFocusText.includes('ШАГ ЗАВЕРШЁННОГО ПРОЕКТА НЕ В ФОКУСЕ'))throw new Error('Archived goal or completed project leaked into Focus Day: '+initialFocusText);
+  console.log('PASS: Archived goals and completed projects are excluded from Focus Day without deleting stored data.');
 
   // Focus Day plus creates a not-important/urgent task; the star promotes it to important/urgent without removing it.
   await page.locator('#focusDayAddTask').click();
