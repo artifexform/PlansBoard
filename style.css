@@ -5036,3 +5036,315 @@ input::placeholder,textarea::placeholder{
   color:var(--color-muted);
   opacity:1;
 }
+
+
+/* LIFE SPACE · visual stabilization: sidebar, header and dashboard rows
+   Keep the existing image assets and page background; correct layout only. */
+:root{
+  --dashboard-gap:20px;
+  --dashboard-radius:12px;
+}
+.sidebar{
+  min-width:0;
+  background:#FFFCF8!important;
+  border-right:1px solid var(--border,#EDE3DD)!important;
+}
+.sidebar .nav{min-width:0;gap:6px!important}
+.sidebar .nav button{
+  display:flex!important;
+  align-items:center!important;
+  gap:10px!important;
+  width:100%!important;
+  min-width:0!important;
+  padding:10px 12px!important;
+  border:1px solid transparent!important;
+  border-radius:10px!important;
+  background:transparent!important;
+  color:#4A2C2A!important;
+  text-align:left!important;
+  overflow:hidden!important;
+}
+.sidebar .nav button:hover,
+.sidebar .nav button.active{
+  background:#F5F0E8!important;
+  border-color:#EDE3DD!important;
+}
+.sidebar .nav .ico{
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 20px!important;
+  width:20px!important;
+  min-width:20px!important;
+  height:20px!important;
+}
+.sidebar .nav .ico img{
+  display:block!important;
+  width:18px!important;
+  height:18px!important;
+  max-width:18px!important;
+  max-height:18px!important;
+  object-fit:contain!important;
+  filter:grayscale(1) sepia(.28) saturate(.65)!important;
+}
+.sidebar .nav .nav-text{
+  display:block!important;
+  flex:1 1 auto!important;
+  min-width:0!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  white-space:nowrap!important;
+  color:#4A2C2A!important;
+}
+
+/* Header is deliberately split into readable rows instead of squeezing
+   date, weather, moon, clocks and action buttons into one line. */
+.topbar{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  grid-template-areas:
+    "profile crumb"
+    "context context"
+    "actions actions"!important;
+  align-items:center!important;
+  justify-content:stretch!important;
+  gap:12px!important;
+  height:auto!important;
+  min-height:0!important;
+  padding:14px clamp(16px,2.4vw,32px)!important;
+  box-sizing:border-box!important;
+}
+.topbar .header-profile{grid-area:profile;min-width:0;max-width:100%;display:flex;align-items:center;gap:10px}
+.topbar .header-profile>span{display:block;min-width:0;overflow:hidden}
+.topbar .header-profile b,
+.topbar .header-profile small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topbar .crumb{
+  grid-area:crumb;justify-self:end;min-width:0;max-width:100%;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.topbar .header-day-context{
+  grid-area:context;
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  grid-auto-flow:row!important;
+  align-items:center!important;
+  gap:10px!important;
+  flex:none!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  margin:0!important;
+  overflow:hidden!important;
+}
+.topbar .header-day-context>*{min-width:0!important;max-width:100%!important}
+.topbar .header-day-context .smart-date-block,
+.topbar .header-day-context .smart-weather-block,
+.topbar .header-day-context .smart-moon-block{
+  display:flex!important;align-items:center!important;gap:8px!important;min-width:0!important;
+}
+.topbar .header-day-context .smart-date-block{display:block!important}
+.topbar .header-day-context .smart-weather-block>div,
+.topbar .header-day-context .smart-moon-trigger-copy{min-width:0!important;flex:1 1 auto!important;overflow:hidden!important}
+.topbar .header-day-context b,
+.topbar .header-day-context small,
+.topbar .header-day-context time{
+  display:block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.topbar .header-day-context .smart-weather-icon-trigger{flex:0 0 30px!important;width:30px!important;height:30px!important;display:grid!important;place-items:center!important}
+.topbar .header-day-context .header-clock-pair{grid-column:4!important;min-width:0!important;justify-content:flex-end!important;flex-wrap:wrap!important}
+.topbar .header-clock-btn{min-width:0!important;gap:5px!important;padding:6px 8px!important}
+.topbar .top-actions{
+  grid-area:actions;display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  flex-wrap:wrap!important;gap:8px!important;width:100%!important;min-width:0!important;margin:0!important;overflow:visible!important;
+}
+.topbar .top-actions>.btn{flex:0 0 auto!important;min-width:0!important;max-width:100%!important;white-space:nowrap!important}
+.topbar .top-actions>.btn.primary{background:#A08070!important;border-color:#A08070!important;color:#fff!important}
+.topbar .top-actions>.btn.primary *{color:#fff!important}
+
+/* Cards and their content must be allowed to shrink without overlapping. */
+#page-overview.page.active,
+#page-overview.page.active>*,
+#page-overview.page.active .card,
+#page-overview.page.active .card-title,
+#page-overview.page.active .card-title>div{
+  min-width:0!important;
+  box-sizing:border-box!important;
+}
+#page-overview.page.active .card{
+  border-radius:var(--dashboard-radius)!important;
+  padding:20px!important;
+  overflow:hidden!important;
+}
+#page-overview.page.active .card-title{gap:12px!important;align-items:center!important}
+#page-overview.page.active .card-title>div:first-child{flex:1 1 auto!important;min-width:0!important}
+#page-overview.page.active .card-title h2,
+#page-overview.page.active .card-title h3{
+  max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;min-width:0!important;
+}
+#page-overview.page.active .smart-focus-item,
+#page-overview.page.active .shopping-list-row,
+#page-overview.page.active .operational-focus-row,
+#page-overview.page.active .global-goal-row{
+  min-width:0!important;box-sizing:border-box!important;
+}
+#page-overview.page.active .smart-focus-item{
+  grid-template-columns:12px 16px 18px minmax(0,1fr)!important;
+  gap:6px!important;
+}
+#page-overview.page.active .smart-focus-drag-handle,
+#page-overview.page.active .smart-focus-item>input[type="checkbox"],
+#page-overview.page.active .smart-focus-pin,
+#page-overview.page.active .smart-focus-actions,
+#page-overview.page.active .smart-focus-actions button{
+  flex:0 0 auto!important;min-width:0!important;
+}
+#page-overview.page.active .smart-focus-task-copy,
+#page-overview.page.active .smart-focus-title{
+  min-width:0!important;max-width:100%!important;
+}
+#page-overview.page.active .smart-focus-title{
+  display:block!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+}
+
+/* Shopping: name, price and remove control get separate stable columns. */
+#page-overview.page.active .shopping-list-form{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(72px,94px) 34px!important;
+  align-items:center!important;gap:7px!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  position:relative!important;box-sizing:border-box!important;
+}
+#page-overview.page.active .shopping-list-form input{
+  display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;
+  height:36px!important;box-sizing:border-box!important;margin:0!important;
+  border-radius:9px!important;padding:7px 34px 7px 10px!important;
+}
+#page-overview.page.active .shopping-list-form button[type="submit"]{
+  display:grid!important;place-items:center!important;
+  flex:0 0 34px!important;width:34px!important;min-width:34px!important;height:34px!important;
+  margin:0!important;padding:0!important;border-radius:9px!important;
+}
+#page-overview.page.active .shopping-list-items{
+  min-width:0!important;width:100%!important;max-width:100%!important;
+}
+#page-overview.page.active .shopping-list-row{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,104px) 24px!important;
+  align-items:center!important;gap:6px!important;
+  min-width:0!important;width:100%!important;max-width:100%!important;
+  overflow:hidden!important;
+}
+#page-overview.page.active .shopping-list-check{
+  display:flex!important;align-items:center!important;gap:7px!important;
+  min-width:0!important;width:100%!important;overflow:hidden!important;
+}
+#page-overview.page.active .shopping-list-check input[type="checkbox"]{
+  flex:0 0 15px!important;width:15px!important;min-width:15px!important;height:15px!important;margin:0!important;
+}
+#page-overview.page.active .shopping-list-name{
+  display:block!important;flex:1 1 auto!important;min-width:0!important;max-width:100%!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+}
+#page-overview.page.active .shopping-list-meta{
+  display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-end!important;
+  min-width:0!important;max-width:104px!important;overflow:hidden!important;gap:0!important;
+}
+#page-overview.page.active .shopping-list-meta b,
+#page-overview.page.active .shopping-list-meta>span,
+#page-overview.page.active .shopping-list-meta small{
+  display:block!important;max-width:100%!important;min-width:0!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+}
+#page-overview.page.active .shopping-list-meta b{font-variant-numeric:tabular-nums!important}
+#page-overview.page.active .shopping-list-remove{
+  display:grid!important;place-items:center!important;
+  flex:0 0 24px!important;width:24px!important;min-width:24px!important;height:24px!important;
+  margin:0!important;padding:0!important;
+}
+#page-overview.page.active .shopping-list-note{
+  max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+}
+
+/* Current tasks: input flexes; microphone and delete stay separate. */
+#page-overview.page.active .operational-focus-row{
+  position:relative!important;display:flex!important;align-items:center!important;gap:6px!important;
+  width:100%!important;min-width:0!important;overflow:visible!important;
+}
+#page-overview.page.active .operational-focus-row input{
+  flex:1 1 0!important;width:0!important;min-width:0!important;max-width:100%!important;
+  box-sizing:border-box!important;padding-right:42px!important;
+}
+#page-overview.page.active .operational-focus-row>button:not(.life-space-voice-mic){
+  flex:0 0 22px!important;width:22px!important;min-width:22px!important;height:22px!important;
+}
+#page-overview.page.active .operational-focus-row .life-space-voice-mic{
+  right:28px!important;top:50%!important;transform:translateY(-50%)!important;
+}
+#page-overview.page.active .life-space-voice-field{padding-right:34px!important}
+#page-overview.page.active .life-space-voice-mic{
+  width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important;
+  max-width:22px!important;max-height:22px!important;padding:0!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  border-radius:7px!important;box-shadow:none!important;
+}
+#page-overview.page.active .life-space-voice-mic svg{width:15px!important;height:15px!important;flex:0 0 15px!important}
+
+/* Mid-size desktop: give each card a usable text column instead of four narrow slivers. */
+@media(min-width:721px) and (max-width:1450px){
+  #page-overview.page.active{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--dashboard-gap)!important}
+  #page-overview.page.active>#smartFocusBlock{grid-column:1!important;grid-row:1!important}
+  #page-overview.page.active>#currentTasksCard{grid-column:2!important;grid-row:1!important}
+  #page-overview.page.active>.dashboard-shopping-summary{grid-column:1!important;grid-row:2!important}
+  #page-overview.page.active>.overview-week-card{grid-column:2!important;grid-row:2!important}
+  #page-overview.page.active>.dashboard-summary-grid{grid-column:1/-1!important;grid-row:3!important}
+  #page-overview.page.active>.dashboard-summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(max-width:1020px){
+  .topbar{
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-areas:"profile" "context" "actions"!important;
+    gap:10px!important;padding:12px 16px!important;
+  }
+  .topbar .crumb{display:none!important}
+  .topbar .header-day-context{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  .topbar .header-day-context .header-clock-pair{grid-column:2!important;justify-content:flex-start!important}
+  .topbar .top-actions{flex-wrap:wrap!important}
+}
+@media(max-width:720px){
+  .sidebar{min-height:0!important;height:auto!important;position:sticky!important;top:0!important;z-index:40!important}
+  .sidebar .nav{gap:4px!important}
+  .sidebar .nav button{padding:8px 10px!important}
+  .sidebar .nav .nav-text{max-width:130px!important}
+  .topbar{position:sticky!important;top:0!important;z-index:30!important}
+  .topbar .header-profile{max-width:100%!important}
+  .topbar .header-day-context{grid-template-columns:repeat(2,minmax(0,1fr))!important;overflow:visible!important}
+  .topbar .header-day-context .header-clock-pair{grid-column:1/-1!important}
+  .topbar .top-actions{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important}
+  .topbar .top-actions::-webkit-scrollbar{display:none!important}
+  .topbar .top-actions>.btn{flex:0 0 auto!important}
+  #page-overview.page.active{grid-template-columns:minmax(0,1fr)!important;gap:14px!important}
+  #page-overview.page.active>#smartFocusBlock,
+  #page-overview.page.active>#currentTasksCard,
+  #page-overview.page.active>.dashboard-shopping-summary,
+  #page-overview.page.active>.overview-week-card,
+  #page-overview.page.active>.dashboard-summary-grid{
+    grid-column:1!important;grid-row:auto!important;order:initial!important;
+    width:100%!important;max-width:100%!important;min-width:0!important;
+  }
+  #page-overview.page.active>.dashboard-summary-grid{grid-template-columns:minmax(0,1fr)!important}
+  #page-overview.page.active .card{padding:16px!important}
+  #page-overview.page.active .shopping-list-form{grid-template-columns:minmax(0,1fr) 78px 34px!important}
+  #page-overview.page.active .shopping-list-row{grid-template-columns:minmax(0,1fr) minmax(0,86px) 24px!important}
+  #page-overview.page.active .shopping-list-meta{max-width:86px!important}
+  #page-overview.page.active .shopping-list-items,
+  #page-overview.page.active .focus-day-task-list,
+  #page-overview.page.active .current-tasks-list,
+  #page-overview.page.active .overview-week-list{max-height:260px!important;overflow-y:auto!important;overflow-x:hidden!important}
+}
+@media(max-width:380px){
+  .topbar .header-day-context{gap:5px!important}
+  .topbar .header-day-context .smart-weather-block,
+  .topbar .header-day-context .smart-moon-block{gap:4px!important}
+  #page-overview.page.active .card{padding:13px!important}
+  #page-overview.page.active .shopping-list-row{grid-template-columns:minmax(0,1fr) minmax(0,74px) 22px!important;gap:4px!important}
+  #page-overview.page.active .shopping-list-meta{max-width:74px!important}
+}
