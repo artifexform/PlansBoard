@@ -1319,16 +1319,27 @@ if(!window.__smartFocusAddTaskBound){window.__smartFocusAddTaskBound=true;docume
  openModal('quickTask',null,null,origin);
  requestAnimationFrame(()=>document.getElementById('modalName')?.focus());
 });}
-if(!window.__focusPlusBound){window.__focusPlusBound=true;document.addEventListener('click',event=>{const button=event.target.closest('#operationalFocusAdd');if(!button)return;const details=document.getElementById('focusDayManualDetails');if(details)details.open=true;state.operationalDashboard ||= {foci:[]};if(!Array.isArray(state.operationalDashboard.foci))state.operationalDashboard.foci=[];state.operationalDashboard.foci.push('');state.operationalDashboard.fociIds ||= [];state.operationalDashboard.fociIds.push('of'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8));save();renderOperationalFoci();document.querySelector('#operationalFociList [data-operational-focus-sort="'+(state.operationalDashboard.foci.length-1)+'"] input')?.focus();});}
+// «Текущие задачи»: кнопка «＋» больше не записывает пустую строку в хранилище.
+// Черновая строка существует только в памяти; в состояние попадает лишь непустая задача.
+let currentTaskDraft=false;
+function commitCurrentTaskDraft(value){
+ const text=String(value||'').trim();currentTaskDraft=false;
+ if(text){
+  state.operationalDashboard ||= {foci:[]};
+  if(!Array.isArray(state.operationalDashboard.foci))state.operationalDashboard.foci=[];
+  if(!Array.isArray(state.operationalDashboard.fociIds))state.operationalDashboard.fociIds=[];
+  state.operationalDashboard.foci.push(text);
+  state.operationalDashboard.fociIds.push('of'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8));
+  save();
+ }
+ renderOperationalFoci();
+}
 if(!window.__operationalFocusJumpBound){window.__operationalFocusJumpBound=true;document.addEventListener('click',event=>{
- const button=event.target.closest('#operationalFocusJump');if(!button)return;
- state.operationalDashboard ||= {foci:[]};
- if(!Array.isArray(state.operationalDashboard.foci))state.operationalDashboard.foci=[];
- state.operationalDashboard.foci.push('');state.operationalDashboard.fociIds ||= [];state.operationalDashboard.fociIds.push('of'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8));
- const index=state.operationalDashboard.foci.length-1;
- save();renderOperationalFoci();
+ const button=event.target.closest('#operationalFocusJump,#operationalFocusAdd');if(!button)return;
+ if(button.id==='operationalFocusAdd'){const details=document.getElementById('focusDayManualDetails');if(details)details.open=true}
+ currentTaskDraft=true;renderOperationalFoci();
  const host=document.getElementById('operationalFociList');host?.scrollTo({top:host.scrollHeight,behavior:'smooth'});
- requestAnimationFrame(()=>document.querySelector('#operationalFociList [data-operational-focus-sort="'+index+'"] input')?.focus({preventScroll:true}));
+ requestAnimationFrame(()=>host?.querySelector('[data-current-task-draft] input')?.focus({preventScroll:true}));
 });}
 function renderOperationalFoci(){
  const host=document.getElementById('operationalFociList');if(!host)return;
@@ -1339,10 +1350,24 @@ function renderOperationalFoci(){
  const focusIds=state.operationalDashboard.fociIds;
  while(focusIds.length<foci.length)focusIds.push('of'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8));
  if(focusIds.length>foci.length)focusIds.splice(foci.length);
- host.innerHTML='<div class="focus-day-manual-list">'+foci.map((focus,index)=>'<div class="operational-focus-row row-item" data-operational-focus-sort="'+index+'" data-operational-focus-id="'+focusIds[index]+'"><input type="text" maxlength="160" value="'+esc(focus)+'" data-operational-focus-id="'+focusIds[index]+'" aria-label="Текущая задача '+(index+1)+'" placeholder="Добавить текущую задачу"><button type="button" data-operational-focus-remove-id="'+focusIds[index]+'" aria-label="Удалить задачу" title="Удалить">×</button></div>').join('')+'</div>';
- const summary=document.getElementById('currentTasksCount');if(summary){const count=foci.filter(value=>String(value||'').trim()).length;summary.textContent=count+' '+(count===1?'задача':count<5?'задачи':'задач')}
- initLifeDragSort(host.querySelector('.focus-day-manual-list'),'[data-operational-focus-sort]',row=>row.dataset.operationalFocusSort,order=>{const current=state.operationalDashboard.foci.slice(),ids=state.operationalDashboard.fociIds.slice();state.operationalDashboard.foci=order.map(index=>current[Number(index)]);state.operationalDashboard.fociIds=order.map(index=>ids[Number(index)]);save();renderOperationalFoci()});
- host.querySelectorAll('[data-operational-focus-id]').forEach(input=>input.addEventListener('change',()=>{const id=input.dataset.operationalFocusId,index=state.operationalDashboard.fociIds.indexOf(id);if(index<0)return;state.operationalDashboard.foci[index]=input.value.trim();save();}));
+ // Пустые записи остаются в хранилище нетронутыми, но не отображаются.
+ const visibleIndexes=foci.map((value,index)=>String(value||'').trim()?index:-1).filter(index=>index>=0);
+ const draftRow=currentTaskDraft?'<div class="operational-focus-row row-item" data-current-task-draft><input type="text" maxlength="160" value="" aria-label="Новая текущая задача" placeholder="Новая задача"><button type="button" data-current-task-draft-cancel aria-label="Отменить" title="Отменить">×</button></div>':'';
+ host.innerHTML='<div class="focus-day-manual-list">'+visibleIndexes.map(index=>'<div class="operational-focus-row row-item" data-operational-focus-sort="'+index+'" data-operational-focus-id="'+focusIds[index]+'"><input type="text" maxlength="160" value="'+esc(foci[index])+'" data-operational-focus-id="'+focusIds[index]+'" aria-label="Текущая задача '+(index+1)+'"><button type="button" data-operational-focus-remove-id="'+focusIds[index]+'" aria-label="Удалить задачу" title="Удалить">×</button></div>').join('')+draftRow+'</div>';
+ const draft=host.querySelector('[data-current-task-draft]');
+ if(draft){
+  const input=draft.querySelector('input');let done=false;
+  const finish=value=>{if(done)return;done=true;commitCurrentTaskDraft(value)};
+  input.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();finish(input.value)}else if(event.key==='Escape'){event.preventDefault();finish('')}});
+  input.addEventListener('blur',()=>setTimeout(()=>finish(input.value),120));
+  draft.querySelector('[data-current-task-draft-cancel]').addEventListener('mousedown',event=>{event.preventDefault();finish('')});
+ }
+ initLifeDragSort(host.querySelector('.focus-day-manual-list'),'[data-operational-focus-sort]',row=>row.dataset.operationalFocusSort,order=>{
+  const current=state.operationalDashboard.foci.slice(),ids=state.operationalDashboard.fociIds.slice();
+  const shown=order.map(Number),hidden=current.map((_,index)=>index).filter(index=>!shown.includes(index));
+  const full=shown.concat(hidden);
+  state.operationalDashboard.foci=full.map(index=>current[index]);state.operationalDashboard.fociIds=full.map(index=>ids[index]);save();renderOperationalFoci()});
+ host.querySelectorAll('[data-operational-focus-sort] input[data-operational-focus-id]').forEach(input=>input.addEventListener('change',()=>{const id=input.dataset.operationalFocusId,index=state.operationalDashboard.fociIds.indexOf(id);if(index<0)return;state.operationalDashboard.foci[index]=input.value.trim();save();}));
  host.querySelectorAll('[data-operational-focus-remove-id]').forEach(button=>button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const id=button.dataset.operationalFocusRemoveId,index=state.operationalDashboard.fociIds.indexOf(id);if(index<0)return;state.operationalDashboard.foci.splice(index,1);state.operationalDashboard.fociIds.splice(index,1);save();renderOperationalFoci();}));
 }
 function focusActionStore(row){
@@ -1431,8 +1456,9 @@ function renderSmartFocus(){
  // Focus Day is an operational view: exclude archived goals and completed/on-hold projects.
  // Archived records remain stored and accessible in their own sections; this only filters the dashboard.
  const allRows=collectTaskHubItems({includeArchived:false});
- // A Global Goal belongs only to its own dashboard block. Do not duplicate it in Focus Day's task/quadrant lists.
- const items=allRows.filter(row=>!row.task.done&&!(['branch','subtask'].includes(row.source)&&lifeNavQuadrantForRow(row)==='important-not-urgent')).map(row=>{
+ // A Global Goal (any source: quick task, goal step, subtask, project step) belongs only to its own dashboard block.
+  // It is never shown in Focus Day, even if it was once placed in manualFocusRefs. The task itself is not touched.
+ const items=allRows.filter(row=>!row.task.done&&lifeNavQuadrantForRow(row)!=='important-not-urgent').map(row=>{
   const due=String(row.dueDate||'').slice(0,10),pinned=row.source==='project'?!!row.project?.nextStepPinned:!!row.task.isPinned;
   const overdue=!!due&&due<todayDate,todayDue=due===todayDate,soon=!!due&&due>todayDate&&due<=horizonDate;
   const urgent=row.priority==='urgent',important=row.priority==='important',isProject=row.source==='project';
@@ -1456,7 +1482,9 @@ function renderSmartFocus(){
  state.operationalDashboard.excludedUrgentRefs=Array.isArray(state.operationalDashboard.excludedUrgentRefs)?state.operationalDashboard.excludedUrgentRefs:[];
  const manualFocusRefs=state.operationalDashboard.manualFocusRefs;
  const excludedUrgentRefs=state.operationalDashboard.excludedUrgentRefs;
- const focusRows=items.filter(row=>!excludedUrgentRefs.includes(row.taskRef)&&(['important-urgent','not-important-urgent'].includes(lifeNavQuadrantForRow(row))||manualFocusRefs.includes(row.taskRef)));
+ const explicitQuadrant=row=>row.source==='project'?row.project?.nextStepNavigatorQuadrant:row.task?.navigatorQuadrant;
+  // Автоматически (по приоритету/сроку) в фокус попадают только задачи с собственным приоритетом; подзадачи наследуют приоритет родителя и в фокус сами не переносятся.
+  const focusRows=items.filter(row=>!excludedUrgentRefs.includes(row.taskRef)&&(manualFocusRefs.includes(row.taskRef)||(['important-urgent','not-important-urgent'].includes(lifeNavQuadrantForRow(row))&&(row.source!=='subtask'||explicitQuadrant(row)))));
  // Keep an explicit user-selected quadrant; assign the Focus Day default only when no valid quadrant is stored.
  focusRows.forEach(row=>{const current=row.source==='project'?row.project?.nextStepNavigatorQuadrant:row.task?.navigatorQuadrant;if(!LIFE_NAV_QUADRANTS.some(q=>q[0]===current)){if(row.source==='project')row.project.nextStepNavigatorQuadrant='not-important-not-urgent';else row.task.navigatorQuadrant='not-important-not-urgent';}});
  const setRowQuadrant=(ref,quadrant)=>{const item=collectTaskHubItems({includeArchived:true}).find(entry=>entry.taskRef===ref);if(!item)return;if(item.source==='project')item.project.nextStepNavigatorQuadrant=quadrant;else item.task.navigatorQuadrant=quadrant;};
@@ -2018,18 +2046,14 @@ document.getElementById('shoppingListCopy')?.addEventListener('click',async()=>{
   toast('Список покупок скопирован');
  }catch(error){console.error('Не удалось скопировать список покупок:',error);toast('Не удалось скопировать список')}
 });
-document.getElementById('shoppingListForm')?.addEventListener('click',event=>{
- const form=event.currentTarget;
- if(!form.classList.contains('is-editing')){
-  event.preventDefault();
-  form.classList.remove('is-collapsed');
-  form.classList.add('is-editing');
-  const name=form.querySelector('#shoppingListName');
-  const price=form.querySelector('#shoppingListPrice');
-  if(name)name.disabled=false;
-  if(price)price.disabled=false;
-  name?.focus();
- }
+document.getElementById('shoppingListAddToggle')?.addEventListener('click',()=>{
+ const form=document.getElementById('shoppingListForm');if(!form)return;
+ const name=form.querySelector('#shoppingListName'),price=form.querySelector('#shoppingListPrice');
+ const open=form.classList.contains('is-collapsed');
+ form.classList.toggle('is-collapsed',!open);form.classList.toggle('is-editing',open);
+ if(name)name.disabled=!open;if(price)price.disabled=!open;
+ document.getElementById('shoppingListAddToggle').setAttribute('aria-expanded',open?'true':'false');
+ if(open)name?.focus();
 });
 document.getElementById('shoppingListForm')?.addEventListener('submit',event=>{
  event.preventDefault();
@@ -2039,7 +2063,7 @@ document.getElementById('shoppingListForm')?.addEventListener('submit',event=>{
  state.shoppingList ||= [];
  state.shoppingList.push({id:'buy-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name,price,category:inferShoppingCategory(name),createdAt:Date.now()});
  if(!save())return;
- event.currentTarget.reset();event.currentTarget.classList.remove('is-editing');event.currentTarget.classList.add('is-collapsed');const nameInput=event.currentTarget.querySelector('#shoppingListName');const priceInput=event.currentTarget.querySelector('#shoppingListPrice');if(nameInput)nameInput.disabled=true;if(priceInput)priceInput.disabled=true;renderShoppingList();
+ document.getElementById('shoppingListAddToggle')?.setAttribute('aria-expanded','false');event.currentTarget.reset();event.currentTarget.classList.remove('is-editing');event.currentTarget.classList.add('is-collapsed');const nameInput=event.currentTarget.querySelector('#shoppingListName');const priceInput=event.currentTarget.querySelector('#shoppingListPrice');if(nameInput)nameInput.disabled=true;if(priceInput)priceInput.disabled=true;renderShoppingList();
 });
 document.addEventListener('change',event=>{
  const target=event.target;

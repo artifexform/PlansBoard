@@ -6632,3 +6632,182 @@ html,body{
 #page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>.card-title{
   margin-bottom:8px!important;
 }
+
+
+/* ==========================================================================
+   PlansBoard clean-up v1 (2026-12-07)
+   Единый вид строк (эталон — «Глобальные цели»), кнопки 32×32, компактные
+   заголовки. Блок стоит последним, чтобы перекрыть накопленные ранее
+   правила; сетка и расположение карточек НЕ меняются.
+   ========================================================================== */
+html body #page-overview.page.active{
+  --pb-row-h:36px; --pb-row-px:12px; --pb-row-gap:8px; --pb-list-gap:4px;
+  --pb-row-border:#ead7d0; --pb-row-radius:8px; --pb-row-bg:#fff;
+  --pb-btn:32px;
+}
+/* карточки: тонкая рамка, почти белый фон, минимум тени */
+html body #page-overview.page.active>.card,
+html body #page-overview.page.active>.dashboard-summary-grid>.card{
+  border:1px solid var(--pb-row-border)!important;border-radius:14px!important;
+  background:rgba(255,253,251,.96)!important;box-shadow:none!important;
+}
+/* заголовки: компактный капс сверху, крупный заголовок в одну строку */
+html body #page-overview.page.active .card-title .eyebrow{font-size:10px!important;letter-spacing:.12em!important;text-transform:uppercase!important;line-height:1.2!important}
+html body #page-overview.page.active .card-title h3{
+  font-size:clamp(20px,1.9vw,26px)!important;line-height:1.15!important;margin:2px 0 0!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important;
+}
+html body #page-overview.page.active .card-title>div:first-child{min-width:0!important}
+html body #page-overview.page.active .card-title{align-items:flex-start!important;gap:8px!important;margin-bottom:10px!important}
+/* квадратные кнопки действий 32×32 */
+html body #page-overview.page.active .card-title .section-add-btn,
+html body #page-overview.page.active .card-title .shopping-list-copy-btn,
+html body #page-overview.page.active .card-title>.btn,
+html body #page-overview.page.active .operational-focus-heading-actions .section-add-btn,
+html body #page-overview.page.active .current-tasks-heading-actions .section-add-btn{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 var(--pb-btn)!important;width:var(--pb-btn)!important;min-width:var(--pb-btn)!important;max-width:var(--pb-btn)!important;
+  height:var(--pb-btn)!important;min-height:var(--pb-btn)!important;padding:0!important;margin:0!important;
+  border:1px solid var(--pb-row-border)!important;border-radius:8px!important;background:var(--pb-row-bg)!important;
+  box-shadow:none!important;font-size:18px!important;line-height:1!important;color:inherit!important;
+}
+html body #page-overview.page.active .card-title>.btn{width:auto!important;max-width:none!important;padding:0 10px!important;font-size:12px!important}
+html body #page-overview.page.active .shopping-list-copy-btn svg{width:16px!important;height:16px!important;fill:none;stroke:currentColor;stroke-width:1.8}
+html body #page-overview.page.active .shopping-list-heading-actions,
+html body #page-overview.page.active .operational-focus-heading-actions,
+html body #page-overview.page.active .current-tasks-heading-actions{
+  display:flex!important;align-items:center!important;gap:6px!important;margin:0 0 0 auto!important;min-width:max-content!important;
+}
+/* Покупки: заголовок слева, одна колонка действий справа */
+html body #page-overview.page.active .shopping-list-card-title{display:flex!important;align-items:flex-start!important;justify-content:space-between!important}
+html body #page-overview.page.active .shopping-list-title-copy{display:block!important;min-width:0!important}
+html body #page-overview.page.active .shopping-list-title-copy h3{padding:0!important;margin:2px 0 0!important}
+html body #page-overview.page.active #shoppingListSummary{display:block!important;font-size:11px!important;margin-top:2px!important}
+/* форма добавления: скрыта, пока не нажата единственная кнопка «＋» в шапке */
+html body #page-overview.page.active .shopping-list-form.is-collapsed{display:none!important}
+html body #page-overview.page.active .shopping-list-form.is-editing{display:flex!important;align-items:center!important;gap:6px!important;margin:0 0 8px!important}
+html body #page-overview.page.active .shopping-list-form.is-editing input{flex:1 1 0!important;min-width:0!important;height:var(--pb-btn)!important;padding:0 10px!important;border:1px solid var(--pb-row-border)!important;border-radius:8px!important;background:#fff!important;font:inherit!important;font-size:13px!important}
+html body #page-overview.page.active .shopping-list-form.is-editing input#shoppingListPrice{flex:0 0 78px!important}
+html body #page-overview.page.active .shopping-list-form.is-editing button[type="submit"]{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;
+  width:auto!important;min-width:0!important;height:var(--pb-btn)!important;min-height:var(--pb-btn)!important;padding:0 10px!important;
+  border:1px solid var(--pb-row-border)!important;border-radius:8px!important;background:#fff!important;font:inherit!important;font-size:12px!important;box-shadow:none!important;
+}
+/* списки: одинаковый gap */
+html body #page-overview.page.active .shopping-list-items,
+html body #page-overview.page.active .global-goals-list,
+html body #page-overview.page.active .focus-day-manual-list,
+html body #page-overview.page.active .focus-day-task-list,
+html body #page-overview.page.active .current-tasks-list,
+html body #page-overview.page.active #smartFocusList,
+html body #page-overview.page.active .dashboard-today-events-list,
+html body #page-overview.page.active .dashboard-activity-list{
+  display:flex!important;flex-direction:column!important;gap:var(--pb-list-gap)!important;
+}
+/* единая строка */
+html body #page-overview.page.active .global-goal-row,
+html body #page-overview.page.active .shopping-list-row,
+html body #page-overview.page.active .operational-focus-row,
+html body #page-overview.page.active .smart-focus-item,
+html body #page-overview.page.active .dashboard-today-event,
+html body #page-overview.page.active .dashboard-activity-list>.dashboard-activity-item{
+  display:flex!important;align-items:center!important;gap:var(--pb-row-gap)!important;
+  box-sizing:border-box!important;min-height:var(--pb-row-h)!important;height:auto!important;margin:0!important;
+  padding:0 var(--pb-row-px)!important;border:1px solid var(--pb-row-border)!important;border-radius:var(--pb-row-radius)!important;
+  background:var(--pb-row-bg)!important;box-shadow:none!important;font-size:14px!important;line-height:1.25!important;
+}
+html body #page-overview.page.active .global-goal-row,
+html body #page-overview.page.active .shopping-list-row,
+html body #page-overview.page.active .operational-focus-row,
+html body #page-overview.page.active .smart-focus-item,
+html body #page-overview.page.active .dashboard-activity-list>.dashboard-activity-item{height:var(--pb-row-h)!important}
+html body #page-overview.page.active .smart-focus-item.urgent,
+html body #page-overview.page.active .smart-focus-item.pinned{border-color:#e9b5a9!important;background:#fff7f4!important}
+/* чекбоксы */
+html body #page-overview.page.active .shopping-list-row input[type="checkbox"],
+html body #page-overview.page.active .smart-focus-item input[type="checkbox"]{
+  flex:0 0 16px!important;width:16px!important;height:16px!important;min-width:16px!important;margin:0!important;accent-color:#b98474;
+}
+/* Покупки: чекбокс | название ... цена | × */
+html body #page-overview.page.active .shopping-list-check{display:flex!important;align-items:center!important;gap:var(--pb-row-gap)!important;flex:1 1 auto!important;min-width:0!important;margin:0!important;padding:0!important}
+html body #page-overview.page.active .shopping-list-name{flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+html body #page-overview.page.active .shopping-list-meta{display:flex!important;align-items:center!important;gap:6px!important;flex:0 0 auto!important;margin:0!important;white-space:nowrap!important}
+html body #page-overview.page.active .shopping-list-meta small{display:none!important}
+html body #page-overview.page.active .shopping-list-meta b{font-weight:500!important;font-size:13px!important}
+html body #page-overview.page.active .shopping-list-remove,
+html body #page-overview.page.active .operational-focus-row>button[data-operational-focus-remove-id],
+html body #page-overview.page.active .operational-focus-row>button[data-current-task-draft-cancel]{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 24px!important;
+  width:24px!important;min-width:24px!important;height:24px!important;padding:0!important;margin:0 0 0 auto!important;
+  border:0!important;background:transparent!important;box-shadow:none!important;font-size:16px!important;line-height:1!important;color:inherit!important;opacity:.7;
+}
+/* Текущие задачи: поле ввода выглядит как текст строки */
+html body #page-overview.page.active .operational-focus-row>input[type="text"]{
+  flex:1 1 auto!important;min-width:0!important;height:100%!important;padding:0!important;border:0!important;background:transparent!important;
+  box-shadow:none!important;font:inherit!important;font-size:14px!important;color:inherit!important;outline:none!important;text-overflow:ellipsis;
+}
+/* Фокус дня: служебные элементы компактны и на одной линии */
+html body #page-overview.page.active .smart-focus-item .smart-focus-task-copy{flex:1 1 auto!important;min-width:0!important;display:flex!important;align-items:center!important}
+html body #page-overview.page.active .smart-focus-item .smart-focus-title{overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;min-width:0!important;padding:0!important;margin:0!important;background:transparent!important;border:0!important;text-align:left!important;font:inherit!important;color:inherit!important}
+html body #page-overview.page.active .smart-focus-item .smart-focus-drag-handle,
+html body #page-overview.page.active .smart-focus-item .smart-focus-pin{flex:0 0 18px!important;width:18px!important;min-width:18px!important;height:18px!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+html body #page-overview.page.active .smart-focus-item .smart-focus-pin svg{width:14px!important;height:14px!important}
+/* События */
+html body #page-overview.page.active .dashboard-today-event{height:auto!important;min-height:var(--pb-row-h)!important;padding-top:4px!important;padding-bottom:4px!important}
+/* Глобальные цели: ромбик — единственный значок строки */
+html body #page-overview.page.active .global-goal-row .overview-week-title{flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+html body #page-overview.page.active .global-goal-row .global-goal-dot{flex:0 0 14px!important}
+html body #page-overview.page.active .global-goal-row .global-goal-open{flex:0 0 auto!important;opacity:.55}
+/* Мобильная версия: списки видны целиком, без внутренней обрезки и горизонтального скролла */
+@media (max-width:760px){
+  html body{overflow-x:hidden!important}
+  html body #page-overview.page.active>.card,
+  html body #page-overview.page.active>.dashboard-summary-grid>.card{height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important}
+  html body #page-overview.page.active .shopping-list-items,
+  html body #page-overview.page.active .global-goals-list,
+  html body #page-overview.page.active .focus-day-task-list,
+  html body #page-overview.page.active .current-tasks-list,
+  html body #page-overview.page.active .dashboard-today-events-list,
+  html body #page-overview.page.active .dashboard-activity-list{max-height:none!important;overflow:visible!important}
+}
+
+/* --- clean-up v1, уточнения --- */
+html body #page-overview.page.active .card-title h3{font-size:clamp(19px,1.55vw,24px)!important}
+html body #page-overview.page.active .dashboard-shopping-summary .shopping-list-card-title .shopping-list-title-copy h3,
+html body #page-overview.page.active .dashboard-shopping-summary .shopping-list-card-title .shopping-list-title-copy .eyebrow,
+html body #page-overview.page.active .dashboard-shopping-summary .shopping-list-card-title .shopping-list-title-copy #shoppingListSummary{
+  text-align:left!important;text-indent:0!important;margin-left:0!important;padding-left:0!important;justify-self:start!important;
+}
+html body #page-overview.page.active #dashboardTodayEventsTitle{white-space:nowrap!important}
+@media (max-width:760px){
+  html body #page-overview.page.active #shoppingListItems,
+  html body #page-overview.page.active #overviewWeekList,
+  html body #page-overview.page.active #focusDayTaskList,
+  html body #page-overview.page.active #operationalFociList,
+  html body #page-overview.page.active #dashboardTodayEvents,
+  html body #page-overview.page.active #dashboardActivityList{max-height:none!important;height:auto!important;overflow:visible!important}
+  html body #page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary,
+  html body #page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events,
+  html body #page-overview.page.active>.dashboard-summary-grid>.dashboard-finance-summary{height:auto!important;max-height:none!important;overflow:visible!important}
+  html body #page-overview.page.active>.dashboard-summary-grid{grid-template-rows:none!important;grid-auto-rows:auto!important;height:auto!important}
+  /* верхняя панель: часы переносятся на свою строку, ничего не накладывается */
+  html body .topbar{height:auto!important;overflow:visible!important}
+  html body .topbar .smart-top-bar{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto!important;row-gap:6px!important;height:auto!important;align-items:center!important}
+  html body .topbar .smart-top-bar .header-clock-pair{grid-column:1/-1!important;grid-row:2!important;display:flex!important;gap:6px!important;width:auto!important;height:auto!important}
+  html body .topbar .smart-top-bar .header-clock-pair .header-clock-btn{width:auto!important;height:24px!important;padding:0 10px!important;flex:0 0 auto!important}
+}
+html body #page-overview.page.active .dashboard-shopping-summary .shopping-list-title-copy>*{align-self:flex-start!important;justify-self:start!important}
+html body #page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>#dashboardActivityList>.dashboard-activity-item,
+html body #page-overview.page.active #dashboardActivityList>.dashboard-activity-item{box-sizing:border-box!important;height:var(--pb-row-h)!important;min-height:var(--pb-row-h)!important;padding:0 var(--pb-row-px)!important;display:flex!important;align-items:center!important;gap:var(--pb-row-gap)!important}
+html body #page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events>#dashboardTodayEvents>.dashboard-today-event,
+html body #page-overview.page.active #dashboardTodayEvents>.dashboard-today-event{box-sizing:border-box!important;min-height:var(--pb-row-h)!important;height:auto!important;padding:4px var(--pb-row-px)!important;display:flex!important;align-items:center!important;gap:var(--pb-row-gap)!important;border:1px solid var(--pb-row-border)!important;border-radius:var(--pb-row-radius)!important;background:var(--pb-row-bg)!important}
+/* события: дата и время в одну строку, содержимое не накладывается */
+html body #page-overview.page.active #dashboardTodayEvents>.dashboard-today-event .overview-week-date{display:flex!important;flex-direction:row!important;align-items:baseline!important;gap:6px!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;margin:0!important;padding:0!important;position:static!important;white-space:nowrap!important}
+html body #page-overview.page.active #dashboardTodayEvents>.dashboard-today-event .overview-week-date b,
+html body #page-overview.page.active #dashboardTodayEvents>.dashboard-today-event .overview-week-date small{display:inline!important;position:static!important;margin:0!important;font-size:12px!important;line-height:1.25!important}
+html body #page-overview.page.active #dashboardTodayEvents>.dashboard-today-event .overview-week-copy{flex:1 1 auto!important;min-width:0!important;margin:0!important;padding:0!important;position:static!important;text-align:right!important}
+html body #page-overview.page.active #dashboardTodayEvents>.dashboard-today-event .overview-week-title{display:block!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;margin:0!important}
+html body #page-overview.page.active #dashboardTodayEvents>.dashboard-today-event .overview-week-event-details{display:none!important}
+/* активности: название слева, стрелка справа */
+html body #page-overview.page.active #dashboardActivityList>.dashboard-activity-item>:nth-child(2){flex:1 1 auto!important;min-width:0!important;text-align:left!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+html body #page-overview.page.active #dashboardActivityList>.dashboard-activity-item>:last-child{margin-left:auto!important;flex:0 0 auto!important}
