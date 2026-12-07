@@ -4627,7 +4627,7 @@ ensureTurningPointEvents();renderTurningPointCards();
   // rectangle. Inline positioning now agrees with the CSS and remains centered
   // when the input height or row layout changes.
   if(field.closest('#operationalFociList .operational-focus-row')){
-   button.style.right='40px';
+   button.style.right='28px';
    button.style.top='50%';
    button.style.transform='translateY(-50%)';
    return;
