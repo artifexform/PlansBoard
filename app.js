@@ -4796,3 +4796,83 @@ ensureTurningPointEvents();renderTurningPointCards();
   if(!atTop&&!atBottom){event.preventDefault();list.scrollTop+=event.deltaY}
  },{passive:false});
 })();
+
+/* ACTION ICON ASSETS · enhance static and dynamically rendered action buttons */
+(()=>{
+ const iconFiles={
+  add:'01_add.png',complete:'02_complete.png',delete:'03_delete.png',
+  edit:'04_edit.png',export:'05_export.png',favorite:'06_favorite.png',
+  hide:'07_hide.png',import:'08_import.png',info:'09_info.png',
+  notifications:'10_notifications.png',priority:'11_priority.png',
+  show:'14_show.png',search:'search.png',settings:'settings.png'
+ };
+ const iconSrc=key=>'images/'+iconFiles[key];
+ const rules=[
+  {key:'add',re:/^(?:[＋+➕]\s*)?(?:добавить|создать|новая?\s+(?:задача|цель|запись|событие|категория|проект|заметка)|добавить\s+)/i},
+  {key:'complete',re:/^(?:✓|✔|☑)\s*/},
+  {key:'delete',re:/^(?:🗑️?\s*)?(?:удалить|удаление|delete)(?:\b|$)/i},
+  {key:'edit',re:/^(?:✏️?\s*)?(?:редактировать|изменить|править|edit)(?:\b|$)/i},
+  {key:'export',re:/^(?:📤\s*)?(?:экспорт(?:ировать)?|export)(?:\b|$)/i},
+  {key:'import',re:/^(?:📥\s*)?(?:импорт(?:ировать)?|import)(?:\b|$)/i},
+  {key:'favorite',re:/^(?:⭐|☆|♡|♥)\s*(?:избранное|в избранное)?/i},
+  {key:'priority',re:/^(?:⭐|🌟)\s*(?:приоритет|важное)?/i},
+  {key:'hide',re:/^(?:🙈|🔒\s*)?(?:скрыть|закрыть|свернуть|отмена|назад)(?:\b|$)/i},
+  {key:'show',re:/^(?:👁️?\s*)?(?:показать|открыть|развернуть)(?:\b|$)/i},
+  {key:'info',re:/^(?:ℹ️?\s*)?(?:информация|подробнее|справка)(?:\b|$)/i},
+  {key:'notifications',re:/^(?:🔔\s*)?(?:уведомления|уведомить)(?:\b|$)/i},
+  {key:'search',re:/^(?:🔍|🔎)\s*(?:поиск)?/i},
+  {key:'settings',re:/^(?:⚙️?\s*)?(?:настройки|настроить)(?:\b|$)/i}
+ ];
+ const iconOnlyNames=/^(?:удалить|удаление|редактировать|изменить|править|экспорт|экспортировать|импорт|импортировать|скрыть|закрыть|свернуть|показать|открыть|развернуть|поиск|настройки|информация|справка|избранное|приоритет)$/i;
+ function enhanceButton(button){
+  if(!(button instanceof HTMLButtonElement)||button.dataset.actionIconEnhanced)return;
+  const raw=(button.textContent||'').replace(/\s+/g,' ').trim();
+  if(!raw)return;
+  let match=null,matchedText='';
+  for(const rule of rules){const found=raw.match(rule.re);if(found){match=rule.key;matchedText=found[0];break}}
+  if(!match)return;
+  button.dataset.actionIconEnhanced='1';
+  const accessible=button.getAttribute('aria-label')||button.title||raw;
+  button.setAttribute('aria-label',accessible);
+  if(!button.title)button.title=accessible;
+  const img=document.createElement('img');
+  img.className='action-image-icon';
+  img.src=iconSrc(match);
+  img.alt='';
+  img.setAttribute('aria-hidden','true');
+  img.draggable=false;
+  if(button.children.length===0){
+   const remainder=raw.slice(matchedText.length).trim();
+   const only=iconOnlyNames.test(raw)||!remainder;
+   button.textContent='';
+   button.appendChild(img);
+   if(!only){
+    const label=document.createElement('span');
+    label.className='icon-button-label';
+    label.textContent=remainder;
+    button.appendChild(label);
+   }else{
+    const label=document.createElement('span');
+    label.className='icon-button-label sr-only';
+    label.textContent=accessible;
+    button.appendChild(label);
+    button.classList.add('is-icon-only-action');
+   }
+  }else{
+   button.insertBefore(img,button.firstChild);
+  }
+ }
+ function scan(root){
+  if(root instanceof HTMLButtonElement)enhanceButton(root);
+  root.querySelectorAll?.('button').forEach(enhanceButton);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>scan(document),{once:true});
+ else scan(document);
+ const observer=new MutationObserver(records=>{
+  for(const record of records){
+   if(record.target instanceof HTMLButtonElement)enhanceButton(record.target);
+   for(const node of record.addedNodes)if(node.nodeType===1)scan(node);
+  }
+ });
+ observer.observe(document.documentElement,{childList:true,subtree:true});
+})();
