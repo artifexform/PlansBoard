@@ -14,7 +14,28 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
-<link rel="stylesheet" href="preview.css?v=compact-nav-preview-20261207">
+<style>
+/* Сетка для карточек */
+.dashboard-compact-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;align-items:start;margin-bottom:24px}
+.compact-card{cursor:pointer;transition:all .3s ease;background:#fff;border:1px solid #e8dfd5;border-radius:12px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,.02)}
+.compact-card:hover{box-shadow:0 4px 15px rgba(0,0,0,.05);border-color:#d19a93}
+.compact-card .compact-card-body{display:none;margin-top:16px;padding-top:16px;border-top:1px dashed #e8dfd5}
+.compact-card.expanded{grid-column:span 2;background:#fffaf6;border-color:#d19a93;box-shadow:0 8px 25px rgba(209,154,147,.15)}
+.compact-card.expanded .compact-card-body{display:block}
+.playfair-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;margin:0;letter-spacing:-.5px}
+.finance-big-number{font-family:'Inter',sans-serif;font-size:28px;font-weight:600;font-variant-numeric:tabular-nums;display:block;margin-top:4px;color:#332d2a}
+.sub-balances{display:flex;justify-content:space-between;font-family:'Inter',sans-serif;font-size:13px;color:#8c817a;margin-top:12px}
+.top-nav-bar{display:flex;gap:12px;padding:12px 0;overflow-x:auto;border-bottom:1px solid #e8dfd5;margin-bottom:24px}
+.top-nav-bar .nav{display:flex;flex-direction:row;gap:8px}
+.top-nav-bar button{white-space:nowrap;padding:8px 16px;border-radius:8px;background:transparent;border:1px solid transparent;cursor:pointer;font-family:'Inter',sans-serif;font-size:14px;color:#332d2a;transition:all .2s}
+.top-nav-bar button:hover,.top-nav-bar button.active{background:#f8f3ed}
+.top-nav-bar button.active{border-color:#e8dfd5;font-weight:600}
+.app{display:block!important}
+main{width:100%!important;max-width:1400px;margin:0 auto!important;padding:0 24px}
+@media(max-width:1024px){.compact-card.expanded{grid-column:span 1}}
+@media(max-width:900px){.dashboard-compact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:0 16px}}
+@media(max-width:600px){.dashboard-compact-grid{grid-template-columns:minmax(0,1fr)}.compact-card.expanded{grid-column:span 1}main{padding:0 12px}}
+</style>
 </head>
 <body>
 <div class="app">
