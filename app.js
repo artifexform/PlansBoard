@@ -4626,10 +4626,14 @@ ensureTurningPointEvents();renderTurningPointCards();
   // Current-task mic: anchor to the row itself, not the input's measured
   // rectangle. Inline positioning now agrees with the CSS and remains centered
   // when the input height or row layout changes.
-  if(field.closest('#operationalFociList .operational-focus-row')){
-   button.style.right='28px';
-   button.style.top='50%';
-   button.style.transform='translateY(-50%)';
+  const currentTaskRow=field.closest('#operationalFociList .operational-focus-row');
+  if(currentTaskRow){
+   const removeButton=currentTaskRow.querySelector('[data-operational-focus-remove-id]');
+   if(button.parentElement!==currentTaskRow)currentTaskRow.insertBefore(button,removeButton||null);
+   button.style.position='static';
+   button.style.left='';button.style.right='';button.style.top='';
+   button.style.bottom='';button.style.transform='none';
+   button.style.order='2';
    return;
   }
   const layerRect=layer.getBoundingClientRect();
