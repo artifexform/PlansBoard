@@ -4623,7 +4623,7 @@ ensureTurningPointEvents();renderTurningPointCards();
   const layerRect=layer.getBoundingClientRect();
   const left=rect.left-layerRect.left+layer.scrollLeft-layer.clientLeft;
   const top=rect.top-layerRect.top+layer.scrollTop-layer.clientTop+(rect.height-18)/2;
-  const right=layerRect.right-rect.right+30+layer.scrollLeft-layer.clientLeft;
+  const right=layerRect.right-rect.right+18+layer.scrollLeft-layer.clientLeft;
   button.style.position='absolute';
   button.style.left='auto';
   button.style.right=Math.round(right)+'px';
