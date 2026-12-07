@@ -4828,8 +4828,11 @@ ensureTurningPointEvents();renderTurningPointCards();
   if(!(button instanceof HTMLButtonElement)||button.dataset.actionIconEnhanced)return;
   const raw=(button.textContent||'').replace(/\s+/g,' ').trim();
   if(!raw)return;
+  if(button.querySelector('img.ui-action-icon,img.action-image-icon')){button.dataset.actionIconEnhanced='1';return}
   let match=null,matchedText='';
-  for(const rule of rules){const found=raw.match(rule.re);if(found){match=rule.key;matchedText=found[0];break}}
+  if(/^[＋+➕]$/.test(raw)){match='add';matchedText=raw}
+  else if(/^[♡♥☆]$/.test(raw)){match='favorite';matchedText=raw}
+  else for(const rule of rules){const found=raw.match(rule.re);if(found){match=rule.key;matchedText=found[0];break}}
   if(!match)return;
   button.dataset.actionIconEnhanced='1';
   const accessible=button.getAttribute('aria-label')||button.title||raw;
