@@ -5502,3 +5502,20 @@ html,body{
 #page-overview.page.active .card-title{
   min-width:0!important;
 }
+
+
+/* FOCUS DAY · quiet footer link at the very bottom, 30% opacity */
+#page-overview.page.active>.operational-foci-card>.focus-day-all-tasks-open{
+  flex:0 0 auto!important;
+  width:100%!important;
+  margin-top:auto!important;
+  padding:10px 2px 2px!important;
+  opacity:.30!important;
+  transition:opacity .18s ease!important;
+  border-top:1px solid rgba(160,128,112,.30)!important;
+  background:transparent!important;
+}
+#page-overview.page.active>.operational-foci-card>.focus-day-all-tasks-open:hover,
+#page-overview.page.active>.operational-foci-card>.focus-day-all-tasks-open:focus-visible{
+  opacity:.65!important;
+}
