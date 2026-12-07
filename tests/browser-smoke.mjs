@@ -418,9 +418,10 @@ try {
   const year2024Detail=year2024.locator('xpath=following-sibling::tr[1]');
   const year2024Table=year2024Detail.locator('.finance-source-annual').first();
   await year2024Table.waitFor({state:'visible'});
-  const year2024Annual=year2024Detail.locator('tr[data-source-cat="expense-2024-0"] .finance-source-value').first();
+  const year2024CategoryRow=year2024Detail.locator('tr[data-source-cat="expense-2024-0"]');
+  const year2024Annual=year2024CategoryRow.locator('.finance-source-value').first();
   if(!(await year2024Annual.innerText()).includes('40'))throw new Error('Annual-only 2024 must show confirmed annual category total, got '+await year2024Annual.innerText());
-  if(await year2024Table.locator('thead th').count()!==14||(await year2024Annual.locator('td').first().innerText()).trim()!=='')throw new Error('Annual-only 2024 must keep all 12 month cells blank and show its confirmed yearly total');
+  if(await year2024Table.locator('thead th').count()!==14||(await year2024CategoryRow.locator('td').first().innerText()).trim()!=='')throw new Error('Annual-only 2024 must keep all 12 month cells blank and show its confirmed yearly total');
   // Edit annual amounts across 2021–2024 and confirm each selected year index persists correctly.
   for(const [yearIndex,year] of [[0,2021],[1,2022],[2,2023],[3,2024]]){
     const row=financeTest.locator('#financeHistory tr[data-finance-annual-toggle]').filter({hasText:String(year)}).first();
