@@ -467,6 +467,37 @@ try {
   console.log('PASS: finance history import accepts future years; annual and monthly edits persist for 2021–2027; 2026 workbook edits target correct rows; missing months stay blank.');
   await financeTestContext.close();
 
+  // Cross-device transfer regression: merge unique shopping items and tasks without replacing phone data.
+  const transferContext=await browser.newContext({viewport:{width:900,height:900},timezoneId:'Asia/Vladivostok',serviceWorkers:'block'});
+  const transferPage=await transferContext.newPage();
+  await transferPage.addInitScript(()=>localStorage.setItem('milana_life_space_v2',JSON.stringify({
+    quickTasks:[{id:'phone-task',title:'Задача уже на телефоне',done:false},{id:'phone-duplicate',title:'Одинаковая задача',done:false}],
+    shoppingList:[{id:'phone-buy',name:'Покупка уже на телефоне',price:100},{id:'phone-buy-duplicate',name:'Одинаковая покупка',price:200}],
+    about:{careerProfile:'Профиль телефона должен сохраниться'},
+    financeConfig:{openingBalance:9999,savingsPots:[]},
+    operationalDashboard:{foci:['Фокус телефона'],fociIds:['phone-focus']}
+  })));
+  await transferPage.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
+  const incomingBackup={
+    quickTasks:[{id:'incoming-task',title:'Новая задача с компьютера',done:false},{id:'incoming-duplicate',title:'Одинаковая задача',done:true}],
+    shoppingList:[{id:'incoming-buy',name:'Покупка с компьютера',price:300},{id:'incoming-buy-duplicate',name:'Одинаковая покупка',price:200}],
+    about:{careerProfile:'Профиль компьютера не должен заменить телефон'},
+    financeConfig:{openingBalance:1,savingsPots:[]},
+    operationalDashboard:{foci:['Фокус компьютера'],fociIds:['computer-focus']}
+  };
+  transferPage.once('dialog',dialog=>dialog.accept());
+  await transferPage.locator('#fileInput').setInputFiles({name:'plansboard-transfer-test.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(incomingBackup))});
+  await transferPage.waitForFunction(()=>JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}').quickTasks?.some(task=>task.title==='Новая задача с компьютера'));
+  const transferResult=await transferPage.evaluate(()=>{
+    const data=JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}');
+    return {tasks:data.quickTasks?.map(task=>task.title),purchases:data.shoppingList?.map(item=>item.name),profile:data.about?.careerProfile,balance:data.financeConfig?.openingBalance,foci:data.operationalDashboard?.foci};
+  });
+  if(transferResult.tasks?.filter(title=>title==='Одинаковая задача').length!==1||!transferResult.tasks?.includes('Задача уже на телефоне')||!transferResult.tasks?.includes('Новая задача с компьютера'))throw new Error('Safe merge must preserve existing tasks, append incoming unique tasks, and deduplicate by title: '+JSON.stringify(transferResult));
+  if(transferResult.purchases?.filter(name=>name==='Одинаковая покупка').length!==1||!transferResult.purchases?.includes('Покупка уже на телефоне')||!transferResult.purchases?.includes('Покупка с компьютера'))throw new Error('Safe merge must preserve and deduplicate purchases: '+JSON.stringify(transferResult));
+  if(transferResult.profile!=='Профиль телефона должен сохраниться'||transferResult.balance!==9999||!transferResult.foci?.includes('Фокус телефона'))throw new Error('Safe merge must not replace unrelated phone data: '+JSON.stringify(transferResult));
+  await transferContext.close();
+  console.log('PASS: cross-device merge preserves phone data, appends unique tasks and purchases, and skips duplicates.');
+
   if (errors.length||localNetworkErrors.length) throw new Error('Browser errors: '+[...errors,...localNetworkErrors].join('\n'));
   console.log('PASS: navigation, goal grid task/subtask completion, archive/restore data preservation, quick capture and header dialogs.');
 } finally {
