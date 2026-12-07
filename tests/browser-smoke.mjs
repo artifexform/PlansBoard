@@ -130,7 +130,9 @@ try {
   await page.evaluate(()=>document.getElementById('saveStatus')?.textContent);
   console.log('PASS: new task from modal is saved and the modal closes without freezing.');
 
-  // Shopping flow regression: purchase checkbox must open and save a RUB expense.
+  // Shopping flow regression: expand the compact card, activate its collapsed form, then add a purchase.
+  await page.locator('.dashboard-shopping-summary .card-title').click();
+  await page.locator('#shoppingListForm').click();
   await page.locator('#shoppingListName').fill('Тестовая покупка');
   await page.locator('#shoppingListPrice').fill('1300');
   await page.locator('#shoppingListForm button[type="submit"]').click();
