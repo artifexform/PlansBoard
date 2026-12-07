@@ -7340,3 +7340,5 @@ main>.content>.page{
 
 /* Dashboard compatibility wrapper: preserve the task card as a direct grid item. */
 .operational-foci-card{display:contents!important}
+
+.dashboard-shopping-summary{display:contents!important}
