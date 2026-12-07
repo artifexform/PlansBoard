@@ -7337,3 +7337,6 @@ main>.content>.page{
     padding-top:18px!important;
   }
 }
+
+/* Dashboard compatibility wrapper: preserve the task card as a direct grid item. */
+.operational-foci-card{display:contents!important}
