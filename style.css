@@ -6952,3 +6952,74 @@ html,body{
   gap:4px!important;
   row-gap:4px!important;
 }
+
+
+/* ACTIVITY DIALOG · compact add action and custom activity form */
+.activity-dialog-top{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:12px!important;
+}
+.activity-dialog-header-actions{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  gap:8px!important;
+  flex:0 0 auto!important;
+}
+.activity-header-add-btn{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:20px!important;
+  min-width:20px!important;
+  height:24px!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:inherit!important;
+  font-size:18px!important;
+  font-weight:300!important;
+  line-height:1!important;
+  cursor:pointer!important;
+}
+.activity-header-add-btn:hover,
+.activity-header-add-btn:focus-visible{
+  background:transparent!important;
+  box-shadow:none!important;
+  opacity:.7!important;
+}
+.activity-new-form{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:7px;
+  margin:0 0 14px;
+  padding:12px;
+  border:1px solid var(--line,#e7ded6);
+  border-radius:12px;
+  background:rgba(255,255,255,.55);
+}
+.activity-new-form[hidden]{display:none!important}
+.activity-new-form label{
+  margin:2px 0 0;
+  font-size:12px;
+  opacity:.75;
+}
+.activity-new-form input,
+.activity-new-form textarea{
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+}
+.activity-new-form textarea{resize:vertical}
+.activity-new-form-actions{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:8px;
+  margin-top:4px;
+}
