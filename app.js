@@ -4343,6 +4343,8 @@ const LIFE_ACTIVITY_ITEMS=[
  {id:'ai-art',icon:'◈',title:'ИИ-картины',caption:'Визуальное творчество',description:'Создаю изображения с помощью нейросетей, экспериментирую со стилями, образами и визуальными идеями.'},
  {id:'ai-stories',icon:'✎',title:'ИИ-истории',caption:'Сюжеты и миры',description:'Создаю истории, персонажей и вымышленные миры с помощью ИИ, развиваю сюжеты и художественные концепции.'}
 ];
+state.lifeActivityCustomItems=Array.isArray(state.lifeActivityCustomItems)?state.lifeActivityCustomItems:[];
+LIFE_ACTIVITY_ITEMS.push(...state.lifeActivityCustomItems.filter(item=>item&&item.id&&item.title&&!LIFE_ACTIVITY_ITEMS.some(existing=>existing.id===item.id)));
 function activityStorage(id){
  state.lifeActivities ||= {};
  state.lifeActivities[id] ||= {notes:'',links:[]};
@@ -4405,11 +4407,35 @@ document.getElementById('headerActivityDialog')?.addEventListener('click',event=
  const dialog=event.currentTarget;
  if(event.target===dialog){dialog.close();return}
  if(event.target.closest('[data-activity-close]')){dialog.close();return}
+ if(event.target.closest('#activityAddNewToggle')){
+  const form=document.getElementById('activityNewForm');
+  if(form){form.hidden=!form.hidden;if(!form.hidden)document.getElementById('activityNewTitle')?.focus();}
+  return;
+ }
  const card=event.target.closest('[data-activity-open]');if(card){openActivityDetail(card.dataset.activityOpen);return}
  if(event.target.closest('#activityBack')){showActivityCards();return}
  const remove=event.target.closest('[data-activity-remove-link]');if(remove&&activeActivityId){
   const data=activityStorage(activeActivityId),index=Number(remove.dataset.activityRemoveLink);
   if(Number.isInteger(index)&&index>=0&&index<data.links.length){data.links.splice(index,1);if(save())renderActivityLinks()}
+ }
+});
+document.getElementById('activityNewForm')?.addEventListener('submit',event=>{
+ event.preventDefault();
+ const title=document.getElementById('activityNewTitle').value.trim();
+ const description=document.getElementById('activityNewDescription').value.trim();
+ if(!title){document.getElementById('activityNewTitle').focus();return}
+ const item={id:'custom-activity-'+Date.now().toString(36),icon:'◇',title,caption:'Моя активность',description};
+ state.lifeActivityCustomItems.push(item);
+ LIFE_ACTIVITY_ITEMS.push(item);
+ if(save()){
+  document.getElementById('activityNewForm').reset();
+  document.getElementById('activityNewForm').hidden=true;
+  renderActivityCards();
+  renderDashboardActivityList();
+  toast('Новая активность добавлена');
+ }else{
+  state.lifeActivityCustomItems=state.lifeActivityCustomItems.filter(entry=>entry.id!==item.id);
+  LIFE_ACTIVITY_ITEMS.splice(LIFE_ACTIVITY_ITEMS.findIndex(entry=>entry.id===item.id),1);
  }
 });
 document.getElementById('activitySaveDetails')?.addEventListener('click',()=>{
