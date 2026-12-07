@@ -7023,3 +7023,46 @@ html,body{
   gap:8px;
   margin-top:4px;
 }
+
+
+/* FLORAL BACKGROUND THEME */
+html{
+  min-height:100%;
+  background:#f8f3ed;
+}
+body{
+  min-height:100vh;
+  background-color:#f8f3ed;
+  background-image:url("./bg-main.jpg");
+  background-position:center center;
+  background-size:cover;
+  background-repeat:no-repeat;
+  background-attachment:fixed;
+}
+.app{
+  position:relative;
+  isolation:isolate;
+  background:transparent;
+}
+.card{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  background:rgba(255,255,255,.88)!important;
+}
+.card::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  opacity:.16;
+  background-image:url("./bg-floral.jpg");
+  background-repeat:no-repeat;
+  background-position:right bottom;
+  background-size:min(34%,220px) auto;
+}
+.card>*{
+  position:relative;
+  z-index:1;
+}
