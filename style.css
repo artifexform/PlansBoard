@@ -4962,21 +4962,21 @@ html,body{
   -moz-osx-font-smoothing:grayscale;
 }
 body *{
-  font-family:var(--font-sans);
+  font-family:var(--font-sans)!important;
   color:var(--color-text);
   font-size:var(--size-body);
   font-weight:var(--weight-normal);
   line-height:var(--line-body);
 }
 h1,.page-head h1{
-  font-family:var(--font-serif);
+  font-family:var(--font-serif)!important;
   font-weight:600;
   color:var(--color-heading);
   line-height:1.15;
 }
 h2,.card-title h2,.card-title h3,.finance-category-title,.page-head h2,
 .header-dialog-top h2,.section-modal-header h2{
-  font-family:var(--font-serif);
+  font-family:var(--font-serif)!important;
   font-size:var(--size-h2)!important;
   font-weight:var(--weight-semibold)!important;
   color:var(--color-heading)!important;
@@ -4985,7 +4985,7 @@ h2,.card-title h2,.card-title h3,.finance-category-title,.page-head h2,
   text-transform:none!important;
 }
 h3{
-  font-family:var(--font-serif);
+  font-family:var(--font-serif)!important;
   font-size:22px;
   font-weight:600;
   color:var(--color-heading);
@@ -4994,7 +4994,7 @@ h3{
   text-transform:none;
 }
 .eyebrow,.nav-label,.section-label,.field-label{
-  font-family:var(--font-sans);
+  font-family:var(--font-sans)!important;
   font-size:var(--size-eyebrow)!important;
   font-weight:var(--weight-medium)!important;
   color:var(--color-eyebrow)!important;
@@ -5021,7 +5021,7 @@ small,.small,.muted,.field-help,.hint,.caption,.pill,.badge,.meta{
 .finance-source-history td,.finance-source-total td,
 .finance-source-value,.finance-year-balance b,
 .finance-dropdown-current,.finance-savings-total-details>summary strong{
-  font-family:var(--font-sans);
+  font-family:var(--font-sans)!important;
   font-weight:var(--weight-semibold);
   font-variant-numeric:tabular-nums;
   color:var(--color-text);
