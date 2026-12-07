@@ -4657,3 +4657,43 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
   margin:0!important;
   transform:none!important;
 }
+
+
+/* Unified dashboard row rhythm.
+   Global goal rows are the visual reference: 29px content + 4px vertical
+   padding + 2px border = 35px outer height. Apply that exact outer height
+   and a 6px vertical gap to every compact list on the overview dashboard. */
+#page-overview.page.active #focusDayTaskList,
+#page-overview.page.active #shoppingListItems,
+#page-overview.page.active #overviewWeekList,
+#page-overview.page.active #operationalFociList .focus-day-manual-list{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:6px!important;
+  row-gap:6px!important;
+  column-gap:6px!important;
+}
+#page-overview.page.active #focusDayTaskList>.smart-focus-item,
+#page-overview.page.active #shoppingListItems>.shopping-list-row,
+#page-overview.page.active #overviewWeekList>.overview-week-item,
+#page-overview.page.active #operationalFociList .operational-focus-row{
+  box-sizing:border-box!important;
+  flex:0 0 35px!important;
+  height:35px!important;
+  min-height:35px!important;
+  max-height:35px!important;
+  margin:0!important;
+  padding:2px 6px!important;
+  align-items:center!important;
+  overflow:hidden!important;
+}
+#page-overview.page.active #overviewWeekList>.global-goal-row{
+  height:35px!important;
+  min-height:35px!important;
+  max-height:35px!important;
+  flex-basis:35px!important;
+  box-sizing:border-box!important;
+}
+#page-overview.page.active #operationalFociList .focus-day-manual-list{
+  display:flex!important;
+}
