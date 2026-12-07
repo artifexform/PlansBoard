@@ -6896,3 +6896,21 @@ html body #page-overview.page.active.page.active.page.active .dashboard-today-ev
   html body #page-overview.page.active.page.active.page.active>.card.dashboard-shopping-summary,
   html body #page-overview.page.active.page.active.page.active>.card.overview-week-card{height:auto!important}
 }
+
+
+/* Safe cross-device backup transfer. localStorage is device-local; transfer uses an explicit JSON backup. */
+.mobile-data-transfer-launch{
+ position:fixed;right:16px;bottom:20px;z-index:90;width:46px;height:46px;
+ display:grid;place-items:center;border:1px solid var(--line,#e5d8d1);border-radius:50%;
+ background:#fffdfa;color:var(--color-heading,#4A2C2A);font-size:25px;line-height:1;
+ box-shadow:0 3px 14px #4a2c2a22;cursor:pointer
+}
+.mobile-data-transfer-dialog{max-width:min(440px,calc(100vw - 28px));width:100%;box-sizing:border-box}
+.mobile-data-transfer-dialog h2{font-size:clamp(21px,5vw,28px);line-height:1.12;margin:4px 0}
+.mobile-data-transfer-dialog p{line-height:1.45}
+.mobile-data-transfer-actions{display:grid;gap:9px;margin:16px 0}
+.mobile-data-transfer-actions .btn{min-height:44px;white-space:normal}
+@media(max-width:620px){
+ .mobile-data-transfer-launch{right:12px;bottom:76px;width:44px;height:44px}
+ .mobile-data-transfer-dialog{padding:18px}
+}
