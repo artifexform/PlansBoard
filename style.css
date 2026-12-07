@@ -5003,3 +5003,73 @@ input::placeholder,textarea::placeholder{
 .wishes-list-spacing{margin-top:12px}
 .about-history-card{margin-top:16px}
 #wishPlanBar{width:0}
+
+
+/* =========================================
+   LIFE SPACE — UNIFIED INTER TYPOGRAPHY
+   ========================================= */
+:root{
+  --font-serif: 'Inter', sans-serif;
+  --font-sans: 'Inter', sans-serif;
+  --color-text: #2C2C2C;
+  --color-muted: #8a7e74;
+  --size-h2: 22px;
+  --size-h3: 11px;
+  --size-body: 14px;
+  --size-small: 12px;
+}
+html, body, body *{
+  font-family: 'Inter', sans-serif !important;
+  font-style: normal !important;
+  color: #2C2C2C;
+}
+body, p, span, li, td, th, input, textarea, select, button,
+label, a, summary, .list-row, .task-row, .goal-row{
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+h2, .card-title h3, .finance-category-title, .page-head h2{
+  font-family: 'Inter', sans-serif !important;
+  font-size: 22px !important;
+  font-weight: 700 !important;
+  line-height: 1.5 !important;
+  color: #2C2C2C !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+}
+.eyebrow, .nav-label, .section-label, .field-label, h3{
+  font-family: 'Inter', sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  line-height: 1.5 !important;
+  letter-spacing: 1.5px !important;
+  text-transform: uppercase !important;
+  color: #8a7e74 !important;
+}
+small, .small, .muted, .field-help, .hint, .caption, .meta,
+.pill, .badge{
+  font-family: 'Inter', sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  line-height: 1.5 !important;
+  color: #8a7e74 !important;
+}
+.big-number, .kpi-value, .finance-money, .life-map-wheel-score,
+#page-finance .finance-kpis, #page-finance table{
+  font-variant-numeric: tabular-nums !important;
+}
+.big-number, .kpi-value, .finance-money, .life-map-wheel-score{
+  font-family: 'Inter', sans-serif !important;
+  font-size: 28px !important;
+  font-weight: 600 !important;
+  line-height: 1.5 !important;
+  color: #2C2C2C !important;
+}
+strong, b, th, .btn.primary, .nav button.active{
+  font-weight: 600 !important;
+}
+em, i:not(.ico):not(.dot):not(.progress > i){
+  font-family: 'Inter', sans-serif !important;
+  font-style: normal !important;
+}
