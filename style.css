@@ -6155,3 +6155,117 @@ html,body{
   opacity:.3!important;
   text-transform:uppercase!important;
 }
+
+
+/* DASHBOARD HEADERS · restore large natural wrapping titles; icon-only actions */
+#page-overview.page.active>.operational-foci-card>.card-title,
+#page-overview.page.active>.current-tasks-card>.card-title,
+#page-overview.page.active>.dashboard-shopping-summary>.card-title,
+#page-overview.page.active>.overview-week-card>.card-title,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-finance-summary>.card-title,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events>.card-title,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>.card-title{
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:wrap!important;
+  align-items:flex-start!important;
+  justify-content:flex-start!important;
+  gap:5px 8px!important;
+  min-width:0!important;
+}
+#page-overview.page.active>.operational-foci-card>.card-title>div:first-child,
+#page-overview.page.active>.current-tasks-card>.card-title>div:first-child,
+#page-overview.page.active>.dashboard-shopping-summary>.card-title>div:first-child,
+#page-overview.page.active>.overview-week-card>.card-title>div:first-child,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-finance-summary>.card-title>div:first-child,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events>.card-title>div:first-child,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>.card-title>div:first-child,
+#page-overview.page.active>.dashboard-shopping-summary .shopping-list-title-copy{
+  display:flex!important;
+  flex:1 1 190px!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:100%!important;
+  margin:0!important;
+  padding:0!important;
+  gap:2px!important;
+}
+#page-overview.page.active>.operational-foci-card>.card-title h3,
+#page-overview.page.active>.current-tasks-card>.card-title h3,
+#page-overview.page.active>.dashboard-shopping-summary>.card-title h3,
+#page-overview.page.active>.overview-week-card>.card-title h3,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-finance-summary>.card-title h3,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events>.card-title h3,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>.card-title h3{
+  display:block!important;
+  flex:0 1 auto!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:100%!important;
+  height:auto!important;
+  margin:0!important;
+  padding:0!important;
+  font-size:var(--size-h2)!important;
+  line-height:var(--line-heading)!important;
+  white-space:normal!important;
+  word-break:normal!important;
+  overflow-wrap:break-word!important;
+  overflow:visible!important;
+  text-overflow:clip!important;
+}
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-finance-summary>.card-title>.btn,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events>.card-title>.btn,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>.card-title>.btn{
+  display:inline-flex!important;
+  flex:0 0 18px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  align-self:flex-start!important;
+  width:18px!important;
+  min-width:18px!important;
+  max-width:18px!important;
+  height:20px!important;
+  min-height:20px!important;
+  margin:2px 0 0 auto!important;
+  padding:0!important;
+  overflow:visible!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:inherit!important;
+  font-size:0!important;
+  line-height:1!important;
+  text-shadow:none!important;
+  transform:none!important;
+  filter:none!important;
+}
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-finance-summary>.card-title>.btn::after,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events>.card-title>.btn::after,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>.card-title>.btn::after{
+  content:"↗";
+  display:block;
+  font-size:17px!important;
+  line-height:1!important;
+  font-weight:300!important;
+  opacity:.72;
+}
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-finance-summary>.card-title>.btn:hover,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events>.card-title>.btn:hover,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>.card-title>.btn:hover,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-finance-summary>.card-title>.btn:focus-visible,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events>.card-title>.btn:focus-visible,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>.card-title>.btn:focus-visible{
+  background:transparent!important;
+  box-shadow:none!important;
+  transform:none!important;
+  opacity:1!important;
+}
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-finance-summary>.card-title>.btn:focus-visible,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events>.card-title>.btn:focus-visible,
+#page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>.card-title>.btn:focus-visible{
+  outline:1px solid currentColor!important;
+  outline-offset:2px!important;
+}
