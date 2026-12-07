@@ -4634,7 +4634,7 @@ ensureTurningPointEvents();renderTurningPointCards();
   }
   const layerRect=layer.getBoundingClientRect();
   const top=rect.top-layerRect.top+layer.scrollTop-layer.clientTop+(rect.height-18)/2;
-  const right=layerRect.right-rect.right+18+layer.scrollLeft-layer.clientLeft;
+  const right=layerRect.right-rect.right+4+layer.scrollLeft-layer.clientLeft;
   button.style.right=Math.round(right)+'px';
   button.style.top=Math.round(top)+'px';
  }
