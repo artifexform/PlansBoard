@@ -4622,9 +4622,11 @@ ensureTurningPointEvents();renderTurningPointCards();
   button.style.display='inline-flex';
   const layerRect=layer.getBoundingClientRect();
   const left=rect.left-layerRect.left+layer.scrollLeft-layer.clientLeft;
-  const top=rect.top-layerRect.top+layer.scrollTop-layer.clientTop+(rect.height-30)/2;
+  const top=rect.top-layerRect.top+layer.scrollTop-layer.clientTop+(rect.height-18)/2;
+  const right=layerRect.right-rect.right+8+layer.scrollLeft-layer.clientLeft;
   button.style.position='absolute';
-  button.style.left=Math.round(left+rect.width-34)+'px';
+  button.style.left='auto';
+  button.style.right=Math.round(right)+'px';
   button.style.top=Math.round(top)+'px';
  }
  function positionAll(){document.querySelectorAll('.life-space-voice-mic').forEach(button=>{const field=button._voiceField;if(field)placeButton(field,button)})}
