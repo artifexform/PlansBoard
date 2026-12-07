@@ -4697,3 +4697,77 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
 #page-overview.page.active #operationalFociList .focus-day-manual-list{
   display:flex!important;
 }
+
+/* FINAL row sizing override — all overview lists use Global Goals as reference.
+   Global goal row is 29px high with a 6px vertical gap; no earlier card-specific
+   rules may enlarge or shrink any row in the overview dashboard. */
+#page-overview.page.active .focus-day-task-list,
+#page-overview.page.active .shopping-list-items,
+#page-overview.page.active .current-tasks-list,
+#page-overview.page.active .current-tasks-list .focus-day-manual-list,
+#page-overview.page.active .overview-week-list,
+#page-overview.page.active #dashboardTodayEvents{
+ display:flex!important;
+ flex-direction:column!important;
+ gap:6px!important;
+ row-gap:6px!important;
+ column-gap:6px!important;
+}
+#page-overview.page.active .focus-day-task-list>.smart-focus-item,
+#page-overview.page.active .shopping-list-items>.shopping-list-row,
+#page-overview.page.active .current-tasks-list .focus-day-manual-list>.operational-focus-row,
+#page-overview.page.active .overview-week-list>.global-goal-row,
+#page-overview.page.active .overview-week-list>.dashboard-today-event,
+#page-overview.page.active #dashboardTodayEvents>.dashboard-today-event{
+ box-sizing:border-box!important;
+ display:flex!important;
+ flex:0 0 29px!important;
+ width:100%!important;
+ height:29px!important;
+ min-height:29px!important;
+ max-height:29px!important;
+ margin:0!important;
+ padding:2px 6px!important;
+ align-items:center!important;
+ overflow:hidden!important;
+}
+#page-overview.page.active .overview-week-list>.global-goal-row{
+ display:grid!important;
+ grid-template-columns:18px minmax(0,1fr) 18px!important;
+ gap:7px!important;
+}
+#page-overview.page.active .current-tasks-list .focus-day-manual-list>.operational-focus-row{
+ display:flex!important;
+ gap:6px!important;
+}
+#page-overview.page.active .current-tasks-list .focus-day-manual-list>.operational-focus-row input{
+ box-sizing:border-box!important;
+ flex:1 1 auto!important;
+ min-width:0!important;
+ width:100%!important;
+ height:22px!important;
+ min-height:22px!important;
+ max-height:22px!important;
+ margin:0!important;
+ padding:2px 30px 2px 8px!important;
+}
+#page-overview.page.active .current-tasks-list .focus-day-manual-list>.operational-focus-row button{
+ flex:0 0 18px!important;
+ width:18px!important;
+ min-width:18px!important;
+ height:18px!important;
+ min-height:18px!important;
+ max-height:18px!important;
+ margin:0!important;
+ padding:0!important;
+}
+#page-overview.page.active .focus-day-task-list>.smart-focus-item{
+ display:grid!important;
+ grid-template-columns:16px 12px 18px minmax(0,1fr)!important;
+ gap:6px!important;
+}
+#page-overview.page.active .shopping-list-items>.shopping-list-row{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) auto 18px!important;
+ gap:5px!important;
+}
