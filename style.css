@@ -7066,3 +7066,98 @@ body{
   position:relative;
   z-index:1;
 }
+
+
+/* ACTION ICONS · use existing image assets consistently */
+.ui-action-icon,
+.action-image-icon{
+  width:22px!important;
+  height:22px!important;
+  max-width:22px!important;
+  max-height:22px!important;
+  object-fit:contain!important;
+  display:inline-block!important;
+  vertical-align:middle!important;
+  margin:0 6px 0 0!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  pointer-events:auto!important;
+  transition:transform .2s ease!important;
+}
+button:hover .ui-action-icon,
+button:hover .action-image-icon,
+a:hover .ui-action-icon,
+a:hover .action-image-icon{
+  transform:scale(1.1)!important;
+}
+.icon-button-label.sr-only{
+  position:absolute!important;
+  width:1px!important;
+  height:1px!important;
+  padding:0!important;
+  margin:-1px!important;
+  overflow:hidden!important;
+  clip:rect(0,0,0,0)!important;
+  white-space:nowrap!important;
+  border:0!important;
+}
+button.is-icon-only-action{
+  position:relative!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-width:28px!important;
+  min-height:28px!important;
+  padding:3px!important;
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+button.is-icon-only-action .action-image-icon{
+  width:23px!important;
+  height:23px!important;
+  margin:0!important;
+}
+button.is-icon-only-action:hover,
+button.is-icon-only-action:focus-visible{
+  background:transparent!important;
+  box-shadow:none!important;
+}
+button.is-icon-only-action:hover .action-image-icon{
+  transform:scale(1.1)!important;
+}
+.nav .ico{
+  width:36px!important;
+  height:36px!important;
+  flex:0 0 36px!important;
+}
+.nav .ico img{
+  width:36px!important;
+  height:36px!important;
+  max-width:36px!important;
+  max-height:36px!important;
+  object-fit:contain!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  pointer-events:auto!important;
+  transition:transform .2s ease!important;
+}
+.nav button:hover .ico img{transform:scale(1.1)!important}
+input[type="checkbox"]{
+  accent-color:var(--pink,#d99aa8);
+  cursor:pointer;
+}
+input[type="checkbox"]:checked{
+  appearance:none;
+  -webkit-appearance:none;
+  width:20px;
+  height:20px;
+  min-width:20px;
+  min-height:20px;
+  border:0;
+  border-radius:0;
+  background:transparent url("./images/02_complete.png") center/contain no-repeat;
+  box-shadow:none;
+}
