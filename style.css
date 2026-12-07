@@ -5519,3 +5519,28 @@ html,body{
 #page-overview.page.active>.operational-foci-card>.focus-day-all-tasks-open:focus-visible{
   opacity:.65!important;
 }
+
+
+/* DASHBOARD CARD HEADINGS · restore natural wrapping, reduce type size by 1.5× */
+#page-overview.page.active .card-title h2,
+#page-overview.page.active .card-title h3,
+#page-overview.page.active .compact-focus .smart-focus-heading h2{
+  display:block!important;
+  font-size:calc(var(--size-h2,28px) / 1.5)!important;
+  line-height:1.2!important;
+  white-space:normal!important;
+  overflow:visible!important;
+  text-overflow:clip!important;
+  overflow-wrap:break-word!important;
+  word-break:normal!important;
+  min-width:0!important;
+  max-width:100%!important;
+}
+#page-overview.page.active .card-title>div:first-child{
+  flex:1 1 auto!important;
+  min-width:0!important;
+  max-width:100%!important;
+}
+#page-overview.page.active .card-title{
+  min-width:0!important;
+}
