@@ -5073,3 +5073,15 @@ em, i:not(.ico):not(.dot):not(.progress > i){
   font-family: 'Inter', sans-serif !important;
   font-style: normal !important;
 }
+
+/* LIFE SPACE — headings match the bold Inter wordmark */
+h1,h2,h3,h4,h5,h6,
+.page-head h1,.page-head h2,.page-head h3,
+.card-title,.card-title h3,.section-title,.section-heading,
+.finance-category-title,.dashboard-section-title,
+.modal-title,.panel-title,.block-title{
+  font-family:'Inter',sans-serif!important;
+  font-style:normal!important;
+  font-weight:700!important;
+  color:#2C2C2C!important;
+}
