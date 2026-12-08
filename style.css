@@ -7300,3 +7300,141 @@ html body #page-overview.page.active.page.active.page.active>.overview-wheel-car
 .life-area-card.expanded .life-area-head{background:rgba(248,235,230,.58)}
 #overviewLifeWheel [data-life-wheel-center]{cursor:pointer;outline:none}
 #overviewLifeWheel [data-life-wheel-center]:focus{stroke:#a77c74;stroke-width:3}
+
+
+/* MILANA · Floral framed panels and dropdown lists */
+.section-modal-dialog,
+.finance-operation-dialog,
+.turning-points-dialog,
+.focus-day-all-tasks-dialog,
+.header-quick-dialog,
+.header-profile-dialog{
+  border:8px solid transparent!important;
+  border-radius:26px!important;
+  background:
+    linear-gradient(rgba(255,252,249,.94),rgba(255,248,245,.94)) padding-box,
+    url('images/01_watercolor_wash.png') center/cover border-box!important;
+  box-shadow:0 24px 80px rgba(67,43,42,.24),inset 0 0 0 1px rgba(255,255,255,.82)!important;
+}
+.section-modal-dialog::backdrop,
+.finance-operation-dialog::backdrop,
+.turning-points-dialog::backdrop,
+.focus-day-all-tasks-dialog::backdrop{
+  background:rgba(48,35,39,.42)!important;
+  backdrop-filter:blur(6px)!important;
+}
+.section-modal-shell,
+.finance-operation-dialog,
+.turning-points-shell{
+  position:relative;
+  isolation:isolate;
+}
+.section-modal-shell::before,
+.finance-operation-dialog::before,
+.turning-points-shell::before{
+  content:"";
+  position:absolute;
+  z-index:0;
+  pointer-events:none;
+  left:-4px;
+  bottom:-5px;
+  width:min(440px,58%);
+  height:min(330px,48%);
+  background:url('images/01_peony_large.png') left bottom/contain no-repeat;
+  opacity:.28;
+}
+.section-modal-header,
+.section-modal-content,
+.finance-operation-dialog-close-row,
+.finance-operation-dialog-card,
+.turning-points-dialog .header-dialog-top,
+.turning-points-content{
+  position:relative;
+  z-index:1;
+}
+.section-modal-header{
+  background:rgba(255,251,248,.78)!important;
+  border-bottom:1px solid rgba(202,160,151,.42)!important;
+}
+.section-modal-content{
+  background:rgba(255,250,247,.48)!important;
+}
+.finance-operation-dialog-card{
+  background:rgba(255,252,249,.58)!important;
+  background-image:
+    linear-gradient(rgba(255,252,249,.74),rgba(255,248,245,.78)),
+    url('images/04_peony_corner.png')!important;
+  background-repeat:no-repeat!important;
+  background-size:cover, min(420px,60%) auto!important;
+  background-position:center, left bottom!important;
+  border-radius:18px!important;
+}
+.finance-operation-dialog-close-row{
+  position:absolute!important;
+  top:12px!important;
+  right:12px!important;
+  z-index:5!important;
+}
+.finance-operation-dialog-card .card-title{padding-right:44px}
+.finance-operation-dialog-close,
+.section-modal-header .header-dialog-close,
+.section-modal-header .btn,
+.finance-dropdown-trigger{
+  border-color:rgba(197,151,143,.55)!important;
+  background:rgba(255,252,249,.88)!important;
+  box-shadow:0 2px 8px rgba(143,102,96,.08)!important;
+}
+.finance-operation-dialog-close:hover,
+.section-modal-header .header-dialog-close:hover,
+.section-modal-header .btn:hover,
+.finance-dropdown-trigger:hover{
+  background:#f6e5e1!important;
+  border-color:#c9958c!important;
+}
+/* Compact dropdowns: matching blush surface, a small floral detail, legible options */
+.finance-dropdown-menu{
+  position:absolute;
+  isolation:isolate;
+  border:1px solid rgba(198,154,146,.58)!important;
+  border-radius:14px!important;
+  background:
+    linear-gradient(rgba(255,253,250,.96),rgba(255,248,245,.96)),
+    url('images/07_small_blossoms.png') right bottom/76px auto no-repeat!important;
+  box-shadow:0 12px 32px rgba(68,45,43,.18),inset 0 0 0 1px rgba(255,255,255,.8)!important;
+  padding:7px!important;
+}
+#page-finance .finance-dropdown-option{
+  position:relative;
+  z-index:1;
+  border-radius:9px!important;
+  min-height:34px!important;
+  padding:8px 11px!important;
+}
+#page-finance .finance-dropdown-option:hover,
+#page-finance .finance-dropdown-option.active{
+  background:rgba(222,177,169,.25)!important;
+  color:#5b3e39!important;
+}
+.section-modal-content .card,
+.finance-operation-dialog-card .card{
+  border-color:rgba(202,160,151,.42);
+}
+@media(max-width:700px){
+  .section-modal-dialog,
+  .finance-operation-dialog,
+  .turning-points-dialog,
+  .focus-day-all-tasks-dialog{
+    border-width:5px!important;
+    border-radius:19px!important;
+  }
+  .section-modal-shell::before,
+  .finance-operation-dialog::before,
+  .turning-points-shell::before{
+    width:68%;
+    height:26%;
+    opacity:.22;
+  }
+  .finance-operation-dialog-card{
+    background-size:cover, min(300px,72%) auto!important;
+  }
+}
