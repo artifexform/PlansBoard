@@ -7715,3 +7715,17 @@ html body .topbar .top-actions #relationshipSupportLink:focus-visible{
  .header-weather-day>small{grid-column:2;grid-row:3;justify-self:end;text-align:right}
  .header-weather-day-extra{display:none}
 }
+
+
+/* About me: clear map for quick-capture destinations */
+.about-quick-notes-toggle{align-self:flex-start;white-space:nowrap}
+.about-quick-notes-guide{margin:0 0 20px;padding:18px;background:linear-gradient(135deg,rgba(255,250,246,.96),rgba(247,232,229,.88)),url('images/01_watercolor_wash.png') center/cover}
+.about-quick-notes-guide[hidden]{display:none!important}
+.about-quick-notes-guide .card-title{margin-bottom:8px}
+.about-quick-notes-routes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.about-quick-notes-routes>div{display:grid;gap:6px;align-content:start;padding:12px;border:1px solid rgba(185,126,126,.25);border-radius:11px;background:rgba(255,255,255,.72)}
+.about-quick-notes-routes>div>b{color:#4a2c2a}
+.about-quick-notes-routes>div>span{font-size:12px;color:var(--muted,#887a75);line-height:1.45}
+.about-quick-notes-routes .btn{justify-self:start;margin-top:3px}
+.header-note-destination-hint{display:block;margin:6px 2px 12px;color:#8d746b;font-size:12px;line-height:1.45}
+@media(max-width:620px){.about-quick-notes-routes{grid-template-columns:1fr}.about-quick-notes-toggle{white-space:normal}}
