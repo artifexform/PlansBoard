@@ -7495,3 +7495,23 @@ body:has(.life-area-popup){overflow:hidden}
 .activity-add-task-tile:hover{border-style:solid!important;background:#fff!important}
 .activity-add-task-tile .activity-add-task-plus{display:grid;place-items:center;width:34px;height:34px;border:1px solid #d8b7ae;border-radius:50%;background:#fffaf7;color:#9b756d;font:400 25px/1 Inter,sans-serif}
 .activity-add-task-tile .activity-tile-title{font-weight:500;color:#76564f}
+
+
+/* CITY CLOCKS · always two separate horizontal rows, matching the reference */
+html body .topbar .header-day-context .header-clock-pair,
+html body .topbar .smart-top-bar .header-clock-pair{
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;
+ flex-wrap:nowrap!important;gap:2px!important;width:78px!important;min-width:78px!important;height:32px!important;
+ flex:0 0 78px!important;padding:0!important;margin:0 2px!important;grid-column:auto!important;grid-row:auto!important;
+}
+html body .topbar .header-day-context .header-clock-pair .header-clock-btn,
+html body .topbar .smart-top-bar .header-clock-pair .header-clock-btn{
+ display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;
+ width:78px!important;min-width:78px!important;max-width:78px!important;height:15px!important;min-height:15px!important;
+ flex:0 0 15px!important;box-sizing:border-box!important;padding:0 5px!important;gap:4px!important;
+ border-radius:5px!important;white-space:nowrap!important;font-size:10px!important;line-height:13px!important;
+}
+html body .topbar .header-day-context .header-clock-pair .header-clock-btn>span,
+html body .topbar .smart-top-bar .header-clock-pair .header-clock-btn>span{display:inline!important;flex:0 0 auto!important;text-align:left!important}
+html body .topbar .header-day-context .header-clock-pair .header-clock-btn time,
+html body .topbar .smart-top-bar .header-clock-pair .header-clock-btn time{display:inline!important;flex:0 0 auto!important;text-align:right!important}
