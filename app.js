@@ -520,7 +520,7 @@ requestAnimationFrame(updateMobileHeaderCollapse);
 /* Save the current application state before the page is hidden or closed. */
 window.addEventListener('pagehide',()=>{try{save()}catch(error){console.error('LIFE SPACE final save failed',error)}persistView()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){try{save()}catch(error){console.error('LIFE SPACE background save failed',error)}persistView()}});
-let sectionModalPage=null,sectionModalPlaceholder=null,sectionModalPortals=[],sectionModalScrollY=0;
+let sectionModalPage=null,sectionModalPlaceholder=null,sectionModalPortals=[],sectionModalScrollY=0,sectionModalPageDisplay='',sectionModalPageVisibility='',sectionModalPageWasActive=false;
 function portalFinanceHeaderControls(){
  const page=sectionModalPage;
  const actions=document.querySelector('.section-modal-header-actions');
@@ -572,7 +572,8 @@ function restoreSectionModalPage(){
   sectionModalPlaceholder.parentNode.insertBefore(sectionModalPage,sectionModalPlaceholder);
   sectionModalPlaceholder.remove();
  }
- sectionModalPage=null;sectionModalPlaceholder=null;
+ if(sectionModalPage){sectionModalPage.style.display=sectionModalPageDisplay;sectionModalPage.style.visibility=sectionModalPageVisibility;if(!sectionModalPageWasActive)sectionModalPage.classList.remove('active')}
+ sectionModalPage=null;sectionModalPlaceholder=null;sectionModalPageDisplay='';sectionModalPageVisibility='';sectionModalPageWasActive=false;
  if(content)content.replaceChildren();
 }
 function closeSectionModal(){
@@ -592,9 +593,11 @@ function openSectionModal(p,target){
  if(dialog.open)closeSectionModal();else restoreSectionModalPage();
  sectionModalScrollY=window.scrollY||document.documentElement.scrollTop||0;
  sectionModalPage=target;
+ sectionModalPageDisplay=target.style.display;sectionModalPageVisibility=target.style.visibility;sectionModalPageWasActive=target.classList.contains('active');
  sectionModalPlaceholder=document.createComment('section modal placeholder');
  target.parentNode.insertBefore(sectionModalPlaceholder,target);
- target.classList.add('section-modal-page');
+ target.classList.add('section-modal-page','active');
+ target.style.display='block';target.style.visibility='visible';
  content.appendChild(target);
  if(p==='finance')portalFinanceHeaderControls();
  portalSectionModalOverlays(content);
@@ -621,13 +624,13 @@ function goto(p){
   if(p==='calendar')renderEvents();
   if(p==='archive')renderArchive();
   if(p==='map'){drawMap();activateMapTab('mindmap')}
-  if(p==='journal')requestAnimationFrame(()=>renderJournal());
   if(p==='about')renderGenealogy();
   if(p==='relationships')renderRelationships();
   if(p==='health')renderHealth();
   if(p==='projects')renderProjects();
   if(p==='inner')renderInnerCore();
   openSectionModal(p,target);
+  if(p==='journal')renderJournal();
   viewState.page='overview';
   try{setLocalStorageSafely(VIEW_KEY,JSON.stringify(viewState))}catch(e){}
   return;
@@ -3144,9 +3147,14 @@ document.getElementById('lifeWheel')?.addEventListener('click',e=>{
  const radius=Math.hypot(local.x-260,local.y-260);
  setWheelScore(sp.id,Math.max(1,Math.min(10,Math.round(radius/164*10))));
 });
-function renderJournal(){const d=new Date();document.getElementById('journalToday').textContent=d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});renderWheel();document.getElementById('journalList').innerHTML=state.journal.length?state.journal.map(j=>`<article class="journal-entry"><div class="journal-entry-top"><b>${esc(j.mood||'Запись')}</b><time>${esc(j.date||'')}</time></div><div class="journal-entry-meta">${j.energy?'Энергия: '+esc(j.energy)+'/10':''}</div><p>${esc(j.text||'')}</p></article>`).join(''):'<div class="journal-empty">Пока нет записей. Напиши первую.</div>'
- renderLifeWheelHistory();
- renderDashboardSummary();
+function renderJournal(){
+ state.journal=Array.isArray(state.journal)?state.journal:[];
+ const dateHost=document.getElementById('journalToday'),listHost=document.getElementById('journalList');
+ const d=new Date();if(dateHost)dateHost.textContent=d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
+ if(listHost)listHost.innerHTML=state.journal.length?state.journal.slice().reverse().map(j=>`<article class="journal-entry"><div class="journal-entry-top"><b>${esc(j.mood||'Запись')}</b><time>${esc(j.date||'')}</time></div><div class="journal-entry-meta">${j.energy?'Энергия: '+esc(j.energy)+'/10':''}</div><p>${esc(j.text||'')}</p></article>`).join(''):'<div class="journal-empty">Пока нет записей. Напиши первую.</div>';
+ try{renderWheel()}catch(error){console.error('LIFE SPACE journal wheel render failed',error)}
+ try{renderLifeWheelHistory()}catch(error){console.error('LIFE SPACE journal history render failed',error)}
+ try{renderDashboardSummary()}catch(error){console.error('LIFE SPACE journal summary render failed',error)}
 }
 function renderStats(){const total=allItems().length;document.getElementById('statTotal').textContent=total+' задач';document.getElementById('branchStats').innerHTML=state.branches.map(b=>`<div class="metric-row"><span>${esc(b.title)}</span><b>${pct(b)}%</b></div><div class="progress"><i style="width:${pct(b)}%;background:${b.color}"></i></div>`).join('<div style="height:12px"></div>')}
 function renderArchive(){
