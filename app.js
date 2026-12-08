@@ -2469,16 +2469,32 @@ function computedLifeScores(){
 }
 function renderLifeMapWheel(selected,targetId='lifeMapWheel'){
  const svg=document.getElementById(targetId);if(!svg)return;
- const cx=280,cy=280,R=174,areas=LIFE_AREAS.map(area=>({...area,score:Math.max(1,Math.min(10,Number(state.wheelScores?.[area.id]??5)))})),calculated=computedLifeScores(),angles=areas.map((_,i)=>-Math.PI/2+i*Math.PI/4),pt=(r,a)=>[cx+Math.cos(a)*r,cy+Math.sin(a)*r];
+ const cx=280,cy=280,R=190,inner=34,areas=LIFE_AREAS.map(area=>({...area,score:Math.max(1,Math.min(10,Number(state.wheelScores?.[area.id]??5)))})),angles=areas.map((_,i)=>-Math.PI/2+i*Math.PI/4),pt=(r,a)=>[cx+Math.cos(a)*r,cy+Math.sin(a)*r];
+ const arcPath=(r1,r2,a1,a2)=>{const p1=pt(r2,a1),p2=pt(r2,a2),p3=pt(r1,a2),p4=pt(r1,a1);return `M ${p1[0]} ${p1[1]} A ${r2} ${r2} 0 0 1 ${p2[0]} ${p2[1]} L ${p3[0]} ${p3[1]} A ${r1} ${r1} 0 0 0 ${p4[0]} ${p4[1]} Z`};
  let h='';
- if(targetId==='overviewLifeWheel'||targetId==='dashboardLifeWheel'||targetId==='lifeNavigatorScoreChartSvg'){
+ if(targetId==='overviewLifeWheel'){
+  const step=Math.PI/4,half=step/2;
+  areas.forEach((area,i)=>{
+   const a=angles[i]-half+.012,b=angles[i]+half-.012,filled=inner+(R-inner)*area.score/10;
+   h+=`<path class="overview-wheel-sector" data-life-sector="${area.id}" tabindex="0" role="button" aria-label="Открыть сферу: ${area.name}" d="${arcPath(inner,R,a,b)}" fill="${area.color}" fill-opacity=".24" stroke="#fffaf6" stroke-width="2.5"><title>${area.name}: ${area.score}/10 — открыть сферу</title></path>`;
+   h+=`<path class="overview-wheel-sector-score" pointer-events="none" d="${arcPath(inner,filled,a,b)}" fill="${area.color}" fill-opacity=".82" stroke="#fffaf6" stroke-width="1.5"/>`;
+   const label=pt(R+32,angles[i]);
+   h+=`<text x="${label[0]}" y="${label[1]}" text-anchor="middle" dominant-baseline="middle" class="overview-wheel-label" pointer-events="none">${area.short}</text>`;
+   const score=pt(filled+12,angles[i]);
+   h+=`<text x="${score[0]}" y="${score[1]}" text-anchor="middle" dominant-baseline="middle" class="overview-wheel-score" pointer-events="none">${area.score}</text>`;
+  });
+  for(let n=1;n<=10;n++){const r=inner+(R-inner)*n/10;h+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#9f827a" stroke-opacity=".22" stroke-width="1" pointer-events="none"/>`;}
+  angles.forEach(a=>{const p1=pt(inner,a-Math.PI/8),p2=pt(R,a-Math.PI/8);h+=`<line x1="${p1[0]}" y1="${p1[1]}" x2="${p2[0]}" y2="${p2[1]}" stroke="#fffaf6" stroke-width="2" pointer-events="none"/>`});
+  h+=`<circle cx="${cx}" cy="${cy}" r="${inner-2}" fill="#fffaf6" stroke="#d9bdb5" stroke-width="1.5" pointer-events="none"/><text x="${cx}" y="${cy+5}" text-anchor="middle" class="wheel-center" pointer-events="none">Я</text>`;
+  svg.setAttribute('viewBox','0 0 560 560');svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.setAttribute('aria-label','Колесо жизненного баланса. Нажми на сектор, чтобы открыть соответствующую сферу.');
+ }else if(targetId==='dashboardLifeWheel'||targetId==='lifeNavigatorScoreChartSvg'){
   const left=42,top=18,bottom=208,plotH=bottom-top,slot=62.5,barW=34;
   const labels=areas.map(area=>area.short.split(' '));
   for(let n=0;n<=10;n+=2){const y=bottom-plotH*n/10;h+=`<line x1="${left}" y1="${y}" x2="552" y2="${y}" stroke="#bba59c" stroke-opacity="${n===0?'.65':'.24'}" stroke-width="${n===0?1.3:1}" />`;h+=`<text x="30" y="${y+4}" text-anchor="end" font-size="12" fill="#a88b83">${n}</text>`;}
   areas.forEach((area,i)=>{const x=left+slot*i+12,barH=plotH*area.score/10,y=bottom-barH,label=labels[i]||[area.short];h+=`<rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="6" fill="${area.color}" stroke="#fffaf6" stroke-width="1.5"><title>${area.name}: ${area.score.toFixed(1)}/10</title></rect>`;h+=`<text x="${x+barW/2}" y="${Math.max(top+12,y-7)}" text-anchor="middle" font-size="12" font-weight="650" fill="#795652">${area.score.toFixed(1).replace('.',',')}</text>`;h+=`<text x="${x+barW/2}" y="226" text-anchor="middle" font-size="10.5" fill="#795652">${label.map((line,j)=>`<tspan x="${x+barW/2}" dy="${j===0?0:12}">${line}</tspan>`).join('')}</text>`;});
   svg.setAttribute('viewBox','0 0 560 250');svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.setAttribute('aria-label','Столбчатый график оценок сфер жизни от 1 до 10');
  }else{
-  areas.forEach((area,i)=>{const a=angles[i],p1=pt(R,a-Math.PI/8),p2=pt(R,a+Math.PI/8);h+=`<path data-life-sector="${area.id}" class="${selected===area.id?'selected':''}" d="M ${cx} ${cy} L ${p1[0]} ${p1[1]} A ${R} ${R} 0 0 1 ${p2[0]} ${p2[1]} Z" fill="${area.color}" fill-opacity=".26" stroke="#fffaf6" stroke-width="2"><title>${area.name}: ${area.score.toFixed(1)}/10</title></path>`});
+  areas.forEach((area,i)=>{const a=angles[i],p1=pt(R,a-Math.PI/8),p2=pt(R,a+Math.PI/8);h+=`<path data-life-sector="${area.id}" class="${selected===area.id?'selected':''}" d="M ${cx} ${cy} L ${p1[0]} ${p1[1]} A ${R} ${R} 0 0 1 ${p2[0]} ${p2[1]} Z" fill="${area.color}" fill-opacity=".26" stroke="#fffaf6" stroke-width="2"><title>${area.name}: ${area.score.toFixed(1)}/10</title></path>`;});
   for(let n=1;n<=10;n++)h+=`<circle cx="${cx}" cy="${cy}" r="${R*n/10}" fill="none" stroke="#bfa9a1" stroke-opacity="${n===10?'.72':'.28'}" stroke-width="${n===10?1.5:'.8'}" pointer-events="none"/>`;
   angles.forEach(a=>{const p=pt(R,a);h+=`<line x1="${cx}" y1="${cy}" x2="${p[0]}" y2="${p[1]}" stroke="#bfa9a1" stroke-opacity=".35" pointer-events="none"/>`});
   const poly=areas.map((a,i)=>pt(R*a.score/10,angles[i]));
@@ -2534,7 +2550,9 @@ function renderMap(){
  host.querySelectorAll('[data-life-wish-remove]').forEach(btn=>btn.onclick=()=>{const i=Number(btn.dataset.lifeWishRemove),w=state.wishes[i];if(!w)return;if(!confirm('Удалить желание «'+w+'»?'))return;state.wishes.splice(i,1);if(state.wishSphereMap)delete state.wishSphereMap[w];delete state.wishPlans[w];save();renderMap();renderOverview()});
  host.querySelectorAll('[data-life-open-wish]').forEach(btn=>btn.onclick=()=>openWishPlan(Number(btn.dataset.lifeOpenWish)));
  host.querySelectorAll('[data-life-area-select]').forEach(el=>{const select=()=>{state.uiSettings.selectedLifeArea=el.dataset.lifeAreaSelect;renderLifeMapWheel(el.dataset.lifeAreaSelect);document.querySelectorAll('.life-area-card').forEach(c=>c.classList.toggle('selected',c.id==='life-area-'+el.dataset.lifeAreaSelect))};el.onclick=select;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select()}}});
- const wheel=document.getElementById('lifeMapWheel');if(wheel)wheel.onclick=e=>{const sector=e.target.closest('[data-life-sector]');if(!sector)return;const area=sector.dataset.lifeSector,point=wheel.createSVGPoint();point.x=e.clientX;point.y=e.clientY;const local=point.matrixTransform(wheel.getScreenCTM().inverse()),radius=Math.hypot(local.x-280,local.y-280);setLifeAreaScore(area,Math.max(1,Math.min(10,Math.round(radius/174*10))),false)};
+ document.addEventListener('click',event=>{const sector=event.target.closest('#overviewLifeWheel [data-life-sector]');if(!sector)return;const area=sector.dataset.lifeSector;state.uiSettings ||= {};state.uiSettings.selectedLifeArea=area;goto('map');if(ONE_PAGE_MODE)activateMapTab('wheel');else activateMapTab('wheel');renderMap();requestAnimationFrame(()=>{const card=document.getElementById('life-area-'+area);if(card){card.classList.add('selected');card.scrollIntoView({behavior:'smooth',block:'center'});}});});
+document.getElementById('overviewLifeWheel')?.addEventListener('keydown',event=>{const sector=event.target.closest('[data-life-sector]');if(!sector||(event.key!=='Enter'&&event.key!==' '))return;event.preventDefault();sector.dispatchEvent(new MouseEvent('click',{bubbles:true}));});
+const wheel=document.getElementById('lifeMapWheel');if(wheel)wheel.onclick=e=>{const sector=e.target.closest('[data-life-sector]');if(!sector)return;const area=sector.dataset.lifeSector,point=wheel.createSVGPoint();point.x=e.clientX;point.y=e.clientY;const local=point.matrixTransform(wheel.getScreenCTM().inverse()),radius=Math.hypot(local.x-280,local.y-280);setLifeAreaScore(area,Math.max(1,Math.min(10,Math.round(radius/174*10))),false)};
  document.getElementById('addBranch').onclick=()=>openModal('branch');
  renderMindMap();
 }
