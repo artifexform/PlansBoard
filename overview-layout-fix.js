@@ -22,7 +22,10 @@
   if(goals.parentElement!==page)page.insertBefore(goals,tasks);
   if(wrap&&wrap.parentElement){wrap.remove();}
   /* Restore stable authored order: focus, shopping, goals, tasks, summary, wheel. */
-  [focus,shopping,goals,tasks,summary,wheel].forEach(function(el){page.appendChild(el)});
+  var ordered=[focus,shopping,goals,tasks,summary,wheel];
+  var current=ordered.map(function(el){return Array.prototype.indexOf.call(page.children,el)});
+  var needsOrder=current.some(function(pos,i){return pos<0||(i>0&&pos<current[i-1])});
+  if(needsOrder)ordered.forEach(function(el){page.appendChild(el)});
   var width=window.innerWidth||document.documentElement.clientWidth||1200;
   if(width<=620){
    important(page,{'display':'grid','grid-template-columns':'minmax(0,1fr)','grid-template-rows':'auto','grid-auto-flow':'row','gap':'10px','align-items':'stretch','width':'100%','min-width':'0'});
@@ -60,6 +63,7 @@
  }
  function schedule(){if(scheduled)return;scheduled=true;requestAnimationFrame(arrange)}
  function init(){
+  page=document.getElementById('page-overview');
   schedule();
   if(page&&window.MutationObserver){
    var observer=new MutationObserver(function(){schedule()});
