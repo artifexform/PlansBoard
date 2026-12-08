@@ -206,3 +206,59 @@ dialog.pb-wk-dlg{width:min(720px,96vw)}
   margin-top:10px!important;
  }
 }
+
+
+/* FIX 2026-12-09: dashboard wheel duplicated and overflowing in its new side-by-side card.
+   Keep the single wheel rendered by wheel-v2.js; suppress the legacy inline SVG/slider area. */
+#page-overview .overview-wheel-card.pb-wheel2-card>.overview-wheel-content{
+ display:none!important;
+}
+#page-overview .overview-wheel-card.pb-wheel2-card{
+ height:auto!important;
+ min-height:0!important;
+ max-height:none!important;
+ align-self:start!important;
+ overflow:visible!important;
+}
+#page-overview .overview-wheel-card.pb-wheel2-card>.pb-w-host{
+ display:block!important;
+ width:100%!important;
+ min-width:0!important;
+ height:auto!important;
+}
+#page-overview .overview-wheel-card .pb-wheel2{
+ grid-template-columns:minmax(210px,.88fr) minmax(0,1.12fr)!important;
+ gap:12px 18px!important;
+ align-items:start!important;
+ min-width:0!important;
+}
+#page-overview .overview-wheel-card .pb-w-chart,
+#page-overview .overview-wheel-card .pb-w-side,
+#page-overview .overview-wheel-card .pb-w-list,
+#page-overview .overview-wheel-card .pb-w-row{
+ min-width:0!important;
+ max-width:100%!important;
+}
+#page-overview .overview-wheel-card .pb-w-svg{
+ width:100%!important;
+ height:auto!important;
+ max-height:360px!important;
+}
+#page-overview .overview-wheel-card .pb-w-row{
+ grid-template-columns:10px minmax(0,1fr) minmax(72px,1.2fr) 20px!important;
+ gap:7px!important;
+ padding:0 8px!important;
+}
+#page-overview .overview-wheel-card .pb-w-row input[type=range]{
+ min-width:0!important;
+ width:100%!important;
+}
+@media(max-width:900px){
+ #page-overview .overview-wheel-card .pb-wheel2{
+  grid-template-columns:minmax(0,1fr)!important;
+ }
+ #page-overview .overview-wheel-card .pb-w-chart{
+  max-width:420px!important;
+  margin:0 auto!important;
+ }
+}
