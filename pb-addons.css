@@ -147,3 +147,62 @@ dialog.pb-wk-dlg{width:min(720px,96vw)}
 .pb-table .pb-cat{padding-right:30px}
 .pb-x{position:absolute;right:6px;top:8px;float:none;margin:0}
 .pb-table .pb-cat span{max-width:100%;display:block;overflow:hidden;text-overflow:ellipsis;line-height:35px}
+
+/* FIX 2026-12-08: the wheel/goals wrapper must occupy its own full-width dashboard row.
+   Earlier grid rules target the cards as direct children, but they now live inside this wrapper. */
+#page-overview.page.active>.overview-goals-wheel-grid{
+ grid-column:1 / -1!important;
+ grid-row:3!important;
+ order:6!important;
+ width:100%!important;
+ min-width:0!important;
+ max-width:none!important;
+ min-height:0!important;
+ height:auto!important;
+ align-self:start!important;
+ margin:18px 0 0!important;
+ display:grid!important;
+ grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr)!important;
+ gap:18px!important;
+}
+#page-overview .overview-goals-wheel-grid>.overview-wheel-card,
+#page-overview .overview-goals-wheel-grid>.global-goals-card{
+ grid-column:auto!important;
+ grid-row:auto!important;
+ width:100%!important;
+ min-width:0!important;
+ max-width:none!important;
+ height:auto!important;
+ min-height:0!important;
+ max-height:none!important;
+ align-self:start!important;
+ margin:0!important;
+}
+#page-overview .overview-goals-wheel-grid>.global-goals-card{
+ display:flex!important;
+ flex-direction:column!important;
+}
+#page-overview .overview-goals-wheel-grid .global-goals-list{
+ flex:0 1 auto!important;
+ min-height:0!important;
+}
+@media(max-width:1180px){
+ #page-overview.page.active>.overview-goals-wheel-grid{
+  grid-column:1 / -1!important;
+  grid-row:4!important;
+  grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr)!important;
+ }
+}
+@media(max-width:900px){
+ #page-overview.page.active>.overview-goals-wheel-grid{
+  grid-template-columns:minmax(0,1fr)!important;
+ }
+}
+@media(max-width:700px){
+ #page-overview.page.active>.overview-goals-wheel-grid{
+  grid-column:1 / -1!important;
+  grid-row:6!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  margin-top:10px!important;
+ }
+}
