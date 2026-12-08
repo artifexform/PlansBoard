@@ -7729,3 +7729,34 @@ html body .topbar .top-actions #relationshipSupportLink:focus-visible{
 .about-quick-notes-routes .btn{justify-self:start;margin-top:3px}
 .header-note-destination-hint{display:block;margin:6px 2px 12px;color:#8d746b;font-size:12px;line-height:1.45}
 @media(max-width:620px){.about-quick-notes-routes{grid-template-columns:1fr}.about-quick-notes-toggle{white-space:normal}}
+
+
+/* Обзор: колесо жизни и глобальные цели рядом */
+#page-overview .overview-goals-wheel-grid{
+ display:grid!important;
+ grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr)!important;
+ gap:18px!important;
+ align-items:stretch!important;
+ margin-top:18px!important;
+}
+#page-overview .overview-goals-wheel-grid>.overview-wheel-card,
+#page-overview .overview-goals-wheel-grid>.global-goals-card{
+ grid-column:auto!important;
+ grid-row:auto!important;
+ order:initial!important;
+ width:100%!important;
+ min-width:0!important;
+ margin:0!important;
+}
+#page-overview .overview-goals-wheel-grid>.global-goals-card{
+ min-height:100%!important;
+ display:flex!important;
+ flex-direction:column!important;
+}
+#page-overview .overview-goals-wheel-grid .global-goals-list{
+ flex:1 1 auto!important;
+ min-height:120px!important;
+}
+@media(max-width:900px){
+ #page-overview .overview-goals-wheel-grid{grid-template-columns:minmax(0,1fr)!important}
+}
