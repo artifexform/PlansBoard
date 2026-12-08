@@ -4,11 +4,11 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8f3ed">
 <title>MILANA · LIFE SPACE</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=pb-weather-week-popup-20261208">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=pb-weather-forecast-popup-v2-20261208">
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=pb-weather-week-popup-20261208')
+    navigator.serviceWorker.register('./sw.js?v=pb-weather-forecast-popup-v2-20261208')
       .then(registration => registration.update())
       .catch(() => {});
   });
@@ -66,7 +66,7 @@ if ('serviceWorker' in navigator) {
  <div class="header-weather-week-heading"><h3>Погода на 7 дней</h3><span id="headerWeatherUpdated"></span></div>
  <div class="header-weather-week" id="headerWeatherWeek"><p class="muted small">Загружаем недельный прогноз…</p></div>
  <details class="header-weather-gismeteo"><summary>Подробный прогноз Gismeteo</summary>
-  <iframe class="header-weather-frame" id="headerWeatherFrame" title="Прогноз погоды Gismeteo во Владивостоке" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  <p class="muted small">Gismeteo открывается по ссылке отдельно, а подробная текущая погода и прогноз на неделю остаются здесь.</p>
   <div class="header-dialog-actions"><a class="btn primary" href="https://www.gismeteo.ru/weather-vladivostok-4877/" target="_blank" rel="noopener noreferrer">Открыть Gismeteo ↗</a></div>
  </details>
  <div class="header-dialog-actions"><button class="btn" type="button" data-close-weather-dialog>Закрыть</button></div>
@@ -620,6 +620,6 @@ if ('serviceWorker' in navigator) {
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="cloud-sync.js?v=pb-weather-week-popup-20261208" defer></script>
-<script src="app.js?v=pb-weather-week-popup-20261208" defer></script>
+<script src="cloud-sync.js?v=pb-weather-forecast-popup-v2-20261208" defer></script>
+<script src="app.js?v=pb-weather-forecast-popup-v2-20261208" defer></script>
 </body></html>
