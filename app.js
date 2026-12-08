@@ -2514,6 +2514,24 @@ function renderLifeMapWheel(selected,targetId='lifeMapWheel'){
  const details=document.getElementById('overviewWheelDetails');
  if(details){const diary=lifeDiaryScore(),fin=lifeFinanceScore();details.innerHTML=`<div class="overview-wheel-stat"><b>${calculated.reduce((n,a)=>n+a.goal.done,0)}/${calculated.reduce((n,a)=>n+a.goal.total,0)}</b><span>задач выполнено</span></div><div class="overview-wheel-stat"><b>${state.branches.filter(b=>!b.archived).length}</b><span>активных целей</span></div><div class="overview-wheel-stat"><b>${diary===null?'Нет записей':diary.toFixed(1).replace('.',',')+'/10'}</b><span>самочувствие · дневник</span></div><div class="overview-wheel-stat"><b>${fin===null?'Нет данных':fin.toFixed(1).replace('.',',')+'/10'}</b><span>финансовая устойчивость</span></div><small>Личные оценки выставляются вручную. Задачи, дневник и финансы используются только в отдельных показателях.</small><button type="button" class="btn" data-goto="map">Открыть все сферы и цели</button>`;}
 }
+function closeLifeAreaPopup(){
+ const popup=document.getElementById('lifeAreaPopup');if(!popup)return;
+ if(popup._cleanup)popup._cleanup();popup.remove();renderMap();
+}
+function openLifeAreaPopup(area){
+ if(!area)return;
+ const existing=document.getElementById('lifeAreaPopup');if(existing)closeLifeAreaPopup();
+ state.uiSettings ||= {};state.uiSettings.selectedLifeArea=area;save();
+ goto('map');activateMapTab('wheel');renderMap();
+ const card=document.getElementById('life-area-'+area);if(!card)return;
+ const popup=document.createElement('div');popup.id='lifeAreaPopup';popup.className='life-area-popup';popup.dataset.area=area;
+ popup.innerHTML='<div class="life-area-popup-backdrop" data-life-popup-close></div><section class="life-area-popup-dialog" role="dialog" aria-modal="true" aria-label="Сфера жизни"><header class="life-area-popup-header"><span>СФЕРА ЖИЗНИ</span><button type="button" class="life-area-popup-close" data-life-popup-close aria-label="Закрыть">×</button></header><div class="life-area-popup-content"></div></section>';
+ document.body.appendChild(popup);card.classList.remove('collapsed');card.classList.add('expanded');popup.querySelector('.life-area-popup-content').appendChild(card);
+ popup.querySelectorAll('[data-life-popup-close]').forEach(el=>el.addEventListener('click',closeLifeAreaPopup));
+ popup.querySelector('.life-area-popup-dialog').addEventListener('click',e=>e.stopPropagation());
+ const escapeHandler=e=>{if(e.key==='Escape')closeLifeAreaPopup();};document.addEventListener('keydown',escapeHandler);popup._cleanup=()=>document.removeEventListener('keydown',escapeHandler);
+ popup.querySelector('.life-area-popup-close').focus();
+}
 function renderMap(){
  const host=document.getElementById('lifeMapAreas');if(!host)return;
  const areas=LIFE_AREAS,selected=state.uiSettings?.selectedLifeArea||'';
@@ -2553,9 +2571,10 @@ function renderMap(){
  host.querySelectorAll('[data-life-wish-remove]').forEach(btn=>btn.onclick=()=>{const i=Number(btn.dataset.lifeWishRemove),w=state.wishes[i];if(!w)return;if(!confirm('Удалить желание «'+w+'»?'))return;state.wishes.splice(i,1);if(state.wishSphereMap)delete state.wishSphereMap[w];delete state.wishPlans[w];save();renderMap();renderOverview()});
  host.querySelectorAll('[data-life-open-wish]').forEach(btn=>btn.onclick=()=>openWishPlan(Number(btn.dataset.lifeOpenWish)));
  host.querySelectorAll('[data-life-area-select]').forEach(el=>{const select=()=>{const id=el.dataset.lifeAreaSelect;state.uiSettings.selectedLifeArea=state.uiSettings.selectedLifeArea===id?'':id;save();renderMap();requestAnimationFrame(()=>{const card=document.getElementById('life-area-'+id);if(card&&state.uiSettings.selectedLifeArea===id)card.scrollIntoView({behavior:'smooth',block:'center'});});};el.onclick=select;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select()}}});
+ const lifePopup=document.getElementById('lifeAreaPopup');if(lifePopup){const popupArea=lifePopup.dataset.area,updatedCard=host.querySelector('#life-area-'+CSS.escape(popupArea));if(updatedCard){updatedCard.classList.remove('collapsed');updatedCard.classList.add('expanded');lifePopup.querySelector('.life-area-popup-content')?.replaceChildren(updatedCard);}}
  if(!window.__overviewLifeWheelNavigationBound){window.__overviewLifeWheelNavigationBound=true;
- const openLifeMap=area=>{state.uiSettings ||= {};state.uiSettings.selectedLifeArea=area||'';save();goto('map');activateMapTab('wheel');renderMap();if(area)requestAnimationFrame(()=>{const card=document.getElementById('life-area-'+area);if(card){card.scrollIntoView({behavior:'smooth',block:'center'});}});};
- document.addEventListener('click',event=>{const center=event.target.closest('#overviewLifeWheel [data-life-wheel-center]');if(center){event.preventDefault();openLifeMap('');return;}const sector=event.target.closest('#overviewLifeWheel [data-life-sector]');if(sector){event.preventDefault();openLifeMap(sector.dataset.lifeSector);}});
+ const openLifeMap=()=>{state.uiSettings ||= {};state.uiSettings.selectedLifeArea='';save();goto('map');activateMapTab('wheel');renderMap();};
+ document.addEventListener('click',event=>{const center=event.target.closest('#overviewLifeWheel [data-life-wheel-center]');if(center){event.preventDefault();openLifeMap();return;}const sector=event.target.closest('#overviewLifeWheel [data-life-sector]');if(sector){event.preventDefault();openLifeAreaPopup(sector.dataset.lifeSector);}});
  document.addEventListener('keydown',event=>{const target=event.target.closest&&event.target.closest('#overviewLifeWheel [data-life-wheel-center],#overviewLifeWheel [data-life-sector]');if(!target||(event.key!=='Enter'&&event.key!==' '))return;event.preventDefault();target.dispatchEvent(new MouseEvent('click',{bubbles:true}));});
 }
 const wheel=document.getElementById('lifeMapWheel');if(wheel)wheel.onclick=e=>{const sector=e.target.closest('[data-life-sector]');if(!sector)return;const area=sector.dataset.lifeSector,point=wheel.createSVGPoint();point.x=e.clientX;point.y=e.clientY;const local=point.matrixTransform(wheel.getScreenCTM().inverse()),radius=Math.hypot(local.x-280,local.y-280);setLifeAreaScore(area,Math.max(1,Math.min(10,Math.round(radius/174*10))),false)};
