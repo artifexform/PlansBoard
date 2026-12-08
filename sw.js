@@ -1,5 +1,5 @@
-const CACHE_NAME = 'life-os-v1225';
-const ASSETS = ['./', './index.html', './style.css?v=pb-goals-wheel-side-by-side-v1-20261208', './app.js?v=pb-goals-wheel-side-by-side-v1-20261208', './cloud-sync.js?v=pb-goals-wheel-side-by-side-v1-20261208', './manifest.json'];
+const CACHE_NAME = 'life-os-v1226';
+const ASSETS = ["./","./index.html","./style.css?v=pb-goals-wheel-side-by-side-v1-20261208","./app.js?v=pb-goals-wheel-side-by-side-v1-20261208","./cloud-sync.js?v=pb-v4-20261208","./finance-data.js?v=pb-v4-20261208","./finance-table.js?v=pb-v4-20261208","./pb-addons.css?v=pb-v4-20261208","./weather-week.js?v=pb-v4-20261208","./wheel-v2.js?v=pb-v4-20261208","./manifest.json"];
 
 self.addEventListener('install', event => {
   event.waitUntil(
