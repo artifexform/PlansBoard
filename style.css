@@ -7703,7 +7703,6 @@ html body .topbar .top-actions #relationshipSupportLink:focus-visible{
 .header-weather-day-extra{white-space:nowrap}
 .header-weather-gismeteo{margin-top:18px;border:1px solid rgba(202,160,151,.4);border-radius:14px;background:rgba(255,255,255,.48);padding:11px 14px}
 .header-weather-gismeteo>summary{cursor:pointer;color:#76564f;font-weight:600}
-.header-weather-frame{height:360px!important;min-height:260px!important;margin-top:12px}
 .header-weather-dialog .header-dialog-actions{margin-top:14px}
 @media(max-width:900px){.header-weather-week{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:600px){
@@ -7720,5 +7719,4 @@ html body .topbar .top-actions #relationshipSupportLink:focus-visible{
  .header-weather-day-temps{grid-column:1;grid-row:3}
  .header-weather-day>small{grid-column:2;grid-row:3;justify-self:end;text-align:right}
  .header-weather-day-extra{display:none}
- .header-weather-frame{height:50vh!important;min-height:240px!important}
 }
