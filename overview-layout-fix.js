@@ -67,7 +67,7 @@
   schedule();
   if(page&&window.MutationObserver){
    var observer=new MutationObserver(function(){schedule()});
-   observer.observe(page,{childList:true,subtree:true});
+   observer.observe(page,{childList:true,subtree:false});
   }
   window.addEventListener('resize',schedule,{passive:true});
  }
