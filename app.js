@@ -4429,9 +4429,15 @@ document.getElementById('dashboardActivityList')?.addEventListener('click',event
  const dialog=document.getElementById('headerActivityDialog');if(dialog&&!dialog.open)openActivityDialog();
  openActivityDetail(button.dataset.dashboardActivity);
 });
+function activityItems(){
+ state.lifeActivities ||= {};
+ state.lifeActivities.customCards ||= [];
+ return [...LIFE_ACTIVITY_ITEMS,...state.lifeActivities.customCards.filter(item=>item&&item.id&&item.title)];
+}
 function renderActivityCards(){
  const host=document.getElementById('activityCardGrid');if(!host)return;
- host.innerHTML=LIFE_ACTIVITY_ITEMS.map(item=>'<button class="activity-tile" type="button" data-activity-open="'+item.id+'"><span class="activity-tile-icon" aria-hidden="true">'+item.icon+'</span><span class="activity-tile-title">'+esc(item.title)+'</span><span class="activity-tile-caption">'+esc(item.caption)+'</span></button>').join('');
+ const cards=activityItems().map(item=>'<button class="activity-tile" type="button" data-activity-open="'+esc(item.id)+'"><span class="activity-tile-icon" aria-hidden="true">'+esc(item.icon||'✎')+'</span><span class="activity-tile-title">'+esc(item.title)+'</span><span class="activity-tile-caption">'+esc(item.caption||'Моя задача')+'</span></button>').join('');
+ host.innerHTML=cards+'<button class="activity-tile activity-add-task-tile" type="button" data-activity-add><span class="activity-add-task-plus" aria-hidden="true">＋</span><span class="activity-tile-title">Добавить задачу</span><span class="activity-tile-caption">Новая запись</span></button>';
 }
 let activeActivityId='';
 function renderActivityLinks(){
@@ -4442,7 +4448,7 @@ function renderActivityLinks(){
  host.innerHTML=links+files||( '<div class="activity-no-links">Добавь полезные ссылки, материалы или файлы проекта.</div>');
 }
 function openActivityDetail(id){
- const item=LIFE_ACTIVITY_ITEMS.find(activity=>activity.id===id);if(!item)return;
+ const item=activityItems().find(activity=>activity.id===id);if(!item)return;
  activeActivityId=id;const data=activityStorage(id);
  document.getElementById('activityCardsView').hidden=true;
  document.getElementById('activityDetailView').hidden=false;
@@ -4472,6 +4478,17 @@ document.getElementById('headerActivityDialog')?.addEventListener('click',event=
  const dialog=event.currentTarget;
  if(event.target===dialog){dialog.close();return}
  if(event.target.closest('[data-activity-close]')){dialog.close();return}
+ const addTask=event.target.closest('[data-activity-add]');
+ if(addTask){
+  const title=window.prompt('Название новой задачи');
+  if(title===null)return;
+  const cleanTitle=title.trim();if(!cleanTitle){toast('Введи название задачи');return}
+  state.lifeActivities ||= {};state.lifeActivities.customCards ||= [];
+  const task={id:'activity-task-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),icon:'＋',title:cleanTitle,caption:'Моя задача',description:'',createdAt:Date.now()};
+  state.lifeActivities.customCards.push(task);
+  if(save()){renderActivityCards();openActivityDetail(task.id);toast('Задача добавлена')}else{state.lifeActivities.customCards.pop()}
+  return;
+ }
  const card=event.target.closest('[data-activity-open]');if(card){openActivityDetail(card.dataset.activityOpen);return}
  if(event.target.closest('#activityBack')){showActivityCards();return}
  const remove=event.target.closest('[data-activity-remove-link]');if(remove&&activeActivityId){
