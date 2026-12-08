@@ -4,12 +4,12 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8f3ed">
 <title>MILANA · LIFE SPACE</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=pb-v6-wheel-goals-20261209">
-<link rel="stylesheet" href="pb-addons.css?v=pb-v6-wheel-goals-20261209">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=pb-v7-wheel-live-20261209">
+<link rel="stylesheet" href="pb-addons.css?v=pb-v7-wheel-live-20261209">
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=pb-v6-wheel-goals-20261209')
+    navigator.serviceWorker.register('./sw.js?v=pb-v7-wheel-live-20261209')
       .then(registration => registration.update())
       .catch(() => {});
   });
@@ -622,13 +622,15 @@ if ('serviceWorker' in navigator) {
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="cloud-sync.js?v=pb-v6-wheel-goals-20261209" defer></script>
-<script src="app.js?v=pb-v6-wheel-goals-20261209" defer></script>
-<script src="finance-data.js?v=pb-v6-wheel-goals-20261209" defer></script>
-<script src="finance-table.js?v=pb-v6-wheel-goals-20261209" defer></script>
-<script src="weather-week.js?v=pb-v6-wheel-goals-20261209" defer></script>
-<script src="wheel-v2.js?v=pb-v6-wheel-goals-20261209" defer></script>
+<script src="cloud-sync.js?v=pb-v7-wheel-live-20261209" defer></script>
+<script src="app.js?v=pb-v7-wheel-live-20261209" defer></script>
+<script src="finance-data.js?v=pb-v7-wheel-live-20261209" defer></script>
+<script src="finance-table.js?v=pb-v7-wheel-live-20261209" defer></script>
+<script src="weather-week.js?v=pb-v7-wheel-live-20261209" defer></script>
+<script src="wheel-v2.js?v=pb-v7-wheel-live-20261209" defer></script>
 <style>
+/* Critical fallback: keep legacy wheel markup hidden once the replacement module mounts. */
+.overview-wheel-card.pb-wheel2-card>:not(.card-title):not(.pb-w-host){display:none!important}
 .mobile-data-transfer-launch{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:1000;width:48px;height:48px;border:1px solid #c9a961;border-radius:50%;background:#fffaf4;color:#4a2c2a;font:600 25px/1 Inter,sans-serif;box-shadow:0 5px 18px rgba(74,44,42,.16);cursor:pointer}
 .mobile-data-transfer-dialog{max-width:min(560px,calc(100vw - 28px));width:560px}
 .mobile-data-transfer-actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
