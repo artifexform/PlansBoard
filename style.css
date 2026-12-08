@@ -7451,3 +7451,40 @@ html body #page-overview.page.active.page.active.page.active>.overview-wheel-car
 .life-area-popup-content .life-area-head{cursor:default}
 body:has(.life-area-popup){overflow:hidden}
 @media(max-width:600px){.life-area-popup{padding:8px;align-items:center}.life-area-popup-dialog{max-height:92dvh;border-radius:17px;padding:12px}.life-area-popup-content .life-area-head{padding:10px}.life-area-popup-header{padding-bottom:8px;margin-bottom:8px}}
+
+
+/* CITY CLOCKS · two compact rows: Vladivostok above Moscow */
+.header-clock-pair{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:repeat(2,minmax(0,1fr))!important;
+  align-items:stretch!important;
+  justify-content:stretch!important;
+  width:74px!important;
+  min-width:74px!important;
+  height:34px!important;
+  flex:0 0 74px!important;
+  gap:2px!important;
+  margin:0 2px!important;
+  padding:0!important;
+}
+.header-clock-btn{
+  display:grid!important;
+  grid-template-columns:26px minmax(0,1fr)!important;
+  align-items:center!important;
+  justify-content:stretch!important;
+  width:100%!important;
+  min-width:0!important;
+  height:16px!important;
+  min-height:16px!important;
+  box-sizing:border-box!important;
+  padding:0 4px!important;
+  gap:3px!important;
+  white-space:nowrap!important;
+}
+.header-clock-btn>span{display:block!important;text-align:left!important}
+.header-clock-btn time{display:block!important;text-align:right!important;min-width:0!important}
+@media(max-width:760px){
+ .header-clock-pair{width:74px!important;min-width:74px!important;height:32px!important;flex-basis:74px!important;grid-template-rows:repeat(2,15px)!important}
+ .header-clock-btn{height:15px!important;min-height:15px!important}
+}
