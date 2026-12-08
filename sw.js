@@ -1,5 +1,5 @@
-const CACHE_NAME = 'life-os-v1230';
-const ASSETS = ["./","./index.html","./style.css?v=pb-v7-wheel-live-20261209","./app.js?v=pb-v7-wheel-live-20261209","./cloud-sync.js?v=pb-v7-wheel-live-20261209","./finance-data.js?v=pb-v7-wheel-live-20261209","./finance-table.js?v=pb-v7-wheel-live-20261209","./pb-addons.css?v=pb-v7-wheel-live-20261209","./weather-week.js?v=pb-v7-wheel-live-20261209","./wheel-v2.js?v=pb-v7-wheel-live-20261209","./manifest.json"];
+const CACHE_NAME = 'life-os-v1231';
+const ASSETS = ["./","./index.html","./style.css?v=pb-v8-overview-wheel-20261209","./app.js?v=pb-v8-overview-wheel-20261209","./cloud-sync.js?v=pb-v8-overview-wheel-20261209","./finance-data.js?v=pb-v8-overview-wheel-20261209","./finance-table.js?v=pb-v8-overview-wheel-20261209","./pb-addons.css?v=pb-v8-overview-wheel-20261209","./weather-week.js?v=pb-v8-overview-wheel-20261209","./manifest.json"];
 
 self.addEventListener('install', event => {
   event.waitUntil(
