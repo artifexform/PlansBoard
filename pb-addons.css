@@ -189,3 +189,16 @@ dialog.pb-wk-dlg{width:min(720px,96vw)}
 #page-overview .dashboard-summary-grid{grid-column:1/-1!important;grid-row:3!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;min-width:0!important}
 @media(max-width:1050px){#page-overview .overview-goals-pair{grid-template-columns:minmax(0,1fr)!important}#page-overview .dashboard-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:700px){#page-overview .overview-goals-pair{grid-template-columns:minmax(0,1fr)!important}#page-overview .dashboard-summary-grid{grid-template-columns:minmax(0,1fr)!important}}
+
+/* v12: use all three desktop columns in the top row; avoid the empty third slot */
+@media(min-width:1051px){
+ #page-overview.page.active{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #page-overview.page.active>#smartFocusBlock{grid-column:1/2!important;grid-row:1!important}
+ #page-overview.page.active>.dashboard-shopping-summary{grid-column:2/3!important;grid-row:1!important}
+ #page-overview.page.active>.current-tasks-card{grid-column:3/4!important;grid-row:1!important;height:auto!important;min-height:360px!important;max-height:none!important}
+ #page-overview.page.active>.overview-goals-wheel-grid{grid-column:1/-1!important;grid-row:2!important}
+ #page-overview.page.active>.dashboard-summary-grid{grid-column:1/-1!important;grid-row:3!important}
+ #page-overview .overview-wheel-content{grid-template-columns:minmax(240px,.95fr) minmax(0,1.35fr)!important;gap:18px!important}
+ #page-overview .overview-wheel-visual{width:100%!important;max-width:360px!important;aspect-ratio:1!important}
+ #page-overview #overviewLifeWheel{width:100%!important;height:100%!important;max-height:420px!important}
+}
