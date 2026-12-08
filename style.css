@@ -7488,3 +7488,10 @@ body:has(.life-area-popup){overflow:hidden}
  .header-clock-pair{width:74px!important;min-width:74px!important;height:32px!important;flex-basis:74px!important;grid-template-rows:repeat(2,15px)!important}
  .header-clock-btn{height:15px!important;min-height:15px!important}
 }
+
+
+/* MY ACTIVITY · add a custom task card */
+.activity-add-task-tile{align-items:center!important;justify-content:center!important;text-align:center!important;border:1px dashed #c9a69d!important;background:rgba(255,249,246,.72)!important;gap:8px!important}
+.activity-add-task-tile:hover{border-style:solid!important;background:#fff!important}
+.activity-add-task-tile .activity-add-task-plus{display:grid;place-items:center;width:34px;height:34px;border:1px solid #d8b7ae;border-radius:50%;background:#fffaf7;color:#9b756d;font:400 25px/1 Inter,sans-serif}
+.activity-add-task-tile .activity-tile-title{font-weight:500;color:#76564f}
