@@ -147,3 +147,21 @@ dialog.pb-wk-dlg{width:min(720px,96vw)}
 .pb-table .pb-cat{padding-right:30px}
 .pb-x{position:absolute;right:6px;top:8px;float:none;margin:0}
 .pb-table .pb-cat span{max-width:100%;display:block;overflow:hidden;text-overflow:ellipsis;line-height:35px}
+
+
+/* Fix: wheel and global goals are a real paired block on overview. Use app.js renderer; do not hide its SVG/sliders. */
+#page-overview>.overview-goals-wheel-grid{grid-column:1/-1!important;grid-row:2!important;display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr)!important;gap:18px!important;align-items:stretch!important;margin:0!important;min-width:0!important}
+#page-overview>.overview-goals-wheel-grid>.overview-wheel-card,#page-overview>.overview-goals-wheel-grid>.global-goals-card{grid-column:auto!important;grid-row:auto!important;order:initial!important;min-width:0!important;margin:0!important;width:100%!important}
+#page-overview>.overview-goals-wheel-grid>.overview-wheel-card{display:flex!important;flex-direction:column!important}
+#page-overview>.overview-goals-wheel-grid .overview-wheel-content{display:grid!important;grid-template-columns:minmax(210px,.85fr) minmax(0,1.15fr)!important;gap:14px!important;align-items:center!important;min-width:0!important}
+#page-overview>.overview-goals-wheel-grid .overview-wheel-visual{width:100%!important;max-width:390px!important;min-width:0!important;margin:0 auto!important}
+#page-overview>.overview-goals-wheel-grid #overviewLifeWheel{display:block!important;width:100%!important;height:auto!important;max-height:390px!important}
+#page-overview>.overview-goals-wheel-grid .overview-wheel-side{min-width:0!important;display:flex!important;flex-direction:column!important;gap:10px!important}
+#page-overview>.overview-goals-wheel-grid .overview-wheel-sliders{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:5px!important}
+#page-overview>.overview-goals-wheel-grid .overview-wheel-slider{display:grid!important;grid-template-columns:minmax(92px,.8fr) minmax(0,1fr) 18px!important;align-items:center!important;gap:7px!important;min-width:0!important}
+#page-overview>.overview-goals-wheel-grid .overview-wheel-slider label{min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:12px!important}
+#page-overview>.overview-goals-wheel-grid .overview-wheel-slider input[type=range]{width:100%!important;min-width:0!important}
+#page-overview>.overview-goals-wheel-grid .overview-wheel-slider output{text-align:right!important;font-size:12px!important;font-weight:600!important}
+#page-overview>.dashboard-summary-grid{grid-row:3!important}
+@media(max-width:1100px){#page-overview>.overview-goals-wheel-grid{grid-template-columns:minmax(0,1fr)!important;grid-row:3!important}#page-overview>.overview-goals-wheel-grid .overview-wheel-content{grid-template-columns:minmax(0,1fr)!important}#page-overview>.overview-goals-wheel-grid .overview-wheel-visual{max-width:340px!important}#page-overview>.overview-goals-wheel-grid .overview-wheel-sliders{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:720px){#page-overview>.overview-goals-wheel-grid{grid-row:auto!important}#page-overview>.overview-goals-wheel-grid .overview-wheel-sliders{grid-template-columns:minmax(0,1fr)!important}#page-overview>.overview-goals-wheel-grid .overview-wheel-slider{grid-template-columns:100px minmax(0,1fr) 20px!important}}
