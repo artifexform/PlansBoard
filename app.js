@@ -680,6 +680,13 @@ document.querySelector('.genealogy-health-head h2')?.addEventListener('click',to
 document.querySelector('.genealogy-health-head h2')?.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleGenealogyHealthDetails()}});
 document.querySelector('.genealogy-health-head .eyebrow')?.addEventListener('click',toggleGenealogyHealthDetails);
 function openQuickNoteDialog(){const dialog=document.getElementById('headerNotesDialog');if(!dialog)return;if(!dialog.open)dialog.showModal();requestAnimationFrame(()=>document.getElementById('headerQuickNoteText')?.focus())}
+document.getElementById('aboutQuickNotesGuideToggle')?.addEventListener('click',()=>{
+ const button=document.getElementById('aboutQuickNotesGuideToggle'),panel=document.getElementById('aboutQuickNotesGuide');
+ if(!button||!panel)return;
+ const open=panel.hidden;panel.hidden=!open;button.setAttribute('aria-expanded',String(open));
+ button.textContent=open?'Скрыть путь быстрых записей':'Где мои быстрые записи?';
+ if(open)panel.scrollIntoView({behavior:'smooth',block:'start'});
+});
 document.getElementById('quickAdd')?.addEventListener('click',openQuickNoteDialog);
 document.getElementById('smartQuickTaskForm')?.addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('smartQuickTaskInput'),title=input?.value.trim();if(!title)return;state.quickTasks ||= [];state.quickTasks.push({id:'qt'+Date.now(),title,done:false,isPinned:false,createdAt:Date.now(),dueDate:localISODate(),priority:'important'});input.value='';save();renderSmartFocus()});
 document.getElementById('lifeQuickTaskForm')?.addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('lifeQuickTaskInput'),title=input?.value.trim();if(!title)return;state.quickTasks ||= [];state.quickTasks.push({id:'qt'+Date.now(),title,done:false,createdAt:Date.now()});input.value='';save();renderLifeNavigator();});
@@ -4358,6 +4365,8 @@ function updateHeaderNoteDestination(){
  const isWheel=headerNoteDestination?.value==='wheel';
  if(headerWheelSphereWrap)headerWheelSphereWrap.hidden=!isWheel;
  if(headerWheelSphere)headerWheelSphere.required=isWheel;
+ const hints={journal:'Мысли дня → Дневник → мысли дня.',event:'Событие дня → Календарь → событие на выбранную дату и время.',business:'Бизнес-идея → Идеи и заметки → бизнес-идеи.',joy:'Что радует → Желания → список радостей.',task:'Что сделать сейчас → Обзор → текущие задачи.',wheel:'Заметка для Колеса жизни → Идеи и заметки → запись с выбранной сферой.'};
+ const hint=document.getElementById('headerNoteDestinationHint');if(hint)hint.textContent=hints[headerNoteDestination?.value]||'Выбери раздел, куда сохранить запись.';
 }
 headerNoteDestination?.addEventListener('change',updateHeaderNoteDestination);
 updateHeaderNoteDestination();
