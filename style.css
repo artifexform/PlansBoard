@@ -7287,3 +7287,16 @@ html body #page-overview.page.active.page.active.page.active>.overview-wheel-car
 #page-overview .overview-wheel-score{font-size:12px;font-weight:700;fill:#49332f;paint-order:stroke;stroke:#fffaf6;stroke-width:3px;stroke-linejoin:round}
 #page-overview .overview-wheel-content{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,1.4fr);gap:22px;align-items:center}
 @media(max-width:850px){#page-overview .overview-wheel-content{grid-template-columns:minmax(0,1fr)}#page-overview .overview-wheel-visual{width:min(100%,440px)}}
+
+
+/* Life map cards: collapsed by default; only selected sector expands */
+.life-area-card.collapsed .life-area-goals,
+.life-area-card.collapsed .life-area-create,
+.life-area-card.collapsed>.life-area-inner{display:none!important}
+.life-area-card.collapsed .life-area-head{padding-block:11px}
+.life-area-card.collapsed .life-area-head::after{content:"＋";font-size:18px;color:#a77c74;margin-left:8px;flex:none}
+.life-area-card.expanded .life-area-head::after{content:"−";font-size:18px;color:#a77c74;margin-left:8px;flex:none}
+.life-area-card.expanded{box-shadow:0 4px 16px rgba(120,76,68,.08)}
+.life-area-card.expanded .life-area-head{background:rgba(248,235,230,.58)}
+#overviewLifeWheel [data-life-wheel-center]{cursor:pointer;outline:none}
+#overviewLifeWheel [data-life-wheel-center]:focus{stroke:#a77c74;stroke-width:3}
