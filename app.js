@@ -2469,7 +2469,7 @@ function computedLifeScores(){
 }
 function renderLifeMapWheel(selected,targetId='lifeMapWheel'){
  const svg=document.getElementById(targetId);if(!svg)return;
- const cx=280,cy=280,R=190,inner=34,areas=LIFE_AREAS.map(area=>({...area,score:Math.max(1,Math.min(10,Number(state.wheelScores?.[area.id]??5)))})),angles=areas.map((_,i)=>-Math.PI/2+i*Math.PI/4),pt=(r,a)=>[cx+Math.cos(a)*r,cy+Math.sin(a)*r];
+ const cx=280,cy=280,R=190,inner=34,calculated=computedLifeScores(),areas=LIFE_AREAS.map(area=>({...area,score:Math.max(1,Math.min(10,Number(state.wheelScores?.[area.id]??5)))})),angles=areas.map((_,i)=>-Math.PI/2+i*Math.PI/4),pt=(r,a)=>[cx+Math.cos(a)*r,cy+Math.sin(a)*r];
  const arcPath=(r1,r2,a1,a2)=>{const p1=pt(r2,a1),p2=pt(r2,a2),p3=pt(r1,a2),p4=pt(r1,a1);return `M ${p1[0]} ${p1[1]} A ${r2} ${r2} 0 0 1 ${p2[0]} ${p2[1]} L ${p3[0]} ${p3[1]} A ${r1} ${r1} 0 0 0 ${p4[0]} ${p4[1]} Z`};
  let h='';
  if(targetId==='overviewLifeWheel'){
