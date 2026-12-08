@@ -46,12 +46,12 @@
    important(wheel.querySelector('#overviewLifeWheel'),{'width':'100%','height':'auto','max-height':'350px'});
    important(wheel.querySelector('.overview-wheel-sliders'),{'display':'grid','grid-template-columns':'repeat(2,minmax(0,1fr))','gap':'6px 12px'});
   }else{
-   important(page,{'grid-template-columns':'repeat(4,minmax(0,1fr))'});
-   [[focus,'1','1/2'],[shopping,'1','2/3'],[tasks,'1','3/5'],[pair,'2','1/-1'],[summary,'3','1/-1']].forEach(function(a){important(a[0],{'grid-column':a[2],'grid-row':a[1],'width':'100%','min-width':'0','height':'auto','min-height':'0','max-height':'none','margin':'0','position':'relative','visibility':'visible','opacity':'1'})});
+   important(page,{'grid-template-columns':'repeat(3,minmax(0,1fr))'});
+   [[focus,'1','1/2'],[shopping,'1','2/3'],[tasks,'1','3/4'],[pair,'2','1/-1'],[summary,'3','1/-1']].forEach(function(a){important(a[0],{'grid-column':a[2],'grid-row':a[1],'width':'100%','min-width':'0','height':'auto','min-height':'0','max-height':'none','margin':'0','position':'relative','visibility':'visible','opacity':'1'})});
    important(inner,{'display':'grid','grid-template-columns':'minmax(0,1.15fr) minmax(280px,.85fr)','gap':'16px','align-items':'stretch','min-width':'0'});
    important(summary,{'display':'grid','grid-template-columns':'repeat(3,minmax(0,1fr))'});
-   important(wheel.querySelector('.overview-wheel-content'),{'display':'grid','grid-template-columns':'minmax(260px,.8fr) minmax(0,2.2fr)','gap':'22px'});
-   important(wheel.querySelector('.overview-wheel-visual'),{'width':'100%','max-width':'390px','aspect-ratio':'1','margin':'0 auto'});
+   important(wheel.querySelector('.overview-wheel-content'),{'display':'grid','grid-template-columns':'minmax(240px,.95fr) minmax(0,1.35fr)','gap':'22px'});
+   important(wheel.querySelector('.overview-wheel-visual'),{'width':'100%','max-width':'360px','aspect-ratio':'1','margin':'0 auto'});
    important(wheel.querySelector('#overviewLifeWheel'),{'width':'100%','height':'100%','max-height':'420px'});
    important(wheel.querySelector('.overview-wheel-sliders'),{'display':'grid','grid-template-columns':'repeat(2,minmax(0,1fr))','gap':'6px 14px'});
   }
