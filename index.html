@@ -4,12 +4,12 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8f3ed">
 <title>MILANA · LIFE SPACE</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=pb-v5-20261209">
-<link rel="stylesheet" href="pb-addons.css?v=pb-v5-20261209">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=pb-v6-wheel-goals-20261209">
+<link rel="stylesheet" href="pb-addons.css?v=pb-v6-wheel-goals-20261209">
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=pb-v5-20261209')
+    navigator.serviceWorker.register('./sw.js?v=pb-v6-wheel-goals-20261209')
       .then(registration => registration.update())
       .catch(() => {});
   });
@@ -150,10 +150,25 @@ if ('serviceWorker' in navigator) {
   <div id="dailyContextAstroContent" class="daily-context-astro-content" aria-live="polite"></div>
  </section>
 </dialog>
+
+
+<div class="overview-goals-wheel-grid">
+<section class="card overview-wheel-card" aria-labelledby="overviewWheelTitle">
+ <div class="card-title"><div><div class="eyebrow">БАЛАНС</div><h3 id="overviewWheelTitle">Колесо жизни</h3></div><button class="btn" type="button" data-goto="map">Сферы ↗</button></div>
+ <div class="overview-wheel-content">
+  <div class="overview-wheel-visual"><svg id="overviewLifeWheel" viewBox="0 0 560 560" role="img" aria-label="Колесо жизненного баланса"></svg></div>
+  <div class="overview-wheel-side">
+   <div class="overview-wheel-score"><span>Средняя оценка</span><b id="overviewWheelAverage">—</b></div>
+   <div id="overviewWheelSliders" class="overview-wheel-sliders" aria-label="Оценки жизненных сфер"></div>
+   <div id="overviewWheelDetails" class="overview-wheel-details"></div>
+  </div>
+ </div>
+</section>
  <section class="card overview-week-card global-goals-card" aria-labelledby="overviewWeekTitle">
   <div class="card-title"><div><div class="eyebrow">ПЛАНИРОВАНИЕ</div><h3 id="overviewWeekTitle">Глобальные цели</h3></div><button type="button" class="section-add-btn" id="globalGoalsAddTask" aria-label="Добавить глобальную цель" title="Добавить глобальную цель">＋</button></div>
   <div id="overviewWeekList" class="overview-week-list global-goals-list" aria-live="polite"></div>
  </section>
+</div>
  <section class="dashboard-summary-grid" aria-label="Краткая сводка">
  <article class="card dashboard-finance-summary">
   <div class="card-title"><div><div class="eyebrow">ДЕНЬГИ</div><h3>Финансы</h3></div><button class="btn" type="button" data-goto="finance">Подробнее ↗</button></div>
@@ -607,12 +622,12 @@ if ('serviceWorker' in navigator) {
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="cloud-sync.js?v=pb-v5-20261209" defer></script>
-<script src="app.js?v=pb-v5-20261209" defer></script>
-<script src="finance-data.js?v=pb-v5-20261209" defer></script>
-<script src="finance-table.js?v=pb-v5-20261209" defer></script>
-<script src="weather-week.js?v=pb-v5-20261209" defer></script>
-<script src="wheel-v2.js?v=pb-v5-20261209" defer></script>
+<script src="cloud-sync.js?v=pb-v6-wheel-goals-20261209" defer></script>
+<script src="app.js?v=pb-v6-wheel-goals-20261209" defer></script>
+<script src="finance-data.js?v=pb-v6-wheel-goals-20261209" defer></script>
+<script src="finance-table.js?v=pb-v6-wheel-goals-20261209" defer></script>
+<script src="weather-week.js?v=pb-v6-wheel-goals-20261209" defer></script>
+<script src="wheel-v2.js?v=pb-v6-wheel-goals-20261209" defer></script>
 <style>
 .mobile-data-transfer-launch{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:1000;width:48px;height:48px;border:1px solid #c9a961;border-radius:50%;background:#fffaf4;color:#4a2c2a;font:600 25px/1 Inter,sans-serif;box-shadow:0 5px 18px rgba(74,44,42,.16);cursor:pointer}
 .mobile-data-transfer-dialog{max-width:min(560px,calc(100vw - 28px));width:560px}
