@@ -4305,8 +4305,10 @@ async function loadHeaderWeatherForecast(){
  if(week)week.innerHTML='<p class="muted small">Загружаем прогноз…</p>';
  try{
   const saved=state.lifeNavigator||{};
-  const lat=Number.isFinite(Number(saved.latitude))&&saved.latitude!==''?Number(saved.latitude):43.1155;
-  const lon=Number.isFinite(Number(saved.longitude))&&saved.longitude!==''?Number(saved.longitude):131.8855;
+  const weatherTitle=document.getElementById('headerWeatherTitle');
+  if(weatherTitle)weatherTitle.textContent='Погода · '+(saved.city||'Владивосток');
+  const lat=saved.latitude!=null&&saved.latitude!==''&&Number.isFinite(Number(saved.latitude))?Number(saved.latitude):43.1155;
+  const lon=saved.longitude!=null&&saved.longitude!==''&&Number.isFinite(Number(saved.longitude))?Number(saved.longitude):131.8855;
   const tz=saved.timezone||'Asia/Vladivostok';
   const params=new URLSearchParams({latitude:String(lat),longitude:String(lon),current:'temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,pressure_msl',daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max',forecast_days:'7',timezone:tz,wind_speed_unit:'ms'});
   const response=await fetch('https://api.open-meteo.com/v1/forecast?'+params.toString());if(!response.ok)throw new Error('Погодный сервис недоступен');
