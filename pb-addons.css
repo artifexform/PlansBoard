@@ -219,3 +219,25 @@ dialog.pb-wk-dlg{width:min(720px,96vw)}
  html body #page-overview.page.active.page.active.page.active>.overview-goals-wheel-grid{grid-column:1/-1!important;grid-row:2!important}
  html body #page-overview.page.active.page.active.page.active>.dashboard-summary-grid{grid-column:1/-1!important;grid-row:3!important}
 }
+
+/* v14: exact reference layout — 4 top cards, 3 middle cards, full-width wheel */
+@media(min-width:1051px){
+ html body #page-overview.page.active{
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  grid-template-rows:auto auto auto!important;
+ }
+ html body #page-overview.page.active>#smartFocusBlock{grid-column:1/2!important;grid-row:1!important}
+ html body #page-overview.page.active>.dashboard-shopping-summary{grid-column:2/3!important;grid-row:1!important}
+ html body #page-overview.page.active>.global-goals-card{grid-column:3/4!important;grid-row:1!important;min-height:220px!important}
+ html body #page-overview.page.active>.current-tasks-card{grid-column:4/5!important;grid-row:1!important;min-height:220px!important;height:auto!important;max-height:none!important}
+ html body #page-overview.page.active>.dashboard-summary-grid{grid-column:1/-1!important;grid-row:2!important}
+ html body #page-overview.page.active>.overview-goals-wheel-grid{grid-column:1/-1!important;grid-row:3!important}
+ html body #page-overview .overview-goals-wheel-grid .overview-wheel-card{min-height:380px!important}
+}
+@media(min-width:621px) and (max-width:1050px){
+ html body #page-overview.page.active{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ html body #page-overview.page.active>.global-goals-card{grid-column:1/2!important;grid-row:2!important}
+ html body #page-overview.page.active>.current-tasks-card{grid-column:2/3!important;grid-row:2!important}
+ html body #page-overview.page.active>.dashboard-summary-grid{grid-column:1/-1!important;grid-row:3!important}
+ html body #page-overview.page.active>.overview-goals-wheel-grid{grid-column:1/-1!important;grid-row:4!important}
+}
