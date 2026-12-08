@@ -1,5 +1,5 @@
-const CACHE_NAME = 'life-os-v1232';
-const ASSETS = ["./","./index.html","./style.css?v=pb-v9-overview-layout-fix-20261209","./app.js?v=pb-v9-overview-layout-fix-20261209","./cloud-sync.js?v=pb-v9-overview-layout-fix-20261209","./finance-data.js?v=pb-v9-overview-layout-fix-20261209","./finance-table.js?v=pb-v9-overview-layout-fix-20261209","./pb-addons.css?v=pb-v9-overview-layout-fix-20261209","./weather-week.js?v=pb-v9-overview-layout-fix-20261209","./overview-layout-fix.js?v=pb-v9-overview-layout-fix-20261209","./manifest.json"];
+const CACHE_NAME = 'life-os-v1233';
+const ASSETS = ["./","./index.html","./style.css?v=pb-v10-overview-wheel-layout-20261209","./app.js?v=pb-v10-overview-wheel-layout-20261209","./cloud-sync.js?v=pb-v10-overview-wheel-layout-20261209","./finance-data.js?v=pb-v10-overview-wheel-layout-20261209","./finance-table.js?v=pb-v10-overview-wheel-layout-20261209","./pb-addons.css?v=pb-v10-overview-wheel-layout-20261209","./weather-week.js?v=pb-v10-overview-wheel-layout-20261209","./overview-layout-fix.js?v=pb-v10-overview-wheel-layout-20261209","./manifest.json"];
 
 self.addEventListener('install', event => {
   event.waitUntil(
