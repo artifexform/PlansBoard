@@ -1,0 +1,853 @@
+--- a/index.html
++++ b/index.html
+@@ -4,11 +4,11 @@
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="theme-color" content="#f8f3ed">
+ <title>MILANA · LIFE SPACE</title>
+-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=life-dashboard-header-fix-v119-20261207">
++<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=pb-clean-v3-20261208">
+ <script>
+ if ('serviceWorker' in navigator) {
+   window.addEventListener('load', () => {
+-    navigator.serviceWorker.register('./sw.js?v=life-dashboard-header-fix-v119-20261207')
++    navigator.serviceWorker.register('./sw.js?v=pb-clean-v3-20261208')
+       .then(registration => registration.update())
+       .catch(() => {});
+   });
+@@ -132,12 +132,12 @@
+ 
+  </section>
+  <article class="card current-tasks-card" id="currentTasksCard" aria-labelledby="currentTasksTitle">
+-  <div class="card-title"><div><div class="eyebrow">МОЙ СПИСОК</div><h3 id="currentTasksTitle">Текущие задачи</h3></div><div class="current-tasks-heading-actions"><span class="small muted" id="currentTasksCount">0</span><button type="button" class="section-add-btn" id="operationalFocusJump" aria-label="Добавить текущую задачу" title="Добавить текущую задачу">＋</button></div></div>
++  <div class="card-title"><div><div class="eyebrow">МОЙ СПИСОК</div><h3 id="currentTasksTitle">Текущие задачи</h3></div><div class="current-tasks-heading-actions"><button type="button" class="section-add-btn" id="operationalFocusJump" aria-label="Добавить текущую задачу" title="Добавить текущую задачу">＋</button></div></div>
+   <div id="operationalFociList" class="operational-foci-list current-tasks-list"></div>
+  </article>
+  <article class="card dashboard-shopping-summary">
+-  <div class="card-title shopping-list-card-title"><div class="shopping-list-title-copy"><div class="eyebrow">ПОКУПКИ</div><h3>Список покупок</h3><span class="small muted" id="shoppingListSummary">Покупки</span></div><div class="shopping-list-heading-actions"><button type="button" class="shopping-list-copy-btn" id="shoppingListCopy" aria-label="Скопировать список покупок" title="Скопировать список покупок"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg></button></div></div>
+-  <form class="shopping-list-form is-collapsed" id="shoppingListForm"><input id="shoppingListName" maxlength="120" placeholder="Что купить?" aria-label="Название покупки" required disabled><input id="shoppingListPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Цена ₽" aria-label="Цена покупки" disabled><button type="submit" aria-label="Добавить покупку" title="Добавить">＋</button></form>
++  <div class="card-title shopping-list-card-title"><div class="shopping-list-title-copy"><div class="eyebrow">ПОКУПКИ</div><h3>Список покупок</h3><span class="small muted" id="shoppingListSummary">Покупки</span></div><div class="shopping-list-heading-actions"><button type="button" class="section-add-btn" id="shoppingListAddToggle" aria-label="Добавить покупку" title="Добавить покупку" aria-expanded="false">＋</button><button type="button" class="shopping-list-copy-btn" id="shoppingListCopy" aria-label="Скопировать список покупок" title="Скопировать список покупок"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg></button></div></div>
++  <form class="shopping-list-form is-collapsed" id="shoppingListForm"><input id="shoppingListName" maxlength="120" placeholder="Что купить?" aria-label="Название покупки" required disabled><input id="shoppingListPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Цена ₽" aria-label="Цена покупки" disabled><button type="submit" aria-label="Сохранить покупку" title="Сохранить">Добавить</button></form>
+   <div class="shopping-list-items" id="shoppingListItems" aria-live="polite"></div>
+   <p class="shopping-list-note">Отметь купленное — откроется запись расхода</p>
+  </article>
+@@ -599,5 +599,6 @@
+ </div>
+ <div class="toast" id="toast"></div>
+ 
+-<script src="app.js?v=life-dashboard-mobile-layout-v102-20261207" defer></script>
++<script src="cloud-sync.js?v=pb-clean-v3-20261208" defer></script>
++<script src="app.js?v=pb-clean-v3-20261208" defer></script>
+ </body></html>
+\ No newline at end of file
+--- a/sw.js
++++ b/sw.js
+@@ -1,5 +1,5 @@
+-const CACHE_NAME = 'life-os-v1201';
+-const ASSETS = ['./', './index.html', './style.css?v=life-dashboard-header-fix-v119-20261207', './app.js?v=life-dashboard-mobile-layout-v102-20261207', './manifest.json'];
++const CACHE_NAME = 'life-os-v1203';
++const ASSETS = ['./', './index.html', './style.css?v=pb-clean-v3-20261208', './app.js?v=pb-clean-v3-20261208', './cloud-sync.js?v=pb-clean-v3-20261208', './manifest.json'];
+ 
+ self.addEventListener('install', event => {
+   event.waitUntil(
+@@ -33,7 +33,7 @@
+     return;
+   }
+ 
+-  const isCoreAsset = url.pathname.endsWith('/app.js') || url.pathname.endsWith('/style.css') || url.pathname.endsWith('/manifest.json');
++  const isCoreAsset = url.pathname.endsWith('/app.js') || url.pathname.endsWith('/cloud-sync.js') || url.pathname.endsWith('/style.css') || url.pathname.endsWith('/manifest.json');
+   if (isCoreAsset) {
+     event.respondWith(
+       fetch(request, { cache: 'no-cache' }).then(response => {
+--- a/style.css
++++ b/style.css
+@@ -6632,3 +6632,322 @@
+ #page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>.card-title{
+   margin-bottom:8px!important;
+ }
++
++
++/* ==========================================================================
++   PlansBoard clean-up v1 (2026-12-07)
++   Единый вид строк (эталон — «Глобальные цели»), кнопки 32×32, компактные
++   заголовки. Блок стоит последним, чтобы перекрыть накопленные ранее
++   правила; сетка и расположение карточек НЕ меняются.
++   ========================================================================== */
++html body #page-overview.page.active{
++  --pb-row-h:36px; --pb-row-px:12px; --pb-row-gap:8px; --pb-list-gap:4px;
++  --pb-row-border:#ead7d0; --pb-row-radius:8px; --pb-row-bg:#fff;
++  --pb-btn:32px;
++}
++/* карточки: тонкая рамка, почти белый фон, минимум тени */
++html body #page-overview.page.active>.card,
++html body #page-overview.page.active>.dashboard-summary-grid>.card{
++  border:1px solid var(--pb-row-border)!important;border-radius:14px!important;
++  background:rgba(255,253,251,.96)!important;box-shadow:none!important;
++}
++/* заголовки: компактный капс сверху, крупный заголовок в одну строку */
++html body #page-overview.page.active .card-title .eyebrow{font-size:10px!important;letter-spacing:.12em!important;text-transform:uppercase!important;line-height:1.2!important}
++html body #page-overview.page.active .card-title h3{
++  font-size:clamp(20px,1.9vw,26px)!important;line-height:1.15!important;margin:2px 0 0!important;
++  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important;
++}
++html body #page-overview.page.active .card-title>div:first-child{min-width:0!important}
++html body #page-overview.page.active .card-title{align-items:flex-start!important;gap:8px!important;margin-bottom:10px!important}
++/* квадратные кнопки действий 32×32 */
++html body #page-overview.page.active .card-title .section-add-btn,
++html body #page-overview.page.active .card-title .shopping-list-copy-btn,
++html body #page-overview.page.active .card-title>.btn,
++html body #page-overview.page.active .operational-focus-heading-actions .section-add-btn,
++html body #page-overview.page.active .current-tasks-heading-actions .section-add-btn{
++  display:inline-flex!important;align-items:center!important;justify-content:center!important;
++  flex:0 0 var(--pb-btn)!important;width:var(--pb-btn)!important;min-width:var(--pb-btn)!important;max-width:var(--pb-btn)!important;
++  height:var(--pb-btn)!important;min-height:var(--pb-btn)!important;padding:0!important;margin:0!important;
++  border:1px solid var(--pb-row-border)!important;border-radius:8px!important;background:var(--pb-row-bg)!important;
++  box-shadow:none!important;font-size:18px!important;line-height:1!important;color:inherit!important;
++}
++html body #page-overview.page.active .card-title>.btn{width:auto!important;max-width:none!important;padding:0 10px!important;font-size:12px!important}
++html body #page-overview.page.active .shopping-list-copy-btn svg{width:16px!important;height:16px!important;fill:none;stroke:currentColor;stroke-width:1.8}
++html body #page-overview.page.active .shopping-list-heading-actions,
++html body #page-overview.page.active .operational-focus-heading-actions,
++html body #page-overview.page.active .current-tasks-heading-actions{
++  display:flex!important;align-items:center!important;gap:6px!important;margin:0 0 0 auto!important;min-width:max-content!important;
++}
++/* Покупки: заголовок слева, одна колонка действий справа */
++html body #page-overview.page.active .shopping-list-card-title{display:flex!important;align-items:flex-start!important;justify-content:space-between!important}
++html body #page-overview.page.active .shopping-list-title-copy{display:block!important;min-width:0!important}
++html body #page-overview.page.active .shopping-list-title-copy h3{padding:0!important;margin:2px 0 0!important}
++html body #page-overview.page.active #shoppingListSummary{display:block!important;font-size:11px!important;margin-top:2px!important}
++/* форма добавления: скрыта, пока не нажата единственная кнопка «＋» в шапке */
++html body #page-overview.page.active .shopping-list-form.is-collapsed{display:none!important}
++html body #page-overview.page.active .shopping-list-form.is-editing{display:flex!important;align-items:center!important;gap:6px!important;margin:0 0 8px!important}
++html body #page-overview.page.active .shopping-list-form.is-editing input{flex:1 1 0!important;min-width:0!important;height:var(--pb-btn)!important;padding:0 10px!important;border:1px solid var(--pb-row-border)!important;border-radius:8px!important;background:#fff!important;font:inherit!important;font-size:13px!important}
++html body #page-overview.page.active .shopping-list-form.is-editing input#shoppingListPrice{flex:0 0 78px!important}
++html body #page-overview.page.active .shopping-list-form.is-editing button[type="submit"]{
++  display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;
++  width:auto!important;min-width:0!important;height:var(--pb-btn)!important;min-height:var(--pb-btn)!important;padding:0 10px!important;
++  border:1px solid var(--pb-row-border)!important;border-radius:8px!important;background:#fff!important;font:inherit!important;font-size:12px!important;box-shadow:none!important;
++}
++/* списки: одинаковый gap */
++html body #page-overview.page.active .shopping-list-items,
++html body #page-overview.page.active .global-goals-list,
++html body #page-overview.page.active .focus-day-manual-list,
++html body #page-overview.page.active .focus-day-task-list,
++html body #page-overview.page.active .current-tasks-list,
++html body #page-overview.page.active #smartFocusList,
++html body #page-overview.page.active .dashboard-today-events-list,
++html body #page-overview.page.active .dashboard-activity-list{
++  display:flex!important;flex-direction:column!important;gap:var(--pb-list-gap)!important;
++}
++/* единая строка */
++html body #page-overview.page.active .global-goal-row,
++html body #page-overview.page.active .shopping-list-row,
++html body #page-overview.page.active .operational-focus-row,
++html body #page-overview.page.active .smart-focus-item,
++html body #page-overview.page.active .dashboard-today-event,
++html body #page-overview.page.active .dashboard-activity-list>.dashboard-activity-item{
++  display:flex!important;align-items:center!important;gap:var(--pb-row-gap)!important;
++  box-sizing:border-box!important;min-height:var(--pb-row-h)!important;height:auto!important;margin:0!important;
++  padding:0 var(--pb-row-px)!important;border:1px solid var(--pb-row-border)!important;border-radius:var(--pb-row-radius)!important;
++  background:var(--pb-row-bg)!important;box-shadow:none!important;font-size:14px!important;line-height:1.25!important;
++}
++html body #page-overview.page.active .global-goal-row,
++html body #page-overview.page.active .shopping-list-row,
++html body #page-overview.page.active .operational-focus-row,
++html body #page-overview.page.active .smart-focus-item,
++html body #page-overview.page.active .dashboard-activity-list>.dashboard-activity-item{height:var(--pb-row-h)!important}
++html body #page-overview.page.active .smart-focus-item.urgent,
++html body #page-overview.page.active .smart-focus-item.pinned{border-color:#e9b5a9!important;background:#fff7f4!important}
++/* чекбоксы */
++html body #page-overview.page.active .shopping-list-row input[type="checkbox"],
++html body #page-overview.page.active .smart-focus-item input[type="checkbox"]{
++  flex:0 0 16px!important;width:16px!important;height:16px!important;min-width:16px!important;margin:0!important;accent-color:#b98474;
++}
++/* Покупки: чекбокс | название ... цена | × */
++html body #page-overview.page.active .shopping-list-check{display:flex!important;align-items:center!important;gap:var(--pb-row-gap)!important;flex:1 1 auto!important;min-width:0!important;margin:0!important;padding:0!important}
++html body #page-overview.page.active .shopping-list-name{flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
++html body #page-overview.page.active .shopping-list-meta{display:flex!important;align-items:center!important;gap:6px!important;flex:0 0 auto!important;margin:0!important;white-space:nowrap!important}
++html body #page-overview.page.active .shopping-list-meta small{display:none!important}
++html body #page-overview.page.active .shopping-list-meta b{font-weight:500!important;font-size:13px!important}
++html body #page-overview.page.active .shopping-list-remove,
++html body #page-overview.page.active .operational-focus-row>button[data-operational-focus-remove-id],
++html body #page-overview.page.active .operational-focus-row>button[data-current-task-draft-cancel]{
++  display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 24px!important;
++  width:24px!important;min-width:24px!important;height:24px!important;padding:0!important;margin:0 0 0 auto!important;
++  border:0!important;background:transparent!important;box-shadow:none!important;font-size:16px!important;line-height:1!important;color:inherit!important;opacity:.7;
++}
++/* Текущие задачи: поле ввода выглядит как текст строки */
++html body #page-overview.page.active .operational-focus-row>input[type="text"]{
++  flex:1 1 auto!important;min-width:0!important;height:100%!important;padding:0!important;border:0!important;background:transparent!important;
++  box-shadow:none!important;font:inherit!important;font-size:14px!important;color:inherit!important;outline:none!important;text-overflow:ellipsis;
++}
++/* Фокус дня: служебные элементы компактны и на одной линии */
++html body #page-overview.page.active .smart-focus-item .smart-focus-task-copy{flex:1 1 auto!important;min-width:0!important;display:flex!important;align-items:center!important}
++html body #page-overview.page.active .smart-focus-item .smart-focus-title{overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;min-width:0!important;padding:0!important;margin:0!important;background:transparent!important;border:0!important;text-align:left!important;font:inherit!important;color:inherit!important}
++html body #page-overview.page.active .smart-focus-item .smart-focus-drag-handle,
++html body #page-overview.page.active .smart-focus-item .smart-focus-pin{flex:0 0 18px!important;width:18px!important;min-width:18px!important;height:18px!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
++html body #page-overview.page.active .smart-focus-item .smart-focus-pin svg{width:14px!important;height:14px!important}
++/* События */
++html body #page-overview.page.active .dashboard-today-event{height:auto!important;min-height:var(--pb-row-h)!important;padding-top:4px!important;padding-bottom:4px!important}
++/* Глобальные цели: ромбик — единственный значок строки */
++html body #page-overview.page.active .global-goal-row .overview-week-title{flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
++html body #page-overview.page.active .global-goal-row .global-goal-dot{flex:0 0 14px!important}
++html body #page-overview.page.active .global-goal-row .global-goal-open{flex:0 0 auto!important;opacity:.55}
++/* Мобильная версия: списки видны целиком, без внутренней обрезки и горизонтального скролла */
++@media (max-width:760px){
++  html body{overflow-x:hidden!important}
++  html body #page-overview.page.active>.card,
++  html body #page-overview.page.active>.dashboard-summary-grid>.card{height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important}
++  html body #page-overview.page.active .shopping-list-items,
++  html body #page-overview.page.active .global-goals-list,
++  html body #page-overview.page.active .focus-day-task-list,
++  html body #page-overview.page.active .current-tasks-list,
++  html body #page-overview.page.active .dashboard-today-events-list,
++  html body #page-overview.page.active .dashboard-activity-list{max-height:none!important;overflow:visible!important}
++}
++
++/* --- clean-up v1, уточнения --- */
++html body #page-overview.page.active .card-title h3{font-size:clamp(19px,1.55vw,24px)!important}
++html body #page-overview.page.active .dashboard-shopping-summary .shopping-list-card-title .shopping-list-title-copy h3,
++html body #page-overview.page.active .dashboard-shopping-summary .shopping-list-card-title .shopping-list-title-copy .eyebrow,
++html body #page-overview.page.active .dashboard-shopping-summary .shopping-list-card-title .shopping-list-title-copy #shoppingListSummary{
++  text-align:left!important;text-indent:0!important;margin-left:0!important;padding-left:0!important;justify-self:start!important;
++}
++html body #page-overview.page.active #dashboardTodayEventsTitle{white-space:nowrap!important}
++@media (max-width:760px){
++  html body #page-overview.page.active #shoppingListItems,
++  html body #page-overview.page.active #overviewWeekList,
++  html body #page-overview.page.active #focusDayTaskList,
++  html body #page-overview.page.active #operationalFociList,
++  html body #page-overview.page.active #dashboardTodayEvents,
++  html body #page-overview.page.active #dashboardActivityList{max-height:none!important;height:auto!important;overflow:visible!important}
++  html body #page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary,
++  html body #page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events,
++  html body #page-overview.page.active>.dashboard-summary-grid>.dashboard-finance-summary{height:auto!important;max-height:none!important;overflow:visible!important}
++  html body #page-overview.page.active>.dashboard-summary-grid{grid-template-rows:none!important;grid-auto-rows:auto!important;height:auto!important}
++  /* верхняя панель: часы переносятся на свою строку, ничего не накладывается */
++  html body .topbar{height:auto!important;overflow:visible!important}
++  html body .topbar .smart-top-bar{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto!important;row-gap:6px!important;height:auto!important;align-items:center!important}
++  html body .topbar .smart-top-bar .header-clock-pair{grid-column:1/-1!important;grid-row:2!important;display:flex!important;gap:6px!important;width:auto!important;height:auto!important}
++  html body .topbar .smart-top-bar .header-clock-pair .header-clock-btn{width:auto!important;height:24px!important;padding:0 10px!important;flex:0 0 auto!important}
++}
++html body #page-overview.page.active .dashboard-shopping-summary .shopping-list-title-copy>*{align-self:flex-start!important;justify-self:start!important}
++html body #page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>#dashboardActivityList>.dashboard-activity-item,
++html body #page-overview.page.active #dashboardActivityList>.dashboard-activity-item{box-sizing:border-box!important;height:var(--pb-row-h)!important;min-height:var(--pb-row-h)!important;padding:0 var(--pb-row-px)!important;display:flex!important;align-items:center!important;gap:var(--pb-row-gap)!important}
++html body #page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events>#dashboardTodayEvents>.dashboard-today-event,
++html body #page-overview.page.active #dashboardTodayEvents>.dashboard-today-event{box-sizing:border-box!important;min-height:var(--pb-row-h)!important;height:auto!important;padding:4px var(--pb-row-px)!important;display:flex!important;align-items:center!important;gap:var(--pb-row-gap)!important;border:1px solid var(--pb-row-border)!important;border-radius:var(--pb-row-radius)!important;background:var(--pb-row-bg)!important}
++/* события: дата и время в одну строку, содержимое не накладывается */
++html body #page-overview.page.active #dashboardTodayEvents>.dashboard-today-event .overview-week-date{display:flex!important;flex-direction:row!important;align-items:baseline!important;gap:6px!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;margin:0!important;padding:0!important;position:static!important;white-space:nowrap!important}
++html body #page-overview.page.active #dashboardTodayEvents>.dashboard-today-event .overview-week-date b,
++html body #page-overview.page.active #dashboardTodayEvents>.dashboard-today-event .overview-week-date small{display:inline!important;position:static!important;margin:0!important;font-size:12px!important;line-height:1.25!important}
++html body #page-overview.page.active #dashboardTodayEvents>.dashboard-today-event .overview-week-copy{flex:1 1 auto!important;min-width:0!important;margin:0!important;padding:0!important;position:static!important;text-align:right!important}
++html body #page-overview.page.active #dashboardTodayEvents>.dashboard-today-event .overview-week-title{display:block!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;margin:0!important}
++html body #page-overview.page.active #dashboardTodayEvents>.dashboard-today-event .overview-week-event-details{display:none!important}
++/* активности: название слева, стрелка справа */
++html body #page-overview.page.active #dashboardActivityList>.dashboard-activity-item>:nth-child(2){flex:1 1 auto!important;min-width:0!important;text-align:left!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
++html body #page-overview.page.active #dashboardActivityList>.dashboard-activity-item>:last-child{margin-left:auto!important;flex:0 0 auto!important}
++
++
++/* ==========================================================================
++   PlansBoard clean-up v2 (2026-12-07) — «аккуратный инструмент»
++   Шапка карточки больше не зависит от фиксированных строк сетки (из-за них
++   заголовок со шрифтом Cormorant налезал на список), высота карточек
++   определяется содержимым, списки показывают целое число строк и
++   прокручиваются с «прилипанием» к строке. Колонки и порядок блоков прежние.
++   ========================================================================== */
++html body #page-overview.page.active.page.active.page.active{
++  --pb-pitch:calc(var(--pb-row-h) + var(--pb-list-gap));
++  --pb-list-rows:6;
++  --pb-list-max:calc(var(--pb-row-h)*var(--pb-list-rows) + var(--pb-list-gap)*(var(--pb-list-rows) - 1));
++  grid-template-rows:auto auto!important;grid-auto-rows:auto!important;align-items:stretch!important;
++}
++/* карточки растут по содержимому; в одном ряду выровнены по высоте */
++html body #page-overview.page.active.page.active.page.active>.card.operational-foci-card,
++html body #page-overview.page.active.page.active.page.active>.card.current-tasks-card,
++html body #page-overview.page.active.page.active.page.active>.card.dashboard-shopping-summary,
++html body #page-overview.page.active.page.active.page.active>.card.overview-week-card{
++  height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;
++  display:flex!important;flex-direction:column!important;padding:16px!important;gap:0!important;
++}
++html body #page-overview.page.active.page.active.page.active>.dashboard-summary-grid{grid-template-rows:auto!important;height:auto!important}
++html body #page-overview.page.active.page.active.page.active>.dashboard-summary-grid>.card{height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;padding:16px!important}
++/* шапка карточки: flex вместо сетки с фиксированными строками */
++html body #page-overview.page.active.page.active.page.active .card-title{
++  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:flex-start!important;justify-content:space-between!important;
++  gap:8px!important;height:auto!important;min-height:0!important;margin:0 0 12px!important;padding:0!important;grid-template-rows:none!important;
++}
++html body #page-overview.page.active.page.active.page.active .card-title>div:first-child,
++html body #page-overview.page.active.page.active.page.active .card-title>.shopping-list-title-copy{
++  display:block!important;flex:1 1 auto!important;min-width:0!important;margin:0!important;padding:0!important;
++}
++html body #page-overview.page.active.page.active.page.active .card-title .eyebrow{display:block!important;margin:0 0 4px!important;padding:0!important;grid-area:auto!important}
++html body #page-overview.page.active.page.active.page.active .card-title h3{
++  display:block!important;margin:0!important;padding:0!important;line-height:1.2!important;grid-area:auto!important;
++  white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;overflow:hidden!important;text-overflow:ellipsis!important;
++}
++html body #page-overview.page.active.page.active.page.active .card-title .small.muted,
++html body #page-overview.page.active.page.active.page.active .card-title #shoppingListSummary{display:block!important;margin:2px 0 0!important;font-size:11px!important;line-height:1.3!important;opacity:.55!important}
++html body #page-overview.page.active.page.active.page.active .card-title>.section-add-btn,
++html body #page-overview.page.active.page.active.page.active .card-title>.btn,
++html body #page-overview.page.active.page.active.page.active .card-title>[class$="heading-actions"]{flex:0 0 auto!important;grid-area:auto!important;align-self:flex-start!important}
++html body #page-overview.page.active.page.active.page.active .card-title>.btn{width:auto!important;max-width:none!important}
++/* прокручиваемые списки: целое число строк, прилипание к строке, мягкое затухание снизу */
++html body #page-overview.page.active.page.active.page.active #focusDayTaskList,
++html body #page-overview.page.active.page.active.page.active #operationalFociList,
++html body #page-overview.page.active.page.active.page.active #shoppingListItems,
++html body #page-overview.page.active.page.active.page.active #overviewWeekList{
++  flex:0 0 auto!important;height:auto!important;max-height:var(--pb-list-max)!important;min-height:0!important;margin:0!important;padding:0!important;
++  overflow-y:auto!important;overflow-x:hidden!important;scroll-snap-type:y proximity;scrollbar-width:thin;scrollbar-color:#e3cfc7 transparent;
++}
++html body #page-overview.page.active.page.active.page.active #focusDayTaskList>*,
++html body #page-overview.page.active.page.active.page.active #operationalFociList .focus-day-manual-list>*,
++html body #page-overview.page.active.page.active.page.active #shoppingListItems>*,
++html body #page-overview.page.active.page.active.page.active #overviewWeekList>*{scroll-snap-align:start;flex:0 0 auto!important}
++html body #page-overview.page.active.page.active.page.active #operationalFociList .focus-day-manual-list{display:flex!important;flex-direction:column!important;gap:var(--pb-list-gap)!important}
++html body #page-overview.page.active.page.active.page.active .overview-week-empty,
++html body #page-overview.page.active.page.active.page.active .shopping-list-empty,
++html body #page-overview.page.active.page.active.page.active .smart-focus-empty{
++  display:flex!important;flex-direction:column!important;justify-content:center!important;min-height:var(--pb-row-h)!important;padding:10px 12px!important;
++  border:1px dashed var(--pb-row-border)!important;border-radius:var(--pb-row-radius)!important;background:transparent!important;font-size:13px!important;line-height:1.35!important;opacity:.8;
++}
++/* подвалы карточек: компактные и прижаты вниз */
++html body #page-overview.page.active.page.active.page.active .shopping-list-note{margin:auto 0 0!important;padding-top:10px!important;font-size:11px!important;line-height:1.35!important;opacity:.6!important;white-space:normal!important}
++html body #page-overview.page.active.page.active.page.active .focus-day-all-tasks-open{margin:auto 0 0!important;padding:10px 0 0!important}
++html body #page-overview.page.active.page.active.page.active .operational-focus-caption{margin:0 0 8px!important;font-size:11px!important;line-height:1.3!important}
++/* нижний ряд: списки на четыре строки */
++html body #page-overview.page.active.page.active.page.active #dashboardActivityList,
++html body #page-overview.page.active.page.active.page.active #dashboardTodayEvents{max-height:calc(var(--pb-row-h)*4 + var(--pb-list-gap)*3)!important;height:auto!important;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:thin;scrollbar-color:#e3cfc7 transparent}
++html body #page-overview.page.active.page.active.page.active .dashboard-today-events-list>.dashboard-today-empty{min-height:var(--pb-row-h)!important;border:1px dashed var(--pb-row-border)!important;border-radius:var(--pb-row-radius)!important;padding:10px 12px!important;font-size:13px!important;display:flex!important;align-items:center!important;justify-content:center!important}
++@media (max-width:760px){
++  html body #page-overview.page.active.page.active.page.active{--pb-list-rows:8}
++  html body #page-overview.page.active.page.active.page.active #focusDayTaskList,
++  html body #page-overview.page.active.page.active.page.active #operationalFociList,
++  html body #page-overview.page.active.page.active.page.active #shoppingListItems,
++  html body #page-overview.page.active.page.active.page.active #overviewWeekList,
++  html body #page-overview.page.active.page.active.page.active #dashboardActivityList,
++  html body #page-overview.page.active.page.active.page.active #dashboardTodayEvents{max-height:none!important;overflow:visible!important}
++  html body #page-overview.page.active.page.active.page.active>.card.operational-foci-card,
++  html body #page-overview.page.active.page.active.page.active>.card.current-tasks-card,
++  html body #page-overview.page.active.page.active.page.active>.card.dashboard-shopping-summary,
++  html body #page-overview.page.active.page.active.page.active>.card.overview-week-card{height:auto!important}
++}
++
++
++/* ==========================================================================
++   v3: одинаковая высота четырёх верхних карточек (как на эталонном скриншоте)
++   Фокус дня · Список покупок · Глобальные цели · Текущие задачи.
++   Содержимое списка прокручивается внутри карточки, подвалы не обрезаются.
++   ========================================================================== */
++html body #page-overview.page.active.page.active.page.active{--pb-top-h:374px}
++@media (min-width:1181px){
++  html body #page-overview.page.active.page.active.page.active>.card.operational-foci-card,
++  html body #page-overview.page.active.page.active.page.active>.card.dashboard-shopping-summary,
++  html body #page-overview.page.active.page.active.page.active>.card.overview-week-card,
++  html body #page-overview.page.active.page.active.page.active>.card.current-tasks-card{
++    height:var(--pb-top-h)!important;min-height:var(--pb-top-h)!important;max-height:var(--pb-top-h)!important;overflow:hidden!important;
++  }
++  html body #page-overview.page.active.page.active.page.active #focusDayTaskList,
++  html body #page-overview.page.active.page.active.page.active #operationalFociList,
++  html body #page-overview.page.active.page.active.page.active #shoppingListItems,
++  html body #page-overview.page.active.page.active.page.active #overviewWeekList{
++    flex:1 1 auto!important;min-height:0!important;max-height:none!important;
++  }
++  html body #page-overview.page.active.page.active.page.active .shopping-list-note,
++  html body #page-overview.page.active.page.active.page.active .focus-day-all-tasks-open,
++  html body #page-overview.page.active.page.active.page.active .tiny{flex:0 0 auto!important}
++}
++
++/* ---- облачная синхронизация (cloud-sync.js) ---- */
++.pb-sync-fab{position:fixed;left:12px;bottom:12px;z-index:60;width:36px;height:36px;border-radius:10px;border:1px solid #ead7d0;background:rgba(255,253,251,.95);display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;padding:0;color:inherit}
++.pb-sync-fab[data-state="ok"]::after,.pb-sync-fab[data-state="busy"]::after,.pb-sync-fab[data-state="err"]::after,.pb-sync-fab[data-state="conflict"]::after{content:"";position:absolute;right:4px;top:4px;width:8px;height:8px;border-radius:50%;background:#8fb08f}
++.pb-sync-fab[data-state="busy"]::after{background:#e0b861}
++.pb-sync-fab[data-state="err"]::after,.pb-sync-fab[data-state="conflict"]::after{background:#d0705f}
++.pb-sync-dlg{border:1px solid #ead7d0;border-radius:16px;padding:0;width:min(520px,94vw);background:#fffdfb;color:inherit;font:14px/1.45 inherit}
++.pb-sync-dlg::backdrop{background:rgba(70,35,30,.35)}
++.pb-sync-dlg .in{padding:18px 18px 16px;display:flex;flex-direction:column;gap:10px}
++.pb-sync-dlg h3{margin:0;font-size:22px}
++.pb-sync-dlg p,.pb-sync-dlg li{margin:0;font-size:13px}
++.pb-sync-dlg ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px}
++.pb-sync-dlg label{display:flex;flex-direction:column;gap:3px;font-size:12px;opacity:.85}
++.pb-sync-dlg input{height:36px;border:1px solid #ead7d0;border-radius:8px;padding:0 10px;background:#fff;font:inherit}
++.pb-sync-dlg .warn{padding:8px 10px;border:1px solid #e9b5a9;background:#fff7f4;border-radius:8px;font-size:12px}
++.pb-sync-dlg .row2{display:flex;gap:8px;flex-wrap:wrap}
++.pb-sync-dlg button.b{height:34px;padding:0 12px;border:1px solid #ead7d0;border-radius:8px;background:#fff;cursor:pointer;font:inherit;font-size:13px}
++.pb-sync-dlg button.b.main{background:#b98474;border-color:#b98474;color:#fff}
++.pb-sync-dlg .status{font-size:12px;min-height:18px}
++@media (min-width:1181px){
++  html body #page-overview.page.active.page.active.page.active>#smartFocusBlock.card.operational-foci-card,
++  html body #page-overview.page.active.page.active.page.active>section#smartFocusBlock{
++    height:var(--pb-top-h)!important;min-height:var(--pb-top-h)!important;max-height:var(--pb-top-h)!important;overflow:hidden!important;
++  }
++}
++@media (min-width:1181px){
++  html body #page-overview.page.active.page.active.page.active>.card>*{flex-shrink:0!important}
++  html body #page-overview.page.active.page.active.page.active>.card>.card-title,
++  html body #page-overview.page.active.page.active.page.active>.card>.head{flex:0 0 auto!important;min-height:max-content!important}
++}
+--- a/README.md
++++ b/README.md
+@@ -22,7 +22,7 @@
+ 
+ ## Хранение данных
+ 
+-Пользовательские записи сохраняются в локальном хранилище браузера (localStorage) на том устройстве и в том браузере, где открыт сайт. Автоматической облачной синхронизации между устройствами нет. Данные в localStorage не шифруются приложением: любой, кто получит доступ к профилю браузера или устройству, потенциально сможет их прочитать.
++Пользовательские записи сохраняются в локальном хранилище браузера (localStorage) на том устройстве и в том браузере, где открыт сайт. По умолчанию данные не покидают устройство. Необязательная синхронизация между устройствами включается кнопкой ☁ (файл cloud-sync.js): данные копируются в файл ПРИВАТНОГО репозитория GitHub через токен, хранящийся только на устройстве. Данные в localStorage не шифруются приложением: любой, кто получит доступ к профилю браузера или устройству, потенциально сможет их прочитать.
+ 
+ Регулярно используйте «Экспорт данных» и храните резервную копию в безопасном месте. Перед импортом резервной копии убедитесь, что выбрали правильный файл. CSV-экспорт финансовых операций предназначен для просмотра и анализа.
+ 
+@@ -46,5 +46,6 @@
+ ## Текущие ограничения
+ 
+ - Google Calendar не подключён; события сохраняются локально.
+-- Сохранение на устройстве не является облачной синхронизацией.
++- Без включённой синхронизации (кнопка ☁) сохранение на устройстве не является облачным.
++- Не используйте публичный репозиторий для данных: их увидят все. Синхронизация не очищает и не перезаписывает ключ `milana_life_space_v2` без вашего выбора и делает резервную копию перед заменой.
+ - Резервные копии следует создавать самостоятельно.
+--- a/cloud-sync.js
++++ b/cloud-sync.js
+@@ -0,0 +1,320 @@
++/*
++ * PlansBoard · облачная синхронизация через GitHub (Contents API).
++ *
++ * Зачем: localStorage есть только в том браузере и на том устройстве, где вы работали,
++ * поэтому на телефоне данных нет. Этот модуль хранит копию данных в файле репозитория
++ * и подтягивает её на других устройствах.
++ *
++ * Правила безопасности данных:
++ *  - ключ milana_life_space_v2 никогда не очищается и не удаляется;
++ *  - локальные данные заменяются данными из облака только если (а) на устройстве их ещё не было,
++ *    (б) с последней синхронизации вы на этом устройстве ничего не меняли или (в) вы сами нажали
++ *    «Взять из облака». Перед заменой делается резервная копия в localStorage;
++ *  - при расхождении данных ничего не перезаписывается автоматически: показывается выбор;
++ *  - пока первая проверка облака не завершилась успешно, отправка в облако не выполняется
++ *    (пустое устройство не затрёт облако);
++ *  - токен хранится только в localStorage этого устройства (ключ plansboard_sync_v1).
++ *
++ * Модуль подключается ДО app.js и не меняет логику приложения: он только следит за записью ключа.
++ */
++(function () {
++  'use strict';
++  var KEY = 'milana_life_space_v2';
++  var RECOVERY_KEY = 'milana_life_space_recovery_v1';
++  var FINANCE_KEY = 'milana_life_space_finance_v1';
++  var CFG_KEY = 'plansboard_sync_v1';
++  var BACKUP_PREFIX = 'milana_life_space_v2_backup_';
++  var DEFAULTS = { repo: '', branch: 'main', path: 'milana_life_space_v2.json', token: '', enabled: false, sha: '', hash: '' };
++
++  var origSet = Storage.prototype.setItem;
++  var internal = false;
++  var adopting = false; // идёт замена данных из облака: финальное сохранение приложения не должно их затереть
++  var ready = false;
++  var conflict = null;
++  var busy = false;
++  var pushTimer = null;
++  var lastReconcile = 0;
++  var state = 'off';
++  var statusText = '';
++
++  /* ---------- служебное ---------- */
++  function cfgLoad() {
++    try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(CFG_KEY) || '{}')); } catch (e) { return Object.assign({}, DEFAULTS); }
++  }
++  function cfgSave(c) { origSet.call(localStorage, CFG_KEY, JSON.stringify(c)); }
++  function readLocal() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
++  function b64enc(s) { return btoa(unescape(encodeURIComponent(s))); }
++  function b64dec(s) { return decodeURIComponent(escape(atob(String(s).replace(/\s/g, '')))); }
++  function stable(v) {
++    if (Array.isArray(v)) return '[' + v.map(stable).join(',') + ']';
++    if (v && typeof v === 'object') return '{' + Object.keys(v).sort().map(function (k) { return JSON.stringify(k) + ':' + stable(v[k]); }).join(',') + '}';
++    return JSON.stringify(v);
++  }
++  /* хэш «содержимого»: без служебных полей, которые меняются при каждом сохранении или зависят от устройства */
++  function chash(text) {
++    var s;
++    try { var o = JSON.parse(text); delete o._savedAt; delete o.uiSettings; s = stable(o); } catch (e) { s = String(text); }
++    var h = 5381;
++    for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
++    return (h >>> 0).toString(16) + ':' + s.length;
++  }
++  function summary(text) {
++    try {
++      var o = JSON.parse(text), n = 0;
++      Object.keys(o).forEach(function (k) { if (Array.isArray(o[k])) n += o[k].length; });
++      var t = o._savedAt ? new Date(Number(o._savedAt)).toLocaleString('ru-RU') : 'неизвестно';
++      return 'обновлено: ' + t + ' · записей: ' + n;
++    } catch (e) { return 'не удалось прочитать'; }
++  }
++  function setState(s, text) {
++    state = s; statusText = text || '';
++    var fab = document.querySelector('.pb-sync-fab');
++    if (fab) { fab.dataset.state = s; fab.title = 'Синхронизация: ' + (statusText || s); }
++    var st = document.getElementById('pbSyncStatus');
++    if (st) st.textContent = statusText;
++  }
++
++  /* ---------- GitHub API ---------- */
++  function apiUrl(cfg, suffix) {
++    var p = cfg.path.split('/').map(encodeURIComponent).join('/');
++    return 'https://api.github.com/repos/' + cfg.repo + '/contents/' + p + (suffix || '');
++  }
++  function api(cfg, method, url, body) {
++    return fetch(url, {
++      method: method, cache: 'no-store',
++      headers: Object.assign({ 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + cfg.token, 'X-GitHub-Api-Version': '2022-11-28' },
++        body ? { 'Content-Type': 'application/json' } : {}),
++      body: body ? JSON.stringify(body) : undefined
++    });
++  }
++  function errMsg(r) {
++    return r.json().then(function (j) { return j && j.message ? j.message : ''; }, function () { return ''; }).then(function (m) {
++      var hint = r.status === 401 ? ' Токен неверный или просрочен.' : r.status === 403 ? ' Нет прав у токена или превышен лимит запросов.' : r.status === 404 ? ' Репозиторий не найден или у токена нет к нему доступа.' : '';
++      return 'GitHub ' + r.status + (m ? ': ' + m : '') + '.' + hint;
++    });
++  }
++  /* -> {exists:false} | {exists:true,text,sha} */
++  function pull(cfg) {
++    return api(cfg, 'GET', apiUrl(cfg, '?ref=' + encodeURIComponent(cfg.branch))).then(function (r) {
++      if (r.status === 404) {
++        // файла нет — но убедимся, что репозиторий доступен
++        return api(cfg, 'GET', 'https://api.github.com/repos/' + cfg.repo).then(function (rr) {
++          if (!rr.ok) return errMsg(rr).then(function (m) { throw new Error(m); });
++          return { exists: false };
++        });
++      }
++      if (!r.ok) return errMsg(r).then(function (m) { throw new Error(m); });
++      return r.json().then(function (j) {
++        if (j.content) return { exists: true, text: b64dec(j.content), sha: j.sha };
++        return api(cfg, 'GET', 'https://api.github.com/repos/' + cfg.repo + '/git/blobs/' + j.sha).then(function (br) {
++          if (!br.ok) return errMsg(br).then(function (m) { throw new Error(m); });
++          return br.json().then(function (b) { return { exists: true, text: b64dec(b.content), sha: j.sha }; });
++        });
++      });
++    });
++  }
++  /* -> новый sha; 'STALE' если файл в облаке успел измениться */
++  function push(cfg, text, sha) {
++    var body = { message: 'PlansBoard: синхронизация ' + new Date().toISOString(), content: b64enc(text), branch: cfg.branch };
++    if (sha) body.sha = sha;
++    return api(cfg, 'PUT', apiUrl(cfg), body).then(function (r) {
++      if (r.status === 409 || r.status === 422) return 'STALE';
++      if (!r.ok) return errMsg(r).then(function (m) { throw new Error(m); });
++      return r.json().then(function (j) { return j.content && j.content.sha; });
++    });
++  }
++
++  /* ---------- применение данных из облака ---------- */
++  function backupLocal() {
++    var snap = { at: Date.now() };
++    [KEY, RECOVERY_KEY, FINANCE_KEY].forEach(function (k) { snap[k] = localStorage.getItem(k); });
++    if (!snap[KEY]) return;
++    try {
++      origSet.call(localStorage, BACKUP_PREFIX + snap.at, JSON.stringify(snap));
++      var keys = [];
++      for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf(BACKUP_PREFIX) === 0) keys.push(k); }
++      keys.sort();
++      while (keys.length > 3) localStorage.removeItem(keys.shift()); // удаляем только старые копии этого модуля
++    } catch (e) { /* нет места — продолжаем: пользователь подтвердил замену */ }
++  }
++  function adopt(cfg, remote) {
++    backupLocal();
++    adopting = true;
++    internal = true;
++    try {
++      // приложение при загрузке берёт самую свежую из копий, поэтому обновляем все три согласованно
++      origSet.call(localStorage, KEY, remote.text);
++      origSet.call(localStorage, RECOVERY_KEY, remote.text);
++      try {
++        var o = JSON.parse(remote.text);
++        origSet.call(localStorage, FINANCE_KEY, JSON.stringify({ savedAt: o._savedAt || Date.now(), financeConfig: o.financeConfig || {}, transactions: o.transactions || [] }));
++      } catch (e) { /* формат без финансов — пропускаем */ }
++    } finally { internal = false; }
++    cfg.sha = remote.sha; cfg.hash = chash(remote.text); cfgSave(cfg);
++    setState('ok', 'Данные из облака загружены');
++    location.reload();
++  }
++
++  /* ---------- сверка ---------- */
++  function reconcile(reason) {
++    var cfg = cfgLoad();
++    if (!cfg.enabled || !cfg.token || !cfg.repo) { setState('off', 'Синхронизация не настроена'); return Promise.resolve(); }
++    if (busy) return Promise.resolve();
++    busy = true; lastReconcile = Date.now(); setState('busy', 'Синхронизация…');
++    return pull(cfg).then(function (remote) {
++      var local = readLocal();
++      if (!remote.exists) {
++        ready = true;
++        if (!local) { setState('ok', 'Облако пока пусто'); return; }
++        return push(cfg, local, '').then(function (sha) {
++          if (sha === 'STALE') { busy = false; return reconcile('retry'); }
++          cfg.sha = sha; cfg.hash = chash(local); cfgSave(cfg); setState('ok', 'Данные отправлены в облако');
++        });
++      }
++      if (!local) return adopt(cfg, remote);
++      var lh = chash(local), rh = chash(remote.text);
++      if (lh === rh) { cfg.sha = remote.sha; cfg.hash = lh; cfgSave(cfg); ready = true; conflict = null; setState('ok', 'Синхронизировано'); return; }
++      if (cfg.hash && lh === cfg.hash) return adopt(cfg, remote);            // облако новее, здесь без изменений
++      if (cfg.hash && rh === cfg.hash) {                                        // здесь новее, облако без изменений
++        ready = true;
++        return push(cfg, local, remote.sha).then(function (sha) {
++          if (sha === 'STALE') { busy = false; return reconcile('retry'); }
++          cfg.sha = sha; cfg.hash = lh; cfgSave(cfg); setState('ok', 'Изменения отправлены в облако');
++        });
++      }
++      ready = false; conflict = { local: local, remote: remote };            // изменено и здесь, и в облаке
++      setState('conflict', 'Данные на устройстве и в облаке отличаются — нужен выбор');
++      openDialog();
++    }).catch(function (e) {
++      setState('err', (e && e.message) || 'Нет связи с GitHub');
++    }).then(function () { busy = false; });
++  }
++  function schedulePush() {
++    clearTimeout(pushTimer);
++    pushTimer = setTimeout(autoPush, 2500);
++  }
++  function autoPush() {
++    var cfg = cfgLoad();
++    if (!cfg.enabled || !ready || conflict || busy) return;
++    var local = readLocal();
++    if (!local || chash(local) === cfg.hash) return;
++    busy = true; setState('busy', 'Отправка…');
++    push(cfg, local, cfg.sha).then(function (sha) {
++      if (sha === 'STALE') { busy = false; ready = false; return reconcile('stale'); }
++      cfg.sha = sha; cfg.hash = chash(local); cfgSave(cfg); setState('ok', 'Сохранено в облаке');
++    }).catch(function (e) { setState('err', (e && e.message) || 'Не удалось отправить'); }).then(function () { busy = false; });
++  }
++
++  /* следим за записью основного ключа (ничего не меняем и не блокируем) */
++  Storage.prototype.setItem = function (k, v) {
++    if (adopting && !internal && this === window.localStorage && (k === KEY || k === RECOVERY_KEY || k === FINANCE_KEY)) return; // пропускаем автосохранение старого состояния при перезагрузке
++    var res = origSet.apply(this, arguments);
++    if (!internal && k === KEY && this === window.localStorage) schedulePush();
++    return res;
++  };
++
++  /* ---------- окно настроек ---------- */
++  var dlg;
++  function el(tag, attrs, text) { var e = document.createElement(tag); if (attrs) Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); }); if (text) e.textContent = text; return e; }
++  function field(id, label, type, ph) { var l = el('label', null, label); var i = el('input', { id: id, type: type, placeholder: ph || '', autocomplete: 'off', spellcheck: 'false' }); l.appendChild(i); return l; }
++  function buildDialog() {
++    dlg = el('dialog', { 'class': 'pb-sync-dlg', id: 'pbSyncDlg' });
++    var inn = el('div', { 'class': 'in' });
++    inn.appendChild(el('h3', null, 'Синхронизация между устройствами'));
++    inn.appendChild(el('p', null, 'Данные хранятся в вашем браузере, поэтому на телефоне их нет. Подключите репозиторий GitHub, и данные будут копироваться в файл и подтягиваться на другие устройства.'));
++    inn.appendChild(el('div', { 'class': 'warn' }, 'Не храните личные данные в публичном репозитории: их увидят все. Создайте отдельный ПРИВАТНЫЙ репозиторий для данных (например, plansboard-data), а не используйте репозиторий сайта.'));
++    var ul = el('ul');
++    ['На github.com создайте приватный репозиторий (достаточно пустого с README).',
++      'Settings → Developer settings → Fine-grained tokens → создайте токен только для этого репозитория, право Contents: Read and write.',
++      'Введите ниже репозиторий и токен. На каждом устройстве токен вводится один раз.'].forEach(function (t) { ul.appendChild(el('li', null, t)); });
++    inn.appendChild(ul);
++    inn.appendChild(field('pbRepo', 'Репозиторий (владелец/название)', 'text', 'artifexform/plansboard-data'));
++    inn.appendChild(field('pbBranch', 'Ветка', 'text', 'main'));
++    inn.appendChild(field('pbPath', 'Файл с данными', 'text', 'milana_life_space_v2.json'));
++    inn.appendChild(field('pbToken', 'Токен доступа (хранится только на этом устройстве)', 'password', 'github_pat_…'));
++    var r1 = el('div', { 'class': 'row2' });
++    var bSave = el('button', { 'class': 'b main', type: 'button' }, 'Подключить и синхронизировать');
++    var bNow = el('button', { 'class': 'b', type: 'button' }, 'Синхронизировать сейчас');
++    var bOff = el('button', { 'class': 'b', type: 'button' }, 'Отключить на этом устройстве');
++    var bClose = el('button', { 'class': 'b', type: 'button' }, 'Закрыть');
++    [bSave, bNow, bOff, bClose].forEach(function (b) { r1.appendChild(b); });
++    inn.appendChild(r1);
++    inn.appendChild(el('div', { 'class': 'status', id: 'pbSyncStatus', role: 'status' }));
++    var cf = el('div', { id: 'pbConflict', 'class': 'warn', hidden: '' });
++    cf.appendChild(el('b', null, 'Данные отличаются'));
++    cf.appendChild(el('p', { id: 'pbConfLocal' }));
++    cf.appendChild(el('p', { id: 'pbConfRemote' }));
++    var r2 = el('div', { 'class': 'row2' });
++    var bCloud = el('button', { 'class': 'b main', type: 'button' }, 'Взять из облака');
++    var bLocal = el('button', { 'class': 'b', type: 'button' }, 'Оставить это устройство');
++    r2.appendChild(bCloud); r2.appendChild(bLocal);
++    cf.appendChild(r2);
++    cf.appendChild(el('p', null, 'Перед заменой данных на устройстве сохраняется резервная копия. «Оставить это устройство» перезапишет файл в облаке.'));
++    inn.appendChild(cf);
++    dlg.appendChild(inn); document.body.appendChild(dlg);
++
++    bClose.onclick = function () { dlg.close(); };
++    bSave.onclick = function () {
++      var c = cfgLoad();
++      c.repo = document.getElementById('pbRepo').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '').replace(/\/+$/, '');
++      c.branch = document.getElementById('pbBranch').value.trim() || 'main';
++      c.path = document.getElementById('pbPath').value.trim().replace(/^\/+/, '') || DEFAULTS.path;
++      var t = document.getElementById('pbToken').value.trim(); if (t) c.token = t;
++      if (!/^[\w.-]+\/[\w.-]+$/.test(c.repo)) { setState('err', 'Укажите репозиторий в формате владелец/название'); return; }
++      if (!c.token) { setState('err', 'Введите токен доступа'); return; }
++      if (c.repo !== cfgLoad().repo || c.path !== cfgLoad().path || c.branch !== cfgLoad().branch) { c.sha = ''; c.hash = ''; }
++      c.enabled = true; cfgSave(c); ready = false; conflict = null; reconcile('manual');
++    };
++    bNow.onclick = function () { ready = ready; reconcile('manual'); };
++    bOff.onclick = function () { var c = cfgLoad(); c.enabled = false; c.token = ''; cfgSave(c); ready = false; conflict = null; document.getElementById('pbToken').value = ''; setState('off', 'Отключено. Данные на устройстве не тронуты.'); };
++    bCloud.onclick = function () { if (conflict) adopt(cfgLoad(), conflict.remote); };
++    bLocal.onclick = function () {
++      if (!conflict) return; var c = cfgLoad(); busy = true; setState('busy', 'Отправка…');
++      push(c, conflict.local, conflict.remote.sha).then(function (sha) {
++        if (sha === 'STALE') { busy = false; conflict = null; return reconcile('retry'); }
++        c.sha = sha; c.hash = chash(conflict.local); cfgSave(c); conflict = null; ready = true; setState('ok', 'Облако обновлено данными этого устройства');
++        document.getElementById('pbConflict').hidden = true;
++      }).catch(function (e) { setState('err', e.message); }).then(function () { busy = false; });
++    };
++  }
++  function openDialog() {
++    if (!dlg) buildDialog();
++    var c = cfgLoad();
++    document.getElementById('pbRepo').value = c.repo || '';
++    document.getElementById('pbBranch').value = c.branch || 'main';
++    document.getElementById('pbPath').value = c.path || DEFAULTS.path;
++    document.getElementById('pbToken').value = '';
++    document.getElementById('pbToken').placeholder = c.token ? '•••• токен сохранён (оставьте пустым, чтобы не менять)' : 'github_pat_…';
++    var cf = document.getElementById('pbConflict');
++    cf.hidden = !conflict;
++    if (conflict) {
++      document.getElementById('pbConfLocal').textContent = 'Это устройство — ' + summary(conflict.local);
++      document.getElementById('pbConfRemote').textContent = 'Облако — ' + summary(conflict.remote.text);
++    }
++    document.getElementById('pbSyncStatus').textContent = statusText;
++    if (!dlg.open) dlg.showModal();
++  }
++  function mountFab() {
++    var b = el('button', { 'class': 'pb-sync-fab', type: 'button', 'aria-label': 'Синхронизация между устройствами', 'data-state': state }, '☁');
++    b.addEventListener('click', openDialog);
++    document.body.appendChild(b);
++  }
++
++  function start() {
++    mountFab();
++    var c = cfgLoad();
++    setState(c.enabled ? 'busy' : 'off', c.enabled ? 'Синхронизация…' : 'Синхронизация не настроена');
++    if (c.enabled) reconcile('start');
++    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && Date.now() - lastReconcile > 15000) reconcile('visible'); });
++    window.addEventListener('online', function () { reconcile('online'); });
++    setInterval(function () { if (document.visibilityState === 'visible' && Date.now() - lastReconcile > 60000) reconcile('timer'); }, 30000);
++    window.addEventListener('pagehide', function () {
++      var cfg = cfgLoad(), local = readLocal();
++      if (!cfg.enabled || !ready || conflict || !local || chash(local) === cfg.hash || local.length > 45000) return;
++      try { fetch(apiUrl(cfg), { method: 'PUT', keepalive: true, headers: { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + cfg.token, 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'PlansBoard: синхронизация', content: b64enc(local), branch: cfg.branch, sha: cfg.sha || undefined }) }); } catch (e) { /* не критично */ }
++    });
++  }
++  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
++
++  window.PlansBoardSync = { reconcile: reconcile, open: openDialog };
++})();
+--- a/app.js
++++ b/app.js
+@@ -1319,16 +1319,27 @@
+  openModal('quickTask',null,null,origin);
+  requestAnimationFrame(()=>document.getElementById('modalName')?.focus());
+ });}
+-if(!window.__focusPlusBound){window.__focusPlusBound=true;document.addEventListener('click',event=>{const button=event.target.closest('#operationalFocusAdd');if(!button)return;const details=document.getElementById('focusDayManualDetails');if(details)details.open=true;state.operationalDashboard ||= {foci:[]};if(!Array.isArray(state.operationalDashboard.foci))state.operationalDashboard.foci=[];state.operationalDashboard.foci.push('');state.operationalDashboard.fociIds ||= [];state.operationalDashboard.fociIds.push('of'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8));save();renderOperationalFoci();document.querySelector('#operationalFociList [data-operational-focus-sort="'+(state.operationalDashboard.foci.length-1)+'"] input')?.focus();});}
++// «Текущие задачи»: кнопка «＋» больше не записывает пустую строку в хранилище.
++// Черновая строка существует только в памяти; в состояние попадает лишь непустая задача.
++let currentTaskDraft=false;
++function commitCurrentTaskDraft(value){
++ const text=String(value||'').trim();currentTaskDraft=false;
++ if(text){
++  state.operationalDashboard ||= {foci:[]};
++  if(!Array.isArray(state.operationalDashboard.foci))state.operationalDashboard.foci=[];
++  if(!Array.isArray(state.operationalDashboard.fociIds))state.operationalDashboard.fociIds=[];
++  state.operationalDashboard.foci.push(text);
++  state.operationalDashboard.fociIds.push('of'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8));
++  save();
++ }
++ renderOperationalFoci();
++}
+ if(!window.__operationalFocusJumpBound){window.__operationalFocusJumpBound=true;document.addEventListener('click',event=>{
+- const button=event.target.closest('#operationalFocusJump');if(!button)return;
+- state.operationalDashboard ||= {foci:[]};
+- if(!Array.isArray(state.operationalDashboard.foci))state.operationalDashboard.foci=[];
+- state.operationalDashboard.foci.push('');state.operationalDashboard.fociIds ||= [];state.operationalDashboard.fociIds.push('of'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8));
+- const index=state.operationalDashboard.foci.length-1;
+- save();renderOperationalFoci();
++ const button=event.target.closest('#operationalFocusJump,#operationalFocusAdd');if(!button)return;
++ if(button.id==='operationalFocusAdd'){const details=document.getElementById('focusDayManualDetails');if(details)details.open=true}
++ currentTaskDraft=true;renderOperationalFoci();
+  const host=document.getElementById('operationalFociList');host?.scrollTo({top:host.scrollHeight,behavior:'smooth'});
+- requestAnimationFrame(()=>document.querySelector('#operationalFociList [data-operational-focus-sort="'+index+'"] input')?.focus({preventScroll:true}));
++ requestAnimationFrame(()=>host?.querySelector('[data-current-task-draft] input')?.focus({preventScroll:true}));
+ });}
+ function renderOperationalFoci(){
+  const host=document.getElementById('operationalFociList');if(!host)return;
+@@ -1339,10 +1350,24 @@
+  const focusIds=state.operationalDashboard.fociIds;
+  while(focusIds.length<foci.length)focusIds.push('of'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8));
+  if(focusIds.length>foci.length)focusIds.splice(foci.length);
+- host.innerHTML='<div class="focus-day-manual-list">'+foci.map((focus,index)=>'<div class="operational-focus-row row-item" data-operational-focus-sort="'+index+'" data-operational-focus-id="'+focusIds[index]+'"><input type="text" maxlength="160" value="'+esc(focus)+'" data-operational-focus-id="'+focusIds[index]+'" aria-label="Текущая задача '+(index+1)+'" placeholder="Добавить текущую задачу"><button type="button" data-operational-focus-remove-id="'+focusIds[index]+'" aria-label="Удалить задачу" title="Удалить">×</button></div>').join('')+'</div>';
+- const summary=document.getElementById('currentTasksCount');if(summary){const count=foci.filter(value=>String(value||'').trim()).length;summary.textContent=count+' '+(count===1?'задача':count<5?'задачи':'задач')}
+- initLifeDragSort(host.querySelector('.focus-day-manual-list'),'[data-operational-focus-sort]',row=>row.dataset.operationalFocusSort,order=>{const current=state.operationalDashboard.foci.slice(),ids=state.operationalDashboard.fociIds.slice();state.operationalDashboard.foci=order.map(index=>current[Number(index)]);state.operationalDashboard.fociIds=order.map(index=>ids[Number(index)]);save();renderOperationalFoci()});
+- host.querySelectorAll('[data-operational-focus-id]').forEach(input=>input.addEventListener('change',()=>{const id=input.dataset.operationalFocusId,index=state.operationalDashboard.fociIds.indexOf(id);if(index<0)return;state.operationalDashboard.foci[index]=input.value.trim();save();}));
++ // Пустые записи остаются в хранилище нетронутыми, но не отображаются.
++ const visibleIndexes=foci.map((value,index)=>String(value||'').trim()?index:-1).filter(index=>index>=0);
++ const draftRow=currentTaskDraft?'<div class="operational-focus-row row-item" data-current-task-draft><input type="text" maxlength="160" value="" aria-label="Новая текущая задача" placeholder="Новая задача"><button type="button" data-current-task-draft-cancel aria-label="Отменить" title="Отменить">×</button></div>':'';
++ host.innerHTML='<div class="focus-day-manual-list">'+visibleIndexes.map(index=>'<div class="operational-focus-row row-item" data-operational-focus-sort="'+index+'" data-operational-focus-id="'+focusIds[index]+'"><input type="text" maxlength="160" value="'+esc(foci[index])+'" data-operational-focus-id="'+focusIds[index]+'" aria-label="Текущая задача '+(index+1)+'"><button type="button" data-operational-focus-remove-id="'+focusIds[index]+'" aria-label="Удалить задачу" title="Удалить">×</button></div>').join('')+draftRow+'</div>';
++ const draft=host.querySelector('[data-current-task-draft]');
++ if(draft){
++  const input=draft.querySelector('input');let done=false;
++  const finish=value=>{if(done)return;done=true;commitCurrentTaskDraft(value)};
++  input.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();finish(input.value)}else if(event.key==='Escape'){event.preventDefault();finish('')}});
++  input.addEventListener('blur',()=>setTimeout(()=>finish(input.value),120));
++  draft.querySelector('[data-current-task-draft-cancel]').addEventListener('mousedown',event=>{event.preventDefault();finish('')});
++ }
++ initLifeDragSort(host.querySelector('.focus-day-manual-list'),'[data-operational-focus-sort]',row=>row.dataset.operationalFocusSort,order=>{
++  const current=state.operationalDashboard.foci.slice(),ids=state.operationalDashboard.fociIds.slice();
++  const shown=order.map(Number),hidden=current.map((_,index)=>index).filter(index=>!shown.includes(index));
++  const full=shown.concat(hidden);
++  state.operationalDashboard.foci=full.map(index=>current[index]);state.operationalDashboard.fociIds=full.map(index=>ids[index]);save();renderOperationalFoci()});
++ host.querySelectorAll('[data-operational-focus-sort] input[data-operational-focus-id]').forEach(input=>input.addEventListener('change',()=>{const id=input.dataset.operationalFocusId,index=state.operationalDashboard.fociIds.indexOf(id);if(index<0)return;state.operationalDashboard.foci[index]=input.value.trim();save();}));
+  host.querySelectorAll('[data-operational-focus-remove-id]').forEach(button=>button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const id=button.dataset.operationalFocusRemoveId,index=state.operationalDashboard.fociIds.indexOf(id);if(index<0)return;state.operationalDashboard.foci.splice(index,1);state.operationalDashboard.fociIds.splice(index,1);save();renderOperationalFoci();}));
+ }
+ function focusActionStore(row){
+@@ -1431,8 +1456,9 @@
+  // Focus Day is an operational view: exclude archived goals and completed/on-hold projects.
+  // Archived records remain stored and accessible in their own sections; this only filters the dashboard.
+  const allRows=collectTaskHubItems({includeArchived:false});
+- // A Global Goal belongs only to its own dashboard block. Do not duplicate it in Focus Day's task/quadrant lists.
+- const items=allRows.filter(row=>!row.task.done&&!(['branch','subtask'].includes(row.source)&&lifeNavQuadrantForRow(row)==='important-not-urgent')).map(row=>{
++ // A Global Goal (any source: quick task, goal step, subtask, project step) belongs only to its own dashboard block.
++  // It is never shown in Focus Day, even if it was once placed in manualFocusRefs. The task itself is not touched.
++ const items=allRows.filter(row=>!row.task.done&&lifeNavQuadrantForRow(row)!=='important-not-urgent').map(row=>{
+   const due=String(row.dueDate||'').slice(0,10),pinned=row.source==='project'?!!row.project?.nextStepPinned:!!row.task.isPinned;
+   const overdue=!!due&&due<todayDate,todayDue=due===todayDate,soon=!!due&&due>todayDate&&due<=horizonDate;
+   const urgent=row.priority==='urgent',important=row.priority==='important',isProject=row.source==='project';
+@@ -1456,7 +1482,9 @@
+  state.operationalDashboard.excludedUrgentRefs=Array.isArray(state.operationalDashboard.excludedUrgentRefs)?state.operationalDashboard.excludedUrgentRefs:[];
+  const manualFocusRefs=state.operationalDashboard.manualFocusRefs;
+  const excludedUrgentRefs=state.operationalDashboard.excludedUrgentRefs;
+- const focusRows=items.filter(row=>!excludedUrgentRefs.includes(row.taskRef)&&(['important-urgent','not-important-urgent'].includes(lifeNavQuadrantForRow(row))||manualFocusRefs.includes(row.taskRef)));
++ const explicitQuadrant=row=>row.source==='project'?row.project?.nextStepNavigatorQuadrant:row.task?.navigatorQuadrant;
++  // Автоматически (по приоритету/сроку) в фокус попадают только задачи с собственным приоритетом; подзадачи наследуют приоритет родителя и в фокус сами не переносятся.
++  const focusRows=items.filter(row=>!excludedUrgentRefs.includes(row.taskRef)&&(manualFocusRefs.includes(row.taskRef)||(['important-urgent','not-important-urgent'].includes(lifeNavQuadrantForRow(row))&&(row.source!=='subtask'||explicitQuadrant(row)))));
+  // Keep an explicit user-selected quadrant; assign the Focus Day default only when no valid quadrant is stored.
+  focusRows.forEach(row=>{const current=row.source==='project'?row.project?.nextStepNavigatorQuadrant:row.task?.navigatorQuadrant;if(!LIFE_NAV_QUADRANTS.some(q=>q[0]===current)){if(row.source==='project')row.project.nextStepNavigatorQuadrant='not-important-not-urgent';else row.task.navigatorQuadrant='not-important-not-urgent';}});
+  const setRowQuadrant=(ref,quadrant)=>{const item=collectTaskHubItems({includeArchived:true}).find(entry=>entry.taskRef===ref);if(!item)return;if(item.source==='project')item.project.nextStepNavigatorQuadrant=quadrant;else item.task.navigatorQuadrant=quadrant;};
+@@ -2018,18 +2046,14 @@
+   toast('Список покупок скопирован');
+  }catch(error){console.error('Не удалось скопировать список покупок:',error);toast('Не удалось скопировать список')}
+ });
+-document.getElementById('shoppingListForm')?.addEventListener('click',event=>{
+- const form=event.currentTarget;
+- if(!form.classList.contains('is-editing')){
+-  event.preventDefault();
+-  form.classList.remove('is-collapsed');
+-  form.classList.add('is-editing');
+-  const name=form.querySelector('#shoppingListName');
+-  const price=form.querySelector('#shoppingListPrice');
+-  if(name)name.disabled=false;
+-  if(price)price.disabled=false;
+-  name?.focus();
+- }
++document.getElementById('shoppingListAddToggle')?.addEventListener('click',()=>{
++ const form=document.getElementById('shoppingListForm');if(!form)return;
++ const name=form.querySelector('#shoppingListName'),price=form.querySelector('#shoppingListPrice');
++ const open=form.classList.contains('is-collapsed');
++ form.classList.toggle('is-collapsed',!open);form.classList.toggle('is-editing',open);
++ if(name)name.disabled=!open;if(price)price.disabled=!open;
++ document.getElementById('shoppingListAddToggle').setAttribute('aria-expanded',open?'true':'false');
++ if(open)name?.focus();
+ });
+ document.getElementById('shoppingListForm')?.addEventListener('submit',event=>{
+  event.preventDefault();
+@@ -2039,7 +2063,7 @@
+  state.shoppingList ||= [];
+  state.shoppingList.push({id:'buy-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name,price,category:inferShoppingCategory(name),createdAt:Date.now()});
+  if(!save())return;
+- event.currentTarget.reset();event.currentTarget.classList.remove('is-editing');event.currentTarget.classList.add('is-collapsed');const nameInput=event.currentTarget.querySelector('#shoppingListName');const priceInput=event.currentTarget.querySelector('#shoppingListPrice');if(nameInput)nameInput.disabled=true;if(priceInput)priceInput.disabled=true;renderShoppingList();
++ document.getElementById('shoppingListAddToggle')?.setAttribute('aria-expanded','false');event.currentTarget.reset();event.currentTarget.classList.remove('is-editing');event.currentTarget.classList.add('is-collapsed');const nameInput=event.currentTarget.querySelector('#shoppingListName');const priceInput=event.currentTarget.querySelector('#shoppingListPrice');if(nameInput)nameInput.disabled=true;if(priceInput)priceInput.disabled=true;renderShoppingList();
+ });
+ document.addEventListener('change',event=>{
+  const target=event.target;

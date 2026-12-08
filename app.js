@@ -4087,13 +4087,8 @@ document.getElementById('wishPlanAddForm').onsubmit=e=>{e.preventDefault();const
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('wishPlanModal').classList.contains('show'))closeWishPlan();if(e.key==='Escape'&&document.getElementById('eventDetailModal').classList.contains('show'))closeEventDetail()});
 document.getElementById('addWish').onclick=()=>{const v=document.getElementById('wishInput').value.trim();if(v){state.wishes.push(v);state.wishPlans||={};state.wishPlans[v]=wishStarterSteps(v).map(text=>({text,done:false}));document.getElementById('wishInput').value='';save();renderWishes();renderOverview()}};
 document.getElementById('saveJournal').onclick=()=>{const input=document.getElementById('journalInput'),textValue=input.value.trim();if(!textValue){toast('Добавь пару слов о своём состоянии');return}const entry={mood:document.getElementById('moodInput').value,energy:Number(document.getElementById('energyInput').value),text:textValue,date:new Date().toLocaleDateString('ru-RU'),createdAt:Date.now(),wheelScores:{...(state.wheelScores||{})}};state.journal.unshift(entry);if(!save()){state.journal=state.journal.filter(item=>item!==entry);return}input.value='';renderJournal();renderDailyContext();toast('Запись сохранена')};
-document.getElementById('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='milana-life-space-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+document.getElementById('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='milana-life-space-backup.json';a.click();URL.revokeObjectURL(u)};
 document.getElementById('importBtn').onclick=()=>document.getElementById('fileInput').click();
-const mobileTransferDialog=document.getElementById('mobileDataTransferDialog');
-document.getElementById('mobileDataTransferBtn')?.addEventListener('click',()=>mobileTransferDialog?.showModal());
-document.getElementById('mobileDataTransferClose')?.addEventListener('click',()=>mobileTransferDialog?.close());
-document.getElementById('mobileDataTransferExport')?.addEventListener('click',()=>{mobileTransferDialog?.close();document.getElementById('exportBtn')?.click()});
-document.getElementById('mobileDataTransferImport')?.addEventListener('click',()=>{mobileTransferDialog?.close();document.getElementById('importBtn')?.click()});
 document.getElementById('fileInput').onchange=async e=>{
  const file=e.target.files?.[0];if(!file)return;
  try{
@@ -4111,50 +4106,7 @@ document.getElementById('fileInput').onchange=async e=>{
   }
   const imported=normalizeState(parsed);
   if(!imported){toast('Файл не похож на резервную копию LIFE SPACE');return}
-  if(confirm('БЕЗОПАСНОЕ ОБЪЕДИНЕНИЕ: добавить покупки и текущие задачи из файла к спискам на этом устройстве? Остальные данные телефона останутся без изменений. Нажми OK для объединения.')){
-   const previous=structuredClone(state);
-   const currentShopping=Array.isArray(state.shoppingList)?state.shoppingList:[];
-   const incomingShopping=Array.isArray(imported.shoppingList)?imported.shoppingList:[];
-   // Cross-device merge: keep the phone's tasks and append only distinct incoming tasks.
-   const currentTasks=Array.isArray(state.quickTasks)?state.quickTasks:[];
-   const incomingTasks=Array.isArray(imported.quickTasks)?imported.quickTasks:[];
-   const taskKey=task=>String(task?.title||task?.text||'').trim().normalize('NFKC').toLocaleLowerCase('ru-RU');
-   const mergedTasks=[...currentTasks],seenTaskKeys=new Set(currentTasks.map(taskKey).filter(Boolean));
-   const seenTaskIds=new Set(currentTasks.map(task=>String(task?.id??'')).filter(Boolean));
-   incomingTasks.forEach((task,index)=>{
-    const key=taskKey(task);
-    if(!key||seenTaskKeys.has(key))return;
-    const copy=structuredClone(task);
-    let id=String(copy?.id??'').trim();
-    if(!id||seenTaskIds.has(id)){
-     const base='transfer-'+Date.now().toString(36)+'-'+index;
-     id=base;let suffix=1;while(seenTaskIds.has(id))id=base+'-'+suffix++;
-     copy.id=id;
-    }
-    seenTaskIds.add(id);seenTaskKeys.add(key);mergedTasks.push(copy);
-   });
-   const shoppingKey=item=>String(item?.name||'').trim().toLocaleLowerCase('ru-RU')+'|'+(item?.price==null?'':String(Number(item.price)));
-   const seenShopping=new Set(currentShopping.map(shoppingKey));
-   const mergedShopping=[...currentShopping];
-   incomingShopping.forEach(item=>{const key=shoppingKey(item);if(!key.startsWith('|')&&!seenShopping.has(key)){seenShopping.add(key);mergedShopping.push(item)}});
-   const currentDashboard=state.operationalDashboard&&typeof state.operationalDashboard==='object'?state.operationalDashboard:{};
-   const incomingDashboard=imported.operationalDashboard&&typeof imported.operationalDashboard==='object'?imported.operationalDashboard:{};
-   const currentFoci=Array.isArray(currentDashboard.foci)?currentDashboard.foci:[];
-   const incomingFoci=Array.isArray(incomingDashboard.foci)?incomingDashboard.foci:[];
-   const mergedFoci=[...currentFoci],seenFoci=new Set(currentFoci.map(value=>String(value||'').trim().toLocaleLowerCase('ru-RU')).filter(Boolean));
-   incomingFoci.forEach(value=>{const clean=String(value||'').trim(),key=clean.toLocaleLowerCase('ru-RU');if(clean&&!seenFoci.has(key)){seenFoci.add(key);mergedFoci.push(value)}});
-   const mergedIds=Array.isArray(currentDashboard.fociIds)?[...currentDashboard.fociIds]:[];
-   while(mergedIds.length<currentFoci.length)mergedIds.push('transfer-current-'+mergedIds.length);
-   while(mergedIds.length<mergedFoci.length)mergedIds.push('transfer-import-'+Date.now().toString(36)+'-'+mergedIds.length);
-   state.shoppingList=mergedShopping;
-   state.quickTasks=mergedTasks;
-   state.operationalDashboard={...currentDashboard,foci:mergedFoci,fociIds:mergedIds};
-   if(!save()){state=previous;renderAll();toast('Не удалось сохранить объединённые списки');return}
-   renderAll();renderAboutFields();
-   toast('Покупки и текущие задачи объединены. Остальные данные телефона сохранены.');
-   return;
-  }
-  if(!confirm('ПОЛНАЯ ЗАМЕНА: заменить все данные LIFE SPACE на содержимое файла? Это затронет все разделы на этом устройстве. Продолжить?'))return;
+  if(!confirm('Полный импорт заменит текущие записи LIFE SPACE. Перед продолжением убедись, что у тебя есть свежая резервная копия. Продолжить?'))return;
   const previous=state;
   state=imported;
   populateFinanceYearOptions(state.uiSettings?.financeYear||String(new Date().getFullYear()));

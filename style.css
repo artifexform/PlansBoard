@@ -6898,19 +6898,56 @@ html body #page-overview.page.active.page.active.page.active .dashboard-today-ev
 }
 
 
-/* Safe cross-device backup transfer. localStorage is device-local; transfer uses an explicit JSON backup. */
-.mobile-data-transfer-launch{
- position:fixed;right:16px;bottom:20px;z-index:90;width:46px;height:46px;
- display:grid;place-items:center;border:1px solid var(--line,#e5d8d1);border-radius:50%;
- background:#fffdfa;color:var(--color-heading,#4A2C2A);font-size:25px;line-height:1;
- box-shadow:0 3px 14px #4a2c2a22;cursor:pointer
+/* ==========================================================================
+   v3: одинаковая высота четырёх верхних карточек (как на эталонном скриншоте)
+   Фокус дня · Список покупок · Глобальные цели · Текущие задачи.
+   Содержимое списка прокручивается внутри карточки, подвалы не обрезаются.
+   ========================================================================== */
+html body #page-overview.page.active.page.active.page.active{--pb-top-h:374px}
+@media (min-width:1181px){
+  html body #page-overview.page.active.page.active.page.active>.card.operational-foci-card,
+  html body #page-overview.page.active.page.active.page.active>.card.dashboard-shopping-summary,
+  html body #page-overview.page.active.page.active.page.active>.card.overview-week-card,
+  html body #page-overview.page.active.page.active.page.active>.card.current-tasks-card{
+    height:var(--pb-top-h)!important;min-height:var(--pb-top-h)!important;max-height:var(--pb-top-h)!important;overflow:hidden!important;
+  }
+  html body #page-overview.page.active.page.active.page.active #focusDayTaskList,
+  html body #page-overview.page.active.page.active.page.active #operationalFociList,
+  html body #page-overview.page.active.page.active.page.active #shoppingListItems,
+  html body #page-overview.page.active.page.active.page.active #overviewWeekList{
+    flex:1 1 auto!important;min-height:0!important;max-height:none!important;
+  }
+  html body #page-overview.page.active.page.active.page.active .shopping-list-note,
+  html body #page-overview.page.active.page.active.page.active .focus-day-all-tasks-open,
+  html body #page-overview.page.active.page.active.page.active .tiny{flex:0 0 auto!important}
 }
-.mobile-data-transfer-dialog{max-width:min(440px,calc(100vw - 28px));width:100%;box-sizing:border-box}
-.mobile-data-transfer-dialog h2{font-size:clamp(21px,5vw,28px);line-height:1.12;margin:4px 0}
-.mobile-data-transfer-dialog p{line-height:1.45}
-.mobile-data-transfer-actions{display:grid;gap:9px;margin:16px 0}
-.mobile-data-transfer-actions .btn{min-height:44px;white-space:normal}
-@media(max-width:620px){
- .mobile-data-transfer-launch{right:12px;bottom:76px;width:44px;height:44px}
- .mobile-data-transfer-dialog{padding:18px}
+
+/* ---- облачная синхронизация (cloud-sync.js) ---- */
+.pb-sync-fab{position:fixed;left:12px;bottom:12px;z-index:60;width:36px;height:36px;border-radius:10px;border:1px solid #ead7d0;background:rgba(255,253,251,.95);display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;padding:0;color:inherit}
+.pb-sync-fab[data-state="ok"]::after,.pb-sync-fab[data-state="busy"]::after,.pb-sync-fab[data-state="err"]::after,.pb-sync-fab[data-state="conflict"]::after{content:"";position:absolute;right:4px;top:4px;width:8px;height:8px;border-radius:50%;background:#8fb08f}
+.pb-sync-fab[data-state="busy"]::after{background:#e0b861}
+.pb-sync-fab[data-state="err"]::after,.pb-sync-fab[data-state="conflict"]::after{background:#d0705f}
+.pb-sync-dlg{border:1px solid #ead7d0;border-radius:16px;padding:0;width:min(520px,94vw);background:#fffdfb;color:inherit;font:14px/1.45 inherit}
+.pb-sync-dlg::backdrop{background:rgba(70,35,30,.35)}
+.pb-sync-dlg .in{padding:18px 18px 16px;display:flex;flex-direction:column;gap:10px}
+.pb-sync-dlg h3{margin:0;font-size:22px}
+.pb-sync-dlg p,.pb-sync-dlg li{margin:0;font-size:13px}
+.pb-sync-dlg ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px}
+.pb-sync-dlg label{display:flex;flex-direction:column;gap:3px;font-size:12px;opacity:.85}
+.pb-sync-dlg input{height:36px;border:1px solid #ead7d0;border-radius:8px;padding:0 10px;background:#fff;font:inherit}
+.pb-sync-dlg .warn{padding:8px 10px;border:1px solid #e9b5a9;background:#fff7f4;border-radius:8px;font-size:12px}
+.pb-sync-dlg .row2{display:flex;gap:8px;flex-wrap:wrap}
+.pb-sync-dlg button.b{height:34px;padding:0 12px;border:1px solid #ead7d0;border-radius:8px;background:#fff;cursor:pointer;font:inherit;font-size:13px}
+.pb-sync-dlg button.b.main{background:#b98474;border-color:#b98474;color:#fff}
+.pb-sync-dlg .status{font-size:12px;min-height:18px}
+@media (min-width:1181px){
+  html body #page-overview.page.active.page.active.page.active>#smartFocusBlock.card.operational-foci-card,
+  html body #page-overview.page.active.page.active.page.active>section#smartFocusBlock{
+    height:var(--pb-top-h)!important;min-height:var(--pb-top-h)!important;max-height:var(--pb-top-h)!important;overflow:hidden!important;
+  }
+}
+@media (min-width:1181px){
+  html body #page-overview.page.active.page.active.page.active>.card>*{flex-shrink:0!important}
+  html body #page-overview.page.active.page.active.page.active>.card>.card-title,
+  html body #page-overview.page.active.page.active.page.active>.card>.head{flex:0 0 auto!important;min-height:max-content!important}
 }

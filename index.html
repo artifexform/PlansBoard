@@ -4,11 +4,11 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8f3ed">
 <title>MILANA · LIFE SPACE</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=pb-transfer-v1-20261208">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=pb-clean-v3-20261208">
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=pb-transfer-v1-20261208')
+    navigator.serviceWorker.register('./sw.js?v=pb-clean-v3-20261208')
       .then(registration => registration.update())
       .catch(() => {});
   });
@@ -584,13 +584,6 @@ if ('serviceWorker' in navigator) {
 </dialog>
 </main></div>
 <div class="modal-backdrop" id="modal"><form class="modal" id="modalForm"><h2 id="modalTitle">Добавить</h2><div class="field"><label>Название</label><input id="modalName" required maxlength="160"></div><div class="field"><label>Подробности</label><textarea id="modalDetail"></textarea></div><div class="field" id="modalSphereWrap" hidden><label for="modalSphere">Сфера жизни</label><select id="modalSphere"></select></div><div class="field" id="modalDateWrap"><label>Дата (если нужна)</label><input id="modalDate" type="date"></div><div class="modal-actions"><button type="button" class="btn" id="modalCancel">Отмена</button><button class="btn primary">Сохранить</button></div></form></div>
-<button type="button" class="mobile-data-transfer-launch" id="mobileDataTransferBtn" aria-label="Перенос данных" title="Перенос данных">⇄</button>
-<dialog class="header-quick-dialog mobile-data-transfer-dialog" id="mobileDataTransferDialog" aria-labelledby="mobileDataTransferTitle">
- <div class="header-dialog-top"><div><div class="eyebrow">РЕЗЕРВНАЯ КОПИЯ</div><h2 id="mobileDataTransferTitle">Перенос данных между устройствами</h2></div><button class="header-dialog-close" type="button" id="mobileDataTransferClose" aria-label="Закрыть">×</button></div>
- <p class="muted small">Экспортируй данные на устройстве, где они есть, затем перенеси файл на другое устройство. Объединение добавит покупки и текущие задачи, не заменяя остальные данные телефона.</p>
- <div class="mobile-data-transfer-actions"><button type="button" class="btn" id="mobileDataTransferExport">Экспортировать резервную копию</button><button type="button" class="btn primary" id="mobileDataTransferImport">Импортировать и объединить списки</button></div>
- <p class="muted small">Автоматической синхронизации между устройствами пока нет. Файл резервной копии содержит личные данные — не публикуй его.</p>
-</dialog>
 <input type="file" id="fileInput" accept="application/json" hidden><dialog class="event-detail-dialog" id="eventDetailModal" aria-labelledby="eventDetailTitle"><div class="modal event-detail-modal"><button type="button" class="wish-plan-close" id="closeEventDetail" aria-label="Закрыть">×</button><div class="eyebrow">СОБЫТИЕ</div><h2 id="eventDetailTitle"></h2><div class="event-detail-date" id="eventDetailDate"></div><div class="event-detail-description" id="eventDetailDescription"></div><div class="event-detail-relation" id="eventDetailRelation"></div><div class="event-detail-extra" id="eventDetailExtra"></div><div class="modal-actions"><button type="button" class="btn" id="eventDetailOpenTask" hidden>Открыть связанную задачу</button><button type="button" class="btn" id="eventDetailEdit">Изменить событие</button><button type="button" class="btn primary" id="closeEventDetailBottom">Закрыть</button></div></div></dialog>
 <div class="modal-backdrop wish-plan-backdrop" id="wishPlanModal" role="dialog" aria-modal="true" aria-labelledby="wishPlanTitle">
  <div class="modal wish-plan-modal">
@@ -606,5 +599,6 @@ if ('serviceWorker' in navigator) {
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="app.js?v=pb-transfer-v1-20261208" defer></script>
+<script src="cloud-sync.js?v=pb-clean-v3-20261208" defer></script>
+<script src="app.js?v=pb-clean-v3-20261208" defer></script>
 </body></html>

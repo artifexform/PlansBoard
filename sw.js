@@ -1,5 +1,5 @@
 const CACHE_NAME = 'life-os-v1203';
-const ASSETS = ['./', './index.html', './style.css?v=pb-transfer-v1-20261208', './app.js?v=pb-transfer-v1-20261208', './manifest.json'];
+const ASSETS = ['./', './index.html', './style.css?v=pb-clean-v3-20261208', './app.js?v=pb-clean-v3-20261208', './cloud-sync.js?v=pb-clean-v3-20261208', './manifest.json'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -33,7 +33,7 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  const isCoreAsset = url.pathname.endsWith('/app.js') || url.pathname.endsWith('/style.css') || url.pathname.endsWith('/manifest.json');
+  const isCoreAsset = url.pathname.endsWith('/app.js') || url.pathname.endsWith('/cloud-sync.js') || url.pathname.endsWith('/style.css') || url.pathname.endsWith('/manifest.json');
   if (isCoreAsset) {
     event.respondWith(
       fetch(request, { cache: 'no-cache' }).then(response => {
