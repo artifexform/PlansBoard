@@ -520,7 +520,7 @@ requestAnimationFrame(updateMobileHeaderCollapse);
 /* Save the current application state before the page is hidden or closed. */
 window.addEventListener('pagehide',()=>{try{save()}catch(error){console.error('LIFE SPACE final save failed',error)}persistView()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){try{save()}catch(error){console.error('LIFE SPACE background save failed',error)}persistView()}});
-let sectionModalPage=null,sectionModalPlaceholder=null,sectionModalPortals=[],sectionModalScrollY=0,sectionModalPageDisplay='',sectionModalPageVisibility='',sectionModalPageWasActive=false;
+let sectionModalPage=null,sectionModalPlaceholder=null,sectionModalPortals=[],sectionModalScrollY=0,sectionModalPageDisplay='',sectionModalPageVisibility='',sectionModalPageDisplayPriority='',sectionModalPageVisibilityPriority='',sectionModalPageWasActive=false;
 function portalFinanceHeaderControls(){
  const page=sectionModalPage;
  const actions=document.querySelector('.section-modal-header-actions');
@@ -572,8 +572,8 @@ function restoreSectionModalPage(){
   sectionModalPlaceholder.parentNode.insertBefore(sectionModalPage,sectionModalPlaceholder);
   sectionModalPlaceholder.remove();
  }
- if(sectionModalPage){sectionModalPage.style.display=sectionModalPageDisplay;sectionModalPage.style.visibility=sectionModalPageVisibility;if(!sectionModalPageWasActive)sectionModalPage.classList.remove('active')}
- sectionModalPage=null;sectionModalPlaceholder=null;sectionModalPageDisplay='';sectionModalPageVisibility='';sectionModalPageWasActive=false;
+ if(sectionModalPage){if(sectionModalPageDisplay)sectionModalPage.style.setProperty('display',sectionModalPageDisplay,sectionModalPageDisplayPriority);else sectionModalPage.style.removeProperty('display');if(sectionModalPageVisibility)sectionModalPage.style.setProperty('visibility',sectionModalPageVisibility,sectionModalPageVisibilityPriority);else sectionModalPage.style.removeProperty('visibility');if(!sectionModalPageWasActive)sectionModalPage.classList.remove('active')}
+ sectionModalPage=null;sectionModalPlaceholder=null;sectionModalPageDisplay='';sectionModalPageVisibility='';sectionModalPageDisplayPriority='';sectionModalPageVisibilityPriority='';sectionModalPageWasActive=false;
  if(content)content.replaceChildren();
 }
 function closeSectionModal(){
@@ -593,11 +593,11 @@ function openSectionModal(p,target){
  if(dialog.open)closeSectionModal();else restoreSectionModalPage();
  sectionModalScrollY=window.scrollY||document.documentElement.scrollTop||0;
  sectionModalPage=target;
- sectionModalPageDisplay=target.style.display;sectionModalPageVisibility=target.style.visibility;sectionModalPageWasActive=target.classList.contains('active');
+ sectionModalPageDisplay=target.style.getPropertyValue('display');sectionModalPageVisibility=target.style.getPropertyValue('visibility');sectionModalPageDisplayPriority=target.style.getPropertyPriority('display');sectionModalPageVisibilityPriority=target.style.getPropertyPriority('visibility');sectionModalPageWasActive=target.classList.contains('active');
  sectionModalPlaceholder=document.createComment('section modal placeholder');
  target.parentNode.insertBefore(sectionModalPlaceholder,target);
  target.classList.add('section-modal-page','active');
- target.style.display='block';target.style.visibility='visible';
+ target.style.setProperty('display','block','important');target.style.setProperty('visibility','visible','important');target.style.setProperty('opacity','1','important');
  content.appendChild(target);
  if(p==='finance')portalFinanceHeaderControls();
  portalSectionModalOverlays(content);
