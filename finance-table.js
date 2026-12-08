@@ -1,0 +1,308 @@
+/*
+ * PlansBoard · окно «Финансы»: таблица доходов и расходов по годам (2018–2026).
+ * Открывается по клику на блок «Финансы» или кнопку «Подробнее» на главной.
+ * Данные: finance-data.js (из xlsx) → localStorage['plansboard_finance_table_v1'] (редактируются здесь).
+ * Ключ основного состояния приложения (milana_life_space_v2) модуль не читает и не изменяет.
+ */
+(function () {
+  'use strict';
+  var LS = 'plansboard_finance_table_v1';
+  var UI = 'plansboard_finance_ui_v1';
+  var BK = 'plansboard_finance_table_backup_';
+  var MONTHS = ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'];
+  var MONTHS_FULL = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
+  var TYPES = { expense: 'Расходы', income: 'Доходы' };
+  var data = null, ui = { view: 'years', type: 'expense', year: 2026, unit: 'year' }, dlg = null;
+
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var uid = function () { return 'f' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3); };
+  var r2 = function (n) { return Math.round((Number(n) || 0) * 100) / 100; };
+  var fmt = function (n) {
+    n = Number(n) || 0;
+    return new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2, minimumFractionDigits: 0 }).format(Math.round(n * 100) / 100);
+  };
+  var money = function (n) { return fmt(n) + '\u00a0₽'; };
+
+  /* ---------- данные ---------- */
+  function fromSeed() {
+    var s = window.PB_FINANCE_SEED || { years: [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026], expense: [], income: [], notes: [] };
+    var cp = function (rows) { return rows.map(function (r) { return { id: uid(), cat: r.cat, src: (r.src || []).slice(), cells: JSON.parse(JSON.stringify(r.cells || {})) }; }); };
+    return { version: 1, seedVersion: s.version || 1, years: s.years.slice(), expense: cp(s.expense), income: cp(s.income), balance2026: s.balance2026 || null, notes: (s.notes || []).slice(), updated: Date.now() };
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(LS);
+      if (raw) { var d = JSON.parse(raw); if (d && Array.isArray(d.expense) && Array.isArray(d.income) && Array.isArray(d.years)) return d; }
+    } catch (e) { /* повреждённые данные не затираем молча: см. ниже */ }
+    return fromSeed();
+  }
+  function save() {
+    data.updated = Date.now();
+    try { localStorage.setItem(LS, JSON.stringify(data)); } catch (e) { toast('Не удалось сохранить таблицу'); }
+  }
+  function ensureData() { if (!data) { data = load(); if (!localStorage.getItem(LS)) save(); } }
+  function cellOf(row, y, create) {
+    var c = row.cells[y];
+    if (!c && create) c = row.cells[y] = { m: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], a: 0 };
+    return c || null;
+  }
+  function monthSum(c) { return c ? c.m.reduce(function (s, v) { return s + (Number(v) || 0); }, 0) : 0; }
+  function total(row, y) { var c = cellOf(row, y); return c ? r2(monthSum(c) + (Number(c.a) || 0)) : 0; }
+  function rowAll(row) { return data.years.reduce(function (s, y) { return s + total(row, y); }, 0); }
+  function colTotal(type, y) { return data[type].reduce(function (s, r) { return s + total(r, y); }, 0); }
+  function monthTotal(type, y, m) { return data[type].reduce(function (s, r) { var c = cellOf(r, y); return s + (c ? Number(c.m[m]) || 0 : 0); }, 0); }
+  function annualOnly(type, y) { return data[type].reduce(function (s, r) { var c = cellOf(r, y); return s + (c ? Number(c.a) || 0 : 0); }, 0); }
+  function parseNum(v) {
+    v = String(v == null ? '' : v).replace(/[\s\u00a0\u202f]/g, '').replace(',', '.').replace(/[₽рР]$/g, '');
+    if (v === '' || v === '-') return 0;
+    if (!/^-?\d+(\.\d+)?$/.test(v)) return NaN;
+    return r2(parseFloat(v));
+  }
+
+  /* ---------- интерфейс ---------- */
+  var toastT;
+  function toast(msg) {
+    var t = dlg && dlg.querySelector('.pb-toast'); if (!t) return;
+    t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('show'); }, 2200);
+  }
+  function loadUi() { try { var u = JSON.parse(localStorage.getItem(UI) || '{}'); ['view', 'type', 'unit'].forEach(function (k) { if (u[k]) ui[k] = u[k]; }); if (u.year) ui.year = u.year; } catch (e) { } }
+  function saveUi() { try { localStorage.setItem(UI, JSON.stringify(ui)); } catch (e) { } }
+
+  function build() {
+    dlg = document.createElement('dialog');
+    dlg.id = 'pbFinDlg'; dlg.className = 'pb-dlg pb-fin';
+    dlg.setAttribute('aria-labelledby', 'pbFinTitle');
+    dlg.innerHTML =
+      '<div class="pb-fin-in">' +
+      '<div class="pb-dlg-top"><div><div class="pb-eyebrow">ДЕНЬГИ · УЧЁТ ПО ГОДАМ</div><h2 id="pbFinTitle">Финансы</h2></div>' +
+      '<div class="pb-dlg-actions"><button type="button" class="pb-btn" data-fin="csv" title="Скачать текущую таблицу">Экспорт CSV</button>' +
+      '<button type="button" class="pb-sq" data-fin="close" aria-label="Закрыть">×</button></div></div>' +
+      '<div class="pb-fin-bar">' +
+        '<div class="pb-seg" role="group" aria-label="Вид таблицы" data-seg="view"></div>' +
+        '<div class="pb-seg" role="group" aria-label="Тип" data-seg="type"></div>' +
+        '<label class="pb-sel" data-year-wrap>Год <select data-fin="year"></select></label>' +
+        '<div class="pb-seg" role="group" aria-label="Единицы" data-seg="unit"></div>' +
+      '</div>' +
+      '<div class="pb-fin-kpi" id="pbFinKpi"></div>' +
+      '<div class="pb-fin-wrap" id="pbFinTable"></div>' +
+      '<form class="pb-fin-add" data-fin="addcat"><input type="text" name="cat" maxlength="80" placeholder="Новая категория" aria-label="Название новой категории" autocomplete="off"><button class="pb-btn primary" type="submit">+ Добавить категорию</button></form>' +
+      '<div class="pb-fin-foot"><span id="pbFinNote"></span><button type="button" class="pb-btn ghost" data-fin="reset">Вернуть данные из Excel</button></div>' +
+      '<div class="pb-toast" role="status"></div></div>';
+    document.body.appendChild(dlg);
+    dlg.addEventListener('click', onClick);
+    dlg.addEventListener('change', onChange);
+    dlg.addEventListener('submit', onSubmit);
+    dlg.addEventListener('keydown', onKey);
+    dlg.addEventListener('focusin', function (e) { if (e.target.matches && e.target.matches('input.pb-cell')) e.target.select(); });
+  }
+  function seg(host, items, current) {
+    host.innerHTML = items.map(function (it) { return '<button type="button" class="' + (it[0] === current ? 'on' : '') + '" data-v="' + it[0] + '" aria-pressed="' + (it[0] === current) + '">' + it[1] + '</button>'; }).join('');
+  }
+  function renderBar() {
+    seg(dlg.querySelector('[data-seg=view]'), [['years', 'По годам'], ['months', 'По месяцам'], ['summary', 'Итоги']], ui.view);
+    var typeHost = dlg.querySelector('[data-seg=type]');
+    typeHost.hidden = ui.view === 'summary'; seg(typeHost, [['expense', 'Расходы'], ['income', 'Доходы']], ui.type);
+    var yw = dlg.querySelector('[data-year-wrap]'); yw.hidden = ui.view !== 'months';
+    var sel = yw.querySelector('select');
+    sel.innerHTML = data.years.map(function (y) { return '<option value="' + y + '"' + (y === ui.year ? ' selected' : '') + '>' + y + '</option>'; }).join('');
+    var uh = dlg.querySelector('[data-seg=unit]');
+    uh.hidden = ui.view !== 'years'; seg(uh, [['year', '₽ за год'], ['month', '₽ в среднем за месяц']], ui.unit);
+  }
+  function renderKpi() {
+    var y = ui.view === 'months' ? ui.year : null;
+    var ys = y ? [y] : data.years;
+    var inc = ys.reduce(function (s, v) { return s + colTotal('income', v); }, 0), exp = ys.reduce(function (s, v) { return s + colTotal('expense', v); }, 0);
+    var label = y ? String(y) : data.years[0] + '–' + data.years[data.years.length - 1];
+    dlg.querySelector('#pbFinKpi').innerHTML =
+      '<div class="pb-kpi"><small>Доходы ' + label + '</small><b data-calc="kpi-inc">' + money(inc) + '</b></div>' +
+      '<div class="pb-kpi"><small>Расходы ' + label + '</small><b data-calc="kpi-exp">' + money(exp) + '</b></div>' +
+      '<div class="pb-kpi ' + (inc - exp < 0 ? 'neg' : 'pos') + '"><small>Баланс ' + label + '</small><b data-calc="kpi-bal">' + money(inc - exp) + '</b></div>' +
+      (data.balance2026 != null ? '<div class="pb-kpi"><small>Остаток из Excel (2026)</small><b>' + money(data.balance2026) + '</b></div>' : '');
+  }
+  function input(type, row, y, m, val, readonly, title) {
+    return '<input class="pb-cell" data-voice-native inputmode="decimal" autocomplete="off" value="' + (val ? esc(fmt(val)) : '') + '" placeholder="–" data-t="' + type + '" data-r="' + row.id + '" data-y="' + y + '" data-m="' + m + '"' + (readonly ? ' readonly tabindex="-1"' : '') + (title ? ' title="' + esc(title) + '"' : '') + ' aria-label="' + esc(row.cat + ', ' + (m === 'y' ? y : m === 'a' ? y + ' без разбивки' : MONTHS_FULL[m] + ' ' + y)) + '">';
+  }
+  function rowHead(type, row) {
+    var tip = (row.src && row.src.length) ? 'Из Excel: ' + row.src.join('; ') : 'Категория добавлена вручную';
+    return '<th scope="row" class="pb-cat" title="' + esc(tip) + '"><span>' + esc(row.cat) + '</span><button type="button" class="pb-x" data-fin="delcat" data-t="' + type + '" data-r="' + row.id + '" aria-label="Удалить категорию ' + esc(row.cat) + '" title="Удалить категорию">×</button></th>';
+  }
+  function tableYears() {
+    var type = ui.type, avg = ui.unit === 'month', div = avg ? 12 : 1;
+    var h = '<table class="pb-table"><thead><tr><th class="pb-cat">Категория</th>' + data.years.map(function (y) { return '<th>' + y + '</th>'; }).join('') + '<th class="pb-tot">Всего</th></tr></thead><tbody>';
+    data[type].forEach(function (row) {
+      h += '<tr>' + rowHead(type, row);
+      data.years.forEach(function (y) {
+        var c = cellOf(row, y), hasM = c && monthSum(c) !== 0;
+        h += '<td>' + input(type, row, y, 'y', total(row, y) / div, avg, avg ? 'Среднее за месяц (только просмотр)' : (hasM ? 'Сумма по месяцам; при изменении разница уйдёт в «без разбивки по месяцам»' : '')) + '</td>';
+      });
+      h += '<td class="pb-tot" data-calc="rt|' + type + '|' + row.id + '">' + fmt(rowAll(row) / div) + '</td></tr>';
+    });
+    if (!data[type].length) h += '<tr><td colspan="' + (data.years.length + 2) + '" class="pb-empty">Категорий пока нет — добавьте первую ниже.</td></tr>';
+    h += '</tbody><tfoot><tr><th class="pb-cat">Итого</th>' + data.years.map(function (y) { return '<td data-calc="ct|' + type + '|' + y + '">' + fmt(colTotal(type, y) / div) + '</td>'; }).join('') +
+      '<td class="pb-tot" data-calc="gt|' + type + '">' + fmt(data.years.reduce(function (s, y) { return s + colTotal(type, y); }, 0) / div) + '</td></tr></tfoot></table>';
+    return h;
+  }
+  function tableMonths() {
+    var type = ui.type, y = ui.year;
+    var h = '<table class="pb-table"><thead><tr><th class="pb-cat">Категория · ' + y + '</th>' + MONTHS.map(function (m) { return '<th>' + m + '</th>'; }).join('') + '<th title="Сумма за год без разбивки по месяцам (например, годовые итоги из Excel)">Без разбивки</th><th class="pb-tot">Итого</th></tr></thead><tbody>';
+    data[type].forEach(function (row) {
+      var c = cellOf(row, y);
+      h += '<tr>' + rowHead(type, row);
+      for (var m = 0; m < 12; m++) h += '<td>' + input(type, row, y, m, c ? c.m[m] : 0) + '</td>';
+      h += '<td>' + input(type, row, y, 'a', c ? c.a : 0) + '</td><td class="pb-tot" data-calc="rt|' + type + '|' + row.id + '">' + fmt(total(row, y)) + '</td></tr>';
+    });
+    if (!data[type].length) h += '<tr><td colspan="15" class="pb-empty">Категорий пока нет — добавьте первую ниже.</td></tr>';
+    h += '</tbody><tfoot><tr><th class="pb-cat">Итого</th>' + MONTHS.map(function (_, m) { return '<td data-calc="mt|' + type + '|' + m + '">' + fmt(monthTotal(type, y, m)) + '</td>'; }).join('') +
+      '<td data-calc="at|' + type + '">' + fmt(annualOnly(type, y)) + '</td><td class="pb-tot" data-calc="ct|' + type + '|' + y + '">' + fmt(colTotal(type, y)) + '</td></tr></tfoot></table>';
+    return h;
+  }
+  function chart() {
+    var W = 760, H = 220, pl = 8, pb = 26, n = data.years.length, gw = (W - pl * 2) / n, bw = Math.min(26, gw / 2.6);
+    var max = Math.max.apply(null, [1].concat(data.years.map(function (y) { return Math.max(colTotal('income', y), colTotal('expense', y)); })));
+    var g = '';
+    for (var i = 0; i <= 4; i++) { var yy = H - pb - (H - pb - 10) * i / 4; g += '<line x1="' + pl + '" x2="' + (W - pl) + '" y1="' + yy + '" y2="' + yy + '" class="pb-grid"/>'; }
+    data.years.forEach(function (y, i) {
+      var cx = pl + gw * i + gw / 2, inc = colTotal('income', y), exp = colTotal('expense', y), ch = H - pb - 10;
+      var hi = inc / max * ch, he = exp / max * ch;
+      g += '<rect x="' + (cx - bw - 1) + '" y="' + (H - pb - hi) + '" width="' + bw + '" height="' + hi + '" rx="3" class="pb-bar-inc"><title>' + y + ' · доходы ' + money(inc) + '</title></rect>';
+      g += '<rect x="' + (cx + 1) + '" y="' + (H - pb - he) + '" width="' + bw + '" height="' + he + '" rx="3" class="pb-bar-exp"><title>' + y + ' · расходы ' + money(exp) + '</title></rect>';
+      g += '<text x="' + cx + '" y="' + (H - 8) + '" text-anchor="middle" class="pb-axis">' + y + '</text>';
+    });
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" class="pb-chart" role="img" aria-label="Доходы и расходы по годам">' + g + '</svg><div class="pb-legend"><span><i class="inc"></i>Доходы</span><span><i class="exp"></i>Расходы</span></div>';
+  }
+  function tableSummary() {
+    var h = chart() + '<table class="pb-table pb-sum"><thead><tr><th class="pb-cat">Год</th><th>Доходы</th><th>Расходы</th><th>Баланс</th><th>Сбережения, %</th></tr></thead><tbody>';
+    var ti = 0, te = 0;
+    data.years.forEach(function (y) {
+      var i = colTotal('income', y), e = colTotal('expense', y), b = i - e; ti += i; te += e;
+      h += '<tr><th scope="row" class="pb-cat"><span>' + y + '</span></th><td>' + fmt(i) + '</td><td>' + fmt(e) + '</td><td class="' + (b < 0 ? 'neg' : 'pos') + '">' + fmt(b) + '</td><td>' + (i > 0 ? Math.round(b / i * 100) + '%' : '–') + '</td></tr>';
+    });
+    h += '</tbody><tfoot><tr><th class="pb-cat">Всего</th><td>' + fmt(ti) + '</td><td>' + fmt(te) + '</td><td class="' + (ti - te < 0 ? 'neg' : 'pos') + '">' + fmt(ti - te) + '</td><td>' + (ti > 0 ? Math.round((ti - te) / ti * 100) + '%' : '–') + '</td></tr></tfoot></table>';
+    return h;
+  }
+  function render() {
+    ensureData(); renderBar(); renderKpi();
+    var host = dlg.querySelector('#pbFinTable');
+    host.innerHTML = ui.view === 'years' ? tableYears() : ui.view === 'months' ? tableMonths() : tableSummary();
+    dlg.querySelector('.pb-fin-add').hidden = ui.view === 'summary';
+    dlg.querySelector('#pbFinNote').textContent = ui.view === 'summary' ? 'Баланс = доходы − расходы за год.' : (ui.view === 'months' ? 'Изменения сохраняются сразу. Tab — к следующей ячейке.' : 'Клик по ячейке — редактирование. Итоги пересчитываются сразу.');
+  }
+  /* пересчёт без перерисовки (чтобы не терять фокус при переходе по Tab) */
+  function recalc() {
+    var avg = ui.view === 'years' && ui.unit === 'month', div = avg ? 12 : 1;
+    dlg.querySelectorAll('[data-calc]').forEach(function (el) {
+      var k = el.getAttribute('data-calc').split('|'), v = null;
+      if (k[0] === 'rt') { var row = find(k[1], k[2]); v = row ? (ui.view === 'months' ? total(row, ui.year) : rowAll(row) / div) : 0; }
+      else if (k[0] === 'ct') v = colTotal(k[1], Number(k[2])) / (ui.view === 'years' ? div : 1);
+      else if (k[0] === 'gt') v = data.years.reduce(function (s, y) { return s + colTotal(k[1], y); }, 0) / div;
+      else if (k[0] === 'mt') v = monthTotal(k[1], ui.year, Number(k[2]));
+      else if (k[0] === 'at') v = annualOnly(k[1], ui.year);
+      if (v != null) el.textContent = fmt(v);
+    });
+    renderKpi();
+    if (ui.view === 'years') dlg.querySelectorAll('input.pb-cell[data-m=y]').forEach(function (inp) { if (inp !== document.activeElement && !avg) { var row = find(inp.dataset.t, inp.dataset.r); if (row) inp.value = total(row, Number(inp.dataset.y)) ? fmt(total(row, Number(inp.dataset.y))) : ''; } });
+  }
+  function find(type, id) { return data[type].filter(function (r) { return r.id === id; })[0] || null; }
+
+  /* ---------- события ---------- */
+  function onChange(e) {
+    var t = e.target;
+    if (t.matches('[data-fin=year]')) { ui.year = Number(t.value); saveUi(); render(); return; }
+    if (!t.matches('input.pb-cell') || t.readOnly) return;
+    var row = find(t.dataset.t, t.dataset.r); if (!row) return;
+    var v = parseNum(t.value), y = Number(t.dataset.y), m = t.dataset.m;
+    if (isNaN(v)) { toast('Введите число, например 12500 или 12 500,50'); var c0 = cellOf(row, y); t.value = fmt(m === 'y' ? total(row, y) : m === 'a' ? (c0 ? c0.a : 0) : (c0 ? c0.m[m] : 0)) || ''; return; }
+    var c = cellOf(row, y, true);
+    if (m === 'y') c.a = r2(v - monthSum(c));
+    else if (m === 'a') c.a = v;
+    else c.m[Number(m)] = v;
+    t.value = v ? fmt(v) : '';
+    save(); recalc();
+  }
+  function onKey(e) {
+    var t = e.target;
+    if (t.matches && t.matches('input.pb-cell')) {
+      if (e.key === 'Enter') { e.preventDefault(); t.blur(); var all = [].slice.call(dlg.querySelectorAll('input.pb-cell:not([readonly])')); var i = all.indexOf(t); var same = all.filter(function (x) { return x.dataset.y === t.dataset.y && x.dataset.m === t.dataset.m; }); var j = same.indexOf(t); if (same[j + 1]) same[j + 1].focus(); }
+      if (e.key === 'Escape') { e.stopPropagation(); render(); }
+    }
+  }
+  function onSubmit(e) {
+    var f = e.target.closest('form[data-fin=addcat]'); if (!f) return; e.preventDefault();
+    var name = f.cat.value.replace(/\s+/g, ' ').trim(); if (!name) return;
+    var list = data[ui.type];
+    if (list.some(function (r) { return r.cat.toLowerCase() === name.toLowerCase(); })) { toast('Такая категория уже есть'); return; }
+    list.push({ id: uid(), cat: name, src: [], cells: {} });
+    save(); f.reset(); render();
+    var last = dlg.querySelector('tbody tr:last-child input.pb-cell:not([readonly])'); if (last) { last.scrollIntoView({ block: 'nearest' }); last.focus(); }
+    toast('Категория добавлена: ' + name);
+  }
+  function onClick(e) {
+    var b = e.target.closest('[data-fin],[data-seg] button'); if (!b) { if (e.target === dlg) dlg.close(); return; }
+    var seg = b.closest('[data-seg]');
+    if (seg && b.dataset.v) { ui[seg.dataset.seg] = b.dataset.v; if (seg.dataset.seg === 'view' && b.dataset.v === 'months' && data.years.indexOf(ui.year) < 0) ui.year = data.years[data.years.length - 1]; saveUi(); render(); return; }
+    var act = b.dataset.fin;
+    if (act === 'close') dlg.close();
+    else if (act === 'csv') exportCsv();
+    else if (act === 'delcat') {
+      var row = find(b.dataset.t, b.dataset.r); if (!row) return;
+      if (!confirm('Удалить категорию «' + row.cat + '» со всеми её суммами?')) return;
+      data[b.dataset.t] = data[b.dataset.t].filter(function (r) { return r.id !== row.id; }); save(); render(); toast('Категория удалена');
+    } else if (act === 'reset') {
+      if (!confirm('Вернуть таблицу к данным из Excel? Ваши правки будут заменены (резервная копия сохранится на этом устройстве).')) return;
+      try { localStorage.setItem(BK + Date.now(), JSON.stringify(data)); } catch (er) { }
+      data = fromSeed(); save(); render(); toast('Данные из Excel восстановлены');
+    }
+  }
+  function csvCell(v) { v = String(v == null ? '' : v); return /[;"\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  function num(n) { return String(r2(n)).replace('.', ','); }
+  function exportCsv() {
+    var rows = [], name;
+    if (ui.view === 'years') {
+      var div = ui.unit === 'month' ? 12 : 1;
+      rows.push(['Категория'].concat(data.years, ['Всего']));
+      data[ui.type].forEach(function (r) { rows.push([r.cat].concat(data.years.map(function (y) { return num(total(r, y) / div); }), [num(rowAll(r) / div)])); });
+      rows.push(['Итого'].concat(data.years.map(function (y) { return num(colTotal(ui.type, y) / div); }), [num(data.years.reduce(function (s, y) { return s + colTotal(ui.type, y); }, 0) / div)]));
+      name = 'finance-' + ui.type + '-by-years' + (div > 1 ? '-per-month' : '');
+    } else if (ui.view === 'months') {
+      rows.push(['Категория ' + ui.year].concat(MONTHS, ['Без разбивки', 'Итого']));
+      data[ui.type].forEach(function (r) { var c = cellOf(r, ui.year); rows.push([r.cat].concat(MONTHS.map(function (_, m) { return num(c ? c.m[m] : 0); }), [num(c ? c.a : 0), num(total(r, ui.year))])); });
+      rows.push(['Итого'].concat(MONTHS.map(function (_, m) { return num(monthTotal(ui.type, ui.year, m)); }), [num(annualOnly(ui.type, ui.year)), num(colTotal(ui.type, ui.year))]));
+      name = 'finance-' + ui.type + '-' + ui.year;
+    } else {
+      rows.push(['Год', 'Доходы', 'Расходы', 'Баланс', 'Сбережения, %']);
+      data.years.forEach(function (y) { var i = colTotal('income', y), e = colTotal('expense', y); rows.push([y, num(i), num(e), num(i - e), i > 0 ? Math.round((i - e) / i * 100) : '']); });
+      name = 'finance-summary';
+    }
+    var text = '\uFEFF' + rows.map(function (r) { return r.map(csvCell).join(';'); }).join('\r\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
+    var d = new Date(); a.download = name + '-' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2) + '.csv';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 500);
+    toast('CSV сохранён');
+  }
+
+  function open() {
+    ensureData(); loadUi(); if (!dlg) build();
+    if (data.years.indexOf(ui.year) < 0) ui.year = data.years[data.years.length - 1];
+    render(); if (!dlg.open) dlg.showModal();
+  }
+
+  /* ---------- открытие с главной ---------- */
+  function isFinanceCard(card) { var h = card && card.querySelector('h3,h2'); return !!h && /^финансы$/i.test(h.textContent.trim()); }
+  document.addEventListener('click', function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    var card = t.closest('#page-overview .card'); if (!card || !isFinanceCard(card)) return;
+    var btn = t.closest('button,a');
+    if (btn && (btn.matches('[data-goto="finance"]') || /подробнее/i.test(btn.textContent))) { e.preventDefault(); e.stopImmediatePropagation(); open(); return; }
+    if (t.closest('button,a,input,select,textarea,label')) return;    // «＋» и прочие кнопки работают как раньше
+    open();
+  }, true);
+  function tag() { document.querySelectorAll('#page-overview .card').forEach(function (c) { if (isFinanceCard(c)) { c.classList.add('pb-fin-card'); c.setAttribute('title', 'Открыть таблицу «Финансы»'); } }); }
+  function start() {
+    tag();
+    var po = document.getElementById('page-overview');
+    if (po && window.MutationObserver) { var tm; new MutationObserver(function () { clearTimeout(tm); tm = setTimeout(tag, 150); }).observe(po, { childList: true, subtree: true }); }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  window.PlansBoardFinance = { open: open, get data() { ensureData(); return data; } };
+})();
