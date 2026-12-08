@@ -7515,3 +7515,98 @@ html body .topbar .header-day-context .header-clock-pair .header-clock-btn>span,
 html body .topbar .smart-top-bar .header-clock-pair .header-clock-btn>span{display:inline!important;flex:0 0 auto!important;text-align:left!important}
 html body .topbar .header-day-context .header-clock-pair .header-clock-btn time,
 html body .topbar .smart-top-bar .header-clock-pair .header-clock-btn time{display:inline!important;flex:0 0 auto!important;text-align:right!important}
+
+
+/* MILANA · LIFE SPACE: soft translucent dashboard cards and floral modal surfaces */
+html body #page-overview.page.active.page.active.page.active>.card,
+html body #page-overview.page.active.page.active.page.active>.dashboard-summary-grid>.card{
+ background:rgba(255,252,249,.78)!important;
+ border:1px solid rgba(255,255,255,.82)!important;
+ box-shadow:0 7px 26px rgba(111,76,68,.10),inset 0 0 0 1px rgba(226,193,184,.22)!important;
+ backdrop-filter:blur(7px) saturate(1.08)!important;
+ -webkit-backdrop-filter:blur(7px) saturate(1.08)!important;
+}
+html body #page-overview.page.active.page.active.page.active>.overview-wheel-card{
+ background:rgba(255,252,249,.78)!important;
+ border:1px solid rgba(255,255,255,.82)!important;
+ box-shadow:0 7px 26px rgba(111,76,68,.10),inset 0 0 0 1px rgba(226,193,184,.22)!important;
+ backdrop-filter:blur(7px) saturate(1.08)!important;
+ -webkit-backdrop-filter:blur(7px) saturate(1.08)!important;
+}
+/* Keep dashboard rows and controls readable over the watercolor background */
+html body #page-overview.page.active.page.active.page.active .focus-day-task-row,
+html body #page-overview.page.active.page.active.page.active .shopping-list-item,
+html body #page-overview.page.active.page.active.page.active .global-goal-row,
+html body #page-overview.page.active.page.active.page.active .current-task-row,
+html body #page-overview.page.active.page.active.page.active .dashboard-today-event,
+html body #page-overview.page.active.page.active.page.active .dashboard-activity-item{
+ background:rgba(255,255,255,.60)!important;
+ border-color:rgba(218,190,181,.52)!important;
+}
+/* Consistent watercolor flower background for popup windows */
+html body .section-modal-dialog,
+html body .finance-operation-dialog,
+html body .turning-points-dialog,
+html body .focus-day-all-tasks-dialog,
+html body .header-quick-dialog,
+html body .header-profile-dialog,
+html body .modal,
+html body .life-area-popup-dialog{
+ background-color:rgba(255,250,247,.92)!important;
+ background-image:
+  linear-gradient(rgba(255,252,249,.72),rgba(255,248,245,.82)),
+  url('images/01_watercolor_wash.png'),
+  url('images/04_peony_corner.png')!important;
+ background-repeat:no-repeat,no-repeat,no-repeat!important;
+ background-size:cover,cover,min(460px,58%) auto!important;
+ background-position:center,center,left bottom!important;
+ border-color:rgba(218,177,167,.88)!important;
+ box-shadow:0 22px 72px rgba(67,43,42,.24),inset 0 0 0 1px rgba(255,255,255,.72)!important;
+}
+html body .section-modal-header,
+html body .section-modal-content,
+html body .finance-operation-dialog-card,
+html body .turning-points-content,
+html body .life-area-popup-content .life-area-card{
+ background-color:rgba(255,252,249,.62)!important;
+}
+html body .section-modal-content .card,
+html body .finance-operation-dialog-card .card{
+ background:rgba(255,255,255,.72)!important;
+ backdrop-filter:blur(3px)!important;
+}
+html body .modal-backdrop,
+html body .section-modal-dialog::backdrop,
+html body .finance-operation-dialog::backdrop,
+html body .turning-points-dialog::backdrop,
+html body .focus-day-all-tasks-dialog::backdrop{
+ background:rgba(57,38,43,.38)!important;
+ backdrop-filter:blur(7px)!important;
+}
+html body .life-area-popup-dialog{
+ background-image:
+  linear-gradient(rgba(255,252,249,.68),rgba(255,248,245,.78)),
+  url('images/01_watercolor_wash.png'),
+  url('images/01_peony_large.png')!important;
+ background-size:cover,cover,min(440px,56%) auto!important;
+ background-position:center,center,left bottom!important;
+}
+@media(max-width:700px){
+ html body #page-overview.page.active.page.active.page.active>.card,
+ html body #page-overview.page.active.page.active.page.active>.dashboard-summary-grid>.card,
+ html body #page-overview.page.active.page.active.page.active>.overview-wheel-card{
+  background:rgba(255,252,249,.84)!important;
+  backdrop-filter:blur(5px)!important;-webkit-backdrop-filter:blur(5px)!important;
+ }
+ html body .section-modal-dialog,
+ html body .finance-operation-dialog,
+ html body .turning-points-dialog,
+ html body .focus-day-all-tasks-dialog,
+ html body .header-quick-dialog,
+ html body .header-profile-dialog,
+ html body .modal,
+ html body .life-area-popup-dialog{
+  background-size:cover,cover,min(300px,72%) auto!important;
+  background-position:center,center,left bottom!important;
+ }
+}
