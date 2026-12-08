@@ -4,11 +4,11 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8f3ed">
 <title>MILANA · LIFE SPACE</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=pb-clean-v3-20261208">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=pb-dashboard-reference-20261208">
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=pb-clean-v3-20261208')
+    navigator.serviceWorker.register('./sw.js?v=pb-dashboard-reference-20261208')
       .then(registration => registration.update())
       .catch(() => {});
   });
@@ -169,6 +169,18 @@ if ('serviceWorker' in navigator) {
  
 </section>
 
+
+<section class="card overview-wheel-card" aria-labelledby="overviewWheelTitle">
+ <div class="card-title"><div><div class="eyebrow">БАЛАНС</div><h3 id="overviewWheelTitle">Колесо жизни</h3></div><button class="btn" type="button" data-goto="map">Сферы ↗</button></div>
+ <div class="overview-wheel-content">
+  <div class="overview-wheel-visual"><svg id="overviewLifeWheel" viewBox="0 0 560 560" role="img" aria-label="Колесо жизненного баланса"></svg></div>
+  <div class="overview-wheel-side">
+   <div class="overview-wheel-score"><span>Средняя оценка</span><b id="overviewWheelAverage">—</b></div>
+   <div id="overviewWheelSliders" class="overview-wheel-sliders" aria-label="Оценки жизненных сфер"></div>
+   <div id="overviewWheelDetails" class="overview-wheel-details"></div>
+  </div>
+ </div>
+</section>
 </section>
 
 
@@ -599,6 +611,6 @@ if ('serviceWorker' in navigator) {
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="cloud-sync.js?v=pb-clean-v3-20261208" defer></script>
-<script src="app.js?v=pb-clean-v3-20261208" defer></script>
+<script src="cloud-sync.js?v=pb-dashboard-reference-20261208" defer></script>
+<script src="app.js?v=pb-dashboard-reference-20261208" defer></script>
 </body></html>
