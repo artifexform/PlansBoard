@@ -7174,3 +7174,40 @@ html body #page-overview.page.active>.dashboard-summary-grid{
  }
  html body #page-overview.page.active>.dashboard-summary-grid{grid-template-columns:minmax(0,1fr)!important}
 }
+
+
+/* Definitive overview grid placement: grid-area must not be reset by grid-column:auto */
+html body #page-overview.page.active>.card.operational-foci-card{
+ grid-area:focus!important;grid-column:1 / 2!important;grid-row:1 / 2!important;
+}
+html body #page-overview.page.active>.card.dashboard-shopping-summary{
+ grid-area:shopping!important;grid-column:2 / 3!important;grid-row:1 / 2!important;
+}
+html body #page-overview.page.active>.card.global-goals-card{
+ grid-area:goals!important;grid-column:3 / 4!important;grid-row:1 / 2!important;
+}
+html body #page-overview.page.active>.card.current-tasks-card{
+ grid-area:current!important;grid-column:4 / 5!important;grid-row:1 / 2!important;
+}
+html body #page-overview.page.active>.dashboard-summary-grid{
+ grid-area:summary!important;grid-column:1 / -1!important;grid-row:2 / 3!important;
+}
+html body #page-overview.page.active>.overview-wheel-card{
+ grid-area:wheel!important;grid-column:1 / -1!important;grid-row:3 / 4!important;
+}
+@media(max-width:1180px){
+ html body #page-overview.page.active>.card.operational-foci-card{grid-column:1 / 2!important;grid-row:1 / 2!important}
+ html body #page-overview.page.active>.card.dashboard-shopping-summary{grid-column:2 / 3!important;grid-row:1 / 2!important}
+ html body #page-overview.page.active>.card.global-goals-card{grid-column:1 / 2!important;grid-row:2 / 3!important}
+ html body #page-overview.page.active>.card.current-tasks-card{grid-column:2 / 3!important;grid-row:2 / 3!important}
+ html body #page-overview.page.active>.dashboard-summary-grid{grid-column:1 / -1!important;grid-row:3 / 4!important}
+ html body #page-overview.page.active>.overview-wheel-card{grid-column:1 / -1!important;grid-row:4 / 5!important}
+}
+@media(max-width:700px){
+ html body #page-overview.page.active>.card.operational-foci-card{grid-column:1 / -1!important;grid-row:1 / 2!important}
+ html body #page-overview.page.active>.card.dashboard-shopping-summary{grid-column:1 / -1!important;grid-row:2 / 3!important}
+ html body #page-overview.page.active>.card.global-goals-card{grid-column:1 / -1!important;grid-row:3 / 4!important}
+ html body #page-overview.page.active>.card.current-tasks-card{grid-column:1 / -1!important;grid-row:4 / 5!important}
+ html body #page-overview.page.active>.dashboard-summary-grid{grid-column:1 / -1!important;grid-row:5 / 6!important}
+ html body #page-overview.page.active>.overview-wheel-card{grid-column:1 / -1!important;grid-row:6 / 7!important}
+}
