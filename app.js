@@ -2475,16 +2475,19 @@ function renderLifeMapWheel(selected,targetId='lifeMapWheel'){
  if(targetId==='overviewLifeWheel'){
   const step=Math.PI/4,half=step/2;
   areas.forEach((area,i)=>{
-   const a=angles[i]-half+.012,b=angles[i]+half-.012,filled=inner+(R-inner)*area.score/10;
+   const a=angles[i]-half,b=angles[i]+half,filled=inner+(R-inner)*area.score/10;
    h+=`<path class="overview-wheel-sector" data-life-sector="${area.id}" tabindex="0" role="button" aria-label="Открыть сферу: ${area.name}" d="${arcPath(inner,R,a,b)}" fill="${area.color}" fill-opacity=".24" stroke="#fffaf6" stroke-width="2.5"><title>${area.name}: ${area.score}/10 — открыть сферу</title></path>`;
-   h+=`<path class="overview-wheel-sector-score" pointer-events="none" d="${arcPath(inner,filled,a,b)}" fill="${area.color}" fill-opacity=".82" stroke="#fffaf6" stroke-width="1.5"/>`;
+   // Filled score polygon is drawn once after the sector grid to visually connect all values.
    const label=pt(R+32,angles[i]);
    h+=`<text x="${label[0]}" y="${label[1]}" text-anchor="middle" dominant-baseline="middle" class="overview-wheel-label" pointer-events="none">${area.short}</text>`;
    const score=pt(filled+12,angles[i]);
    h+=`<text x="${score[0]}" y="${score[1]}" text-anchor="middle" dominant-baseline="middle" class="overview-wheel-score" pointer-events="none">${area.score}</text>`;
   });
   for(let n=1;n<=10;n++){const r=inner+(R-inner)*n/10;h+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#9f827a" stroke-opacity=".22" stroke-width="1" pointer-events="none"/>`;}
-  angles.forEach(a=>{const p1=pt(inner,a-Math.PI/8),p2=pt(R,a-Math.PI/8);h+=`<line x1="${p1[0]}" y1="${p1[1]}" x2="${p2[0]}" y2="${p2[1]}" stroke="#fffaf6" stroke-width="2" pointer-events="none"/>`});
+  angles.forEach(a=>{const p1=pt(inner,a-Math.PI/8),p2=pt(R,a-Math.PI/8);h+=`<line x1="${p1[0]}" y1="${p1[1]}" x2="${p2[0]}" y2="${p2[1]}" stroke="#9f827a" stroke-opacity=".28" stroke-width="1" pointer-events="none"/>`});
+  const scorePoints=areas.map((area,i)=>pt(inner+(R-inner)*area.score/10,angles[i]));
+  h+=`<polygon class="overview-wheel-score-shape" points="${scorePoints.map(p=>p.join(',')).join(' ')}" fill="#c58e8c" fill-opacity=".36" stroke="#ae7778" stroke-width="3" stroke-linejoin="round" pointer-events="none"/>`;
+  scorePoints.forEach((p,i)=>h+=`<circle cx="${p[0]}" cy="${p[1]}" r="5.5" fill="${areas[i].color}" stroke="#fffaf6" stroke-width="2" pointer-events="none"/>`);
   h+=`<circle cx="${cx}" cy="${cy}" r="${inner-2}" fill="#fffaf6" stroke="#d9bdb5" stroke-width="1.5" data-life-wheel-center role="button" tabindex="0" aria-label="Открыть все сферы жизни" style="cursor:pointer"/><text x="${cx}" y="${cy+5}" text-anchor="middle" class="wheel-center" data-life-wheel-center role="button" tabindex="0" aria-label="Открыть все сферы жизни" pointer-events="all" style="cursor:pointer">Я</text>`;
   svg.setAttribute('viewBox','0 0 560 560');svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.setAttribute('aria-label','Колесо жизненного баланса. Нажми на сектор, чтобы открыть соответствующую сферу.');
  }else if(targetId==='dashboardLifeWheel'||targetId==='lifeNavigatorScoreChartSvg'){
