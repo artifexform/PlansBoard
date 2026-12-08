@@ -4,12 +4,12 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8f3ed">
 <title>MILANA · LIFE SPACE</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=pb-goals-wheel-fix-v2-20261209">
-<link rel="stylesheet" href="pb-addons.css?v=pb-v4-gridfix-20261208">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=pb-v5-20261209">
+<link rel="stylesheet" href="pb-addons.css?v=pb-v5-20261209">
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=pb-goals-wheel-fix-v2-20261209')
+    navigator.serviceWorker.register('./sw.js?v=pb-v5-20261209')
       .then(registration => registration.update())
       .catch(() => {});
   });
@@ -46,7 +46,6 @@ if ('serviceWorker' in navigator) {
   <label for="headerQuickNoteDestination">Раздел</label><select id="headerQuickNoteDestination" class="header-note-destination" required>
    <option value="journal">Дневник — мысли дня</option><option value="event">Дневник — событие дня</option><option value="business">Бизнес-идея</option><option value="joy">Что радует</option><option value="task">Что сделать сейчас</option><option value="wheel">Заметка для Колеса жизни</option>
   </select>
-  <small class="header-note-destination-hint" id="headerNoteDestinationHint" aria-live="polite">Мысли дня → Дневник → мысли дня.</small>
   <div id="headerWheelSphereWrap" hidden><label for="headerWheelSphere">Сфера Колеса жизни</label><select id="headerWheelSphere" class="header-note-destination" required></select></div>
   <label for="headerQuickNoteText">Текст или голос</label><textarea id="headerQuickNoteText" data-voice-native rows="4" maxlength="5000" placeholder="Запиши мысль, идею или действие…" required></textarea>
   <div class="header-note-voice-row"><button type="button" class="btn" id="headerNoteVoiceBtn">🎙 Голосовой ввод</button><small id="headerNoteVoiceStatus" aria-live="polite">Можно надиктовать текст</small></div>
@@ -60,18 +59,9 @@ if ('serviceWorker' in navigator) {
 </dialog>
 <dialog class="header-quick-dialog header-weather-dialog" id="headerWeatherDialog" aria-labelledby="headerWeatherTitle">
  <div class="header-dialog-top"><div><div class="eyebrow">ПОДРОБНЫЙ ПРОГНОЗ</div><h2 id="headerWeatherTitle">Погода во Владивостоке</h2></div><button class="header-dialog-close" type="button" data-close-weather-dialog aria-label="Закрыть">×</button></div>
- <p class="muted small">Подробности сейчас и прогноз на 7 дней. Данные прогноза обновляются онлайн; Gismeteo можно открыть ниже.</p>
- <section class="header-weather-current" aria-live="polite">
-  <div class="header-weather-current-main"><span id="headerWeatherConditionIcon" aria-hidden="true">🌤️</span><div><b id="headerWeatherCurrentTemp">Загружаем погоду…</b><small id="headerWeatherCurrentCondition">Получаем актуальные данные</small></div></div>
-  <div class="header-weather-current-details" id="headerWeatherCurrentDetails"></div>
- </section>
- <div class="header-weather-week-heading"><h3>Погода на 7 дней</h3><span id="headerWeatherUpdated"></span></div>
- <div class="header-weather-week" id="headerWeatherWeek"><p class="muted small">Загружаем недельный прогноз…</p></div>
- <details class="header-weather-gismeteo"><summary>Подробный прогноз Gismeteo</summary>
-  <p class="muted small">Gismeteo открывается по ссылке отдельно, а подробная текущая погода и прогноз на неделю остаются здесь.</p>
-  <div class="header-dialog-actions"><a class="btn primary" href="https://www.gismeteo.ru/weather-vladivostok-4877/" target="_blank" rel="noopener noreferrer">Открыть Gismeteo ↗</a></div>
- </details>
- <div class="header-dialog-actions"><button class="btn" type="button" data-close-weather-dialog>Закрыть</button></div>
+ <p class="muted small">Подробный прогноз Gismeteo. Если встроенная страница не загрузится, открой прогноз по ссылке ниже.</p>
+ <iframe class="header-weather-frame" id="headerWeatherFrame" title="Подробный прогноз погоды Gismeteo во Владивостоке" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+ <div class="header-dialog-actions"><a class="btn primary" href="https://www.gismeteo.ru/weather-vladivostok-4877/" target="_blank" rel="noopener noreferrer">Открыть Gismeteo ↗</a><button class="btn" type="button" data-close-weather-dialog>Закрыть</button></div>
 </dialog>
 <dialog class="header-quick-dialog" id="headerExpenseDialog" aria-labelledby="headerExpenseTitle">
  <form id="headerQuickExpenseForm">
@@ -160,7 +150,10 @@ if ('serviceWorker' in navigator) {
   <div id="dailyContextAstroContent" class="daily-context-astro-content" aria-live="polite"></div>
  </section>
 </dialog>
- 
+ <section class="card overview-week-card global-goals-card" aria-labelledby="overviewWeekTitle">
+  <div class="card-title"><div><div class="eyebrow">ПЛАНИРОВАНИЕ</div><h3 id="overviewWeekTitle">Глобальные цели</h3></div><button type="button" class="section-add-btn" id="globalGoalsAddTask" aria-label="Добавить глобальную цель" title="Добавить глобальную цель">＋</button></div>
+  <div id="overviewWeekList" class="overview-week-list global-goals-list" aria-live="polite"></div>
+ </section>
  <section class="dashboard-summary-grid" aria-label="Краткая сводка">
  <article class="card dashboard-finance-summary">
   <div class="card-title"><div><div class="eyebrow">ДЕНЬГИ</div><h3>Финансы</h3></div><button class="btn" type="button" data-goto="finance">Подробнее ↗</button></div>
@@ -177,24 +170,6 @@ if ('serviceWorker' in navigator) {
  
 </section>
 
-
-<div class="overview-goals-wheel-grid">
-<section class="card overview-wheel-card" aria-labelledby="overviewWheelTitle">
- <div class="card-title"><div><div class="eyebrow">БАЛАНС</div><h3 id="overviewWheelTitle">Колесо жизни</h3></div><button class="btn" type="button" data-goto="map">Сферы ↗</button></div>
- <div class="overview-wheel-content">
-  <div class="overview-wheel-visual"><svg id="overviewLifeWheel" viewBox="0 0 560 560" role="img" aria-label="Колесо жизненного баланса"></svg></div>
-  <div class="overview-wheel-side">
-   <div class="overview-wheel-score"><span>Средняя оценка</span><b id="overviewWheelAverage">—</b></div>
-   <div id="overviewWheelSliders" class="overview-wheel-sliders" aria-label="Оценки жизненных сфер"></div>
-   <div id="overviewWheelDetails" class="overview-wheel-details"></div>
-  </div>
- </div>
-</section>
-<section class="card overview-week-card global-goals-card" aria-labelledby="overviewWeekTitle">
-  <div class="card-title"><div><div class="eyebrow">ПЛАНИРОВАНИЕ</div><h3 id="overviewWeekTitle">Глобальные цели</h3></div><button type="button" class="section-add-btn" id="globalGoalsAddTask" aria-label="Добавить глобальную цель" title="Добавить глобальную цель">＋</button></div>
-  <div id="overviewWeekList" class="overview-week-list global-goals-list" aria-live="polite"></div>
- </section>
-</div>
 </section>
 
 
@@ -426,15 +401,7 @@ if ('serviceWorker' in navigator) {
  <section class="card archive-tasks-card"><div class="card-title"><h3>Выполненные задачи</h3><span class="small muted">Отмеченные шаги</span></div><div id="archiveList" class="muted small">Здесь появятся отмеченные выполненными задачи.</div></section>
 </section>
 <section class="page" id="page-about">
- <div class="page-head"><div><div class="eyebrow">ЛИЧНОЕ ДОСЬЕ</div><h1>Обо мне</h1><p>Личная база, которую ты заполняешь сама. Здесь нет заранее опубликованных биографических сведений.</p></div><button type="button" class="btn about-quick-notes-toggle" id="aboutQuickNotesGuideToggle" aria-expanded="false" aria-controls="aboutQuickNotesGuide">Где мои быстрые записи?</button></div>
- <section class="card about-quick-notes-guide" id="aboutQuickNotesGuide" hidden><div class="card-title"><div><div class="eyebrow">ПУТЬ БЫСТРЫХ ЗАПИСЕЙ</div><h3>Куда сохраняется запись</h3></div></div><p class="muted small">Быстрая запись сохраняется в соответствующий раздел PlansBoard. Нажми «Открыть», чтобы перейти прямо туда.</p><div class="about-quick-notes-routes">
- <div><b>Мысли дня</b><span>Дневник → мысли дня</span><button type="button" class="btn" data-goto="journal">Открыть дневник</button></div>
- <div><b>Событие дня</b><span>Календарь → событие с датой и временем</span><button type="button" class="btn" data-goto="calendar">Открыть календарь</button></div>
- <div><b>Бизнес-идея</b><span>Идеи и заметки → бизнес-идея</span><button type="button" class="btn" data-goto="notes">Открыть заметки</button></div>
- <div><b>Что радует</b><span>Желания → список радостей</span><button type="button" class="btn" data-goto="wishes">Открыть желания</button></div>
- <div><b>Что сделать сейчас</b><span>Обзор → текущие задачи</span><button type="button" class="btn" data-goto="overview">Открыть обзор</button></div>
- <div><b>Заметка для Колеса жизни</b><span>Идеи и заметки → запись с выбранной сферой</span><button type="button" class="btn" data-goto="notes">Открыть заметки</button></div>
- </div><p class="muted small">Данные сохраняются в локальном хранилище этого браузера. Для переноса на другое устройство используй экспорт/импорт резервной копии.</p></section>
+ <div class="page-head"><div><div class="eyebrow">ЛИЧНОЕ ДОСЬЕ</div><h1>Обо мне</h1><p>Личная база, которую ты заполняешь сама. Здесь нет заранее опубликованных биографических сведений.</p></div></div>
  <div class="profile-hero"><div class="avatar">Я</div><div><h2>Мой профиль</h2><div class="muted small">Личные сведения хранятся в этом браузере</div><div class="muted small">Локальное хранилище не зашифровано: не используй сайт на чужом или общедоступном устройстве.</div><div class="chips"><span class="chip">Профиль</span><span class="chip">Ценности</span><span class="chip">Развитие</span></div></div></div>
  <div class="about-tabs" id="aboutTabs">
   <button class="active" data-about="career">Профиль и карьера</button><button data-about="character">Характер</button><button data-about="style">Стиль</button><button data-about="relationshipsProfile">Модель отношений</button><button data-about="values">Ценности</button><button data-about="life">Образ жизни</button><button data-about="interests">Интересы и развитие</button><button data-about="vision">Будущее</button><button data-about="genealogy">Родословная</button><button data-about="projects">Проекты</button><button data-about="relationships">Отношения</button><button data-about="health">Здоровье</button><button data-about="inner">Внутренняя опора</button>
@@ -618,6 +585,13 @@ if ('serviceWorker' in navigator) {
 </dialog>
 </main></div>
 <div class="modal-backdrop" id="modal"><form class="modal" id="modalForm"><h2 id="modalTitle">Добавить</h2><div class="field"><label>Название</label><input id="modalName" required maxlength="160"></div><div class="field"><label>Подробности</label><textarea id="modalDetail"></textarea></div><div class="field" id="modalSphereWrap" hidden><label for="modalSphere">Сфера жизни</label><select id="modalSphere"></select></div><div class="field" id="modalDateWrap"><label>Дата (если нужна)</label><input id="modalDate" type="date"></div><div class="modal-actions"><button type="button" class="btn" id="modalCancel">Отмена</button><button class="btn primary">Сохранить</button></div></form></div>
+<button type="button" class="mobile-data-transfer-launch" id="mobileDataTransferBtn" aria-label="Перенос данных" title="Перенос данных">⇄</button>
+<dialog class="header-quick-dialog mobile-data-transfer-dialog" id="mobileDataTransferDialog" aria-labelledby="mobileDataTransferTitle">
+ <div class="header-dialog-top"><div><div class="eyebrow">РЕЗЕРВНАЯ КОПИЯ</div><h2 id="mobileDataTransferTitle">Перенос данных между устройствами</h2></div><button class="header-dialog-close" type="button" id="mobileDataTransferClose" aria-label="Закрыть">×</button></div>
+ <p class="muted small">Экспортируй данные на устройстве, где они есть, затем перенеси файл на другое устройство. Используй импорт для восстановления резервной копии.</p>
+ <div class="mobile-data-transfer-actions"><button type="button" class="btn" id="mobileDataTransferExport">Экспортировать резервную копию</button><button type="button" class="btn primary" id="mobileDataTransferImport">Импортировать резервную копию</button></div>
+ <p class="muted small">Автоматической синхронизации между устройствами пока нет. Файл резервной копии содержит личные данные — не публикуй его.</p>
+</dialog>
 <input type="file" id="fileInput" accept="application/json" hidden><dialog class="event-detail-dialog" id="eventDetailModal" aria-labelledby="eventDetailTitle"><div class="modal event-detail-modal"><button type="button" class="wish-plan-close" id="closeEventDetail" aria-label="Закрыть">×</button><div class="eyebrow">СОБЫТИЕ</div><h2 id="eventDetailTitle"></h2><div class="event-detail-date" id="eventDetailDate"></div><div class="event-detail-description" id="eventDetailDescription"></div><div class="event-detail-relation" id="eventDetailRelation"></div><div class="event-detail-extra" id="eventDetailExtra"></div><div class="modal-actions"><button type="button" class="btn" id="eventDetailOpenTask" hidden>Открыть связанную задачу</button><button type="button" class="btn" id="eventDetailEdit">Изменить событие</button><button type="button" class="btn primary" id="closeEventDetailBottom">Закрыть</button></div></div></dialog>
 <div class="modal-backdrop wish-plan-backdrop" id="wishPlanModal" role="dialog" aria-modal="true" aria-labelledby="wishPlanTitle">
  <div class="modal wish-plan-modal">
@@ -633,10 +607,35 @@ if ('serviceWorker' in navigator) {
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="cloud-sync.js?v=pb-v4-20261208" defer></script>
-<script src="app.js?v=pb-goals-wheel-fix-v2-20261209" defer></script>
-<script src="finance-data.js?v=pb-v4-20261208" defer></script>
-<script src="finance-table.js?v=pb-v4-20261208" defer></script>
-<script src="weather-week.js?v=pb-v4-20261208" defer></script>
-<script src="wheel-v2.js?v=pb-v4-20261208" defer></script>
+<script src="cloud-sync.js?v=pb-v5-20261209" defer></script>
+<script src="app.js?v=pb-v5-20261209" defer></script>
+<script src="finance-data.js?v=pb-v5-20261209" defer></script>
+<script src="finance-table.js?v=pb-v5-20261209" defer></script>
+<script src="weather-week.js?v=pb-v5-20261209" defer></script>
+<script src="wheel-v2.js?v=pb-v5-20261209" defer></script>
+<style>
+.mobile-data-transfer-launch{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:1000;width:48px;height:48px;border:1px solid #c9a961;border-radius:50%;background:#fffaf4;color:#4a2c2a;font:600 25px/1 Inter,sans-serif;box-shadow:0 5px 18px rgba(74,44,42,.16);cursor:pointer}
+.mobile-data-transfer-dialog{max-width:min(560px,calc(100vw - 28px));width:560px}
+.mobile-data-transfer-actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.header-weather-frame{display:block;width:100%;height:min(68vh,620px);min-height:360px;border:0;border-radius:12px;background:#fff}
+@media(min-width:900px){.mobile-data-transfer-launch{right:26px;bottom:26px}}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+ const transferDialog=document.getElementById('mobileDataTransferDialog');
+ const openTransfer=document.getElementById('mobileDataTransferBtn');
+ const closeTransfer=document.getElementById('mobileDataTransferClose');
+ const exportTransfer=document.getElementById('mobileDataTransferExport');
+ const importTransfer=document.getElementById('mobileDataTransferImport');
+ if(openTransfer&&transferDialog)openTransfer.addEventListener('click',()=>transferDialog.showModal());
+ if(closeTransfer&&transferDialog)closeTransfer.addEventListener('click',()=>transferDialog.close());
+ if(transferDialog)transferDialog.addEventListener('click',e=>{if(e.target===transferDialog)transferDialog.close()});
+ // Reuse the app's established export/import handlers to keep its data format and safeguards.
+ if(exportTransfer)exportTransfer.addEventListener('click',()=>{const btn=document.getElementById('exportBtn');if(btn)btn.click();});
+ if(importTransfer)importTransfer.addEventListener('click',()=>{const btn=document.getElementById('importBtn');if(btn)btn.click();});
+ const weatherOpen=document.getElementById('smartWeatherOpen');
+ const weatherFrame=document.getElementById('headerWeatherFrame');
+ if(weatherOpen&&weatherFrame)weatherOpen.addEventListener('click',()=>{if(!weatherFrame.src)weatherFrame.src='https://www.gismeteo.ru/weather-vladivostok-4877/';});
+});
+</script>
 </body></html>
