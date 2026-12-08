@@ -7610,3 +7610,45 @@ html body .life-area-popup-dialog{
   background-position:center,center,left bottom!important;
  }
 }
+
+
+/* FLORAL GLASS SURFACES · softer translucent dashboard cards and decorated popups */
+html body .content .card{
+ background:rgba(255,252,249,.80)!important;
+ border-color:rgba(234,216,209,.88)!important;
+ box-shadow:0 8px 26px rgba(155,108,99,.065)!important;
+ backdrop-filter:blur(2px);
+}
+html body .content .card .card,
+html body .content .card .finance-kpi,
+html body .content .card .shopping-item,
+html body .content .card .task-row{
+ background-color:rgba(255,255,255,.66)!important;
+}
+/* Floral backdrop with a light translucent veil so text remains readable */
+html body .life-area-popup-dialog{
+ background-color:rgba(255,250,247,.76)!important;
+ background-image:linear-gradient(rgba(255,250,247,.70),rgba(255,250,247,.78)),url('images/01_peony_large.png')!important;
+ background-size:cover, min(520px,76%) auto!important;
+ background-position:center,left bottom!important;
+ background-repeat:no-repeat!important;
+ border-color:rgba(217,184,176,.9)!important;
+}
+html body .life-area-popup-content .life-area-card{background:rgba(255,255,255,.76)!important;backdrop-filter:blur(2px)}
+html body .header-quick-dialog,
+html body .header-profile-dialog,
+html body .activity-dialog-shell{
+ background-color:rgba(255,250,247,.82)!important;
+ background-image:linear-gradient(rgba(255,250,247,.80),rgba(255,250,247,.84)),url('images/01_peony_large.png')!important;
+ background-size:cover,min(520px,72%) auto!important;
+ background-position:center,left bottom!important;
+ background-repeat:no-repeat!important;
+ border-color:rgba(217,184,176,.88)!important;
+ backdrop-filter:blur(4px);
+}
+html body .header-quick-dialog .header-dialog-top,
+html body .header-profile-dialog .header-dialog-top,
+html body .activity-dialog-shell>.header-dialog-top{background:rgba(255,251,248,.58)!important;border-radius:12px;padding:10px}
+html body .section-modal-content,
+html body .turning-points-content{background:rgba(255,250,247,.62)!important;backdrop-filter:blur(2px)}
+html body .finance-operation-dialog-card{background-color:rgba(255,252,249,.70)!important}
