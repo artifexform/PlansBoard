@@ -2516,7 +2516,7 @@ function renderLifeMapWheel(selected,targetId='lifeMapWheel'){
 }
 function closeLifeAreaPopup(){
  const popup=document.getElementById('lifeAreaPopup');if(!popup)return;
- if(popup._cleanup)popup._cleanup();popup.remove();renderMap();
+ if(popup._cleanup)popup._cleanup();popup.remove();state.uiSettings ||= {};state.uiSettings.selectedLifeArea='';save();renderMap();
 }
 function openLifeAreaPopup(area){
  if(!area)return;
