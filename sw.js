@@ -1,5 +1,5 @@
-const CACHE_NAME = 'life-os-v1206';
-const ASSETS = ['./', './index.html', './style.css?v=pb-dashboard-layout-hotfix-20261208', './app.js?v=pb-dashboard-layout-hotfix-20261208', './cloud-sync.js?v=pb-dashboard-layout-hotfix-20261208', './manifest.json'];
+const CACHE_NAME = 'life-os-v1207';
+const ASSETS = ['./', './index.html', './style.css?v=pb-dashboard-layout-hotfix-v2-20261208', './app.js?v=pb-dashboard-layout-hotfix-v2-20261208', './cloud-sync.js?v=pb-dashboard-layout-hotfix-v2-20261208', './manifest.json'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
