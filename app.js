@@ -4292,11 +4292,34 @@ document.getElementById('smartWeatherOpen')?.addEventListener('click',()=>{
  if(!headerWeatherDialog)return;
  if(headerWeatherFrame&&!headerWeatherFrame.getAttribute('src'))headerWeatherFrame.setAttribute('src','https://www.gismeteo.ru/weather-vladivostok-4877/');
  headerWeatherDialog.showModal();
+ loadHeaderWeatherForecast();
 });
 document.querySelectorAll('[data-close-weather-dialog]').forEach(button=>button.addEventListener('click',()=>headerWeatherDialog?.close()));
 headerWeatherDialog?.addEventListener('click',event=>{
  if(event.target===headerWeatherDialog)headerWeatherDialog.close();
 });
+const HEADER_WEATHER_CODES={0:['Ясно','☀️'],1:['Преимущественно ясно','🌤️'],2:['Переменная облачность','⛅'],3:['Облачно','☁️'],45:['Туман','🌫️'],48:['Изморозь, туман','🌫️'],51:['Морось','🌦️'],53:['Морось','🌦️'],55:['Сильная морось','🌧️'],56:['Ледяная морось','🌧️'],57:['Сильная ледяная морось','🌧️'],61:['Небольшой дождь','🌧️'],63:['Дождь','🌧️'],65:['Сильный дождь','🌧️'],66:['Ледяной дождь','🌧️'],67:['Сильный ледяной дождь','🌧️'],71:['Небольшой снег','🌨️'],73:['Снег','❄️'],75:['Сильный снег','❄️'],77:['Снежные зёрна','🌨️'],80:['Кратковременный дождь','🌦️'],81:['Ливень','🌧️'],82:['Сильный ливень','⛈️'],85:['Снегопад','🌨️'],86:['Сильный снегопад','❄️'],95:['Гроза','⛈️'],96:['Гроза с градом','⛈️'],99:['Сильная гроза с градом','⛈️']};
+function headerWeatherCode(code){return HEADER_WEATHER_CODES[Number(code)]||['Погодные условия','🌤️']}
+async function loadHeaderWeatherForecast(){
+ const week=document.getElementById('headerWeatherWeek'),temp=document.getElementById('headerWeatherCurrentTemp'),condition=document.getElementById('headerWeatherCurrentCondition'),icon=document.getElementById('headerWeatherConditionIcon'),details=document.getElementById('headerWeatherCurrentDetails'),updated=document.getElementById('headerWeatherUpdated');
+ if(week)week.innerHTML='<p class="muted small">Загружаем прогноз…</p>';
+ try{
+  const saved=state.lifeNavigator||{};
+  const lat=Number.isFinite(Number(saved.latitude))&&saved.latitude!==''?Number(saved.latitude):43.1155;
+  const lon=Number.isFinite(Number(saved.longitude))&&saved.longitude!==''?Number(saved.longitude):131.8855;
+  const tz=saved.timezone||'Asia/Vladivostok';
+  const params=new URLSearchParams({latitude:String(lat),longitude:String(lon),current:'temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,pressure_msl',daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max',forecast_days:'7',timezone:tz,wind_speed_unit:'ms'});
+  const response=await fetch('https://api.open-meteo.com/v1/forecast?'+params.toString());if(!response.ok)throw new Error('Погодный сервис недоступен');
+  const data=await response.json(),cur=data.current,d=data.daily,[label,symbol]=headerWeatherCode(cur.weather_code);
+  if(temp)temp.textContent=Math.round(cur.temperature_2m)+'°C';
+  if(condition)condition.textContent=label+' · ощущается как '+Math.round(cur.apparent_temperature)+'°C';
+  if(icon)icon.textContent=symbol;
+  if(details)details.innerHTML='<div><small>Влажность</small><b>'+Math.round(cur.relative_humidity_2m)+'%</b></div><div><small>Давление</small><b>'+Math.round(cur.pressure_msl)+' гПа</b></div><div><small>Ветер</small><b>'+Math.round(cur.wind_speed_10m)+' м/с</b></div>';
+  if(week)week.innerHTML=d.time.map((date,i)=>{const day=new Date(date+'T12:00:00'),name=i===0?'Сегодня':i===1?'Завтра':new Intl.DateTimeFormat('ru-RU',{weekday:'short'}).format(day),[desc,emoji]=headerWeatherCode(d.weather_code[i]),rain=d.precipitation_probability_max?.[i];return '<article class="header-weather-day"><b>'+esc(name)+'</b><time>'+day.toLocaleDateString('ru-RU',{day:'numeric',month:'short'})+'</time><span class="header-weather-day-icon" aria-label="'+esc(desc)+'">'+emoji+'</span><div class="header-weather-day-temps"><strong>'+Math.round(d.temperature_2m_max[i])+'°</strong><span>'+Math.round(d.temperature_2m_min[i])+'°</span></div><small>'+esc(desc)+'</small><small class="header-weather-day-extra">'+(rain==null?'—':'☂ '+rain+'%')+' · '+Math.round(d.wind_speed_10m_max[i])+' м/с</small></article>'}).join('');
+  if(updated)updated.textContent='Обновлено: '+new Intl.DateTimeFormat('ru-RU',{hour:'2-digit',minute:'2-digit',timeZone:tz}).format(new Date());
+ }catch(error){if(temp)temp.textContent='Погода временно недоступна';if(condition)condition.textContent='Попробуй обновить окно позже';if(week)week.innerHTML='<p class="muted small">Не удалось загрузить прогноз на неделю. Проверь подключение к интернету.</p>';console.warn('Header weather forecast:',error)}
+}
+
 
 const headerClockDialog=document.getElementById('headerClockDialog');
 const headerClockDetail=document.getElementById('headerClockDetail');
