@@ -2658,14 +2658,9 @@ main>.content>.page:not(#page-overview){display:none!important}
 .smart-weather-icon-trigger:hover{background:#f4e9e4}
 .smart-weather-icon-trigger>span{}
 .header-weather-dialog{width:min(720px,calc(100vw - 28px))}
-.header-weather-frame{
- display:block;width:100%;height:min(58vh,520px);min-height:320px;
- border:1px solid var(--line);border-radius:12px;background:#fff;
-}
 .header-weather-dialog .header-dialog-actions{align-items:center}
 @media(max-width:600px){
  .smart-weather-icon-trigger{width:28px;height:32px}
- .header-weather-frame{height:55vh;min-height:260px}
 }
 
 /* Unified focus-of-day list: current tasks and manual personal focus */
