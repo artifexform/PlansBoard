@@ -45,6 +45,7 @@ if ('serviceWorker' in navigator) {
   <label for="headerQuickNoteDestination">Раздел</label><select id="headerQuickNoteDestination" class="header-note-destination" required>
    <option value="journal">Дневник — мысли дня</option><option value="event">Дневник — событие дня</option><option value="business">Бизнес-идея</option><option value="joy">Что радует</option><option value="task">Что сделать сейчас</option><option value="wheel">Заметка для Колеса жизни</option>
   </select>
+  <small class="header-note-destination-hint" id="headerNoteDestinationHint" aria-live="polite">Мысли дня → Дневник → мысли дня.</small>
   <div id="headerWheelSphereWrap" hidden><label for="headerWheelSphere">Сфера Колеса жизни</label><select id="headerWheelSphere" class="header-note-destination" required></select></div>
   <label for="headerQuickNoteText">Текст или голос</label><textarea id="headerQuickNoteText" data-voice-native rows="4" maxlength="5000" placeholder="Запиши мысль, идею или действие…" required></textarea>
   <div class="header-note-voice-row"><button type="button" class="btn" id="headerNoteVoiceBtn">🎙 Голосовой ввод</button><small id="headerNoteVoiceStatus" aria-live="polite">Можно надиктовать текст</small></div>
@@ -421,7 +422,15 @@ if ('serviceWorker' in navigator) {
  <section class="card archive-tasks-card"><div class="card-title"><h3>Выполненные задачи</h3><span class="small muted">Отмеченные шаги</span></div><div id="archiveList" class="muted small">Здесь появятся отмеченные выполненными задачи.</div></section>
 </section>
 <section class="page" id="page-about">
- <div class="page-head"><div><div class="eyebrow">ЛИЧНОЕ ДОСЬЕ</div><h1>Обо мне</h1><p>Личная база, которую ты заполняешь сама. Здесь нет заранее опубликованных биографических сведений.</p></div></div>
+ <div class="page-head"><div><div class="eyebrow">ЛИЧНОЕ ДОСЬЕ</div><h1>Обо мне</h1><p>Личная база, которую ты заполняешь сама. Здесь нет заранее опубликованных биографических сведений.</p></div><button type="button" class="btn about-quick-notes-toggle" id="aboutQuickNotesGuideToggle" aria-expanded="false" aria-controls="aboutQuickNotesGuide">Где мои быстрые записи?</button></div>
+ <section class="card about-quick-notes-guide" id="aboutQuickNotesGuide" hidden><div class="card-title"><div><div class="eyebrow">ПУТЬ БЫСТРЫХ ЗАПИСЕЙ</div><h3>Куда сохраняется запись</h3></div></div><p class="muted small">Быстрая запись сохраняется в соответствующий раздел PlansBoard. Нажми «Открыть», чтобы перейти прямо туда.</p><div class="about-quick-notes-routes">
+ <div><b>Мысли дня</b><span>Дневник → мысли дня</span><button type="button" class="btn" data-goto="journal">Открыть дневник</button></div>
+ <div><b>Событие дня</b><span>Календарь → событие с датой и временем</span><button type="button" class="btn" data-goto="calendar">Открыть календарь</button></div>
+ <div><b>Бизнес-идея</b><span>Идеи и заметки → бизнес-идея</span><button type="button" class="btn" data-goto="notes">Открыть заметки</button></div>
+ <div><b>Что радует</b><span>Желания → список радостей</span><button type="button" class="btn" data-goto="wishes">Открыть желания</button></div>
+ <div><b>Что сделать сейчас</b><span>Обзор → текущие задачи</span><button type="button" class="btn" data-goto="overview">Открыть обзор</button></div>
+ <div><b>Заметка для Колеса жизни</b><span>Идеи и заметки → запись с выбранной сферой</span><button type="button" class="btn" data-goto="notes">Открыть заметки</button></div>
+ </div><p class="muted small">Данные сохраняются в локальном хранилище этого браузера. Для переноса на другое устройство используй экспорт/импорт резервной копии.</p></section>
  <div class="profile-hero"><div class="avatar">Я</div><div><h2>Мой профиль</h2><div class="muted small">Личные сведения хранятся в этом браузере</div><div class="muted small">Локальное хранилище не зашифровано: не используй сайт на чужом или общедоступном устройстве.</div><div class="chips"><span class="chip">Профиль</span><span class="chip">Ценности</span><span class="chip">Развитие</span></div></div></div>
  <div class="about-tabs" id="aboutTabs">
   <button class="active" data-about="career">Профиль и карьера</button><button data-about="character">Характер</button><button data-about="style">Стиль</button><button data-about="relationshipsProfile">Модель отношений</button><button data-about="values">Ценности</button><button data-about="life">Образ жизни</button><button data-about="interests">Интересы и развитие</button><button data-about="vision">Будущее</button><button data-about="genealogy">Родословная</button><button data-about="projects">Проекты</button><button data-about="relationships">Отношения</button><button data-about="health">Здоровье</button><button data-about="inner">Внутренняя опора</button>
