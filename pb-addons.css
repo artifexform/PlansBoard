@@ -202,3 +202,20 @@ dialog.pb-wk-dlg{width:min(720px,96vw)}
  #page-overview .overview-wheel-visual{width:100%!important;max-width:360px!important;aspect-ratio:1!important}
  #page-overview #overviewLifeWheel{width:100%!important;height:100%!important;max-height:420px!important}
 }
+
+/* v13 FINAL OVERRIDE: legacy repeated .page.active selectors were more specific */
+@media(min-width:1051px){
+ html body #page-overview.page.active.page.active.page.active{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  grid-template-rows:auto auto auto!important;
+  grid-auto-flow:row!important;
+  gap:14px!important;
+  align-items:stretch!important;
+ }
+ html body #page-overview.page.active.page.active.page.active>#smartFocusBlock{grid-column:1/2!important;grid-row:1!important}
+ html body #page-overview.page.active.page.active.page.active>.dashboard-shopping-summary{grid-column:2/3!important;grid-row:1!important}
+ html body #page-overview.page.active.page.active.page.active>.current-tasks-card{grid-column:3/4!important;grid-row:1!important;height:360px!important;min-height:360px!important;max-height:360px!important}
+ html body #page-overview.page.active.page.active.page.active>.overview-goals-wheel-grid{grid-column:1/-1!important;grid-row:2!important}
+ html body #page-overview.page.active.page.active.page.active>.dashboard-summary-grid{grid-column:1/-1!important;grid-row:3!important}
+}
