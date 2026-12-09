@@ -652,7 +652,6 @@ function goto(p){
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>goto(b.dataset.page));
 document.getElementById('sectionModalClose')?.addEventListener('click',closeSectionModal);
 document.getElementById('sectionModal')?.addEventListener('click',event=>{if(event.target===event.currentTarget)closeSectionModal()});
-document.getElementById('sectionModalHome')?.addEventListener('click',()=>goto('overview'));
 const overviewHome=document.getElementById('page-overview');
 const overviewEvents=overviewHome?.querySelector('.overview-week-card');
 const overviewFocus=overviewHome?.querySelector('#smartFocusBlock');
