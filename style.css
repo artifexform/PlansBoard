@@ -7773,3 +7773,10 @@ html body .topbar .top-actions #relationshipSupportLink:focus-visible{
 .activity-detail-title-wrap{min-width:0}
 .dashboard-activities-summary .dashboard-activity-item{grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px}
 @media(max-width:620px){.activity-status-control{flex-wrap:wrap}.dashboard-activities-summary .dashboard-activity-item{grid-template-columns:auto minmax(0,1fr) auto}}
+
+/* FIX 2026-12-09: restore normal page navigation; hide inactive About panels */
+html body .page{display:none!important;visibility:hidden!important}
+html body .page.active{display:block!important;visibility:visible!important}
+html body #page-about .about-panel[hidden],
+html body #page-about .about-panel:not(.active){display:none!important;visibility:hidden!important}
+html body #page-about .about-panel.active:not([hidden]){display:block!important;visibility:visible!important;max-height:calc(100dvh - 245px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
