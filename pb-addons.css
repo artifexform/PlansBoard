@@ -334,3 +334,222 @@ html body #page-overview.page.active.page.active.page.active .dashboard-priority
     height:204px!important;min-height:204px!important;max-height:204px!important;
   }
 }
+
+
+/* ============================================================
+   OVERVIEW REFERENCE LAYOUT v24
+   Точное расположение по референсу: 4 карточки / 3 карточки / колесо.
+   Существующие блоки и обработчики остаются на месте.
+   ============================================================ */
+html body #page-overview.page.active{
+  display:grid!important;
+  grid-template-columns:repeat(12,minmax(0,1fr))!important;
+  grid-auto-rows:auto!important;
+  align-items:stretch!important;
+  gap:14px!important;
+  min-width:0!important;
+}
+html body #page-overview.page.active>.overview-goals-wheel-grid,
+html body #page-overview.page.active>.overview-goals-wheel-grid>.overview-goals-pair{
+  display:contents!important;
+}
+html body #page-overview.page.active>.card.operational-foci-card{
+  grid-column:1/span 3!important;grid-row:1!important;
+}
+html body #page-overview.page.active>.card.dashboard-shopping-summary{
+  grid-column:4/span 3!important;grid-row:1!important;
+}
+html body #page-overview.page.active .global-goals-card{
+  grid-column:7/span 3!important;grid-row:1!important;
+}
+html body #page-overview.page.active>.card.current-tasks-card{
+  grid-column:10/span 3!important;grid-row:1!important;
+}
+html body #page-overview.page.active>.dashboard-summary-grid{
+  grid-column:1/span 12!important;grid-row:2!important;
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:14px!important;
+  margin:0!important;
+  min-width:0!important;
+}
+html body #page-overview.page.active .dashboard-priorities-summary{
+  display:none!important;
+}
+html body #page-overview.page.active .overview-wheel-card{
+  grid-column:1/span 12!important;grid-row:3!important;
+  min-width:0!important;min-height:360px!important;
+}
+html body #page-overview.page.active>.card,
+html body #page-overview.page.active .dashboard-summary-grid>.card{
+  min-width:0!important;
+  min-height:232px!important;
+  padding:15px 16px 14px!important;
+  border:1px solid rgba(201,138,123,.27)!important;
+  border-radius:16px!important;
+  background:rgba(255,255,255,.86)!important;
+  box-shadow:0 3px 14px rgba(111,70,60,.045)!important;
+  overflow:hidden!important;
+}
+html body #page-overview.page.active .card-title{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:10px!important;min-width:0!important;margin:0 0 11px!important;
+}
+html body #page-overview.page.active .card-title>div:first-child{min-width:0!important;flex:1 1 auto!important}
+html body #page-overview.page.active .card-title h3{
+  margin:0!important;color:#4a2c2a!important;
+  font-family:"Cormorant Garamond",Georgia,serif!important;
+  font-size:24px!important;font-weight:600!important;line-height:1.05!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+html body #page-overview.page.active .card-title .eyebrow{
+  margin:0 0 2px!important;font-size:10px!important;letter-spacing:.14em!important;
+  line-height:1.15!important;color:#a08070!important;opacity:.55!important;
+}
+html body #page-overview.page.active .card-title .btn,
+html body #page-overview.page.active .card-title .section-add-btn,
+html body #page-overview.page.active .card-title .shopping-list-copy-btn{
+  flex:0 0 auto!important;min-height:32px!important;border-radius:9px!important;
+}
+html body #page-overview.page.active .operational-foci-list,
+html body #page-overview.page.active .current-tasks-list,
+html body #page-overview.page.active .shopping-list-items,
+html body #page-overview.page.active .global-goals-list,
+html body #page-overview.page.active .dashboard-today-events-list,
+html body #page-overview.page.active .dashboard-activity-list{
+  min-width:0!important;max-height:150px!important;overflow:auto!important;
+  display:flex!important;flex-direction:column!important;gap:5px!important;
+  scrollbar-width:thin!important;scrollbar-color:#e4cfc8 transparent!important;
+}
+html body #page-overview.page.active .shopping-list-form:not(.is-collapsed){margin:0 0 7px!important}
+html body #page-overview.page.active .shopping-list-note{
+  margin:7px 0 0!important;font-size:10px!important;line-height:1.25!important;
+}
+html body #page-overview.page.active .dashboard-finance-metrics{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:7px!important;margin:0!important;flex:1 1 auto!important;
+}
+html body #page-overview.page.active .dashboard-finance-metrics>div{
+  min-width:0!important;padding:9px 10px!important;border-radius:10px!important;
+  background:rgba(255,255,255,.9)!important;border:1px solid rgba(201,138,123,.2)!important;
+}
+html body #page-overview.page.active .dashboard-finance-metrics .dashboard-balance{
+  grid-column:1/-1!important;background:rgba(201,138,123,.10)!important;
+}
+html body #page-overview.page.active .dashboard-today-events-list,
+html body #page-overview.page.active .dashboard-activity-list{flex:1 1 auto!important}
+html body #page-overview.page.active .dashboard-summary-grid .card-title .btn{
+  height:30px!important;padding:0 10px!important;font-size:11px!important;
+}
+html body #page-overview.page.active .overview-wheel-card{
+  padding:16px!important;min-height:360px!important;
+}
+html body #page-overview.page.active .overview-wheel-card>.card-title{margin-bottom:4px!important}
+html body #page-overview.page.active .overview-wheel-content{
+  display:grid!important;grid-template-columns:300px minmax(0,1fr)!important;
+  gap:24px!important;align-items:center!important;margin:0!important;
+}
+html body #page-overview.page.active .overview-wheel-visual{
+  width:300px!important;max-width:300px!important;margin:0 auto!important;
+}
+html body #page-overview.page.active #overviewLifeWheel{
+  display:block!important;width:100%!important;height:auto!important;
+}
+html body #page-overview.page.active .overview-wheel-side{
+  display:contents!important;
+}
+html body #page-overview.page.active .overview-wheel-score,
+html body #page-overview.page.active .overview-wheel-details{display:none!important}
+html body #page-overview.page.active .overview-wheel-sliders{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:8px 16px!important;min-width:0!important;
+}
+html body #page-overview.page.active .overview-wheel-slider{
+  display:grid!important;grid-template-columns:minmax(58px,.7fr) minmax(0,1fr) 18px!important;
+  align-items:center!important;gap:7px!important;min-width:0!important;min-height:34px!important;
+}
+html body #page-overview.page.active .overview-wheel-slider label{
+  min-width:0!important;font-size:12px!important;white-space:nowrap!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;
+}
+html body #page-overview.page.active .overview-wheel-slider input[type=range]{
+  width:100%!important;min-width:0!important;margin:0!important;accent-color:#c98a7b!important;
+}
+html body #page-overview.page.active .overview-wheel-slider output{
+  font-size:12px!important;font-weight:600!important;text-align:right!important;
+  font-variant-numeric:tabular-nums!important;
+}
+/* Цветочная рамка и полупрозрачная внутренняя панель быстрых окон. */
+html body dialog.header-quick-dialog{
+  width:min(560px,94vw)!important;max-width:94vw!important;
+  padding:18px!important;border:1px solid rgba(201,138,123,.38)!important;
+  border-radius:20px!important;
+  background-color:#fbf1ec!important;
+  background-image:url('images/modal-bg-frame.png'),url('images/05_card_blush.png')!important;
+  background-position:center!important;background-size:cover!important;
+  box-shadow:0 18px 60px rgba(68,39,35,.22)!important;
+}
+html body dialog.header-quick-dialog::backdrop{
+  background:rgba(70,43,39,.36)!important;backdrop-filter:blur(4px)!important;
+}
+html body dialog.header-quick-dialog>form,
+html body dialog.header-quick-dialog>.activity-dialog-shell{
+  padding:15px!important;border:1px solid rgba(201,138,123,.22)!important;
+  border-radius:13px!important;background:rgba(255,255,255,.78)!important;
+}
+@media(max-width:1180px){
+ html body #page-overview.page.active{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ html body #page-overview.page.active>.card.operational-foci-card{grid-column:1!important;grid-row:1!important}
+ html body #page-overview.page.active>.card.dashboard-shopping-summary{grid-column:2!important;grid-row:1!important}
+ html body #page-overview.page.active .global-goals-card{grid-column:1!important;grid-row:2!important}
+ html body #page-overview.page.active>.card.current-tasks-card{grid-column:2!important;grid-row:2!important}
+ html body #page-overview.page.active>.dashboard-summary-grid{grid-column:1/-1!important;grid-row:3!important}
+ html body #page-overview.page.active .overview-wheel-card{grid-column:1/-1!important;grid-row:4!important}
+ html body #page-overview.page.active .overview-wheel-sliders{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:700px){
+ html body #page-overview.page.active{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;
+ }
+ html body #page-overview.page.active>.card.operational-foci-card{grid-column:1!important;grid-row:1!important}
+ html body #page-overview.page.active>.card.dashboard-shopping-summary{grid-column:1!important;grid-row:2!important}
+ html body #page-overview.page.active .global-goals-card{grid-column:1!important;grid-row:3!important}
+ html body #page-overview.page.active>.card.current-tasks-card{grid-column:1!important;grid-row:4!important}
+ html body #page-overview.page.active>.dashboard-summary-grid{
+  grid-column:1!important;grid-row:5!important;
+  display:contents!important;
+ }
+ html body #page-overview.page.active .dashboard-finance-summary{grid-column:1!important;grid-row:5!important}
+ html body #page-overview.page.active .dashboard-today-events{grid-column:1!important;grid-row:6!important}
+ html body #page-overview.page.active .dashboard-activities-summary{grid-column:1!important;grid-row:7!important}
+ html body #page-overview.page.active .dashboard-priorities-summary{display:none!important}
+ html body #page-overview.page.active .overview-wheel-card{grid-column:1!important;grid-row:8!important}
+ html body #page-overview.page.active>.card,
+ html body #page-overview.page.active .dashboard-summary-grid>.card{
+  min-height:0!important;padding:13px!important;border-radius:14px!important;
+ }
+ html body #page-overview.page.active .operational-foci-list,
+ html body #page-overview.page.active .current-tasks-list,
+ html body #page-overview.page.active .shopping-list-items,
+ html body #page-overview.page.active .global-goals-list,
+ html body #page-overview.page.active .dashboard-today-events-list,
+ html body #page-overview.page.active .dashboard-activity-list{
+  max-height:none!important;overflow:visible!important;
+ }
+ html body #page-overview.page.active .overview-wheel-card{min-height:0!important}
+ html body #page-overview.page.active .overview-wheel-content{
+  display:flex!important;flex-direction:column!important;gap:14px!important;
+ }
+ html body #page-overview.page.active .overview-wheel-visual{
+  width:min(100%,260px)!important;max-width:260px!important;
+ }
+ html body #page-overview.page.active .overview-wheel-sliders{
+  width:100%!important;grid-template-columns:minmax(0,1fr)!important;gap:7px!important;
+ }
+ html body #page-overview.page.active .overview-wheel-slider{
+  grid-template-columns:66px minmax(0,1fr) 20px!important;min-height:32px!important;
+ }
+ html body #page-overview.page.active .card-title h3{font-size:23px!important}
+ html body dialog.header-quick-dialog{padding:9px!important}
+ html body dialog.header-quick-dialog>form{padding:12px!important}
+}
