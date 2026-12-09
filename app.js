@@ -7,27 +7,23 @@ document.addEventListener('click',function(event){
  const button=event.target.closest('#aboutTabs button[data-about]');
  if(button){
   event.preventDefault();
-  event.stopImmediatePropagation();
-  const id=button.dataset.about,panel=document.getElementById('about-'+id);
+  const id=button.dataset.about;
+  const panel=document.getElementById('about-'+id);
   if(!panel)return;
-  const isOpen=button.getAttribute('aria-expanded')==='true';
   document.querySelectorAll('#aboutTabs button[data-about]').forEach(item=>{
-   item.classList.remove('active');item.setAttribute('aria-selected','false');item.setAttribute('aria-expanded','false');
+   const active=item===button;
+   item.classList.toggle('active',active);
+   item.setAttribute('aria-selected',String(active));
   });
   document.querySelectorAll('#page-about .about-panel').forEach(item=>{
-   item.classList.remove('active');item.hidden=true;item.style.display='none';
+   const active=item===panel;
+   item.classList.toggle('active',active);
+   item.hidden=!active;
   });
-  if(isOpen){
-   try{localStorage.setItem('milana_life_space_view_v1',JSON.stringify({...JSON.parse(localStorage.getItem('milana_life_space_view_v1')||'{}'),aboutTab:''}))}catch(error){}
-   return;
-  }
-  button.classList.add('active');button.setAttribute('aria-selected','true');button.setAttribute('aria-expanded','true');
-  panel.classList.add('active');panel.hidden=false;panel.style.display='block';
   try{localStorage.setItem('milana_life_space_view_v1',JSON.stringify({...JSON.parse(localStorage.getItem('milana_life_space_view_v1')||'{}'),aboutTab:id}))}catch(error){}
   if(id==='genealogy'&&typeof renderGenealogy==='function'){
    try{renderGenealogy()}catch(error){console.error('Genealogy render error:',error)}
   }
-  requestAnimationFrame(()=>panel.scrollIntoView({behavior:'smooth',block:'start'}));
   return;
  }
  const genealogyButton=event.target.closest('#genealogyTabs button[data-genealogy-tab]');
@@ -499,6 +495,7 @@ function localISODate(date=new Date()){return date.getFullYear()+'-'+String(date
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function allItems(){return state.branches.flatMap(b=>b.items.map((it,i)=>({...it,branch:b,idx:i})))}
 function pct(b){return b.items.length?Math.round(b.items.filter(i=>i.done).length/b.items.length*100):0}
+const ONE_PAGE_MODE=true;
 const VIEW_KEY='milana_life_space_view_v1';
 let viewState={page:'overview',scrollByPage:{},aboutTab:'',financeDisplayCurrency:'RUB'};
 try{const savedView=JSON.parse(localStorage.getItem(VIEW_KEY)||'null');if(savedView&&typeof savedView==='object')viewState={...viewState,...savedView,scrollByPage:savedView.scrollByPage||{}}}catch(e){}
@@ -618,7 +615,6 @@ document.getElementById('sectionModal')?.addEventListener('close',()=>{
   window.scrollTo(0,sectionModalScrollY);
  }
 });
-const ONE_PAGE_MODE=false;
 function goto(p){
  if(ONE_PAGE_MODE){
   if(p==='overview'){closeSectionModal();viewState.page='overview';try{setLocalStorageSafely(VIEW_KEY,JSON.stringify(viewState))}catch(e){}return}
@@ -652,6 +648,7 @@ function goto(p){
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>goto(b.dataset.page));
 document.getElementById('sectionModalClose')?.addEventListener('click',closeSectionModal);
 document.getElementById('sectionModal')?.addEventListener('click',event=>{if(event.target===event.currentTarget)closeSectionModal()});
+document.getElementById('sectionModalHome')?.addEventListener('click',()=>goto('overview'));
 const overviewHome=document.getElementById('page-overview');
 const overviewEvents=overviewHome?.querySelector('.overview-week-card');
 const overviewFocus=overviewHome?.querySelector('#smartFocusBlock');
@@ -2106,7 +2103,7 @@ function renderOverview(){
  renderOnboardingStart();
  renderLifeOverviewDashboard();
  renderGoalsPreviewEarly();
- if(document.getElementById('overviewLifeWheel')){renderLifeMapWheel('', 'overviewLifeWheel');const bs=(state.branches||[]).filter(b=>!b.archived),total=bs.reduce((n,b)=>n+b.items.length,0),done=bs.reduce((n,b)=>n+b.items.filter(i=>i.done).length,0),pct=total?Math.round(done/total*100):0;const t=document.getElementById('overviewWheelTasks'),a=document.getElementById('overviewWheelActive'),bar=document.getElementById('overviewWheelProgress'),label=document.getElementById('overviewWheelProgressLabel');if(t)t.textContent=done+'/'+total;if(a)a.textContent=bs.length;if(bar)bar.style.width=pct+'%';if(label)label.textContent='Общий прогресс целей — '+pct+'%';}const all=allItems(),doneAll=all.filter(x=>x.done).length,overall=all.length?Math.round(doneAll/all.length*100):0;const pctEl=document.getElementById('overallPct'),barEl=document.getElementById('overallBar'),countEl=document.getElementById('taskCount'),doneEl=document.getElementById('doneCount');if(pctEl)pctEl.textContent=overall+'%';if(barEl)barEl.style.width=overall+'%';if(countEl)countEl.textContent=all.length+' задач';if(doneEl)doneEl.textContent=doneAll+' выполнено';const ob=document.getElementById('overviewBalance');if(ob){const fy=String(new Date().getFullYear()),baseline=financeYearBaseline(fy),txs=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(fy+'-')),net=txs.reduce((sum,t)=>sum+((t.type==='income'||t.kind==='Доход')?1:-1)*rubValue(t),0),base=baseline.openingBalance+baseline.income-baseline.expense,saved=(state.financeConfig?.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0);ob.textContent=money(base+net-saved)}
+ if(document.getElementById('overviewLifeWheel')){renderLifeMapWheel('', 'overviewLifeWheel');const bs=(state.branches||[]).filter(b=>!b.archived),total=bs.reduce((n,b)=>n+b.items.length,0),done=bs.reduce((n,b)=>n+b.items.filter(i=>i.done).length,0),pct=total?Math.round(done/total*100):0;const t=document.getElementById('overviewWheelTasks'),a=document.getElementById('overviewWheelActive'),bar=document.getElementById('overviewWheelProgress'),label=document.getElementById('overviewWheelProgressLabel');if(t)t.textContent=done+'/'+total;if(a)a.textContent=bs.length;if(bar)bar.style.width=pct+'%';if(label)label.textContent='Общий прогресс целей — '+pct+'%';}const overviewWheelSliderHost=document.getElementById('overviewWheelSliders');if(overviewWheelSliderHost){overviewWheelSliderHost.innerHTML=LIFE_AREAS.map(area=>{const score=Math.max(1,Math.min(10,Number(state.wheelScores?.[area.id]??5)));return '<div class="overview-wheel-slider"><label for="overview-wheel-score-'+esc(area.id)+'">'+esc(area.name)+'</label><input id="overview-wheel-score-'+esc(area.id)+'" type="range" min="1" max="10" step="1" value="'+score+'" data-overview-wheel-score="'+esc(area.id)+'" aria-label="Оценка сферы '+esc(area.name)+'"><output>'+score+'</output></div>'}).join('');overviewWheelSliderHost.querySelectorAll('[data-overview-wheel-score]').forEach(input=>input.addEventListener('input',()=>{setLifeAreaScore(input.dataset.overviewWheelScore,input.value,false);const output=input.parentElement.querySelector('output');if(output)output.textContent=input.value;renderLifeMapWheel('', 'overviewLifeWheel')}));}const all=allItems(),doneAll=all.filter(x=>x.done).length,overall=all.length?Math.round(doneAll/all.length*100):0;const pctEl=document.getElementById('overallPct'),barEl=document.getElementById('overallBar'),countEl=document.getElementById('taskCount'),doneEl=document.getElementById('doneCount');if(pctEl)pctEl.textContent=overall+'%';if(barEl)barEl.style.width=overall+'%';if(countEl)countEl.textContent=all.length+' задач';if(doneEl)doneEl.textContent=doneAll+' выполнено';const ob=document.getElementById('overviewBalance');if(ob){const fy=String(new Date().getFullYear()),baseline=financeYearBaseline(fy),txs=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(fy+'-')),net=txs.reduce((sum,t)=>sum+((t.type==='income'||t.kind==='Доход')?1:-1)*rubValue(t),0),base=baseline.openingBalance+baseline.income-baseline.expense,saved=(state.financeConfig?.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0);ob.textContent=money(base+net-saved)}
 const wishPreview=document.getElementById('wishPreview');if(wishPreview){wishPreview.innerHTML=(state.wishes||[]).length?state.wishes.map((w,i)=>`<button type="button" class="wish-preview-item" data-open-wish="${i}" aria-label="Открыть план: ${esc(w)}"><span class="wish-preview-number">${i+1}</span><span>${esc(w)}</span><span class="wish-preview-arrow">›</span></button>`).join(''):'<div class="wish-preview-empty">Пока нет желаний — добавь первое</div>'}
 const goals=state.branches||[];
 let goalsEnriched=false;goals.forEach(branch=>{if(enrichGoal(branch))goalsEnriched=true});if(goalsEnriched)save();
@@ -2480,51 +2477,6 @@ function computedLifeScores(){
   return {...area,score:Math.max(1,Math.min(10,score)),goal:goals,source:{diary,finance}};
  });
 }
-const ABOUT_WHEEL_12=[
- {id:'energy',name:'Состояние и энергия',short:'Состояние\nи энергия',color:'#b8c5a0',hint:'Хватает ли сил и есть ли ресурс?'},
- {id:'selflove',name:'Любовь к себе',short:'Любовь\nк себе',color:'#e4b7c0',hint:'Как я разговариваю с собой и принимаю себя?'},
- {id:'body',name:'Тело и женственность',short:'Тело и\nженственность',color:'#d8b8cb',hint:'Комфортно ли мне в своём теле?'},
- {id:'relationships',name:'Отношения',short:'Отношения',color:'#b9c9a1',hint:'Есть ли близость, уважение и безопасность?'},
- {id:'emotions',name:'Эмоциональное состояние',short:'Эмоциональное\nсостояние',color:'#d7b6c8',hint:'Часто ли я тревожусь и чувствую напряжение?'},
- {id:'pleasure',name:'Отдых и удовольствие',short:'Отдых и\nудовольствие',color:'#d8c49c',hint:'Есть ли радость, отдых и время для себя?'},
- {id:'abundance',name:'Деньги и изобилие',short:'Деньги и\nизобилие',color:'#c7b2d1',hint:'Чувствую ли я финансовую опору и возможности?'},
- {id:'purpose',name:'Предназначение и реализация',short:'Предназначение\nи реализация',color:'#e0c39e',hint:'Есть ли ощущение смысла и реализации?'},
- {id:'boundaries',name:'Границы',short:'Границы',color:'#b9c4a4',hint:'Могу ли я говорить «нет» и защищать своё время?'},
- {id:'creativity',name:'Творчество и игра',short:'Творчество\nи игра',color:'#d5b8a4',hint:'Есть ли лёгкость, спонтанность и творчество?'},
- {id:'home',name:'Дом и пространство',short:'Дом и\nпространство',color:'#d6b8c7',hint:'Комфортно ли мне дома и в своём пространстве?'},
- {id:'dreams',name:'Мечты и желания',short:'Мечты и\nжелания',color:'#b7c7a2',hint:'Знаю ли я свои желания и позволяю ли себе мечтать?'}
-];
-function renderAbout12Wheel(){
- const svg=document.getElementById('dashboardLifeWheel'),host=document.getElementById('aboutWheel12Controls');if(!svg||!host)return;
- state.aboutWheelScores=state.aboutWheelScores&&typeof state.aboutWheelScores==='object'?state.aboutWheelScores:{};
- ABOUT_WHEEL_12.forEach(area=>{const n=Number(state.aboutWheelScores[area.id]);state.aboutWheelScores[area.id]=Number.isFinite(n)?Math.max(1,Math.min(10,n)):6;});
- const cx=410,cy=410,R=248,labelR=326,step=Math.PI*2/12,start=-Math.PI/2,pt=(r,a)=>[cx+Math.cos(a)*r,cy+Math.sin(a)*r];
- let out='';
- for(let ring=1;ring<=10;ring++){const r=R*ring/10;out+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#a88a80" stroke-opacity="${ring===10?.55:.20}" stroke-width="${ring===10?1.6:1}"/>`;}
- ABOUT_WHEEL_12.forEach((area,i)=>{const a=start+i*step,b=a+step,p1=pt(R,a),p2=pt(R,b),mid=a+step/2,label=pt(labelR,mid),score=state.aboutWheelScores[area.id],v=pt(R*score/10,mid);
-  out+=`<path d="M ${cx} ${cy} L ${p1[0]} ${p1[1]} A ${R} ${R} 0 0 1 ${p2[0]} ${p2[1]} Z" fill="${area.color}" fill-opacity=".12" stroke="#b99b91" stroke-opacity=".62" stroke-width="1.2"><title>${area.name}</title></path>`;
-  out+=`<text x="${label[0]}" y="${label[1]}" text-anchor="middle" dominant-baseline="middle" font-size="17" font-weight="550" fill="#795652">${area.short.split(String.fromCharCode(10)).map((line,j)=>`<tspan x="${label[0]}" dy="${j===0?0:19}">${line}</tspan>`).join('')}</text>`;
-  out+=`<text x="${v[0]}" y="${v[1]-10}" text-anchor="middle" font-size="15" font-weight="700" fill="#795652">${score}</text>`;
- });
- const pts=ABOUT_WHEEL_12.map((area,i)=>pt(R*state.aboutWheelScores[area.id]/10,start+i*step+step/2));
- out+=`<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="#c58e8c" fill-opacity=".34" stroke="#ae7778" stroke-width="3" stroke-linejoin="round"/>`;
- pts.forEach(p=>out+=`<circle cx="${p[0]}" cy="${p[1]}" r="5.5" fill="#b9827c" stroke="#fffaf6" stroke-width="2"/>`);
- out+=`<circle cx="${cx}" cy="${cy}" r="43" fill="#fffaf6" stroke="#d9bdb5" stroke-width="1.5"/><text x="${cx}" y="${cy+7}" text-anchor="middle" font-size="30" fill="#b9827c">♡</text>`;
- svg.setAttribute('viewBox','0 0 820 820');svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.setAttribute('aria-label','Колесо женского счастья: 12 жизненных сфер, оценки от 1 до 10');svg.innerHTML=out;
- const avg=ABOUT_WHEEL_12.reduce((sum,area)=>sum+state.aboutWheelScores[area.id],0)/12;
- const avgNode=document.getElementById('aboutWheel12Average');if(avgNode)avgNode.textContent=avg.toFixed(1).replace('.',',')+'/10';
- if(!host.dataset.ready){
-  host.innerHTML=ABOUT_WHEEL_12.map(area=>`<label class="about-wheel12-control"><span class="about-wheel12-label"><b>${area.name}</b><output data-about-wheel-output="${area.id}">${state.aboutWheelScores[area.id]}</output></span><small>${area.hint}</small><input type="range" min="1" max="10" step="1" value="${state.aboutWheelScores[area.id]}" data-about-wheel-score="${area.id}" aria-label="${area.name}: оценка от 1 до 10"></label>`).join('');
-  host.dataset.ready='true';
- }else host.querySelectorAll('[data-about-wheel-score]').forEach(input=>{input.value=state.aboutWheelScores[input.dataset.aboutWheelScore];const output=host.querySelector('[data-about-wheel-output="'+input.dataset.aboutWheelScore+'"]');if(output)output.value=input.value;});
-}
-document.addEventListener('input',event=>{
- const input=event.target?.closest?.('#aboutWheel12Controls [data-about-wheel-score]');if(!input)return;
- state.aboutWheelScores ||= {};state.aboutWheelScores[input.dataset.aboutWheelScore]=Math.max(1,Math.min(10,Number(input.value)||1));
- const output=document.querySelector('[data-about-wheel-output="'+input.dataset.aboutWheelScore+'"]');if(output)output.value=input.value;
- renderAbout12Wheel();save();
-});
-
 function renderLifeMapWheel(selected,targetId='lifeMapWheel'){
  const svg=document.getElementById(targetId);if(!svg)return;
  const cx=280,cy=280,R=190,inner=34,calculated=computedLifeScores(),areas=LIFE_AREAS.map(area=>({...area,score:Math.max(1,Math.min(10,Number(state.wheelScores?.[area.id]??5)))})),angles=areas.map((_,i)=>-Math.PI/2+i*Math.PI/4),pt=(r,a)=>[cx+Math.cos(a)*r,cy+Math.sin(a)*r];
@@ -2548,8 +2500,7 @@ function renderLifeMapWheel(selected,targetId='lifeMapWheel'){
   scorePoints.forEach((p,i)=>h+=`<circle cx="${p[0]}" cy="${p[1]}" r="5.5" fill="${areas[i].color}" stroke="#fffaf6" stroke-width="2" pointer-events="none"/>`);
   h+=`<circle cx="${cx}" cy="${cy}" r="${inner-2}" fill="#fffaf6" stroke="#d9bdb5" stroke-width="1.5" data-life-wheel-center role="button" tabindex="0" aria-label="Открыть все сферы жизни" style="cursor:pointer"/><text x="${cx}" y="${cy+5}" text-anchor="middle" class="wheel-center" data-life-wheel-center role="button" tabindex="0" aria-label="Открыть все сферы жизни" pointer-events="all" style="cursor:pointer">Я</text>`;
   svg.setAttribute('viewBox','0 0 560 560');svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.setAttribute('aria-label','Колесо жизненного баланса. Нажми на сектор, чтобы открыть соответствующую сферу.');
- }else if(targetId==='dashboardLifeWheel'){renderAbout12Wheel();return;
- }else if(targetId==='lifeNavigatorScoreChartSvg'){
+ }else if(targetId==='dashboardLifeWheel'||targetId==='lifeNavigatorScoreChartSvg'){
   const left=42,top=18,bottom=208,plotH=bottom-top,slot=62.5,barW=34;
   const labels=areas.map(area=>area.short.split(' '));
   for(let n=0;n<=10;n+=2){const y=bottom-plotH*n/10;h+=`<line x1="${left}" y1="${y}" x2="552" y2="${y}" stroke="#bba59c" stroke-opacity="${n===0?'.65':'.24'}" stroke-width="${n===0?1.3:1}" />`;h+=`<text x="30" y="${y+4}" text-anchor="end" font-size="12" fill="#a88b83">${n}</text>`;}
@@ -2705,9 +2656,7 @@ function setAboutLifeWheelOpen(open,scrollToPanel=true){
  if(!panel||!toggle)return;
  panel.hidden=!open;
  toggle.setAttribute('aria-expanded',String(open));
- toggle.classList.toggle('active',open);
- const action=toggle.querySelector('.about-section-card-open');
- if(action)action.textContent=open?'Свернуть колесо ↑':'Открыть раздел ↗';
+ toggle.textContent=open?'Свернуть колесо ↑':'Открыть колесо ↗';
  if(open){
   renderLifeMapWheel(null,'dashboardLifeWheel');
   if(scrollToPanel)requestAnimationFrame(()=>panel.scrollIntoView({behavior:'smooth',block:'start'}));
@@ -4264,6 +4213,15 @@ function activateAboutTab(id){
   x.setAttribute('aria-selected',String(active));
   x.setAttribute('tabindex',active?'0':'-1');
  });
+ if(ONE_PAGE_MODE){
+  document.querySelectorAll('#page-about .about-panel').forEach(x=>{x.hidden=false;x.style.display='block';x.classList.toggle('active',x===panel)});
+  panel.hidden=false;panel.style.display='block';
+  viewState.aboutTab=id;
+  if(id==='genealogy')renderGenealogy();
+  try{setLocalStorageSafely(VIEW_KEY,JSON.stringify(viewState))}catch(e){}
+  panel.scrollIntoView({behavior:'smooth',block:'start'});
+  return true;
+ }
  document.querySelectorAll('#page-about .about-panel').forEach(x=>{
   const active=x===panel;
   x.classList.toggle('active',active);
@@ -4326,9 +4284,7 @@ renderAboutFields();
 embedAboutSections();if(viewState.aboutTab)activateAboutTab(viewState.aboutTab);
 populateFinanceYearOptions(state.uiSettings?.financeYear||String(new Date().getFullYear()));document.getElementById('financeYear').value=state.uiSettings?.financeYear||String(new Date().getFullYear());document.getElementById('financeMonth').value=state.uiSettings?.financeMonth||String(new Date().getMonth()+1).padStart(2,'0');document.getElementById('financeDate').value=localISODate();financeOptions();renderFinance();if(state.uiSettings?.financePrivacy){document.getElementById('page-finance').classList.add('privacy-on');document.getElementById('toggleFinancePrivacy').textContent='Показать суммы'}document.getElementById('financeDisplayCurrency').value=financeDisplayCurrency;document.getElementById('financeBaseCurrency').textContent='Итоги в '+financeDisplayCurrency;document.getElementById('savingsCurrencyLabel').textContent=financeDisplayCurrency;lastTransactionCurrency=document.getElementById('financeTransactionCurrency').value;loadCBRRates().then(()=>refreshOperationDateRate(false));
 /* Restore the last open section, its scroll position and inner settings after the UI is ready. */
-document.querySelectorAll('#aboutTabs button[data-about]').forEach(button=>{button.classList.remove('active');button.setAttribute('aria-expanded','false');button.setAttribute('aria-selected','false')});
-document.querySelectorAll('#page-about .about-panel').forEach(panel=>{panel.classList.remove('active');panel.hidden=true;panel.style.display='none'});
-setAboutLifeWheelOpen(false,false);
+if(viewState.aboutTab){const aboutBtn=document.querySelector('[data-about="'+viewState.aboutTab+'"]');if(aboutBtn)aboutBtn.click()}
 const rememberedPage=['projects','relationships','health','inner'].includes(viewState.page)?'about':(document.getElementById('page-'+viewState.page)?viewState.page:(viewState.page==='genealogy'?'about':'overview'));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+rememberedPage));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===rememberedPage));document.getElementById('crumb').textContent='LIFE SPACE / '+({overview:'ОБЗОР',map:'ЦЕЛИ И БАЛАНС',calendar:'КАЛЕНДАРЬ',finance:'ФИНАНСЫ',notes:'ЗАМЕТКИ',wishes:'ЖЕЛАНИЯ',journal:'ДНЕВНИК',stats:'СТАТИСТИКА',archive:'АРХИВ',about:'ОБО МНЕ',relationships:'ОТНОШЕНИЯ',health:'ЗДОРОВЬЕ',projects:'ПРОЕКТЫ',inner:'ВНУТРЕННЯЯ ОПОРА',genealogy:'РОДОСЛОВНАЯ И ДНК'}[rememberedPage]||rememberedPage).toUpperCase();if(rememberedPage==='map')drawMap();if(viewState.financeDisplayCurrency&&cbrRates[viewState.financeDisplayCurrency]){financeDisplayCurrency=viewState.financeDisplayCurrency;document.getElementById('financeDisplayCurrency').value=financeDisplayCurrency;renderFinance()}
 /* Header quick actions use the existing LIFE SPACE data model and finance form. */
 const headerNotesDialog=document.getElementById('headerNotesDialog');
@@ -4449,72 +4405,28 @@ document.getElementById('headerNoteVoiceBtn')?.addEventListener('click',()=>{
  recognition.onend=()=>{headerNoteRecognition=null;if(button)button.textContent='🎙 Голосовой ввод';if(status&&status.textContent==='Слушаю… нажми кнопку, чтобы остановить')status.textContent='Голосовой ввод завершён'};
  recognition.start();
 });
-function persistQuickCapture(){
- state._savedAt=Date.now();
- const serialized=JSON.stringify(state);
- setLocalStorageSafely(KEY,serialized);
- if(localStorage.getItem(KEY)!==serialized)throw new Error('Проверка записи не пройдена');
- try{setLocalStorageSafely(RECOVERY_KEY,serialized)}catch(error){console.warn('Quick capture backup not written',error)}
- const status=document.getElementById('saveStatus');if(status)status.textContent='Сохранено на устройстве';
- return true;
-}
 document.getElementById('headerQuickNoteForm')?.addEventListener('submit',event=>{
  event.preventDefault();
- const input=document.getElementById('headerQuickNoteText'),textValue=String(input?.value||'').trim(),destination=headerNoteDestination?.value;
- if(!textValue){toast('Сначала введи текст заметки');input?.focus();return}
- const now=Date.now(),id='qc-'+now+'-'+Math.random().toString(36).slice(2,8),date=localISODate();
- const before=JSON.stringify(state);
- let savedLabel='',savedTarget='';
- try{
-  if(destination==='journal'){
-   state.journal=Array.isArray(state.journal)?state.journal:[];
-   state.journal.push({id,mood:'Мысли дня',text:textValue,date,createdAt:now,source:'quick-capture'});
-   savedLabel='Дневник — мысли дня';savedTarget='Дневник';
-  }else if(destination==='event'){
-   state.events=Array.isArray(state.events)?state.events:[];
-   const current=new Date(),time=String(current.getHours()).padStart(2,'0')+':'+String(current.getMinutes()).padStart(2,'0');
-   state.events.push({id,title:textValue,detail:'',date,start:date+'T'+time,createdAt:now,source:'quick-capture'});
-   savedLabel='Дневник — событие дня';savedTarget='Календарь';
-  }else if(destination==='business'){
-   state.notes=Array.isArray(state.notes)?state.notes:[];
-   state.notes.push({id,text:textValue,type:'business-idea',date,createdAt:now,source:'quick-capture'});
-   savedLabel='Бизнес-идея';savedTarget='Идеи и заметки';
-  }else if(destination==='joy'){
-   state.wishes=Array.isArray(state.wishes)?state.wishes:[];
-   state.wishes.push(textValue);
-   savedLabel='Что радует';savedTarget='Желания';
-  }else if(destination==='task'){
-   state.quickTasks=Array.isArray(state.quickTasks)?state.quickTasks:[];
-   state.quickTasks.push({id,title:textValue,done:false,createdAt:now,dueDate:date,priority:'normal',focusDay:true,source:'quick-capture'});
-   savedLabel='Что сделать сейчас';savedTarget='Обзор — текущие задачи';
-  }else if(destination==='wheel'){
-   const sphereId=headerWheelSphere?.value,area=LIFE_AREAS.find(item=>item.id===sphereId);
-   if(!area){toast('Выбери сферу Колеса жизни');return}
-   state.notes=Array.isArray(state.notes)?state.notes:[];
-   state.notes.push({id,text:textValue,type:'wheel-note',sphereId,sphereName:area.name,date,createdAt:now,source:'quick-capture'});
-   savedLabel='Заметка для Колеса жизни';savedTarget='Идеи и заметки · '+area.name;
-  }else{toast('Выбери раздел, куда сохранить запись');return}
-  let saved=false;
-  try{saved=save()===true}catch(saveError){console.error('save() quick capture failed',saveError)}
-  let persisted=false;
-  try{
-   const stored=JSON.parse(localStorage.getItem(KEY)||'null');
-   persisted=!!stored&&(destination==='joy'?(Array.isArray(stored.wishes)&&stored.wishes.includes(textValue)):JSON.stringify(stored).includes('"id":"'+id+'"'));
-  }catch(verifyError){}
-  if(!saved||!persisted){
-   try{persistQuickCapture();persisted=true}catch(storageError){console.error('Quick capture persistence failed',storageError)}
-  }
-  if(!persisted)throw new Error('Заметка не подтверждена в локальном хранилище');
-  try{renderAll()}catch(renderError){console.error('Quick capture render failed',renderError)}
-  input.value='';input.dataset.voiceBase='';
-  headerNotesDialog?.close();
-  toast('Сохранено: '+savedLabel+' → '+savedTarget);
- }catch(error){
-  try{state=JSON.parse(before)}catch(rollbackError){}
-  console.error('Quick capture could not be saved',error);
-  toast('Не удалось сохранить заметку. Текст оставлен в окне — скопируй его и экспортируй резервную копию.');
-  if(input)input.focus();
- }
+ const input=document.getElementById('headerQuickNoteText'),textValue=input.value.trim(),destination=headerNoteDestination?.value;
+ if(!textValue)return;
+ const now=Date.now(),date=localISODate();
+ if(destination==='journal'){
+  state.journal||=[];state.journal.push({id:'j'+now,mood:'Мысли дня',text:textValue,date,createdAt:now});
+ }else if(destination==='event'){
+  state.events||=[];const current=new Date(),time=String(current.getHours()).padStart(2,'0')+':'+String(current.getMinutes()).padStart(2,'0');
+  state.events.push({id:'ev'+now,title:textValue,detail:'',date,start:date+'T'+time,createdAt:now});
+ }else if(destination==='business'){
+  state.notes||=[];state.notes.push({id:'in'+now,text:textValue,type:'business-idea',date,createdAt:now});
+ }else if(destination==='joy'){
+  state.wishes||=[];if(!state.wishes.includes(textValue))state.wishes.push(textValue);
+ }else if(destination==='task'){
+  state.quickTasks||=[];state.quickTasks.push({id:'qt'+now,title:textValue,done:false,createdAt:now,dueDate:date,priority:'normal',focusDay:true});
+ }else if(destination==='wheel'){
+  const sphereId=headerWheelSphere?.value,area=LIFE_AREAS.find(item=>item.id===sphereId);if(!area){toast('Выбери сферу Колеса жизни');return}
+  state.notes||=[];state.notes.push({id:'in'+now,text:textValue,type:'wheel-note',sphereId,sphereName:area.name,date,createdAt:now});
+ }else{toast('Выбери, куда сохранить запись');return}
+ if(!save())return;
+ input.value='';headerNotesDialog?.close();renderAll();toast('Запись сохранена');
 });
 document.getElementById('headerQuickExpenseForm')?.addEventListener('submit',event=>{
  event.preventDefault();
