@@ -495,7 +495,7 @@ function localISODate(date=new Date()){return date.getFullYear()+'-'+String(date
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function allItems(){return state.branches.flatMap(b=>b.items.map((it,i)=>({...it,branch:b,idx:i})))}
 function pct(b){return b.items.length?Math.round(b.items.filter(i=>i.done).length/b.items.length*100):0}
-const ONE_PAGE_MODE=true;
+const ONE_PAGE_MODE=false;
 const VIEW_KEY='milana_life_space_view_v1';
 let viewState={page:'overview',scrollByPage:{},aboutTab:'',financeDisplayCurrency:'RUB'};
 try{const savedView=JSON.parse(localStorage.getItem(VIEW_KEY)||'null');if(savedView&&typeof savedView==='object')viewState={...viewState,...savedView,scrollByPage:savedView.scrollByPage||{}}}catch(e){}
