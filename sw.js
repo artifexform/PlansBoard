@@ -1,5 +1,5 @@
-const CACHE_NAME = 'life-os-v1250';
-const ASSETS = ["./","./index.html","./style.css?v=pb-v20-uploaded-modules-20261210","./app.js?v=pb-v20-uploaded-modules-20261210","./cloud-sync.js?v=pb-v20-uploaded-modules-20261210","./finance-data.js?v=pb-v20-uploaded-modules-20261210","./finance-table.js?v=pb-v20-uploaded-modules-20261210","./pb-addons.css?v=pb-v20-uploaded-modules-20261210","./weather-week.js?v=pb-v20-uploaded-modules-20261210","./overview-layout-fix.js?v=pb-v20-uploaded-modules-20261210","./wheel-v2.js?v=pb-v20-uploaded-modules-20261210"];
+const CACHE_NAME = 'life-os-v1251';
+const ASSETS = ["./","./index.html","./style.css?v=pb-v21-replaced-modules-20261210","./app.js?v=pb-v21-replaced-modules-20261210","./cloud-sync.js?v=pb-v21-replaced-modules-20261210","./finance-data.js?v=pb-v21-replaced-modules-20261210","./finance-table.js?v=pb-v21-replaced-modules-20261210","./pb-addons.css?v=pb-v21-replaced-modules-20261210","./weather-week.js?v=pb-v21-replaced-modules-20261210","./overview-layout-fix.js?v=pb-v21-replaced-modules-20261210","./wheel-v2.js?v=pb-v21-replaced-modules-20261210"];
 
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -33,7 +33,7 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  const isCoreAsset = url.pathname.endsWith('/app.js') || url.pathname.endsWith('/cloud-sync.js') || url.pathname.endsWith('/style.css') || url.pathname.endsWith('/pb-addons.css') || url.pathname.endsWith('/finance-data.js') || url.pathname.endsWith('/finance-table.js') || url.pathname.endsWith('/weather-week.js') || url.pathname.endsWith('/wheel-v2.js') || url.pathname.endsWith('/manifest.json');
+  const isCoreAsset = url.pathname.endsWith('/app.js') || url.pathname.endsWith('/cloud-sync.js') || url.pathname.endsWith('/wheel-v2.js') || url.pathname.endsWith('/style.css') || url.pathname.endsWith('/manifest.json');
   if (isCoreAsset) {
     event.respondWith(
       fetch(request, { cache: 'no-cache' }).then(response => {
