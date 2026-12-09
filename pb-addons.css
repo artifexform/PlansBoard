@@ -669,3 +669,24 @@ html body #page-overview.page.active.page.active.page.active .overview-wheel-sli
   min-height:0!important;padding:13px!important;border-radius:14px!important;
  }
 }
+
+
+/* MOBILE CANVAS WIDTH OVERRIDE v35 — final responsive rules (loaded after style.css). */
+@media screen and (max-width:900px){
+ html,body{width:100%!important;min-width:0!important;overflow-x:hidden!important}
+ body>.app{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;padding:0 0 68px!important;box-sizing:border-box!important}
+ body>.app>main{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;padding:0!important;box-sizing:border-box!important}
+ body>.app>main>.content{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;padding:16px 12px 30px!important;box-sizing:border-box!important}
+ html body #page-overview.page.active{display:grid!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;padding:0!important;box-sizing:border-box!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-flow:row!important;justify-items:stretch!important;align-items:stretch!important;gap:12px!important}
+ html body #page-overview.page.active>#smartFocusBlock,
+ html body #page-overview.page.active>#currentTasksCard,
+ html body #page-overview.page.active>.dashboard-shopping-summary,
+ html body #page-overview.page.active>.global-goals-card,
+ html body #page-overview.page.active>.overview-wheel-card,
+ html body #page-overview.page.active>.dashboard-summary-grid{grid-column:1/-1!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;justify-self:stretch!important;box-sizing:border-box!important}
+ html body #page-overview.page.active>.dashboard-summary-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-flow:row!important;gap:12px!important}
+ html body #page-overview.page.active>.dashboard-summary-grid>.dashboard-finance-summary,
+ html body #page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events,
+ html body #page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary{display:flex!important;grid-column:1/-1!important;width:100%!important;min-width:0!important;max-width:100%!important;min-height:0!important;height:auto!important;max-height:none!important;box-sizing:border-box!important}
+ html body #page-overview.page.active>.overview-wheel-card .overview-wheel-content{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%!important;min-width:0!important}
+}
