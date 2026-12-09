@@ -2660,7 +2660,9 @@ function setAboutLifeWheelOpen(open,scrollToPanel=true){
  if(!panel||!toggle)return;
  panel.hidden=!open;
  toggle.setAttribute('aria-expanded',String(open));
- toggle.textContent=open?'Свернуть колесо ↑':'Открыть колесо ↗';
+ toggle.classList.toggle('active',open);
+ const action=toggle.querySelector('.about-section-card-open');
+ if(action)action.textContent=open?'Свернуть колесо ↑':'Открыть раздел ↗';
  if(open){
   renderLifeMapWheel(null,'dashboardLifeWheel');
   if(scrollToPanel)requestAnimationFrame(()=>panel.scrollIntoView({behavior:'smooth',block:'start'}));
@@ -4288,7 +4290,9 @@ renderAboutFields();
 embedAboutSections();if(viewState.aboutTab)activateAboutTab(viewState.aboutTab);
 populateFinanceYearOptions(state.uiSettings?.financeYear||String(new Date().getFullYear()));document.getElementById('financeYear').value=state.uiSettings?.financeYear||String(new Date().getFullYear());document.getElementById('financeMonth').value=state.uiSettings?.financeMonth||String(new Date().getMonth()+1).padStart(2,'0');document.getElementById('financeDate').value=localISODate();financeOptions();renderFinance();if(state.uiSettings?.financePrivacy){document.getElementById('page-finance').classList.add('privacy-on');document.getElementById('toggleFinancePrivacy').textContent='Показать суммы'}document.getElementById('financeDisplayCurrency').value=financeDisplayCurrency;document.getElementById('financeBaseCurrency').textContent='Итоги в '+financeDisplayCurrency;document.getElementById('savingsCurrencyLabel').textContent=financeDisplayCurrency;lastTransactionCurrency=document.getElementById('financeTransactionCurrency').value;loadCBRRates().then(()=>refreshOperationDateRate(false));
 /* Restore the last open section, its scroll position and inner settings after the UI is ready. */
-if(viewState.aboutTab){const aboutBtn=document.querySelector('[data-about="'+viewState.aboutTab+'"]');if(aboutBtn)aboutBtn.click()}
+document.querySelectorAll('#aboutTabs button[data-about]').forEach(button=>{button.classList.remove('active');button.setAttribute('aria-expanded','false');button.setAttribute('aria-selected','false')});
+document.querySelectorAll('#page-about .about-panel').forEach(panel=>{panel.classList.remove('active');panel.hidden=true;panel.style.display='none'});
+setAboutLifeWheelOpen(false,false);
 const rememberedPage=['projects','relationships','health','inner'].includes(viewState.page)?'about':(document.getElementById('page-'+viewState.page)?viewState.page:(viewState.page==='genealogy'?'about':'overview'));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+rememberedPage));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===rememberedPage));document.getElementById('crumb').textContent='LIFE SPACE / '+({overview:'ОБЗОР',map:'ЦЕЛИ И БАЛАНС',calendar:'КАЛЕНДАРЬ',finance:'ФИНАНСЫ',notes:'ЗАМЕТКИ',wishes:'ЖЕЛАНИЯ',journal:'ДНЕВНИК',stats:'СТАТИСТИКА',archive:'АРХИВ',about:'ОБО МНЕ',relationships:'ОТНОШЕНИЯ',health:'ЗДОРОВЬЕ',projects:'ПРОЕКТЫ',inner:'ВНУТРЕННЯЯ ОПОРА',genealogy:'РОДОСЛОВНАЯ И ДНК'}[rememberedPage]||rememberedPage).toUpperCase();if(rememberedPage==='map')drawMap();if(viewState.financeDisplayCurrency&&cbrRates[viewState.financeDisplayCurrency]){financeDisplayCurrency=viewState.financeDisplayCurrency;document.getElementById('financeDisplayCurrency').value=financeDisplayCurrency;renderFinance()}
 /* Header quick actions use the existing LIFE SPACE data model and finance form. */
 const headerNotesDialog=document.getElementById('headerNotesDialog');
