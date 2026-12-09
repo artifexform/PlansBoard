@@ -2503,7 +2503,7 @@ function renderAbout12Wheel(){
  for(let ring=1;ring<=10;ring++){const r=R*ring/10;out+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#a88a80" stroke-opacity="${ring===10?.55:.20}" stroke-width="${ring===10?1.6:1}"/>`;}
  ABOUT_WHEEL_12.forEach((area,i)=>{const a=start+i*step,b=a+step,p1=pt(R,a),p2=pt(R,b),mid=a+step/2,label=pt(labelR,mid),score=state.aboutWheelScores[area.id],v=pt(R*score/10,mid);
   out+=`<path d="M ${cx} ${cy} L ${p1[0]} ${p1[1]} A ${R} ${R} 0 0 1 ${p2[0]} ${p2[1]} Z" fill="${area.color}" fill-opacity=".12" stroke="#b99b91" stroke-opacity=".62" stroke-width="1.2"><title>${area.name}</title></path>`;
-  out+=`<text x="${label[0]}" y="${label[1]}" text-anchor="middle" dominant-baseline="middle" font-size="17" font-weight="550" fill="#795652">${area.short.split('\\n').map((line,j)=>`<tspan x="${label[0]}" dy="${j===0?0:19}">${line}</tspan>`).join('')}</text>`;
+  out+=`<text x="${label[0]}" y="${label[1]}" text-anchor="middle" dominant-baseline="middle" font-size="17" font-weight="550" fill="#795652">${area.short.split(String.fromCharCode(10)).map((line,j)=>`<tspan x="${label[0]}" dy="${j===0?0:19}">${line}</tspan>`).join('')}</text>`;
   out+=`<text x="${v[0]}" y="${v[1]-10}" text-anchor="middle" font-size="15" font-weight="700" fill="#795652">${score}</text>`;
  });
  const pts=ABOUT_WHEEL_12.map((area,i)=>pt(R*state.aboutWheelScores[area.id]/10,start+i*step+step/2));
