@@ -433,9 +433,11 @@ if ('serviceWorker' in navigator) {
   <button type="button" class="about-section-card about-wheel-tab" id="aboutLifeWheelToggle" aria-expanded="false" aria-controls="aboutLifeWheelPanel"><span class="about-section-icon">◉</span><span class="about-section-card-title">Колесо баланса</span><span class="about-section-card-desc">Оценки и обзор жизненных сфер</span><span class="about-section-card-open">Открыть раздел ↗</span></button>
  </div>
  <div id="aboutLifeWheelPanel" class="about-life-wheel-panel" hidden>
- <section class="card about-life-wheel-chart-card">
-  <div class="card-title"><div><div class="eyebrow">СОСТОЯНИЕ ЖИЗНЕННЫХ СФЕР</div><h3>Колесо жизни</h3></div></div>
-  <div class="about-life-wheel-chart"><svg id="dashboardLifeWheel" viewBox="0 0 560 250" role="img" aria-label="Столбчатый график оценок восьми сфер жизни"></svg></div>
+ <section class="card about-life-wheel-chart-card about-wheel12-card">
+  <div class="about-wheel12-heading"><div><div class="eyebrow">ПРАКТИКА · САМОДИАГНОСТИКА</div><h3>Колесо женского счастья</h3><p>Оцени каждую сферу от 1 до 10. Изменяй значения ползунками — колесо обновится.</p></div><div class="about-wheel12-average"><small>Средняя оценка</small><strong id="aboutWheel12Average">6,0/10</strong></div></div>
+  <div class="about-life-wheel-chart about-wheel12-visual"><svg id="dashboardLifeWheel" viewBox="0 0 820 820" role="img" aria-label="Колесо женского счастья: 12 жизненных сфер"></svg></div>
+  <div id="aboutWheel12Controls" class="about-wheel12-controls"></div>
+  <p class="about-wheel12-reflection">После практики: какая сфера особенно нуждается во внимании? Что может поддержать тебя на этой неделе? Какой небольшой шаг хочется сделать?</p>
  </section>
 </div>
  
@@ -603,7 +605,7 @@ if ('serviceWorker' in navigator) {
  <div class="section-modal-shell">
   <header class="section-modal-header">
    <div><div class="eyebrow">ПОЛНЫЙ РАЗДЕЛ</div><h2 id="sectionModalTitle">Раздел</h2></div>
-   <div class="section-modal-header-actions"><button class="btn section-modal-home" id="sectionModalHome" type="button" aria-label="На главную">⌂ Главная</button><button class="header-dialog-close" id="sectionModalClose" type="button" aria-label="Закрыть">×</button></div>
+   <div class="section-modal-header-actions"><button class="header-dialog-close" id="sectionModalClose" type="button" aria-label="Закрыть">×</button></div>
   </header>
   <div class="section-modal-content" id="sectionModalContent"></div>
  </div>
