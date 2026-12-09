@@ -23,13 +23,22 @@
    return;
   }
 
-  /* Keep the wheel in its existing wrapper; place the goals card in the main grid. */
+  /* Group the three compact summary cards and the wheel in one shared bottom row. */
   var inner=pair.querySelector('.overview-goals-pair');
   if(!inner){inner=document.createElement('div');inner.className='overview-goals-pair';pair.appendChild(inner);}
   if(wheel.parentElement!==inner)inner.appendChild(wheel);
 
-  /* Stable DOM order for the reference dashboard. */
-  var ordered=[focus,shopping,goals,tasks,summary,pair];
+  var bottom=page.querySelector(':scope > .overview-bottom-grid');
+  if(!bottom){
+   bottom=document.createElement('div');
+   bottom.className='overview-bottom-grid';
+  }
+  if(bottom.parentElement!==page)page.appendChild(bottom);
+  if(summary.parentElement!==bottom)bottom.appendChild(summary);
+  if(pair.parentElement!==bottom)bottom.appendChild(pair);
+
+  /* Stable DOM order: four primary cards, then the balanced summary + wheel row. */
+  var ordered=[focus,shopping,goals,tasks,bottom];
   var cursor=page.firstElementChild;
   ordered.forEach(function(el){
    if(el!==cursor)page.insertBefore(el,cursor);
@@ -54,10 +63,15 @@
    important(card.querySelector('.card-title'),{flex:'0 0 auto',marginBottom:'10px'});
   });
 
+  important(bottom,{
+   display:'grid',gridColumn:'1 / -1',gridRow:'auto',width:'100%',minWidth:'0',
+   gridTemplateColumns:desktop?'minmax(0,.92fr) minmax(0,1.08fr)':(tablet?'minmax(0,1fr)':'minmax(0,1fr)'),
+   gap:mobile?'12px':'16px',alignItems:'stretch',margin:'0'
+  });
   important(summary,{
-   display:'grid',gridColumn:'1 / -1',gridRow:'auto',
-   gridTemplateColumns:desktop?'repeat(3,minmax(0,1fr))':(tablet?'repeat(2,minmax(0,1fr))':'minmax(0,1fr)'),
-   gap:mobile?'12px':(tablet?'12px':'16px'),margin:'0',minWidth:'0',width:'100%'
+   display:'grid',gridColumn:'auto',gridRow:'auto',width:'100%',minWidth:'0',
+   gridTemplateColumns:desktop?'repeat(3,minmax(0,1fr))':(tablet?'repeat(3,minmax(0,1fr))':'minmax(0,1fr)'),
+   gap:mobile?'10px':'12px',alignItems:'stretch',margin:'0'
   });
   var finance=summary.querySelector('.dashboard-finance-summary');
   var events=summary.querySelector('.dashboard-today-events');
@@ -73,7 +87,7 @@
   });
   if(matrix)important(matrix,{display:'none'});
 
-  important(pair,{display:'block',gridColumn:'1 / -1',gridRow:'auto',width:'100%',minWidth:'0',height:'auto',margin:'0',overflow:'visible'});
+  important(pair,{display:'block',gridColumn:'auto',gridRow:'auto',width:'100%',minWidth:'0',height:'auto',margin:'0',overflow:'visible'});
   important(inner,{display:'block',width:'100%',minWidth:'0',margin:'0'});
   important(wheel,Object.assign({},base,{
    display:'flex',flexDirection:'column',width:'100%',height:'auto',
@@ -85,7 +99,7 @@
    gridTemplateColumns:mobile?'minmax(0,1fr)':(tablet?'minmax(220px,.8fr) minmax(0,1.2fr)':'minmax(250px,320px) minmax(0,1fr)'),
    gap:mobile?'12px':'20px',alignItems:'center',width:'100%',minWidth:'0'
   });
-  important(wheel.querySelector('.overview-wheel-visual'),{width:'100%',maxWidth:mobile?'250px':'320px',aspectRatio:'1',margin:'0 auto',minWidth:'0'});
+  important(wheel.querySelector('.overview-wheel-visual'),{width:'100%',maxWidth:mobile?'250px':'300px',aspectRatio:'1',margin:'0 auto',minWidth:'0'});
   important(wheel.querySelector('#overviewLifeWheel'),{display:'block',width:'100%',height:'auto',maxHeight:'340px'});
   important(wheel.querySelector('.overview-wheel-side'),{display:'block',width:'100%',minWidth:'0'});
   important(wheel.querySelector('.overview-wheel-sliders'),{
@@ -99,7 +113,7 @@
   important(shopping.querySelector('.shopping-list-note'),{flex:'0 0 auto'});
   important(tasks.querySelector('.current-tasks-list'),{flex:'1 1 auto',minHeight:'0',maxHeight:'none',overflowY:'auto',overflowX:'hidden'});
   important(goals.querySelector('.global-goals-list'),{flex:'1 1 auto',minHeight:'0',maxHeight:'none',overflowY:'auto',overflowX:'hidden'});
-  page.dataset.layoutRepair=desktop?'desktop-4col':(tablet?'tablet-2col':'mobile-1col');
+  page.dataset.layoutRepair=desktop?'desktop-bottom-split':(tablet?'tablet-stacked-bottom':'mobile-stacked-bottom');
  }
  function schedule(){
   if(queued)return;
