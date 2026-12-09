@@ -7808,3 +7808,62 @@ html body #page-overview .dashboard-activity-list{min-width:0!important}
  html body #page-overview .overview-wheel-visual{max-width:250px!important}
  html body #page-overview .overview-wheel-sliders{grid-template-columns:minmax(0,1fr)!important}
 }
+
+
+/* OVERVIEW BOTTOM ROW v29 — summary trio + life wheel share the full canvas. */
+html body #page-overview>.overview-bottom-grid{
+ display:grid!important;
+ grid-column:1 / -1!important;
+ grid-row:auto!important;
+ width:100%!important;
+ min-width:0!important;
+ max-width:none!important;
+ grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr)!important;
+ gap:16px!important;
+ align-items:stretch!important;
+ margin:0!important;
+ box-sizing:border-box!important;
+}
+html body #page-overview .overview-bottom-grid>.dashboard-summary-grid{
+ display:grid!important;
+ grid-column:auto!important;
+ grid-row:auto!important;
+ width:100%!important;
+ min-width:0!important;
+ grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:12px!important;
+ align-items:stretch!important;
+ margin:0!important;
+}
+html body #page-overview .overview-bottom-grid>.overview-goals-wheel-grid{
+ display:block!important;
+ grid-column:auto!important;
+ grid-row:auto!important;
+ width:100%!important;
+ min-width:0!important;
+ margin:0!important;
+}
+html body #page-overview .overview-bottom-grid .overview-wheel-card{
+ width:100%!important;
+ min-width:0!important;
+ height:100%!important;
+ box-sizing:border-box!important;
+}
+html body #page-overview .overview-bottom-grid>.dashboard-summary-grid>.card{
+ min-width:0!important;
+ width:100%!important;
+ box-sizing:border-box!important;
+}
+@media(max-width:1050px){
+ html body #page-overview>.overview-bottom-grid{
+  grid-template-columns:minmax(0,1fr)!important;
+ }
+}
+@media(max-width:700px){
+ html body #page-overview .overview-bottom-grid>.dashboard-summary-grid{
+  grid-template-columns:minmax(0,1fr)!important;
+ }
+ html body #page-overview .overview-bottom-grid>.dashboard-summary-grid>.card{
+  min-height:0!important;
+ }
+}
