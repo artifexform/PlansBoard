@@ -32,8 +32,8 @@
    cursor=el.nextElementSibling;
   });
 
-  var width=page.clientWidth||window.innerWidth;
-  var desktop=width>1100, tablet=width>700&&width<=1100, mobile=width<=700;
+  var width=window.innerWidth||document.documentElement.clientWidth||page.clientWidth;
+  var desktop=width>1100, tablet=width>760&&width<=1100, mobile=width<=760;
   important(page,{
    display:'grid',width:'100%',maxWidth:'none',minWidth:'0',boxSizing:'border-box',
    gridTemplateColumns:desktop?'repeat(12,minmax(0,1fr))':(tablet?'repeat(2,minmax(0,1fr))':'minmax(0,1fr)'),
@@ -50,7 +50,7 @@
   });
 
   important(summary,{
-   display:'grid',gridColumn:'1 / -1',gridRow:'auto',width:'100%',maxWidth:'none',
+   display:'grid',gridColumn:'1 / -1',gridRow:'auto',width:'100%',maxWidth:'100%',
    minWidth:'0',margin:'0',boxSizing:'border-box',
    gridTemplateColumns:desktop?'repeat(3,minmax(0,1fr))':(tablet?'repeat(2,minmax(0,1fr))':'minmax(0,1fr)'),
    gap:mobile?'12px':'16px',alignItems:'stretch'
@@ -61,8 +61,8 @@
   var priorities=summary.querySelector('.dashboard-priorities-summary');
   [finance,events,activities].forEach(function(card,index){
    important(card,{
-    display:'flex',flexDirection:'column',gridColumn:(!desktop&&tablet&&index===2)?'1 / -1':'auto',
-    width:'100%',minWidth:'0',minHeight:mobile?'0':'220px',height:'auto',maxHeight:'none',
+    display:'flex',flexDirection:'column',gridColumn:mobile?'1 / -1':((!desktop&&tablet&&index===2)?'1 / -1':'auto'),
+    width:'100%',maxWidth:'100%',minWidth:'0',minHeight:mobile?'0':'220px',height:'auto',maxHeight:'none',
     margin:'0',boxSizing:'border-box',overflow:'hidden'
    });
   });
