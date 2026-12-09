@@ -499,8 +499,6 @@ const ONE_PAGE_MODE=true;
 const VIEW_KEY='milana_life_space_view_v1';
 let viewState={page:'overview',scrollByPage:{},aboutTab:'',financeDisplayCurrency:'RUB'};
 try{const savedView=JSON.parse(localStorage.getItem(VIEW_KEY)||'null');if(savedView&&typeof savedView==='object')viewState={...viewState,...savedView,scrollByPage:savedView.scrollByPage||{}}}catch(e){}
-/* Return to the intended compact overview after the previous incorrect journal route. */
-if(viewState.page==='about'&&viewState.aboutTab==='journal-tab'){viewState.page='overview';viewState.scrollByPage.overview=0;try{setLocalStorageSafely(VIEW_KEY,JSON.stringify(viewState))}catch(e){}}
 let restoringView=false,viewSaveTimer=null;
 function persistView(){
  if(restoringView)return;
@@ -522,7 +520,7 @@ requestAnimationFrame(updateMobileHeaderCollapse);
 /* Save the current application state before the page is hidden or closed. */
 window.addEventListener('pagehide',()=>{try{save()}catch(error){console.error('LIFE SPACE final save failed',error)}persistView()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){try{save()}catch(error){console.error('LIFE SPACE background save failed',error)}persistView()}});
-let sectionModalPage=null,sectionModalPlaceholder=null,sectionModalPortals=[],sectionModalScrollY=0;
+let sectionModalPage=null,sectionModalPlaceholder=null,sectionModalPortals=[],sectionModalScrollY=0,sectionModalPageDisplay='',sectionModalPageVisibility='',sectionModalPageDisplayPriority='',sectionModalPageVisibilityPriority='',sectionModalPageWasActive=false;
 function portalFinanceHeaderControls(){
  const page=sectionModalPage;
  const actions=document.querySelector('.section-modal-header-actions');
@@ -574,7 +572,8 @@ function restoreSectionModalPage(){
   sectionModalPlaceholder.parentNode.insertBefore(sectionModalPage,sectionModalPlaceholder);
   sectionModalPlaceholder.remove();
  }
- sectionModalPage=null;sectionModalPlaceholder=null;
+ if(sectionModalPage){if(sectionModalPageDisplay)sectionModalPage.style.setProperty('display',sectionModalPageDisplay,sectionModalPageDisplayPriority);else sectionModalPage.style.removeProperty('display');if(sectionModalPageVisibility)sectionModalPage.style.setProperty('visibility',sectionModalPageVisibility,sectionModalPageVisibilityPriority);else sectionModalPage.style.removeProperty('visibility');if(!sectionModalPageWasActive)sectionModalPage.classList.remove('active')}
+ sectionModalPage=null;sectionModalPlaceholder=null;sectionModalPageDisplay='';sectionModalPageVisibility='';sectionModalPageDisplayPriority='';sectionModalPageVisibilityPriority='';sectionModalPageWasActive=false;
  if(content)content.replaceChildren();
 }
 function closeSectionModal(){
@@ -594,9 +593,11 @@ function openSectionModal(p,target){
  if(dialog.open)closeSectionModal();else restoreSectionModalPage();
  sectionModalScrollY=window.scrollY||document.documentElement.scrollTop||0;
  sectionModalPage=target;
+ sectionModalPageDisplay=target.style.getPropertyValue('display');sectionModalPageVisibility=target.style.getPropertyValue('visibility');sectionModalPageDisplayPriority=target.style.getPropertyPriority('display');sectionModalPageVisibilityPriority=target.style.getPropertyPriority('visibility');sectionModalPageWasActive=target.classList.contains('active');
  sectionModalPlaceholder=document.createComment('section modal placeholder');
  target.parentNode.insertBefore(sectionModalPlaceholder,target);
- target.classList.add('section-modal-page');
+ target.classList.add('section-modal-page','active');
+ target.style.setProperty('display','block','important');target.style.setProperty('visibility','visible','important');target.style.setProperty('opacity','1','important');
  content.appendChild(target);
  if(p==='finance')portalFinanceHeaderControls();
  portalSectionModalOverlays(content);
@@ -623,13 +624,13 @@ function goto(p){
   if(p==='calendar')renderEvents();
   if(p==='archive')renderArchive();
   if(p==='map'){drawMap();activateMapTab('mindmap')}
-  if(p==='journal')requestAnimationFrame(()=>renderJournal());
   if(p==='about')renderGenealogy();
   if(p==='relationships')renderRelationships();
   if(p==='health')renderHealth();
   if(p==='projects')renderProjects();
   if(p==='inner')renderInnerCore();
   openSectionModal(p,target);
+  if(p==='journal')renderJournal();
   viewState.page='overview';
   try{setLocalStorageSafely(VIEW_KEY,JSON.stringify(viewState))}catch(e){}
   return;
@@ -682,6 +683,13 @@ document.querySelector('.genealogy-health-head h2')?.addEventListener('click',to
 document.querySelector('.genealogy-health-head h2')?.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleGenealogyHealthDetails()}});
 document.querySelector('.genealogy-health-head .eyebrow')?.addEventListener('click',toggleGenealogyHealthDetails);
 function openQuickNoteDialog(){const dialog=document.getElementById('headerNotesDialog');if(!dialog)return;if(!dialog.open)dialog.showModal();requestAnimationFrame(()=>document.getElementById('headerQuickNoteText')?.focus())}
+document.getElementById('aboutQuickNotesGuideToggle')?.addEventListener('click',()=>{
+ const button=document.getElementById('aboutQuickNotesGuideToggle'),panel=document.getElementById('aboutQuickNotesGuide');
+ if(!button||!panel)return;
+ const open=panel.hidden;panel.hidden=!open;button.setAttribute('aria-expanded',String(open));
+ button.textContent=open?'Скрыть путь быстрых записей':'Где мои быстрые записи?';
+ if(open)panel.scrollIntoView({behavior:'smooth',block:'start'});
+});
 document.getElementById('quickAdd')?.addEventListener('click',openQuickNoteDialog);
 document.getElementById('smartQuickTaskForm')?.addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('smartQuickTaskInput'),title=input?.value.trim();if(!title)return;state.quickTasks ||= [];state.quickTasks.push({id:'qt'+Date.now(),title,done:false,isPinned:false,createdAt:Date.now(),dueDate:localISODate(),priority:'important'});input.value='';save();renderSmartFocus()});
 document.getElementById('lifeQuickTaskForm')?.addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('lifeQuickTaskInput'),title=input?.value.trim();if(!title)return;state.quickTasks ||= [];state.quickTasks.push({id:'qt'+Date.now(),title,done:false,createdAt:Date.now()});input.value='';save();renderLifeNavigator();});
@@ -1321,16 +1329,27 @@ if(!window.__smartFocusAddTaskBound){window.__smartFocusAddTaskBound=true;docume
  openModal('quickTask',null,null,origin);
  requestAnimationFrame(()=>document.getElementById('modalName')?.focus());
 });}
-if(!window.__focusPlusBound){window.__focusPlusBound=true;document.addEventListener('click',event=>{const button=event.target.closest('#operationalFocusAdd');if(!button)return;const details=document.getElementById('focusDayManualDetails');if(details)details.open=true;state.operationalDashboard ||= {foci:[]};if(!Array.isArray(state.operationalDashboard.foci))state.operationalDashboard.foci=[];state.operationalDashboard.foci.push('');state.operationalDashboard.fociIds ||= [];state.operationalDashboard.fociIds.push('of'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8));save();renderOperationalFoci();document.querySelector('#operationalFociList [data-operational-focus-sort="'+(state.operationalDashboard.foci.length-1)+'"] input')?.focus();});}
+// «Текущие задачи»: кнопка «＋» больше не записывает пустую строку в хранилище.
+// Черновая строка существует только в памяти; в состояние попадает лишь непустая задача.
+let currentTaskDraft=false;
+function commitCurrentTaskDraft(value){
+ const text=String(value||'').trim();currentTaskDraft=false;
+ if(text){
+  state.operationalDashboard ||= {foci:[]};
+  if(!Array.isArray(state.operationalDashboard.foci))state.operationalDashboard.foci=[];
+  if(!Array.isArray(state.operationalDashboard.fociIds))state.operationalDashboard.fociIds=[];
+  state.operationalDashboard.foci.push(text);
+  state.operationalDashboard.fociIds.push('of'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8));
+  save();
+ }
+ renderOperationalFoci();
+}
 if(!window.__operationalFocusJumpBound){window.__operationalFocusJumpBound=true;document.addEventListener('click',event=>{
- const button=event.target.closest('#operationalFocusJump');if(!button)return;
- state.operationalDashboard ||= {foci:[]};
- if(!Array.isArray(state.operationalDashboard.foci))state.operationalDashboard.foci=[];
- state.operationalDashboard.foci.push('');state.operationalDashboard.fociIds ||= [];state.operationalDashboard.fociIds.push('of'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8));
- const index=state.operationalDashboard.foci.length-1;
- save();renderOperationalFoci();
+ const button=event.target.closest('#operationalFocusJump,#operationalFocusAdd');if(!button)return;
+ if(button.id==='operationalFocusAdd'){const details=document.getElementById('focusDayManualDetails');if(details)details.open=true}
+ currentTaskDraft=true;renderOperationalFoci();
  const host=document.getElementById('operationalFociList');host?.scrollTo({top:host.scrollHeight,behavior:'smooth'});
- requestAnimationFrame(()=>document.querySelector('#operationalFociList [data-operational-focus-sort="'+index+'"] input')?.focus({preventScroll:true}));
+ requestAnimationFrame(()=>host?.querySelector('[data-current-task-draft] input')?.focus({preventScroll:true}));
 });}
 function renderOperationalFoci(){
  const host=document.getElementById('operationalFociList');if(!host)return;
@@ -1341,10 +1360,24 @@ function renderOperationalFoci(){
  const focusIds=state.operationalDashboard.fociIds;
  while(focusIds.length<foci.length)focusIds.push('of'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8));
  if(focusIds.length>foci.length)focusIds.splice(foci.length);
- host.innerHTML='<div class="focus-day-manual-list">'+foci.map((focus,index)=>'<div class="operational-focus-row current-task-row row-item" data-operational-focus-sort="'+index+'" data-operational-focus-id="'+focusIds[index]+'"><span class="current-task-diamond" aria-hidden="true">◇</span><input type="text" maxlength="160" value="'+esc(focus)+'" data-operational-focus-id="'+focusIds[index]+'" aria-label="Текущая задача '+(index+1)+'" placeholder="Добавить текущую задачу"><button type="button" data-operational-focus-remove-id="'+focusIds[index]+'" aria-label="Удалить задачу" title="Удалить">×</button></div>').join('')+'</div>';
- const summary=document.getElementById('currentTasksCount');if(summary){const count=foci.filter(value=>String(value||'').trim()).length;summary.textContent=count+' '+(count===1?'задача':count<5?'задачи':'задач')}
- initLifeDragSort(host.querySelector('.focus-day-manual-list'),'[data-operational-focus-sort]',row=>row.dataset.operationalFocusSort,order=>{const current=state.operationalDashboard.foci.slice(),ids=state.operationalDashboard.fociIds.slice();state.operationalDashboard.foci=order.map(index=>current[Number(index)]);state.operationalDashboard.fociIds=order.map(index=>ids[Number(index)]);save();renderOperationalFoci()});
- host.querySelectorAll('[data-operational-focus-id]').forEach(input=>input.addEventListener('change',()=>{const id=input.dataset.operationalFocusId,index=state.operationalDashboard.fociIds.indexOf(id);if(index<0)return;state.operationalDashboard.foci[index]=input.value.trim();save();}));
+ // Пустые записи остаются в хранилище нетронутыми, но не отображаются.
+ const visibleIndexes=foci.map((value,index)=>String(value||'').trim()?index:-1).filter(index=>index>=0);
+ const draftRow=currentTaskDraft?'<div class="operational-focus-row row-item" data-current-task-draft><input type="text" maxlength="160" value="" aria-label="Новая текущая задача" placeholder="Новая задача"><button type="button" data-current-task-draft-cancel aria-label="Отменить" title="Отменить">×</button></div>':'';
+ host.innerHTML='<div class="focus-day-manual-list">'+visibleIndexes.map(index=>'<div class="operational-focus-row row-item" data-operational-focus-sort="'+index+'" data-operational-focus-id="'+focusIds[index]+'"><input type="text" maxlength="160" value="'+esc(foci[index])+'" data-operational-focus-id="'+focusIds[index]+'" aria-label="Текущая задача '+(index+1)+'"><button type="button" data-operational-focus-remove-id="'+focusIds[index]+'" aria-label="Удалить задачу" title="Удалить">×</button></div>').join('')+draftRow+'</div>';
+ const draft=host.querySelector('[data-current-task-draft]');
+ if(draft){
+  const input=draft.querySelector('input');let done=false;
+  const finish=value=>{if(done)return;done=true;commitCurrentTaskDraft(value)};
+  input.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();finish(input.value)}else if(event.key==='Escape'){event.preventDefault();finish('')}});
+  input.addEventListener('blur',()=>setTimeout(()=>finish(input.value),120));
+  draft.querySelector('[data-current-task-draft-cancel]').addEventListener('mousedown',event=>{event.preventDefault();finish('')});
+ }
+ initLifeDragSort(host.querySelector('.focus-day-manual-list'),'[data-operational-focus-sort]',row=>row.dataset.operationalFocusSort,order=>{
+  const current=state.operationalDashboard.foci.slice(),ids=state.operationalDashboard.fociIds.slice();
+  const shown=order.map(Number),hidden=current.map((_,index)=>index).filter(index=>!shown.includes(index));
+  const full=shown.concat(hidden);
+  state.operationalDashboard.foci=full.map(index=>current[index]);state.operationalDashboard.fociIds=full.map(index=>ids[index]);save();renderOperationalFoci()});
+ host.querySelectorAll('[data-operational-focus-sort] input[data-operational-focus-id]').forEach(input=>input.addEventListener('change',()=>{const id=input.dataset.operationalFocusId,index=state.operationalDashboard.fociIds.indexOf(id);if(index<0)return;state.operationalDashboard.foci[index]=input.value.trim();save();}));
  host.querySelectorAll('[data-operational-focus-remove-id]').forEach(button=>button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const id=button.dataset.operationalFocusRemoveId,index=state.operationalDashboard.fociIds.indexOf(id);if(index<0)return;state.operationalDashboard.foci.splice(index,1);state.operationalDashboard.fociIds.splice(index,1);save();renderOperationalFoci();}));
 }
 function focusActionStore(row){
@@ -1433,8 +1466,9 @@ function renderSmartFocus(){
  // Focus Day is an operational view: exclude archived goals and completed/on-hold projects.
  // Archived records remain stored and accessible in their own sections; this only filters the dashboard.
  const allRows=collectTaskHubItems({includeArchived:false});
- // A Global Goal belongs only to its own dashboard block. Do not duplicate it in Focus Day's task/quadrant lists.
- const items=allRows.filter(row=>!row.task.done&&!(['branch','subtask'].includes(row.source)&&lifeNavQuadrantForRow(row)==='important-not-urgent')).map(row=>{
+ // A Global Goal (any source: quick task, goal step, subtask, project step) belongs only to its own dashboard block.
+  // It is never shown in Focus Day, even if it was once placed in manualFocusRefs. The task itself is not touched.
+ const items=allRows.filter(row=>!row.task.done&&lifeNavQuadrantForRow(row)!=='important-not-urgent').map(row=>{
   const due=String(row.dueDate||'').slice(0,10),pinned=row.source==='project'?!!row.project?.nextStepPinned:!!row.task.isPinned;
   const overdue=!!due&&due<todayDate,todayDue=due===todayDate,soon=!!due&&due>todayDate&&due<=horizonDate;
   const urgent=row.priority==='urgent',important=row.priority==='important',isProject=row.source==='project';
@@ -1458,7 +1492,9 @@ function renderSmartFocus(){
  state.operationalDashboard.excludedUrgentRefs=Array.isArray(state.operationalDashboard.excludedUrgentRefs)?state.operationalDashboard.excludedUrgentRefs:[];
  const manualFocusRefs=state.operationalDashboard.manualFocusRefs;
  const excludedUrgentRefs=state.operationalDashboard.excludedUrgentRefs;
- const focusRows=items.filter(row=>!excludedUrgentRefs.includes(row.taskRef)&&(['important-urgent','not-important-urgent'].includes(lifeNavQuadrantForRow(row))||manualFocusRefs.includes(row.taskRef)));
+ const explicitQuadrant=row=>row.source==='project'?row.project?.nextStepNavigatorQuadrant:row.task?.navigatorQuadrant;
+  // Автоматически (по приоритету/сроку) в фокус попадают только задачи с собственным приоритетом; подзадачи наследуют приоритет родителя и в фокус сами не переносятся.
+  const focusRows=items.filter(row=>!excludedUrgentRefs.includes(row.taskRef)&&(manualFocusRefs.includes(row.taskRef)||(['important-urgent','not-important-urgent'].includes(lifeNavQuadrantForRow(row))&&(row.source!=='subtask'||explicitQuadrant(row)))));
  // Keep an explicit user-selected quadrant; assign the Focus Day default only when no valid quadrant is stored.
  focusRows.forEach(row=>{const current=row.source==='project'?row.project?.nextStepNavigatorQuadrant:row.task?.navigatorQuadrant;if(!LIFE_NAV_QUADRANTS.some(q=>q[0]===current)){if(row.source==='project')row.project.nextStepNavigatorQuadrant='not-important-not-urgent';else row.task.navigatorQuadrant='not-important-not-urgent';}});
  const setRowQuadrant=(ref,quadrant)=>{const item=collectTaskHubItems({includeArchived:true}).find(entry=>entry.taskRef===ref);if(!item)return;if(item.source==='project')item.project.nextStepNavigatorQuadrant=quadrant;else item.task.navigatorQuadrant=quadrant;};
@@ -1883,7 +1919,7 @@ function renderWeekAgenda(){
  const host=document.getElementById('overviewWeekList');if(!host)return;
  const rows=collectTaskHubItems({includeArchived:true}).filter(row=>!row.task?.done&&lifeNavQuadrantForRow(row)==='important-not-urgent');
  if(!rows.length){host.innerHTML='<div class="overview-week-empty">Глобальные цели пока не добавлены.<br><small>Добавляй сюда задачи, которые важны для долгосрочного развития и не требуют срочного выполнения.</small></div>';return}
- host.innerHTML=rows.map(row=>'<article class="overview-week-item global-goal-row row-item" data-global-goal="'+esc(row.taskRef)+'" role="button" tabindex="0" aria-label="Открыть глобальную цель: '+esc(row.title)+'"><span class="global-goal-dot" aria-hidden="true">◇</span><span class="overview-week-title">'+esc(row.title)+'</span></article>').join('');
+ host.innerHTML=rows.map(row=>'<article class="overview-week-item global-goal-row row-item" data-global-goal="'+esc(row.taskRef)+'" role="button" tabindex="0" aria-label="Открыть глобальную цель: '+esc(row.title)+'"><span class="global-goal-dot" aria-hidden="true">◇</span><span class="overview-week-title">'+esc(row.title)+'</span><span class="global-goal-open" aria-hidden="true">↗</span></article>').join('');
  host.querySelectorAll('.global-goal-row').forEach(row=>{
   const open=()=>openTaskByRef(row.dataset.globalGoal);
   row.addEventListener('click',open);
@@ -2020,18 +2056,14 @@ document.getElementById('shoppingListCopy')?.addEventListener('click',async()=>{
   toast('Список покупок скопирован');
  }catch(error){console.error('Не удалось скопировать список покупок:',error);toast('Не удалось скопировать список')}
 });
-document.getElementById('shoppingListForm')?.addEventListener('click',event=>{
- const form=event.currentTarget;
- if(!form.classList.contains('is-editing')){
-  event.preventDefault();
-  form.classList.remove('is-collapsed');
-  form.classList.add('is-editing');
-  const name=form.querySelector('#shoppingListName');
-  const price=form.querySelector('#shoppingListPrice');
-  if(name)name.disabled=false;
-  if(price)price.disabled=false;
-  name?.focus();
- }
+document.getElementById('shoppingListAddToggle')?.addEventListener('click',()=>{
+ const form=document.getElementById('shoppingListForm');if(!form)return;
+ const name=form.querySelector('#shoppingListName'),price=form.querySelector('#shoppingListPrice');
+ const open=form.classList.contains('is-collapsed');
+ form.classList.toggle('is-collapsed',!open);form.classList.toggle('is-editing',open);
+ if(name)name.disabled=!open;if(price)price.disabled=!open;
+ document.getElementById('shoppingListAddToggle').setAttribute('aria-expanded',open?'true':'false');
+ if(open)name?.focus();
 });
 document.getElementById('shoppingListForm')?.addEventListener('submit',event=>{
  event.preventDefault();
@@ -2041,7 +2073,7 @@ document.getElementById('shoppingListForm')?.addEventListener('submit',event=>{
  state.shoppingList ||= [];
  state.shoppingList.push({id:'buy-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name,price,category:inferShoppingCategory(name),createdAt:Date.now()});
  if(!save())return;
- event.currentTarget.reset();event.currentTarget.classList.remove('is-editing');event.currentTarget.classList.add('is-collapsed');const nameInput=event.currentTarget.querySelector('#shoppingListName');const priceInput=event.currentTarget.querySelector('#shoppingListPrice');if(nameInput)nameInput.disabled=true;if(priceInput)priceInput.disabled=true;renderShoppingList();
+ document.getElementById('shoppingListAddToggle')?.setAttribute('aria-expanded','false');event.currentTarget.reset();event.currentTarget.classList.remove('is-editing');event.currentTarget.classList.add('is-collapsed');const nameInput=event.currentTarget.querySelector('#shoppingListName');const priceInput=event.currentTarget.querySelector('#shoppingListPrice');if(nameInput)nameInput.disabled=true;if(priceInput)priceInput.disabled=true;renderShoppingList();
 });
 document.addEventListener('change',event=>{
  const target=event.target;
@@ -2071,7 +2103,7 @@ function renderOverview(){
  renderOnboardingStart();
  renderLifeOverviewDashboard();
  renderGoalsPreviewEarly();
- if(document.getElementById('overviewLifeWheel')){renderLifeMapWheel('', 'overviewLifeWheel');const bs=(state.branches||[]).filter(b=>!b.archived),total=bs.reduce((n,b)=>n+b.items.length,0),done=bs.reduce((n,b)=>n+b.items.filter(i=>i.done).length,0),pct=total?Math.round(done/total*100):0;const t=document.getElementById('overviewWheelTasks'),a=document.getElementById('overviewWheelActive'),bar=document.getElementById('overviewWheelProgress'),label=document.getElementById('overviewWheelProgressLabel');if(t)t.textContent=done+'/'+total;if(a)a.textContent=bs.length;if(bar)bar.style.width=pct+'%';if(label)label.textContent='Общий прогресс целей — '+pct+'%';}const all=allItems(),doneAll=all.filter(x=>x.done).length,overall=all.length?Math.round(doneAll/all.length*100):0;const pctEl=document.getElementById('overallPct'),barEl=document.getElementById('overallBar'),countEl=document.getElementById('taskCount'),doneEl=document.getElementById('doneCount');if(pctEl)pctEl.textContent=overall+'%';if(barEl)barEl.style.width=overall+'%';if(countEl)countEl.textContent=all.length+' задач';if(doneEl)doneEl.textContent=doneAll+' выполнено';const ob=document.getElementById('overviewBalance');if(ob){const fy=String(new Date().getFullYear()),baseline=financeYearBaseline(fy),txs=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(fy+'-')),net=txs.reduce((sum,t)=>sum+((t.type==='income'||t.kind==='Доход')?1:-1)*rubValue(t),0),base=baseline.openingBalance+baseline.income-baseline.expense,saved=(state.financeConfig?.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0);ob.textContent=money(base+net-saved)}
+ if(document.getElementById('overviewLifeWheel')){renderLifeMapWheel('', 'overviewLifeWheel');const bs=(state.branches||[]).filter(b=>!b.archived),total=bs.reduce((n,b)=>n+b.items.length,0),done=bs.reduce((n,b)=>n+b.items.filter(i=>i.done).length,0),pct=total?Math.round(done/total*100):0;const t=document.getElementById('overviewWheelTasks'),a=document.getElementById('overviewWheelActive'),bar=document.getElementById('overviewWheelProgress'),label=document.getElementById('overviewWheelProgressLabel');if(t)t.textContent=done+'/'+total;if(a)a.textContent=bs.length;if(bar)bar.style.width=pct+'%';if(label)label.textContent='Общий прогресс целей — '+pct+'%';}const overviewWheelSliderHost=document.getElementById('overviewWheelSliders');if(overviewWheelSliderHost){overviewWheelSliderHost.innerHTML=LIFE_AREAS.map(area=>{const score=Math.max(1,Math.min(10,Number(state.wheelScores?.[area.id]??5)));return '<div class="overview-wheel-slider"><label for="overview-wheel-score-'+esc(area.id)+'">'+esc(area.name)+'</label><input id="overview-wheel-score-'+esc(area.id)+'" type="range" min="1" max="10" step="1" value="'+score+'" data-overview-wheel-score="'+esc(area.id)+'" aria-label="Оценка сферы '+esc(area.name)+'"><output>'+score+'</output></div>'}).join('');overviewWheelSliderHost.querySelectorAll('[data-overview-wheel-score]').forEach(input=>input.addEventListener('input',()=>{setLifeAreaScore(input.dataset.overviewWheelScore,input.value,false);const output=input.parentElement.querySelector('output');if(output)output.textContent=input.value;renderLifeMapWheel('', 'overviewLifeWheel')}));}const all=allItems(),doneAll=all.filter(x=>x.done).length,overall=all.length?Math.round(doneAll/all.length*100):0;const pctEl=document.getElementById('overallPct'),barEl=document.getElementById('overallBar'),countEl=document.getElementById('taskCount'),doneEl=document.getElementById('doneCount');if(pctEl)pctEl.textContent=overall+'%';if(barEl)barEl.style.width=overall+'%';if(countEl)countEl.textContent=all.length+' задач';if(doneEl)doneEl.textContent=doneAll+' выполнено';const ob=document.getElementById('overviewBalance');if(ob){const fy=String(new Date().getFullYear()),baseline=financeYearBaseline(fy),txs=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(fy+'-')),net=txs.reduce((sum,t)=>sum+((t.type==='income'||t.kind==='Доход')?1:-1)*rubValue(t),0),base=baseline.openingBalance+baseline.income-baseline.expense,saved=(state.financeConfig?.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0);ob.textContent=money(base+net-saved)}
 const wishPreview=document.getElementById('wishPreview');if(wishPreview){wishPreview.innerHTML=(state.wishes||[]).length?state.wishes.map((w,i)=>`<button type="button" class="wish-preview-item" data-open-wish="${i}" aria-label="Открыть план: ${esc(w)}"><span class="wish-preview-number">${i+1}</span><span>${esc(w)}</span><span class="wish-preview-arrow">›</span></button>`).join(''):'<div class="wish-preview-empty">Пока нет желаний — добавь первое</div>'}
 const goals=state.branches||[];
 let goalsEnriched=false;goals.forEach(branch=>{if(enrichGoal(branch))goalsEnriched=true});if(goalsEnriched)save();
@@ -2447,16 +2479,35 @@ function computedLifeScores(){
 }
 function renderLifeMapWheel(selected,targetId='lifeMapWheel'){
  const svg=document.getElementById(targetId);if(!svg)return;
- const cx=280,cy=280,R=174,areas=LIFE_AREAS.map(area=>({...area,score:Math.max(1,Math.min(10,Number(state.wheelScores?.[area.id]??5)))})),calculated=computedLifeScores(),angles=areas.map((_,i)=>-Math.PI/2+i*Math.PI/4),pt=(r,a)=>[cx+Math.cos(a)*r,cy+Math.sin(a)*r];
+ const cx=280,cy=280,R=190,inner=34,calculated=computedLifeScores(),areas=LIFE_AREAS.map(area=>({...area,score:Math.max(1,Math.min(10,Number(state.wheelScores?.[area.id]??5)))})),angles=areas.map((_,i)=>-Math.PI/2+i*Math.PI/4),pt=(r,a)=>[cx+Math.cos(a)*r,cy+Math.sin(a)*r];
+ const arcPath=(r1,r2,a1,a2)=>{const p1=pt(r2,a1),p2=pt(r2,a2),p3=pt(r1,a2),p4=pt(r1,a1);return `M ${p1[0]} ${p1[1]} A ${r2} ${r2} 0 0 1 ${p2[0]} ${p2[1]} L ${p3[0]} ${p3[1]} A ${r1} ${r1} 0 0 0 ${p4[0]} ${p4[1]} Z`};
  let h='';
- if(targetId==='overviewLifeWheel'||targetId==='dashboardLifeWheel'||targetId==='lifeNavigatorScoreChartSvg'){
+ if(targetId==='overviewLifeWheel'){
+  const step=Math.PI/4,half=step/2;
+  areas.forEach((area,i)=>{
+   const a=angles[i]-half,b=angles[i]+half,filled=inner+(R-inner)*area.score/10;
+   h+=`<path class="overview-wheel-sector" data-life-sector="${area.id}" tabindex="0" role="button" aria-label="Открыть сферу: ${area.name}" d="${arcPath(inner,R,a,b)}" fill="${area.color}" fill-opacity=".24" stroke="#fffaf6" stroke-width="2.5"><title>${area.name}: ${area.score}/10 — открыть сферу</title></path>`;
+   // Filled score polygon is drawn once after the sector grid to visually connect all values.
+   const label=pt(R+32,angles[i]);
+   h+=`<text x="${label[0]}" y="${label[1]}" text-anchor="middle" dominant-baseline="middle" class="overview-wheel-label" pointer-events="none">${area.short}</text>`;
+   const score=pt(filled+12,angles[i]);
+   h+=`<text x="${score[0]}" y="${score[1]}" text-anchor="middle" dominant-baseline="middle" class="overview-wheel-score" pointer-events="none">${area.score}</text>`;
+  });
+  for(let n=1;n<=10;n++){const r=inner+(R-inner)*n/10;h+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#9f827a" stroke-opacity=".22" stroke-width="1" pointer-events="none"/>`;}
+  angles.forEach(a=>{const p1=pt(inner,a-Math.PI/8),p2=pt(R,a-Math.PI/8);h+=`<line x1="${p1[0]}" y1="${p1[1]}" x2="${p2[0]}" y2="${p2[1]}" stroke="#9f827a" stroke-opacity=".28" stroke-width="1" pointer-events="none"/>`});
+  const scorePoints=areas.map((area,i)=>pt(inner+(R-inner)*area.score/10,angles[i]));
+  h+=`<polygon class="overview-wheel-score-shape" points="${scorePoints.map(p=>p.join(',')).join(' ')}" fill="#c58e8c" fill-opacity=".36" stroke="#ae7778" stroke-width="3" stroke-linejoin="round" pointer-events="none"/>`;
+  scorePoints.forEach((p,i)=>h+=`<circle cx="${p[0]}" cy="${p[1]}" r="5.5" fill="${areas[i].color}" stroke="#fffaf6" stroke-width="2" pointer-events="none"/>`);
+  h+=`<circle cx="${cx}" cy="${cy}" r="${inner-2}" fill="#fffaf6" stroke="#d9bdb5" stroke-width="1.5" data-life-wheel-center role="button" tabindex="0" aria-label="Открыть все сферы жизни" style="cursor:pointer"/><text x="${cx}" y="${cy+5}" text-anchor="middle" class="wheel-center" data-life-wheel-center role="button" tabindex="0" aria-label="Открыть все сферы жизни" pointer-events="all" style="cursor:pointer">Я</text>`;
+  svg.setAttribute('viewBox','0 0 560 560');svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.setAttribute('aria-label','Колесо жизненного баланса. Нажми на сектор, чтобы открыть соответствующую сферу.');
+ }else if(targetId==='dashboardLifeWheel'||targetId==='lifeNavigatorScoreChartSvg'){
   const left=42,top=18,bottom=208,plotH=bottom-top,slot=62.5,barW=34;
   const labels=areas.map(area=>area.short.split(' '));
   for(let n=0;n<=10;n+=2){const y=bottom-plotH*n/10;h+=`<line x1="${left}" y1="${y}" x2="552" y2="${y}" stroke="#bba59c" stroke-opacity="${n===0?'.65':'.24'}" stroke-width="${n===0?1.3:1}" />`;h+=`<text x="30" y="${y+4}" text-anchor="end" font-size="12" fill="#a88b83">${n}</text>`;}
   areas.forEach((area,i)=>{const x=left+slot*i+12,barH=plotH*area.score/10,y=bottom-barH,label=labels[i]||[area.short];h+=`<rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="6" fill="${area.color}" stroke="#fffaf6" stroke-width="1.5"><title>${area.name}: ${area.score.toFixed(1)}/10</title></rect>`;h+=`<text x="${x+barW/2}" y="${Math.max(top+12,y-7)}" text-anchor="middle" font-size="12" font-weight="650" fill="#795652">${area.score.toFixed(1).replace('.',',')}</text>`;h+=`<text x="${x+barW/2}" y="226" text-anchor="middle" font-size="10.5" fill="#795652">${label.map((line,j)=>`<tspan x="${x+barW/2}" dy="${j===0?0:12}">${line}</tspan>`).join('')}</text>`;});
   svg.setAttribute('viewBox','0 0 560 250');svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.setAttribute('aria-label','Столбчатый график оценок сфер жизни от 1 до 10');
  }else{
-  areas.forEach((area,i)=>{const a=angles[i],p1=pt(R,a-Math.PI/8),p2=pt(R,a+Math.PI/8);h+=`<path data-life-sector="${area.id}" class="${selected===area.id?'selected':''}" d="M ${cx} ${cy} L ${p1[0]} ${p1[1]} A ${R} ${R} 0 0 1 ${p2[0]} ${p2[1]} Z" fill="${area.color}" fill-opacity=".26" stroke="#fffaf6" stroke-width="2"><title>${area.name}: ${area.score.toFixed(1)}/10</title></path>`});
+  areas.forEach((area,i)=>{const a=angles[i],p1=pt(R,a-Math.PI/8),p2=pt(R,a+Math.PI/8);h+=`<path data-life-sector="${area.id}" class="${selected===area.id?'selected':''}" d="M ${cx} ${cy} L ${p1[0]} ${p1[1]} A ${R} ${R} 0 0 1 ${p2[0]} ${p2[1]} Z" fill="${area.color}" fill-opacity=".26" stroke="#fffaf6" stroke-width="2"><title>${area.name}: ${area.score.toFixed(1)}/10</title></path>`;});
   for(let n=1;n<=10;n++)h+=`<circle cx="${cx}" cy="${cy}" r="${R*n/10}" fill="none" stroke="#bfa9a1" stroke-opacity="${n===10?'.72':'.28'}" stroke-width="${n===10?1.5:'.8'}" pointer-events="none"/>`;
   angles.forEach(a=>{const p=pt(R,a);h+=`<line x1="${cx}" y1="${cy}" x2="${p[0]}" y2="${p[1]}" stroke="#bfa9a1" stroke-opacity=".35" pointer-events="none"/>`});
   const poly=areas.map((a,i)=>pt(R*a.score/10,angles[i]));
@@ -2472,6 +2523,24 @@ function renderLifeMapWheel(selected,targetId='lifeMapWheel'){
  const overviewAverage=document.getElementById('overviewWheelAverage');if(overviewAverage)overviewAverage.textContent=avg.toFixed(1).replace('.',',')+'/10';
  const details=document.getElementById('overviewWheelDetails');
  if(details){const diary=lifeDiaryScore(),fin=lifeFinanceScore();details.innerHTML=`<div class="overview-wheel-stat"><b>${calculated.reduce((n,a)=>n+a.goal.done,0)}/${calculated.reduce((n,a)=>n+a.goal.total,0)}</b><span>задач выполнено</span></div><div class="overview-wheel-stat"><b>${state.branches.filter(b=>!b.archived).length}</b><span>активных целей</span></div><div class="overview-wheel-stat"><b>${diary===null?'Нет записей':diary.toFixed(1).replace('.',',')+'/10'}</b><span>самочувствие · дневник</span></div><div class="overview-wheel-stat"><b>${fin===null?'Нет данных':fin.toFixed(1).replace('.',',')+'/10'}</b><span>финансовая устойчивость</span></div><small>Личные оценки выставляются вручную. Задачи, дневник и финансы используются только в отдельных показателях.</small><button type="button" class="btn" data-goto="map">Открыть все сферы и цели</button>`;}
+}
+function closeLifeAreaPopup(){
+ const popup=document.getElementById('lifeAreaPopup');if(!popup)return;
+ if(popup._cleanup)popup._cleanup();popup.remove();state.uiSettings ||= {};state.uiSettings.selectedLifeArea='';save();renderMap();
+}
+function openLifeAreaPopup(area){
+ if(!area)return;
+ const existing=document.getElementById('lifeAreaPopup');if(existing)closeLifeAreaPopup();
+ state.uiSettings ||= {};state.uiSettings.selectedLifeArea=area;save();
+ goto('map');activateMapTab('wheel');renderMap();
+ const card=document.getElementById('life-area-'+area);if(!card)return;
+ const popup=document.createElement('div');popup.id='lifeAreaPopup';popup.className='life-area-popup';popup.dataset.area=area;
+ popup.innerHTML='<div class="life-area-popup-backdrop" data-life-popup-close></div><section class="life-area-popup-dialog" role="dialog" aria-modal="true" aria-label="Сфера жизни"><header class="life-area-popup-header"><span>СФЕРА ЖИЗНИ</span><button type="button" class="life-area-popup-close" data-life-popup-close aria-label="Закрыть">×</button></header><div class="life-area-popup-content"></div></section>';
+ document.body.appendChild(popup);card.classList.remove('collapsed');card.classList.add('expanded');popup.querySelector('.life-area-popup-content').appendChild(card);
+ popup.querySelectorAll('[data-life-popup-close]').forEach(el=>el.addEventListener('click',closeLifeAreaPopup));
+ popup.querySelector('.life-area-popup-dialog').addEventListener('click',e=>e.stopPropagation());
+ const escapeHandler=e=>{if(e.key==='Escape')closeLifeAreaPopup();};document.addEventListener('keydown',escapeHandler);popup._cleanup=()=>document.removeEventListener('keydown',escapeHandler);
+ popup.querySelector('.life-area-popup-close').focus();
 }
 function renderMap(){
  const host=document.getElementById('lifeMapAreas');if(!host)return;
@@ -2498,7 +2567,7 @@ function renderMap(){
   const archiveMarkup=(archived.map(b=>'<div class="life-archive-row"><span>'+esc(goalDisplayTitle(b.title))+'</span><button type="button" data-life-goal-restore="'+esc(b.id)+'">Вернуть</button></div>').join('')+archivedTaskRows)||'<p class="muted small">Завершённых или архивных целей пока нет.</p>';
   const wishMarkup=wishes.map(x=>'<div class="life-wish-row"><button type="button" data-life-open-wish="'+x.i+'">♡ '+esc(x.w)+'</button><select data-life-wish-area="'+x.i+'" aria-label="Сфера желания">'+areas.map(a=>'<option value="'+a.id+'" '+(wishAreaFor(x.w)===a.id?'selected':'')+'>'+a.name+'</option>').join('')+'</select><button type="button" class="life-wish-remove" data-life-wish-remove="'+x.i+'" aria-label="Удалить желание">×</button></div>').join('')||'<p class="muted small">Желаний в этой сфере пока нет.</p>';
   const historyMarkup=history.length?history.map(h=>'<div><time>'+esc(h.dateLabel||h.date||'')+'</time><b>'+Number(h.manualScores[area.id]).toFixed(0)+'/10</b></div>').join(''):'<p class="muted small">История оценок появится после изменения оценки.</p>';
-  return '<section class="life-area-card" id="life-area-'+area.id+'" style="--area-color:'+area.color+'"><div class="life-area-head" data-life-area-select="'+area.id+'" role="button" tabindex="0"><span class="life-area-dot" style="background:'+area.color+'"></span><span class="life-area-head-main"><h3>'+area.name+'</h3><span class="life-area-description">'+area.description+'</span><span class="life-area-meta">'+active.length+' активных целей · '+completed+'/'+total+' шагов выполнено</span></span><span class="life-area-score">'+score.toFixed(1)+'/10</span></div><div class="life-area-goals">'+goalsMarkup+'</div><div class="life-area-create"><button type="button" data-life-add="'+area.id+'">＋ Добавить цель в эту сферу</button></div><section class="life-area-inner"><h4>Желания · '+wishes.length+'</h4>'+wishMarkup+'<form class="life-add-wish" data-life-wish-form="'+area.id+'"><input name="wish" maxlength="160" placeholder="Добавить желание в эту сферу…" required><button type="submit">＋ Добавить</button></form></section><details class="life-area-inner life-area-archive"><summary>Архив и завершённые цели <span>'+archived.length+'</span></summary>'+archiveMarkup+'</details><details class="life-area-inner life-area-statistics"><summary>Статистика и история сферы</summary><div class="life-area-stats"><span><b>'+active.length+'</b> активных целей</span><span><b>'+wishes.length+'</b> желаний</span><span><b>'+completed+'</b> выполнено шагов</span><span><b>'+score.toFixed(1)+'/10</b> текущая оценка</span></div><div class="life-score-history">'+historyMarkup+'</div></details></section>';
+  return '<section class="life-area-card '+(selected===area.id?'expanded':'collapsed')+'" id="life-area-'+area.id+'" style="--area-color:'+area.color+'"><div class="life-area-head" data-life-area-select="'+area.id+'" role="button" tabindex="0" aria-expanded="'+String(selected===area.id)+'"><span class="life-area-dot" style="background:'+area.color+'"></span><span class="life-area-head-main"><h3>'+area.name+'</h3><span class="life-area-description">'+area.description+'</span><span class="life-area-meta">'+active.length+' активных целей · '+completed+'/'+total+' шагов выполнено</span></span><span class="life-area-score">'+score.toFixed(1)+'/10</span></div><div class="life-area-goals">'+goalsMarkup+'</div><div class="life-area-create"><button type="button" data-life-add="'+area.id+'">＋ Добавить цель в эту сферу</button></div><section class="life-area-inner"><h4>Желания · '+wishes.length+'</h4>'+wishMarkup+'<form class="life-add-wish" data-life-wish-form="'+area.id+'"><input name="wish" maxlength="160" placeholder="Добавить желание в эту сферу…" required><button type="submit">＋ Добавить</button></form></section><details class="life-area-inner life-area-archive"><summary>Архив и завершённые цели <span>'+archived.length+'</span></summary>'+archiveMarkup+'</details><details class="life-area-inner life-area-statistics"><summary>Статистика и история сферы</summary><div class="life-area-stats"><span><b>'+active.length+'</b> активных целей</span><span><b>'+wishes.length+'</b> желаний</span><span><b>'+completed+'</b> выполнено шагов</span><span><b>'+score.toFixed(1)+'/10</b> текущая оценка</span></div><div class="life-score-history">'+historyMarkup+'</div></details></section>';
  }).join('');
  host.querySelectorAll('[data-life-add]').forEach(btn=>btn.onclick=()=>openModal('branch',null,btn.dataset.lifeAdd));
  host.querySelectorAll('[data-life-goal-toggle]').forEach(btn=>btn.onclick=()=>{const id=btn.dataset.lifeGoalToggle,panel=btn.closest('.life-area-goal').querySelector('[data-life-goal-tasks]'),open=panel.hidden;panel.hidden=!open;btn.setAttribute('aria-expanded',String(open));btn.classList.toggle('expanded',open);state.uiSettings.expandedLifeGoals=state.uiSettings.expandedLifeGoals.filter(x=>x!==id);if(open)state.uiSettings.expandedLifeGoals.push(id);save()});
@@ -2511,8 +2580,14 @@ function renderMap(){
  host.querySelectorAll('[data-life-wish-area]').forEach(sel=>sel.onchange=()=>{const w=state.wishes[Number(sel.dataset.lifeWishArea)];if(!w)return;state.wishSphereMap||={};state.wishSphereMap[w]=sel.value;save();renderMap();renderOverview()});
  host.querySelectorAll('[data-life-wish-remove]').forEach(btn=>btn.onclick=()=>{const i=Number(btn.dataset.lifeWishRemove),w=state.wishes[i];if(!w)return;if(!confirm('Удалить желание «'+w+'»?'))return;state.wishes.splice(i,1);if(state.wishSphereMap)delete state.wishSphereMap[w];delete state.wishPlans[w];save();renderMap();renderOverview()});
  host.querySelectorAll('[data-life-open-wish]').forEach(btn=>btn.onclick=()=>openWishPlan(Number(btn.dataset.lifeOpenWish)));
- host.querySelectorAll('[data-life-area-select]').forEach(el=>{const select=()=>{state.uiSettings.selectedLifeArea=el.dataset.lifeAreaSelect;renderLifeMapWheel(el.dataset.lifeAreaSelect);document.querySelectorAll('.life-area-card').forEach(c=>c.classList.toggle('selected',c.id==='life-area-'+el.dataset.lifeAreaSelect))};el.onclick=select;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select()}}});
- const wheel=document.getElementById('lifeMapWheel');if(wheel)wheel.onclick=e=>{const sector=e.target.closest('[data-life-sector]');if(!sector)return;const area=sector.dataset.lifeSector,point=wheel.createSVGPoint();point.x=e.clientX;point.y=e.clientY;const local=point.matrixTransform(wheel.getScreenCTM().inverse()),radius=Math.hypot(local.x-280,local.y-280);setLifeAreaScore(area,Math.max(1,Math.min(10,Math.round(radius/174*10))),false)};
+ host.querySelectorAll('[data-life-area-select]').forEach(el=>{const select=()=>{const id=el.dataset.lifeAreaSelect;state.uiSettings.selectedLifeArea=state.uiSettings.selectedLifeArea===id?'':id;save();renderMap();requestAnimationFrame(()=>{const card=document.getElementById('life-area-'+id);if(card&&state.uiSettings.selectedLifeArea===id)card.scrollIntoView({behavior:'smooth',block:'center'});});};el.onclick=select;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select()}}});
+ const lifePopup=document.getElementById('lifeAreaPopup');if(lifePopup){const popupArea=lifePopup.dataset.area,updatedCard=host.querySelector('#life-area-'+CSS.escape(popupArea));if(updatedCard){updatedCard.classList.remove('collapsed');updatedCard.classList.add('expanded');lifePopup.querySelector('.life-area-popup-content')?.replaceChildren(updatedCard);}}
+ if(!window.__overviewLifeWheelNavigationBound){window.__overviewLifeWheelNavigationBound=true;
+ const openLifeMap=()=>{state.uiSettings ||= {};state.uiSettings.selectedLifeArea='';save();goto('map');activateMapTab('wheel');renderMap();};
+ document.addEventListener('click',event=>{const center=event.target.closest('#overviewLifeWheel [data-life-wheel-center]');if(center){event.preventDefault();openLifeMap();return;}const sector=event.target.closest('#overviewLifeWheel [data-life-sector]');if(sector){event.preventDefault();openLifeAreaPopup(sector.dataset.lifeSector);}});
+ document.addEventListener('keydown',event=>{const target=event.target.closest&&event.target.closest('#overviewLifeWheel [data-life-wheel-center],#overviewLifeWheel [data-life-sector]');if(!target||(event.key!=='Enter'&&event.key!==' '))return;event.preventDefault();target.dispatchEvent(new MouseEvent('click',{bubbles:true}));});
+}
+const wheel=document.getElementById('lifeMapWheel');if(wheel)wheel.onclick=e=>{const sector=e.target.closest('[data-life-sector]');if(!sector)return;const area=sector.dataset.lifeSector,point=wheel.createSVGPoint();point.x=e.clientX;point.y=e.clientY;const local=point.matrixTransform(wheel.getScreenCTM().inverse()),radius=Math.hypot(local.x-280,local.y-280);setLifeAreaScore(area,Math.max(1,Math.min(10,Math.round(radius/174*10))),false)};
  document.getElementById('addBranch').onclick=()=>openModal('branch');
  renderMindMap();
 }
@@ -3072,9 +3147,14 @@ document.getElementById('lifeWheel')?.addEventListener('click',e=>{
  const radius=Math.hypot(local.x-260,local.y-260);
  setWheelScore(sp.id,Math.max(1,Math.min(10,Math.round(radius/164*10))));
 });
-function renderJournal(){const d=new Date();document.getElementById('journalToday').textContent=d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});renderWheel();document.getElementById('journalList').innerHTML=state.journal.length?state.journal.map(j=>`<article class="journal-entry"><div class="journal-entry-top"><b>${esc(j.mood||'Запись')}</b><time>${esc(j.date||'')}</time></div><div class="journal-entry-meta">${j.energy?'Энергия: '+esc(j.energy)+'/10':''}</div><p>${esc(j.text||'')}</p></article>`).join(''):'<div class="journal-empty">Пока нет записей. Напиши первую.</div>'
- renderLifeWheelHistory();
- renderDashboardSummary();
+function renderJournal(){
+ state.journal=Array.isArray(state.journal)?state.journal:[];
+ const dateHost=document.getElementById('journalToday'),listHost=document.getElementById('journalList');
+ const d=new Date();if(dateHost)dateHost.textContent=d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
+ if(listHost)listHost.innerHTML=state.journal.length?state.journal.slice().reverse().map(j=>`<article class="journal-entry"><div class="journal-entry-top"><b>${esc(j.mood||'Запись')}</b><time>${esc(j.date||'')}</time></div><div class="journal-entry-meta">${j.energy?'Энергия: '+esc(j.energy)+'/10':''}</div><p>${esc(j.text||'')}</p></article>`).join(''):'<div class="journal-empty">Пока нет записей. Напиши первую.</div>';
+ try{renderWheel()}catch(error){console.error('LIFE SPACE journal wheel render failed',error)}
+ try{renderLifeWheelHistory()}catch(error){console.error('LIFE SPACE journal history render failed',error)}
+ try{renderDashboardSummary()}catch(error){console.error('LIFE SPACE journal summary render failed',error)}
 }
 function renderStats(){const total=allItems().length;document.getElementById('statTotal').textContent=total+' задач';document.getElementById('branchStats').innerHTML=state.branches.map(b=>`<div class="metric-row"><span>${esc(b.title)}</span><b>${pct(b)}%</b></div><div class="progress"><i style="width:${pct(b)}%;background:${b.color}"></i></div>`).join('<div style="height:12px"></div>')}
 function renderArchive(){
@@ -4222,16 +4302,39 @@ document.getElementById('headerProfileOpenAbout')?.addEventListener('click',()=>
 // Header shortcuts: date opens the calendar, weather icon opens the Gismeteo forecast.
 document.getElementById('smartDateOpen')?.addEventListener('click',()=>goto('calendar'));
 const headerWeatherDialog=document.getElementById('headerWeatherDialog');
-const headerWeatherFrame=document.getElementById('headerWeatherFrame');
 document.getElementById('smartWeatherOpen')?.addEventListener('click',()=>{
  if(!headerWeatherDialog)return;
- if(headerWeatherFrame&&!headerWeatherFrame.getAttribute('src'))headerWeatherFrame.setAttribute('src','https://www.gismeteo.ru/weather-vladivostok-4877/');
  headerWeatherDialog.showModal();
+ loadHeaderWeatherForecast();
 });
 document.querySelectorAll('[data-close-weather-dialog]').forEach(button=>button.addEventListener('click',()=>headerWeatherDialog?.close()));
 headerWeatherDialog?.addEventListener('click',event=>{
  if(event.target===headerWeatherDialog)headerWeatherDialog.close();
 });
+const HEADER_WEATHER_CODES={0:['Ясно','☀️'],1:['Преимущественно ясно','🌤️'],2:['Переменная облачность','⛅'],3:['Облачно','☁️'],45:['Туман','🌫️'],48:['Изморозь, туман','🌫️'],51:['Морось','🌦️'],53:['Морось','🌦️'],55:['Сильная морось','🌧️'],56:['Ледяная морось','🌧️'],57:['Сильная ледяная морось','🌧️'],61:['Небольшой дождь','🌧️'],63:['Дождь','🌧️'],65:['Сильный дождь','🌧️'],66:['Ледяной дождь','🌧️'],67:['Сильный ледяной дождь','🌧️'],71:['Небольшой снег','🌨️'],73:['Снег','❄️'],75:['Сильный снег','❄️'],77:['Снежные зёрна','🌨️'],80:['Кратковременный дождь','🌦️'],81:['Ливень','🌧️'],82:['Сильный ливень','⛈️'],85:['Снегопад','🌨️'],86:['Сильный снегопад','❄️'],95:['Гроза','⛈️'],96:['Гроза с градом','⛈️'],99:['Сильная гроза с градом','⛈️']};
+function headerWeatherCode(code){return HEADER_WEATHER_CODES[Number(code)]||['Погодные условия','🌤️']}
+async function loadHeaderWeatherForecast(){
+ const week=document.getElementById('headerWeatherWeek'),temp=document.getElementById('headerWeatherCurrentTemp'),condition=document.getElementById('headerWeatherCurrentCondition'),icon=document.getElementById('headerWeatherConditionIcon'),details=document.getElementById('headerWeatherCurrentDetails'),updated=document.getElementById('headerWeatherUpdated');
+ if(week)week.innerHTML='<p class="muted small">Загружаем прогноз…</p>';
+ try{
+  const saved=state.lifeNavigator||{};
+  const weatherTitle=document.getElementById('headerWeatherTitle');
+  if(weatherTitle)weatherTitle.textContent='Погода · '+(saved.city||'Владивосток');
+  const lat=saved.latitude!=null&&saved.latitude!==''&&Number.isFinite(Number(saved.latitude))?Number(saved.latitude):43.1155;
+  const lon=saved.longitude!=null&&saved.longitude!==''&&Number.isFinite(Number(saved.longitude))?Number(saved.longitude):131.8855;
+  const tz=saved.timezone||'Asia/Vladivostok';
+  const params=new URLSearchParams({latitude:String(lat),longitude:String(lon),current:'temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,pressure_msl',daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max',forecast_days:'7',timezone:tz,wind_speed_unit:'ms'});
+  const response=await fetch('https://api.open-meteo.com/v1/forecast?'+params.toString());if(!response.ok)throw new Error('Погодный сервис недоступен');
+  const data=await response.json(),cur=data.current,d=data.daily,[label,symbol]=headerWeatherCode(cur.weather_code);
+  if(temp)temp.textContent=Math.round(cur.temperature_2m)+'°C';
+  if(condition)condition.textContent=label+' · ощущается как '+Math.round(cur.apparent_temperature)+'°C';
+  if(icon)icon.textContent=symbol;
+  if(details)details.innerHTML='<div><small>Влажность</small><b>'+Math.round(cur.relative_humidity_2m)+'%</b></div><div><small>Давление</small><b>'+Math.round(cur.pressure_msl)+' гПа</b></div><div><small>Ветер</small><b>'+Math.round(cur.wind_speed_10m)+' м/с</b></div>';
+  if(week)week.innerHTML=d.time.map((date,i)=>{const day=new Date(date+'T12:00:00'),name=i===0?'Сегодня':i===1?'Завтра':new Intl.DateTimeFormat('ru-RU',{weekday:'short'}).format(day),[desc,emoji]=headerWeatherCode(d.weather_code[i]),rain=d.precipitation_probability_max?.[i];return '<article class="header-weather-day"><b>'+esc(name)+'</b><time>'+day.toLocaleDateString('ru-RU',{day:'numeric',month:'short'})+'</time><span class="header-weather-day-icon" aria-label="'+esc(desc)+'">'+emoji+'</span><div class="header-weather-day-temps"><strong>'+Math.round(d.temperature_2m_max[i])+'°</strong><span>'+Math.round(d.temperature_2m_min[i])+'°</span></div><small>'+esc(desc)+'</small><small class="header-weather-day-extra">'+(rain==null?'—':'☂ '+rain+'%')+' · '+Math.round(d.wind_speed_10m_max[i])+' м/с</small></article>'}).join('');
+  if(updated)updated.textContent='Обновлено: '+new Intl.DateTimeFormat('ru-RU',{hour:'2-digit',minute:'2-digit',timeZone:tz}).format(new Date());
+ }catch(error){if(temp)temp.textContent='Погода временно недоступна';if(condition)condition.textContent='Попробуй обновить окно позже';if(week)week.innerHTML='<p class="muted small">Не удалось загрузить прогноз на неделю. Проверь подключение к интернету.</p>';console.warn('Header weather forecast:',error)}
+}
+
 
 const headerClockDialog=document.getElementById('headerClockDialog');
 const headerClockDetail=document.getElementById('headerClockDetail');
@@ -4270,6 +4373,8 @@ function updateHeaderNoteDestination(){
  const isWheel=headerNoteDestination?.value==='wheel';
  if(headerWheelSphereWrap)headerWheelSphereWrap.hidden=!isWheel;
  if(headerWheelSphere)headerWheelSphere.required=isWheel;
+ const hints={journal:'Мысли дня → Дневник → мысли дня.',event:'Событие дня → Календарь → событие на выбранную дату и время.',business:'Бизнес-идея → Идеи и заметки → бизнес-идеи.',joy:'Что радует → Желания → список радостей.',task:'Что сделать сейчас → Обзор → текущие задачи.',wheel:'Заметка для Колеса жизни → Идеи и заметки → запись с выбранной сферой.'};
+ const hint=document.getElementById('headerNoteDestinationHint');if(hint)hint.textContent=hints[headerNoteDestination?.value]||'Выбери раздел, куда сохранить запись.';
 }
 headerNoteDestination?.addEventListener('change',updateHeaderNoteDestination);
 updateHeaderNoteDestination();
@@ -4345,20 +4450,26 @@ const LIFE_ACTIVITY_ITEMS=[
  {id:'ai-art',icon:'◈',title:'ИИ-картины',caption:'Визуальное творчество',description:'Создаю изображения с помощью нейросетей, экспериментирую со стилями, образами и визуальными идеями.'},
  {id:'ai-stories',icon:'✎',title:'ИИ-истории',caption:'Сюжеты и миры',description:'Создаю истории, персонажей и вымышленные миры с помощью ИИ, развиваю сюжеты и художественные концепции.'}
 ];
-state.lifeActivityCustomItems=Array.isArray(state.lifeActivityCustomItems)?state.lifeActivityCustomItems:[];
-LIFE_ACTIVITY_ITEMS.push(...state.lifeActivityCustomItems.filter(item=>item&&item.id&&item.title&&!LIFE_ACTIVITY_ITEMS.some(existing=>existing.id===item.id)));
 function activityStorage(id){
  state.lifeActivities ||= {};
- state.lifeActivities[id] ||= {notes:'',links:[]};
+ state.lifeActivities[id] ||= {notes:'',links:[],status:'active'};
  const item=state.lifeActivities[id];
  item.notes=String(item.notes||'');
  item.links=Array.isArray(item.links)?item.links:[];
  item.files=Array.isArray(item.files)?item.files:[];
+ if(!['active','inactive','completed'].includes(item.status))item.status='active';
  return item;
+}
+function activityStatusInfo(status){
+ const values={active:{label:'Активен',className:'is-active'},inactive:{label:'Не активен',className:'is-inactive'},completed:{label:'Завершён',className:'is-completed'}};
+ return values[status]||values.active;
 }
 function renderDashboardActivityList(){
  const host=document.getElementById('dashboardActivityList');if(!host)return;
- host.innerHTML=LIFE_ACTIVITY_ITEMS.map(item=>'<button type="button" class="dashboard-activity-item" data-dashboard-activity="'+item.id+'"><span aria-hidden="true">'+item.icon+'</span><span>'+esc(item.title)+'</span></button>').join('');
+ host.innerHTML=LIFE_ACTIVITY_ITEMS.map(item=>{
+  const data=activityStorage(item.id),status=activityStatusInfo(data.status);
+  return '<button type="button" class="dashboard-activity-item" data-dashboard-activity="'+item.id+'"><span aria-hidden="true">'+item.icon+'</span><span>'+esc(item.title)+'</span><span class="activity-status-badge '+status.className+'">'+status.label+'</span><span aria-hidden="true">↗</span></button>';
+ }).join('');
 }
 document.getElementById('dashboardActivitiesOpen')?.addEventListener('click',openActivityDialog);
 document.getElementById('dashboardActivityList')?.addEventListener('click',event=>{
@@ -4366,9 +4477,18 @@ document.getElementById('dashboardActivityList')?.addEventListener('click',event
  const dialog=document.getElementById('headerActivityDialog');if(dialog&&!dialog.open)openActivityDialog();
  openActivityDetail(button.dataset.dashboardActivity);
 });
+function activityItems(){
+ state.lifeActivities ||= {};
+ state.lifeActivities.customCards ||= [];
+ return [...LIFE_ACTIVITY_ITEMS,...state.lifeActivities.customCards.filter(item=>item&&item.id&&item.title)];
+}
 function renderActivityCards(){
  const host=document.getElementById('activityCardGrid');if(!host)return;
- host.innerHTML=LIFE_ACTIVITY_ITEMS.map(item=>'<button class="activity-tile" type="button" data-activity-open="'+item.id+'"><span class="activity-tile-icon" aria-hidden="true">'+item.icon+'</span><span class="activity-tile-title">'+esc(item.title)+'</span><span class="activity-tile-caption">'+esc(item.caption)+'</span></button>').join('');
+ const cards=activityItems().map(item=>{
+  const data=activityStorage(item.id),status=activityStatusInfo(data.status);
+  return '<button class="activity-tile" type="button" data-activity-open="'+esc(item.id)+'"><span class="activity-tile-icon" aria-hidden="true">'+esc(item.icon||'✎')+'</span><span class="activity-tile-title">'+esc(item.title)+'</span><span class="activity-tile-caption">'+esc(item.caption||'Идея или проект')+'</span><span class="activity-status-badge '+status.className+'">'+status.label+'</span></button>';
+ }).join('');
+ host.innerHTML=cards+'<button class="activity-tile activity-add-task-tile" type="button" data-activity-add><span class="activity-add-task-plus" aria-hidden="true">＋</span><span class="activity-tile-title">Добавить проект</span><span class="activity-tile-caption">Новая идея или проект</span></button>';
 }
 let activeActivityId='';
 function renderActivityLinks(){
@@ -4379,7 +4499,7 @@ function renderActivityLinks(){
  host.innerHTML=links+files||( '<div class="activity-no-links">Добавь полезные ссылки, материалы или файлы проекта.</div>');
 }
 function openActivityDetail(id){
- const item=LIFE_ACTIVITY_ITEMS.find(activity=>activity.id===id);if(!item)return;
+ const item=activityItems().find(activity=>activity.id===id);if(!item)return;
  activeActivityId=id;const data=activityStorage(id);
  document.getElementById('activityCardsView').hidden=true;
  document.getElementById('activityDetailView').hidden=false;
@@ -4387,6 +4507,7 @@ function openActivityDetail(id){
  document.getElementById('activityDetailTitle').textContent=item.title;
  document.getElementById('activityDetailSubtitle').textContent=item.caption;
  document.getElementById('activityDetailDescription').textContent=item.description;
+ document.getElementById('activityStatusSelect').value=data.status;
  document.getElementById('activityDetailNotes').value=data.notes;
  document.getElementById('activityAssetPanel').hidden=true;
  document.getElementById('activityAssetFile').value='';
@@ -4409,10 +4530,15 @@ document.getElementById('headerActivityDialog')?.addEventListener('click',event=
  const dialog=event.currentTarget;
  if(event.target===dialog){dialog.close();return}
  if(event.target.closest('[data-activity-close]')){dialog.close();return}
- if(event.target.closest('#activityAddNewToggle')){
-  if(!document.getElementById('activityCardsView')?.hidden){}else showActivityCards();
-  const form=document.getElementById('activityNewForm');
-  if(form){form.hidden=!form.hidden;if(!form.hidden)document.getElementById('activityNewTitle')?.focus();}
+ const addTask=event.target.closest('[data-activity-add]');
+ if(addTask){
+  const title=window.prompt('Название новой задачи');
+  if(title===null)return;
+  const cleanTitle=title.trim();if(!cleanTitle){toast('Введи название задачи');return}
+  state.lifeActivities ||= {};state.lifeActivities.customCards ||= [];
+  const task={id:'activity-task-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),icon:'＋',title:cleanTitle,caption:'Идея или проект',description:'',status:'active',createdAt:Date.now()};
+  state.lifeActivities.customCards.push(task);
+  if(save()){renderActivityCards();openActivityDetail(task.id);toast('Задача добавлена')}else{state.lifeActivities.customCards.pop()}
   return;
  }
  const card=event.target.closest('[data-activity-open]');if(card){openActivityDetail(card.dataset.activityOpen);return}
@@ -4422,24 +4548,12 @@ document.getElementById('headerActivityDialog')?.addEventListener('click',event=
   if(Number.isInteger(index)&&index>=0&&index<data.links.length){data.links.splice(index,1);if(save())renderActivityLinks()}
  }
 });
-document.getElementById('activityNewForm')?.addEventListener('submit',event=>{
- event.preventDefault();
- const title=document.getElementById('activityNewTitle').value.trim();
- const description=document.getElementById('activityNewDescription').value.trim();
- if(!title){document.getElementById('activityNewTitle').focus();return}
- const item={id:'custom-activity-'+Date.now().toString(36),icon:'◇',title,caption:'Моя активность',description};
- state.lifeActivityCustomItems.push(item);
- LIFE_ACTIVITY_ITEMS.push(item);
- if(save()){
-  document.getElementById('activityNewForm').reset();
-  document.getElementById('activityNewForm').hidden=true;
-  renderActivityCards();
-  renderDashboardActivityList();
-  toast('Новая активность добавлена');
- }else{
-  state.lifeActivityCustomItems=state.lifeActivityCustomItems.filter(entry=>entry.id!==item.id);
-  LIFE_ACTIVITY_ITEMS.splice(LIFE_ACTIVITY_ITEMS.findIndex(entry=>entry.id===item.id),1);
- }
+document.getElementById('activityStatusSelect')?.addEventListener('change',event=>{
+ if(!activeActivityId)return;
+ const data=activityStorage(activeActivityId);
+ if(!['active','inactive','completed'].includes(event.target.value))return;
+ data.status=event.target.value;
+ if(save()){renderActivityCards();renderDashboardActivityList();toast('Статус обновлён')}
 });
 document.getElementById('activitySaveDetails')?.addEventListener('click',()=>{
  if(!activeActivityId)return;
@@ -4668,17 +4782,13 @@ ensureTurningPointEvents();renderTurningPointCards();
   // Current-task mic: anchor to the row itself, not the input's measured
   // rectangle. Inline positioning now agrees with the CSS and remains centered
   // when the input height or row layout changes.
-  if(field.closest('#operationalFociList .operational-focus-row')){
-   const currentTaskRow=field.closest('#operationalFociList .operational-focus-row');
+  const currentTaskRow=field.closest('#operationalFociList .operational-focus-row');
+  if(currentTaskRow){
    const removeButton=currentTaskRow.querySelector('[data-operational-focus-remove-id]');
    if(button.parentElement!==currentTaskRow)currentTaskRow.insertBefore(button,removeButton||null);
-   if(getComputedStyle(currentTaskRow).position==='static')currentTaskRow.style.position='relative';
-   button.style.position='absolute';
-   button.style.left='auto';
-   button.style.right='28px';
-   button.style.top='50%';
-   button.style.bottom='auto';
-   button.style.transform='translateY(-50%)';
+   button.style.position='static';
+   button.style.left='';button.style.right='';button.style.top='';
+   button.style.bottom='';button.style.transform='none';
    button.style.order='2';
    return;
   }
@@ -4801,88 +4911,4 @@ ensureTurningPointEvents();renderTurningPointCards();
   const atBottom=list.scrollTop+list.clientHeight>=list.scrollHeight-1&&event.deltaY>0;
   if(!atTop&&!atBottom){event.preventDefault();list.scrollTop+=event.deltaY}
  },{passive:false});
-})();
-
-/* ACTION ICON ASSETS · enhance static and dynamically rendered action buttons */
-(()=>{
- const iconFiles={
-  add:'01_add.png',complete:'02_complete.png',delete:'03_delete.png',
-  edit:'04_edit.png',export:'05_export.png',favorite:'06_favorite.png',
-  hide:'07_hide.png',import:'08_import.png',info:'09_info.png',
-  notifications:'10_notifications.png',priority:'11_priority.png',
-  show:'14_show.png',search:'search.png',settings:'settings.png'
- };
- const iconSrc=key=>'images/'+iconFiles[key];
- const rules=[
-  {key:'add',re:/^(?:[＋+➕]\s*)?(?:добавить|создать|новая?\s+(?:задача|цель|запись|событие|категория|проект|заметка)|добавить\s+)/i},
-  {key:'complete',re:/^(?:✓|✔|☑)\s*/},
-  {key:'delete',re:/^(?:🗑️?\s*)?(?:удалить|удаление|delete)(?:\b|$)/i},
-  {key:'edit',re:/^(?:✏️?\s*)?(?:редактировать|изменить|править|edit)(?:\b|$)/i},
-  {key:'export',re:/^(?:📤\s*)?(?:экспорт(?:ировать)?|export)(?:\b|$)/i},
-  {key:'import',re:/^(?:📥\s*)?(?:импорт(?:ировать)?|import)(?:\b|$)/i},
-  {key:'priority',re:/^(?:⭐|🌟)\s*(?:приоритет|важное)?/i},
-  {key:'favorite',re:/^(?:(?:⭐|☆|♡|♥)\s*)?(?:избранное|в избранное)/i},
-  {key:'hide',re:/^(?:🙈|🔒\s*)?(?:×|✕|✖|скрыть|закрыть|свернуть|отмена|назад)(?:\b|$)/i},
-  {key:'show',re:/^(?:👁️?\s*)?(?:показать|открыть|развернуть)(?:\b|$)/i},
-  {key:'info',re:/^(?:ℹ️?\s*)?(?:информация|подробнее|справка)(?:\b|$)/i},
-  {key:'notifications',re:/^(?:🔔\s*)?(?:уведомления|уведомить)(?:\b|$)/i},
-  {key:'search',re:/^(?:🔍|🔎)\s*(?:поиск)?/i},
-  {key:'settings',re:/^(?:⚙️?\s*)?(?:настройки|настроить)(?:\b|$)/i}
- ];
- const iconOnlyNames=/^(?:удалить|удаление|редактировать|изменить|править|экспорт|экспортировать|импорт|импортировать|скрыть|закрыть|свернуть|показать|открыть|развернуть|поиск|настройки|информация|справка|избранное|приоритет)$/i;
- function enhanceButton(button){
-  if(!(button instanceof HTMLButtonElement)||button.dataset.actionIconEnhanced)return;
-  const raw=(button.textContent||'').replace(/\s+/g,' ').trim();
-  if(!raw)return;
-  if(button.querySelector('img.ui-action-icon,img.action-image-icon')){button.dataset.actionIconEnhanced='1';return}
-  let match=null,matchedText='';
-  if(/^[＋+➕]$/.test(raw)){match='add';matchedText=raw}
-  else if(/^[♡♥☆]$/.test(raw)){match='favorite';matchedText=raw}
-  else for(const rule of rules){const found=raw.match(rule.re);if(found){match=rule.key;matchedText=found[0];break}}
-  if(!match)return;
-  button.dataset.actionIconEnhanced='1';
-  const accessible=button.getAttribute('aria-label')||button.title||raw;
-  button.setAttribute('aria-label',accessible);
-  if(!button.title)button.title=accessible;
-  const img=document.createElement('img');
-  img.className='action-image-icon';
-  img.src=iconSrc(match);
-  img.alt='';
-  img.setAttribute('aria-hidden','true');
-  img.draggable=false;
-  if(button.children.length===0){
-   const remainder=raw.slice(matchedText.length).trim();
-   const only=iconOnlyNames.test(raw)||!remainder;
-   const visibleLabel=raw.replace(/^[＋+➕]\s*/,'').replace(/^(?:🗑️?|✏️?|📤|📥|🙈|🔒|👁️?|ℹ️?|🔔|🔍|🔎|⚙️?)\s*/,'').trim();
-   button.textContent='';
-   button.appendChild(img);
-   if(!only){
-    const label=document.createElement('span');
-    label.className='icon-button-label';
-    label.textContent=visibleLabel||remainder;
-    button.appendChild(label);
-   }else{
-    const label=document.createElement('span');
-    label.className='icon-button-label sr-only';
-    label.textContent=accessible;
-    button.appendChild(label);
-    button.classList.add('is-icon-only-action');
-   }
-  }else{
-   button.insertBefore(img,button.firstChild);
-  }
- }
- function scan(root){
-  if(root instanceof HTMLButtonElement)enhanceButton(root);
-  root.querySelectorAll?.('button').forEach(enhanceButton);
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>scan(document),{once:true});
- else scan(document);
- const observer=new MutationObserver(records=>{
-  for(const record of records){
-   if(record.target instanceof HTMLButtonElement)enhanceButton(record.target);
-   for(const node of record.addedNodes)if(node.nodeType===1)scan(node);
-  }
- });
- observer.observe(document.documentElement,{childList:true,subtree:true});
 })();
