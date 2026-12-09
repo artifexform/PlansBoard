@@ -93,7 +93,7 @@
   set(inner,{display:'block',width:'100%',minWidth:'0',margin:'0'});
   set(wheel,Object.assign({},base,{
    display:'flex',flexDirection:'column',gridColumn:'auto',gridRow:'auto',
-   width:'100%',height:'auto',minHeight:'mobile'==='never'?'0':(mobile?'0':'340px'),
+   width:'100%',height:'auto',minHeight:mobile?'0':'340px',
    maxHeight:'none',padding:mobile?'14px':'18px',overflow:'visible'
   }));
   set(wheel.querySelector('.card-title'),{display:'flex',flexDirection:'row',alignItems:'center',justifyContent:'space-between'});
