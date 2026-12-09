@@ -4452,16 +4452,24 @@ const LIFE_ACTIVITY_ITEMS=[
 ];
 function activityStorage(id){
  state.lifeActivities ||= {};
- state.lifeActivities[id] ||= {notes:'',links:[]};
+ state.lifeActivities[id] ||= {notes:'',links:[],status:'active'};
  const item=state.lifeActivities[id];
  item.notes=String(item.notes||'');
  item.links=Array.isArray(item.links)?item.links:[];
  item.files=Array.isArray(item.files)?item.files:[];
+ if(!['active','inactive','completed'].includes(item.status))item.status='active';
  return item;
+}
+function activityStatusInfo(status){
+ const values={active:{label:'Активен',className:'is-active'},inactive:{label:'Не активен',className:'is-inactive'},completed:{label:'Завершён',className:'is-completed'}};
+ return values[status]||values.active;
 }
 function renderDashboardActivityList(){
  const host=document.getElementById('dashboardActivityList');if(!host)return;
- host.innerHTML=LIFE_ACTIVITY_ITEMS.map(item=>'<button type="button" class="dashboard-activity-item" data-dashboard-activity="'+item.id+'"><span aria-hidden="true">'+item.icon+'</span><span>'+esc(item.title)+'</span><span aria-hidden="true">↗</span></button>').join('');
+ host.innerHTML=LIFE_ACTIVITY_ITEMS.map(item=>{
+  const data=activityStorage(item.id),status=activityStatusInfo(data.status);
+  return '<button type="button" class="dashboard-activity-item" data-dashboard-activity="'+item.id+'"><span aria-hidden="true">'+item.icon+'</span><span>'+esc(item.title)+'</span><span class="activity-status-badge '+status.className+'">'+status.label+'</span><span aria-hidden="true">↗</span></button>';
+ }).join('');
 }
 document.getElementById('dashboardActivitiesOpen')?.addEventListener('click',openActivityDialog);
 document.getElementById('dashboardActivityList')?.addEventListener('click',event=>{
@@ -4476,8 +4484,11 @@ function activityItems(){
 }
 function renderActivityCards(){
  const host=document.getElementById('activityCardGrid');if(!host)return;
- const cards=activityItems().map(item=>'<button class="activity-tile" type="button" data-activity-open="'+esc(item.id)+'"><span class="activity-tile-icon" aria-hidden="true">'+esc(item.icon||'✎')+'</span><span class="activity-tile-title">'+esc(item.title)+'</span><span class="activity-tile-caption">'+esc(item.caption||'Моя задача')+'</span></button>').join('');
- host.innerHTML=cards+'<button class="activity-tile activity-add-task-tile" type="button" data-activity-add><span class="activity-add-task-plus" aria-hidden="true">＋</span><span class="activity-tile-title">Добавить задачу</span><span class="activity-tile-caption">Новая запись</span></button>';
+ const cards=activityItems().map(item=>{
+  const data=activityStorage(item.id),status=activityStatusInfo(data.status);
+  return '<button class="activity-tile" type="button" data-activity-open="'+esc(item.id)+'"><span class="activity-tile-icon" aria-hidden="true">'+esc(item.icon||'✎')+'</span><span class="activity-tile-title">'+esc(item.title)+'</span><span class="activity-tile-caption">'+esc(item.caption||'Идея или проект')+'</span><span class="activity-status-badge '+status.className+'">'+status.label+'</span></button>';
+ }).join('');
+ host.innerHTML=cards+'<button class="activity-tile activity-add-task-tile" type="button" data-activity-add><span class="activity-add-task-plus" aria-hidden="true">＋</span><span class="activity-tile-title">Добавить проект</span><span class="activity-tile-caption">Новая идея или проект</span></button>';
 }
 let activeActivityId='';
 function renderActivityLinks(){
@@ -4496,6 +4507,7 @@ function openActivityDetail(id){
  document.getElementById('activityDetailTitle').textContent=item.title;
  document.getElementById('activityDetailSubtitle').textContent=item.caption;
  document.getElementById('activityDetailDescription').textContent=item.description;
+ document.getElementById('activityStatusSelect').value=data.status;
  document.getElementById('activityDetailNotes').value=data.notes;
  document.getElementById('activityAssetPanel').hidden=true;
  document.getElementById('activityAssetFile').value='';
@@ -4524,7 +4536,7 @@ document.getElementById('headerActivityDialog')?.addEventListener('click',event=
   if(title===null)return;
   const cleanTitle=title.trim();if(!cleanTitle){toast('Введи название задачи');return}
   state.lifeActivities ||= {};state.lifeActivities.customCards ||= [];
-  const task={id:'activity-task-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),icon:'＋',title:cleanTitle,caption:'Моя задача',description:'',createdAt:Date.now()};
+  const task={id:'activity-task-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),icon:'＋',title:cleanTitle,caption:'Идея или проект',description:'',status:'active',createdAt:Date.now()};
   state.lifeActivities.customCards.push(task);
   if(save()){renderActivityCards();openActivityDetail(task.id);toast('Задача добавлена')}else{state.lifeActivities.customCards.pop()}
   return;
@@ -4535,6 +4547,13 @@ document.getElementById('headerActivityDialog')?.addEventListener('click',event=
   const data=activityStorage(activeActivityId),index=Number(remove.dataset.activityRemoveLink);
   if(Number.isInteger(index)&&index>=0&&index<data.links.length){data.links.splice(index,1);if(save())renderActivityLinks()}
  }
+});
+document.getElementById('activityStatusSelect')?.addEventListener('change',event=>{
+ if(!activeActivityId)return;
+ const data=activityStorage(activeActivityId);
+ if(!['active','inactive','completed'].includes(event.target.value))return;
+ data.status=event.target.value;
+ if(save()){renderActivityCards();renderDashboardActivityList();toast('Статус обновлён')}
 });
 document.getElementById('activitySaveDetails')?.addEventListener('click',()=>{
  if(!activeActivityId)return;
