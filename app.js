@@ -2481,6 +2481,51 @@ function computedLifeScores(){
   return {...area,score:Math.max(1,Math.min(10,score)),goal:goals,source:{diary,finance}};
  });
 }
+const ABOUT_WHEEL_12=[
+ {id:'energy',name:'Состояние и энергия',short:'Состояние\nи энергия',color:'#b8c5a0',hint:'Хватает ли сил и есть ли ресурс?'},
+ {id:'selflove',name:'Любовь к себе',short:'Любовь\nк себе',color:'#e4b7c0',hint:'Как я разговариваю с собой и принимаю себя?'},
+ {id:'body',name:'Тело и женственность',short:'Тело и\nженственность',color:'#d8b8cb',hint:'Комфортно ли мне в своём теле?'},
+ {id:'relationships',name:'Отношения',short:'Отношения',color:'#b9c9a1',hint:'Есть ли близость, уважение и безопасность?'},
+ {id:'emotions',name:'Эмоциональное состояние',short:'Эмоциональное\nсостояние',color:'#d7b6c8',hint:'Часто ли я тревожусь и чувствую напряжение?'},
+ {id:'pleasure',name:'Отдых и удовольствие',short:'Отдых и\nудовольствие',color:'#d8c49c',hint:'Есть ли радость, отдых и время для себя?'},
+ {id:'abundance',name:'Деньги и изобилие',short:'Деньги и\nизобилие',color:'#c7b2d1',hint:'Чувствую ли я финансовую опору и возможности?'},
+ {id:'purpose',name:'Предназначение и реализация',short:'Предназначение\nи реализация',color:'#e0c39e',hint:'Есть ли ощущение смысла и реализации?'},
+ {id:'boundaries',name:'Границы',short:'Границы',color:'#b9c4a4',hint:'Могу ли я говорить «нет» и защищать своё время?'},
+ {id:'creativity',name:'Творчество и игра',short:'Творчество\nи игра',color:'#d5b8a4',hint:'Есть ли лёгкость, спонтанность и творчество?'},
+ {id:'home',name:'Дом и пространство',short:'Дом и\nпространство',color:'#d6b8c7',hint:'Комфортно ли мне дома и в своём пространстве?'},
+ {id:'dreams',name:'Мечты и желания',short:'Мечты и\nжелания',color:'#b7c7a2',hint:'Знаю ли я свои желания и позволяю ли себе мечтать?'}
+];
+function renderAbout12Wheel(){
+ const svg=document.getElementById('dashboardLifeWheel'),host=document.getElementById('aboutWheel12Controls');if(!svg||!host)return;
+ state.aboutWheelScores=state.aboutWheelScores&&typeof state.aboutWheelScores==='object'?state.aboutWheelScores:{};
+ ABOUT_WHEEL_12.forEach(area=>{const n=Number(state.aboutWheelScores[area.id]);state.aboutWheelScores[area.id]=Number.isFinite(n)?Math.max(1,Math.min(10,n)):6;});
+ const cx=410,cy=410,R=248,labelR=326,step=Math.PI*2/12,start=-Math.PI/2,pt=(r,a)=>[cx+Math.cos(a)*r,cy+Math.sin(a)*r];
+ let out='';
+ for(let ring=1;ring<=10;ring++){const r=R*ring/10;out+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#a88a80" stroke-opacity="${ring===10?.55:.20}" stroke-width="${ring===10?1.6:1}"/>`;}
+ ABOUT_WHEEL_12.forEach((area,i)=>{const a=start+i*step,b=a+step,p1=pt(R,a),p2=pt(R,b),mid=a+step/2,label=pt(labelR,mid),score=state.aboutWheelScores[area.id],v=pt(R*score/10,mid);
+  out+=`<path d="M ${cx} ${cy} L ${p1[0]} ${p1[1]} A ${R} ${R} 0 0 1 ${p2[0]} ${p2[1]} Z" fill="${area.color}" fill-opacity=".12" stroke="#b99b91" stroke-opacity=".62" stroke-width="1.2"><title>${area.name}</title></path>`;
+  out+=`<text x="${label[0]}" y="${label[1]}" text-anchor="middle" dominant-baseline="middle" font-size="17" font-weight="550" fill="#795652">${area.short.split('\\n').map((line,j)=>`<tspan x="${label[0]}" dy="${j===0?0:19}">${line}</tspan>`).join('')}</text>`;
+  out+=`<text x="${v[0]}" y="${v[1]-10}" text-anchor="middle" font-size="15" font-weight="700" fill="#795652">${score}</text>`;
+ });
+ const pts=ABOUT_WHEEL_12.map((area,i)=>pt(R*state.aboutWheelScores[area.id]/10,start+i*step+step/2));
+ out+=`<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="#c58e8c" fill-opacity=".34" stroke="#ae7778" stroke-width="3" stroke-linejoin="round"/>`;
+ pts.forEach(p=>out+=`<circle cx="${p[0]}" cy="${p[1]}" r="5.5" fill="#b9827c" stroke="#fffaf6" stroke-width="2"/>`);
+ out+=`<circle cx="${cx}" cy="${cy}" r="43" fill="#fffaf6" stroke="#d9bdb5" stroke-width="1.5"/><text x="${cx}" y="${cy+7}" text-anchor="middle" font-size="30" fill="#b9827c">♡</text>`;
+ svg.setAttribute('viewBox','0 0 820 820');svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.setAttribute('aria-label','Колесо женского счастья: 12 жизненных сфер, оценки от 1 до 10');svg.innerHTML=out;
+ const avg=ABOUT_WHEEL_12.reduce((sum,area)=>sum+state.aboutWheelScores[area.id],0)/12;
+ const avgNode=document.getElementById('aboutWheel12Average');if(avgNode)avgNode.textContent=avg.toFixed(1).replace('.',',')+'/10';
+ if(!host.dataset.ready){
+  host.innerHTML=ABOUT_WHEEL_12.map(area=>`<label class="about-wheel12-control"><span class="about-wheel12-label"><b>${area.name}</b><output data-about-wheel-output="${area.id}">${state.aboutWheelScores[area.id]}</output></span><small>${area.hint}</small><input type="range" min="1" max="10" step="1" value="${state.aboutWheelScores[area.id]}" data-about-wheel-score="${area.id}" aria-label="${area.name}: оценка от 1 до 10"></label>`).join('');
+  host.dataset.ready='true';
+ }else host.querySelectorAll('[data-about-wheel-score]').forEach(input=>{input.value=state.aboutWheelScores[input.dataset.aboutWheelScore];const output=host.querySelector('[data-about-wheel-output="'+input.dataset.aboutWheelScore+'"]');if(output)output.value=input.value;});
+}
+document.addEventListener('input',event=>{
+ const input=event.target?.closest?.('#aboutWheel12Controls [data-about-wheel-score]');if(!input)return;
+ state.aboutWheelScores ||= {};state.aboutWheelScores[input.dataset.aboutWheelScore]=Math.max(1,Math.min(10,Number(input.value)||1));
+ const output=document.querySelector('[data-about-wheel-output="'+input.dataset.aboutWheelScore+'"]');if(output)output.value=input.value;
+ renderAbout12Wheel();save();
+});
+
 function renderLifeMapWheel(selected,targetId='lifeMapWheel'){
  const svg=document.getElementById(targetId);if(!svg)return;
  const cx=280,cy=280,R=190,inner=34,calculated=computedLifeScores(),areas=LIFE_AREAS.map(area=>({...area,score:Math.max(1,Math.min(10,Number(state.wheelScores?.[area.id]??5)))})),angles=areas.map((_,i)=>-Math.PI/2+i*Math.PI/4),pt=(r,a)=>[cx+Math.cos(a)*r,cy+Math.sin(a)*r];
@@ -2504,7 +2549,8 @@ function renderLifeMapWheel(selected,targetId='lifeMapWheel'){
   scorePoints.forEach((p,i)=>h+=`<circle cx="${p[0]}" cy="${p[1]}" r="5.5" fill="${areas[i].color}" stroke="#fffaf6" stroke-width="2" pointer-events="none"/>`);
   h+=`<circle cx="${cx}" cy="${cy}" r="${inner-2}" fill="#fffaf6" stroke="#d9bdb5" stroke-width="1.5" data-life-wheel-center role="button" tabindex="0" aria-label="Открыть все сферы жизни" style="cursor:pointer"/><text x="${cx}" y="${cy+5}" text-anchor="middle" class="wheel-center" data-life-wheel-center role="button" tabindex="0" aria-label="Открыть все сферы жизни" pointer-events="all" style="cursor:pointer">Я</text>`;
   svg.setAttribute('viewBox','0 0 560 560');svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.setAttribute('aria-label','Колесо жизненного баланса. Нажми на сектор, чтобы открыть соответствующую сферу.');
- }else if(targetId==='dashboardLifeWheel'||targetId==='lifeNavigatorScoreChartSvg'){
+ }else if(targetId==='dashboardLifeWheel'){renderAbout12Wheel();return;
+ }else if(targetId==='lifeNavigatorScoreChartSvg'){
   const left=42,top=18,bottom=208,plotH=bottom-top,slot=62.5,barW=34;
   const labels=areas.map(area=>area.short.split(' '));
   for(let n=0;n<=10;n+=2){const y=bottom-plotH*n/10;h+=`<line x1="${left}" y1="${y}" x2="552" y2="${y}" stroke="#bba59c" stroke-opacity="${n===0?'.65':'.24'}" stroke-width="${n===0?1.3:1}" />`;h+=`<text x="30" y="${y+4}" text-anchor="end" font-size="12" fill="#a88b83">${n}</text>`;}
