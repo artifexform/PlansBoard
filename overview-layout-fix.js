@@ -32,8 +32,10 @@
    cursor=el.nextElementSibling;
   });
 
-  var width=window.innerWidth||document.documentElement.clientWidth||page.clientWidth;
-  var desktop=width>1100, tablet=width>760&&width<=1100, mobile=width<=760;
+  var visualWidth=window.visualViewport&&window.visualViewport.width;
+  var width=visualWidth?Math.min(window.innerWidth||visualWidth,visualWidth):(document.documentElement.clientWidth||window.innerWidth||page.clientWidth);
+  /* Mobile browsers can keep a wide layout viewport while zoomed in. */
+  var desktop=width>1100, tablet=width>900&&width<=1100, mobile=width<=900;
   important(page,{
    display:'grid',width:'100%',maxWidth:'none',minWidth:'0',boxSizing:'border-box',
    gridTemplateColumns:desktop?'repeat(12,minmax(0,1fr))':(tablet?'repeat(2,minmax(0,1fr))':'minmax(0,1fr)'),
@@ -106,6 +108,8 @@
   applyLayout();
   window.addEventListener('resize',schedule,{passive:true});
   window.addEventListener('pageshow',schedule);
+  window.addEventListener('orientationchange',schedule,{passive:true});
+  if(window.visualViewport){window.visualViewport.addEventListener('resize',schedule,{passive:true});window.visualViewport.addEventListener('scroll',schedule,{passive:true});}
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
  else init();
