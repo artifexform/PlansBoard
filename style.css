@@ -2658,14 +2658,9 @@ main>.content>.page:not(#page-overview){display:none!important}
 .smart-weather-icon-trigger:hover{background:#f4e9e4}
 .smart-weather-icon-trigger>span{}
 .header-weather-dialog{width:min(720px,calc(100vw - 28px))}
-.header-weather-frame{
- display:block;width:100%;height:min(58vh,520px);min-height:320px;
- border:1px solid var(--line);border-radius:12px;background:#fff;
-}
 .header-weather-dialog .header-dialog-actions{align-items:center}
 @media(max-width:600px){
  .smart-weather-icon-trigger{width:28px;height:32px}
- .header-weather-frame{height:55vh;min-height:260px}
 }
 
 /* Unified focus-of-day list: current tasks and manual personal focus */
@@ -6634,892 +6629,1147 @@ html,body{
 }
 
 
-/* DASHBOARD · make every overview card header match Global Goals */
-#page-overview.page.active>.operational-foci-card>.card-title,
-#page-overview.page.active>.current-tasks-card>.card-title,
-#page-overview.page.active>.dashboard-shopping-summary>.card-title,
-#page-overview.page.active>.overview-week-card>.card-title,
-#page-overview.page.active>.dashboard-summary-grid>.dashboard-finance-summary>.card-title,
-#page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events>.card-title,
-#page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>.card-title{
-  display:flex!important;
-  flex-direction:row!important;
-  flex-wrap:nowrap!important;
-  align-items:center!important;
-  justify-content:space-between!important;
-  gap:8px!important;
+/* ==========================================================================
+   PlansBoard clean-up v1 (2026-12-07)
+   Единый вид строк (эталон — «Глобальные цели»), кнопки 32×32, компактные
+   заголовки. Блок стоит последним, чтобы перекрыть накопленные ранее
+   правила; сетка и расположение карточек НЕ меняются.
+   ========================================================================== */
+html body #page-overview.page.active{
+  --pb-row-h:36px; --pb-row-px:12px; --pb-row-gap:8px; --pb-list-gap:4px;
+  --pb-row-border:#ead7d0; --pb-row-radius:8px; --pb-row-bg:#fff;
+  --pb-btn:32px;
+}
+/* карточки: тонкая рамка, почти белый фон, минимум тени */
+html body #page-overview.page.active>.card,
+html body #page-overview.page.active>.dashboard-summary-grid>.card{
+  border:1px solid var(--pb-row-border)!important;border-radius:14px!important;
+  background:rgba(255,253,251,.96)!important;box-shadow:none!important;
+}
+/* заголовки: компактный капс сверху, крупный заголовок в одну строку */
+html body #page-overview.page.active .card-title .eyebrow{font-size:10px!important;letter-spacing:.12em!important;text-transform:uppercase!important;line-height:1.2!important}
+html body #page-overview.page.active .card-title h3{
+  font-size:clamp(20px,1.9vw,26px)!important;line-height:1.15!important;margin:2px 0 0!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important;
+}
+html body #page-overview.page.active .card-title>div:first-child{min-width:0!important}
+html body #page-overview.page.active .card-title{align-items:flex-start!important;gap:8px!important;margin-bottom:10px!important}
+/* квадратные кнопки действий 32×32 */
+html body #page-overview.page.active .card-title .section-add-btn,
+html body #page-overview.page.active .card-title .shopping-list-copy-btn,
+html body #page-overview.page.active .card-title>.btn,
+html body #page-overview.page.active .operational-focus-heading-actions .section-add-btn,
+html body #page-overview.page.active .current-tasks-heading-actions .section-add-btn{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 var(--pb-btn)!important;width:var(--pb-btn)!important;min-width:var(--pb-btn)!important;max-width:var(--pb-btn)!important;
+  height:var(--pb-btn)!important;min-height:var(--pb-btn)!important;padding:0!important;margin:0!important;
+  border:1px solid var(--pb-row-border)!important;border-radius:8px!important;background:var(--pb-row-bg)!important;
+  box-shadow:none!important;font-size:18px!important;line-height:1!important;color:inherit!important;
+}
+html body #page-overview.page.active .card-title>.btn{width:auto!important;max-width:none!important;padding:0 10px!important;font-size:12px!important}
+html body #page-overview.page.active .shopping-list-copy-btn svg{width:16px!important;height:16px!important;fill:none;stroke:currentColor;stroke-width:1.8}
+html body #page-overview.page.active .shopping-list-heading-actions,
+html body #page-overview.page.active .operational-focus-heading-actions,
+html body #page-overview.page.active .current-tasks-heading-actions{
+  display:flex!important;align-items:center!important;gap:6px!important;margin:0 0 0 auto!important;min-width:max-content!important;
+}
+/* Покупки: заголовок слева, одна колонка действий справа */
+html body #page-overview.page.active .shopping-list-card-title{display:flex!important;align-items:flex-start!important;justify-content:space-between!important}
+html body #page-overview.page.active .shopping-list-title-copy{display:block!important;min-width:0!important}
+html body #page-overview.page.active .shopping-list-title-copy h3{padding:0!important;margin:2px 0 0!important}
+html body #page-overview.page.active #shoppingListSummary{display:block!important;font-size:11px!important;margin-top:2px!important}
+/* форма добавления: скрыта, пока не нажата единственная кнопка «＋» в шапке */
+html body #page-overview.page.active .shopping-list-form.is-collapsed{display:none!important}
+html body #page-overview.page.active .shopping-list-form.is-editing{display:flex!important;align-items:center!important;gap:6px!important;margin:0 0 8px!important}
+html body #page-overview.page.active .shopping-list-form.is-editing input{flex:1 1 0!important;min-width:0!important;height:var(--pb-btn)!important;padding:0 10px!important;border:1px solid var(--pb-row-border)!important;border-radius:8px!important;background:#fff!important;font:inherit!important;font-size:13px!important}
+html body #page-overview.page.active .shopping-list-form.is-editing input#shoppingListPrice{flex:0 0 78px!important}
+html body #page-overview.page.active .shopping-list-form.is-editing button[type="submit"]{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;
+  width:auto!important;min-width:0!important;height:var(--pb-btn)!important;min-height:var(--pb-btn)!important;padding:0 10px!important;
+  border:1px solid var(--pb-row-border)!important;border-radius:8px!important;background:#fff!important;font:inherit!important;font-size:12px!important;box-shadow:none!important;
+}
+/* списки: одинаковый gap */
+html body #page-overview.page.active .shopping-list-items,
+html body #page-overview.page.active .global-goals-list,
+html body #page-overview.page.active .focus-day-manual-list,
+html body #page-overview.page.active .focus-day-task-list,
+html body #page-overview.page.active .current-tasks-list,
+html body #page-overview.page.active #smartFocusList,
+html body #page-overview.page.active .dashboard-today-events-list,
+html body #page-overview.page.active .dashboard-activity-list{
+  display:flex!important;flex-direction:column!important;gap:var(--pb-list-gap)!important;
+}
+/* единая строка */
+html body #page-overview.page.active .global-goal-row,
+html body #page-overview.page.active .shopping-list-row,
+html body #page-overview.page.active .operational-focus-row,
+html body #page-overview.page.active .smart-focus-item,
+html body #page-overview.page.active .dashboard-today-event,
+html body #page-overview.page.active .dashboard-activity-list>.dashboard-activity-item{
+  display:flex!important;align-items:center!important;gap:var(--pb-row-gap)!important;
+  box-sizing:border-box!important;min-height:var(--pb-row-h)!important;height:auto!important;margin:0!important;
+  padding:0 var(--pb-row-px)!important;border:1px solid var(--pb-row-border)!important;border-radius:var(--pb-row-radius)!important;
+  background:var(--pb-row-bg)!important;box-shadow:none!important;font-size:14px!important;line-height:1.25!important;
+}
+html body #page-overview.page.active .global-goal-row,
+html body #page-overview.page.active .shopping-list-row,
+html body #page-overview.page.active .operational-focus-row,
+html body #page-overview.page.active .smart-focus-item,
+html body #page-overview.page.active .dashboard-activity-list>.dashboard-activity-item{height:var(--pb-row-h)!important}
+html body #page-overview.page.active .smart-focus-item.urgent,
+html body #page-overview.page.active .smart-focus-item.pinned{border-color:#e9b5a9!important;background:#fff7f4!important}
+/* чекбоксы */
+html body #page-overview.page.active .shopping-list-row input[type="checkbox"],
+html body #page-overview.page.active .smart-focus-item input[type="checkbox"]{
+  flex:0 0 16px!important;width:16px!important;height:16px!important;min-width:16px!important;margin:0!important;accent-color:#b98474;
+}
+/* Покупки: чекбокс | название ... цена | × */
+html body #page-overview.page.active .shopping-list-check{display:flex!important;align-items:center!important;gap:var(--pb-row-gap)!important;flex:1 1 auto!important;min-width:0!important;margin:0!important;padding:0!important}
+html body #page-overview.page.active .shopping-list-name{flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+html body #page-overview.page.active .shopping-list-meta{display:flex!important;align-items:center!important;gap:6px!important;flex:0 0 auto!important;margin:0!important;white-space:nowrap!important}
+html body #page-overview.page.active .shopping-list-meta small{display:none!important}
+html body #page-overview.page.active .shopping-list-meta b{font-weight:500!important;font-size:13px!important}
+html body #page-overview.page.active .shopping-list-remove,
+html body #page-overview.page.active .operational-focus-row>button[data-operational-focus-remove-id],
+html body #page-overview.page.active .operational-focus-row>button[data-current-task-draft-cancel]{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 24px!important;
+  width:24px!important;min-width:24px!important;height:24px!important;padding:0!important;margin:0 0 0 auto!important;
+  border:0!important;background:transparent!important;box-shadow:none!important;font-size:16px!important;line-height:1!important;color:inherit!important;opacity:.7;
+}
+/* Текущие задачи: поле ввода выглядит как текст строки */
+html body #page-overview.page.active .operational-focus-row>input[type="text"]{
+  flex:1 1 auto!important;min-width:0!important;height:100%!important;padding:0!important;border:0!important;background:transparent!important;
+  box-shadow:none!important;font:inherit!important;font-size:14px!important;color:inherit!important;outline:none!important;text-overflow:ellipsis;
+}
+/* Фокус дня: служебные элементы компактны и на одной линии */
+html body #page-overview.page.active .smart-focus-item .smart-focus-task-copy{flex:1 1 auto!important;min-width:0!important;display:flex!important;align-items:center!important}
+html body #page-overview.page.active .smart-focus-item .smart-focus-title{overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;min-width:0!important;padding:0!important;margin:0!important;background:transparent!important;border:0!important;text-align:left!important;font:inherit!important;color:inherit!important}
+html body #page-overview.page.active .smart-focus-item .smart-focus-drag-handle,
+html body #page-overview.page.active .smart-focus-item .smart-focus-pin{flex:0 0 18px!important;width:18px!important;min-width:18px!important;height:18px!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+html body #page-overview.page.active .smart-focus-item .smart-focus-pin svg{width:14px!important;height:14px!important}
+/* События */
+html body #page-overview.page.active .dashboard-today-event{height:auto!important;min-height:var(--pb-row-h)!important;padding-top:4px!important;padding-bottom:4px!important}
+/* Глобальные цели: ромбик — единственный значок строки */
+html body #page-overview.page.active .global-goal-row .overview-week-title{flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+html body #page-overview.page.active .global-goal-row .global-goal-dot{flex:0 0 14px!important}
+html body #page-overview.page.active .global-goal-row .global-goal-open{flex:0 0 auto!important;opacity:.55}
+/* Мобильная версия: списки видны целиком, без внутренней обрезки и горизонтального скролла */
+@media (max-width:760px){
+  html body{overflow-x:hidden!important}
+  html body #page-overview.page.active>.card,
+  html body #page-overview.page.active>.dashboard-summary-grid>.card{height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important}
+  html body #page-overview.page.active .shopping-list-items,
+  html body #page-overview.page.active .global-goals-list,
+  html body #page-overview.page.active .focus-day-task-list,
+  html body #page-overview.page.active .current-tasks-list,
+  html body #page-overview.page.active .dashboard-today-events-list,
+  html body #page-overview.page.active .dashboard-activity-list{max-height:none!important;overflow:visible!important}
+}
+
+/* --- clean-up v1, уточнения --- */
+html body #page-overview.page.active .card-title h3{font-size:clamp(19px,1.55vw,24px)!important}
+html body #page-overview.page.active .dashboard-shopping-summary .shopping-list-card-title .shopping-list-title-copy h3,
+html body #page-overview.page.active .dashboard-shopping-summary .shopping-list-card-title .shopping-list-title-copy .eyebrow,
+html body #page-overview.page.active .dashboard-shopping-summary .shopping-list-card-title .shopping-list-title-copy #shoppingListSummary{
+  text-align:left!important;text-indent:0!important;margin-left:0!important;padding-left:0!important;justify-self:start!important;
+}
+html body #page-overview.page.active #dashboardTodayEventsTitle{white-space:nowrap!important}
+@media (max-width:760px){
+  html body #page-overview.page.active #shoppingListItems,
+  html body #page-overview.page.active #overviewWeekList,
+  html body #page-overview.page.active #focusDayTaskList,
+  html body #page-overview.page.active #operationalFociList,
+  html body #page-overview.page.active #dashboardTodayEvents,
+  html body #page-overview.page.active #dashboardActivityList{max-height:none!important;height:auto!important;overflow:visible!important}
+  html body #page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary,
+  html body #page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events,
+  html body #page-overview.page.active>.dashboard-summary-grid>.dashboard-finance-summary{height:auto!important;max-height:none!important;overflow:visible!important}
+  html body #page-overview.page.active>.dashboard-summary-grid{grid-template-rows:none!important;grid-auto-rows:auto!important;height:auto!important}
+  /* верхняя панель: часы переносятся на свою строку, ничего не накладывается */
+  html body .topbar{height:auto!important;overflow:visible!important}
+  html body .topbar .smart-top-bar{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto!important;row-gap:6px!important;height:auto!important;align-items:center!important}
+  html body .topbar .smart-top-bar .header-clock-pair{grid-column:1/-1!important;grid-row:2!important;display:flex!important;gap:6px!important;width:auto!important;height:auto!important}
+  html body .topbar .smart-top-bar .header-clock-pair .header-clock-btn{width:auto!important;height:24px!important;padding:0 10px!important;flex:0 0 auto!important}
+}
+html body #page-overview.page.active .dashboard-shopping-summary .shopping-list-title-copy>*{align-self:flex-start!important;justify-self:start!important}
+html body #page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>#dashboardActivityList>.dashboard-activity-item,
+html body #page-overview.page.active #dashboardActivityList>.dashboard-activity-item{box-sizing:border-box!important;height:var(--pb-row-h)!important;min-height:var(--pb-row-h)!important;padding:0 var(--pb-row-px)!important;display:flex!important;align-items:center!important;gap:var(--pb-row-gap)!important}
+html body #page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events>#dashboardTodayEvents>.dashboard-today-event,
+html body #page-overview.page.active #dashboardTodayEvents>.dashboard-today-event{box-sizing:border-box!important;min-height:var(--pb-row-h)!important;height:auto!important;padding:4px var(--pb-row-px)!important;display:flex!important;align-items:center!important;gap:var(--pb-row-gap)!important;border:1px solid var(--pb-row-border)!important;border-radius:var(--pb-row-radius)!important;background:var(--pb-row-bg)!important}
+/* события: дата и время в одну строку, содержимое не накладывается */
+html body #page-overview.page.active #dashboardTodayEvents>.dashboard-today-event .overview-week-date{display:flex!important;flex-direction:row!important;align-items:baseline!important;gap:6px!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;margin:0!important;padding:0!important;position:static!important;white-space:nowrap!important}
+html body #page-overview.page.active #dashboardTodayEvents>.dashboard-today-event .overview-week-date b,
+html body #page-overview.page.active #dashboardTodayEvents>.dashboard-today-event .overview-week-date small{display:inline!important;position:static!important;margin:0!important;font-size:12px!important;line-height:1.25!important}
+html body #page-overview.page.active #dashboardTodayEvents>.dashboard-today-event .overview-week-copy{flex:1 1 auto!important;min-width:0!important;margin:0!important;padding:0!important;position:static!important;text-align:right!important}
+html body #page-overview.page.active #dashboardTodayEvents>.dashboard-today-event .overview-week-title{display:block!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;margin:0!important}
+html body #page-overview.page.active #dashboardTodayEvents>.dashboard-today-event .overview-week-event-details{display:none!important}
+/* активности: название слева, стрелка справа */
+html body #page-overview.page.active #dashboardActivityList>.dashboard-activity-item>:nth-child(2){flex:1 1 auto!important;min-width:0!important;text-align:left!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+html body #page-overview.page.active #dashboardActivityList>.dashboard-activity-item>:last-child{margin-left:auto!important;flex:0 0 auto!important}
+
+
+/* ==========================================================================
+   PlansBoard clean-up v2 (2026-12-07) — «аккуратный инструмент»
+   Шапка карточки больше не зависит от фиксированных строк сетки (из-за них
+   заголовок со шрифтом Cormorant налезал на список), высота карточек
+   определяется содержимым, списки показывают целое число строк и
+   прокручиваются с «прилипанием» к строке. Колонки и порядок блоков прежние.
+   ========================================================================== */
+html body #page-overview.page.active.page.active.page.active{
+  --pb-pitch:calc(var(--pb-row-h) + var(--pb-list-gap));
+  --pb-list-rows:6;
+  --pb-list-max:calc(var(--pb-row-h)*var(--pb-list-rows) + var(--pb-list-gap)*(var(--pb-list-rows) - 1));
+  grid-template-rows:auto auto!important;grid-auto-rows:auto!important;align-items:stretch!important;
+}
+/* карточки растут по содержимому; в одном ряду выровнены по высоте */
+html body #page-overview.page.active.page.active.page.active>.card.operational-foci-card,
+html body #page-overview.page.active.page.active.page.active>.card.current-tasks-card,
+html body #page-overview.page.active.page.active.page.active>.card.dashboard-shopping-summary,
+html body #page-overview.page.active.page.active.page.active>.card.overview-week-card{
+  height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;
+  display:flex!important;flex-direction:column!important;padding:16px!important;gap:0!important;
+}
+html body #page-overview.page.active.page.active.page.active>.dashboard-summary-grid{grid-template-rows:auto!important;height:auto!important}
+html body #page-overview.page.active.page.active.page.active>.dashboard-summary-grid>.card{height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;padding:16px!important}
+/* шапка карточки: flex вместо сетки с фиксированными строками */
+html body #page-overview.page.active.page.active.page.active .card-title{
+  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:flex-start!important;justify-content:space-between!important;
+  gap:8px!important;height:auto!important;min-height:0!important;margin:0 0 12px!important;padding:0!important;grid-template-rows:none!important;
+}
+html body #page-overview.page.active.page.active.page.active .card-title>div:first-child,
+html body #page-overview.page.active.page.active.page.active .card-title>.shopping-list-title-copy{
+  display:block!important;flex:1 1 auto!important;min-width:0!important;margin:0!important;padding:0!important;
+}
+html body #page-overview.page.active.page.active.page.active .card-title .eyebrow{display:block!important;margin:0 0 4px!important;padding:0!important;grid-area:auto!important}
+html body #page-overview.page.active.page.active.page.active .card-title h3{
+  display:block!important;margin:0!important;padding:0!important;line-height:1.2!important;grid-area:auto!important;
+  white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+html body #page-overview.page.active.page.active.page.active .card-title .small.muted,
+html body #page-overview.page.active.page.active.page.active .card-title #shoppingListSummary{display:block!important;margin:2px 0 0!important;font-size:11px!important;line-height:1.3!important;opacity:.55!important}
+html body #page-overview.page.active.page.active.page.active .card-title>.section-add-btn,
+html body #page-overview.page.active.page.active.page.active .card-title>.btn,
+html body #page-overview.page.active.page.active.page.active .card-title>[class$="heading-actions"]{flex:0 0 auto!important;grid-area:auto!important;align-self:flex-start!important}
+html body #page-overview.page.active.page.active.page.active .card-title>.btn{width:auto!important;max-width:none!important}
+/* прокручиваемые списки: целое число строк, прилипание к строке, мягкое затухание снизу */
+html body #page-overview.page.active.page.active.page.active #focusDayTaskList,
+html body #page-overview.page.active.page.active.page.active #operationalFociList,
+html body #page-overview.page.active.page.active.page.active #shoppingListItems,
+html body #page-overview.page.active.page.active.page.active #overviewWeekList{
+  flex:0 0 auto!important;height:auto!important;max-height:var(--pb-list-max)!important;min-height:0!important;margin:0!important;padding:0!important;
+  overflow-y:auto!important;overflow-x:hidden!important;scroll-snap-type:y proximity;scrollbar-width:thin;scrollbar-color:#e3cfc7 transparent;
+}
+html body #page-overview.page.active.page.active.page.active #focusDayTaskList>*,
+html body #page-overview.page.active.page.active.page.active #operationalFociList .focus-day-manual-list>*,
+html body #page-overview.page.active.page.active.page.active #shoppingListItems>*,
+html body #page-overview.page.active.page.active.page.active #overviewWeekList>*{scroll-snap-align:start;flex:0 0 auto!important}
+html body #page-overview.page.active.page.active.page.active #operationalFociList .focus-day-manual-list{display:flex!important;flex-direction:column!important;gap:var(--pb-list-gap)!important}
+html body #page-overview.page.active.page.active.page.active .overview-week-empty,
+html body #page-overview.page.active.page.active.page.active .shopping-list-empty,
+html body #page-overview.page.active.page.active.page.active .smart-focus-empty{
+  display:flex!important;flex-direction:column!important;justify-content:center!important;min-height:var(--pb-row-h)!important;padding:10px 12px!important;
+  border:1px dashed var(--pb-row-border)!important;border-radius:var(--pb-row-radius)!important;background:transparent!important;font-size:13px!important;line-height:1.35!important;opacity:.8;
+}
+/* подвалы карточек: компактные и прижаты вниз */
+html body #page-overview.page.active.page.active.page.active .shopping-list-note{margin:auto 0 0!important;padding-top:10px!important;font-size:11px!important;line-height:1.35!important;opacity:.6!important;white-space:normal!important}
+html body #page-overview.page.active.page.active.page.active .focus-day-all-tasks-open{margin:auto 0 0!important;padding:10px 0 0!important}
+html body #page-overview.page.active.page.active.page.active .operational-focus-caption{margin:0 0 8px!important;font-size:11px!important;line-height:1.3!important}
+/* нижний ряд: списки на четыре строки */
+html body #page-overview.page.active.page.active.page.active #dashboardActivityList,
+html body #page-overview.page.active.page.active.page.active #dashboardTodayEvents{max-height:calc(var(--pb-row-h)*4 + var(--pb-list-gap)*3)!important;height:auto!important;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:thin;scrollbar-color:#e3cfc7 transparent}
+html body #page-overview.page.active.page.active.page.active .dashboard-today-events-list>.dashboard-today-empty{min-height:var(--pb-row-h)!important;border:1px dashed var(--pb-row-border)!important;border-radius:var(--pb-row-radius)!important;padding:10px 12px!important;font-size:13px!important;display:flex!important;align-items:center!important;justify-content:center!important}
+@media (max-width:760px){
+  html body #page-overview.page.active.page.active.page.active{--pb-list-rows:8}
+  html body #page-overview.page.active.page.active.page.active #focusDayTaskList,
+  html body #page-overview.page.active.page.active.page.active #operationalFociList,
+  html body #page-overview.page.active.page.active.page.active #shoppingListItems,
+  html body #page-overview.page.active.page.active.page.active #overviewWeekList,
+  html body #page-overview.page.active.page.active.page.active #dashboardActivityList,
+  html body #page-overview.page.active.page.active.page.active #dashboardTodayEvents{max-height:none!important;overflow:visible!important}
+  html body #page-overview.page.active.page.active.page.active>.card.operational-foci-card,
+  html body #page-overview.page.active.page.active.page.active>.card.current-tasks-card,
+  html body #page-overview.page.active.page.active.page.active>.card.dashboard-shopping-summary,
+  html body #page-overview.page.active.page.active.page.active>.card.overview-week-card{height:auto!important}
+}
+
+
+/* ==========================================================================
+   v3: одинаковая высота четырёх верхних карточек (как на эталонном скриншоте)
+   Фокус дня · Список покупок · Глобальные цели · Текущие задачи.
+   Содержимое списка прокручивается внутри карточки, подвалы не обрезаются.
+   ========================================================================== */
+html body #page-overview.page.active.page.active.page.active{--pb-top-h:374px}
+@media (min-width:1181px){
+  html body #page-overview.page.active.page.active.page.active>.card.operational-foci-card,
+  html body #page-overview.page.active.page.active.page.active>.card.dashboard-shopping-summary,
+  html body #page-overview.page.active.page.active.page.active>.card.overview-week-card,
+  html body #page-overview.page.active.page.active.page.active>.card.current-tasks-card{
+    height:var(--pb-top-h)!important;min-height:var(--pb-top-h)!important;max-height:var(--pb-top-h)!important;overflow:hidden!important;
+  }
+  html body #page-overview.page.active.page.active.page.active #focusDayTaskList,
+  html body #page-overview.page.active.page.active.page.active #operationalFociList,
+  html body #page-overview.page.active.page.active.page.active #shoppingListItems,
+  html body #page-overview.page.active.page.active.page.active #overviewWeekList{
+    flex:1 1 auto!important;min-height:0!important;max-height:none!important;
+  }
+  html body #page-overview.page.active.page.active.page.active .shopping-list-note,
+  html body #page-overview.page.active.page.active.page.active .focus-day-all-tasks-open,
+  html body #page-overview.page.active.page.active.page.active .tiny{flex:0 0 auto!important}
+}
+
+/* ---- облачная синхронизация (cloud-sync.js) ---- */
+.pb-sync-fab{position:fixed;left:12px;bottom:12px;z-index:60;width:36px;height:36px;border-radius:10px;border:1px solid #ead7d0;background:rgba(255,253,251,.95);display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;padding:0;color:inherit}
+.pb-sync-fab[data-state="ok"]::after,.pb-sync-fab[data-state="busy"]::after,.pb-sync-fab[data-state="err"]::after,.pb-sync-fab[data-state="conflict"]::after{content:"";position:absolute;right:4px;top:4px;width:8px;height:8px;border-radius:50%;background:#8fb08f}
+.pb-sync-fab[data-state="busy"]::after{background:#e0b861}
+.pb-sync-fab[data-state="err"]::after,.pb-sync-fab[data-state="conflict"]::after{background:#d0705f}
+.pb-sync-dlg{border:1px solid #ead7d0;border-radius:16px;padding:0;width:min(520px,94vw);background:#fffdfb;color:inherit;font:14px/1.45 inherit}
+.pb-sync-dlg::backdrop{background:rgba(70,35,30,.35)}
+.pb-sync-dlg .in{padding:18px 18px 16px;display:flex;flex-direction:column;gap:10px}
+.pb-sync-dlg h3{margin:0;font-size:22px}
+.pb-sync-dlg p,.pb-sync-dlg li{margin:0;font-size:13px}
+.pb-sync-dlg ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px}
+.pb-sync-dlg label{display:flex;flex-direction:column;gap:3px;font-size:12px;opacity:.85}
+.pb-sync-dlg input{height:36px;border:1px solid #ead7d0;border-radius:8px;padding:0 10px;background:#fff;font:inherit}
+.pb-sync-dlg .warn{padding:8px 10px;border:1px solid #e9b5a9;background:#fff7f4;border-radius:8px;font-size:12px}
+.pb-sync-dlg .row2{display:flex;gap:8px;flex-wrap:wrap}
+.pb-sync-dlg button.b{height:34px;padding:0 12px;border:1px solid #ead7d0;border-radius:8px;background:#fff;cursor:pointer;font:inherit;font-size:13px}
+.pb-sync-dlg button.b.main{background:#b98474;border-color:#b98474;color:#fff}
+.pb-sync-dlg .status{font-size:12px;min-height:18px}
+@media (min-width:1181px){
+  html body #page-overview.page.active.page.active.page.active>#smartFocusBlock.card.operational-foci-card,
+  html body #page-overview.page.active.page.active.page.active>section#smartFocusBlock{
+    height:var(--pb-top-h)!important;min-height:var(--pb-top-h)!important;max-height:var(--pb-top-h)!important;overflow:hidden!important;
+  }
+}
+@media (min-width:1181px){
+  html body #page-overview.page.active.page.active.page.active>.card>*{flex-shrink:0!important}
+  html body #page-overview.page.active.page.active.page.active>.card>.card-title,
+  html body #page-overview.page.active.page.active.page.active>.card>.head{flex:0 0 auto!important;min-height:max-content!important}
+}
+
+/* ==========================================================================
+   Dashboard reference layout — desktop + mobile
+   Preserve existing application sections and interaction hooks.
+   ========================================================================== */
+html body .app{display:block!important;grid-template-columns:minmax(0,1fr)!important;min-height:100vh}
+html body .sidebar{display:none!important}
+html body main{width:100%;min-width:0}
+html body .topbar{
+  position:sticky!important;top:0!important;z-index:40!important;
+  display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:14px!important;
+  height:auto!important;min-height:62px!important;padding:8px clamp(14px,1.6vw,24px)!important;
+  overflow:visible!important;background:rgba(255,250,247,.88)!important;
+  backdrop-filter:blur(12px);border-bottom:1px solid rgba(201,138,123,.22)!important
+}
+html body .topbar:after{display:none!important}
+html body .header-profile{flex:0 0 225px!important;min-width:0!important}
+html body .header-profile img{width:42px!important;height:42px!important}
+html body .header-profile b{font-family:"Cormorant Garamond",Georgia,serif!important;font-size:19px!important;white-space:nowrap!important}
+html body .topbar .crumb{display:none!important}
+html body .topbar .smart-top-bar{
+  flex:1 1 auto!important;min-width:0!important;width:auto!important;margin:0!important;padding:0!important;
+  display:flex!important;align-items:center!important;justify-content:space-around!important;gap:10px!important;
+  background:transparent!important;border:0!important;box-shadow:none!important
+}
+html body .topbar .smart-top-bar>*{min-width:0!important}
+html body .topbar .smart-top-bar .header-clock-pair{flex:0 0 auto!important;display:flex!important;flex-direction:column!important;gap:3px!important;width:auto!important}
+html body .topbar .smart-top-bar .header-clock-btn{height:23px!important;min-width:78px!important;padding:0 9px!important;border-radius:999px!important}
+html body .top-actions{
+  flex:0 0 auto!important;display:flex!important;align-items:center!important;flex-wrap:nowrap!important;
+  gap:6px!important;width:auto!important;margin:0!important;max-width:44vw!important;overflow-x:auto!important;
+  scrollbar-width:none!important
+}
+html body .top-actions::-webkit-scrollbar{display:none}
+html body .top-actions .btn{height:32px!important;min-height:32px!important;padding:0 10px!important;font-size:12px!important;white-space:nowrap!important}
+html body .top-actions .top-film-link,html body .top-actions .legacy-data-action{display:none!important}
+html body .content{max-width:1560px!important;width:100%!important;margin:0 auto!important;padding:18px clamp(14px,1.6vw,24px) 28px!important}
+html body #page-overview.page.active.page.active.page.active{
+  display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;
+  grid-template-rows:auto auto auto!important;grid-auto-rows:auto!important;align-items:stretch!important;
+  gap:14px!important;padding:0!important;border:0!important;background:transparent!important
+}
+html body #page-overview.page.active.page.active.page.active>.card.operational-foci-card{grid-column:1/span 3!important;grid-row:1!important;order:1!important}
+html body #page-overview.page.active.page.active.page.active>.card.dashboard-shopping-summary{grid-column:4/span 3!important;grid-row:1!important;order:2!important}
+html body #page-overview.page.active.page.active.page.active>.card.global-goals-card{grid-column:7/span 3!important;grid-row:1!important;order:3!important}
+html body #page-overview.page.active.page.active.page.active>.card.current-tasks-card{grid-column:10/span 3!important;grid-row:1!important;order:4!important}
+html body #page-overview.page.active.page.active.page.active>.dashboard-summary-grid{
+  grid-column:1/-1!important;grid-row:2!important;order:5!important;
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important;
+  margin:0!important;min-width:0!important
+}
+html body #page-overview.page.active.page.active.page.active>.overview-wheel-card{grid-column:1/-1!important;grid-row:3!important;order:6!important}
+html body #page-overview.page.active.page.active.page.active>.card,
+html body #page-overview.page.active.page.active.page.active>.dashboard-summary-grid>.card{
+  min-width:0!important;min-height:0!important;height:auto!important;max-height:none!important;overflow:visible!important;
+  padding:15px 16px 16px!important;border-radius:16px!important;
+  background:rgba(255,253,251,.88)!important;border:1px solid rgba(201,138,123,.28)!important;
+  box-shadow:0 2px 12px rgba(111,70,60,.045)!important
+}
+html body #page-overview.page.active.page.active.page.active .card-title{
+  display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:8px!important;
+  margin:0 0 10px!important;padding:0!important;min-height:0!important;height:auto!important
+}
+html body #page-overview.page.active.page.active.page.active .card-title>div:first-child{flex:1 1 auto!important;min-width:0!important}
+html body #page-overview.page.active.page.active.page.active .card-title .eyebrow{font-size:10px!important;letter-spacing:.13em!important;line-height:1.2!important;margin:0 0 3px!important;opacity:.38!important}
+html body #page-overview.page.active.page.active.page.active .card-title h3{
+  font-family:"Cormorant Garamond",Georgia,serif!important;font-size:clamp(21px,1.65vw,27px)!important;
+  line-height:1.05!important;font-weight:600!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;margin:0!important
+}
+html body #page-overview.page.active.page.active.page.active .section-add-btn,
+html body #page-overview.page.active.page.active.page.active .shopping-list-copy-btn{
+  width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;
+  border-radius:8px!important;border:1px solid rgba(201,138,123,.28)!important;background:rgba(255,255,255,.92)!important
+}
+html body #page-overview.page.active.page.active.page.active #focusDayTaskList,
+html body #page-overview.page.active.page.active.page.active #operationalFociList,
+html body #page-overview.page.active.page.active.page.active #shoppingListItems,
+html body #page-overview.page.active.page.active.page.active #overviewWeekList{max-height:calc(var(--pb-row-h,36px)*5 + var(--pb-list-gap,4px)*4)!important;overflow-y:auto!important;overflow-x:hidden!important}
+html body #page-overview.page.active.page.active.page.active .dashboard-summary-grid>.card{align-self:stretch!important}
+html body #page-overview.page.active.page.active.page.active .dashboard-finance-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important;margin-top:8px!important}
+html body #page-overview.page.active.page.active.page.active .dashboard-finance-metrics>div{min-width:0!important;padding:9px 10px!important;border-radius:9px!important;background:rgba(255,255,255,.84)!important;border:1px solid rgba(201,138,123,.22)!important}
+html body #page-overview.page.active.page.active.page.active .dashboard-finance-metrics .dashboard-balance{grid-column:1/-1!important;background:rgba(201,138,123,.1)!important}
+html body #page-overview.page.active.page.active.page.active .dashboard-finance-metrics small{font-size:11px!important;line-height:1.25!important}
+html body #page-overview.page.active.page.active.page.active .dashboard-finance-metrics b{font-size:16px!important;white-space:nowrap!important}
+html body #page-overview.page.active.page.active.page.active #dashboardTodayEvents,
+html body #page-overview.page.active.page.active.page.active #dashboardActivityList{max-height:calc(var(--pb-row-h,36px)*4 + var(--pb-list-gap,4px)*3)!important;overflow-y:auto!important}
+html body #page-overview.page.active.page.active.page.active .overview-wheel-card{padding:16px 18px 20px!important}
+html body #page-overview.page.active.page.active.page.active .overview-wheel-content{
+  display:grid!important;grid-template-columns:minmax(220px,.8fr) minmax(0,2.2fr)!important;gap:20px!important;
+  align-items:center!important;margin-top:8px!important
+}
+html body #page-overview.page.active.page.active.page.active .overview-wheel-visual{width:100%!important;max-width:330px!important;margin:0 auto!important;min-width:0!important}
+html body #page-overview.page.active.page.active.page.active #overviewLifeWheel{display:block!important;width:100%!important;height:auto!important;max-height:350px!important}
+html body #page-overview.page.active.page.active.page.active .overview-wheel-side{min-width:0!important;display:flex!important;flex-direction:column!important;gap:10px!important}
+html body #page-overview.page.active.page.active.page.active .overview-wheel-score{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;padding:8px 12px!important;border-radius:9px!important;background:rgba(201,138,123,.1)!important}
+html body #page-overview.page.active.page.active.page.active .overview-wheel-score span{font-size:12px!important;color:var(--muted)!important}
+html body #page-overview.page.active.page.active.page.active .overview-wheel-score b{font-size:17px!important;font-variant-numeric:tabular-nums!important}
+html body #page-overview.page.active.page.active.page.active .overview-wheel-sliders{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px 14px!important}
+html body #page-overview.page.active.page.active.page.active .overview-wheel-slider{display:grid!important;grid-template-columns:minmax(68px,.7fr) minmax(0,1fr) 18px!important;align-items:center!important;gap:7px!important;min-width:0!important;min-height:32px!important}
+html body #page-overview.page.active.page.active.page.active .overview-wheel-slider label{font-size:12px!important;line-height:1.2!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+html body #page-overview.page.active.page.active.page.active .overview-wheel-slider input[type=range]{width:100%!important;min-width:0!important;margin:0!important;padding:0!important;height:18px!important;accent-color:#c98a7b!important}
+html body #page-overview.page.active.page.active.page.active .overview-wheel-slider output{font-size:12px!important;font-weight:600!important;text-align:right!important;font-variant-numeric:tabular-nums!important}
+html body #page-overview.page.active.page.active.page.active .overview-wheel-details{display:none!important}
+@media(max-width:1180px){
+ html body .topbar{flex-wrap:wrap!important;gap:8px 14px!important}
+ html body .header-profile{flex:0 0 210px!important}
+ html body .topbar .smart-top-bar{flex:1 1 420px!important}
+ html body .top-actions{flex:1 1 100%!important;max-width:100%!important;width:100%!important}
+ html body #page-overview.page.active.page.active.page.active{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ html body #page-overview.page.active.page.active.page.active>.card.operational-foci-card{grid-column:1!important;grid-row:1!important}
+ html body #page-overview.page.active.page.active.page.active>.card.dashboard-shopping-summary{grid-column:2!important;grid-row:1!important}
+ html body #page-overview.page.active.page.active.page.active>.card.global-goals-card{grid-column:1!important;grid-row:2!important}
+ html body #page-overview.page.active.page.active.page.active>.card.current-tasks-card{grid-column:2!important;grid-row:2!important}
+ html body #page-overview.page.active.page.active.page.active>.dashboard-summary-grid{grid-column:1/-1!important;grid-row:3!important}
+ html body #page-overview.page.active.page.active.page.active>.overview-wheel-card{grid-column:1/-1!important;grid-row:4!important}
+ html body #page-overview.page.active.page.active.page.active>.dashboard-summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ html body #page-overview.page.active.page.active.page.active .overview-wheel-sliders{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:700px){
+ html body .topbar{position:relative!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important;padding:10px 12px!important}
+ html body .header-profile{width:100%!important;flex:0 0 auto!important}
+ html body .header-profile img{width:34px!important;height:34px!important}
+ html body .header-profile b{font-size:17px!important}
+ html body .topbar .smart-top-bar{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px 10px!important;width:100%!important;flex:0 0 auto!important}
+ html body .topbar .smart-top-bar .header-clock-pair{grid-column:1/-1!important;grid-row:auto!important;flex-direction:row!important;justify-content:flex-start!important}
+ html body .top-actions{display:flex!important;flex:0 0 auto!important;max-width:100%!important;width:100%!important;overflow-x:auto!important;white-space:nowrap!important;padding:2px 0 5px!important}
+ html body .top-actions .btn{flex:0 0 auto!important}
+ html body .content{padding:12px 10px 34px!important}
+ html body #page-overview.page.active.page.active.page.active{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+ html body #page-overview.page.active.page.active.page.active>.card.operational-foci-card,
+ html body #page-overview.page.active.page.active.page.active>.card.dashboard-shopping-summary,
+ html body #page-overview.page.active.page.active.page.active>.card.global-goals-card,
+ html body #page-overview.page.active.page.active.page.active>.card.current-tasks-card,
+ html body #page-overview.page.active.page.active.page.active>.dashboard-summary-grid,
+ html body #page-overview.page.active.page.active.page.active>.overview-wheel-card{grid-column:1!important;grid-row:auto!important}
+ html body #page-overview.page.active.page.active.page.active>.dashboard-summary-grid{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+ html body #page-overview.page.active.page.active.page.active>.card,
+ html body #page-overview.page.active.page.active.page.active>.dashboard-summary-grid>.card{padding:14px!important;border-radius:14px!important}
+ html body #page-overview.page.active.page.active.page.active .card-title h3{font-size:24px!important}
+ html body #page-overview.page.active.page.active.page.active #focusDayTaskList,
+ html body #page-overview.page.active.page.active.page.active #operationalFociList,
+ html body #page-overview.page.active.page.active.page.active #shoppingListItems,
+ html body #page-overview.page.active.page.active.page.active #overviewWeekList,
+ html body #page-overview.page.active.page.active.page.active #dashboardTodayEvents,
+ html body #page-overview.page.active.page.active.page.active #dashboardActivityList{max-height:none!important;overflow:visible!important}
+ html body #page-overview.page.active.page.active.page.active .overview-wheel-content{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+ html body #page-overview.page.active.page.active.page.active .overview-wheel-visual{max-width:280px!important}
+ html body #page-overview.page.active.page.active.page.active #overviewLifeWheel{max-height:300px!important}
+ html body #page-overview.page.active.page.active.page.active .overview-wheel-sliders{grid-template-columns:minmax(0,1fr)!important;gap:5px!important}
+ html body #page-overview.page.active.page.active.page.active .overview-wheel-slider{grid-template-columns:92px minmax(0,1fr) 20px!important;min-height:32px!important}
+ html body #page-overview.page.active.page.active.page.active .overview-wheel-slider label{font-size:13px!important}
+}
+
+
+/* Hotfix: prevent overview cards from collapsing into implicit narrow grid tracks */
+html body #page-overview.page.active{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  grid-template-areas:
+    "focus shopping goals current"
+    "summary summary summary summary"
+    "wheel wheel wheel wheel"!important;
+  grid-auto-flow:row!important;
+  grid-auto-columns:minmax(0,1fr)!important;
+  grid-auto-rows:minmax(0,auto)!important;
+  align-items:stretch!important;
+  justify-items:stretch!important;
   width:100%!important;
   min-width:0!important;
-  min-height:36px!important;
-  margin:0 0 8px!important;
-  padding:0!important;
 }
-#page-overview.page.active>.operational-foci-card>.card-title>div:first-child,
-#page-overview.page.active>.current-tasks-card>.card-title>div:first-child,
-#page-overview.page.active>.dashboard-shopping-summary>.card-title>.shopping-list-title-copy,
-#page-overview.page.active>.overview-week-card>.card-title>div:first-child,
-#page-overview.page.active>.dashboard-summary-grid>.dashboard-finance-summary>.card-title>div:first-child,
-#page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events>.card-title>div:first-child,
-#page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>.card-title>div:first-child{
-  display:flex!important;
-  flex:1 1 auto!important;
-  flex-direction:column!important;
-  align-items:flex-start!important;
-  justify-content:center!important;
-  min-width:0!important;
-  max-width:100%!important;
-  margin:0!important;
-  padding:0!important;
-  gap:0!important;
+html body #page-overview.page.active>.card.operational-foci-card{
+  grid-area:focus!important;grid-column:auto!important;grid-row:auto!important;
+  width:100%!important;min-width:0!important;max-width:none!important;justify-self:stretch!important;
 }
-#page-overview.page.active>.operational-foci-card>.card-title .eyebrow,
-#page-overview.page.active>.current-tasks-card>.card-title .eyebrow,
-#page-overview.page.active>.dashboard-shopping-summary>.card-title .eyebrow,
-#page-overview.page.active>.overview-week-card>.card-title .eyebrow,
-#page-overview.page.active>.dashboard-summary-grid>.dashboard-finance-summary>.card-title .eyebrow,
-#page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events>.card-title .eyebrow,
-#page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>.card-title .eyebrow{
-  display:block!important;
-  margin:0 0 1px!important;
-  padding:0!important;
-  font-size:10px!important;
-  line-height:1!important;
-  opacity:.3!important;
+html body #page-overview.page.active>.card.dashboard-shopping-summary{
+  grid-area:shopping!important;grid-column:auto!important;grid-row:auto!important;
+  width:100%!important;min-width:0!important;max-width:none!important;justify-self:stretch!important;
 }
-#page-overview.page.active>.operational-foci-card>.card-title h3,
-#page-overview.page.active>.current-tasks-card>.card-title h3,
-#page-overview.page.active>.dashboard-shopping-summary>.card-title h3,
-#page-overview.page.active>.overview-week-card>.card-title h3,
-#page-overview.page.active>.dashboard-summary-grid>.dashboard-finance-summary>.card-title h3,
-#page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events>.card-title h3,
-#page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>.card-title h3{
-  display:block!important;
-  flex:0 1 auto!important;
-  width:auto!important;
-  min-width:0!important;
-  max-width:none!important;
-  margin:0!important;
-  padding:0!important;
-  font-family:var(--font-serif)!important;
-  font-size:var(--size-h2)!important;
-  font-weight:600!important;
-  line-height:1!important;
-  letter-spacing:-.025em!important;
-  white-space:nowrap!important;
-  word-break:normal!important;
-  overflow-wrap:normal!important;
-  overflow:visible!important;
-  text-overflow:clip!important;
+html body #page-overview.page.active>.card.global-goals-card{
+  grid-area:goals!important;grid-column:auto!important;grid-row:auto!important;
+  width:100%!important;min-width:0!important;max-width:none!important;justify-self:stretch!important;
 }
-#page-overview.page.active>.operational-foci-card .operational-focus-heading-actions,
-#page-overview.page.active>.current-tasks-card .current-tasks-heading-actions,
-#page-overview.page.active>.dashboard-shopping-summary .shopping-list-heading-actions{
-  display:flex!important;
-  flex:0 0 auto!important;
-  align-items:center!important;
-  justify-content:flex-end!important;
-  gap:4px!important;
-  min-width:max-content!important;
-  margin:0!important;
-  padding:0!important;
+html body #page-overview.page.active>.card.current-tasks-card{
+  grid-area:current!important;grid-column:auto!important;grid-row:auto!important;
+  width:100%!important;min-width:0!important;max-width:none!important;justify-self:stretch!important;
 }
-#page-overview.page.active>.operational-foci-card .operational-focus-heading-actions .section-add-btn,
-#page-overview.page.active>.current-tasks-card .current-tasks-heading-actions .section-add-btn,
-#page-overview.page.active>.overview-week-card>.card-title>.section-add-btn,
-#page-overview.page.active>.dashboard-summary-grid>.dashboard-finance-summary>.card-title>.btn,
-#page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events>.card-title>.btn,
-#page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>.card-title>.btn{
-  display:inline-flex!important;
-  flex:0 0 18px!important;
-  align-items:center!important;
-  justify-content:center!important;
-  align-self:center!important;
-  width:18px!important;
-  min-width:18px!important;
-  max-width:18px!important;
-  height:20px!important;
-  min-height:20px!important;
-  margin:0!important;
-  padding:0!important;
-  border:0!important;
-  border-radius:0!important;
-  background:transparent!important;
-  box-shadow:none!important;
-  color:inherit!important;
-  font-size:0!important;
-  line-height:1!important;
-  text-shadow:none!important;
-  transform:none!important;
+html body #page-overview.page.active>.dashboard-summary-grid{
+  grid-area:summary!important;grid-column:1/-1!important;grid-row:auto!important;
+  width:100%!important;min-width:0!important;max-width:none!important;
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
 }
-#page-overview.page.active>.dashboard-summary-grid>.dashboard-finance-summary>.card-title>.btn::after,
-#page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events>.card-title>.btn::after,
-#page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>.card-title>.btn::after{
-  content:"↗";
-  display:block;
-  font-size:17px!important;
-  font-weight:300!important;
-  line-height:1!important;
-  opacity:.72;
+html body #page-overview.page.active>.overview-wheel-card{
+  grid-area:wheel!important;grid-column:1/-1!important;grid-row:auto!important;
+  width:100%!important;min-width:0!important;max-width:none!important;
 }
-#page-overview.page.active>.current-tasks-card .current-tasks-heading-actions #currentTasksCount{
-  display:inline-flex!important;
-  align-items:center!important;
-  justify-content:center!important;
-  flex:0 0 auto!important;
-  margin:0!important;
-  padding:0!important;
-  border:0!important;
-  background:transparent!important;
-  font-size:9px!important;
-  line-height:1!important;
-  white-space:nowrap!important;
-}
-#page-overview.page.active>.dashboard-shopping-summary .shopping-list-copy-btn{
-  display:none!important;
-}
-#page-overview.page.active>.dashboard-shopping-summary .shopping-list-heading-actions{
-  margin-left:auto!important;
-}
-#page-overview.page.active>.dashboard-shopping-summary .shopping-list-form{
-  display:grid!important;
-  grid-template-columns:0 minmax(0,0) 18px!important;
-  align-items:center!important;
-  justify-content:end!important;
-  gap:0!important;
-  width:18px!important;
-  min-width:18px!important;
-  min-height:20px!important;
-  margin:0!important;
-  padding:0!important;
-}
-#page-overview.page.active>.dashboard-shopping-summary .shopping-list-form.is-collapsed input{
-  display:none!important;
-}
-#page-overview.page.active>.dashboard-shopping-summary .shopping-list-form button[type="submit"]{
-  display:grid!important;
-  grid-column:3!important;
-  place-items:center!important;
-  width:18px!important;
-  min-width:18px!important;
-  height:20px!important;
-  min-height:20px!important;
-  margin:0!important;
-  padding:0!important;
-  border:0!important;
-  border-radius:0!important;
-  background:transparent!important;
-  box-shadow:none!important;
-  font-size:17px!important;
-  font-weight:300!important;
-  line-height:1!important;
-}
-#page-overview.page.active>.dashboard-shopping-summary .shopping-list-form.is-editing{
-  grid-template-columns:minmax(0,1fr) minmax(70px,86px) 18px!important;
-  width:min(100%,250px)!important;
-  min-width:0!important;
-  gap:5px!important;
-}
-#page-overview.page.active>.dashboard-shopping-summary .shopping-list-form.is-editing input{
-  display:block!important;
-  min-width:0!important;
-}
-#page-overview.page.active>.dashboard-shopping-summary .shopping-list-form.is-editing button[type="submit"]{
-  width:18px!important;
-  min-width:18px!important;
-  height:20px!important;
-  min-height:20px!important;
-}
-#page-overview.page.active>.dashboard-shopping-summary #shoppingListSummary,
-#page-overview.page.active>.operational-foci-card>.operational-focus-caption,
-#page-overview.page.active>.dashboard-shopping-summary>.shopping-list-note{
-  display:none!important;
-}
-#page-overview.page.active>.dashboard-shopping-summary>.shopping-list-form{
-  margin:0!important;
-}
-#page-overview.page.active>.dashboard-shopping-summary>.shopping-list-items{
-  margin-top:0!important;
-}
-#page-overview.page.active>.operational-foci-card>.card-title,
-#page-overview.page.active>.current-tasks-card>.card-title,
-#page-overview.page.active>.dashboard-shopping-summary>.card-title,
-#page-overview.page.active>.overview-week-card>.card-title,
-#page-overview.page.active>.dashboard-summary-grid>.dashboard-finance-summary>.card-title,
-#page-overview.page.active>.dashboard-summary-grid>.dashboard-today-events>.card-title,
-#page-overview.page.active>.dashboard-summary-grid>.dashboard-activities-summary>.card-title{
-  margin-bottom:8px!important;
-}
-#page-overview.page.active .global-goals-list,
-#page-overview.page.active .shopping-list-items,
-#page-overview.page.active .focus-day-task-list,
-#page-overview.page.active .current-tasks-list,
-#page-overview.page.active .dashboard-activity-list,
-#page-overview.page.active .dashboard-today-events-list{
-  display:flex!important;
-  flex-direction:column!important;
-  gap:4px!important;
-  row-gap:4px!important;
-}
-#page-overview.page.active .global-goals-list .global-goal-row,
-#page-overview.page.active .shopping-list-items .shopping-list-row,
-#page-overview.page.active .dashboard-activity-list .dashboard-activity-item,
-#page-overview.page.active .dashboard-today-events-list .dashboard-today-event{
+html body #page-overview.page.active>.card,
+html body #page-overview.page.active>.dashboard-summary-grid{
   box-sizing:border-box!important;
-  height:36px!important;
-  min-height:36px!important;
-  max-height:36px!important;
-  margin:0!important;
+}
+@media(max-width:1180px){
+ html body #page-overview.page.active{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-template-areas:
+   "focus shopping"
+   "goals current"
+   "summary summary"
+   "wheel wheel"!important;
+ }
+ html body #page-overview.page.active>.dashboard-summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(max-width:700px){
+ html body #page-overview.page.active{
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-areas:
+   "focus"
+   "shopping"
+   "goals"
+   "current"
+   "summary"
+   "wheel"!important;
+ }
+ html body #page-overview.page.active>.dashboard-summary-grid{grid-template-columns:minmax(0,1fr)!important}
 }
 
 
-/* CURRENT TASKS · hide the redundant count beside the card title */
-#page-overview.page.active>.current-tasks-card>.card-title #currentTasksCount{
-  display:none!important;
+/* Definitive overview grid placement: grid-area must not be reset by grid-column:auto */
+html body #page-overview.page.active>.card.operational-foci-card{
+ grid-area:focus!important;grid-column:1 / 2!important;grid-row:1 / 2!important;
+}
+html body #page-overview.page.active>.card.dashboard-shopping-summary{
+ grid-area:shopping!important;grid-column:2 / 3!important;grid-row:1 / 2!important;
+}
+html body #page-overview.page.active>.card.global-goals-card{
+ grid-area:goals!important;grid-column:3 / 4!important;grid-row:1 / 2!important;
+}
+html body #page-overview.page.active>.card.current-tasks-card{
+ grid-area:current!important;grid-column:4 / 5!important;grid-row:1 / 2!important;
+}
+html body #page-overview.page.active>.dashboard-summary-grid{
+ grid-area:summary!important;grid-column:1 / -1!important;grid-row:2 / 3!important;
+}
+html body #page-overview.page.active>.overview-wheel-card{
+ grid-area:wheel!important;grid-column:1 / -1!important;grid-row:3 / 4!important;
+}
+@media(max-width:1180px){
+ html body #page-overview.page.active>.card.operational-foci-card{grid-column:1 / 2!important;grid-row:1 / 2!important}
+ html body #page-overview.page.active>.card.dashboard-shopping-summary{grid-column:2 / 3!important;grid-row:1 / 2!important}
+ html body #page-overview.page.active>.card.global-goals-card{grid-column:1 / 2!important;grid-row:2 / 3!important}
+ html body #page-overview.page.active>.card.current-tasks-card{grid-column:2 / 3!important;grid-row:2 / 3!important}
+ html body #page-overview.page.active>.dashboard-summary-grid{grid-column:1 / -1!important;grid-row:3 / 4!important}
+ html body #page-overview.page.active>.overview-wheel-card{grid-column:1 / -1!important;grid-row:4 / 5!important}
+}
+@media(max-width:700px){
+ html body #page-overview.page.active>.card.operational-foci-card{grid-column:1 / -1!important;grid-row:1 / 2!important}
+ html body #page-overview.page.active>.card.dashboard-shopping-summary{grid-column:1 / -1!important;grid-row:2 / 3!important}
+ html body #page-overview.page.active>.card.global-goals-card{grid-column:1 / -1!important;grid-row:3 / 4!important}
+ html body #page-overview.page.active>.card.current-tasks-card{grid-column:1 / -1!important;grid-row:4 / 5!important}
+ html body #page-overview.page.active>.dashboard-summary-grid{grid-column:1 / -1!important;grid-row:5 / 6!important}
+ html body #page-overview.page.active>.overview-wheel-card{grid-column:1 / -1!important;grid-row:6 / 7!important}
 }
 
 
-/* CURRENT TASKS · match Global Goals row treatment */
-#page-overview.page.active>.current-tasks-card .current-tasks-list>.focus-day-manual-list{
-  display:flex!important;
-  flex-direction:column!important;
-  gap:4px!important;
-  row-gap:4px!important;
+/* FINAL GRID FIX: neutralize every legacy grid-area/column rule on overview cards */
+html body #page-overview.page.active.page.active.page.active{
+ display:grid!important;
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ grid-template-rows:auto auto auto!important;
+ grid-auto-flow:row!important;
+ grid-auto-columns:minmax(0,1fr)!important;
+ grid-auto-rows:auto!important;
+ gap:14px!important;
+ align-items:stretch!important;
+ justify-items:stretch!important;
+ width:100%!important;
+ min-width:0!important;
 }
-#page-overview.page.active>.current-tasks-card .current-tasks-list .operational-focus-row.current-task-row{
-  display:grid!important;
-  grid-template-columns:18px minmax(0,1fr)!important;
-  align-items:center!important;
-  column-gap:7px!important;
-  box-sizing:border-box!important;
-  flex:0 0 36px!important;
-  width:100%!important;
-  height:36px!important;
-  min-height:36px!important;
-  max-height:36px!important;
-  margin:0!important;
-  padding:2px 8px!important;
-  overflow:hidden!important;
-  border:1px solid var(--line)!important;
-  border-radius:8px!important;
-  background:var(--paper)!important;
+html body #page-overview.page.active.page.active.page.active>.card.operational-foci-card{
+ grid-area:auto!important;grid-column:1 / 2!important;grid-row:1!important;order:1!important;
+ width:100%!important;max-width:none!important;min-width:0!important;height:auto!important;min-height:0!important;max-height:none!important;
+ position:relative!important;left:auto!important;right:auto!important;transform:none!important;float:none!important;
 }
-#page-overview.page.active>.current-tasks-card .current-task-diamond{
-  display:block!important;
-  width:18px!important;
-  text-align:center!important;
-  font-size:15px!important;
-  line-height:1!important;
-  color:inherit!important;
+html body #page-overview.page.active.page.active.page.active>.card.dashboard-shopping-summary{
+ grid-area:auto!important;grid-column:2 / 3!important;grid-row:1!important;order:2!important;
+ width:100%!important;max-width:none!important;min-width:0!important;height:auto!important;min-height:0!important;max-height:none!important;
+ position:relative!important;left:auto!important;right:auto!important;transform:none!important;float:none!important;
 }
-#page-overview.page.active>.current-tasks-card .current-task-row input[data-operational-focus-id]{
-  display:block!important;
-  box-sizing:border-box!important;
-  width:100%!important;
-  min-width:0!important;
-  height:30px!important;
-  min-height:30px!important;
-  max-height:30px!important;
-  margin:0!important;
-  padding:2px 0!important;
-  border:0!important;
-  border-radius:0!important;
-  outline:none!important;
-  background:transparent!important;
-  box-shadow:none!important;
-  color:inherit!important;
-  font:inherit!important;
+html body #page-overview.page.active.page.active.page.active>.card.global-goals-card{
+ grid-area:auto!important;grid-column:3 / 4!important;grid-row:1!important;order:3!important;
+ width:100%!important;max-width:none!important;min-width:0!important;height:auto!important;min-height:0!important;max-height:none!important;
+ position:relative!important;left:auto!important;right:auto!important;transform:none!important;float:none!important;
 }
-#page-overview.page.active>.current-tasks-card .current-task-row input[data-operational-focus-id]:focus{
-  border:0!important;
-  box-shadow:none!important;
-  outline:none!important;
+html body #page-overview.page.active.page.active.page.active>.card.current-tasks-card{
+ grid-area:auto!important;grid-column:4 / 5!important;grid-row:1!important;order:4!important;
+ width:100%!important;max-width:none!important;min-width:0!important;height:auto!important;min-height:0!important;max-height:none!important;
+ position:relative!important;left:auto!important;right:auto!important;transform:none!important;float:none!important;
 }
-#page-overview.page.active>.current-tasks-card .current-task-row [data-operational-focus-remove-id],
-#page-overview.page.active>.current-tasks-card .current-task-row .life-space-voice-mic{
-  display:none!important;
-  visibility:hidden!important;
-  pointer-events:none!important;
+html body #page-overview.page.active.page.active.page.active>.dashboard-summary-grid{
+ grid-area:auto!important;grid-column:1 / -1!important;grid-row:2!important;order:5!important;
+ width:100%!important;max-width:none!important;min-width:0!important;height:auto!important;min-height:0!important;
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important;
+ position:relative!important;left:auto!important;right:auto!important;transform:none!important;float:none!important;
 }
-#page-overview.page.active>.current-tasks-card .current-tasks-list{
-  display:flex!important;
-  flex-direction:column!important;
-  gap:4px!important;
-  row-gap:4px!important;
+html body #page-overview.page.active.page.active.page.active>.overview-wheel-card{
+ grid-area:auto!important;grid-column:1 / -1!important;grid-row:3!important;order:6!important;
+ width:100%!important;max-width:none!important;min-width:0!important;height:auto!important;min-height:0!important;
+ position:relative!important;left:auto!important;right:auto!important;transform:none!important;float:none!important;
 }
-#page-overview.page.active>.current-tasks-card .current-tasks-list .focus-day-manual-list{
-  display:flex!important;
-  flex-direction:column!important;
-  gap:4px!important;
-  row-gap:4px!important;
+@media(max-width:1180px){
+ html body #page-overview.page.active.page.active.page.active{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:auto auto auto auto!important}
+ html body #page-overview.page.active.page.active.page.active>.card.operational-foci-card{grid-column:1 / 2!important;grid-row:1!important}
+ html body #page-overview.page.active.page.active.page.active>.card.dashboard-shopping-summary{grid-column:2 / 3!important;grid-row:1!important}
+ html body #page-overview.page.active.page.active.page.active>.card.global-goals-card{grid-column:1 / 2!important;grid-row:2!important}
+ html body #page-overview.page.active.page.active.page.active>.card.current-tasks-card{grid-column:2 / 3!important;grid-row:2!important}
+ html body #page-overview.page.active.page.active.page.active>.dashboard-summary-grid{grid-column:1 / -1!important;grid-row:3!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ html body #page-overview.page.active.page.active.page.active>.overview-wheel-card{grid-column:1 / -1!important;grid-row:4!important}
+}
+@media(max-width:700px){
+ html body #page-overview.page.active.page.active.page.active{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto!important;gap:10px!important}
+ html body #page-overview.page.active.page.active.page.active>.card.operational-foci-card{grid-column:1 / -1!important;grid-row:1!important}
+ html body #page-overview.page.active.page.active.page.active>.card.dashboard-shopping-summary{grid-column:1 / -1!important;grid-row:2!important}
+ html body #page-overview.page.active.page.active.page.active>.card.global-goals-card{grid-column:1 / -1!important;grid-row:3!important}
+ html body #page-overview.page.active.page.active.page.active>.card.current-tasks-card{grid-column:1 / -1!important;grid-row:4!important}
+ html body #page-overview.page.active.page.active.page.active>.dashboard-summary-grid{grid-column:1 / -1!important;grid-row:5!important;grid-template-columns:minmax(0,1fr)!important}
+ html body #page-overview.page.active.page.active.page.active>.overview-wheel-card{grid-column:1 / -1!important;grid-row:6!important}
 }
 
 
-/* ACTIVITY DIALOG · compact add action and custom activity form */
-.activity-dialog-top{
-  display:flex!important;
-  align-items:center!important;
-  justify-content:space-between!important;
-  gap:12px!important;
-}
-.activity-dialog-header-actions{
-  display:flex!important;
-  align-items:center!important;
-  justify-content:flex-end!important;
-  gap:8px!important;
-  flex:0 0 auto!important;
-}
-.activity-header-add-btn{
-  display:inline-flex!important;
-  align-items:center!important;
-  justify-content:center!important;
-  width:20px!important;
-  min-width:20px!important;
-  height:24px!important;
-  margin:0!important;
-  padding:0!important;
-  border:0!important;
-  border-radius:0!important;
-  background:transparent!important;
-  box-shadow:none!important;
-  color:inherit!important;
-  font-size:18px!important;
-  font-weight:300!important;
-  line-height:1!important;
-  cursor:pointer!important;
-}
-.activity-header-add-btn:hover,
-.activity-header-add-btn:focus-visible{
-  background:transparent!important;
-  box-shadow:none!important;
-  opacity:.7!important;
-}
-.activity-new-form{
-  display:grid;
-  grid-template-columns:minmax(0,1fr);
-  gap:7px;
-  margin:0 0 14px;
-  padding:12px;
-  border:1px solid var(--line,#e7ded6);
-  border-radius:12px;
-  background:rgba(255,255,255,.55);
-}
-.activity-new-form[hidden]{display:none!important}
-.activity-new-form label{
-  margin:2px 0 0;
-  font-size:12px;
-  opacity:.75;
-}
-.activity-new-form input,
-.activity-new-form textarea{
-  box-sizing:border-box;
-  width:100%;
-  min-width:0;
-}
-.activity-new-form textarea{resize:vertical}
-.activity-new-form-actions{
-  display:flex;
-  align-items:center;
-  justify-content:flex-end;
-  gap:8px;
-  margin-top:4px;
-}
+/* Overview life balance: true segmented wheel */
+#page-overview .overview-wheel-visual{width:min(100%,520px);aspect-ratio:1;min-width:0;margin-inline:auto;display:flex;align-items:center;justify-content:center}
+#page-overview #overviewLifeWheel{display:block;width:100%;height:100%;max-width:560px;overflow:visible}
+#page-overview .overview-wheel-sector{cursor:pointer;transition:fill-opacity .15s,stroke .15s;outline:none}
+#page-overview .overview-wheel-sector:hover,#page-overview .overview-wheel-sector:focus{fill-opacity:.48;stroke:#9b6f68;stroke-width:4}
+#page-overview .overview-wheel-label{font-size:13px;font-weight:600;fill:#654944}
+#page-overview .overview-wheel-score{font-size:12px;font-weight:700;fill:#49332f;paint-order:stroke;stroke:#fffaf6;stroke-width:3px;stroke-linejoin:round}
+#page-overview .overview-wheel-content{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,1.4fr);gap:22px;align-items:center}
+@media(max-width:850px){#page-overview .overview-wheel-content{grid-template-columns:minmax(0,1fr)}#page-overview .overview-wheel-visual{width:min(100%,440px)}}
 
 
-/* FLORAL BACKGROUND THEME */
-html{
-  min-height:100%;
-  background:#f8f3ed;
+/* Life map cards: collapsed by default; only selected sector expands */
+.life-area-card.collapsed .life-area-goals,
+.life-area-card.collapsed .life-area-create,
+.life-area-card.collapsed>.life-area-inner{display:none!important}
+.life-area-card.collapsed .life-area-head{padding-block:11px}
+.life-area-card.collapsed .life-area-head::after{content:"＋";font-size:18px;color:#a77c74;margin-left:8px;flex:none}
+.life-area-card.expanded .life-area-head::after{content:"−";font-size:18px;color:#a77c74;margin-left:8px;flex:none}
+.life-area-card.expanded{box-shadow:0 4px 16px rgba(120,76,68,.08)}
+.life-area-card.expanded .life-area-head{background:rgba(248,235,230,.58)}
+#overviewLifeWheel [data-life-wheel-center]{cursor:pointer;outline:none}
+#overviewLifeWheel [data-life-wheel-center]:focus{stroke:#a77c74;stroke-width:3}
+
+
+/* MILANA · Floral framed panels and dropdown lists */
+.section-modal-dialog,
+.finance-operation-dialog,
+.turning-points-dialog,
+.focus-day-all-tasks-dialog,
+.header-quick-dialog,
+.header-profile-dialog{
+  border:8px solid transparent!important;
+  border-radius:26px!important;
+  background:
+    linear-gradient(rgba(255,252,249,.94),rgba(255,248,245,.94)) padding-box,
+    url('images/01_watercolor_wash.png') center/cover border-box!important;
+  box-shadow:0 24px 80px rgba(67,43,42,.24),inset 0 0 0 1px rgba(255,255,255,.82)!important;
 }
-body{
-  min-height:100vh;
-  background-color:#f8f3ed;
-  background-image:url("./bg-main.jpg");
-  background-position:center center;
-  background-size:cover;
-  background-repeat:no-repeat;
-  background-attachment:fixed;
+.section-modal-dialog::backdrop,
+.finance-operation-dialog::backdrop,
+.turning-points-dialog::backdrop,
+.focus-day-all-tasks-dialog::backdrop{
+  background:rgba(48,35,39,.42)!important;
+  backdrop-filter:blur(6px)!important;
 }
-.app{
+.section-modal-shell,
+.finance-operation-dialog,
+.turning-points-shell{
   position:relative;
   isolation:isolate;
-  background:transparent;
 }
-.card{
-  position:relative;
-  isolation:isolate;
-  background:rgba(255,255,255,.88)!important;
-}
-.card::before{
+.section-modal-shell::before,
+.finance-operation-dialog::before,
+.turning-points-shell::before{
   content:"";
-  border-radius:inherit;
   position:absolute;
-  inset:0;
   z-index:0;
   pointer-events:none;
-  opacity:.16;
-  background-image:url("./bg-floral.jpg");
-  background-repeat:no-repeat;
-  background-position:right bottom;
-  background-size:min(34%,220px) auto;
+  left:-4px;
+  bottom:-5px;
+  width:min(440px,58%);
+  height:min(330px,48%);
+  background:url('images/01_peony_large.png') left bottom/contain no-repeat;
+  opacity:.28;
 }
-.card>*{
+.section-modal-header,
+.section-modal-content,
+.finance-operation-dialog-close-row,
+.finance-operation-dialog-card,
+.turning-points-dialog .header-dialog-top,
+.turning-points-content{
   position:relative;
   z-index:1;
 }
-
-
-/* ACTION ICONS · use existing image assets consistently */
-.ui-action-icon,
-.action-image-icon{
-  width:22px!important;
-  height:22px!important;
-  max-width:22px!important;
-  max-height:22px!important;
-  object-fit:contain!important;
-  display:inline-block!important;
-  vertical-align:middle!important;
-  margin:0 6px 0 0!important;
-  border:0!important;
-  border-radius:0!important;
-  box-shadow:none!important;
-  pointer-events:auto!important;
-  transition:transform .2s ease!important;
+.section-modal-header{
+  background:rgba(255,251,248,.78)!important;
+  border-bottom:1px solid rgba(202,160,151,.42)!important;
 }
-button:hover .ui-action-icon,
-button:hover .action-image-icon,
-a:hover .ui-action-icon,
-a:hover .action-image-icon{
-  transform:scale(1.1)!important;
+.section-modal-content{
+  background:rgba(255,250,247,.48)!important;
 }
-.icon-button-label.sr-only{
+.finance-operation-dialog-card{
+  background:rgba(255,252,249,.58)!important;
+  background-image:
+    linear-gradient(rgba(255,252,249,.74),rgba(255,248,245,.78)),
+    url('images/04_peony_corner.png')!important;
+  background-repeat:no-repeat!important;
+  background-size:cover, min(420px,60%) auto!important;
+  background-position:center, left bottom!important;
+  border-radius:18px!important;
+}
+.finance-operation-dialog-close-row{
   position:absolute!important;
-  width:1px!important;
-  height:1px!important;
-  padding:0!important;
-  margin:-1px!important;
-  overflow:hidden!important;
-  clip:rect(0,0,0,0)!important;
-  white-space:nowrap!important;
-  border:0!important;
+  top:12px!important;
+  right:12px!important;
+  z-index:5!important;
 }
-button.is-icon-only-action{
-  position:relative!important;
-  display:inline-flex!important;
-  align-items:center!important;
-  justify-content:center!important;
-  min-width:28px!important;
-  min-height:28px!important;
-  padding:3px!important;
-  border:0!important;
-  background:transparent!important;
-  box-shadow:none!important;
+.finance-operation-dialog-card .card-title{padding-right:44px}
+.finance-operation-dialog-close,
+.section-modal-header .header-dialog-close,
+.section-modal-header .btn,
+.finance-dropdown-trigger{
+  border-color:rgba(197,151,143,.55)!important;
+  background:rgba(255,252,249,.88)!important;
+  box-shadow:0 2px 8px rgba(143,102,96,.08)!important;
 }
-button.is-icon-only-action .action-image-icon{
-  width:23px!important;
-  height:23px!important;
-  margin:0!important;
+.finance-operation-dialog-close:hover,
+.section-modal-header .header-dialog-close:hover,
+.section-modal-header .btn:hover,
+.finance-dropdown-trigger:hover{
+  background:#f6e5e1!important;
+  border-color:#c9958c!important;
 }
-button.is-icon-only-action:hover,
-button.is-icon-only-action:focus-visible{
-  background:transparent!important;
-  box-shadow:none!important;
+/* Compact dropdowns: matching blush surface, a small floral detail, legible options */
+.finance-dropdown-menu{
+  position:absolute;
+  isolation:isolate;
+  border:1px solid rgba(198,154,146,.58)!important;
+  border-radius:14px!important;
+  background:
+    linear-gradient(rgba(255,253,250,.96),rgba(255,248,245,.96)),
+    url('images/07_small_blossoms.png') right bottom/76px auto no-repeat!important;
+  box-shadow:0 12px 32px rgba(68,45,43,.18),inset 0 0 0 1px rgba(255,255,255,.8)!important;
+  padding:7px!important;
 }
-button.is-icon-only-action:hover .action-image-icon{
-  transform:scale(1.1)!important;
+#page-finance .finance-dropdown-option{
+  position:relative;
+  z-index:1;
+  border-radius:9px!important;
+  min-height:34px!important;
+  padding:8px 11px!important;
 }
-.nav .ico{
-  width:36px!important;
-  height:36px!important;
-  flex:0 0 36px!important;
+#page-finance .finance-dropdown-option:hover,
+#page-finance .finance-dropdown-option.active{
+  background:rgba(222,177,169,.25)!important;
+  color:#5b3e39!important;
 }
-.nav .ico img{
-  width:36px!important;
-  height:36px!important;
-  max-width:36px!important;
-  max-height:36px!important;
-  object-fit:contain!important;
-  border:0!important;
-  border-radius:0!important;
-  box-shadow:none!important;
-  pointer-events:auto!important;
-  transition:transform .2s ease!important;
+.section-modal-content .card,
+.finance-operation-dialog-card .card{
+  border-color:rgba(202,160,151,.42);
 }
-.nav button:hover .ico img{transform:scale(1.1)!important}
-input[type="checkbox"]{
-  accent-color:var(--pink,#d99aa8);
-  cursor:pointer;
-  width:20px;
-  height:20px;
-  min-width:20px;
-  min-height:20px;
-}
-input[type="checkbox"]:checked{
-  appearance:none;
-  -webkit-appearance:none;
-  width:20px;
-  height:20px;
-  min-width:20px;
-  min-height:20px;
-  border:0;
-  border-radius:0;
-  background:transparent url("./images/02_complete.png") center/contain no-repeat;
-  box-shadow:none;
-}
-
-
-/* CLEAN SECTION HEADERS · floral artwork belongs only to page/modal backgrounds */
-/* Keep page-level watercolor layers, but remove decorative clipart from cards and their headings. */
-.card,
-.card.panel,
-.focus-card,
-.module-tile,
-.phase,
-.sidebar{
-  background-image:none!important;
-}
-.card::before,
-.card::after,
-.card-title::before,
-.card-title::after,
-.card-title h1::before,
-.card-title h1::after,
-.card-title h2::before,
-.card-title h2::after,
-.card-title h3::before,
-.card-title h3::after,
-.focus-card::before,
-.focus-card::after,
-.module-tile::before,
-.module-tile::after,
-.phase::before,
-.phase::after,
-.sidebar::before,
-.sidebar::after,
-.topbar::before,
-.topbar::after{
-  content:none!important;
-  display:none!important;
-  background-image:none!important;
-}
-/* Functional heading controls stay visible; decorative heading images/pseudo ornaments do not. */
-.card-title,
-.card-title h1,
-.card-title h2,
-.card-title h3{
-  background-image:none!important;
-}
-.card-title .ui-action-icon,
-.card-title .action-image-icon,
-.card-title button,
-.card-title .btn{
-  position:relative!important;
-  z-index:2!important;
-}
-
-
-/* HEADER CLEANUP · headings contain only text and one functional action control */
-.card,
-.card.panel,
-.focus-card,
-.module-tile,
-.phase,
-.sidebar{
-  background-image:none!important;
-}
-.card::before,
-.card::after,
-.card-title::before,
-.card-title::after,
-.card-title h1::before,
-.card-title h1::after,
-.card-title h2::before,
-.card-title h2::after,
-.card-title h3::before,
-.card-title h3::after,
-.card-title .eyebrow::before,
-.card-title .eyebrow::after,
-.focus-card::before,
-.focus-card::after,
-.module-tile::before,
-.module-tile::after,
-.phase::before,
-.phase::after,
-.sidebar::before,
-.sidebar::after{
-  content:none!important;
-  display:none!important;
-  background:none!important;
-  background-image:none!important;
-}
-.card-title,
-.card-title>div,
-.card-title h1,
-.card-title h2,
-.card-title h3,
-.card-title .eyebrow{
-  background:none!important;
-  background-image:none!important;
-}
-.card-title img:not(.ui-action-icon):not(.action-image-icon),
-.card-title .decorative,
-.card-title .decoration,
-.card-title [class*="flower"],
-.card-title [class*="floral"],
-.card-title [class*="botanical"],
-.card-title [class*="peony"],
-.card-title [class*="blossom"]{
-  display:none!important;
-  visibility:hidden!important;
-}
-.card-title{
-  display:flex!important;
-  align-items:center!important;
-  justify-content:space-between!important;
-  gap:8px!important;
-  position:relative!important;
-  min-width:0!important;
-}
-.card-title>div:first-child,
-.card-title h1,
-.card-title h2,
-.card-title h3{
-  min-width:0!important;
-  margin:0!important;
-}
-.card-title button,
-.card-title .btn,
-.card-title .ui-action-icon,
-.card-title .action-image-icon{
-  flex:0 0 auto!important;
-  z-index:2!important;
-}
-/* Page and modal background decorations remain enabled; never decorate the inside of a card. */
-
-
-/* TOP NAV RESTORE · keep the full header in the page flow and cards below it */
-.topbar{
-  position:sticky!important;
-  top:0!important;
-  inset-block-start:0!important;
-  margin-top:0!important;
-  transform:none!important;
-  translate:none!important;
-  overflow:visible!important;
-  height:auto!important;
-  min-height:76px!important;
-  box-sizing:border-box!important;
-  z-index:50!important;
-}
-/* Header content may wrap; never crop date, weather, or action buttons. */
-.topbar .header-day-context,
-.topbar .top-actions{
-  overflow:visible!important;
-  min-height:0!important;
-}
-main>.content{
-  margin-top:0!important;
-  padding-top:24px!important;
-  position:relative!important;
-  clear:both!important;
-}
-main>.content>.page{
-  margin-top:0!important;
-  scroll-margin-top:calc(var(--topbar-height,76px) + 16px)!important;
-}
-@media(max-width:720px){
-  .topbar{
-    top:0!important;
-    min-height:0!important;
-    padding-top:12px!important;
-    padding-bottom:12px!important;
+@media(max-width:700px){
+  .section-modal-dialog,
+  .finance-operation-dialog,
+  .turning-points-dialog,
+  .focus-day-all-tasks-dialog{
+    border-width:5px!important;
+    border-radius:19px!important;
   }
-  main>.content{
-    padding-top:18px!important;
+  .section-modal-shell::before,
+  .finance-operation-dialog::before,
+  .turning-points-shell::before{
+    width:68%;
+    height:26%;
+    opacity:.22;
   }
-}
-
-/* Dashboard cards are real grid items; inner compact cards fill their wrappers.
-   Do not use display:contents here: it breaks grid placement and lets cards overlap. */
-#page-overview>.operational-foci-card,
-#page-overview>.dashboard-shopping-summary,
-#page-overview>.overview-week-card{
-  display:flex!important;
-  flex-direction:column!important;
-  box-sizing:border-box!important;
-  width:100%!important;
-  min-width:0!important;
-  max-width:none!important;
-  position:relative!important;
-  align-self:stretch!important;
-}
-#page-overview>.operational-foci-card>.current-tasks-card,
-#page-overview>.dashboard-shopping-summary>.dashboard-shopping-summary-inner,
-#page-overview>.overview-week-card>.global-goals-card-inner{
-  box-sizing:border-box!important;
-  width:100%!important;
-  min-width:0!important;
-  max-width:none!important;
-  flex:1 1 auto!important;
-  position:relative!important;
-}
-#page-overview>.dashboard-shopping-summary{
-  height:400px!important;
-  min-height:300px!important;
-  max-height:400px!important;
-  overflow:hidden!important;
-}
-#page-overview>.dashboard-shopping-summary>.dashboard-shopping-summary-inner{
-  display:flex!important;
-  flex-direction:column!important;
-  overflow:hidden!important;
-}
-#page-overview>.dashboard-shopping-summary .compact-card-body{
-  min-height:0!important;
-  display:flex!important;
-  flex:1 1 auto!important;
-  flex-direction:column!important;
-}
-#page-overview>.dashboard-shopping-summary .shopping-list-items{
-  min-height:0!important;
-  flex:1 1 auto!important;
-  overflow-y:auto!important;
-}
-@media(max-width:720px){
-  #page-overview>.dashboard-shopping-summary{
-    height:320px!important;
-    min-height:320px!important;
-    max-height:320px!important;
+  .finance-operation-dialog-card{
+    background-size:cover, min(300px,72%) auto!important;
   }
 }
 
 
-/* FINAL DASHBOARD GRID FIX — the overview cards live inside this wrapper. */
-#page-overview.page.active>.dashboard-compact-grid{
+/* Clicked wheel sector opens its own focused modal */
+.life-area-popup{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:clamp(10px,3vw,34px);box-sizing:border-box}
+.life-area-popup-backdrop{position:absolute;inset:0;background:rgba(48,31,29,.46);backdrop-filter:blur(5px)}
+.life-area-popup-dialog{position:relative;z-index:1;width:min(760px,100%);max-height:min(88dvh,900px);overflow:auto;background:rgba(255,250,247,.97);border:1px solid #d9b8b0;border-radius:22px;box-shadow:0 22px 70px rgba(48,31,29,.25);padding:clamp(14px,2.4vw,26px);background-image:linear-gradient(rgba(255,250,247,.88),rgba(255,250,247,.94)),url('flower-peony-soft.png');background-size:cover;background-position:center}
+.life-area-popup-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 12px;margin:0 0 12px;border-bottom:1px solid #ead5cf;color:#a08070;font:500 11px Inter,sans-serif;letter-spacing:1.5px}
+.life-area-popup-close{width:36px;height:36px;flex:0 0 36px;border:1px solid #e1c4bc;border-radius:50%;background:#fff8f5;color:#8f625d;font-size:26px;line-height:1;cursor:pointer}
+.life-area-popup-content .life-area-card{margin:0;border-color:rgba(213,174,164,.75);box-shadow:none;background:rgba(255,255,255,.82)}
+.life-area-popup-content .life-area-card.collapsed{display:none}
+.life-area-popup-content .life-area-head{cursor:default}
+body:has(.life-area-popup){overflow:hidden}
+@media(max-width:600px){.life-area-popup{padding:8px;align-items:center}.life-area-popup-dialog{max-height:92dvh;border-radius:17px;padding:12px}.life-area-popup-content .life-area-head{padding:10px}.life-area-popup-header{padding-bottom:8px;margin-bottom:8px}}
+
+
+/* CITY CLOCKS · two compact rows: Vladivostok above Moscow */
+.header-clock-pair{
   display:grid!important;
-  width:100%!important;
-  max-width:none!important;
-  min-width:0!important;
-  box-sizing:border-box!important;
-  grid-template-columns:repeat(3,minmax(0,1fr))!important;
-  grid-auto-flow:row!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:repeat(2,minmax(0,1fr))!important;
   align-items:stretch!important;
-  align-content:start!important;
-  gap:14px!important;
-  margin:0!important;
+  justify-content:stretch!important;
+  width:74px!important;
+  min-width:74px!important;
+  height:34px!important;
+  flex:0 0 74px!important;
+  gap:2px!important;
+  margin:0 2px!important;
   padding:0!important;
 }
-#page-overview>.dashboard-compact-grid>*{
-  position:relative!important;
-  inset:auto!important;
-  float:none!important;
-  transform:none!important;
-  width:100%!important;
-  max-width:none!important;
-  min-width:0!important;
-  min-height:0!important;
-  box-sizing:border-box!important;
-  margin:0!important;
-  grid-column:auto!important;
-  grid-row:auto!important;
-  align-self:stretch!important;
-  justify-self:stretch!important;
-}
-#page-overview>.dashboard-compact-grid>#smartFocusBlock{
-  grid-column:1!important;
-  grid-row:1!important;
-  min-height:360px!important;
-}
-#page-overview>.dashboard-compact-grid>.dashboard-finance-summary{
-  grid-column:2!important;
-  grid-row:1!important;
-  min-height:160px!important;
-}
-#page-overview>.dashboard-compact-grid>.dashboard-shopping-summary{
-  grid-column:3!important;
-  grid-row:1!important;
-  min-height:300px!important;
-  height:360px!important;
-  max-height:360px!important;
-  overflow:hidden!important;
-}
-#page-overview>.dashboard-compact-grid>.operational-foci-card{
-  grid-column:1!important;
-  grid-row:2!important;
-  min-height:220px!important;
-}
-#page-overview>.dashboard-compact-grid>.dashboard-today-events{
-  grid-column:2!important;
-  grid-row:2!important;
-  min-height:220px!important;
-}
-#page-overview>.dashboard-compact-grid>.overview-week-card{
-  grid-column:3!important;
-  grid-row:2!important;
-  display:flex!important;
-  flex-direction:column!important;
-  gap:12px!important;
-  min-height:220px!important;
-}
-#page-overview>.dashboard-compact-grid>.overview-week-card>.global-goals-card-inner,
-#page-overview>.dashboard-compact-grid>.overview-week-card>.dashboard-activities-summary{
+.header-clock-btn{
+  display:grid!important;
+  grid-template-columns:26px minmax(0,1fr)!important;
+  align-items:center!important;
+  justify-content:stretch!important;
   width:100%!important;
   min-width:0!important;
+  height:16px!important;
+  min-height:16px!important;
   box-sizing:border-box!important;
+  padding:0 4px!important;
+  gap:3px!important;
+  white-space:nowrap!important;
 }
-#page-overview>.dashboard-compact-grid>.overview-week-card>.dashboard-activities-summary{
-  margin-top:0!important;
+.header-clock-btn>span{display:block!important;text-align:left!important}
+.header-clock-btn time{display:block!important;text-align:right!important;min-width:0!important}
+@media(max-width:760px){
+ .header-clock-pair{width:74px!important;min-width:74px!important;height:32px!important;flex-basis:74px!important;grid-template-rows:repeat(2,15px)!important}
+ .header-clock-btn{height:15px!important;min-height:15px!important}
 }
-#page-overview>.dashboard-compact-grid>.dashboard-finance-summary,
-#page-overview>.dashboard-compact-grid>.dashboard-today-events,
-#page-overview>.dashboard-compact-grid>.operational-foci-card,
-#page-overview>.dashboard-compact-grid>.overview-week-card{
-  align-self:start!important;
+
+
+/* MY ACTIVITY · add a custom task card */
+.activity-add-task-tile{align-items:center!important;justify-content:center!important;text-align:center!important;border:1px dashed #c9a69d!important;background:rgba(255,249,246,.72)!important;gap:8px!important}
+.activity-add-task-tile:hover{border-style:solid!important;background:#fff!important}
+.activity-add-task-tile .activity-add-task-plus{display:grid;place-items:center;width:34px;height:34px;border:1px solid #d8b7ae;border-radius:50%;background:#fffaf7;color:#9b756d;font:400 25px/1 Inter,sans-serif}
+.activity-add-task-tile .activity-tile-title{font-weight:500;color:#76564f}
+
+
+/* CITY CLOCKS · always two separate horizontal rows, matching the reference */
+html body .topbar .header-day-context .header-clock-pair,
+html body .topbar .smart-top-bar .header-clock-pair{
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;
+ flex-wrap:nowrap!important;gap:2px!important;width:78px!important;min-width:78px!important;height:32px!important;
+ flex:0 0 78px!important;padding:0!important;margin:0 2px!important;grid-column:auto!important;grid-row:auto!important;
 }
-#page-overview>.dashboard-compact-grid .compact-card{
-  width:100%!important;
-  min-width:0!important;
-  max-width:none!important;
-  box-sizing:border-box!important;
+html body .topbar .header-day-context .header-clock-pair .header-clock-btn,
+html body .topbar .smart-top-bar .header-clock-pair .header-clock-btn{
+ display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;
+ width:78px!important;min-width:78px!important;max-width:78px!important;height:15px!important;min-height:15px!important;
+ flex:0 0 15px!important;box-sizing:border-box!important;padding:0 5px!important;gap:4px!important;
+ border-radius:5px!important;white-space:nowrap!important;font-size:10px!important;line-height:13px!important;
 }
-#page-overview>.dashboard-compact-grid>.dashboard-shopping-summary .compact-card-body{
-  display:flex!important;
-  flex:1 1 auto!important;
-  flex-direction:column!important;
-  min-height:0!important;
+html body .topbar .header-day-context .header-clock-pair .header-clock-btn>span,
+html body .topbar .smart-top-bar .header-clock-pair .header-clock-btn>span{display:inline!important;flex:0 0 auto!important;text-align:left!important}
+html body .topbar .header-day-context .header-clock-pair .header-clock-btn time,
+html body .topbar .smart-top-bar .header-clock-pair .header-clock-btn time{display:inline!important;flex:0 0 auto!important;text-align:right!important}
+
+
+/* MILANA · LIFE SPACE: soft translucent dashboard cards and floral modal surfaces */
+html body #page-overview.page.active.page.active.page.active>.card,
+html body #page-overview.page.active.page.active.page.active>.dashboard-summary-grid>.card{
+ background:rgba(255,252,249,.78)!important;
+ border:1px solid rgba(255,255,255,.82)!important;
+ box-shadow:0 7px 26px rgba(111,76,68,.10),inset 0 0 0 1px rgba(226,193,184,.22)!important;
+ backdrop-filter:blur(7px) saturate(1.08)!important;
+ -webkit-backdrop-filter:blur(7px) saturate(1.08)!important;
 }
-#page-overview>.dashboard-compact-grid>.dashboard-shopping-summary .shopping-list-items{
-  flex:1 1 auto!important;
-  min-height:0!important;
-  overflow-y:auto!important;
+html body #page-overview.page.active.page.active.page.active>.overview-wheel-card{
+ background:rgba(255,252,249,.78)!important;
+ border:1px solid rgba(255,255,255,.82)!important;
+ box-shadow:0 7px 26px rgba(111,76,68,.10),inset 0 0 0 1px rgba(226,193,184,.22)!important;
+ backdrop-filter:blur(7px) saturate(1.08)!important;
+ -webkit-backdrop-filter:blur(7px) saturate(1.08)!important;
 }
-@media(max-width:1050px){
-  #page-overview.page.active>.dashboard-compact-grid{
-    grid-template-columns:repeat(2,minmax(0,1fr))!important;
-  }
-  #page-overview>.dashboard-compact-grid>#smartFocusBlock{grid-column:1!important;grid-row:1!important}
-  #page-overview>.dashboard-compact-grid>.dashboard-finance-summary{grid-column:2!important;grid-row:1!important}
-  #page-overview>.dashboard-compact-grid>.dashboard-shopping-summary{grid-column:1!important;grid-row:2!important}
-  #page-overview>.dashboard-compact-grid>.operational-foci-card{grid-column:2!important;grid-row:2!important}
-  #page-overview>.dashboard-compact-grid>.dashboard-today-events{grid-column:1!important;grid-row:3!important}
-  #page-overview>.dashboard-compact-grid>.overview-week-card{grid-column:2!important;grid-row:3!important}
+/* Keep dashboard rows and controls readable over the watercolor background */
+html body #page-overview.page.active.page.active.page.active .focus-day-task-row,
+html body #page-overview.page.active.page.active.page.active .shopping-list-item,
+html body #page-overview.page.active.page.active.page.active .global-goal-row,
+html body #page-overview.page.active.page.active.page.active .current-task-row,
+html body #page-overview.page.active.page.active.page.active .dashboard-today-event,
+html body #page-overview.page.active.page.active.page.active .dashboard-activity-item{
+ background:rgba(255,255,255,.60)!important;
+ border-color:rgba(218,190,181,.52)!important;
 }
-@media(max-width:720px){
-  #page-overview.page.active>.dashboard-compact-grid{
-    grid-template-columns:minmax(0,1fr)!important;
-    gap:10px!important;
-  }
-  #page-overview>.dashboard-compact-grid>*{
-    grid-column:1!important;
-    grid-row:auto!important;
-    height:auto!important;
-    min-height:0!important;
-    max-height:none!important;
-  }
-  #page-overview>.dashboard-compact-grid>#smartFocusBlock{min-height:0!important}
-  #page-overview>.dashboard-compact-grid>.dashboard-shopping-summary{
-    height:320px!important;
-    min-height:320px!important;
-    max-height:320px!important;
-  }
-  #page-overview>.dashboard-compact-grid>.overview-week-card{display:flex!important}
+/* Consistent watercolor flower background for popup windows */
+html body .section-modal-dialog,
+html body .finance-operation-dialog,
+html body .turning-points-dialog,
+html body .focus-day-all-tasks-dialog,
+html body .header-quick-dialog,
+html body .header-profile-dialog,
+html body .modal,
+html body .life-area-popup-dialog{
+ background-color:rgba(255,250,247,.92)!important;
+ background-image:
+  linear-gradient(rgba(255,252,249,.72),rgba(255,248,245,.82)),
+  url('images/01_watercolor_wash.png'),
+  url('images/04_peony_corner.png')!important;
+ background-repeat:no-repeat,no-repeat,no-repeat!important;
+ background-size:cover,cover,min(460px,58%) auto!important;
+ background-position:center,center,left bottom!important;
+ border-color:rgba(218,177,167,.88)!important;
+ box-shadow:0 22px 72px rgba(67,43,42,.24),inset 0 0 0 1px rgba(255,255,255,.72)!important;
 }
+html body .section-modal-header,
+html body .section-modal-content,
+html body .finance-operation-dialog-card,
+html body .turning-points-content,
+html body .life-area-popup-content .life-area-card{
+ background-color:rgba(255,252,249,.62)!important;
+}
+html body .section-modal-content .card,
+html body .finance-operation-dialog-card .card{
+ background:rgba(255,255,255,.72)!important;
+ backdrop-filter:blur(3px)!important;
+}
+html body .modal-backdrop,
+html body .section-modal-dialog::backdrop,
+html body .finance-operation-dialog::backdrop,
+html body .turning-points-dialog::backdrop,
+html body .focus-day-all-tasks-dialog::backdrop{
+ background:rgba(57,38,43,.38)!important;
+ backdrop-filter:blur(7px)!important;
+}
+html body .life-area-popup-dialog{
+ background-image:
+  linear-gradient(rgba(255,252,249,.68),rgba(255,248,245,.78)),
+  url('images/01_watercolor_wash.png'),
+  url('images/01_peony_large.png')!important;
+ background-size:cover,cover,min(440px,56%) auto!important;
+ background-position:center,center,left bottom!important;
+}
+@media(max-width:700px){
+ html body #page-overview.page.active.page.active.page.active>.card,
+ html body #page-overview.page.active.page.active.page.active>.dashboard-summary-grid>.card,
+ html body #page-overview.page.active.page.active.page.active>.overview-wheel-card{
+  background:rgba(255,252,249,.84)!important;
+  backdrop-filter:blur(5px)!important;-webkit-backdrop-filter:blur(5px)!important;
+ }
+ html body .section-modal-dialog,
+ html body .finance-operation-dialog,
+ html body .turning-points-dialog,
+ html body .focus-day-all-tasks-dialog,
+ html body .header-quick-dialog,
+ html body .header-profile-dialog,
+ html body .modal,
+ html body .life-area-popup-dialog{
+  background-size:cover,cover,min(300px,72%) auto!important;
+  background-position:center,center,left bottom!important;
+ }
+}
+
+
+/* FLORAL GLASS SURFACES · softer translucent dashboard cards and decorated popups */
+html body .content .card{
+ background:rgba(255,252,249,.80)!important;
+ border-color:rgba(234,216,209,.88)!important;
+ box-shadow:0 8px 26px rgba(155,108,99,.065)!important;
+ backdrop-filter:blur(2px);
+}
+html body .content .card .card,
+html body .content .card .finance-kpi,
+html body .content .card .shopping-item,
+html body .content .card .task-row{
+ background-color:rgba(255,255,255,.66)!important;
+}
+/* Floral backdrop with a light translucent veil so text remains readable */
+html body .life-area-popup-dialog{
+ background-color:rgba(255,250,247,.76)!important;
+ background-image:linear-gradient(rgba(255,250,247,.70),rgba(255,250,247,.78)),url('images/01_peony_large.png')!important;
+ background-size:cover, min(520px,76%) auto!important;
+ background-position:center,left bottom!important;
+ background-repeat:no-repeat!important;
+ border-color:rgba(217,184,176,.9)!important;
+}
+html body .life-area-popup-content .life-area-card{background:rgba(255,255,255,.76)!important;backdrop-filter:blur(2px)}
+html body .header-quick-dialog,
+html body .header-profile-dialog,
+html body .activity-dialog-shell{
+ background-color:rgba(255,250,247,.82)!important;
+ background-image:linear-gradient(rgba(255,250,247,.80),rgba(255,250,247,.84)),url('images/01_peony_large.png')!important;
+ background-size:cover,min(520px,72%) auto!important;
+ background-position:center,left bottom!important;
+ background-repeat:no-repeat!important;
+ border-color:rgba(217,184,176,.88)!important;
+ backdrop-filter:blur(4px);
+}
+html body .header-quick-dialog .header-dialog-top,
+html body .header-profile-dialog .header-dialog-top,
+html body .activity-dialog-shell>.header-dialog-top{background:rgba(255,251,248,.58)!important;border-radius:12px;padding:10px}
+html body .section-modal-content,
+html body .turning-points-content{background:rgba(255,250,247,.62)!important;backdrop-filter:blur(2px)}
+html body .finance-operation-dialog-card{background-color:rgba(255,252,249,.70)!important}
+
+
+/* OPORA RELATIONSHIPS · reference watercolor palette (rose, sage, warm cream) */
+html body .topbar .top-actions #relationshipSupportLink{
+  color:#604943!important;
+  background:linear-gradient(115deg,rgba(225,166,174,.96) 0%,rgba(242,211,204,.97) 48%,rgba(185,190,164,.96) 100%)!important;
+  border:1px solid rgba(174,132,126,.72)!important;
+  border-radius:999px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.72),0 3px 9px rgba(111,76,68,.13)!important;
+  font-weight:600!important;
+  text-decoration:none!important;
+  text-shadow:0 1px 0 rgba(255,255,255,.42)!important;
+  transition:filter .18s ease,transform .18s ease,box-shadow .18s ease!important;
+}
+html body .topbar .top-actions #relationshipSupportLink:hover{
+  filter:saturate(1.05) brightness(1.02)!important;
+  transform:translateY(-1px)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 5px 13px rgba(111,76,68,.17)!important;
+}
+html body .topbar .top-actions #relationshipSupportLink:focus-visible{
+  outline:2px solid #a7ad91!important;outline-offset:3px!important;
+}
+
+
+/* HEADER WEATHER · detailed modal and 7-day forecast */
+.header-weather-dialog{width:min(1120px,calc(100vw - 28px))!important;max-width:none!important;max-height:min(90dvh,940px)!important;overflow-y:auto!important;padding:clamp(16px,2.4vw,28px)!important;border:7px solid transparent!important;border-radius:24px!important;background:linear-gradient(rgba(255,251,248,.96),rgba(255,248,245,.97)) padding-box,url('images/01_watercolor_wash.png') center/cover border-box!important;box-shadow:0 24px 80px rgba(67,43,42,.27),inset 0 0 0 1px rgba(255,255,255,.8)!important}
+.header-weather-dialog::backdrop{background:rgba(48,35,39,.48)!important;backdrop-filter:blur(6px)!important}
+.header-weather-current{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.5fr);gap:14px;padding:16px;border:1px solid rgba(202,160,151,.42);border-radius:16px;background:rgba(255,255,255,.72);margin:14px 0 20px}
+.header-weather-current-main{display:flex;align-items:center;gap:14px;min-width:0}
+.header-weather-current-main>span{font-size:48px;line-height:1}
+.header-weather-current-main b{display:block;font:600 32px/1.1 Inter,sans-serif;color:#4a2c2a}
+.header-weather-current-main small{display:block;margin-top:6px;color:#806d68}
+.header-weather-current-details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.header-weather-current-details>div{display:flex;flex-direction:column;justify-content:center;gap:5px;padding:10px;border-radius:11px;background:rgba(245,232,227,.66);min-width:0}
+.header-weather-current-details small{font-size:11px;color:#8b7771}
+.header-weather-current-details b{font-size:15px;color:#4a2c2a}
+.header-weather-week-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 10px}
+.header-weather-week-heading h3{margin:0;color:#4a2c2a;font:600 22px 'Cormorant Garamond',serif}
+.header-weather-week-heading span{font-size:11px;color:#927f78}
+.header-weather-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.header-weather-day{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;padding:12px 7px;border:1px solid rgba(202,160,151,.38);border-radius:13px;background:rgba(255,255,255,.68);text-align:center}
+.header-weather-day>b{font-size:12px;color:#6b4d47;text-transform:capitalize}
+.header-weather-day>time{font-size:11px;color:#9b827a}
+.header-weather-day-icon{font-size:27px;line-height:1.2;min-height:32px}
+.header-weather-day-temps{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
+.header-weather-day-temps strong{font-size:16px;color:#4a2c2a}
+.header-weather-day-temps span{font-size:13px;color:#9b8a84}
+.header-weather-day>small{font-size:10px;line-height:1.3;color:#8c7770}
+.header-weather-day-extra{white-space:nowrap}
+.header-weather-gismeteo{margin-top:18px;border:1px solid rgba(202,160,151,.4);border-radius:14px;background:rgba(255,255,255,.48);padding:11px 14px}
+.header-weather-gismeteo>summary{cursor:pointer;color:#76564f;font-weight:600}
+.header-weather-dialog .header-dialog-actions{margin-top:14px}
+@media(max-width:900px){.header-weather-week{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){
+ .header-weather-dialog{border-width:5px!important;border-radius:18px!important;padding:12px!important;max-height:94dvh!important}
+ .header-weather-current{grid-template-columns:minmax(0,1fr);padding:12px;gap:10px}
+ .header-weather-current-main>span{font-size:38px}
+ .header-weather-current-main b{font-size:27px}
+ .header-weather-current-details>div{padding:8px}
+ .header-weather-current-details b{font-size:13px}
+ .header-weather-week{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .header-weather-day{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto auto;gap:4px 8px;text-align:left;padding:10px}
+ .header-weather-day>b,.header-weather-day>time{grid-column:1;justify-self:start}
+ .header-weather-day-icon{grid-column:2;grid-row:1/3;align-self:center}
+ .header-weather-day-temps{grid-column:1;grid-row:3}
+ .header-weather-day>small{grid-column:2;grid-row:3;justify-self:end;text-align:right}
+ .header-weather-day-extra{display:none}
+}
+
+
+/* About me: clear map for quick-capture destinations */
+.about-quick-notes-toggle{align-self:flex-start;white-space:nowrap}
+.about-quick-notes-guide{margin:0 0 20px;padding:18px;background:linear-gradient(135deg,rgba(255,250,246,.96),rgba(247,232,229,.88)),url('images/01_watercolor_wash.png') center/cover}
+.about-quick-notes-guide[hidden]{display:none!important}
+.about-quick-notes-guide .card-title{margin-bottom:8px}
+.about-quick-notes-routes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.about-quick-notes-routes>div{display:grid;gap:6px;align-content:start;padding:12px;border:1px solid rgba(185,126,126,.25);border-radius:11px;background:rgba(255,255,255,.72)}
+.about-quick-notes-routes>div>b{color:#4a2c2a}
+.about-quick-notes-routes>div>span{font-size:12px;color:var(--muted,#887a75);line-height:1.45}
+.about-quick-notes-routes .btn{justify-self:start;margin-top:3px}
+.header-note-destination-hint{display:block;margin:6px 2px 12px;color:#8d746b;font-size:12px;line-height:1.45}
+@media(max-width:620px){.about-quick-notes-routes{grid-template-columns:1fr}.about-quick-notes-toggle{white-space:normal}}
+
+
+/* Обзор: колесо жизни и глобальные цели рядом */
+#page-overview .overview-goals-wheel-grid{
+ display:grid!important;
+ grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr)!important;
+ gap:18px!important;
+ align-items:stretch!important;
+ margin-top:18px!important;
+}
+#page-overview .overview-goals-wheel-grid>.overview-wheel-card,
+#page-overview .overview-goals-wheel-grid>.global-goals-card{
+ grid-column:auto!important;
+ grid-row:auto!important;
+ order:initial!important;
+ width:100%!important;
+ min-width:0!important;
+ margin:0!important;
+}
+#page-overview .overview-goals-wheel-grid>.global-goals-card{
+ min-height:100%!important;
+ display:flex!important;
+ flex-direction:column!important;
+}
+#page-overview .overview-goals-wheel-grid .global-goals-list{
+ flex:1 1 auto!important;
+ min-height:120px!important;
+}
+@media(max-width:900px){
+ #page-overview .overview-goals-wheel-grid{grid-template-columns:minmax(0,1fr)!important}
+}
+
+/* Ideas & Projects: activity status indicators */
+.activity-status-badge{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;border-radius:999px;padding:3px 8px;font-size:10px;font-weight:600;line-height:1.35;border:1px solid rgba(100,80,70,.16);background:#f4eee9;color:#75665f}
+.activity-status-badge.is-active{background:#e8f2e7;color:#466b45;border-color:#cddfc9}
+.activity-status-badge.is-inactive{background:#f3eee9;color:#81736b;border-color:#e1d7cf}
+.activity-status-badge.is-completed{background:#e8edf5;color:#526781;border-color:#d2dce9}
+.dashboard-activity-item .activity-status-badge{font-size:9px;padding:2px 6px}
+.activity-tile .activity-status-badge{justify-self:start;margin-top:3px}
+.activity-status-control{display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--muted,#8d817a);font-size:12px}
+.activity-status-control select{max-width:145px;border:1px solid var(--border,#e6dcd5);border-radius:9px;background:rgba(255,255,255,.82);padding:6px 9px;color:var(--text,#2c2c2c);font:inherit}
+.activity-detail-title-wrap{min-width:0}
+.dashboard-activities-summary .dashboard-activity-item{grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px}
+@media(max-width:620px){.activity-status-control{flex-wrap:wrap}.dashboard-activities-summary .dashboard-activity-item{grid-template-columns:auto minmax(0,1fr) auto}}
