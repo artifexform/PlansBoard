@@ -4437,7 +4437,7 @@ document.getElementById('headerQuickNoteForm')?.addEventListener('submit',event=
    savedLabel='Бизнес-идея';savedTarget='Идеи и заметки';
   }else if(destination==='joy'){
    state.wishes=Array.isArray(state.wishes)?state.wishes:[];
-   state.wishes.push({id,text:textValue,date,createdAt:now,source:'quick-capture'});
+   state.wishes.push(textValue);
    savedLabel='Что радует';savedTarget='Желания';
   }else if(destination==='task'){
    state.quickTasks=Array.isArray(state.quickTasks)?state.quickTasks:[];
@@ -4455,7 +4455,7 @@ document.getElementById('headerQuickNoteForm')?.addEventListener('submit',event=
   let persisted=false;
   try{
    const stored=JSON.parse(localStorage.getItem(KEY)||'null');
-   persisted=!!stored&&JSON.stringify(stored).includes('"id":"'+id+'"');
+   persisted=!!stored&&(destination==='joy'?(Array.isArray(stored.wishes)&&stored.wishes.includes(textValue)):JSON.stringify(stored).includes('"id":"'+id+'"'));
   }catch(verifyError){}
   if(!saved||!persisted){
    try{persistQuickCapture();persisted=true}catch(storageError){console.error('Quick capture persistence failed',storageError)}
