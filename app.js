@@ -7,23 +7,27 @@ document.addEventListener('click',function(event){
  const button=event.target.closest('#aboutTabs button[data-about]');
  if(button){
   event.preventDefault();
-  const id=button.dataset.about;
-  const panel=document.getElementById('about-'+id);
+  event.stopImmediatePropagation();
+  const id=button.dataset.about,panel=document.getElementById('about-'+id);
   if(!panel)return;
+  const isOpen=button.getAttribute('aria-expanded')==='true';
   document.querySelectorAll('#aboutTabs button[data-about]').forEach(item=>{
-   const active=item===button;
-   item.classList.toggle('active',active);
-   item.setAttribute('aria-selected',String(active));
+   item.classList.remove('active');item.setAttribute('aria-selected','false');item.setAttribute('aria-expanded','false');
   });
   document.querySelectorAll('#page-about .about-panel').forEach(item=>{
-   const active=item===panel;
-   item.classList.toggle('active',active);
-   item.hidden=!active;
+   item.classList.remove('active');item.hidden=true;item.style.display='none';
   });
+  if(isOpen){
+   try{localStorage.setItem('milana_life_space_view_v1',JSON.stringify({...JSON.parse(localStorage.getItem('milana_life_space_view_v1')||'{}'),aboutTab:''}))}catch(error){}
+   return;
+  }
+  button.classList.add('active');button.setAttribute('aria-selected','true');button.setAttribute('aria-expanded','true');
+  panel.classList.add('active');panel.hidden=false;panel.style.display='block';
   try{localStorage.setItem('milana_life_space_view_v1',JSON.stringify({...JSON.parse(localStorage.getItem('milana_life_space_view_v1')||'{}'),aboutTab:id}))}catch(error){}
   if(id==='genealogy'&&typeof renderGenealogy==='function'){
    try{renderGenealogy()}catch(error){console.error('Genealogy render error:',error)}
   }
+  requestAnimationFrame(()=>panel.scrollIntoView({behavior:'smooth',block:'start'}));
   return;
  }
  const genealogyButton=event.target.closest('#genealogyTabs button[data-genealogy-tab]');
