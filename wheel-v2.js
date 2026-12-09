@@ -28,9 +28,13 @@
   function persist() { try { if (typeof save === 'function') save(); } catch (e) { } }
 
   function findCard() {
+    // Target the dedicated overview wheel card first. A broad descendant-title
+    // search can attach the new wheel to a nested/legacy card and leave two wheels visible.
+    var dedicated = document.querySelector('#page-overview .overview-wheel-card');
+    if (dedicated) return dedicated;
     var cards = document.querySelectorAll('#page-overview .card');
     for (var i = 0; i < cards.length; i++) {
-      var h = cards[i].querySelector('.card-title h3, h3, h2');
+      var h = cards[i].querySelector(':scope > .card-title h3, :scope > h3, :scope > h2');
       if (h && /колесо жизни/i.test(h.textContent)) return cards[i];
     }
     return null;
