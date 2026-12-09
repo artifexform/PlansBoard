@@ -734,3 +734,63 @@ html body #page-overview.page.active.page.active.page.active .overview-wheel-sli
   box-sizing:border-box!important;
  }
 }
+
+
+/* v38 — final responsive rule: compact/mobile and tablet widths use one column.
+   The previous 700px cutoff left 701–1100px devices in a conflicting two-column grid. */
+@media screen and (max-width:1100px){
+ html body #page-overview.page.active.page.active.page.active{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-auto-flow:row!important;
+  align-items:stretch!important;
+  justify-items:stretch!important;
+  gap:12px!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+ }
+ html body #page-overview.page.active.page.active.page.active > #smartFocusBlock,
+ html body #page-overview.page.active.page.active.page.active > #currentTasksCard,
+ html body #page-overview.page.active.page.active.page.active > .dashboard-shopping-summary,
+ html body #page-overview.page.active.page.active.page.active > .global-goals-card,
+ html body #page-overview.page.active.page.active.page.active > .dashboard-summary-grid,
+ html body #page-overview.page.active.page.active.page.active > .overview-wheel-card{
+  grid-column:1!important;
+  grid-row:auto!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  justify-self:stretch!important;
+  box-sizing:border-box!important;
+ }
+ html body #page-overview.page.active.page.active.page.active > .dashboard-summary-grid{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-auto-flow:row!important;
+  grid-auto-rows:auto!important;
+  gap:12px!important;
+  height:auto!important;
+  position:relative!important;
+  inset:auto!important;
+  transform:none!important;
+ }
+ html body #page-overview.page.active.page.active.page.active > .dashboard-summary-grid > .dashboard-finance-summary,
+ html body #page-overview.page.active.page.active.page.active > .dashboard-summary-grid > .dashboard-today-events,
+ html body #page-overview.page.active.page.active.page.active > .dashboard-summary-grid > .dashboard-activities-summary{
+  display:flex!important;
+  grid-column:1!important;
+  grid-row:auto!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  position:relative!important;
+  inset:auto!important;
+  transform:none!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+ }
+}
