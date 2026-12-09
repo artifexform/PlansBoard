@@ -1,4 +1,4 @@
-const CACHE_NAME = 'life-os-v1248';
+const CACHE_NAME = 'life-os-v1249';
 const ASSETS = ["./","./index.html","./style.css?v=pb-v16-ideas-projects-20261209","./app.js?v=pb-v16-ideas-projects-20261209","./cloud-sync.js?v=pb-v16-ideas-projects-20261209","./finance-data.js?v=pb-v16-ideas-projects-20261209","./finance-table.js?v=pb-v16-ideas-projects-20261209","./pb-addons.css?v=pb-v16-ideas-projects-20261209","./weather-week.js?v=pb-v16-ideas-projects-20261209","./overview-layout-fix.js?v=pb-v16-ideas-projects-20261209"];
 
 self.addEventListener('install', event => {
