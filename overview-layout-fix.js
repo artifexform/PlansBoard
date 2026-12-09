@@ -32,8 +32,7 @@
    cursor=el.nextElementSibling;
   });
 
-  var visualWidth=window.visualViewport&&window.visualViewport.width;
-  var width=visualWidth?Math.min(window.innerWidth||visualWidth,visualWidth):(document.documentElement.clientWidth||window.innerWidth||page.clientWidth);
+  var width=document.documentElement.clientWidth||((window.visualViewport&&window.visualViewport.width)||window.innerWidth||page.clientWidth);
   /* Mobile browsers can keep a wide layout viewport while zoomed in. */
   var desktop=width>1100, tablet=false, mobile=width<=1100;
   important(page,{
