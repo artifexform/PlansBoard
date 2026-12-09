@@ -7867,3 +7867,81 @@ html body #page-overview .overview-bottom-grid>.dashboard-summary-grid>.card{
   min-height:0!important;
  }
 }
+
+
+/* MOBILE OVERVIEW HARD FIX v34 — one true full-width column.
+   Overrides legacy multi-column overview rules above. */
+@media (max-width: 900px) {
+  html body #page-overview.page.active {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-auto-flow: row !important;
+    grid-auto-rows: auto !important;
+    align-items: stretch !important;
+    justify-items: stretch !important;
+    gap: 12px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin-inline: 0 !important;
+    padding-inline: 12px !important;
+    box-sizing: border-box !important;
+  }
+  html body #page-overview.page.active > .card,
+  html body #page-overview.page.active > .dashboard-summary-grid,
+  html body #page-overview.page.active > .overview-goals-wheel-grid,
+  html body #page-overview.page.active > .overview-bottom-grid {
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+    justify-self: stretch !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin-inline: 0 !important;
+    box-sizing: border-box !important;
+  }
+  html body #page-overview.page.active > .dashboard-summary-grid,
+  html body #page-overview.page.active .overview-bottom-grid > .dashboard-summary-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-auto-flow: row !important;
+    grid-auto-rows: auto !important;
+    gap: 12px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+  html body #page-overview.page.active .dashboard-summary-grid > .card,
+  html body #page-overview.page.active .overview-bottom-grid > .dashboard-summary-grid > .card {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    min-height: 0 !important;
+    height: auto !important;
+    box-sizing: border-box !important;
+  }
+  html body #page-overview.page.active .overview-goals-wheel-grid,
+  html body #page-overview.page.active .overview-bottom-grid > .overview-goals-wheel-grid,
+  html body #page-overview.page.active .overview-goals-pair {
+    display: contents !important;
+  }
+  html body #page-overview.page.active .overview-wheel-card,
+  html body #page-overview.page.active .global-goals-card {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  html body #page-overview.page.active .overview-wheel-content {
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  html body #page-overview.page.active .overview-wheel-sliders {
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+}
