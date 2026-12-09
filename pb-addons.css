@@ -241,28 +241,3 @@ dialog.pb-wk-dlg{width:min(720px,96vw)}
  html body #page-overview.page.active>.dashboard-summary-grid{grid-column:1/-1!important;grid-row:3!important}
  html body #page-overview.page.active>.overview-goals-wheel-grid{grid-column:1/-1!important;grid-row:4!important}
 }
-
-/* Reference overview: 4 compact cards on the first row and 4 summary cards below. */
-#page-overview.page.active{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:minmax(360px,1.72fr) minmax(205px,1fr)!important;height:min(630px,calc(100vh - 250px))!important;min-height:565px!important;max-height:630px!important;width:100%!important;max-width:none!important;min-width:0!important;gap:14px!important;margin:0!important;align-items:stretch!important}
-#page-overview .overview-goals-wheel-grid,#page-overview .overview-goals-pair,#page-overview .dashboard-summary-grid{display:contents!important;margin:0!important;padding:0!important;min-width:0!important}
-#page-overview .overview-wheel-card{display:none!important;visibility:hidden!important;width:0!important;height:0!important;overflow:hidden!important}
-#page-overview #smartFocusBlock{grid-row:1!important;grid-column:1!important}
-#page-overview .dashboard-shopping-summary{grid-row:1!important;grid-column:2!important}
-#page-overview .current-tasks-card{grid-row:1!important;grid-column:3!important}
-#page-overview .global-goals-card{grid-row:1!important;grid-column:4!important}
-#page-overview .dashboard-finance-summary{grid-row:2!important;grid-column:1!important}
-#page-overview .dashboard-today-events{grid-row:2!important;grid-column:2!important}
-#page-overview .dashboard-activities-summary{grid-row:2!important;grid-column:3!important}
-#page-overview .dashboard-priorities-summary{grid-row:2!important;grid-column:4!important}
-#page-overview #smartFocusBlock,#page-overview .dashboard-shopping-summary,#page-overview .current-tasks-card,#page-overview .global-goals-card,#page-overview .dashboard-finance-summary,#page-overview .dashboard-today-events,#page-overview .dashboard-activities-summary,#page-overview .dashboard-priorities-summary{box-sizing:border-box!important;display:flex!important;flex-direction:column!important;width:100%!important;min-width:0!important;min-height:0!important;height:100%!important;max-height:none!important;margin:0!important;padding:14px!important;overflow:hidden!important}
-#page-overview .card-title{flex:0 0 auto!important;min-width:0!important;margin-bottom:8px!important;gap:8px!important}
-#page-overview #smartFocusBlock .focus-day-task-list,#page-overview .current-tasks-list,#page-overview .shopping-list-items,#page-overview .global-goals-list,#page-overview .dashboard-today-events-list,#page-overview .dashboard-activity-list{flex:1 1 auto!important;min-height:0!important;max-height:none!important;overflow:auto!important}
-#page-overview .dashboard-finance-metrics{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin:8px 0 0!important;min-height:0!important}
-#page-overview .dashboard-finance-metrics .dashboard-balance{grid-column:1/-1!important}
-#page-overview .dashboard-priority-quadrants{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;min-height:0!important}
-#page-overview .dashboard-priorities-summary .life-nav-quadrant-tasks{display:none!important}
-#page-overview .dashboard-priorities-summary .life-nav-quadrant-toggle{padding:9px 10px!important;min-height:52px!important;font-size:12px!important;line-height:1.25!important;gap:7px!important}
-#page-overview .dashboard-priority-hint{flex:0 0 auto!important;margin:8px 0 0!important;font-size:11px!important;color:var(--muted,#8d817a)!important}
-#page-overview .dashboard-activities-summary .dashboard-activity-item{grid-template-columns:20px minmax(0,1fr) 12px!important;gap:8px!important;padding:7px 9px!important}
-@media(max-width:1050px){#page-overview.page.active{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(4,minmax(260px,auto))!important;height:auto!important;min-height:0!important;max-height:none!important}#page-overview #smartFocusBlock,#page-overview .dashboard-shopping-summary,#page-overview .current-tasks-card,#page-overview .global-goals-card,#page-overview .dashboard-finance-summary,#page-overview .dashboard-today-events,#page-overview .dashboard-activities-summary,#page-overview .dashboard-priorities-summary{height:auto!important;min-height:260px!important}}
-@media(max-width:620px){#page-overview.page.active{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:repeat(8,minmax(230px,auto))!important}#page-overview #smartFocusBlock,#page-overview .dashboard-shopping-summary,#page-overview .current-tasks-card,#page-overview .global-goals-card,#page-overview .dashboard-finance-summary,#page-overview .dashboard-today-events,#page-overview .dashboard-activities-summary,#page-overview .dashboard-priorities-summary{height:auto!important;min-height:230px!important}}
