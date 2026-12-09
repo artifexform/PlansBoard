@@ -7793,3 +7793,8 @@ html body .topbar .top-actions #relationshipSupportLink:focus-visible{
 
 /* Quick note save destination: make the real storage route visible */
 .header-note-save-path{margin:8px 0 12px;padding:9px 11px;border:1px solid rgba(160,128,112,.22);border-radius:10px;background:rgba(201,169,97,.09);color:#796b62;font-size:12px;line-height:1.45}
+
+/* Google Calendar quick links */
+.google-calendar-link{white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.google-calendar-link:hover{background:rgba(201,169,97,.14);border-color:rgba(160,128,112,.45)}
+@media(max-width:760px){.top-actions .google-calendar-link{display:none}}
