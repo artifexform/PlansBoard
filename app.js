@@ -1790,7 +1790,7 @@ function lifeNavHistoryRecord(i,answer,type,taskRefs){
  return entry;
 }
 function renderLifeNavigator(){
- const root=document.getElementById('lifeNavigator');if(!root)return;lifeNavEnsure();
+ const root=document.getElementById('lifeNavigator'),dashboardPriorityHost=document.getElementById('dashboardPriorityQuadrants');if(!root&&!dashboardPriorityHost)return;lifeNavEnsure();
  // Do not automatically reclassify tasks on opening the matrix; quadrant changes are user-controlled.
  // Priority Matrix dialog now displays the same live task distribution as the Common Tasks window.
 
@@ -1804,7 +1804,7 @@ function renderLifeNavigator(){
   const label=q[0]==='important-not-urgent'?'Важно, но не срочно <small>(глобальные цели)</small>':esc(q[1]);
   return '<section class="life-nav-quadrant"><button class="life-nav-quadrant-toggle" type="button" data-nav-quadrant="'+q[0]+'" aria-expanded="'+open+'"><span>'+label+'</span><b>'+rows.length+'</b></button>'+(open?'<div class="life-nav-quadrant-tasks" data-life-nav-quadrant-list="'+q[0]+'">'+(rows.length?rows.map(r=>'<div class="life-nav-task" data-task-ref="'+esc(r.taskRef)+'"><label><input type="checkbox" data-nav-done="'+esc(r.taskRef)+'" '+(r.task.done?'checked':'')+'><span>'+esc(r.title)+'</span></label><button type="button" data-nav-open-task="'+esc(r.taskRef)+'" aria-label="Открыть задачу">↗</button></div>').join(''):'<p class="muted small">Задач пока нет.</p>')+'</div>':'')+'</section>';
  }).join('');
- const quadrantHost=document.getElementById('lifeNavigatorQuadrants'),priorityHost=document.getElementById('dashboardPriorityQuadrants'),dialogQuadrantHost=document.getElementById('lifeNavigatorDialogQuadrants');
+ const quadrantHost=document.getElementById('lifeNavigatorQuadrants'),priorityHost=dashboardPriorityHost,dialogQuadrantHost=document.getElementById('lifeNavigatorDialogQuadrants');
  if(quadrantHost)quadrantHost.innerHTML=quadrantMarkup;
  if(priorityHost)priorityHost.innerHTML=quadrantMarkup;
  if(dialogQuadrantHost)dialogQuadrantHost.innerHTML=quadrantMarkup;
@@ -1874,7 +1874,7 @@ function lifeNavCreate(form){
  lifeNavQuestion=-1;lifeNavQuadrant=quadrant;document.querySelector('#lifeNavigator details:not(.life-navigator-history)')?.removeAttribute('open');renderLifeNavigator();renderTasks();renderSmartFocus();toast(added.length+' новых задач добавлено; совпадающие связаны с ответом');
 }
 function bindLifeNavigator(){
- if(!document.getElementById('lifeNavigator'))return;
+ if(!document.getElementById('lifeNavigator')&&!document.getElementById('dashboardPriorityQuadrants'))return;
  document.addEventListener('click',e=>{
   const q=e.target.closest('[data-nav-quadrant]');
   if(q&&q.closest('.task-hub-priority-matrix')){
