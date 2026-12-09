@@ -618,6 +618,7 @@ document.getElementById('sectionModal')?.addEventListener('close',()=>{
   window.scrollTo(0,sectionModalScrollY);
  }
 });
+const ONE_PAGE_MODE=false;
 function goto(p){
  if(ONE_PAGE_MODE){
   if(p==='overview'){closeSectionModal();viewState.page='overview';try{setLocalStorageSafely(VIEW_KEY,JSON.stringify(viewState))}catch(e){}return}
