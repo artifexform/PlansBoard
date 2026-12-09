@@ -35,17 +35,17 @@
   var visualWidth=window.visualViewport&&window.visualViewport.width;
   var width=visualWidth?Math.min(window.innerWidth||visualWidth,visualWidth):(document.documentElement.clientWidth||window.innerWidth||page.clientWidth);
   /* Mobile browsers can keep a wide layout viewport while zoomed in. */
-  var desktop=width>1100, tablet=width>900&&width<=1100, mobile=width<=900;
+  var desktop=width>1100, tablet=false, mobile=width<=1100;
   important(page,{
    display:'grid',width:'100%',maxWidth:'none',minWidth:'0',boxSizing:'border-box',
-   gridTemplateColumns:desktop?'repeat(12,minmax(0,1fr))':(tablet?'repeat(2,minmax(0,1fr))':'minmax(0,1fr)'),
+   gridTemplateColumns:desktop?'repeat(12,minmax(0,1fr))':'minmax(0,1fr)',
    gridAutoFlow:'row',gridAutoRows:'auto',alignItems:'stretch',
    columnGap:mobile?'12px':'16px',rowGap:mobile?'12px':'16px'
   });
 
   [focus,shopping,goals,tasks].forEach(function(card){
    important(card,{
-    display:'flex',flexDirection:'column',gridColumn:desktop?'span 3':(tablet?'span 1':'1 / -1'),
+    display:'flex',flexDirection:'column',gridColumn:desktop?'span 3':'1 / -1',
     gridRow:'auto',width:'100%',maxWidth:'none',minWidth:'0',minHeight:mobile?'0':'230px',
     height:'auto',maxHeight:'none',margin:'0',boxSizing:'border-box',overflow:'hidden'
    });
@@ -54,7 +54,7 @@
   important(summary,{
    display:'grid',gridColumn:'1 / -1',gridRow:'auto',width:'100%',maxWidth:'100%',
    minWidth:'0',margin:'0',boxSizing:'border-box',
-   gridTemplateColumns:desktop?'repeat(3,minmax(0,1fr))':(tablet?'repeat(2,minmax(0,1fr))':'minmax(0,1fr)'),
+   gridTemplateColumns:desktop?'repeat(3,minmax(0,1fr))':'minmax(0,1fr)',
    gap:mobile?'12px':'16px',alignItems:'stretch'
   });
   var finance=summary.querySelector('.dashboard-finance-summary');
@@ -63,7 +63,7 @@
   var priorities=summary.querySelector('.dashboard-priorities-summary');
   [finance,events,activities].forEach(function(card,index){
    important(card,{
-    display:'flex',flexDirection:'column',gridColumn:mobile?'1 / -1':((!desktop&&tablet&&index===2)?'1 / -1':'auto'),
+    display:'flex',flexDirection:'column',gridColumn:mobile?'1 / -1':'auto',
     width:'100%',maxWidth:'100%',minWidth:'0',minHeight:mobile?'0':'220px',height:'auto',maxHeight:'none',
     margin:'0',boxSizing:'border-box',overflow:'hidden'
    });
@@ -80,7 +80,7 @@
   var side=wheel.querySelector('.overview-wheel-side');
   var sliders=wheel.querySelector('.overview-wheel-sliders');
   important(wheelContent,{
-   display:'grid',width:'100%',minWidth:'0',gridTemplateColumns:mobile?'minmax(0,1fr)':(tablet?'minmax(190px,.8fr) minmax(0,1.2fr)':'minmax(240px,320px) minmax(0,1fr)'),
+   display:'grid',width:'100%',minWidth:'0',gridTemplateColumns:mobile?'minmax(0,1fr)':'minmax(240px,320px) minmax(0,1fr)',
    gap:mobile?'12px':'20px',alignItems:'center'
   });
   important(visual,{display:'block',width:'100%',maxWidth:mobile?'260px':'320px',minWidth:'0',margin:'0 auto'});
