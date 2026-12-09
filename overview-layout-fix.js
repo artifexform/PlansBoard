@@ -20,8 +20,8 @@
   if(!inner){inner=document.createElement('div');inner.className='overview-goals-pair';pair.insertBefore(inner,pair.firstChild);}
   if(wheel.parentElement!==inner)inner.appendChild(wheel);
   if(goals.parentElement!==page)page.insertBefore(goals,tasks);
-  /* Stable DOM order matching the supplied reference: 4 / 3 / full width. */
-  var ordered=[focus,shopping,goals,tasks,summary,pair];
+  /* Stable DOM order matching the supplied reference: 4 cards / 4 cards / full-width life wheel. */
+  var ordered=[focus,shopping,tasks,goals,summary,pair];
   var cursor=page.firstElementChild;
   ordered.forEach(function(el){
    if(el!==cursor)page.insertBefore(el,cursor);
@@ -32,8 +32,8 @@
   var common={'width':'100%','min-width':'0','height':'auto','min-height':'0','max-height':'none','margin':'0','position':'relative','visibility':'visible','opacity':'1'};
   if(w>1050){
    imp(page,{'grid-template-columns':'repeat(4,minmax(0,1fr))'});
-   [[focus,'1','1/2'],[shopping,'1','2/3'],[goals,'1','3/4'],[tasks,'1','4/5'],[summary,'2','1/-1'],[pair,'3','1/-1']].forEach(function(x){imp(x[0],Object.assign({},common,{'grid-row':x[1],'grid-column':x[2]}));});
-   imp(summary,{'display':'grid','grid-template-columns':'repeat(3,minmax(0,1fr))','gap':'14px'});
+   [[focus,'1','1/2'],[shopping,'1','2/3'],[tasks,'1','3/4'],[goals,'1','4/5'],[summary,'2','1/-1'],[pair,'3','1/-1']].forEach(function(x){imp(x[0],Object.assign({},common,{'grid-row':x[1],'grid-column':x[2]}));});
+   imp(summary,{'display':'grid','grid-template-columns':'repeat(4,minmax(0,1fr))','gap':'14px'});
    imp(inner,{'display':'block','min-width':'0'});
    imp(wheel.querySelector('.overview-wheel-content'),{'display':'grid','grid-template-columns':'minmax(300px,.85fr) minmax(0,1.15fr)','gap':'24px','align-items':'center'});
    imp(wheel.querySelector('.overview-wheel-visual'),{'width':'100%','max-width':'440px','aspect-ratio':'1','margin':'0 auto'});
