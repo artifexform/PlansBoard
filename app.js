@@ -2525,42 +2525,12 @@ document.addEventListener('input',event=>{
  renderAbout12Wheel();save();
 });
 
-function renderOverviewWheel12(){
- const svg=document.getElementById('overviewLifeWheel'),host=document.getElementById('overviewWheelSliders');if(!svg||!host)return;
- state.aboutWheelScores=state.aboutWheelScores&&typeof state.aboutWheelScores==='object'?state.aboutWheelScores:{};
- ABOUT_WHEEL_12.forEach(area=>{const n=Number(state.aboutWheelScores[area.id]);state.aboutWheelScores[area.id]=Number.isFinite(n)?Math.max(1,Math.min(10,n)):6;});
- const cx=410,cy=410,R=248,labelR=326,step=Math.PI*2/12,start=-Math.PI/2,pt=(r,a)=>[cx+Math.cos(a)*r,cy+Math.sin(a)*r];
- let out='';
- for(let ring=1;ring<=10;ring++){const r=R*ring/10;out+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#a88a80" stroke-opacity="${ring===10?.55:.20}" stroke-width="${ring===10?1.6:1}"/>`;}
- const points=[];
- ABOUT_WHEEL_12.forEach((area,i)=>{const a=start+i*step,b=a+step,mid=a+step/2,p1=pt(R,a),p2=pt(R,b),label=pt(labelR,mid),score=state.aboutWheelScores[area.id],v=pt(R*score/10,mid);points.push(v);
-  out+=`<path d="M ${cx} ${cy} L ${p1[0]} ${p1[1]} A ${R} ${R} 0 0 1 ${p2[0]} ${p2[1]} Z" fill="${area.color}" fill-opacity=".16" stroke="#b99b91" stroke-opacity=".62" stroke-width="1.4"><title>${area.name}: ${score}/10</title></path>`;
-  out+=`<text x="${label[0]}" y="${label[1]}" text-anchor="middle" dominant-baseline="middle" font-size="16" font-weight="550" fill="#795652" pointer-events="none">${area.short.split(String.fromCharCode(10)).map((line,j)=>`<tspan x="${label[0]}" dy="${j===0?0:18}">${line}</tspan>`).join('')}</text>`;
-  out+=`<text x="${v[0]}" y="${v[1]-9}" text-anchor="middle" font-size="15" font-weight="700" fill="#795652" pointer-events="none">${score}</text>`;
- });
- out+=`<polygon points="${points.map(p=>p.join(',')).join(' ')}" fill="#c58e8c" fill-opacity=".34" stroke="#ae7778" stroke-width="3" stroke-linejoin="round" pointer-events="none"/>`;
- points.forEach(p=>out+=`<circle cx="${p[0]}" cy="${p[1]}" r="5.5" fill="#b9827c" stroke="#fffaf6" stroke-width="2" pointer-events="none"/>`);
- out+=`<circle cx="${cx}" cy="${cy}" r="43" fill="#fffaf6" stroke="#d9bdb5" stroke-width="1.5"/><text x="${cx}" y="${cy+7}" text-anchor="middle" font-size="30" fill="#b9827c">♡</text>`;
- svg.setAttribute('viewBox','0 0 820 820');svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.setAttribute('aria-label','Колесо женского счастья: 12 жизненных сфер');svg.innerHTML=out;
- const avg=ABOUT_WHEEL_12.reduce((sum,area)=>sum+state.aboutWheelScores[area.id],0)/12,avgNode=document.getElementById('overviewWheelAverage');if(avgNode)avgNode.textContent=avg.toFixed(1).replace('.',',')+'/10';
- if(!host.dataset.ready){
-  host.innerHTML=ABOUT_WHEEL_12.map(area=>`<div class="overview-wheel-slider"><label for="overview-wheel12-score-${area.id}">${esc(area.name)}</label><input id="overview-wheel12-score-${area.id}" type="range" min="1" max="10" step="1" value="${state.aboutWheelScores[area.id]}" data-overview-wheel12-score="${area.id}" aria-label="${esc(area.name)}: оценка от 1 до 10"><output>${state.aboutWheelScores[area.id]}</output></div>`).join('');
-  host.dataset.ready='true';
- }else host.querySelectorAll('[data-overview-wheel12-score]').forEach(input=>{input.value=state.aboutWheelScores[input.dataset.overviewWheel12Score];const output=input.parentElement.querySelector('output');if(output)output.textContent=input.value;});
-}
-document.addEventListener('input',event=>{
- const input=event.target?.closest?.('#overviewWheelSliders [data-overview-wheel12-score]');if(!input)return;
- state.aboutWheelScores ||= {};state.aboutWheelScores[input.dataset.overviewWheel12Score]=Math.max(1,Math.min(10,Number(input.value)||1));
- const output=input.parentElement.querySelector('output');if(output)output.textContent=input.value;
- renderOverviewWheel12();save();
-});
-
 function renderLifeMapWheel(selected,targetId='lifeMapWheel'){
  const svg=document.getElementById(targetId);if(!svg)return;
  const cx=280,cy=280,R=190,inner=34,calculated=computedLifeScores(),areas=LIFE_AREAS.map(area=>({...area,score:Math.max(1,Math.min(10,Number(state.wheelScores?.[area.id]??5)))})),angles=areas.map((_,i)=>-Math.PI/2+i*Math.PI/4),pt=(r,a)=>[cx+Math.cos(a)*r,cy+Math.sin(a)*r];
  const arcPath=(r1,r2,a1,a2)=>{const p1=pt(r2,a1),p2=pt(r2,a2),p3=pt(r1,a2),p4=pt(r1,a1);return `M ${p1[0]} ${p1[1]} A ${r2} ${r2} 0 0 1 ${p2[0]} ${p2[1]} L ${p3[0]} ${p3[1]} A ${r1} ${r1} 0 0 0 ${p4[0]} ${p4[1]} Z`};
  let h='';
- if(targetId==='overviewLifeWheel'){renderOverviewWheel12();return;
+ if(targetId==='overviewLifeWheel'){
   const step=Math.PI/4,half=step/2;
   areas.forEach((area,i)=>{
    const a=angles[i]-half,b=angles[i]+half,filled=inner+(R-inner)*area.score/10;
