@@ -46,6 +46,7 @@ if ('serviceWorker' in navigator) {
   <label for="headerQuickNoteDestination">Раздел</label><select id="headerQuickNoteDestination" class="header-note-destination" required>
    <option value="journal">Дневник — мысли дня</option><option value="event">Дневник — событие дня</option><option value="business">Бизнес-идея</option><option value="joy">Что радует</option><option value="task">Что сделать сейчас</option><option value="wheel">Заметка для Колеса жизни</option>
   </select>
+  <p id="headerNoteDestinationHint" class="header-note-save-path" aria-live="polite">Запись сохраняется в выбранный раздел приложения и в резервную копию на этом устройстве.</p>
   <div id="headerWheelSphereWrap" hidden><label for="headerWheelSphere">Сфера Колеса жизни</label><select id="headerWheelSphere" class="header-note-destination" required></select></div>
   <label for="headerQuickNoteText">Текст или голос</label><textarea id="headerQuickNoteText" data-voice-native rows="4" maxlength="5000" placeholder="Запиши мысль, идею или действие…" required></textarea>
   <div class="header-note-voice-row"><button type="button" class="btn" id="headerNoteVoiceBtn">🎙 Голосовой ввод</button><small id="headerNoteVoiceStatus" aria-live="polite">Можно надиктовать текст</small></div>
