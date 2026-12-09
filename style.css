@@ -1972,8 +1972,8 @@ main{width:100%;min-width:0}
 #page-inner .inner-tabs{display:none!important}
 #page-projects .projects-panel,#page-projects .projects-panel[hidden]{display:block!important;visibility:visible!important;margin:18px 0;padding-top:18px;border-top:1px solid var(--line)}
 #page-projects .projects-tabs{display:none!important}
-#page-about .about-panel,#page-about .about-panel[hidden]{display:block!important;visibility:visible!important}
-#page-about #aboutTabs{display:flex!important;flex-wrap:wrap;gap:8px;margin:12px 0 20px;position:static;background:transparent}
+#page-about .about-panel:not(.active),#page-about .about-panel[hidden]{display:none!important;visibility:hidden!important}
+#page-about #aboutTabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px;margin:12px 0 20px;position:static;background:transparent}
 #page-relationships .relationships-panel,#page-relationships .relationships-panel[hidden],
 #page-health .health-panel,#page-health .health-panel[hidden]{display:block!important;visibility:visible!important;margin:18px 0;padding-top:18px;border-top:1px solid var(--line)}
 @media(max-width:900px){.topbar{align-items:flex-start}.top-actions{margin-left:0;width:100%;justify-content:flex-start}.page{scroll-margin-top:120px}}
@@ -7798,3 +7798,11 @@ html body .topbar .top-actions #relationshipSupportLink:focus-visible{
 .google-calendar-link{white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:5px}
 .google-calendar-link:hover{background:rgba(201,169,97,.14);border-color:rgba(160,128,112,.45)}
 @media(max-width:760px){.top-actions .google-calendar-link{display:none}}
+
+/* FIX: dossier cards reveal one section; no endless stack of all profile forms */
+#page-about #aboutTabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:stretch!important}
+#page-about .about-panel[hidden],#page-about .about-panel:not(.active){display:none!important;visibility:hidden!important}
+#page-about .about-panel.active:not([hidden]){display:block!important;visibility:visible!important;max-height:calc(100dvh - 245px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+#page-about #aboutLifeWheelPanel[hidden]{display:none!important}
+@media(max-width:900px){#page-about #aboutTabs{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:560px){#page-about #aboutTabs{grid-template-columns:1fr!important}}
