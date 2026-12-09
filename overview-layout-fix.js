@@ -60,7 +60,7 @@
     minHeight:mobile?'0':(tablet?'210px':'226px'),
     maxHeight:'none',alignSelf:'stretch',padding:mobile?'14px':'16px'
    }));
-   important(card.querySelector('.card-title'),{flex:'0 0 auto',marginBottom:'10px'});
+   important(card.querySelector('.card-title'),{display:'flex',flexDirection:'column',alignItems:'flex-start',gap:'6px',flex:'0 0 auto',marginBottom:'10px'});
   });
 
   important(bottom,{
