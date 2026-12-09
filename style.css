@@ -7760,3 +7760,16 @@ html body .topbar .top-actions #relationshipSupportLink:focus-visible{
 @media(max-width:900px){
  #page-overview .overview-goals-wheel-grid{grid-template-columns:minmax(0,1fr)!important}
 }
+
+/* Ideas & Projects: activity status indicators */
+.activity-status-badge{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;border-radius:999px;padding:3px 8px;font-size:10px;font-weight:600;line-height:1.35;border:1px solid rgba(100,80,70,.16);background:#f4eee9;color:#75665f}
+.activity-status-badge.is-active{background:#e8f2e7;color:#466b45;border-color:#cddfc9}
+.activity-status-badge.is-inactive{background:#f3eee9;color:#81736b;border-color:#e1d7cf}
+.activity-status-badge.is-completed{background:#e8edf5;color:#526781;border-color:#d2dce9}
+.dashboard-activity-item .activity-status-badge{font-size:9px;padding:2px 6px}
+.activity-tile .activity-status-badge{justify-self:start;margin-top:3px}
+.activity-status-control{display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--muted,#8d817a);font-size:12px}
+.activity-status-control select{max-width:145px;border:1px solid var(--border,#e6dcd5);border-radius:9px;background:rgba(255,255,255,.82);padding:6px 9px;color:var(--text,#2c2c2c);font:inherit}
+.activity-detail-title-wrap{min-width:0}
+.dashboard-activities-summary .dashboard-activity-item{grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px}
+@media(max-width:620px){.activity-status-control{flex-wrap:wrap}.dashboard-activities-summary .dashboard-activity-item{grid-template-columns:auto minmax(0,1fr) auto}}
