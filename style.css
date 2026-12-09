@@ -7806,3 +7806,25 @@ html body .topbar .top-actions #relationshipSupportLink:focus-visible{
 #page-about #aboutLifeWheelPanel[hidden]{display:none!important}
 @media(max-width:900px){#page-about #aboutTabs{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:560px){#page-about #aboutTabs{grid-template-columns:1fr!important}}
+
+/* About: 12-sector Women's Happiness Wheel, based on the provided reference */
+.about-wheel12-card{padding:24px;overflow:hidden}
+.about-wheel12-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:12px}
+.about-wheel12-heading h3{margin:4px 0 8px;font-family:'Cormorant Garamond',serif;font-size:30px;color:#4a2c2a}
+.about-wheel12-heading p{margin:0;max-width:620px;color:#8f7a70;font-size:13px;line-height:1.55}
+.about-wheel12-average{flex:none;display:grid;gap:4px;text-align:right;padding:10px 14px;border:1px solid rgba(160,128,112,.2);border-radius:13px;background:rgba(248,238,233,.72)}
+.about-wheel12-average small{font-size:11px;color:#9b8278}
+.about-wheel12-average strong{font-size:24px;color:#795652;font-variant-numeric:tabular-nums}
+.about-wheel12-visual{width:100%;max-width:850px;margin:0 auto 18px}
+.about-wheel12-visual #dashboardLifeWheel{display:block;width:100%;height:auto;overflow:visible}
+.about-wheel12-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;margin-top:8px}
+.about-wheel12-control{display:grid;gap:7px;min-width:0;padding:12px 13px;border:1px solid rgba(160,128,112,.19);border-radius:13px;background:rgba(255,253,250,.76)}
+.about-wheel12-label{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;color:#6d514b;font-size:13px;line-height:1.35}
+.about-wheel12-label b{font-weight:600}
+.about-wheel12-label output{flex:none;min-width:26px;text-align:center;padding:2px 6px;border-radius:7px;background:#f0dfda;color:#8e625d;font-weight:700;font-variant-numeric:tabular-nums}
+.about-wheel12-control small{font-size:11px;line-height:1.4;color:#a08b82;min-height:30px}
+.about-wheel12-control input[type=range]{width:100%;accent-color:#b9827c;cursor:pointer;margin:3px 0 0}
+.about-wheel12-reflection{margin:16px 0 0;padding:13px 15px;border-radius:12px;background:rgba(242,226,220,.55);color:#866b63;font-size:13px;line-height:1.55}
+@media(max-width:900px){.about-wheel12-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.about-wheel12-card{padding:18px}}
+@media(max-width:560px){.about-wheel12-controls{grid-template-columns:1fr}.about-wheel12-heading{flex-direction:column}.about-wheel12-average{text-align:left}.about-wheel12-visual{margin-bottom:10px}.about-wheel12-card{padding:14px}.about-wheel12-heading h3{font-size:25px}}
+.section-modal-header-actions #sectionModalClose{margin-left:auto}
