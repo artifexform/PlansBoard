@@ -32,9 +32,10 @@
    cursor=el.nextElementSibling;
   });
 
-  var width=document.documentElement.clientWidth||((window.visualViewport&&window.visualViewport.width)||window.innerWidth||page.clientWidth);
-  /* Mobile browsers can keep a wide layout viewport while zoomed in. */
-  var desktop=width>1100, tablet=false, mobile=width<=1100;
+  /* Use the same CSS media-query engine as the responsive stylesheet.
+     Android Chrome may report a stale layout viewport width after zoom/restore. */
+  var mobile=window.matchMedia('(max-width: 1100px)').matches;
+  var desktop=!mobile, tablet=false;
   important(page,{
    display:'grid',width:'100%',maxWidth:'none',minWidth:'0',boxSizing:'border-box',
    gridTemplateColumns:desktop?'repeat(12,minmax(0,1fr))':'minmax(0,1fr)',
