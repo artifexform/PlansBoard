@@ -4467,8 +4467,7 @@ function activityStatusInfo(status){
 function renderDashboardActivityList(){
  const host=document.getElementById('dashboardActivityList');if(!host)return;
  host.innerHTML=LIFE_ACTIVITY_ITEMS.map(item=>{
-  const data=activityStorage(item.id),status=activityStatusInfo(data.status);
-  return '<button type="button" class="dashboard-activity-item" data-dashboard-activity="'+item.id+'"><span aria-hidden="true">'+item.icon+'</span><span>'+esc(item.title)+'</span><span class="activity-status-badge '+status.className+'">'+status.label+'</span><span aria-hidden="true">↗</span></button>';
+  return '<button type="button" class="dashboard-activity-item" data-dashboard-activity="'+item.id+'"><span aria-hidden="true">'+item.icon+'</span><span>'+esc(item.title)+'</span><span aria-hidden="true">↗</span></button>';
  }).join('');
 }
 document.getElementById('dashboardActivitiesOpen')?.addEventListener('click',openActivityDialog);
