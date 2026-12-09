@@ -1,5 +1,5 @@
-const CACHE_NAME = 'life-os-v1255';
-const ASSETS = ["./","./index.html","./style.css?v=pb-v25-reference-grid-20261210","./app.js?v=pb-v25-reference-grid-20261210","./cloud-sync.js?v=pb-v25-reference-grid-20261210","./finance-data.js?v=pb-v25-reference-grid-20261210","./finance-table.js?v=pb-v25-reference-grid-20261210","./pb-addons.css?v=pb-v25-reference-grid-20261210","./weather-week.js?v=pb-v25-reference-grid-20261210","./overview-layout-fix.js?v=pb-v25-reference-grid-20261210"];
+const CACHE_NAME = 'life-os-v1256';
+const ASSETS = ["./","./index.html","./style.css?v=pb-v26-specificity-fix-20261210","./app.js?v=pb-v26-specificity-fix-20261210","./cloud-sync.js?v=pb-v26-specificity-fix-20261210","./finance-data.js?v=pb-v26-specificity-fix-20261210","./finance-table.js?v=pb-v26-specificity-fix-20261210","./pb-addons.css?v=pb-v26-specificity-fix-20261210","./weather-week.js?v=pb-v26-specificity-fix-20261210","./overview-layout-fix.js?v=pb-v26-specificity-fix-20261210"];
 
 self.addEventListener('install', event => {
   event.waitUntil(
