@@ -1790,7 +1790,7 @@ function lifeNavHistoryRecord(i,answer,type,taskRefs){
  return entry;
 }
 function renderLifeNavigator(){
- const root=document.getElementById('lifeNavigator');if(!root)return;lifeNavEnsure();
+ const root=document.getElementById('lifeNavigator');lifeNavEnsure();
  // Do not automatically reclassify tasks on opening the matrix; quadrant changes are user-controlled.
  // Priority Matrix dialog now displays the same live task distribution as the Common Tasks window.
 
@@ -1874,15 +1874,14 @@ function lifeNavCreate(form){
  lifeNavQuestion=-1;lifeNavQuadrant=quadrant;document.querySelector('#lifeNavigator details:not(.life-navigator-history)')?.removeAttribute('open');renderLifeNavigator();renderTasks();renderSmartFocus();toast(added.length+' новых задач добавлено; совпадающие связаны с ответом');
 }
 function bindLifeNavigator(){
- if(!document.getElementById('lifeNavigator'))return;
  document.addEventListener('click',e=>{
   const q=e.target.closest('[data-nav-quadrant]');
   if(q&&q.closest('.task-hub-priority-matrix')){
    lifeNavQuadrant=q.dataset.navQuadrant;renderLifeNavigator();return;
   }
   if(q&&q.closest('#dashboardPriorityQuadrants')){
-   lifeNavQuadrant=q.dataset.navQuadrant;
-   openLifeNavigatorAccordion();return;
+   lifeNavQuadrant=lifeNavQuadrant===q.dataset.navQuadrant?'':q.dataset.navQuadrant;
+   renderLifeNavigator();return;
   }
   if(q&&q.closest('#lifeNavigator')){lifeNavQuadrant=q.dataset.navQuadrant;renderLifeNavigator();return}
   const question=e.target.closest('[data-nav-question]');
