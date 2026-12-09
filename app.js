@@ -4405,28 +4405,72 @@ document.getElementById('headerNoteVoiceBtn')?.addEventListener('click',()=>{
  recognition.onend=()=>{headerNoteRecognition=null;if(button)button.textContent='🎙 Голосовой ввод';if(status&&status.textContent==='Слушаю… нажми кнопку, чтобы остановить')status.textContent='Голосовой ввод завершён'};
  recognition.start();
 });
+function persistQuickCapture(){
+ state._savedAt=Date.now();
+ const serialized=JSON.stringify(state);
+ setLocalStorageSafely(KEY,serialized);
+ if(localStorage.getItem(KEY)!==serialized)throw new Error('Проверка записи не пройдена');
+ try{setLocalStorageSafely(RECOVERY_KEY,serialized)}catch(error){console.warn('Quick capture backup not written',error)}
+ const status=document.getElementById('saveStatus');if(status)status.textContent='Сохранено на устройстве';
+ return true;
+}
 document.getElementById('headerQuickNoteForm')?.addEventListener('submit',event=>{
  event.preventDefault();
- const input=document.getElementById('headerQuickNoteText'),textValue=input.value.trim(),destination=headerNoteDestination?.value;
- if(!textValue)return;
- const now=Date.now(),date=localISODate();
- if(destination==='journal'){
-  state.journal||=[];state.journal.push({id:'j'+now,mood:'Мысли дня',text:textValue,date,createdAt:now});
- }else if(destination==='event'){
-  state.events||=[];const current=new Date(),time=String(current.getHours()).padStart(2,'0')+':'+String(current.getMinutes()).padStart(2,'0');
-  state.events.push({id:'ev'+now,title:textValue,detail:'',date,start:date+'T'+time,createdAt:now});
- }else if(destination==='business'){
-  state.notes||=[];state.notes.push({id:'in'+now,text:textValue,type:'business-idea',date,createdAt:now});
- }else if(destination==='joy'){
-  state.wishes||=[];if(!state.wishes.includes(textValue))state.wishes.push(textValue);
- }else if(destination==='task'){
-  state.quickTasks||=[];state.quickTasks.push({id:'qt'+now,title:textValue,done:false,createdAt:now,dueDate:date,priority:'normal',focusDay:true});
- }else if(destination==='wheel'){
-  const sphereId=headerWheelSphere?.value,area=LIFE_AREAS.find(item=>item.id===sphereId);if(!area){toast('Выбери сферу Колеса жизни');return}
-  state.notes||=[];state.notes.push({id:'in'+now,text:textValue,type:'wheel-note',sphereId,sphereName:area.name,date,createdAt:now});
- }else{toast('Выбери, куда сохранить запись');return}
- if(!save())return;
- input.value='';headerNotesDialog?.close();renderAll();toast('Запись сохранена');
+ const input=document.getElementById('headerQuickNoteText'),textValue=String(input?.value||'').trim(),destination=headerNoteDestination?.value;
+ if(!textValue){toast('Сначала введи текст заметки');input?.focus();return}
+ const now=Date.now(),id='qc-'+now+'-'+Math.random().toString(36).slice(2,8),date=localISODate();
+ const before=JSON.stringify(state);
+ let savedLabel='',savedTarget='';
+ try{
+  if(destination==='journal'){
+   state.journal=Array.isArray(state.journal)?state.journal:[];
+   state.journal.push({id,mood:'Мысли дня',text:textValue,date,createdAt:now,source:'quick-capture'});
+   savedLabel='Дневник — мысли дня';savedTarget='Дневник';
+  }else if(destination==='event'){
+   state.events=Array.isArray(state.events)?state.events:[];
+   const current=new Date(),time=String(current.getHours()).padStart(2,'0')+':'+String(current.getMinutes()).padStart(2,'0');
+   state.events.push({id,title:textValue,detail:'',date,start:date+'T'+time,createdAt:now,source:'quick-capture'});
+   savedLabel='Дневник — событие дня';savedTarget='Календарь';
+  }else if(destination==='business'){
+   state.notes=Array.isArray(state.notes)?state.notes:[];
+   state.notes.push({id,text:textValue,type:'business-idea',date,createdAt:now,source:'quick-capture'});
+   savedLabel='Бизнес-идея';savedTarget='Идеи и заметки';
+  }else if(destination==='joy'){
+   state.wishes=Array.isArray(state.wishes)?state.wishes:[];
+   state.wishes.push({id,text:textValue,date,createdAt:now,source:'quick-capture'});
+   savedLabel='Что радует';savedTarget='Желания';
+  }else if(destination==='task'){
+   state.quickTasks=Array.isArray(state.quickTasks)?state.quickTasks:[];
+   state.quickTasks.push({id,title:textValue,done:false,createdAt:now,dueDate:date,priority:'normal',focusDay:true,source:'quick-capture'});
+   savedLabel='Что сделать сейчас';savedTarget='Обзор — текущие задачи';
+  }else if(destination==='wheel'){
+   const sphereId=headerWheelSphere?.value,area=LIFE_AREAS.find(item=>item.id===sphereId);
+   if(!area){toast('Выбери сферу Колеса жизни');return}
+   state.notes=Array.isArray(state.notes)?state.notes:[];
+   state.notes.push({id,text:textValue,type:'wheel-note',sphereId,sphereName:area.name,date,createdAt:now,source:'quick-capture'});
+   savedLabel='Заметка для Колеса жизни';savedTarget='Идеи и заметки · '+area.name;
+  }else{toast('Выбери раздел, куда сохранить запись');return}
+  let saved=false;
+  try{saved=save()===true}catch(saveError){console.error('save() quick capture failed',saveError)}
+  let persisted=false;
+  try{
+   const stored=JSON.parse(localStorage.getItem(KEY)||'null');
+   persisted=!!stored&&JSON.stringify(stored).includes('"id":"'+id+'"');
+  }catch(verifyError){}
+  if(!saved||!persisted){
+   try{persistQuickCapture();persisted=true}catch(storageError){console.error('Quick capture persistence failed',storageError)}
+  }
+  if(!persisted)throw new Error('Заметка не подтверждена в локальном хранилище');
+  try{renderAll()}catch(renderError){console.error('Quick capture render failed',renderError)}
+  input.value='';input.dataset.voiceBase='';
+  headerNotesDialog?.close();
+  toast('Сохранено: '+savedLabel+' → '+savedTarget);
+ }catch(error){
+  try{state=JSON.parse(before)}catch(rollbackError){}
+  console.error('Quick capture could not be saved',error);
+  toast('Не удалось сохранить заметку. Текст оставлен в окне — скопируй его и экспортируй резервную копию.');
+  if(input)input.focus();
+ }
 });
 document.getElementById('headerQuickExpenseForm')?.addEventListener('submit',event=>{
  event.preventDefault();
