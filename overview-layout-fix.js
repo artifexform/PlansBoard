@@ -46,7 +46,7 @@
   });
 
   var available=page.clientWidth||document.documentElement.clientWidth||900;
-  var desktop=available>=760, tablet=available>=520&&!desktop, mobile=available<520;
+  var desktop=available>1050, tablet=available>700&&!desktop, mobile=available<=700;
   important(page,{
    display:'grid',width:'100%',maxWidth:'none',minWidth:'0',boxSizing:'border-box',
    gridAutoFlow:'row',gridAutoRows:'auto',alignItems:'stretch',
