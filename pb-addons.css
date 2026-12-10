@@ -794,3 +794,107 @@ html body #page-overview.page.active.page.active.page.active .overview-wheel-sli
   box-sizing:border-box!important;
  }
 }
+
+
+/* v41 — authoritative overview layout. Summary and life wheel each own a full row.
+   Tablet: two columns for the four primary cards; mobile: one column.
+   This overrides older experimental grid coordinates without touching card content. */
+html body #page-overview.page.active.page.active.page.active{
+ display:grid!important;
+ grid-template-columns:repeat(12,minmax(0,1fr))!important;
+ grid-auto-flow:row!important;
+ grid-auto-rows:auto!important;
+ align-items:stretch!important;
+ width:100%!important;
+ min-width:0!important;
+}
+html body #page-overview.page.active.page.active.page.active>.card.operational-foci-card,
+html body #page-overview.page.active.page.active.page.active>.card.dashboard-shopping-summary,
+html body #page-overview.page.active.page.active.page.active>.card.global-goals-card,
+html body #page-overview.page.active.page.active.page.active>.card.current-tasks-card{
+ grid-row:auto!important;
+ grid-column:span 3!important;
+ min-width:0!important;
+ width:100%!important;
+ max-width:none!important;
+ position:relative!important;
+ inset:auto!important;
+ transform:none!important;
+ float:none!important;
+ order:0!important;
+}
+html body #page-overview.page.active.page.active.page.active>.dashboard-summary-grid{
+ grid-column:1 / -1!important;
+ grid-row:auto!important;
+ width:100%!important;
+ min-width:0!important;
+ max-width:none!important;
+ display:grid!important;
+ grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ grid-auto-flow:row!important;
+ position:relative!important;
+ inset:auto!important;
+ transform:none!important;
+ float:none!important;
+ order:0!important;
+}
+html body #page-overview.page.active.page.active.page.active>.overview-wheel-card{
+ grid-column:1 / -1!important;
+ grid-row:auto!important;
+ width:100%!important;
+ min-width:0!important;
+ max-width:none!important;
+ position:relative!important;
+ inset:auto!important;
+ transform:none!important;
+ float:none!important;
+ order:0!important;
+}
+html body #page-overview.page.active.page.active.page.active>.dashboard-summary-grid>.card{
+ grid-column:auto!important;
+ width:100%!important;
+ min-width:0!important;
+ max-width:none!important;
+}
+@media screen and (max-width:1180px){
+ html body #page-overview.page.active.page.active.page.active{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ }
+ html body #page-overview.page.active.page.active.page.active>.card.operational-foci-card,
+ html body #page-overview.page.active.page.active.page.active>.card.dashboard-shopping-summary,
+ html body #page-overview.page.active.page.active.page.active>.card.global-goals-card,
+ html body #page-overview.page.active.page.active.page.active>.card.current-tasks-card{
+  grid-column:span 1!important;
+ }
+ html body #page-overview.page.active.page.active.page.active>.dashboard-summary-grid{
+  grid-column:1 / -1!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ }
+ html body #page-overview.page.active.page.active.page.active>.overview-wheel-card{
+  grid-column:1 / -1!important;
+ }
+}
+@media screen and (max-width:700px){
+ html body #page-overview.page.active.page.active.page.active{
+  grid-template-columns:minmax(0,1fr)!important;
+ }
+ html body #page-overview.page.active.page.active.page.active>.card.operational-foci-card,
+ html body #page-overview.page.active.page.active.page.active>.card.dashboard-shopping-summary,
+ html body #page-overview.page.active.page.active.page.active>.card.global-goals-card,
+ html body #page-overview.page.active.page.active.page.active>.card.current-tasks-card{
+  grid-column:1 / -1!important;
+ }
+ html body #page-overview.page.active.page.active.page.active>.dashboard-summary-grid{
+  grid-column:1 / -1!important;
+  grid-template-columns:minmax(0,1fr)!important;
+ }
+ html body #page-overview.page.active.page.active.page.active>.dashboard-summary-grid>.card{
+  grid-column:1 / -1!important;
+  min-height:0!important;
+  height:auto!important;
+  max-height:none!important;
+ }
+ html body #page-overview.page.active.page.active.page.active>.overview-wheel-card{
+  grid-column:1 / -1!important;
+ }
+}
