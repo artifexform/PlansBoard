@@ -241,3 +241,100 @@ dialog.pb-wk-dlg{width:min(720px,96vw)}
  html body #page-overview.page.active>.dashboard-summary-grid{grid-column:1/-1!important;grid-row:3!important}
  html body #page-overview.page.active>.overview-goals-wheel-grid{grid-column:1/-1!important;grid-row:4!important}
 }
+
+
+/* STEP 2 — compact responsive header, preserving existing controls and IDs */
+.topbar{
+  display:flex!important;
+  align-items:center!important;
+  gap:clamp(8px,1.1vw,16px)!important;
+  min-width:0!important;
+}
+.topbar .crumb{display:none!important}
+.header-profile{flex:0 1 190px!important;min-width:145px!important;gap:9px!important}
+.header-profile span{min-width:0!important}
+.header-profile b,.header-profile small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.header-profile img{width:36px!important;height:36px!important;flex:0 0 36px!important}
+.header-day-context{
+  position:static!important;
+  flex:1 1 410px!important;
+  min-width:340px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:clamp(8px,1vw,14px)!important;
+  padding:0!important;
+  margin:0!important;
+  border:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+}
+.header-day-context>div{flex:0 1 auto!important;min-width:0!important}
+.header-day-context .smart-date-block,
+.header-day-context .smart-weather-block,
+.header-day-context .smart-moon-block,
+.header-day-context .header-clock-pair{min-width:0!important}
+.header-day-context .smart-date-block time,
+.header-day-context .smart-weather-block b,
+.header-day-context .smart-weather-block small,
+.header-day-context .smart-moon-block b,
+.header-day-context .smart-moon-block small{white-space:nowrap}
+.header-day-context .smart-moon-block{padding:0!important;border:0!important;background:transparent!important}
+.header-clock-pair{display:flex!important;gap:5px!important;flex:0 0 auto!important}
+.header-clock-btn{display:flex!important;gap:4px!important;align-items:center!important;white-space:nowrap}
+.top-actions{
+  flex:0 0 auto!important;
+  width:auto!important;
+  margin-left:auto!important;
+  display:flex!important;
+  flex-wrap:nowrap!important;
+  justify-content:flex-end!important;
+  align-items:center!important;
+  gap:5px!important;
+  min-width:0!important;
+}
+.top-actions .btn{padding:7px 9px!important;font-size:11px!important;white-space:nowrap!important}
+.top-actions .top-film-link,.top-actions .legacy-data-action{display:none!important}
+
+@media(max-width:1180px){
+  .topbar{flex-wrap:wrap!important;row-gap:9px!important;padding:10px 16px!important}
+  .header-profile{flex:0 0 auto!important}
+  .header-day-context{
+    order:2!important;
+    flex:1 1 100%!important;
+    min-width:0!important;
+    width:100%!important;
+  }
+  .top-actions{
+    order:3!important;
+    flex:1 1 100%!important;
+    width:100%!important;
+    margin-left:0!important;
+    justify-content:flex-start!important;
+    flex-wrap:wrap!important;
+  }
+}
+@media(max-width:700px){
+  .topbar{gap:8px!important;padding:9px 11px!important}
+  .header-profile{flex:1 1 100%!important;min-width:0!important}
+  .header-profile img{width:32px!important;height:32px!important;flex-basis:32px!important}
+  .header-day-context{
+    order:2!important;
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:8px 10px!important;
+    width:100%!important;
+  }
+  .header-day-context .smart-date-block,
+  .header-day-context .smart-weather-block,
+  .header-day-context .smart-moon-block,
+  .header-day-context .header-clock-pair{min-width:0!important}
+  .header-day-context .smart-moon-block{justify-self:start!important}
+  .header-day-context .header-clock-pair{justify-self:end!important}
+  .header-day-context .smart-weather-block b,
+  .header-day-context .smart-weather-block small,
+  .header-day-context .smart-moon-block b,
+  .header-day-context .smart-moon-block small{white-space:normal!important}
+  .top-actions{order:3!important;gap:5px!important}
+  .top-actions .btn{padding:7px 9px!important;font-size:10px!important}
+}
