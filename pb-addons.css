@@ -441,3 +441,15 @@ html body #page-overview.page.active.page.active.page.active .card{
   -webkit-backdrop-filter:blur(8px)!important;
   backdrop-filter:blur(8px)!important;
 }
+
+
+/* FINAL CARD SURFACE FIX — 26% opacity, loaded from addon stylesheet */
+html body .content #page-overview.page.active > .card,
+html body .content #page-overview.page.active > .dashboard-summary-grid > .card,
+html body .content #page-overview.page.active .overview-wheel-card,
+html body .content #page-overview.page.active .global-goals-card{
+  background:rgba(255,255,255,.26)!important;
+  background-image:none!important;
+  -webkit-backdrop-filter:blur(8px)!important;
+  backdrop-filter:blur(8px)!important;
+}
