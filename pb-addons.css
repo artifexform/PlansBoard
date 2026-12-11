@@ -338,3 +338,81 @@ dialog.pb-wk-dlg{width:min(720px,96vw)}
   .top-actions{order:3!important;gap:5px!important}
   .top-actions .btn{padding:7px 9px!important;font-size:10px!important}
 }
+
+
+/* STEP 3 — unified Life Space cards: quieter surfaces, consistent hierarchy */
+#page-overview .card,
+#page-overview .overview-goals-wheel-grid .card{
+  background:rgba(255,255,255,.84)!important;
+  border:1px solid rgba(226,211,202,.82)!important;
+  border-radius:16px!important;
+  box-shadow:0 5px 18px rgba(104,75,66,.045)!important;
+  min-width:0;
+}
+#page-overview .card-title{
+  display:flex!important;
+  align-items:flex-start!important;
+  justify-content:space-between!important;
+  gap:10px!important;
+  margin-bottom:13px!important;
+}
+#page-overview .card-title>div:first-child{min-width:0}
+#page-overview .card-title h3{
+  margin:4px 0 0!important;
+  color:#4A2C2A!important;
+  font-family:"Cormorant Garamond",Georgia,serif!important;
+  font-weight:600!important;
+  font-size:clamp(23px,1.8vw,28px)!important;
+  line-height:1.08!important;
+  letter-spacing:-.01em;
+}
+#page-overview .card .eyebrow{
+  color:#A08070!important;
+  font-family:Inter,Arial,sans-serif!important;
+  font-size:10px!important;
+  font-weight:600!important;
+  letter-spacing:1.35px!important;
+  line-height:1.35!important;
+}
+#page-overview .card .muted,
+#page-overview .card .small{color:#8D7D75}
+#page-overview .card .btn,
+#page-overview .card .section-add-btn,
+#page-overview .card .shopping-list-copy-btn{
+  border-radius:10px!important;
+}
+#page-overview .card input:not([type="checkbox"]),
+#page-overview .card textarea,
+#page-overview .card select{
+  border-color:#E8DCD5!important;
+  border-radius:9px!important;
+  background:rgba(255,253,250,.94)!important;
+}
+#page-overview .card :focus-visible{
+  outline:2px solid rgba(201,169,97,.75);
+  outline-offset:2px;
+}
+#page-overview .dashboard-summary-grid{gap:14px!important}
+#page-overview .dashboard-finance-metrics>div{
+  background:rgba(248,241,237,.82)!important;
+  border:1px solid rgba(234,222,214,.65)!important;
+  border-radius:12px!important;
+}
+#page-overview .dashboard-finance-metrics .dashboard-balance{
+  background:rgba(240,242,233,.88)!important;
+}
+#page-overview .overview-week-item,
+#page-overview .smart-focus-item,
+#page-overview .global-goals-list>*{
+  border-radius:10px!important;
+}
+#page-overview .overview-wheel-card,
+#page-overview .global-goals-card{
+  background:rgba(255,255,255,.88)!important;
+}
+@media(max-width:700px){
+  #page-overview .card,
+  #page-overview .overview-goals-wheel-grid .card{border-radius:14px!important}
+  #page-overview .card-title{gap:7px!important;margin-bottom:11px!important}
+  #page-overview .card-title h3{font-size:25px!important}
+}
