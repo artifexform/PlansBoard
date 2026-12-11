@@ -7773,3 +7773,13 @@ html body .topbar .top-actions #relationshipSupportLink:focus-visible{
 .activity-detail-title-wrap{min-width:0}
 .dashboard-activities-summary .dashboard-activity-item{grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px}
 @media(max-width:620px){.activity-status-control{flex-wrap:wrap}.dashboard-activities-summary .dashboard-activity-item{grid-template-columns:auto minmax(0,1fr) auto}}
+
+
+/* FINAL OVERRIDE — overview card surfaces at 26% opacity */
+html body #page-overview.page.active.page.active.page.active .card,
+html body #page-overview.page.active.page.active.page.active .overview-wheel-card,
+html body #page-overview.page.active.page.active.page.active .global-goals-card{
+  background:rgba(255,255,255,.26)!important;
+  -webkit-backdrop-filter:blur(8px)!important;
+  backdrop-filter:blur(8px)!important;
+}
