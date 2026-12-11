@@ -30,7 +30,7 @@
   var w=window.innerWidth||document.documentElement.clientWidth||1200;
   imp(page,{'display':'grid','grid-auto-flow':'row','align-items':'stretch','grid-template-rows':'auto auto auto','width':'100%','min-width':'0','gap':w<=620?'10px':'14px'});
   var common={'width':'100%','min-width':'0','height':'auto','min-height':'0','max-height':'none','margin':'0','position':'relative','visibility':'visible','opacity':'1'};
-  if(w>1050){
+  if(w>1180){
    imp(page,{'grid-template-columns':'repeat(4,minmax(0,1fr))'});
    [[focus,'1','1/2'],[shopping,'1','2/3'],[tasks,'1','3/4'],[goals,'1','4/5'],[summary,'2','1/-1'],[pair,'3','1/-1']].forEach(function(x){imp(x[0],Object.assign({},common,{'grid-row':x[1],'grid-column':x[2]}));});
    imp(summary,{'display':'grid','grid-template-columns':'repeat(4,minmax(0,1fr))','gap':'14px'});
@@ -39,7 +39,7 @@
    imp(wheel.querySelector('.overview-wheel-visual'),{'width':'100%','max-width':'440px','aspect-ratio':'1','margin':'0 auto'});
    imp(wheel.querySelector('#overviewLifeWheel'),{'width':'100%','height':'100%','max-height':'480px'});
    imp(wheel.querySelector('.overview-wheel-sliders'),{'display':'grid','grid-template-columns':'repeat(2,minmax(0,1fr))','gap':'6px 12px'});
-  }else if(w>620){
+  }else if(w>700){
    imp(page,{'grid-template-columns':'repeat(2,minmax(0,1fr))'});
    [[focus,'1','1/2'],[shopping,'1','2/3'],[goals,'2','1/2'],[tasks,'2','2/3'],[summary,'3','1/-1'],[pair,'4','1/-1']].forEach(function(x){imp(x[0],Object.assign({},common,{'grid-row':x[1],'grid-column':x[2]}));});
    imp(summary,{'display':'grid','grid-template-columns':'repeat(2,minmax(0,1fr))','gap':'12px'});
@@ -61,7 +61,7 @@
   imp(wheel,{'display':'flex','flex-direction':'column','min-width':'0','min-height':'400px','height':'auto','max-height':'none','overflow':'visible','position':'relative','visibility':'visible','opacity':'1'});
   /* Compact reference cards: keep long lists inside their own scroll areas. */
   var topCards=[focus,shopping,tasks,goals];
-  var topHeight=w>1050?'392px':(w>620?'370px':'auto');
+  var topHeight=w>1180?'392px':(w>700?'370px':'auto');
   topCards.forEach(function(card){
    imp(card,{'display':'flex','flex-direction':'column','height':topHeight,'min-height':topHeight,'max-height':topHeight,'overflow':'hidden','box-sizing':'border-box','align-self':'start'});
   });
@@ -79,7 +79,7 @@
   imp(goals.querySelector('.global-goals-list'),{'flex':'1 1 auto','min-height':'0','max-height':'none','overflow-y':'auto','overflow-x':'hidden'});
   imp(summary,{'align-items':'stretch','align-content':'start'});
   Array.prototype.forEach.call(summary.children,function(card){
-   imp(card,{'display':'flex','flex-direction':'column','height':w>1050?'222px':(w>620?'210px':'auto'),'min-height':w>1050?'222px':(w>620?'210px':'0'),'max-height':w>1050?'222px':(w>620?'210px':'none'),'overflow':'hidden','box-sizing':'border-box'});
+   imp(card,{'display':'flex','flex-direction':'column','height':w>1180?'222px':(w>700?'210px':'auto'),'min-height':w>1180?'222px':(w>700?'210px':'0'),'max-height':w>1180?'222px':(w>700?'210px':'none'),'overflow':'hidden','box-sizing':'border-box'});
   });
   imp(summary.querySelector('.dashboard-finance-metrics'),{'flex':'1 1 auto','min-height':'0'});
   imp(summary.querySelector('.dashboard-today-events-list'),{'flex':'1 1 auto','min-height':'0','max-height':'none','overflow-y':'auto','overflow-x':'hidden'});
