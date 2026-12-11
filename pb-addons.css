@@ -433,3 +433,11 @@ dialog.pb-wk-dlg{width:min(720px,96vw)}
   border-color:rgba(226,211,202,.48)!important;
   box-shadow:0 2px 9px rgba(104,75,66,.025)!important;
 }
+
+
+/* FIX — override the higher-specificity legacy dashboard card background */
+html body #page-overview.page.active.page.active.page.active .card{
+  background:rgba(255,255,255,.50)!important;
+  -webkit-backdrop-filter:blur(8px)!important;
+  backdrop-filter:blur(8px)!important;
+}
