@@ -421,7 +421,7 @@ dialog.pb-wk-dlg{width:min(720px,96vw)}
 /* STEP 3.1 — make overview cards visibly lighter and more translucent */
 #page-overview .card,
 #page-overview .overview-goals-wheel-grid .card{
-  background:rgba(255,255,255,.46)!important;
+  background:rgba(255,255,255,.50)!important;
   -webkit-backdrop-filter:blur(8px);
   backdrop-filter:blur(8px);
 }
