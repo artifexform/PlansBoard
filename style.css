@@ -7515,14 +7515,14 @@ html body .topbar .smart-top-bar .header-clock-pair .header-clock-btn time{displ
 /* MILANA · LIFE SPACE: soft translucent dashboard cards and floral modal surfaces */
 html body #page-overview.page.active.page.active.page.active>.card,
 html body #page-overview.page.active.page.active.page.active>.dashboard-summary-grid>.card{
- background:rgba(255,252,249,.78)!important;
+ background:rgba(255,255,255,.26)!important;
  border:1px solid rgba(255,255,255,.82)!important;
  box-shadow:0 7px 26px rgba(111,76,68,.10),inset 0 0 0 1px rgba(226,193,184,.22)!important;
  backdrop-filter:blur(7px) saturate(1.08)!important;
  -webkit-backdrop-filter:blur(7px) saturate(1.08)!important;
 }
 html body #page-overview.page.active.page.active.page.active>.overview-wheel-card{
- background:rgba(255,252,249,.78)!important;
+ background:rgba(255,255,255,.26)!important;
  border:1px solid rgba(255,255,255,.82)!important;
  box-shadow:0 7px 26px rgba(111,76,68,.10),inset 0 0 0 1px rgba(226,193,184,.22)!important;
  backdrop-filter:blur(7px) saturate(1.08)!important;
@@ -7590,7 +7590,7 @@ html body .life-area-popup-dialog{
  html body #page-overview.page.active.page.active.page.active>.card,
  html body #page-overview.page.active.page.active.page.active>.dashboard-summary-grid>.card,
  html body #page-overview.page.active.page.active.page.active>.overview-wheel-card{
-  background:rgba(255,252,249,.84)!important;
+  background:rgba(255,255,255,.26)!important;
   backdrop-filter:blur(5px)!important;-webkit-backdrop-filter:blur(5px)!important;
  }
  html body .section-modal-dialog,
