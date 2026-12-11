@@ -425,3 +425,11 @@ dialog.pb-wk-dlg{width:min(720px,96vw)}
   -webkit-backdrop-filter:blur(8px);
   backdrop-filter:blur(8px);
 }
+
+
+/* STEP 3.2 — soften card borders and shadows */
+#page-overview .card,
+#page-overview .overview-goals-wheel-grid .card{
+  border-color:rgba(226,211,202,.48)!important;
+  box-shadow:0 2px 9px rgba(104,75,66,.025)!important;
+}
