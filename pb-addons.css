@@ -463,3 +463,10 @@ html body .content #page-overview .overview-goals-wheel-grid .card{
   -webkit-backdrop-filter:blur(8px)!important;
   backdrop-filter:blur(8px)!important;
 }
+
+
+/* STEP 1 — reduce overview card border contrast only; keep opacity and shadows unchanged */
+html body .content #page-overview .card,
+html body .content #page-overview .overview-wheel-card{
+  border-color:rgba(196,158,148,.42)!important;
+}
