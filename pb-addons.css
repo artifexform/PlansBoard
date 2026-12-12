@@ -470,3 +470,10 @@ html body .content #page-overview .card,
 html body .content #page-overview .overview-wheel-card{
   border-color:rgba(196,158,148,.42)!important;
 }
+
+
+/* STEP 2 — soften overview card shadows only; preserve opacity and borders */
+html body .content #page-overview .card,
+html body .content #page-overview .overview-goals-wheel-grid .card{
+  box-shadow:0 1px 6px rgba(104,75,66,.018)!important;
+}
