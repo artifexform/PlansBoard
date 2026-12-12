@@ -7788,6 +7788,6 @@ html body #page-overview.page.active.page.active.page.active .global-goals-card{
 /* PlansBoard: align first content rows in the top dashboard cards */
 @media (min-width:701px){
   html body #page-overview.page.active > .card.current-tasks-card > .current-tasks-list{
-    margin-top:42px!important;
+    margin-top:12px!important;
   }
 }
