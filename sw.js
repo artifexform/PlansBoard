@@ -1,5 +1,5 @@
-const CACHE_NAME = 'life-os-v1256';
-const ASSETS = ["./","./index.html","./style.css?v=overview-card-opacity-26-direct-20261212","./app.js?v=pb-v16-ideas-projects-20261209","./cloud-sync.js?v=pb-v16-ideas-projects-20261209","./finance-data.js?v=pb-v16-ideas-projects-20261209","./finance-table.js?v=pb-v16-ideas-projects-20261209","./pb-addons.css?v=overview-card-opacity-20-20261212","./weather-week.js?v=pb-v16-ideas-projects-20261209","./overview-layout-fix.js?v=pb-v16-ideas-projects-20261209"];
+const CACHE_NAME = 'life-os-v1257';
+const ASSETS = ["./","./index.html","./style.css?v=overview-card-opacity-26-direct-20261212","./app.js?v=pb-v16-ideas-projects-20261209","./cloud-sync.js?v=pb-v16-ideas-projects-20261209","./finance-data.js?v=pb-v16-ideas-projects-20261209","./finance-table.js?v=pb-v16-ideas-projects-20261209","./pb-addons.css?v=overview-card-border-soft-20261212","./weather-week.js?v=pb-v16-ideas-projects-20261209","./overview-layout-fix.js?v=pb-v16-ideas-projects-20261209"];
 
 self.addEventListener('install', event => {
   event.waitUntil(
