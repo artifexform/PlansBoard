@@ -477,3 +477,41 @@ html body .content #page-overview .card,
 html body .content #page-overview .overview-goals-wheel-grid .card{
   box-shadow:0 1px 6px rgba(104,75,66,.018)!important;
 }
+
+
+/* STEP 3 — align overview card heading rhythm without changing card layout */
+html body .content #page-overview .card-title{
+  align-items:flex-start!important;
+  gap:10px!important;
+  margin:0 0 12px!important;
+}
+html body .content #page-overview .card-title>div:first-child{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:flex-start!important;
+  min-width:0!important;
+  min-height:54px!important;
+}
+html body .content #page-overview .card-title .eyebrow{
+  display:block!important;
+  min-height:13px!important;
+  margin:0 0 3px!important;
+  line-height:13px!important;
+}
+html body .content #page-overview .card-title h3{
+  margin:0!important;
+  line-height:1.06!important;
+  min-width:0!important;
+}
+html body .content #page-overview .card-title>button,
+html body .content #page-overview .card-title>.btn{
+  flex:0 0 auto!important;
+  align-self:flex-start!important;
+}
+@media(max-width:700px){
+  html body .content #page-overview .card-title>div:first-child{
+    min-height:50px!important;
+  }
+  html body .content #page-overview .card-title{margin-bottom:10px!important}
+}
