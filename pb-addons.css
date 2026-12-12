@@ -458,7 +458,7 @@ html body .content #page-overview.page.active .global-goals-card{
 /* FIX: overview page is displayed by inline grid, not .active class */
 html body .content #page-overview .card,
 html body .content #page-overview .overview-goals-wheel-grid .card{
-  background:rgba(255,255,255,.26)!important;
+  background:rgba(255,255,255,.20)!important;
   background-image:none!important;
   -webkit-backdrop-filter:blur(8px)!important;
   backdrop-filter:blur(8px)!important;
