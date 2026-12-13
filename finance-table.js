@@ -7,12 +7,17 @@
 (function () {
   'use strict';
   var LS = 'plansboard_finance_table_v1';
-  var UI = 'plansboard_finance_ui_v1';
+  var UI = 'plansboard_finance_ui_v2';
   var BK = 'plansboard_finance_table_backup_';
   var MONTHS = ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'];
   var MONTHS_FULL = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
   var TYPES = { expense: 'Расходы', income: 'Доходы' };
-  var data = null, ui = { view: 'years', type: 'expense', year: 2026, unit: 'year' }, dlg = null;
+  var data = null, ui = { view: 'months', type: 'all', year: 2026, unit: 'year' }, dlg = null;
+  var undoStack = [], redoStack = [], HISTORY_LIMIT = 40;
+  function snapshot(){return JSON.parse(JSON.stringify(data));}
+  function remember(){if(!data)return;undoStack.push(snapshot());if(undoStack.length>HISTORY_LIMIT)undoStack.shift();redoStack=[];}
+  function undo(){if(!undoStack.length)return toast('Нет изменений для отмены');redoStack.push(snapshot());data=undoStack.pop();save();render();toast('Изменение отменено');}
+  function redo(){if(!redoStack.length)return toast('Нет изменений для возврата');undoStack.push(snapshot());data=redoStack.pop();save();render();toast('Изменение возвращено');}
 
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var uid = function () { return 'f' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3); };
@@ -75,7 +80,7 @@
     dlg.innerHTML =
       '<div class="pb-fin-in">' +
       '<div class="pb-dlg-top"><div><div class="pb-eyebrow">ДЕНЬГИ · УЧЁТ ПО ГОДАМ</div><h2 id="pbFinTitle">Финансы</h2></div>' +
-      '<div class="pb-dlg-actions"><button type="button" class="pb-btn" data-fin="csv" title="Скачать текущую таблицу">Экспорт CSV</button>' +
+      '<div class="pb-dlg-actions"><button type="button" class="pb-sq" data-fin="undo" title="Отменить последнее изменение" aria-label="Отменить">↶</button><button type="button" class="pb-sq" data-fin="redo" title="Вернуть отменённое изменение" aria-label="Вернуть">↷</button><button type="button" class="pb-btn" data-fin="save">Сохранить</button><button type="button" class="pb-btn" data-fin="csv" title="Скачать текущую таблицу">Экспорт CSV</button>' +
       '<button type="button" class="pb-sq" data-fin="close" aria-label="Закрыть">×</button></div></div>' +
       '<div class="pb-fin-bar">' +
         '<div class="pb-seg" role="group" aria-label="Вид таблицы" data-seg="view"></div>' +
@@ -85,7 +90,7 @@
       '</div>' +
       '<div class="pb-fin-kpi" id="pbFinKpi"></div>' +
       '<div class="pb-fin-wrap" id="pbFinTable"></div>' +
-      '<form class="pb-fin-add" data-fin="addcat"><input type="text" name="cat" maxlength="80" placeholder="Новая категория" aria-label="Название новой категории" autocomplete="off"><button class="pb-btn primary" type="submit">+ Добавить категорию</button></form>' +
+      '<form class="pb-fin-add" data-fin="addcat"><select name="type" data-fin="newtype" aria-label="Тип категории"><option value="expense">Расход</option><option value="income">Доход</option></select><input type="text" name="cat" maxlength="80" placeholder="Новая категория" aria-label="Название новой категории" autocomplete="off"><button class="pb-btn primary" type="submit">+ Добавить категорию</button></form>' +
       '<div class="pb-fin-foot"><span id="pbFinNote"></span><button type="button" class="pb-btn ghost" data-fin="reset">Вернуть данные из Excel</button></div>' +
       '<div class="pb-toast" role="status"></div></div>';
     document.body.appendChild(dlg);
@@ -101,7 +106,7 @@
   function renderBar() {
     seg(dlg.querySelector('[data-seg=view]'), [['years', 'По годам'], ['months', 'По месяцам'], ['summary', 'Итоги']], ui.view);
     var typeHost = dlg.querySelector('[data-seg=type]');
-    typeHost.hidden = ui.view === 'summary'; seg(typeHost, [['expense', 'Расходы'], ['income', 'Доходы']], ui.type);
+    typeHost.hidden = ui.view === 'summary'; seg(typeHost, [['all', 'Все'], ['expense', 'Расходы'], ['income', 'Доходы']], ui.type);
     var yw = dlg.querySelector('[data-year-wrap]'); yw.hidden = ui.view !== 'months';
     var sel = yw.querySelector('select');
     sel.innerHTML = data.years.map(function (y) { return '<option value="' + y + '"' + (y === ui.year ? ' selected' : '') + '>' + y + '</option>'; }).join('');
@@ -114,46 +119,38 @@
     var inc = ys.reduce(function (s, v) { return s + colTotal('income', v); }, 0), exp = ys.reduce(function (s, v) { return s + colTotal('expense', v); }, 0);
     var label = y ? String(y) : data.years[0] + '–' + data.years[data.years.length - 1];
     dlg.querySelector('#pbFinKpi').innerHTML =
-      '<div class="pb-kpi"><small>Доходы ' + label + '</small><b data-calc="kpi-inc">' + money(inc) + '</b></div>' +
-      '<div class="pb-kpi"><small>Расходы ' + label + '</small><b data-calc="kpi-exp">' + money(exp) + '</b></div>' +
-      '<div class="pb-kpi ' + (inc - exp < 0 ? 'neg' : 'pos') + '"><small>Баланс ' + label + '</small><b data-calc="kpi-bal">' + money(inc - exp) + '</b></div>' +
-      (data.balance2026 != null ? '<div class="pb-kpi"><small>Остаток из Excel (2026)</small><b>' + money(data.balance2026) + '</b></div>' : '');
+      '<button type="button" class="pb-kpi" data-fin="kpi-income"><small>Доходы ' + label + ' · открыть</small><b data-calc="kpi-inc">' + money(inc) + '</b></button>' +
+      '<button type="button" class="pb-kpi" data-fin="kpi-expense"><small>Расходы ' + label + ' · открыть</small><b data-calc="kpi-exp">' + money(exp) + '</b></button>' +
+      '<button type="button" class="pb-kpi ' + (inc - exp < 0 ? 'neg' : 'pos') + '" data-fin="kpi-balance"><small>Баланс ' + label + ' · открыть итоги</small><b data-calc="kpi-bal">' + money(inc - exp) + '</b></button>' +
+      (data.balance2026 != null ? '<button type="button" class="pb-kpi" data-fin="kpi-excel"><small>Остаток из Excel (2026) · история</small><b>' + money(data.balance2026) + '</b></button>' : '');
   }
   function input(type, row, y, m, val, readonly, title) {
     return '<input class="pb-cell" data-voice-native inputmode="decimal" autocomplete="off" value="' + (val ? esc(fmt(val)) : '') + '" placeholder="–" data-t="' + type + '" data-r="' + row.id + '" data-y="' + y + '" data-m="' + m + '"' + (readonly ? ' readonly tabindex="-1"' : '') + (title ? ' title="' + esc(title) + '"' : '') + ' aria-label="' + esc(row.cat + ', ' + (m === 'y' ? y : m === 'a' ? y + ' без разбивки' : MONTHS_FULL[m] + ' ' + y)) + '">';
   }
   function rowHead(type, row) {
     var tip = (row.src && row.src.length) ? 'Из Excel: ' + row.src.join('; ') : 'Категория добавлена вручную';
-    return '<th scope="row" class="pb-cat" title="' + esc(tip) + '"><span>' + esc(row.cat) + '</span><button type="button" class="pb-x" data-fin="delcat" data-t="' + type + '" data-r="' + row.id + '" aria-label="Удалить категорию ' + esc(row.cat) + '" title="Удалить категорию">×</button></th>';
+    return '<th scope="row" class="pb-cat" title="' + esc(tip) + '"><input class="pb-cat-edit" aria-label="Название категории" value="' + esc(row.cat) + '" data-t="' + type + '" data-r="' + row.id + '" maxlength="80"><button type="button" class="pb-x" data-fin="delcat" data-t="' + type + '" data-r="' + row.id + '" aria-label="Удалить категорию ' + esc(row.cat) + '" title="Удалить категорию">×</button></th>';
   }
   function tableYears() {
     var type = ui.type, avg = ui.unit === 'month', div = avg ? 12 : 1;
-    var h = '<table class="pb-table"><thead><tr><th class="pb-cat">Категория</th>' + data.years.map(function (y) { return '<th>' + y + '</th>'; }).join('') + '<th class="pb-tot">Всего</th></tr></thead><tbody>';
-    data[type].forEach(function (row) {
-      h += '<tr>' + rowHead(type, row);
-      data.years.forEach(function (y) {
-        var c = cellOf(row, y), hasM = c && monthSum(c) !== 0;
-        h += '<td>' + input(type, row, y, 'y', total(row, y) / div, avg, avg ? 'Среднее за месяц (только просмотр)' : (hasM ? 'Сумма по месяцам; при изменении разница уйдёт в «без разбивки по месяцам»' : '')) + '</td>';
-      });
-      h += '<td class="pb-tot" data-calc="rt|' + type + '|' + row.id + '">' + fmt(rowAll(row) / div) + '</td></tr>';
-    });
-    if (!data[type].length) h += '<tr><td colspan="' + (data.years.length + 2) + '" class="pb-empty">Категорий пока нет — добавьте первую ниже.</td></tr>';
-    h += '</tbody><tfoot><tr><th class="pb-cat">Итого</th>' + data.years.map(function (y) { return '<td data-calc="ct|' + type + '|' + y + '">' + fmt(colTotal(type, y) / div) + '</td>'; }).join('') +
-      '<td class="pb-tot" data-calc="gt|' + type + '">' + fmt(data.years.reduce(function (s, y) { return s + colTotal(type, y); }, 0) / div) + '</td></tr></tfoot></table>';
+    var h = '<table class="pb-table"><thead><tr><th class="pb-cat">Категория</th>' + (type === 'all' ? '<th class="pb-kind">Тип</th>' : '') + data.years.map(function (y) { return '<th>' + y + '</th>'; }).join('') + '<th class="pb-tot">Всего</th></tr></thead><tbody>';
+    var types = type === 'all' ? ['income','expense'] : [type];
+    types.forEach(function(kind){data[kind].forEach(function(row){h += '<tr>' + rowHead(kind,row) + (type === 'all' ? '<td class="pb-kind">' + TYPES[kind] + '</td>' : '');
+      data.years.forEach(function(y){var c=cellOf(row,y),hasM=c&&monthSum(c)!==0;h += '<td>' + input(kind,row,y,'y',total(row,y)/div,avg,avg?'Среднее за месяц (только просмотр)':(hasM?'Сумма по месяцам; при изменении разница уйдёт в «без разбивки по месяцам»':'')) + '</td>';});
+      h += '<td class="pb-tot" data-calc="rt|' + kind + '|' + row.id + '">' + fmt(rowAll(row)/div) + '</td></tr>';});});
+    if(!types.some(function(kind){return data[kind].length;}))h += '<tr><td colspan="' + (data.years.length+(type==='all'?3:2)) + '" class="pb-empty">Категорий пока нет — добавьте первую ниже.</td></tr>';
+    h += '</tbody><tfoot>' + types.map(function(kind){return '<tr><th class="pb-cat">Итого · ' + TYPES[kind] + '</th>' + (type==='all'?'<td></td>':'') + data.years.map(function(y){return '<td data-calc="ct|' + kind + '|' + y + '">' + fmt(colTotal(kind,y)/div) + '</td>';}).join('') + '<td class="pb-tot" data-calc="gt|' + kind + '">' + fmt(data.years.reduce(function(sum,y){return sum+colTotal(kind,y);},0)/div) + '</td></tr>';}).join('') + '</tfoot></table>';
     return h;
   }
   function tableMonths() {
     var type = ui.type, y = ui.year;
-    var h = '<table class="pb-table"><thead><tr><th class="pb-cat">Категория · ' + y + '</th>' + MONTHS.map(function (m) { return '<th>' + m + '</th>'; }).join('') + '<th title="Сумма за год без разбивки по месяцам (например, годовые итоги из Excel)">Без разбивки</th><th class="pb-tot">Итого</th></tr></thead><tbody>';
-    data[type].forEach(function (row) {
-      var c = cellOf(row, y);
-      h += '<tr>' + rowHead(type, row);
-      for (var m = 0; m < 12; m++) h += '<td>' + input(type, row, y, m, c ? c.m[m] : 0) + '</td>';
-      h += '<td>' + input(type, row, y, 'a', c ? c.a : 0) + '</td><td class="pb-tot" data-calc="rt|' + type + '|' + row.id + '">' + fmt(total(row, y)) + '</td></tr>';
-    });
-    if (!data[type].length) h += '<tr><td colspan="15" class="pb-empty">Категорий пока нет — добавьте первую ниже.</td></tr>';
-    h += '</tbody><tfoot><tr><th class="pb-cat">Итого</th>' + MONTHS.map(function (_, m) { return '<td data-calc="mt|' + type + '|' + m + '">' + fmt(monthTotal(type, y, m)) + '</td>'; }).join('') +
-      '<td data-calc="at|' + type + '">' + fmt(annualOnly(type, y)) + '</td><td class="pb-tot" data-calc="ct|' + type + '|' + y + '">' + fmt(colTotal(type, y)) + '</td></tr></tfoot></table>';
+    var h = '<table class="pb-table pb-month-table ' + (type === 'all' ? 'pb-all' : 'pb-single') + '"><thead><tr><th class="pb-cat">Категория · ' + y + '</th>' + (type==='all'?'<th class="pb-kind">Тип</th>':'') + MONTHS.map(function(m){return '<th>' + m + '</th>';}).join('') + '<th title="Сумма за год без разбивки">Без разб.</th><th class="pb-tot">Итого</th></tr></thead><tbody>';
+    var types=type==='all'?['income','expense']:[type];
+    types.forEach(function(kind){data[kind].forEach(function(row){var c=cellOf(row,y);h += '<tr>' + rowHead(kind,row) + (type==='all'?'<td class="pb-kind">'+TYPES[kind]+'</td>':'');
+      for(var m=0;m<12;m++)h += '<td>' + input(kind,row,y,m,c?c.m[m]:0) + '</td>';
+      h += '<td>' + input(kind,row,y,'a',c?c.a:0) + '</td><td class="pb-tot" data-calc="rt|' + kind + '|' + row.id + '">' + fmt(total(row,y)) + '</td></tr>';});});
+    if(!types.some(function(kind){return data[kind].length;}))h += '<tr><td colspan="'+(type==='all'?16:15)+'" class="pb-empty">Категорий пока нет — добавьте первую ниже.</td></tr>';
+    h += '</tbody><tfoot>' + types.map(function(kind){return '<tr><th class="pb-cat">Итого · '+TYPES[kind]+'</th>' + (type==='all'?'<td></td>':'') + MONTHS.map(function(_,m){return '<td data-calc="mt|' + kind + '|' + m + '">'+fmt(monthTotal(kind,y,m))+'</td>';}).join('') + '<td data-calc="at|' + kind + '">'+fmt(annualOnly(kind,y))+'</td><td class="pb-tot" data-calc="ct|' + kind + '|' + y + '">'+fmt(colTotal(kind,y))+'</td></tr>';}).join('') + '</tfoot></table>';
     return h;
   }
   function chart() {
@@ -208,11 +205,12 @@
   function onChange(e) {
     var t = e.target;
     if (t.matches('[data-fin=year]')) { ui.year = Number(t.value); saveUi(); render(); return; }
+    if(t.matches('input.pb-cat-edit')){var cr=find(t.dataset.t,t.dataset.r),nn=t.value.replace(/\s+/g,' ').trim();if(!cr)return;if(!nn){t.value=cr.cat;toast('Название не может быть пустым');return;}if(data[t.dataset.t].some(function(r){return r.id!==cr.id&&r.cat.toLowerCase()===nn.toLowerCase();})){t.value=cr.cat;toast('Такая категория уже есть');return;}if(nn!==cr.cat){remember();cr.cat=nn;save();toast('Название сохранено');}return;}
     if (!t.matches('input.pb-cell') || t.readOnly) return;
     var row = find(t.dataset.t, t.dataset.r); if (!row) return;
     var v = parseNum(t.value), y = Number(t.dataset.y), m = t.dataset.m;
     if (isNaN(v)) { toast('Введите число, например 12500 или 12 500,50'); var c0 = cellOf(row, y); t.value = fmt(m === 'y' ? total(row, y) : m === 'a' ? (c0 ? c0.a : 0) : (c0 ? c0.m[m] : 0)) || ''; return; }
-    var c = cellOf(row, y, true);
+    remember(); var c = cellOf(row, y, true);
     if (m === 'y') c.a = r2(v - monthSum(c));
     else if (m === 'a') c.a = v;
     else c.m[Number(m)] = v;
@@ -229,9 +227,10 @@
   function onSubmit(e) {
     var f = e.target.closest('form[data-fin=addcat]'); if (!f) return; e.preventDefault();
     var name = f.cat.value.replace(/\s+/g, ' ').trim(); if (!name) return;
-    var list = data[ui.type];
+    var categoryType = ui.type === 'all' ? (f.querySelector('[data-fin=newtype]').value || 'expense') : ui.type;
+    var list = data[categoryType];
     if (list.some(function (r) { return r.cat.toLowerCase() === name.toLowerCase(); })) { toast('Такая категория уже есть'); return; }
-    list.push({ id: uid(), cat: name, src: [], cells: {} });
+    remember(); list.push({ id: uid(), cat: name, src: [], cells: {} });
     save(); f.reset(); render();
     var last = dlg.querySelector('tbody tr:last-child input.pb-cell:not([readonly])'); if (last) { last.scrollIntoView({ block: 'nearest' }); last.focus(); }
     toast('Категория добавлена: ' + name);
@@ -243,10 +242,17 @@
     var act = b.dataset.fin;
     if (act === 'close') dlg.close();
     else if (act === 'csv') exportCsv();
+    else if (act === 'save') { save(); toast('Все изменения сохранены'); }
+    else if (act === 'undo') undo();
+    else if (act === 'redo') redo();
+    else if (act === 'kpi-income') { ui.view='months';ui.type='income';ui.year=2026;saveUi();render(); }
+    else if (act === 'kpi-expense') { ui.view='months';ui.type='expense';ui.year=2026;saveUi();render(); }
+    else if (act === 'kpi-balance') { ui.view='summary';saveUi();render(); }
+    else if (act === 'kpi-excel') { ui.view='months';ui.type='all';ui.year=2026;saveUi();render();toast('Показана история 2026 года'); }
     else if (act === 'delcat') {
       var row = find(b.dataset.t, b.dataset.r); if (!row) return;
       if (!confirm('Удалить категорию «' + row.cat + '» со всеми её суммами?')) return;
-      data[b.dataset.t] = data[b.dataset.t].filter(function (r) { return r.id !== row.id; }); save(); render(); toast('Категория удалена');
+      remember(); data[b.dataset.t] = data[b.dataset.t].filter(function (r) { return r.id !== row.id; }); save(); render(); toast('Категория удалена');
     } else if (act === 'reset') {
       if (!confirm('Вернуть таблицу к данным из Excel? Ваши правки будут заменены (резервная копия сохранится на этом устройстве).')) return;
       try { localStorage.setItem(BK + Date.now(), JSON.stringify(data)); } catch (er) { }
@@ -259,14 +265,16 @@
     var rows = [], name;
     if (ui.view === 'years') {
       var div = ui.unit === 'month' ? 12 : 1;
-      rows.push(['Категория'].concat(data.years, ['Всего']));
-      data[ui.type].forEach(function (r) { rows.push([r.cat].concat(data.years.map(function (y) { return num(total(r, y) / div); }), [num(rowAll(r) / div)])); });
-      rows.push(['Итого'].concat(data.years.map(function (y) { return num(colTotal(ui.type, y) / div); }), [num(data.years.reduce(function (s, y) { return s + colTotal(ui.type, y); }, 0) / div)]));
+      var exportTypes = ui.type === 'all' ? ['income','expense'] : [ui.type];
+      rows.push(['Категория'].concat(ui.type === 'all' ? ['Тип'] : [], data.years, ['Всего']));
+      exportTypes.forEach(function(kind){data[kind].forEach(function(r){rows.push([r.cat].concat(ui.type==='all'?[TYPES[kind]]:[],data.years.map(function(y){return num(total(r,y)/div);}),[num(rowAll(r)/div)]));});});
+      exportTypes.forEach(function(kind){rows.push(['Итого · '+TYPES[kind]].concat(ui.type==='all'?['']:[],data.years.map(function(y){return num(colTotal(kind,y)/div);}),[num(data.years.reduce(function(sum,y){return sum+colTotal(kind,y);},0)/div)]));});
       name = 'finance-' + ui.type + '-by-years' + (div > 1 ? '-per-month' : '');
     } else if (ui.view === 'months') {
-      rows.push(['Категория ' + ui.year].concat(MONTHS, ['Без разбивки', 'Итого']));
-      data[ui.type].forEach(function (r) { var c = cellOf(r, ui.year); rows.push([r.cat].concat(MONTHS.map(function (_, m) { return num(c ? c.m[m] : 0); }), [num(c ? c.a : 0), num(total(r, ui.year))])); });
-      rows.push(['Итого'].concat(MONTHS.map(function (_, m) { return num(monthTotal(ui.type, ui.year, m)); }), [num(annualOnly(ui.type, ui.year)), num(colTotal(ui.type, ui.year))]));
+      var exportTypes = ui.type === 'all' ? ['income','expense'] : [ui.type];
+      rows.push(['Категория ' + ui.year].concat(ui.type==='all'?['Тип']:[],MONTHS,['Без разбивки','Итого']));
+      exportTypes.forEach(function(kind){data[kind].forEach(function(r){var c=cellOf(r,ui.year);rows.push([r.cat].concat(ui.type==='all'?[TYPES[kind]]:[],MONTHS.map(function(_,m){return num(c?c.m[m]:0);}),[num(c?c.a:0),num(total(r,ui.year))]));});});
+      exportTypes.forEach(function(kind){rows.push(['Итого · '+TYPES[kind]].concat(ui.type==='all'?['']:[],MONTHS.map(function(_,m){return num(monthTotal(kind,ui.year,m));}),[num(annualOnly(kind,ui.year)),num(colTotal(kind,ui.year))]));});
       name = 'finance-' + ui.type + '-' + ui.year;
     } else {
       rows.push(['Год', 'Доходы', 'Расходы', 'Баланс', 'Сбережения, %']);
