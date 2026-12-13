@@ -546,3 +546,51 @@ html body .content #page-overview .card-title>.btn{
  .pb-table input.pb-cell{font-size:10px}
  .pb-month-table.pb-all th:nth-child(n+3):nth-child(-n+14),.pb-month-table.pb-all td:nth-child(n+3):nth-child(-n+14){width:4.8%}
 }
+
+
+/* Finance UX follow-up: scroll-only ledger, grouped rows, compact note arrows and savings */
+.pb-fin-in{gap:9px}
+.pb-fin-wrap{max-height:min(56vh,620px);overflow:auto!important}
+.pb-fin-bar{order:4;display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding-top:2px}
+.pb-fin-kpi{order:1}
+.pb-fin-wrap{order:2}
+#pbFinSavings{order:3}
+.pb-fin-create-row{order:5;display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.pb-fin-add{order:6}
+.pb-savings-form{order:7;display:flex;gap:7px;flex-wrap:wrap}
+.pb-fin-foot{order:8}
+.pb-fin-create-row[hidden],.pb-savings-form[hidden]{display:none}
+.pb-fin-add select,.pb-savings-form input{height:34px;border:1px solid var(--pb-line);border-radius:8px;background:#fff;padding:0 9px;font:inherit;color:inherit}
+.pb-savings-form input:first-child{flex:1;min-width:140px}
+.pb-savings-form input{width:140px;min-width:0}
+.pb-group-row th{position:static!important;padding:0!important;height:31px!important;background:#f8eee9!important;border-top:8px solid #fff}
+.pb-group-row button{display:flex;align-items:center;gap:7px;width:100%;height:30px;padding:0 9px;border:0;background:transparent;text-align:left;font:inherit;font-weight:650;color:#76564d;cursor:pointer}
+.pb-group-row small{margin-left:auto;font-size:10px;font-weight:400;opacity:.6}
+.pb-group-chevron{width:15px;text-align:center;font-size:17px}
+.pb-note-arrow{display:inline-flex;align-items:center;justify-content:center;float:left;width:16px;height:20px;margin:3px 4px 0 0;padding:0;border:0;border-radius:4px;background:transparent;font-size:19px;line-height:1;cursor:pointer}
+.pb-note-arrow.income{color:#6b9b76}
+.pb-note-arrow.expense{color:#bd8877}
+.pb-note-arrow.has-note{background:#f5eee7;font-weight:800}
+.pb-table .pb-cat-edit{width:calc(100% - 46px);min-width:0}
+dialog.pb-note-dialog{position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:min(440px,90vw);max-width:90vw;max-height:80vh;padding:0;border:1px solid var(--pb-line);border-radius:14px;background:#fffdfb;color:inherit;box-shadow:0 16px 55px rgba(48,28,23,.22);overflow:auto}
+.pb-note-dialog::backdrop{background:rgba(50,32,28,.32);backdrop-filter:blur(2px)}
+.pb-note-panel{display:flex;flex-direction:column;gap:10px;padding:16px}
+.pb-note-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.pb-note-panel label{font-size:12px;opacity:.7}
+.pb-note-text{width:100%;resize:vertical;min-height:110px;border:1px solid var(--pb-line);border-radius:9px;padding:10px;background:#fff;font:inherit;font-size:13px;color:inherit}
+.pb-note-actions{display:flex;justify-content:flex-end;gap:8px}
+.pb-fin-create-row .pb-btn{height:34px}
+#pbFinSavings{display:flex;flex-direction:column;gap:7px}
+.pb-savings-title{font:600 16px var(--serif,inherit);color:#76564d}
+.pb-savings-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.pb-saving{border:1px solid var(--pb-line);border-radius:10px;padding:9px 10px;background:#fffaf7;min-width:0}
+.pb-saving>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pb-saving>div:first-child button{border:0;background:transparent;cursor:pointer;opacity:.5}
+.pb-saving-numbers{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:5px 0;font-variant-numeric:tabular-nums}
+.pb-saving-numbers span{font-weight:650}
+.pb-saving-numbers small{font-size:10px;opacity:.55}
+.pb-saving-track{height:5px;border-radius:5px;background:#efe3dc;overflow:hidden}
+.pb-saving-track i{display:block;height:100%;border-radius:5px;background:#9fbf9f}
+.pb-saving-edit{display:flex;gap:6px;margin-top:7px}
+.pb-saving-edit input{width:50%;min-width:0;height:26px;border:1px solid #ead7d0;border-radius:6px;padding:0 6px;font:inherit;font-size:11px}
+@media(max-width:700px){.pb-fin-create-row .pb-btn{flex:1}.pb-savings-form input{width:100%;flex:1}.pb-fin-bar{gap:5px}}
