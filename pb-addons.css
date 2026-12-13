@@ -551,11 +551,11 @@ html body .content #page-overview .card-title>.btn{
 /* Finance UX follow-up: scroll-only ledger, grouped rows, compact note arrows and savings */
 .pb-fin-in{gap:9px}
 .pb-fin-wrap{max-height:min(56vh,620px);overflow:auto!important}
-.pb-fin-bar{order:4;display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding-top:2px}
-.pb-fin-kpi{order:1}
-.pb-fin-wrap{order:2}
-#pbFinSavings{order:3}
-.pb-fin-create-row{order:5;display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.pb-fin-bar{order:5;display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding-top:2px}
+.pb-fin-kpi{order:2}
+.pb-fin-wrap{order:3}
+#pbFinSavings{order:4}
+.pb-fin-create-row{order:1;display:flex;gap:7px;flex-wrap:wrap;align-items:center}
 .pb-fin-add{order:6}
 .pb-savings-form{order:7;display:flex;gap:7px;flex-wrap:wrap}
 .pb-fin-foot{order:8}
