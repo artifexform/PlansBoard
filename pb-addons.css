@@ -739,8 +739,8 @@ dialog.pb-note-dialog{position:fixed;inset:50% auto auto 50%;transform:translate
   font-size:11px!important;
   line-height:1.35!important;
 }
-#financeOperationDialog #financeForm>.field:nth-of-type(5){grid-column:1!important;grid-row:4!important}
-#financeOperationDialog #financeForm>.field:nth-of-type(6){grid-column:2!important;grid-row:4!important}
+#financeOperationDialog #financeForm>.finance-date-field{grid-column:1!important;grid-row:4!important}
+#financeOperationDialog #financeForm>.finance-comment-field{grid-column:2!important;grid-row:4!important}
 #financeOperationDialog #financeForm>button[type="submit"]{
   grid-column:1/-1!important;
   justify-self:end!important;
@@ -763,8 +763,8 @@ dialog.pb-note-dialog{position:fixed;inset:50% auto auto 50%;transform:translate
   #financeOperationDialog .finance-operation-dialog-card>.card-title h3{font-size:26px!important}
   #financeOperationDialog #financeForm{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
   #financeOperationDialog #financeForm>#transactionRateInfo,
-  #financeOperationDialog #financeForm>.field:nth-of-type(5),
-  #financeOperationDialog #financeForm>.field:nth-of-type(6),
+  #financeOperationDialog #financeForm>.finance-date-field,
+  #financeOperationDialog #financeForm>.finance-comment-field,
   #financeOperationDialog #financeForm>button[type="submit"]{grid-column:1!important;grid-row:auto!important}
   #financeOperationDialog #financeForm>#transactionRateInfo{margin:-7px 0 0!important}
   #financeOperationDialog #financeForm>button[type="submit"]{width:100%!important}
