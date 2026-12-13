@@ -515,3 +515,34 @@ html body .content #page-overview .card-title>.btn{
   }
   html body .content #page-overview .card-title{margin-bottom:10px!important}
 }
+
+
+/* Finance table refinement: combined ledger, compact rows, no horizontal scrolling */
+.pb-fin-kpi .pb-kpi{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;width:100%;font:inherit;color:inherit;cursor:pointer;transition:background .15s ease,transform .15s ease}
+.pb-fin-kpi .pb-kpi:hover{background:#f8e9e2;transform:translateY(-1px)}
+.pb-fin-kpi .pb-kpi:focus-visible{outline:2px solid var(--pb-accent);outline-offset:2px}
+.pb-fin-wrap{overflow-x:hidden!important;overflow-y:auto!important}
+.pb-table{width:100%;table-layout:fixed}
+.pb-table th,.pb-table td{height:29px!important;max-height:29px!important}
+.pb-table thead th{padding:0 4px!important;font-size:11px}
+.pb-table .pb-cat{width:20%;min-width:0!important;max-width:none!important;padding:0 24px 0 7px!important;font-size:11px}
+.pb-table .pb-cat-edit{display:block;width:100%;min-width:0;height:27px;border:0;background:transparent;padding:0 2px;font:inherit;font-size:11px;color:inherit;text-align:left;outline:none}
+.pb-table .pb-cat-edit:focus{background:#fff;box-shadow:inset 0 0 0 1px var(--pb-accent);border-radius:4px}
+.pb-table .pb-kind{width:7%;font-size:10px;text-align:center;white-space:normal;line-height:1.1}
+.pb-table input.pb-cell{min-width:0!important;width:100%;height:27px!important;padding:0 2px!important;font-size:11px;text-align:center}
+.pb-table .pb-tot{min-width:0!important;width:9%;padding:0 3px!important;font-size:11px}
+.pb-month-table.pb-all th:nth-child(n+3):nth-child(-n+14),.pb-month-table.pb-all td:nth-child(n+3):nth-child(-n+14){width:4.7%}
+.pb-month-table.pb-all .pb-cat{width:18%}
+.pb-month-table.pb-all .pb-kind{width:7%}
+.pb-month-table.pb-single th:nth-child(n+2):nth-child(-n+13),.pb-month-table.pb-single td:nth-child(n+2):nth-child(-n+13){width:5.4%}
+.pb-month-table.pb-single .pb-cat{width:20%}
+.pb-table .pb-x{top:4px!important;right:3px!important;width:17px!important;height:19px!important;opacity:.35}
+.pb-fin-add select{height:34px;border:1px solid var(--pb-line);border-radius:8px;background:#fff;padding:0 8px;font:inherit;color:inherit}
+.pb-fin-foot{flex-wrap:wrap}
+@media(max-width:900px){
+ .pb-fin-in{padding:12px 10px!important}
+ .pb-table{font-size:10px}
+ .pb-table .pb-cat{font-size:10px}
+ .pb-table input.pb-cell{font-size:10px}
+ .pb-month-table.pb-all th:nth-child(n+3):nth-child(-n+14),.pb-month-table.pb-all td:nth-child(n+3):nth-child(-n+14){width:4.8%}
+}
