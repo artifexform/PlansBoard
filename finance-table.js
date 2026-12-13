@@ -82,15 +82,15 @@
       '<div class="pb-dlg-top"><div><div class="pb-eyebrow">ДЕНЬГИ · УЧЁТ ПО ГОДАМ</div><h2 id="pbFinTitle">Финансы</h2></div>' +
       '<div class="pb-dlg-actions"><button type="button" class="pb-sq" data-fin="undo" title="Отменить последнее изменение" aria-label="Отменить">↶</button><button type="button" class="pb-sq" data-fin="redo" title="Вернуть отменённое изменение" aria-label="Вернуть">↷</button><button type="button" class="pb-btn" data-fin="save">Сохранить</button><button type="button" class="pb-btn" data-fin="csv" title="Скачать текущую таблицу">Экспорт CSV</button>' +
       '<button type="button" class="pb-sq" data-fin="close" aria-label="Закрыть">×</button></div></div>' +
+      '<div class="pb-fin-kpi" id="pbFinKpi"></div>' +
+      '<div class="pb-fin-wrap" id="pbFinTable"></div>' +
+      '<div id="pbFinSavings"></div>' +
       '<div class="pb-fin-bar">' +
         '<div class="pb-seg" role="group" aria-label="Вид таблицы" data-seg="view"></div>' +
         '<div class="pb-seg" role="group" aria-label="Тип" data-seg="type"></div>' +
         '<label class="pb-sel" data-year-wrap>Год <select data-fin="year"></select></label>' +
         '<div class="pb-seg" role="group" aria-label="Единицы" data-seg="unit"></div>' +
       '</div>' +
-      '<div class="pb-fin-kpi" id="pbFinKpi"></div>' +
-      '<div class="pb-fin-wrap" id="pbFinTable"></div>' +
-      '<div id="pbFinSavings"></div>' +
       '<div class="pb-fin-create-row"><button type="button" class="pb-btn primary" data-fin="new-income">+ Добавить доход</button><button type="button" class="pb-btn primary" data-fin="new-expense">+ Добавить расход</button><button type="button" class="pb-btn" data-fin="new-savings">+ Создать копилку</button></div>' +
       '<form class="pb-fin-add" data-fin="addcat"><select name="type" data-fin="newtype" aria-label="Тип категории"><option value="expense">Расход</option><option value="income">Доход</option></select><input type="text" name="cat" maxlength="80" placeholder="Название новой категории" aria-label="Название новой категории" autocomplete="off"><button class="pb-btn primary" type="submit">Добавить категорию</button></form>' +
       '<form class="pb-savings-form" data-fin="addjar" hidden><input name="jar" maxlength="60" placeholder="Название копилки" required><input name="target" inputmode="decimal" placeholder="Цель, ₽"><input name="saved" inputmode="decimal" placeholder="Уже накоплено, ₽"><button class="pb-btn primary" type="submit">Создать копилку</button><button type="button" class="pb-btn" data-fin="cancel-jar">Отмена</button></form>' +
@@ -134,7 +134,7 @@
   function rowHead(type, row) {
     var tip = (row.src && row.src.length) ? 'Из Excel: ' + row.src.join('; ') : 'Категория добавлена вручную';
     var noteColor = row.note ? 'has-note' : '';
-    return '<th scope="row" class="pb-cat" title="' + esc(tip) + '"><button type="button" class="pb-note-arrow ' + type + ' ' + noteColor + '" data-fin="note" data-t="' + type + '" data-r="' + row.id + '" aria-label="Заметка: ' + esc(row.cat) + '" title="Открыть пояснение">›</button><input class="pb-cat-edit" aria-label="Название категории" value="' + esc(row.cat) + '" data-t="' + type + '" data-r="' + row.id + '" maxlength="80"><button type="button" class="pb-x" data-fin="delcat" data-t="' + type + '" data-r="' + row.id + '" aria-label="Удалить категорию ' + esc(row.cat) + '" title="Удалить категорию">×</button></th>';
+    return '<th scope="row" class="pb-cat" title="' + esc(tip) + '"><button type="button" class="pb-note-arrow ' + type + ' ' + noteColor + '" data-fin="note" data-t="' + type + '" data-r="' + row.id + '" aria-label="Заметка: ' + esc(row.cat) + '" title="Открыть пояснение">›</button><input class="pb-cat-edit" data-voice-native aria-label="Название категории" value="' + esc(row.cat) + '" data-t="' + type + '" data-r="' + row.id + '" maxlength="80"><button type="button" class="pb-x" data-fin="delcat" data-t="' + type + '" data-r="' + row.id + '" aria-label="Удалить категорию ' + esc(row.cat) + '" title="Удалить категорию">×</button></th>';
   }
   function groupHead(kind, colspan) { var closed=!!ui.collapsed[kind]; return '<tr class="pb-group-row"><th colspan="' + colspan + '"><button type="button" data-fin="toggle-group" data-group="' + kind + '" aria-expanded="' + (!closed) + '"><span class="pb-group-chevron">' + (closed?'›':'⌄') + '</span>' + TYPES[kind] + '<small>' + data[kind].length + ' категорий</small></button></th></tr>'; }
   function renderSavings(){var host=dlg.querySelector('#pbFinSavings');if(!data.savings.length){host.innerHTML='';return;}host.innerHTML='<div class="pb-savings-title">Копилки</div><div class="pb-savings-list">'+data.savings.map(function(j){var p=j.target>0?Math.min(100,Math.max(0,j.saved/j.target*100)):0;return '<article class="pb-saving"><div><b>'+esc(j.name)+'</b><button type="button" data-fin="delete-jar" data-id="'+j.id+'" title="Удалить копилку">×</button></div><div class="pb-saving-numbers"><span>'+money(j.saved)+'</span><small>'+(j.target>0?'из '+money(j.target):'без цели')+'</small></div><div class="pb-saving-track"><i style="width:'+p+'%"></i></div><div class="pb-saving-edit"><input inputmode="decimal" aria-label="Накоплено в '+esc(j.name)+'" value="'+esc(String(j.saved))+'" data-fin="jar-saved" data-id="'+j.id+'"><input inputmode="decimal" aria-label="Цель копилки '+esc(j.name)+'" value="'+esc(String(j.target||''))+'" placeholder="Цель" data-fin="jar-target" data-id="'+j.id+'"></div></article>';}).join('')+'</div>';}
@@ -142,7 +142,7 @@
     var type = ui.type, avg = ui.unit === 'month', div = avg ? 12 : 1;
     var h = '<table class="pb-table"><thead><tr><th class="pb-cat">Категория</th>' + (type === 'all' ? '<th class="pb-kind">Тип</th>' : '') + data.years.map(function (y) { return '<th>' + y + '</th>'; }).join('') + '<th class="pb-tot">Всего</th></tr></thead><tbody>';
     var types = type === 'all' ? ['income','expense'] : [type];
-    types.forEach(function(kind){if(type==='all')h+=groupHead(kind,data.years.length+2);if(!ui.collapsed[kind])data[kind].forEach(function(row){h += '<tr>' + rowHead(kind,row) + (type === 'all' ? '<td class="pb-kind">' + TYPES[kind] + '</td>' : '');
+    types.forEach(function(kind){if(type==='all')h+=groupHead(kind,data.years.length+3);if(!ui.collapsed[kind])data[kind].forEach(function(row){h += '<tr>' + rowHead(kind,row) + (type === 'all' ? '<td class="pb-kind">' + TYPES[kind] + '</td>' : '');
       data.years.forEach(function(y){var c=cellOf(row,y),hasM=c&&monthSum(c)!==0;h += '<td>' + input(kind,row,y,'y',total(row,y)/div,avg,avg?'Среднее за месяц (только просмотр)':(hasM?'Сумма по месяцам; при изменении разница уйдёт в «без разбивки по месяцам»':'')) + '</td>';});
       h += '<td class="pb-tot" data-calc="rt|' + kind + '|' + row.id + '">' + fmt(rowAll(row)/div) + '</td></tr>';});});
     if(!types.some(function(kind){return data[kind].length;}))h += '<tr><td colspan="' + (data.years.length+(type==='all'?3:2)) + '" class="pb-empty">Категорий пока нет — добавьте первую ниже.</td></tr>';
