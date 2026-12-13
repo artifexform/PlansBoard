@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8f3ed">
 <title>MILANA · LIFE SPACE</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=overview-card-opacity-26-direct-20261212">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=finance-modal-rose-20261214">
 <link rel="stylesheet" href="pb-addons.css?v=pb-finance-groups-notes-20261214b">
 <script>
 if ('serviceWorker' in navigator) {
@@ -168,7 +168,7 @@ if ('serviceWorker' in navigator) {
 </div>
  <section class="dashboard-summary-grid" aria-label="Краткая сводка">
  <article class="card dashboard-finance-summary">
-  <div class="card-title"><div><div class="eyebrow">ДЕНЬГИ</div><h3>Финансы</h3></div><button class="btn" type="button" data-goto="finance">Подробнее ↗</button></div>
+  <div class="card-title"><div><div class="eyebrow">ДЕНЬГИ</div><h3>Финансы</h3></div><div class="finance-card-actions"><button class="finance-plus-btn" type="button" id="dashboardAddTransaction" aria-label="Добавить операцию" title="Добавить операцию">+</button><button class="btn" type="button" data-goto="finance">Подробнее ↗</button></div></div>
   <div class="dashboard-finance-metrics"><div><small>Расход за месяц</small><b id="dashboardExpense">—</b></div><div><small>Доход за месяц</small><b id="dashboardIncome">—</b></div><div class="dashboard-balance"><small>Остаток без копилок</small><b id="dashboardBalance">—</b></div></div>
  </article>
  <article class="card dashboard-today-events" aria-labelledby="dashboardTodayEventsTitle">
@@ -312,7 +312,7 @@ if ('serviceWorker' in navigator) {
  <div class="card"><div class="card-title"><h3>События и ближайшие даты</h3><span class="pill" id="calendarCount">0 событий</span></div><div id="eventsList"></div></div>
 </section>
 <section class="page" id="page-finance">
- <div class="page-head"><div><div class="eyebrow">ЛИЧНЫЙ ФИНАНСОВЫЙ УЧЁТ</div><h1>Финансы</h1></div><div class="form-row"><button class="btn" id="toggleFinancePrivacy">Скрыть суммы</button><button class="btn" id="financeExport">Экспорт CSV</button><button class="btn primary" id="addTransaction">＋ Новая операция</button></div></div>
+ <div class="page-head"><div><div class="eyebrow">ЛИЧНЫЙ ФИНАНСОВЫЙ УЧЁТ</div><h1>Финансы</h1></div><div class="form-row"><button class="btn" id="toggleFinancePrivacy">Скрыть суммы</button><button class="btn" id="financeExport">Экспорт CSV</button><button class="finance-plus-btn" id="addTransaction" type="button" aria-label="Добавить операцию" title="Добавить операцию">+</button></div></div>
  <div class="finance-top-controls card" id="financeTopControls" aria-label="Быстрые настройки финансов">
   <div class="finance-top-currency">
    <div class="finance-control-group"><span class="finance-control-label">Валюта итогов</span><div class="finance-control-buttons" id="financeCurrencyButtons" role="group" aria-label="Валюта отображения"></div></div>

@@ -7791,3 +7791,39 @@ html body #page-overview.page.active.page.active.page.active .global-goals-card{
     margin-top:12px!important;
   }
 }
+
+
+/* Finance reference styling — visual treatment only; financial values and calculations remain unchanged */
+.finance-card-actions{display:flex;align-items:center;gap:8px;flex:none}
+.finance-plus-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;flex:0 0 34px;border:1px solid #e6c6c1;border-radius:50%;background:linear-gradient(145deg,#fffaf7,#f3deda);color:#a85f69;font:500 24px/1 Inter,sans-serif;cursor:pointer;box-shadow:0 2px 7px rgba(133,83,82,.10);transition:transform .16s ease,box-shadow .16s ease,background .16s ease}
+.finance-plus-btn:hover{transform:translateY(-1px);background:#f1d8d5;box-shadow:0 4px 12px rgba(133,83,82,.16)}
+.finance-plus-btn:focus-visible{outline:2px solid #b66f78;outline-offset:3px}
+#page-finance .page-head .finance-plus-btn{width:38px;height:38px;flex-basis:38px;font-size:27px}
+.dashboard-finance-summary .card-title{align-items:center}
+.finance-operation-dialog{width:min(510px,calc(100vw - 28px));max-height:min(86vh,760px);border:1px solid #e9cbc5;border-radius:20px;background:linear-gradient(155deg,#fffaf6 0%,#fbefeb 55%,#f8e9e7 100%);box-shadow:0 24px 80px rgba(75,48,48,.24)}
+.finance-operation-dialog::backdrop{background:rgba(49,39,43,.43);backdrop-filter:blur(5px)}
+.finance-operation-dialog[open]{display:block}
+.finance-operation-dialog-close-row{display:flex;justify-content:flex-end;padding:12px 14px 0}
+.finance-operation-dialog-close{width:30px;height:30px;flex-basis:30px;border:1px solid #e8d4ce;border-radius:50%;background:rgba(255,255,255,.72);color:#8e6866;font-size:18px}
+.finance-operation-dialog-card{padding:10px 24px 24px;background:transparent}
+.finance-operation-dialog-card .card-title{margin:0 0 16px;padding:0 0 12px;border-bottom:1px solid #ead8d2}
+.finance-operation-dialog-card .card-title h3{font-family:"Cormorant Garamond",serif;font-size:27px;font-weight:600;color:#533c3b}
+#financeForm{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#financeForm .field{display:grid;grid-template-columns:118px minmax(0,1fr);align-items:center;gap:10px;margin:0}
+#financeForm .field>label{margin:0;color:#745d5a;font-size:12px;font-weight:500}
+#financeForm input,#financeForm select{width:100%;min-width:0;min-height:37px;border:1px solid #e8d7d1;border-radius:9px;background:rgba(255,255,255,.82);padding:7px 10px;color:#403536;font:400 13px Inter,sans-serif;box-shadow:none}
+#financeForm input:focus,#financeForm select:focus{outline:2px solid rgba(185,119,124,.24);border-color:#c58c8d}
+#financeForm #transactionRateInfo{grid-column:2;margin:-5px 0 0;color:#9b817b;font-size:10px}
+#financeForm>.muted{margin-left:128px}
+#financeForm>button[type=submit]{justify-self:center;min-width:132px;margin:8px 0 0;padding:10px 24px;border:1px solid #b87980;border-radius:999px;background:linear-gradient(135deg,#bd7b82,#a85f69);color:#fff;font:500 13px Inter,sans-serif;box-shadow:0 3px 9px rgba(156,91,99,.18)}
+#financeForm>button[type=submit]:hover{filter:brightness(1.04);transform:translateY(-1px)}
+#financeCategory option{padding:5px}
+@media(max-width:600px){
+ .finance-card-actions{gap:5px}
+ .finance-plus-btn{width:32px;height:32px;flex-basis:32px}
+ .finance-operation-dialog{width:calc(100vw - 18px);max-height:calc(100dvh - 24px);border-radius:17px}
+ .finance-operation-dialog-card{padding:8px 15px 18px}
+ #financeForm .field{grid-template-columns:94px minmax(0,1fr);gap:7px}
+ #financeForm .field>label{font-size:11px}
+ #financeForm>.muted{margin-left:101px}
+}

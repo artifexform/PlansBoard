@@ -2812,7 +2812,8 @@ document.addEventListener('click',function(event){
 });
 function financePeriod(){return {year:document.getElementById('financeYear').value,month:document.getElementById('financeMonth').value}}
 function financeExpenseCategories(){return state.financeConfig.expenseCategories||FINANCE_EXPENSE_CATEGORIES}function financeIncomeCategories(){return state.financeConfig.incomeCategories||FINANCE_INCOME_CATEGORIES}
-function financeOptions(){const type=document.getElementById('financeType').value,arr=type==='income'?financeIncomeCategories():financeExpenseCategories(),sel=document.getElementById('financeCategory'),prev=sel.value;sel.innerHTML=arr.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');if(arr.includes(prev))sel.value=prev}
+function financeCategoryIcon(name){const value=String(name||'').toLowerCase();const rules=[[/продукт|еда|кафе|ресторан/,'🥑'],[/жиль|жкх|дом и быт/,'⌂'],[/транспорт|автомоб|бензин/,'🚗'],[/здоров|аптек|медиц/,'♡'],[/питом|кош|собак/,'🐾'],[/одежд|украшен|уход за собой/,'✿'],[/образован|обучен|развит/,'✎'],[/путешеств|переезд|документ/,'✈'],[/подар|помощ|поддерж/,'♧'],[/работ|бизнес|фриланс|зарплат|доход/,'▤'],[/связь|подпис|банк/,'⌁'],[/техник|оборудован/,'▣'],[/развлеч|хобби/,'✦'],[/налог|штраф|потер/,'◇']];for(const [pattern,icon] of rules)if(pattern.test(value))return icon;return '•'}
+function financeOptions(){const type=document.getElementById('financeType').value,arr=type==='income'?financeIncomeCategories():financeExpenseCategories(),sel=document.getElementById('financeCategory'),prev=sel.value;sel.innerHTML=arr.map(x=>`<option value="${esc(x)}">${financeCategoryIcon(x)}　${esc(x)}</option>`).join('');if(arr.includes(prev))sel.value=prev}
 /* FINANCE SOURCE HISTORY — imported privately into this browser's local state */
 function financeSourceRub(value){return new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:2}).format(Number(value)||0)}
 function bindFinanceAnnualRows(host){
@@ -4081,12 +4082,21 @@ document.getElementById('calendarEventForm').onsubmit=e=>{
 for(const id of ['googleConnect','saveGoogleClient','googleRefresh']){const button=document.getElementById(id);if(button){button.disabled=true;button.title='Синхронизация Google Calendar пока не подключена';}}
 const googleStatus=document.getElementById('googleStatus');if(googleStatus)googleStatus.textContent='Доступен локальный календарь';
 
-document.getElementById('addTransaction').onclick=()=>{
- goto('finance');
- const dialog=document.getElementById('financeOperationDialog');
- if(dialog&&!dialog.open)dialog.showModal();
+function openFinanceOperationDialog(){
+ const form=document.getElementById('financeForm'),dialog=document.getElementById('financeOperationDialog');
+ if(!form||!dialog)return;
+ pendingShoppingPurchaseId=null;form.reset();
+ document.getElementById('financeType').value='expense';financeOptions();
+ document.getElementById('financeDate').value=localISODate();
+ document.getElementById('financeTransactionCurrency').value='RUB';
+ document.getElementById('financeOperationDialogTitle').textContent='Новая операция';
+ lastTransactionCurrency='RUB';transactionRateForDate='';updateTransactionRateInfo();
+ if(!dialog.isConnected)document.body.appendChild(dialog);
+ if(!dialog.open)dialog.showModal();
  requestAnimationFrame(()=>document.getElementById('financeAmount')?.focus());
-};
+}
+document.getElementById('addTransaction').onclick=openFinanceOperationDialog;
+document.getElementById('dashboardAddTransaction')?.addEventListener('click',openFinanceOperationDialog);
 document.getElementById('financeOperationDialogClose')?.addEventListener('click',()=>document.getElementById('financeOperationDialog')?.close());
 document.getElementById('financeOperationDialog')?.addEventListener('click',event=>{
  if(event.target===event.currentTarget)event.currentTarget.close();
