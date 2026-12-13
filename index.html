@@ -6,6 +6,7 @@
 <title>MILANA · LIFE SPACE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=overview-card-opacity-26-direct-20261212">
 <link rel="stylesheet" href="pb-addons.css?v=overview-heading-rhythm-20261212">
+<link rel="stylesheet" href="finance-v2.css?v=finance-v2-20261213">
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
@@ -312,75 +313,63 @@ if ('serviceWorker' in navigator) {
  <div class="card"><div class="card-title"><h3>События и ближайшие даты</h3><span class="pill" id="calendarCount">0 событий</span></div><div id="eventsList"></div></div>
 </section>
 <section class="page" id="page-finance">
- <div class="page-head"><div><div class="eyebrow">ЛИЧНЫЙ ФИНАНСОВЫЙ УЧЁТ</div><h1>Финансы</h1></div><div class="form-row"><button class="btn" id="toggleFinancePrivacy">Скрыть суммы</button><button class="btn" id="financeExport">Экспорт CSV</button><button class="btn primary" id="addTransaction">＋ Новая операция</button></div></div>
- <div class="finance-top-controls card" id="financeTopControls" aria-label="Быстрые настройки финансов">
-  <div class="finance-top-currency">
-   <div class="finance-control-group"><span class="finance-control-label">Валюта итогов</span><div class="finance-control-buttons" id="financeCurrencyButtons" role="group" aria-label="Валюта отображения"></div></div>
-   <div class="finance-rate-actions"><span class="pill" id="financeTopRateDate">Курс загружается</span><button class="btn" type="button" id="financeTopRefreshCBR">Обновить курс ЦБ</button></div>
+ <div class="fin-page">
+ <header class="fin-header">
+  <a class="fin-brand" href="index.html" aria-label="На главную">
+    <span class="fin-brand-name">MILANA · LIFE SPACE</span>
+    <span class="fin-brand-sub">PERSONAL LIFE OS</span>
+  </a>
+  <div class="fin-title">
+    <h1>ФИНАНСЫ</h1>
+    <p>Учет доходов и расходов</p>
   </div>
-  <div class="finance-top-period">
-   <div class="finance-control-group"><span class="finance-control-label">Год</span><div class="finance-control-buttons finance-year-buttons" id="financeYearButtons" role="group" aria-label="Год учёта"></div></div>
-   <div class="finance-control-group"><span class="finance-control-label">Месяц</span><div class="finance-control-buttons finance-month-buttons" id="financeMonthButtons" role="group" aria-label="Месяц учёта"></div></div>
+  <div class="fin-header-actions">
+    <button type="button" class="fin-head-btn" id="finBtnAdaptive" data-info="adaptive"><span class="fin-ico fin-ico-device" aria-hidden="true"></span><span class="fin-head-text">Адаптивный дизайн<br>для компьютера и телефона</span></button>
+    <button type="button" class="fin-head-btn" id="finBtnStorage" data-info="storage"><span class="fin-ico fin-ico-cloud" aria-hidden="true"></span><span class="fin-head-text">Сохранение данных<br>на устройстве</span></button>
+    <button type="button" class="fin-head-btn" id="finBtnData"><span class="fin-ico fin-ico-transfer" aria-hidden="true"></span><span class="fin-head-text">Экспорт / Импорт<br>данных</span></button>
   </div>
+</header>
+ <main class="fin-main">
+    <div class="fin-controls">
+      <div class="fin-tabs" id="finTabs" role="tablist" aria-label="Расходы или доходы">
+        <button type="button" role="tab" data-type="expense">Расходы</button>
+        <button type="button" role="tab" data-type="income">Доходы</button>
+      </div>
+      <div class="fin-currency" id="finCurrency" role="group" aria-label="Валюта"></div>
+      <div class="fin-cur-menu" id="finCurMenu" role="listbox" aria-label="Выбор валюты" hidden></div>
+      <div class="fin-year">
+        <button type="button" id="finYearBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Год">2026</button>
+        <div class="fin-year-menu" id="finYearMenu" role="listbox" aria-label="Выбор года" hidden></div>
+      </div>
+      <button type="button" id="finHide" aria-pressed="false">Скрыть суммы</button>
+    </div>
+
+    <div class="fin-tables" id="finTables" data-active-type="expense">
+      <section class="fin-section" id="finSectionExpense" aria-label="Таблица расходов">
+        <div class="fin-table-scroll" id="finTableExpense"></div>
+      </section>
+      <section class="fin-section" id="finSectionIncome" aria-label="Таблица доходов">
+        <div class="fin-table-scroll" id="finTableIncome"></div>
+      </section>
+    </div>
+
+    <details class="fin-ops" id="finOps">
+      <summary>Операции за год (<span id="finOpsCount">0</span>)</summary>
+      <ul class="fin-ops-list" id="finOpsList"></ul>
+    </details>
+    <details class="fin-notes-block">
+      <summary>Примечания к данным из Excel</summary>
+      <ul class="fin-notes-list" id="finNotes"></ul>
+    </details>
+
+    <footer class="fin-footer">
+      <button type="button" id="finBtnCsv">Скачать CSV</button>
+      <button type="button" id="finBtnAdd">+ Добавить операцию</button>
+      <p class="fin-rates"><span id="finRates">Курс валют: ₽=1</span> <button type="button" id="finRatesInfo" aria-label="Курсы валют: подробности и изменение">ℹ</button></p>
+      <button type="button" id="finBtnSave">Сохранить изменения</button>
+    </footer>
+  </main>
  </div>
- <div class="grid finance-kpis">
-  <div class="card"><div class="muted small">Доходы за выбранный месяц</div><div class="big-number finance-money" id="financeIncome">••••••</div><span class="small muted">По операциям и книге учёта</span></div>
-  <div class="card"><div class="muted small">Расходы за выбранный месяц</div><div class="big-number finance-money" id="financeExpense">••••••</div><span class="small muted">По операциям и книге учёта</span></div>
-  <div class="card"><div class="muted small">Общий остаток</div><div class="big-number finance-money" id="financeTotalBalance">••••••</div><span class="small muted">Включая деньги в копилках</span></div>
-  <div class="card"><div class="muted small">Свободный остаток</div><div class="big-number finance-money" id="financeBalance">••••••</div><span class="small muted">После вычета копилок</span></div>
-  <div class="card finance-savings-total-card"><div class="card-title"><span class="muted small">В копилках</span><button type="button" class="finance-delete" id="financeAddPotQuick" aria-label="Создать копилку">＋</button></div><div class="big-number finance-money" id="financeSavingsTotal">0 ₽</div><span class="small muted">Отложенные средства</span></div>
-  <div id="savingsPots" class="finance-savings-pots-inline"></div>
- </div>
-  <div class="card panel finance-control-source finance-currency-panel-spacing" id="financeCurrencyPanel">
-  <div class="card-title"><h3>Валюта и курсы</h3><span class="pill" id="cbrRateDate">Курс не загружен</span></div>
-  <div class="form-row finance-filter"><div class="field"><label for="financeDisplayCurrency">Валюта отображения итогов</label><select id="financeDisplayCurrency"><option value="RUB">Российский рубль · RUB</option><option value="USD">Доллар США · USD</option><option value="EUR">Евро · EUR</option><option value="CNY">Китайский юань · CNY</option><option value="VND">Вьетнамский донг · VND</option><option value="THB">Тайский бат · THB</option><option value="GEL">Грузинский лари · GEL</option><option value="GBP">Фунт стерлингов · GBP</option></select></div><div class="field finance-actions"><label>&nbsp;</label><button class="btn" id="refreshCBR">Обновить курс ЦБ</button></div></div>
-  <p class="muted small" id="cbrRateInfo">Загрузка официальных курсов Банка России. Дата курса будет показана рядом.</p>
-  <p class="muted small">Официальный источник: <a href="https://www.cbr.ru/currency_base/" target="_blank" rel="noopener">Банк России</a>. JSON-зеркало данных: <a href="https://www.cbr-xml-daily.ru/" target="_blank" rel="noopener">cbr-xml-daily.ru</a>.</p>
- </div>
- <div class="card panel finance-control-source" id="financePeriodPanel">
-  <div class="card-title"><h3>Период учёта</h3><span class="pill" id="financeBaseCurrency">Итоги в RUB</span></div>
-  <div class="form-row finance-filter">
-   <div class="field"><label for="financeYear">Год</label><select id="financeYear"><option>2026</option><option>2025</option><option>2024</option><option>2023</option><option>2022</option><option>2021</option></select></div>
-   <div class="field"><label for="financeMonth">Месяц</label><select id="financeMonth"><option value="01">Январь</option><option value="02">Февраль</option><option value="03">Март</option><option value="04">Апрель</option><option value="05">Май</option><option value="06">Июнь</option><option value="07">Июль</option><option value="08">Август</option><option value="09">Сентябрь</option><option value="10">Октябрь</option><option value="11">Ноябрь</option><option value="12">Декабрь</option></select></div>
-  </div>
- </div>
- <div class="grid two-col finance-main-grid">
-  <dialog id="financeOperationDialog" class="finance-operation-dialog" aria-labelledby="financeOperationDialogTitle">
-  <div class="finance-operation-dialog-close-row"><button class="finance-operation-dialog-close" type="button" id="financeOperationDialogClose" aria-label="Закрыть окно">×</button></div>
-  <div class="card finance-operation-dialog-card">
-   <div class="card-title"><h3 id="financeOperationDialogTitle">Добавить операцию</h3></div>
-   <form id="financeForm">
-    <div class="field"><label for="financeType">Тип операции</label><select id="financeType"><option value="expense">Расход</option><option value="income">Доход</option></select></div>
-    <div class="field"><label for="financeCategory">Категория</label><select id="financeCategory"></select></div>
-    <div class="field"><label for="financeAmount">Сумма</label><input id="financeAmount" type="number" min="0.01" step="0.01" required placeholder="0"></div><div class="field"><label for="financeTransactionCurrency">Валюта операции</label><select id="financeTransactionCurrency"><option value="RUB">RUB</option><option value="USD">USD</option><option value="EUR">EUR</option><option value="CNY">CNY</option><option value="VND">VND</option><option value="THB">THB</option><option value="GEL">GEL</option><option value="GBP">GBP</option></select></div><div class="muted small" id="transactionRateInfo">Курс будет уточнён по данным ЦБ РФ.</div>
-    <div class="field"><label for="financeDate">Дата</label><input id="financeDate" type="date" required></div>
-    <div class="field"><label for="financeComment">Комментарий / место / подробности</label><input id="financeComment" maxlength="180" placeholder="Например, продукты, супермаркет"></div>
-    <button class="btn primary" type="submit">Сохранить операцию</button>
-   </form>
-  </div>
- </dialog>
-  <div class="card panel finance-annual-overview-card">
-   <div class="card-title"><h3>Финансы по годам</h3><button class="btn" type="button" id="financeHistoryImportBtn">Импортировать историю</button><input id="financeHistoryImportFile" type="file" accept=".json,application/json" hidden></div>
-   <div id="financeHistory" class="finance-year-list"><div class="muted finance-source-empty">История ещё не загружена в этот браузер.</div></div>
-   <div class="finance-hidden-runtime" hidden>
-    <span id="financePeriodLabel">Ноябрь 2026</span><span id="monthIncome">0 ₽</span><span id="monthExpense">0 ₽</span><span id="monthNet">0 ₽</span><i id="financeExpenseBar"></i><span id="financeMonthHint"></span>
-    <div id="financeCategoryTotals" class="finance-category-totals"></div><div id="financeIncomeCategoryTotals" class="finance-category-totals"></div>
-   </div>
-  </div>
- </div>
- <details class="card panel finance-month-operations">
-  <summary class="finance-month-operations-summary"><span>Операции за выбранный месяц</span><span class="small muted" id="financeOperationCount">0 записей</span></summary>
-  <div class="finance-table-wrap"><table class="data-table finance-table"><thead><tr><th>Дата</th><th>Тип</th><th>Категория</th><th>Комментарий</th><th>Сумма</th><th></th></tr></thead><tbody id="financeOperations"></tbody></table></div>
- </details>
- <details class="card panel finance-secondary-section"><summary class="finance-section-summary"><span>Категории расходов и доходов</span><span class="muted small">Справочник</span></summary><div class="finance-section-content">
-  <div class="grid two-col"><div><div class="card-title"><h3 class="finance-category-title">Расходы</h3><button class="btn" type="button" id="addExpenseCategory">＋ Добавить</button></div><div id="expenseCategoryList" class="finance-category-list"></div></div><div><div class="card-title"><h3 class="finance-category-title">Доходы</h3><button class="btn" type="button" id="addIncomeCategory">＋ Добавить</button></div><div id="incomeCategoryList" class="finance-category-list"></div></div></div>
- </div></details>
- <details class="card panel finance-secondary-section"><summary class="finance-section-summary"><span>Копилки и накопления</span><span class="muted small">Цели и переводы</span></summary><div class="finance-section-content">
-  <details class="finance-savings-action"><summary>＋ Создать копилку</summary><div class="form-row finance-filter align-end"><div class="field"><label for="savingsName">Название новой копилки</label><input id="savingsName" maxlength="60" placeholder="Например, Подушка безопасности"></div><div class="field finance-actions"><label>&nbsp;</label><button class="btn" id="addSavingsPot" type="button">Создать</button></div></div></details>
-  
-  <details class="finance-savings-action"><summary>Переместить деньги</summary><div class="form-row finance-filter"><div class="field"><label for="savingsPotSelect">Копилка</label><select id="savingsPotSelect"></select></div><div class="field"><label for="savingsAction">Действие</label><select id="savingsAction"><option value="deposit">Отложить в копилку</option><option value="withdraw">Вернуть из копилки</option></select></div><div class="field"><label for="savingsAmount">Сумма · <span id="savingsCurrencyLabel">RUB</span></label><input id="savingsAmount" type="number" min="0.01" step="0.01" placeholder="0"></div><div class="field finance-actions"><label>&nbsp;</label><button class="btn primary" id="moveSavings" type="button">Перевести</button></div></div></details>
-  <div id="savingsHistory" class="finance-savings-history"></div><div id="savingsTotalSummary" class="savings-total-summary" aria-live="polite"></div>
- </div></details>
 </section>
 <section class="page" id="page-notes">
  <div class="page-head"><div><div class="eyebrow">МЫСЛИ И ИДЕИ</div><h1>Голосовой блокнот</h1><p>Наговори мысль — распознавание речи превратит её в текст заметки.</p></div></div>
@@ -621,6 +610,8 @@ if ('serviceWorker' in navigator) {
 <script src="app.js?v=pb-v19-compact-4x2-wheel-20261210" defer></script>
 <script src="finance-data.js?v=pb-v19-compact-4x2-wheel-20261210" defer></script>
 <script src="finance-table.js?v=pb-v19-compact-4x2-wheel-20261210" defer></script>
+<script src="finance-v2-data.js?v=finance-v2-20261213" defer></script>
+<script src="finance-v2-table.js?v=finance-v2-20261213" defer></script>
 <script src="weather-week.js?v=pb-v19-compact-4x2-wheel-20261210" defer></script>
 <script src="overview-layout-fix.js?v=pb-overview-grid-20261212" defer></script>
 </body></html>
