@@ -139,7 +139,7 @@
       data.years.forEach(function(y){var c=cellOf(row,y),hasM=c&&monthSum(c)!==0;h += '<td>' + input(kind,row,y,'y',total(row,y)/div,avg,avg?'Среднее за месяц (только просмотр)':(hasM?'Сумма по месяцам; при изменении разница уйдёт в «без разбивки по месяцам»':'')) + '</td>';});
       h += '<td class="pb-tot" data-calc="rt|' + kind + '|' + row.id + '">' + fmt(rowAll(row)/div) + '</td></tr>';});});
     if(!types.some(function(kind){return data[kind].length;}))h += '<tr><td colspan="' + (data.years.length+(type==='all'?3:2)) + '" class="pb-empty">Категорий пока нет — добавьте первую ниже.</td></tr>';
-    h += '</tbody><tfoot>' + types.map(function(kind){return '<tr><th class="pb-cat">Итого · ' + TYPES[kind] + '</th>' + (type==='all'?'<td></td>':'') + data.years.map(function(y){return '<td>' + fmt(colTotal(kind,y)/div) + '</td>';}).join('') + '<td class="pb-tot">' + fmt(data.years.reduce(function(sum,y){return sum+colTotal(kind,y);},0)/div) + '</td></tr>';}).join('') + '</tfoot></table>';
+    h += '</tbody><tfoot>' + types.map(function(kind){return '<tr><th class="pb-cat">Итого · ' + TYPES[kind] + '</th>' + (type==='all'?'<td></td>':'') + data.years.map(function(y){return '<td data-calc="ct|' + kind + '|' + y + '">' + fmt(colTotal(kind,y)/div) + '</td>';}).join('') + '<td class="pb-tot" data-calc="gt|' + kind + '">' + fmt(data.years.reduce(function(sum,y){return sum+colTotal(kind,y);},0)/div) + '</td></tr>';}).join('') + '</tfoot></table>';
     return h;
   }
   function tableMonths() {
@@ -150,7 +150,7 @@
       for(var m=0;m<12;m++)h += '<td>' + input(kind,row,y,m,c?c.m[m]:0) + '</td>';
       h += '<td>' + input(kind,row,y,'a',c?c.a:0) + '</td><td class="pb-tot" data-calc="rt|' + kind + '|' + row.id + '">' + fmt(total(row,y)) + '</td></tr>';});});
     if(!types.some(function(kind){return data[kind].length;}))h += '<tr><td colspan="'+(type==='all'?16:15)+'" class="pb-empty">Категорий пока нет — добавьте первую ниже.</td></tr>';
-    h += '</tbody><tfoot>' + types.map(function(kind){return '<tr><th class="pb-cat">Итого · '+TYPES[kind]+'</th>' + (type==='all'?'<td></td>':'') + MONTHS.map(function(_,m){return '<td>'+fmt(monthTotal(kind,y,m))+'</td>';}).join('') + '<td>'+fmt(annualOnly(kind,y))+'</td><td class="pb-tot">'+fmt(colTotal(kind,y))+'</td></tr>';}).join('') + '</tfoot></table>';
+    h += '</tbody><tfoot>' + types.map(function(kind){return '<tr><th class="pb-cat">Итого · '+TYPES[kind]+'</th>' + (type==='all'?'<td></td>':'') + MONTHS.map(function(_,m){return '<td data-calc="mt|' + kind + '|' + m + '">'+fmt(monthTotal(kind,y,m))+'</td>';}).join('') + '<td data-calc="at|' + kind + '">'+fmt(annualOnly(kind,y))+'</td><td class="pb-tot" data-calc="ct|' + kind + '|' + y + '">'+fmt(colTotal(kind,y))+'</td></tr>';}).join('') + '</tfoot></table>';
     return h;
   }
   function chart() {
