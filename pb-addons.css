@@ -610,3 +610,162 @@ dialog.pb-note-dialog{position:fixed;inset:50% auto auto 50%;transform:translate
 .pb-group-row th{background:#f8e9e4!important}
 .pb-fin-create-row .pb-btn.primary{background:#b98474;border-color:#b98474}
 .pb-fin-create-row .pb-btn.primary:hover{background:#a97367;border-color:#a97367}
+
+
+/* Finance operation dialog — repair form layout and keep every control inside the modal */
+#financeOperationDialog.finance-operation-dialog{
+  box-sizing:border-box!important;
+  width:min(700px,calc(100vw - 36px))!important;
+  max-width:700px!important;
+  max-height:min(90dvh,820px)!important;
+  height:auto!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  padding:0!important;
+  border:1px solid #e8c9c3!important;
+  border-radius:22px!important;
+  background:linear-gradient(145deg,#fffaf7 0%,#fffdfb 58%,#f9eeeb 100%)!important;
+  box-shadow:0 24px 80px rgba(67,43,46,.24)!important;
+}
+#financeOperationDialog.finance-operation-dialog::backdrop{
+  background:rgba(48,38,42,.48)!important;
+  backdrop-filter:blur(6px)!important;
+}
+#financeOperationDialog .finance-operation-dialog-card{
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:22px 26px 26px!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+#financeOperationDialog .finance-operation-dialog-card>.card-title{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:14px!important;
+  width:100%!important;
+  min-height:42px!important;
+  margin:0 0 18px!important;
+  padding:0 0 12px!important;
+  border-bottom:1px solid #ead8d2!important;
+}
+#financeOperationDialog .finance-operation-dialog-card>.card-title h3{
+  min-width:0!important;
+  margin:0!important;
+  font:600 30px/1.1 "Cormorant Garamond",serif!important;
+  color:#533c3b!important;
+}
+#financeOperationDialog #financeOperationDialogClose{
+  position:static!important;
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 34px!important;
+  width:34px!important;
+  min-width:34px!important;
+  height:34px!important;
+  margin:0!important;
+  padding:0!important;
+  border:1px solid #e8d4ce!important;
+  border-radius:50%!important;
+  background:#fffaf7!important;
+  color:#936c6b!important;
+  font-size:21px!important;
+  line-height:1!important;
+  opacity:1!important;
+  visibility:visible!important;
+  cursor:pointer!important;
+}
+#financeOperationDialog #financeForm{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  align-items:start!important;
+  gap:13px 16px!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+}
+#financeOperationDialog #financeForm>.field{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  gap:6px!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+}
+#financeOperationDialog #financeForm>.field label{
+  display:block!important;
+  width:100%!important;
+  margin:0!important;
+  color:#725b58!important;
+  font-size:13px!important;
+  line-height:1.35!important;
+}
+#financeOperationDialog #financeForm>.field input,
+#financeOperationDialog #financeForm>.field select{
+  box-sizing:border-box!important;
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  min-height:42px!important;
+  margin:0!important;
+  padding:9px 12px!important;
+  border:1px solid #e6d5cf!important;
+  border-radius:11px!important;
+  background:#fffdfa!important;
+  color:#443a38!important;
+  font:400 14px/1.3 Inter, sans-serif!important;
+}
+#financeOperationDialog #financeForm>.field input:focus,
+#financeOperationDialog #financeForm>.field select:focus{
+  outline:none!important;
+  border-color:#c58d88!important;
+  box-shadow:0 0 0 3px rgba(197,141,136,.16)!important;
+}
+#financeOperationDialog #financeForm>#transactionRateInfo{
+  grid-column:2!important;
+  grid-row:3!important;
+  min-width:0!important;
+  margin:-8px 0 0!important;
+  padding-left:2px!important;
+  color:#9b817b!important;
+  font-size:11px!important;
+  line-height:1.35!important;
+}
+#financeOperationDialog #financeForm>.field:nth-of-type(5){grid-column:1!important;grid-row:4!important}
+#financeOperationDialog #financeForm>.field:nth-of-type(6){grid-column:2!important;grid-row:4!important}
+#financeOperationDialog #financeForm>button[type="submit"]{
+  grid-column:1/-1!important;
+  justify-self:end!important;
+  width:auto!important;
+  min-width:190px!important;
+  min-height:42px!important;
+  margin:4px 0 0!important;
+  padding:10px 22px!important;
+  border:1px solid #b98474!important;
+  border-radius:12px!important;
+  background:#b98474!important;
+  color:#fff!important;
+  font:600 14px Inter,sans-serif!important;
+}
+#financeOperationDialog #financeForm>button[type="submit"]:hover{background:#a97367!important}
+@media(max-width:600px){
+  #financeOperationDialog.finance-operation-dialog{width:calc(100vw - 20px)!important;max-height:calc(100dvh - 20px)!important;border-radius:17px!important}
+  #financeOperationDialog .finance-operation-dialog-card{padding:17px 15px 19px!important}
+  #financeOperationDialog .finance-operation-dialog-card>.card-title{margin-bottom:14px!important}
+  #financeOperationDialog .finance-operation-dialog-card>.card-title h3{font-size:26px!important}
+  #financeOperationDialog #financeForm{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+  #financeOperationDialog #financeForm>#transactionRateInfo,
+  #financeOperationDialog #financeForm>.field:nth-of-type(5),
+  #financeOperationDialog #financeForm>.field:nth-of-type(6),
+  #financeOperationDialog #financeForm>button[type="submit"]{grid-column:1!important;grid-row:auto!important}
+  #financeOperationDialog #financeForm>#transactionRateInfo{margin:-7px 0 0!important}
+  #financeOperationDialog #financeForm>button[type="submit"]{width:100%!important}
+}
