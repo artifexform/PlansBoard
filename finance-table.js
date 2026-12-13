@@ -144,7 +144,7 @@
   }
   function tableMonths() {
     var type = ui.type, y = ui.year;
-    var h = '<table class="pb-table pb-month-table"><thead><tr><th class="pb-cat">Категория · ' + y + '</th>' + (type==='all'?'<th class="pb-kind">Тип</th>':'') + MONTHS.map(function(m){return '<th>' + m + '</th>';}).join('') + '<th title="Сумма за год без разбивки">Без разб.</th><th class="pb-tot">Итого</th></tr></thead><tbody>';
+    var h = '<table class="pb-table pb-month-table ' + (type === 'all' ? 'pb-all' : 'pb-single') + '"><thead><tr><th class="pb-cat">Категория · ' + y + '</th>' + (type==='all'?'<th class="pb-kind">Тип</th>':'') + MONTHS.map(function(m){return '<th>' + m + '</th>';}).join('') + '<th title="Сумма за год без разбивки">Без разб.</th><th class="pb-tot">Итого</th></tr></thead><tbody>';
     var types=type==='all'?['income','expense']:[type];
     types.forEach(function(kind){data[kind].forEach(function(row){var c=cellOf(row,y);h += '<tr>' + rowHead(kind,row) + (type==='all'?'<td class="pb-kind">'+TYPES[kind]+'</td>':'');
       for(var m=0;m<12;m++)h += '<td>' + input(kind,row,y,m,c?c.m[m]:0) + '</td>';
