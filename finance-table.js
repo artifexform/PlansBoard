@@ -80,7 +80,7 @@
     dlg.innerHTML =
       '<div class="pb-fin-in">' +
       '<div class="pb-dlg-top"><div><div class="pb-eyebrow">ДЕНЬГИ · УЧЁТ ПО ГОДАМ</div><h2 id="pbFinTitle">Финансы</h2></div>' +
-      '<div class="pb-dlg-actions"><button type="button" class="pb-sq" data-fin="undo" title="Отменить последнее изменение" aria-label="Отменить">↶</button><button type="button" class="pb-sq" data-fin="redo" title="Вернуть отменённое изменение" aria-label="Вернуть">↷</button><button type="button" class="pb-btn" data-fin="save">Сохранить</button><button type="button" class="pb-btn" data-fin="csv" title="Скачать текущую таблицу">Экспорт CSV</button>' +
+      '<div class="pb-dlg-actions"><button type="button" class="pb-sq pb-add-operation" data-fin="new-operation" title="Добавить операцию" aria-label="Добавить операцию">+</button><button type="button" class="pb-sq" data-fin="undo" title="Отменить последнее изменение" aria-label="Отменить">↶</button><button type="button" class="pb-sq" data-fin="redo" title="Вернуть отменённое изменение" aria-label="Вернуть">↷</button><button type="button" class="pb-btn" data-fin="save">Сохранить</button><button type="button" class="pb-btn" data-fin="csv" title="Скачать текущую таблицу">Экспорт CSV</button>' +
       '<button type="button" class="pb-sq" data-fin="close" aria-label="Закрыть">×</button></div></div>' +
       '<div class="pb-fin-kpi" id="pbFinKpi"></div>' +
       '<div class="pb-fin-wrap" id="pbFinTable"></div>' +
@@ -131,10 +131,32 @@
   function input(type, row, y, m, val, readonly, title) {
     return '<input class="pb-cell" data-voice-native inputmode="decimal" autocomplete="off" value="' + (val ? esc(fmt(val)) : '') + '" placeholder="–" data-t="' + type + '" data-r="' + row.id + '" data-y="' + y + '" data-m="' + m + '"' + (readonly ? ' readonly tabindex="-1"' : '') + (title ? ' title="' + esc(title) + '"' : '') + ' aria-label="' + esc(row.cat + ', ' + (m === 'y' ? y : m === 'a' ? y + ' без разбивки' : MONTHS_FULL[m] + ' ' + y)) + '">';
   }
+  function categoryIcon(name) {
+    var v = String(name || '').toLowerCase();
+    var rules = [
+      [/еда|продукт|кафе|ресторан|кулин/, '🥑'],
+      [/транспорт|автомоб|такси|бензин/, '🚗'],
+      [/жкх|жиль|дом|быт|ремонт/, '⌂'],
+      [/здоров|аптек|медиц/, '♡'],
+      [/питом|животн|ветерин/, '🐾'],
+      [/одежд|обув|украшен|космет|уход/, '✿'],
+      [/образован|обучен|курс|книг/, '✎'],
+      [/путешеств|отпуск|переезд/, '✈'],
+      [/подар|помощ|поддерж|благотвор/, '♧'],
+      [/зарплат|доход|фриланс|работ|бизнес|подработ/, '▤'],
+      [/связь|интернет|подпис|банк/, '⌁'],
+      [/техник|оборудован|электрон/, '▣'],
+      [/развлеч|хобби|кино|театр/, '✦'],
+      [/налог|штраф|страхов|документ/, '◇']
+    ];
+    for (var i = 0; i < rules.length; i++) if (rules[i][0].test(v)) return rules[i][1];
+    return '•';
+  }
+
   function rowHead(type, row) {
     var tip = (row.src && row.src.length) ? 'Из Excel: ' + row.src.join('; ') : 'Категория добавлена вручную';
     var noteColor = row.note ? 'has-note' : '';
-    return '<th scope="row" class="pb-cat" title="' + esc(tip) + '"><button type="button" class="pb-note-arrow ' + type + ' ' + noteColor + '" data-fin="note" data-t="' + type + '" data-r="' + row.id + '" aria-label="Заметка: ' + esc(row.cat) + '" title="Открыть пояснение">›</button><input class="pb-cat-edit" data-voice-native aria-label="Название категории" value="' + esc(row.cat) + '" data-t="' + type + '" data-r="' + row.id + '" maxlength="80"><button type="button" class="pb-x" data-fin="delcat" data-t="' + type + '" data-r="' + row.id + '" aria-label="Удалить категорию ' + esc(row.cat) + '" title="Удалить категорию">×</button></th>';
+    return '<th scope="row" class="pb-cat" title="' + esc(tip) + '"><button type="button" class="pb-note-arrow ' + type + ' ' + noteColor + '" data-fin="note" data-t="' + type + '" data-r="' + row.id + '" aria-label="Заметка: ' + esc(row.cat) + '" title="Открыть пояснение">›</button><span class="pb-cat-icon" aria-hidden="true">' + categoryIcon(row.cat) + '</span><input class="pb-cat-edit" data-voice-native aria-label="Название категории" value="' + esc(row.cat) + '" data-t="' + type + '" data-r="' + row.id + '" maxlength="80"><button type="button" class="pb-x" data-fin="delcat" data-t="' + type + '" data-r="' + row.id + '" aria-label="Удалить категорию ' + esc(row.cat) + '" title="Удалить категорию">×</button></th>';
   }
   function groupHead(kind, colspan) { var closed=!!ui.collapsed[kind]; return '<tr class="pb-group-row"><th colspan="' + colspan + '"><button type="button" data-fin="toggle-group" data-group="' + kind + '" aria-expanded="' + (!closed) + '"><span class="pb-group-chevron">' + (closed?'›':'⌄') + '</span>' + TYPES[kind] + '<small>' + data[kind].length + ' категорий</small></button></th></tr>'; }
   function renderSavings(){var host=dlg.querySelector('#pbFinSavings');if(!data.savings.length){host.innerHTML='';return;}host.innerHTML='<div class="pb-savings-title">Копилки</div><div class="pb-savings-list">'+data.savings.map(function(j){var p=j.target>0?Math.min(100,Math.max(0,j.saved/j.target*100)):0;return '<article class="pb-saving"><div><b>'+esc(j.name)+'</b><button type="button" data-fin="delete-jar" data-id="'+j.id+'" title="Удалить копилку">×</button></div><div class="pb-saving-numbers"><span>'+money(j.saved)+'</span><small>'+(j.target>0?'из '+money(j.target):'без цели')+'</small></div><div class="pb-saving-track"><i style="width:'+p+'%"></i></div><div class="pb-saving-edit"><input inputmode="decimal" aria-label="Накоплено в '+esc(j.name)+'" value="'+esc(String(j.saved))+'" data-fin="jar-saved" data-id="'+j.id+'"><input inputmode="decimal" aria-label="Цель копилки '+esc(j.name)+'" value="'+esc(String(j.target||''))+'" placeholder="Цель" data-fin="jar-target" data-id="'+j.id+'"></div></article>';}).join('')+'</div>';}
@@ -251,6 +273,7 @@
     var seg = b.closest('[data-seg]');
     if (seg && b.dataset.v) { ui[seg.dataset.seg] = b.dataset.v; if (seg.dataset.seg === 'view' && b.dataset.v === 'months' && data.years.indexOf(ui.year) < 0) ui.year = data.years[data.years.length - 1]; saveUi(); render(); return; }
     var act = b.dataset.fin;
+    if(act==='new-operation'){dlg.close();var addButton=document.getElementById('addTransaction');if(addButton)addButton.click();return;}
     if(act==='toggle-group'){var group=b.dataset.group;ui.collapsed[group]=!ui.collapsed[group];saveUi();render();return;}
     if(act==='note'){var nr=find(b.dataset.t,b.dataset.r);if(!nr)return;dlg.dataset.noteType=b.dataset.t;dlg.dataset.noteId=b.dataset.r;dlg.querySelector('#pbFinNoteTitle').textContent=nr.cat;dlg.querySelector('.pb-note-text').value=nr.note||'';dlg.querySelector('#pbFinNoteDialog').showModal();return;}
     if(act==='close-note'){dlg.querySelector('#pbFinNoteDialog').close();return;}
