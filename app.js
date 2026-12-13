@@ -656,7 +656,7 @@ const overviewFocus=overviewHome?.querySelector('#smartFocusBlock');
 const aboutHead=document.querySelector('#page-about .page-head');
 if(aboutHead){
  const dataActions=document.createElement('div');dataActions.className='about-data-actions';dataActions.setAttribute('aria-label','Управление данными');
- ['exportBtn','importBtn'].forEach(id=>{const button=document.getElementById(id);if(button){button.classList.add('profile-data-action');dataActions.appendChild(button)}});
+ ['exportBtn','importBtn'].forEach(id=>{const button=document.getElementById(id);if(button){button.classList.remove('legacy-data-action');button.classList.add('profile-data-action');dataActions.appendChild(button)}});
  aboutHead.appendChild(dataActions);
 }
 document.querySelectorAll('[data-map-tab-open]').forEach(button=>button.addEventListener('click',()=>setTimeout(()=>activateMapTab(button.dataset.mapTabOpen),0)));
