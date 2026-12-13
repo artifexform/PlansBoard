@@ -70,7 +70,7 @@
     var t = dlg && dlg.querySelector('.pb-toast'); if (!t) return;
     t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('show'); }, 2200);
   }
-  function loadUi() { try { var u = JSON.parse(localStorage.getItem(UI) || '{}'); ['view', 'type', 'unit'].forEach(function (k) { if (u[k]) ui[k] = u[k]; }); if (u.year) ui.year = u.year; } catch (e) { } }
+  function loadUi() { try { var u = JSON.parse(localStorage.getItem(UI) || '{}'); ['view', 'type', 'unit'].forEach(function (k) { if (u[k]) ui[k] = u[k]; }); if (u.year) ui.year = u.year; if(u.collapsed&&typeof u.collapsed==='object')ui.collapsed=u.collapsed; } catch (e) { } }
   function saveUi() { try { localStorage.setItem(UI, JSON.stringify(ui)); } catch (e) { } }
 
   function build() {
@@ -142,7 +142,7 @@
     var type = ui.type, avg = ui.unit === 'month', div = avg ? 12 : 1;
     var h = '<table class="pb-table"><thead><tr><th class="pb-cat">Категория</th>' + (type === 'all' ? '<th class="pb-kind">Тип</th>' : '') + data.years.map(function (y) { return '<th>' + y + '</th>'; }).join('') + '<th class="pb-tot">Всего</th></tr></thead><tbody>';
     var types = type === 'all' ? ['income','expense'] : [type];
-    types.forEach(function(kind){if(type==='all')h+=groupHead(kind,data.years.length+3);if(!ui.collapsed[kind])data[kind].forEach(function(row){h += '<tr>' + rowHead(kind,row) + (type === 'all' ? '<td class="pb-kind">' + TYPES[kind] + '</td>' : '');
+    types.forEach(function(kind){if(type==='all')h+=groupHead(kind,data.years.length+3);if(type!=='all'||!ui.collapsed[kind])data[kind].forEach(function(row){h += '<tr>' + rowHead(kind,row) + (type === 'all' ? '<td class="pb-kind">' + TYPES[kind] + '</td>' : '');
       data.years.forEach(function(y){var c=cellOf(row,y),hasM=c&&monthSum(c)!==0;h += '<td>' + input(kind,row,y,'y',total(row,y)/div,avg,avg?'Среднее за месяц (только просмотр)':(hasM?'Сумма по месяцам; при изменении разница уйдёт в «без разбивки по месяцам»':'')) + '</td>';});
       h += '<td class="pb-tot" data-calc="rt|' + kind + '|' + row.id + '">' + fmt(rowAll(row)/div) + '</td></tr>';});});
     if(!types.some(function(kind){return data[kind].length;}))h += '<tr><td colspan="' + (data.years.length+(type==='all'?3:2)) + '" class="pb-empty">Категорий пока нет — добавьте первую ниже.</td></tr>';
@@ -153,7 +153,7 @@
     var type = ui.type, y = ui.year;
     var h = '<table class="pb-table pb-month-table ' + (type === 'all' ? 'pb-all' : 'pb-single') + '"><thead><tr><th class="pb-cat">Категория · ' + y + '</th>' + (type==='all'?'<th class="pb-kind">Тип</th>':'') + MONTHS.map(function(m){return '<th>' + m + '</th>';}).join('') + '<th title="Сумма за год без разбивки">Без разб.</th><th class="pb-tot">Итого</th></tr></thead><tbody>';
     var types=type==='all'?['income','expense']:[type];
-    types.forEach(function(kind){if(type==='all')h+=groupHead(kind, type==='all'?16:15);if(!ui.collapsed[kind])data[kind].forEach(function(row){var c=cellOf(row,y);h += '<tr>' + rowHead(kind,row) + (type==='all'?'<td class="pb-kind">'+TYPES[kind]+'</td>':'');
+    types.forEach(function(kind){if(type==='all')h+=groupHead(kind, type==='all'?16:15);if(type!=='all'||!ui.collapsed[kind])data[kind].forEach(function(row){var c=cellOf(row,y);h += '<tr>' + rowHead(kind,row) + (type==='all'?'<td class="pb-kind">'+TYPES[kind]+'</td>':'');
       for(var m=0;m<12;m++)h += '<td>' + input(kind,row,y,m,c?c.m[m]:0) + '</td>';
       h += '<td>' + input(kind,row,y,'a',c?c.a:0) + '</td><td class="pb-tot" data-calc="rt|' + kind + '|' + row.id + '">' + fmt(total(row,y)) + '</td></tr>';});});
     if(!types.some(function(kind){return data[kind].length;}))h += '<tr><td colspan="'+(type==='all'?16:15)+'" class="pb-empty">Категорий пока нет — добавьте первую ниже.</td></tr>';
