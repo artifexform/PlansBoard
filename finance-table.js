@@ -129,7 +129,7 @@
   }
   function rowHead(type, row) {
     var tip = (row.src && row.src.length) ? 'Из Excel: ' + row.src.join('; ') : 'Категория добавлена вручную';
-    return '<th scope="row" class="pb-cat" title="' + esc(tip) + '"><input class="pb-cat-edit" aria-label="Название категории" value="' + esc(row.cat) + '" data-t="' + type + '" data-r="' + row.id + '" maxlength="80"><button type="button" class="pb-x" data-fin="delcat" data-t="' + type + '" data-r="' + row.id + '" aria-label="Удалить категорию ' + esc(row.cat) + '" title="Удалить категорию">×</button></th>
+    return '<th scope="row" class="pb-cat" title="' + esc(tip) + '"><input class="pb-cat-edit" aria-label="Название категории" value="' + esc(row.cat) + '" data-t="' + type + '" data-r="' + row.id + '" maxlength="80"><button type="button" class="pb-x" data-fin="delcat" data-t="' + type + '" data-r="' + row.id + '" aria-label="Удалить категорию ' + esc(row.cat) + '" title="Удалить категорию">×</button></th>';
   }
   function tableYears() {
     var type = ui.type, avg = ui.unit === 'month', div = avg ? 12 : 1;
@@ -265,7 +265,6 @@
     var rows = [], name;
     if (ui.view === 'years') {
       var div = ui.unit === 'month' ? 12 : 1;
-      rows.push(['Категория'].concat(data.years, ['Всего']));
       var exportTypes = ui.type === 'all' ? ['income','expense'] : [ui.type];
       rows.push(['Категория'].concat(ui.type === 'all' ? ['Тип'] : [], data.years, ['Всего']));
       exportTypes.forEach(function(kind){data[kind].forEach(function(r){rows.push([r.cat].concat(ui.type==='all'?[TYPES[kind]]:[],data.years.map(function(y){return num(total(r,y)/div);}),[num(rowAll(r)/div)]));});});
