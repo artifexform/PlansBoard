@@ -346,9 +346,8 @@ if ('serviceWorker' in navigator) {
  </div>
  <div class="grid two-col finance-main-grid">
   <dialog id="financeOperationDialog" class="finance-operation-dialog" aria-labelledby="financeOperationDialogTitle">
-  <div class="finance-operation-dialog-close-row"><button class="finance-operation-dialog-close" type="button" id="financeOperationDialogClose" aria-label="Закрыть окно">×</button></div>
   <div class="card finance-operation-dialog-card">
-   <div class="card-title"><h3 id="financeOperationDialogTitle">Добавить операцию</h3></div>
+   <div class="card-title"><h3 id="financeOperationDialogTitle">Добавить операцию</h3><button class="finance-operation-dialog-close" type="button" id="financeOperationDialogClose" aria-label="Закрыть окно">×</button></div>
    <form id="financeForm">
     <div class="field"><label for="financeType">Тип операции</label><select id="financeType"><option value="expense">Расход</option><option value="income">Доход</option></select></div>
     <div class="field"><label for="financeCategory">Категория</label><select id="financeCategory"></select></div>
