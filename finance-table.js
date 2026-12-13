@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   var LS = 'plansboard_finance_table_v1';
-  var UI = 'plansboard_finance_ui_v1';
+  var UI = 'plansboard_finance_ui_v2';
   var BK = 'plansboard_finance_table_backup_';
   var MONTHS = ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'];
   var MONTHS_FULL = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
@@ -90,7 +90,7 @@
       '</div>' +
       '<div class="pb-fin-kpi" id="pbFinKpi"></div>' +
       '<div class="pb-fin-wrap" id="pbFinTable"></div>' +
-      '<form class="pb-fin-add" data-fin="addcat"><input type="text" name="cat" maxlength="80" placeholder="Новая категория" aria-label="Название новой категории" autocomplete="off"><button class="pb-btn primary" type="submit">+ Добавить категорию</button></form>' +
+      '<form class="pb-fin-add" data-fin="addcat"><select name="type" data-fin="newtype" aria-label="Тип категории"><option value="expense">Расход</option><option value="income">Доход</option></select><input type="text" name="cat" maxlength="80" placeholder="Новая категория" aria-label="Название новой категории" autocomplete="off"><button class="pb-btn primary" type="submit">+ Добавить категорию</button></form>' +
       '<div class="pb-fin-foot"><span id="pbFinNote"></span><button type="button" class="pb-btn ghost" data-fin="reset">Вернуть данные из Excel</button></div>' +
       '<div class="pb-toast" role="status"></div></div>';
     document.body.appendChild(dlg);
@@ -227,7 +227,8 @@
   function onSubmit(e) {
     var f = e.target.closest('form[data-fin=addcat]'); if (!f) return; e.preventDefault();
     var name = f.cat.value.replace(/\s+/g, ' ').trim(); if (!name) return;
-    var list = data[ui.type];
+    var categoryType = ui.type === 'all' ? (f.querySelector('[data-fin=newtype]').value || 'expense') : ui.type;
+    var list = data[categoryType];
     if (list.some(function (r) { return r.cat.toLowerCase() === name.toLowerCase(); })) { toast('Такая категория уже есть'); return; }
     remember(); list.push({ id: uid(), cat: name, src: [], cells: {} });
     save(); f.reset(); render();
@@ -265,13 +266,16 @@
     if (ui.view === 'years') {
       var div = ui.unit === 'month' ? 12 : 1;
       rows.push(['Категория'].concat(data.years, ['Всего']));
-      data[ui.type].forEach(function (r) { rows.push([r.cat].concat(data.years.map(function (y) { return num(total(r, y) / div); }), [num(rowAll(r) / div)])); });
-      rows.push(['Итого'].concat(data.years.map(function (y) { return num(colTotal(ui.type, y) / div); }), [num(data.years.reduce(function (s, y) { return s + colTotal(ui.type, y); }, 0) / div)]));
+      var exportTypes = ui.type === 'all' ? ['income','expense'] : [ui.type];
+      rows.push(['Категория'].concat(ui.type === 'all' ? ['Тип'] : [], data.years, ['Всего']));
+      exportTypes.forEach(function(kind){data[kind].forEach(function(r){rows.push([r.cat].concat(ui.type==='all'?[TYPES[kind]]:[],data.years.map(function(y){return num(total(r,y)/div);}),[num(rowAll(r)/div)]));});});
+      exportTypes.forEach(function(kind){rows.push(['Итого · '+TYPES[kind]].concat(ui.type==='all'?['']:[],data.years.map(function(y){return num(colTotal(kind,y)/div);}),[num(data.years.reduce(function(sum,y){return sum+colTotal(kind,y);},0)/div)]));});
       name = 'finance-' + ui.type + '-by-years' + (div > 1 ? '-per-month' : '');
     } else if (ui.view === 'months') {
-      rows.push(['Категория ' + ui.year].concat(MONTHS, ['Без разбивки', 'Итого']));
-      data[ui.type].forEach(function (r) { var c = cellOf(r, ui.year); rows.push([r.cat].concat(MONTHS.map(function (_, m) { return num(c ? c.m[m] : 0); }), [num(c ? c.a : 0), num(total(r, ui.year))])); });
-      rows.push(['Итого'].concat(MONTHS.map(function (_, m) { return num(monthTotal(ui.type, ui.year, m)); }), [num(annualOnly(ui.type, ui.year)), num(colTotal(ui.type, ui.year))]));
+      var exportTypes = ui.type === 'all' ? ['income','expense'] : [ui.type];
+      rows.push(['Категория ' + ui.year].concat(ui.type==='all'?['Тип']:[],MONTHS,['Без разбивки','Итого']));
+      exportTypes.forEach(function(kind){data[kind].forEach(function(r){var c=cellOf(r,ui.year);rows.push([r.cat].concat(ui.type==='all'?[TYPES[kind]]:[],MONTHS.map(function(_,m){return num(c?c.m[m]:0);}),[num(c?c.a:0),num(total(r,ui.year))]));});});
+      exportTypes.forEach(function(kind){rows.push(['Итого · '+TYPES[kind]].concat(ui.type==='all'?['']:[],MONTHS.map(function(_,m){return num(monthTotal(kind,ui.year,m));}),[num(annualOnly(kind,ui.year)),num(colTotal(kind,ui.year))]));});
       name = 'finance-' + ui.type + '-' + ui.year;
     } else {
       rows.push(['Год', 'Доходы', 'Расходы', 'Баланс', 'Сбережения, %']);
