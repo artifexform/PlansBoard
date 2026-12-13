@@ -594,3 +594,19 @@ dialog.pb-note-dialog{position:fixed;inset:50% auto auto 50%;transform:translate
 .pb-saving-edit{display:flex;gap:6px;margin-top:7px}
 .pb-saving-edit input{width:50%;min-width:0;height:26px;border:1px solid #ead7d0;border-radius:6px;padding:0 6px;font:inherit;font-size:11px}
 @media(max-width:700px){.pb-fin-create-row .pb-btn{flex:1}.pb-savings-form input{width:100%;flex:1}.pb-fin-bar{gap:5px}}
+
+
+/* Finance reference details: rose palette, compact round plus, category pictograms */
+.pb-dlg-actions .pb-add-operation{width:34px;height:34px;flex:0 0 34px;border-radius:50%;border-color:#e4c2bd;background:linear-gradient(145deg,#fffaf7,#f1d9d5);color:#a85f69;font-size:23px;font-weight:400;box-shadow:0 2px 7px rgba(133,83,82,.10)}
+.pb-dlg-actions .pb-add-operation:hover{background:#efd5d2;transform:translateY(-1px)}
+.pb-dlg-actions .pb-add-operation:focus-visible{outline:2px solid #b66f78;outline-offset:3px}
+.pb-cat-icon{display:inline-flex;float:left;align-items:center;justify-content:center;width:16px;height:20px;margin:3px 4px 0 0;color:#a87979;font-size:12px;line-height:1}
+.pb-table .pb-cat-edit{width:calc(100% - 66px)!important}
+.pb-table .pb-cat{padding-left:7px!important}
+.pb-fin-in{background:linear-gradient(155deg,#fffaf7 0%,#fffdfb 48%,#fbf0ec 100%)}
+.pb-kpi{background:#fbf0eb;border-color:#ecd8d2}
+.pb-kpi:hover{background:#f7e7e2!important}
+.pb-table thead th{background:#fbf1ed}
+.pb-group-row th{background:#f8e9e4!important}
+.pb-fin-create-row .pb-btn.primary{background:#b98474;border-color:#b98474}
+.pb-fin-create-row .pb-btn.primary:hover{background:#a97367;border-color:#a97367}
