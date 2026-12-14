@@ -7853,3 +7853,39 @@ html body #page-overview.page.active.page.active.page.active .global-goals-card{
 #page-overview .dashboard-shopping-summary .shopping-list-items{
   padding-bottom:2px!important;
 }
+
+
+/* Unified plus buttons across all dashboard cards — reference: white rounded square. */
+html body #page-overview.page.active .section-add-btn,
+html body #page-overview.page.active .finance-plus-btn{
+  box-sizing:border-box!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex:0 0 34px!important;
+  width:34px!important;
+  min-width:34px!important;
+  max-width:34px!important;
+  height:34px!important;
+  min-height:34px!important;
+  max-height:34px!important;
+  padding:0!important;
+  border:1px solid #e8ded6!important;
+  border-radius:10px!important;
+  background:#fff!important;
+  color:#2c2c2c!important;
+  font:500 19px/1 Inter,sans-serif!important;
+  box-shadow:0 1px 3px rgba(55,40,35,.06)!important;
+  cursor:pointer!important;
+  transform:none!important;
+}
+html body #page-overview.page.active .section-add-btn:hover,
+html body #page-overview.page.active .finance-plus-btn:hover{
+  background:#fffaf7!important;
+  border-color:#d9c8bd!important;
+}
+html body #page-overview.page.active .section-add-btn:focus-visible,
+html body #page-overview.page.active .finance-plus-btn:focus-visible{
+  outline:2px solid #c9a961!important;
+  outline-offset:2px!important;
+}
