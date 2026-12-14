@@ -7981,3 +7981,15 @@ html body #page-overview.page.active .overview-wheel-visual{margin-top:0!importa
  align-items:center!important;justify-content:center!important;flex:0 0 36px!important;
  width:36px!important;height:36px!important;margin-left:4px!important;
 }
+
+
+/* В шапке финансов крестик убран, кнопка добавления операции занимает его место. */
+#sectionModal .section-modal-header-actions.finance-section-modal-header-actions #sectionModalClose{
+ display:none!important;
+}
+#sectionModal .section-modal-header-actions.finance-section-modal-header-actions #addTransaction{
+ display:inline-flex!important;visibility:visible!important;opacity:1!important;
+ align-items:center!important;justify-content:center!important;flex:0 0 36px!important;
+ width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;
+ margin-left:4px!important;padding:0!important;border-radius:10px!important;
+}
