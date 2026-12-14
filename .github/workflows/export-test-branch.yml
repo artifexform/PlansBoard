@@ -1,0 +1,23 @@
+name: Export isolated LIFE SPACE test branch
+on:
+  push:
+    branches:
+      - test/backup-validation-2026-12-14
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: test/backup-validation-2026-12-14
+      - name: Create source snapshot
+        run: |
+          zip -r /tmp/LIFE_SPACE_CODEX_TEST.zip . \
+            -x ".git/*" "node_modules/*" ".github/*"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LIFE_SPACE_CODEX_TEST
+          path: /tmp/LIFE_SPACE_CODEX_TEST.zip
+          retention-days: 7
