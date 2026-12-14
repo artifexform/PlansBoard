@@ -97,7 +97,7 @@
  async function applyBackup(payload){
   if(!payload||payload.format!=='LIFE_SPACE_FULL_BACKUP_V2'||!payload.localStorage||typeof payload.localStorage!=='object')throw new Error('Неверный формат полной копии');
   await saveSnapshot('before-restore');
-  Object.entries(payload.localStorage).forEach(([key,value])=>{if(typeof value==='string'&&!SECRET_KEY_RE.test(key))localStorage.setItem(key,value)});
+  const preservedSecrets={};for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(SECRET_KEY_RE.test(key))preservedSecrets[key]=localStorage.getItem(key)}\n  for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(!SECRET_KEY_RE.test(key)&&!Object.prototype.hasOwnProperty.call(payload.localStorage,key))localStorage.removeItem(key)}\n  Object.entries(payload.localStorage).forEach(([key,value])=>{if(typeof value==='string'&&!SECRET_KEY_RE.test(key))localStorage.setItem(key,value)});
   await restoreActivityFiles(payload.activityFiles||[]);
   location.reload();
  }
