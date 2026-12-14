@@ -1,0 +1,59 @@
+const { chromium } = require('playwright');
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const root = process.cwd();
+const mime = {'.html':'text/html','.js':'text/javascript','.css':'text/css'};
+const server = http.createServer((req,res)=>{
+ const pathname = decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname);
+ const file = path.join(root, pathname === '/' ? 'tests/browser-fixture.html' : pathname.slice(1));
+ if (!file.startsWith(root) || !fs.existsSync(file)) { res.writeHead(404); res.end(); return; }
+ res.writeHead(200, {'content-type':mime[path.extname(file)]||'application/octet-stream'}); fs.createReadStream(file).pipe(res);
+});
+(async()=>{
+ await new Promise(resolve=>server.listen(4173,'127.0.0.1',resolve));
+ const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+ try {
+  const page=await browser.newPage({acceptDownloads:true});
+  await page.goto('http://127.0.0.1:4173/');
+  await page.evaluate(async()=>{
+   localStorage.clear();
+   localStorage.setItem('milana_life_space_v2',JSON.stringify({tasks:[{id:'browser-task',title:'Изолированная задача'}]}));
+   localStorage.setItem('plansboard_finance_table_v1',JSON.stringify({version:1,years:[2026],expense:[{id:'e1',cat:'Тестовый расход',cells:{2026:{m:Array(12).fill(0),a:150}}}],income:[{id:'i1',cat:'Тестовый доход',cells:{2026:{m:Array(12).fill(0),a:500}}}],savings:[],notes:[]}));
+   localStorage.setItem('plansboard_sync_v1','browser-secret');
+   const db=await new Promise((resolve,reject)=>{const r=indexedDB.open('milana-life-space-activity-files-v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('files',{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
+   await new Promise((resolve,reject)=>{const tx=db.transaction('files','readwrite');tx.objectStore('files').put({id:'browser-attachment',name:'browser.txt',type:'text/plain',blob:new Blob(['browser attachment'])});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close();
+  });
+  const [download] = await Promise.all([page.waitForEvent('download'),page.click('#exportBtn')]);
+  const downloadPath=await download.path(); assert.ok(downloadPath,'browser export downloaded file');
+  const backup=JSON.parse(fs.readFileSync(downloadPath,'utf8'));
+  assert.equal(backup.format,'LIFE_SPACE_FULL_BACKUP_V2');
+  assert.equal(backup.activityFiles.length,1);
+  assert.equal(Object.hasOwn(backup.localStorage,'plansboard_sync_v1'),false);
+  await page.evaluate(()=>{
+   localStorage.setItem('milana_life_space_v2','changed');
+   localStorage.setItem('plansboard_finance_table_v1','changed');
+   localStorage.setItem('unrelated_extra_key','remove');
+  });
+  const backupPath=path.join(root,'tests','browser-temp-backup.json'); fs.writeFileSync(backupPath,JSON.stringify(backup));
+  await page.locator('#fileInput').setInputFiles(backupPath);
+  page.once('dialog',d=>d.accept());
+  await page.waitForFunction(()=>localStorage.getItem('milana_life_space_v2')?.includes('browser-task'));
+  assert.ok(await page.evaluate(()=>localStorage.getItem('plansboard_finance_table_v1')?.includes('Тестовый доход')));
+  assert.equal(await page.evaluate(()=>localStorage.getItem('unrelated_extra_key')),null);
+  assert.equal(await page.evaluate(()=>localStorage.getItem('plansboard_sync_v1')),'browser-secret');
+  const attachment=await page.evaluate(async()=>{
+   const db=await new Promise((resolve,reject)=>{const r=indexedDB.open('milana-life-space-activity-files-v1');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
+   const row=await new Promise((resolve,reject)=>{const r=db.transaction('files').objectStore('files').get('browser-attachment');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});db.close();return row?await row.blob.text():null;
+  });
+  assert.equal(attachment,'browser attachment');
+  await page.evaluate(()=>{localStorage.setItem('plansboard_finance_table_v1','{broken finance');});
+  await page.reload();
+  await page.evaluate(()=>window.PlansBoardFinance.open());
+  assert.equal(await page.locator('.pb-fin-corruption-warning').count(),1);
+  assert.equal(await page.evaluate(()=>localStorage.getItem('plansboard_finance_table_v1')),'{broken finance');
+  assert.equal(await page.locator('.pb-fin-readonly').count(),1);
+  console.log('PASS: real Chromium download/import/restore, finance data and attachment round-trip, secret preservation, and corrupted-finance read-only protection');
+ } finally { await browser.close(); server.close(); }
+})().catch(err=>{console.error(err);process.exitCode=1;});
