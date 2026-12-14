@@ -1,0 +1,130 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+require('fake-indexeddb/auto');
+
+const DB = 'milana-life-space-activity-files-v1';
+const STORE = 'files';
+const memory = new Map();
+let failKey = null;
+const localStorage = {
+  get length(){ return memory.size; },
+  key(i){ return [...memory.keys()][i] ?? null; },
+  getItem(k){ return memory.has(k) ? memory.get(k) : null; },
+  setItem(k,v){
+    if (failKey === k) { failKey = null; throw new Error('injected write failure'); }
+    memory.set(String(k), String(v));
+  },
+  removeItem(k){ memory.delete(k); },
+  clear(){ memory.clear(); }
+};
+const objectUrls = new Map();
+let urlId = 0;
+const URLMock = {
+  createObjectURL(blob){ const id='blob:test-'+(++urlId); objectUrls.set(id,blob); return id; },
+  revokeObjectURL(id){ objectUrls.delete(id); }
+};
+const classList = { add(){}, remove(){}, toggle(){}, contains(){return false;} };
+const elements = {};
+function element(id){
+  if(!elements[id]) elements[id]={id,onclick:null,onchange:null,disabled:false,textContent:'',classList,
+    addEventListener(){}, parentNode:{insertBefore(){},appendChild(){}}, click(){if(this.onclick)this.onclick();},
+    remove(){}, setAttribute(){}, files:[], value:''};
+  return elements[id];
+}
+const document = {
+  readyState:'loading',
+  body:{appendChild(){},},
+  addEventListener(name,fn){ if(name==='DOMContentLoaded') this.ready=fn; },
+  getElementById(id){ return element(id); },
+  createElement(tag){ return {tagName:tag,href:'',download:'',className:'',textContent:'',type:'',addEventListener(){},click(){},remove(){}}; }
+};
+const location={reload(){ location.reloaded=true; },reloaded:false};
+const window={};
+const context={
+  window,document,localStorage,location,URL:URLMock,Blob,File:global.File,
+  indexedDB:global.indexedDB,IDBKeyRange:global.IDBKeyRange,
+  console,Date,Math,JSON,Promise,Uint8Array,ArrayBuffer,atob,btoa,
+  setTimeout(fn){ fn(); return 1; },clearTimeout(){},
+  confirm(){return true;},alert(){},prompt(){return null;}
+};
+async function openDb(){
+  return await new Promise((resolve,reject)=>{
+    const req=indexedDB.open(DB,1);
+    req.onupgradeneeded=()=>req.result.createObjectStore(STORE,{keyPath:'id'});
+    req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+  });
+}
+async function seedAttachment(){
+  const db=await openDb();
+  await new Promise((resolve,reject)=>{
+    const tx=db.transaction(STORE,'readwrite');
+    tx.objectStore(STORE).put({id:'attachment-1',name:'proof.txt',type:'text/plain',blob:new Blob(['original attachment'],{type:'text/plain'})});
+    tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
+  });
+  db.close();
+}
+async function readAttachment(){
+  const db=await openDb();
+  const result=await new Promise((resolve,reject)=>{
+    const req=db.transaction(STORE,'readonly').objectStore(STORE).get('attachment-1');
+    req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+  });
+  db.close(); return result ? await result.blob.text() : null;
+}
+(async()=>{
+  localStorage.setItem('milana_life_space_v2',JSON.stringify({tasks:[{id:'task-1',title:'Контрольная задача'}]}));
+  localStorage.setItem('plansboard_finance_table_v1',JSON.stringify({years:[2026],income:[{id:'i1',cat:'Доход',cells:{2026:{m:[100],a:0}}}],expense:[{id:'e1',cat:'Расход',cells:{2026:{m:[25],a:0}}}]}));
+  localStorage.setItem('plansboard_finance_ui_v2',JSON.stringify({view:'months',year:2026}));
+  localStorage.setItem('plansboard_sync_v1','device-secret-must-not-export');
+  await seedAttachment();
+
+  vm.runInNewContext(fs.readFileSync('data-protection.js','utf8'),context,{filename:'data-protection.js'});
+  document.ready();
+  const api=window.PBLifeSpaceProtection;
+  assert.ok(api,'backup module installed');
+  assert.equal(api.runCopyTests(),true,'module self-test');
+
+  // Export: capture the actual downloaded JSON produced by exportAll().
+  await api.exportAll();
+  const download= [...objectUrls.values()].at(-1);
+  assert.ok(download,'export created downloadable blob');
+  const exported=JSON.parse(await download.text());
+  assert.equal(exported.format,'LIFE_SPACE_FULL_BACKUP_V2');
+  assert.equal(exported.localStorage.milana_life_space_v2,localStorage.getItem('milana_life_space_v2'));
+  assert.equal(exported.localStorage.plansboard_finance_table_v1,localStorage.getItem('plansboard_finance_table_v1'));
+  assert.equal(Object.hasOwn(exported.localStorage,'plansboard_sync_v1'),false,'sync secret excluded');
+  assert.equal(exported.activityFiles.length,1,'attachment included');
+  assert.equal(await (async()=>Buffer.from(exported.activityFiles[0].blob,'base64').toString())(),'original attachment');
+
+  // Mutate current state, then restore exact exported copy.
+  localStorage.setItem('milana_life_space_v2','changed');
+  localStorage.setItem('plansboard_finance_table_v1','changed');
+  localStorage.setItem('extra_key','remove-me');
+  const db=await openDb();
+  await new Promise((resolve,reject)=>{
+    const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).clear();
+    tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
+  }); db.close();
+  await api.applyBackup(exported);
+  assert.equal(localStorage.getItem('milana_life_space_v2'),exported.localStorage.milana_life_space_v2);
+  assert.equal(localStorage.getItem('plansboard_finance_table_v1'),exported.localStorage.plansboard_finance_table_v1);
+  assert.equal(localStorage.getItem('extra_key'),null,'restore removes non-secret keys absent in backup');
+  assert.equal(localStorage.getItem('plansboard_sync_v1'),'device-secret-must-not-export','device sync config preserved');
+  assert.equal(await readAttachment(),'original attachment','attachment restored');
+
+  // Legacy-shaped V2 copy without activityFiles must preserve current attachments.
+  const withoutFiles={...exported}; delete withoutFiles.activityFiles;
+  await api.applyBackup(withoutFiles);
+  assert.equal(await readAttachment(),'original attachment','omitted attachments are not deleted');
+
+  // Inject a one-shot failure after a new key was written; rollback must restore old state.
+  const before=localStorage.getItem('milana_life_space_v2');
+  const failurePayload={...exported,localStorage:{...exported.localStorage,injected_during_restore:'must-rollback',break_once:'trigger'}};
+  failKey='break_once';
+  await assert.rejects(()=>api.applyBackup(failurePayload),/injected write failure/);
+  assert.equal(localStorage.getItem('milana_life_space_v2'),before,'rollback restores existing data');
+  assert.equal(localStorage.getItem('injected_during_restore'),null,'rollback removes keys created by failed restore');
+  assert.equal(await readAttachment(),'original attachment','rollback restores attachments');
+  console.log('PASS: export JSON, finance/state round-trip, secret exclusion, attachment round-trip, omitted-attachment preservation, and failure rollback');
+})().catch(err=>{console.error(err);process.exitCode=1;});
