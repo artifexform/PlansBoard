@@ -769,3 +769,54 @@ dialog.pb-note-dialog{position:fixed;inset:50% auto auto 50%;transform:translate
   #financeOperationDialog #financeForm>#transactionRateInfo{margin:-7px 0 0!important}
   #financeOperationDialog #financeForm>button[type="submit"]{width:100%!important}
 }
+
+/* Finance reference redesign — 14.12.2026 */
+dialog.pb-dlg.pb-fin{background:rgba(255,250,247,.70);backdrop-filter:blur(2px);border:1px solid #e8c9c0;box-shadow:0 20px 70px rgba(82,49,43,.18)}
+.pb-fin-in{gap:9px;padding:17px 19px 15px;background:rgba(255,250,247,.30)}
+.pb-dlg-top{align-items:center}
+.pb-dlg-top h2{font-size:29px;color:#4a2c2a}
+.pb-fin-toolbar{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:nowrap}
+.pb-fin-toolbar .pb-btn,.pb-fin-toolbar .pb-sq{height:34px;border-radius:10px;font:500 12px Inter,sans-serif}
+.pb-fin-toolbar .pb-btn.primary{background:#b98474;border-color:#b98474}
+.pb-fin-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:36px}
+.pb-fin-controls>.pb-sel{height:34px;padding:0 9px;border:1px solid #ead7d0;border-radius:10px;background:rgba(255,255,255,.72)}
+.pb-fin-controls>.pb-sel select{height:30px;border:0;background:transparent}
+.pb-fin-currency-slot{flex:1;min-width:320px}
+.pb-fin .finance-control-source.pb-fin-currency-panel{display:block!important;margin:0!important;padding:0!important;border:0!important;border-radius:10px!important;background:rgba(255,255,255,.52)!important;box-shadow:none!important}
+.pb-fin .pb-fin-currency-panel>.card-title{display:none!important}
+.pb-fin .pb-fin-currency-panel .form-row{display:flex!important;align-items:center!important;gap:8px!important;margin:0!important}
+.pb-fin .pb-fin-currency-panel .field{display:flex!important;align-items:center!important;gap:6px!important;margin:0!important;padding:0!important}
+.pb-fin .pb-fin-currency-panel .field label{font-size:11px!important;white-space:nowrap!important;margin:0!important}
+.pb-fin .pb-fin-currency-panel #financeDisplayCurrency{height:32px!important;min-width:100px!important;width:auto!important;padding:0 10px!important;border:1px solid #ead7d0!important;border-radius:9px!important;background:#fffaf7!important;font-size:12px!important}
+.pb-fin .pb-fin-currency-panel #refreshCBR{height:32px!important;padding:0 10px!important;border-radius:9px!important;font-size:11px!important;white-space:nowrap!important}
+.pb-fin .pb-fin-currency-panel #cbrRateInfo{margin:0 0 0 8px!important;font-size:11px!important;line-height:1.35!important;white-space:normal!important;color:#866e68!important}
+.pb-fin .pb-fin-currency-panel>p:last-child{display:none!important}
+.pb-fin-kpi{gap:8px}
+.pb-kpi{background:rgba(250,239,234,.72);border-color:#ead7d0;border-radius:12px;padding:9px 12px}
+.pb-fin-wrap{max-height:min(53vh,610px);border-color:#ead7d0;background:rgba(255,255,255,.82)}
+.pb-table th,.pb-table td{height:34px}
+.pb-table thead th{background:#f8e9e5}
+.pb-table .pb-cat{min-width:205px;max-width:260px}
+.pb-group-row th{background:#f7e9e4!important;border-top:5px solid #fff}
+.pb-group-head{display:flex;align-items:center;gap:6px;width:100%;padding-right:7px}
+.pb-group-head>button:first-child{flex:1;min-width:0}
+.pb-group-add{flex:0 0 26px;width:26px;height:26px;border:1px solid #e5c9c0;border-radius:50%;background:#fffaf7;color:#a8756c;font-size:18px;line-height:1;cursor:pointer}
+.pb-group-add:hover{background:#f3e1dc}
+.pb-fin-add[hidden]{display:none!important}
+.pb-fin-add{padding:7px 0 0}
+.pb-fin-hide-sums .pb-kpi b{filter:blur(7px);user-select:none}
+.pb-fin-hide-sums .pb-cell{color:transparent!important;text-shadow:0 0 7px rgba(55,40,36,.65)}
+.pb-fin-hide-sums .pb-table tfoot td,.pb-fin-hide-sums .pb-table tfoot th{filter:blur(7px)}
+@media(max-width:850px){
+ .pb-fin-toolbar{justify-content:flex-start;flex-wrap:wrap}
+ .pb-fin-currency-slot{min-width:100%;flex-basis:100%}
+ .pb-fin .pb-fin-currency-panel .form-row{flex-wrap:wrap!important}
+ .pb-fin .pb-fin-currency-panel #cbrRateInfo{flex-basis:100%;margin:3px 0 0!important}
+}
+
+/* Refined category rows: pictogram opens the note; no extra arrow/type column */
+.pb-cat-note{display:inline-flex;align-items:center;justify-content:center;float:left;width:22px;height:24px;margin:0 6px 0 0;padding:0;border:0;border-radius:6px;background:transparent;color:#a8756c;font-size:15px;line-height:1;cursor:pointer}
+.pb-cat-note:hover{background:#f8e9e5}
+.pb-table .pb-cat{min-width:190px}
+.pb-table .pb-cat-edit{width:calc(100% - 34px)!important}
+.pb-kind{display:none!important}
