@@ -3525,6 +3525,9 @@ body.section-modal-open{overflow:hidden!important;height:100vh;}
 
 /* Finance operation entry form: opened from the page header action */
 .finance-operation-dialog{width:min(820px,calc(100vw - 28px));max-width:none;max-height:min(90vh,900px);overflow:auto;border:1px solid var(--line);border-radius:24px;padding:0;background:var(--paper,#fffdfa);box-shadow:0 28px 90px #30242d45}
+/* Скрываем только визуальную полосу прокрутки; прокрутка диалога остаётся доступной. */
+.finance-operation-dialog{scrollbar-width:none;-ms-overflow-style:none}
+.finance-operation-dialog::-webkit-scrollbar{display:none;width:0;height:0}
 .finance-operation-dialog::backdrop{background:#211923a8;backdrop-filter:blur(5px)}
 .finance-operation-dialog[open]{display:block}
 .finance-operation-dialog-card{margin:0;border:0;box-shadow:none;padding:clamp(18px,3vw,28px)}
