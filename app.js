@@ -539,6 +539,20 @@ function portalFinanceHeaderControls(){
  const actions=document.querySelector('.section-modal-header-actions');
  if(!page||page.id!=='page-finance'||!actions)return;
  const home=actions.querySelector('#sectionModalHome');
+ actions.classList.add('finance-section-modal-header-actions');
+ if(home){home.hidden=true;home.setAttribute('aria-hidden','true');}
+ let potsButton=actions.querySelector('#financeHeaderPots');
+ if(!potsButton){
+  potsButton=document.createElement('button');
+  potsButton.type='button';potsButton.className='btn finance-header-pots';potsButton.id='financeHeaderPots';potsButton.textContent='Копилки';
+  potsButton.addEventListener('click',()=>{
+   const pots=page.querySelector('#savingsPots');
+   pots?.scrollIntoView({behavior:'smooth',block:'center'});
+   pots?.classList.add('finance-savings-highlight');
+   setTimeout(()=>pots?.classList.remove('finance-savings-highlight'),1100);
+  });
+  actions.insertBefore(potsButton,actions.querySelector('#sectionModalClose'));
+ }
  const pageHead=page.querySelector(':scope > .page-head');
  const financeActions=pageHead?.querySelector(':scope > .form-row');
  const controls=page.querySelector('#financeTopControls');
@@ -576,6 +590,13 @@ function restoreSectionModalPortals(){
   }
  }
  sectionModalPortals=[];
+ const actions=document.querySelector('.section-modal-header-actions');
+ if(actions){
+  actions.classList.remove('finance-section-modal-header-actions');
+  actions.querySelector('#financeHeaderPots')?.remove();
+  const home=actions.querySelector('#sectionModalHome');
+  if(home){home.hidden=false;home.removeAttribute('aria-hidden');}
+ }
 }
 function restoreSectionModalPage(){
  const content=document.getElementById('sectionModalContent');
@@ -2808,7 +2829,7 @@ function renderFinanceTopControls(){
  };
  makeDropdown(currencySelect,'financeCurrencyButtons','currency');
  makeDropdown(yearSelect,'financeYearButtons','year');
- makeDropdown(monthSelect,'financeMonthButtons','month');
+ // Месяц остаётся внутренним фильтром расчётов, но не показывается в верхней панели.
  const date=document.getElementById('financeTopRateDate');if(date)date.textContent=cbrRateDate?'Курс на '+cbrRateDate:'Курс не загружен';
 }
 document.getElementById('financeTopControls')&&document.getElementById('financeTopControls').addEventListener('click',function(event){
@@ -3006,11 +3027,40 @@ function renderAnnualDetail(summary){
  if(!rows.length)return '<div class="finance-detail-box"><b>Годовой итог '+year+'</b><span class="muted small">Нет операций за год.</span></div>';
  return '<div class="finance-detail-box"><b>Детализация '+year+' по операциям</b><div style="overflow:auto"><table><thead><tr><th>Тип</th><th>Категория</th><th>За год</th></tr></thead><tbody>'+rows.map(row=>'<tr><td>'+row.type+'</td><td>'+esc(row.category)+'</td><td>'+money(row.total)+'</td></tr>').join('')+'</tbody></table></div><details class="finance-monthly-details"><summary>Помесячная разбивка</summary><div style="overflow:auto"><table><thead><tr><th>Категория</th>'+monthNames.map(month=>'<th>'+month+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr><td>'+esc(row.category)+'</td>'+row.months.map(value=>'<td>'+(value?money(value):'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></details></div>';
 }
+function ensureSavingsPotDetailDialog(){
+ let dialog=document.getElementById('savingsPotDetailDialog');
+ if(!dialog){
+  dialog=document.createElement('dialog');dialog.id='savingsPotDetailDialog';dialog.className='savings-pot-detail-dialog';
+  dialog.setAttribute('aria-labelledby','savingsPotDetailTitle');
+  dialog.innerHTML='<section class="savings-pot-detail-card"><button type="button" class="savings-pot-detail-close" aria-label="Закрыть">×</button><div class="eyebrow">НАКОПЛЕНИЯ</div><h2 id="savingsPotDetailTitle"></h2><div class="savings-pot-detail-amount" id="savingsPotDetailAmount"></div></section>';
+  document.body.appendChild(dialog);
+  dialog.querySelector('.savings-pot-detail-close').addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()});
+ }
+ if(dialog.parentElement!==document.body)document.body.appendChild(dialog);
+ return dialog;
+}
+function openSavingsPotDetail(potId){
+ const pot=(state.financeConfig?.savingsPots||[]).find(item=>String(item.id)===String(potId));
+ if(!pot)return;
+ const dialog=ensureSavingsPotDetailDialog();
+ dialog.querySelector('#savingsPotDetailTitle').textContent=pot.name;
+ dialog.querySelector('#savingsPotDetailAmount').textContent=money(pot.balance||0);
+ if(!dialog.open)dialog.showModal();
+}
+document.getElementById('savingsPots')?.addEventListener('click',event=>{
+ if(event.target.closest('[data-savings-delete]'))return;
+ const card=event.target.closest('[data-savings-open]');if(card)openSavingsPotDetail(card.dataset.savingsOpen);
+});
+document.getElementById('savingsPots')?.addEventListener('keydown',event=>{
+ const card=event.target.closest('[data-savings-open]');if(!card||!['Enter',' '].includes(event.key))return;
+ event.preventDefault();openSavingsPotDetail(card.dataset.savingsOpen);
+});
 function renderSavings(){
  const pots=state.financeConfig.savingsPots||[],sel=document.getElementById('savingsPotSelect'),keep=sel.value;
  sel.innerHTML=pots.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('');if(pots.some(p=>p.id===keep))sel.value=keep;
  const savedTotal=pots.reduce((sum,p)=>sum+Number(p.balance||0),0),savingsTotalNode=document.getElementById('financeSavingsTotal');if(savingsTotalNode)savingsTotalNode.textContent=money(savedTotal);
- document.getElementById('savingsPots').innerHTML=pots.map(p=>'<div class="card finance-savings-pot"><div class="card-title"><h3>'+esc(p.name)+'</h3><button class="finance-delete" data-savings-delete="'+esc(p.id)+'" title="Удалить копилку" aria-label="Удалить копилку">×</button></div><div class="big-number finance-money">'+money(p.balance||0)+'</div></div>').join('');
+ document.getElementById('savingsPots').innerHTML=pots.map(p=>'<article class="card finance-savings-pot" data-savings-open="'+esc(p.id)+'" role="button" tabindex="0" aria-label="Открыть копилку '+esc(p.name)+'"><div class="card-title"><h3>'+esc(p.name)+'</h3><button class="finance-delete" data-savings-delete="'+esc(p.id)+'" title="Удалить копилку" aria-label="Удалить копилку">×</button></div><div class="big-number finance-money">'+money(p.balance||0)+'</div></article>').join('');
  document.querySelectorAll('[data-savings-delete]').forEach(b=>b.onclick=()=>{const p=state.financeConfig.savingsPots.find(x=>x.id===b.dataset.savingsDelete);if(!p)return;if(Number(p.balance||0)>0){toast('Сначала верни деньги из копилки');return}if(confirm('Удалить копилку «'+p.name+'»?')){state.financeConfig.savingsPots=state.financeConfig.savingsPots.filter(x=>x.id!==p.id);save();renderSavings()}});
  const moves=state.financeConfig.savingsMoves||[],history=document.getElementById('savingsHistory');
  history.innerHTML='<details class="finance-savings-action finance-savings-history-details"><summary>История перемещений · '+moves.length+'</summary><div class="finance-savings-history-list">'+(moves.length?moves.slice().reverse().slice(0,12).map(m=>'<div class="metric-row"><span>'+esc(m.date)+' · '+esc(m.potName)+' · '+(m.action==='deposit'?'Отложено':'Возвращено')+'</span><b>'+money(m.rubAmount)+'</b></div>').join(''):'<p class="muted small">Пока нет перемещений.</p>')+'</div></details>';
