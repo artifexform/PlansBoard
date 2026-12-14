@@ -4070,6 +4070,7 @@ document.getElementById('modalForm').onsubmit=e=>{
  }
 };
 document.getElementById('addEvent').onclick=()=>{if(editingEventIndex!==null)resetCalendarEventForm();goto('calendar');document.getElementById('eventTitle').focus()};
+document.getElementById('dashboardTodayEventsAdd')?.addEventListener('click',()=>{if(editingEventIndex!==null)resetCalendarEventForm();goto('calendar');document.getElementById('eventTitle')?.focus()});
 const eventAllDayToggle=document.getElementById('eventAllDay'),eventEndField=document.getElementById('eventEndField'),eventStartLabel=document.getElementById('eventStartLabel');
 function syncCalendarAllDay(){
  const allDay=!!eventAllDayToggle?.checked,startInput=document.getElementById('eventStart'),endInput=document.getElementById('eventEnd');
