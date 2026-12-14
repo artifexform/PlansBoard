@@ -7947,3 +7947,37 @@ html body #page-overview.page.active .overview-wheel-visual{margin-top:0!importa
 #page-finance #savingsPots>.finance-savings-pot{cursor:pointer;transition:border-color .15s,transform .15s}
 #page-finance #savingsPots>.finance-savings-pot:hover{border-color:rgba(201,169,97,.7);transform:translateY(-1px)}
 #page-finance #savingsPots.finance-savings-highlight{outline:2px solid rgba(201,169,97,.55);outline-offset:5px;border-radius:12px}
+
+
+/* Финальная фиксация по разметке: удалить отмеченные элементы, сохранить плюс и закрытие. */
+#sectionModal .section-modal-header-actions.finance-section-modal-header-actions #sectionModalHome,
+#sectionModal .section-modal-header-actions.finance-section-modal-header-actions .section-modal-home{
+ display:none!important;
+}
+#sectionModal .section-modal-header-actions.finance-section-modal-header-actions #financeTopControls .finance-top-period > .finance-control-group:nth-child(2),
+#sectionModal .section-modal-header-actions.finance-section-modal-header-actions #financeTopControls .finance-month-buttons,
+#sectionModal .section-modal-header-actions.finance-section-modal-header-actions #financeTopControls [aria-label="Месяц учёта"]{
+ display:none!important;
+}
+#sectionModal .section-modal-header-actions.finance-section-modal-header-actions #financeTopControls .finance-top-period{
+ display:flex!important;align-items:center!important;gap:0!important;
+}
+#sectionModal .section-modal-header-actions.finance-section-modal-header-actions #financeTopControls .finance-year-buttons{
+ display:flex!important;visibility:visible!important;opacity:1!important;
+}
+#sectionModal .section-modal-header-actions.finance-section-modal-header-actions #financeAddTransaction,
+#sectionModal .section-modal-header-actions.finance-section-modal-header-actions #addTransaction,
+#sectionModal .section-modal-header-actions.finance-section-modal-header-actions .finance-plus-btn{
+ display:inline-flex!important;visibility:visible!important;opacity:1!important;
+ align-items:center!important;justify-content:center!important;flex:0 0 34px!important;
+ width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;
+ border-radius:10px!important;background:rgba(255,255,255,.8)!important;
+}
+#sectionModal .section-modal-header-actions.finance-section-modal-header-actions #financeHeaderPots{
+ display:inline-flex!important;visibility:visible!important;opacity:1!important;
+}
+#sectionModal .section-modal-header-actions.finance-section-modal-header-actions #sectionModalClose{
+ display:inline-flex!important;visibility:visible!important;opacity:1!important;
+ align-items:center!important;justify-content:center!important;flex:0 0 36px!important;
+ width:36px!important;height:36px!important;margin-left:4px!important;
+}
