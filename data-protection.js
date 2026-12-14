@@ -33,7 +33,8 @@
  async function readActivityFiles(){
   return new Promise((resolve,reject)=>{
    if(!indexedDB)return resolve([]);
-   const req=indexedDB.open(ACTIVITY_DB);
+   const req=indexedDB.open(ACTIVITY_DB,1);
+   req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('files'))req.result.createObjectStore('files',{keyPath:'id'})};
    req.onerror=()=>resolve([]);
    req.onsuccess=async()=>{
     const db=req.result;
