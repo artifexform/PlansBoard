@@ -144,6 +144,7 @@
    }
    Object.entries(payload.localStorage).forEach(([key,value])=>{if(typeof value==='string'&&!SECRET_KEY_RE.test(key)&&!EXCLUDED_KEYS.has(key))localStorage.setItem(key,value)});
    if(Object.prototype.hasOwnProperty.call(payload,'activityFiles')) await restoreActivityFiles(payload.activityFiles);
+   if(window.PlansBoardSync?.markRestorePending&&!window.PlansBoardSync.markRestorePending())throw new Error('Не удалось приостановить облачную синхронизацию после восстановления');
   }catch(restoreError){
    try{
     for(let i=localStorage.length-1;i>=0;i--){
@@ -155,7 +156,6 @@
    }catch(rollbackError){console.error('LIFE SPACE restore rollback failed; safety snapshot remains in IndexedDB',rollbackError)}
    throw restoreError;
   }
-  if(window.PlansBoardSync?.markRestorePending&&!window.PlansBoardSync.markRestorePending())throw new Error('Не удалось приостановить облачную синхронизацию после восстановления');
   location.reload();
  }
  async function importFile(file){
