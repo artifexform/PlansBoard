@@ -4901,9 +4901,26 @@ ensureTurningPointEvents();renderTurningPointCards();
   if('ResizeObserver' in window){const observer=new ResizeObserver(()=>requestAnimationFrame(()=>placeButton(field,button)));observer.observe(field);fieldObservers.set(field,observer)}
   field.classList.add('life-space-voice-field');
  }
+ function cleanup(field){
+  if(!(field instanceof HTMLElement))return;
+  const button=micButtons.get(field);
+  const observer=fieldObservers.get(field);
+  if(observer){observer.disconnect();fieldObservers.delete(field)}
+  if(activeField===field)stopVoice();
+  if(button){button.remove();micButtons.delete(field)}
+  field.classList.remove('life-space-voice-field','voice-input-listening');
+ }
+ function cleanupTree(root){
+  if(!(root instanceof HTMLElement))return;
+  if(root.matches(selector))cleanup(root);
+  root.querySelectorAll?.(selector).forEach(cleanup);
+ }
  function scan(root=document){root.querySelectorAll?.(selector).forEach(attach);if(root.matches?.(selector))attach(root)}
  scan();
- new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1)scan(node)}))).observe(document.documentElement,{childList:true,subtree:true});
+ new MutationObserver(records=>records.forEach(record=>{
+  record.removedNodes.forEach(node=>{if(node.nodeType===1)cleanupTree(node)});
+  record.addedNodes.forEach(node=>{if(node.nodeType===1)scan(node)});
+ })).observe(document.documentElement,{childList:true,subtree:true});
  document.addEventListener('focusin',event=>{if(event.target.matches?.(selector)){attach(event.target);requestAnimationFrame(positionAll)}});
  document.addEventListener('click',()=>requestAnimationFrame(positionAll),true);
  document.addEventListener('scroll',()=>requestAnimationFrame(positionAll),true);window.addEventListener('resize',()=>requestAnimationFrame(positionAll));
