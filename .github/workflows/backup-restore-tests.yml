@@ -21,8 +21,11 @@ jobs:
           node --check finance-table.js
           node --check data-protection.js
           node --check sw.js
+          node --check app.js
       - name: Verify PWA cache consistency
         run: node tests/pwa-cache.test.cjs
+      - name: Verify voice input observer cleanup
+        run: node tests/voice-cleanup.test.cjs
       - name: Run export and restore integration tests
         run: node tests/backup-restore.test.cjs
       - name: Install Chromium for isolated browser tests
