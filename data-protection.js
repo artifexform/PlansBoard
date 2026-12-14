@@ -106,17 +106,32 @@
    req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('files'))req.result.createObjectStore('files',{keyPath:'id'})};
    req.onerror=()=>reject(req.error);
    req.onsuccess=()=>{
-    const db=req.result,tx=db.transaction('files','readwrite'),store=tx.objectStore('files');
-    store.clear();
-    files.forEach(f=>store.put({id:f.id,name:f.name,type:f.type,blob:base64ToBlob(f.blob,f.type)}));
-    tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)};
+    const db=req.result;
+    try{
+     if(!db.objectStoreNames.contains('files'))throw new Error('В базе вложений отсутствует хранилище files');
+     const tx=db.transaction('files','readwrite'),store=tx.objectStore('files');
+     store.clear();
+     files.forEach(f=>store.put({id:f.id,name:f.name,type:f.type,blob:base64ToBlob(f.blob,f.type)}));
+     tx.oncomplete=()=>{db.close();resolve()};
+     tx.onerror=()=>{const error=tx.error;db.close();reject(error||new Error('Не удалось восстановить вложения'))};
+     tx.onabort=()=>{const error=tx.error;db.close();reject(error||new Error('Восстановление вложений отменено'))};
+    }catch(error){db.close();reject(error)}
    };
   });
  }
  function validateBackup(payload){
   if(!payload||payload.format!=='LIFE_SPACE_FULL_BACKUP_V2'||!payload.localStorage||typeof payload.localStorage!=='object'||Array.isArray(payload.localStorage))return false;
   if(Object.values(payload.localStorage).some(value=>typeof value!=='string'))return false;
-  if(payload.activityFiles!==undefined&&(!Array.isArray(payload.activityFiles)||payload.activityFiles.some(file=>!file||typeof file.id!=='string'||!file.id||typeof file.name!=='string'||typeof file.type!=='string'||typeof file.blob!=='string'||!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(file.blob))))return false;
+  if(payload.activityFiles!==undefined){
+   if(!Array.isArray(payload.activityFiles))return false;
+   const ids=new Set();
+   for(const file of payload.activityFiles){
+    if(!file||typeof file.id!=='string'||!file.id||ids.has(file.id)||typeof file.name!=='string'||
+       typeof file.type!=='string'||typeof file.blob!=='string'||
+       !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(file.blob))return false;
+    ids.add(file.id);
+   }
+  }
   return true;
  }
  async function applyBackup(payload){
