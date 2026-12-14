@@ -197,6 +197,6 @@
   const marker='life_space_backup_daily_'+day;
   if(!localStorage.getItem(marker))saveSnapshot('daily').then(()=>localStorage.setItem(marker,'1')).catch(e=>console.warn('Daily backup skipped',e));
  }
- window.PBLifeSpaceProtection={capture,saveSnapshot,allSnapshots,restoreFromList,exportAll,runCopyTests,validateBackup};
+ window.PBLifeSpaceProtection={capture,saveSnapshot,allSnapshots,restoreFromList,exportAll,applyBackup,runCopyTests,validateBackup};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
 })();
