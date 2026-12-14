@@ -3,6 +3,17 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 require('fake-indexeddb/auto');
 
+// Cloud sync must not silently publish restored data; resuming is an explicit manual action.
+const syncSource = fs.readFileSync('cloud-sync.js','utf8');
+const protectionSource = fs.readFileSync('data-protection.js','utf8');
+assert.ok(syncSource.includes("var RESTORE_PENDING_KEY = 'plansboard_sync_restore_pending_v1'"), 'restore pause marker is defined');
+assert.ok(syncSource.includes("restorePending() && reason !== 'manual'"), 'automatic reconciliation is paused after restore');
+assert.ok(syncSource.includes("restorePending() && reason === 'manual'"), 'manual sync is the only path that clears the pause');
+assert.ok(syncSource.includes("if (restorePending()) return;"), 'automatic push is blocked while restore is pending');
+assert.ok(syncSource.includes("restorePending() || !cfg.enabled"), 'pagehide push is blocked while restore is pending');
+assert.ok(protectionSource.includes("window.PlansBoardSync.markRestorePending()"), 'full restore pauses cloud sync');
+assert.ok(protectionSource.includes("before.some((value,index)=>value!==after[index])"), 'legacy import pauses cloud sync only when synced data changed');
+
 // normalizeState() can persist finance migrations, so confirmation must precede it.
 const appSource = fs.readFileSync('app.js','utf8');
 const legacyImportStart = appSource.indexOf("document.getElementById('fileInput').onchange");
