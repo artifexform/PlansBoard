@@ -569,7 +569,13 @@ function portalFinanceHeaderControls(){
   sectionModalPortals.push({node,placeholder});
  }
  const close=actions.querySelector('#sectionModalClose');
- if(potsButton&&close)actions.insertBefore(potsButton,close);
+ const addTransaction=actions.querySelector('#addTransaction');
+ if(addTransaction&&close&&addTransaction.nextElementSibling!==close){
+  const placeholder=document.createComment('finance add transaction button placeholder');
+  addTransaction.parentNode.insertBefore(placeholder,addTransaction);
+  actions.insertBefore(addTransaction,close);
+  sectionModalPortals.push({node:addTransaction,placeholder});
+ }
 }
 function portalSectionModalOverlays(content){
  for(const id of ['modal','wishPlanModal']){
