@@ -440,7 +440,7 @@ function ensureTaskIds(){
 function taskPriorityLabel(priority){
  return priority==='urgent'?'Срочно':priority==='important'?'Важно':'Обычный';
 }
-function save(){
+function save(options={}){
  ensureTaskIds();
  state.uiSettings ||= {};
  if(document.getElementById('financeYear'))state.uiSettings.financeYear=document.getElementById('financeYear').value;
@@ -462,7 +462,7 @@ function save(){
   if(!(storageError&&(storageError.name==='QuotaExceededError'||storageError.name==='NS_ERROR_DOM_QUOTA_REACHED'||storageError.code===22||storageError.code===1014)))toast('Не удалось записать данные в браузер. Не закрывай страницу: экспортируй резервную копию.');
   console.error('LIFE SPACE storage error',storageError);return false;
  }
- try{renderOverview();renderStats();renderArchive();renderTasks();renderLifeWheelHistory();if(document.getElementById('financeIncome'))renderFinance()}catch(renderError){console.error('LIFE SPACE render after save',renderError);toast('Данные записаны, но один из блоков не обновился. Перезагрузи страницу.')}
+ if(options.render!==false){try{renderOverview();renderStats();renderArchive();renderTasks();renderLifeWheelHistory();if(document.getElementById('financeIncome'))renderFinance()}catch(renderError){console.error('LIFE SPACE render after save',renderError);toast('Данные записаны, но один из блоков не обновился. Перезагрузи страницу.')}}
  return true;
 }
 function toast(s){const t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
@@ -2593,7 +2593,7 @@ function renderMap(){
   return '<section class="life-area-card '+(selected===area.id?'expanded':'collapsed')+'" id="life-area-'+area.id+'" style="--area-color:'+area.color+'"><div class="life-area-head" data-life-area-select="'+area.id+'" role="button" tabindex="0" aria-expanded="'+String(selected===area.id)+'"><span class="life-area-dot" style="background:'+area.color+'"></span><span class="life-area-head-main"><h3>'+area.name+'</h3><span class="life-area-description">'+area.description+'</span><span class="life-area-meta">'+active.length+' активных целей · '+completed+'/'+total+' шагов выполнено</span></span><span class="life-area-score">'+score.toFixed(1)+'/10</span></div><div class="life-area-goals">'+goalsMarkup+'</div><div class="life-area-create"><button type="button" data-life-add="'+area.id+'">＋ Добавить цель в эту сферу</button></div><section class="life-area-inner"><h4>Желания · '+wishes.length+'</h4>'+wishMarkup+'<form class="life-add-wish" data-life-wish-form="'+area.id+'"><input name="wish" maxlength="160" placeholder="Добавить желание в эту сферу…" required><button type="submit">＋ Добавить</button></form></section><details class="life-area-inner life-area-archive"><summary>Архив и завершённые цели <span>'+archived.length+'</span></summary>'+archiveMarkup+'</details><details class="life-area-inner life-area-statistics"><summary>Статистика и история сферы</summary><div class="life-area-stats"><span><b>'+active.length+'</b> активных целей</span><span><b>'+wishes.length+'</b> желаний</span><span><b>'+completed+'</b> выполнено шагов</span><span><b>'+score.toFixed(1)+'/10</b> текущая оценка</span></div><div class="life-score-history">'+historyMarkup+'</div></details></section>';
  }).join('');
  host.querySelectorAll('[data-life-add]').forEach(btn=>btn.onclick=()=>openModal('branch',null,btn.dataset.lifeAdd));
- host.querySelectorAll('[data-life-goal-toggle]').forEach(btn=>btn.onclick=()=>{const id=btn.dataset.lifeGoalToggle,panel=btn.closest('.life-area-goal').querySelector('[data-life-goal-tasks]'),open=panel.hidden;panel.hidden=!open;btn.setAttribute('aria-expanded',String(open));btn.classList.toggle('expanded',open);state.uiSettings.expandedLifeGoals=state.uiSettings.expandedLifeGoals.filter(x=>x!==id);if(open)state.uiSettings.expandedLifeGoals.push(id);save()});
+ host.querySelectorAll('[data-life-goal-toggle]').forEach(btn=>btn.onclick=()=>{const id=btn.dataset.lifeGoalToggle,panel=btn.closest('.life-area-goal').querySelector('[data-life-goal-tasks]'),open=panel.hidden;panel.hidden=!open;btn.setAttribute('aria-expanded',String(open));btn.classList.toggle('expanded',open);state.uiSettings.expandedLifeGoals=state.uiSettings.expandedLifeGoals.filter(x=>x!==id);if(open)state.uiSettings.expandedLifeGoals.push(id);save({render:false})});
  host.querySelectorAll('[data-life-task]').forEach(input=>input.onchange=()=>{const [id,i]=input.dataset.lifeTask.split(':'),b=state.branches.find(x=>x.id===id);if(!b?.items[+i])return;b.items[+i].done=input.checked;save();renderMap()});
  host.querySelectorAll('[data-life-subtask]').forEach(input=>input.onchange=()=>{const [id,i,j]=input.dataset.lifeSubtask.split(':'),sub=state.branches.find(x=>x.id===id)?.items[+i]?.subtasks?.[+j];if(!sub||typeof sub==='string')return;sub.done=input.checked;save();renderMap()});
  host.querySelectorAll('[data-life-goal-archive]').forEach(btn=>btn.onclick=()=>{const b=state.branches.find(x=>x.id===btn.dataset.lifeGoalArchive);if(b){b.archived=true;save();renderMap();renderOverview()}});
@@ -2603,10 +2603,10 @@ function renderMap(){
  host.querySelectorAll('[data-life-wish-area]').forEach(sel=>sel.onchange=()=>{const w=state.wishes[Number(sel.dataset.lifeWishArea)];if(!w)return;state.wishSphereMap||={};state.wishSphereMap[w]=sel.value;save();renderMap();renderOverview()});
  host.querySelectorAll('[data-life-wish-remove]').forEach(btn=>btn.onclick=()=>{const i=Number(btn.dataset.lifeWishRemove),w=state.wishes[i];if(!w)return;if(!confirm('Удалить желание «'+w+'»?'))return;state.wishes.splice(i,1);if(state.wishSphereMap)delete state.wishSphereMap[w];delete state.wishPlans[w];save();renderMap();renderOverview()});
  host.querySelectorAll('[data-life-open-wish]').forEach(btn=>btn.onclick=()=>openWishPlan(Number(btn.dataset.lifeOpenWish)));
- host.querySelectorAll('[data-life-area-select]').forEach(el=>{const select=()=>{const id=el.dataset.lifeAreaSelect;state.uiSettings.selectedLifeArea=state.uiSettings.selectedLifeArea===id?'':id;save();renderMap();requestAnimationFrame(()=>{const card=document.getElementById('life-area-'+id);if(card&&state.uiSettings.selectedLifeArea===id)card.scrollIntoView({behavior:'smooth',block:'center'});});};el.onclick=select;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select()}}});
+ host.querySelectorAll('[data-life-area-select]').forEach(el=>{const select=()=>{const id=el.dataset.lifeAreaSelect;state.uiSettings.selectedLifeArea=state.uiSettings.selectedLifeArea===id?'':id;save({render:false});renderMap();requestAnimationFrame(()=>{const card=document.getElementById('life-area-'+id);if(card&&state.uiSettings.selectedLifeArea===id)card.scrollIntoView({behavior:'smooth',block:'center'});});};el.onclick=select;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select()}}});
  const lifePopup=document.getElementById('lifeAreaPopup');if(lifePopup){const popupArea=lifePopup.dataset.area,updatedCard=host.querySelector('#life-area-'+CSS.escape(popupArea));if(updatedCard){updatedCard.classList.remove('collapsed');updatedCard.classList.add('expanded');lifePopup.querySelector('.life-area-popup-content')?.replaceChildren(updatedCard);}}
  if(!window.__overviewLifeWheelNavigationBound){window.__overviewLifeWheelNavigationBound=true;
- const openLifeMap=()=>{state.uiSettings ||= {};state.uiSettings.selectedLifeArea='';save();goto('map');activateMapTab('wheel');renderMap();};
+ const openLifeMap=()=>{state.uiSettings ||= {};state.uiSettings.selectedLifeArea='';save({render:false});goto('map');activateMapTab('wheel');renderMap();};
  document.addEventListener('click',event=>{const center=event.target.closest('#overviewLifeWheel [data-life-wheel-center]');if(center){event.preventDefault();openLifeMap();return;}const sector=event.target.closest('#overviewLifeWheel [data-life-sector]');if(sector){event.preventDefault();openLifeAreaPopup(sector.dataset.lifeSector);}});
  document.addEventListener('keydown',event=>{const target=event.target.closest&&event.target.closest('#overviewLifeWheel [data-life-wheel-center],#overviewLifeWheel [data-life-sector]');if(!target||(event.key!=='Enter'&&event.key!==' '))return;event.preventDefault();target.dispatchEvent(new MouseEvent('click',{bubbles:true}));});
 }
@@ -2644,7 +2644,7 @@ function renderMindMap(){
  host.querySelectorAll('[data-mind-toggle]').forEach(button=>button.onclick=()=>{
   const id=button.dataset.mindToggle,list=state.uiSettings.expandedMindGoals;
   state.uiSettings.expandedMindGoals=list.includes(id)?list.filter(value=>value!==id):[...list,id];
-  save();renderMindMap();
+  save({render:false});renderMindMap();
  });
  host.querySelectorAll('[data-mind-add-goal]').forEach(button=>button.onclick=()=>openModal('branch',null,button.dataset.mindAddGoal));
  host.querySelectorAll('[data-mind-add-task]').forEach(button=>button.onclick=()=>openModal('task',button.dataset.mindAddTask));
@@ -2669,7 +2669,7 @@ function activateMapTab(id,shouldSave=false){
  if(wheel)wheel.hidden=selected!=='wheel';if(mind)mind.hidden=selected!=='mindmap';
  state.uiSettings ||= {};state.uiSettings.mapTab=selected;
  if(selected==='mindmap')renderMindMap();
- if(shouldSave)save();
+ if(shouldSave)save({render:false});
 }
 document.querySelectorAll('[data-map-tab]').forEach(button=>button.addEventListener('click',()=>activateMapTab(button.dataset.mapTab,true)));
 
