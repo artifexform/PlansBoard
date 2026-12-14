@@ -80,24 +80,33 @@
     dlg.innerHTML =
       '<div class="pb-fin-in">' +
       '<div class="pb-dlg-top"><div><div class="pb-eyebrow">ДЕНЬГИ · УЧЁТ ПО ГОДАМ</div><h2 id="pbFinTitle">Финансы</h2></div>' +
-      '<div class="pb-dlg-actions"><button type="button" class="pb-sq pb-add-operation" data-fin="new-operation" title="Добавить операцию" aria-label="Добавить операцию">+</button><button type="button" class="pb-sq" data-fin="undo" title="Отменить последнее изменение" aria-label="Отменить">↶</button><button type="button" class="pb-sq" data-fin="redo" title="Вернуть отменённое изменение" aria-label="Вернуть">↷</button><button type="button" class="pb-btn" data-fin="save">Сохранить</button><button type="button" class="pb-btn" data-fin="csv" title="Скачать текущую таблицу">Экспорт CSV</button>' +
+      '<div class="pb-dlg-actions pb-fin-toolbar">' +
+      '<button type="button" class="pb-btn" data-fin="hide-sums" aria-pressed="false">◉ Скрыть суммы</button>' +
+      '<button type="button" class="pb-btn" data-fin="csv">Экспорт CSV</button>' +
+      '<button type="button" class="pb-btn primary" data-fin="new-operation">＋ Новая операция</button>' +
+      '<button type="button" class="pb-btn" data-fin="new-savings" title="Создать копилку">＋ Копилка</button>' +
+      '<button type="button" class="pb-sq" data-fin="undo" title="Отменить последнее изменение" aria-label="Отменить">↶</button>' +
+      '<button type="button" class="pb-sq" data-fin="redo" title="Вернуть отменённое изменение" aria-label="Вернуть">↷</button>' +
+      '<button type="button" class="pb-btn" data-fin="save">Сохранить</button>' +
       '<button type="button" class="pb-sq" data-fin="close" aria-label="Закрыть">×</button></div></div>' +
+      '<div class="pb-fin-controls"><label class="pb-sel">Год <select data-fin="year"></select></label><div class="pb-fin-currency-slot"></div></div>' +
       '<div class="pb-fin-kpi" id="pbFinKpi"></div>' +
       '<div class="pb-fin-wrap" id="pbFinTable"></div>' +
       '<div id="pbFinSavings"></div>' +
       '<div class="pb-fin-bar">' +
         '<div class="pb-seg" role="group" aria-label="Вид таблицы" data-seg="view"></div>' +
         '<div class="pb-seg" role="group" aria-label="Тип" data-seg="type"></div>' +
-        '<label class="pb-sel" data-year-wrap>Год <select data-fin="year"></select></label>' +
         '<div class="pb-seg" role="group" aria-label="Единицы" data-seg="unit"></div>' +
       '</div>' +
-      '<div class="pb-fin-create-row"><button type="button" class="pb-btn primary" data-fin="new-income">+ Добавить доход</button><button type="button" class="pb-btn primary" data-fin="new-expense">+ Добавить расход</button><button type="button" class="pb-btn" data-fin="new-savings">+ Создать копилку</button></div>' +
-      '<form class="pb-fin-add" data-fin="addcat"><select name="type" data-fin="newtype" aria-label="Тип категории"><option value="expense">Расход</option><option value="income">Доход</option></select><input type="text" name="cat" maxlength="80" placeholder="Название новой категории" aria-label="Название новой категории" autocomplete="off"><button class="pb-btn primary" type="submit">Добавить категорию</button></form>' +
+      '' +
+      '<form class="pb-fin-add" data-fin="addcat" hidden><select name="type" data-fin="newtype" aria-label="Тип категории"><option value="expense">Расход</option><option value="income">Доход</option></select><input type="text" name="cat" maxlength="80" placeholder="Название новой категории" aria-label="Название новой категории" autocomplete="off"><button class="pb-btn primary" type="submit">Добавить категорию</button></form>' +
       '<form class="pb-savings-form" data-fin="addjar" hidden><input name="jar" maxlength="60" placeholder="Название копилки" required><input name="target" inputmode="decimal" placeholder="Цель, ₽"><input name="saved" inputmode="decimal" placeholder="Уже накоплено, ₽"><button class="pb-btn primary" type="submit">Создать копилку</button><button type="button" class="pb-btn" data-fin="cancel-jar">Отмена</button></form>' +
       '<div class="pb-fin-foot"><span id="pbFinNote"></span><button type="button" class="pb-btn ghost" data-fin="reset">Вернуть данные из Excel</button></div>' +
       '<dialog class="pb-note-dialog" id="pbFinNoteDialog"><form method="dialog" class="pb-note-panel"><div class="pb-note-head"><b id="pbFinNoteTitle">Заметка</b><button type="button" class="pb-sq" data-fin="close-note">×</button></div><label>Пояснение или причина покупки</label><textarea class="pb-note-text" rows="5" maxlength="3000" placeholder="Почему эта трата была нужна? Что важно помнить?"></textarea><div class="pb-note-actions"><button type="button" class="pb-btn" data-fin="close-note">Отмена</button><button type="button" class="pb-btn primary" data-fin="save-note">Сохранить заметку</button></div></form></dialog>' +
       '<div class="pb-toast" role="status"></div></div>';
     document.body.appendChild(dlg);
+    var currencyPanel=document.getElementById('financeCurrencyPanel');
+    if(currencyPanel){currencyPanel.classList.add('pb-fin-currency-panel');dlg.querySelector('.pb-fin-currency-slot').appendChild(currencyPanel);}
     dlg.addEventListener('click', onClick);
     dlg.addEventListener('change', onChange);
     dlg.addEventListener('submit', onSubmit);
@@ -112,7 +121,7 @@
     var typeHost = dlg.querySelector('[data-seg=type]');
     typeHost.hidden = ui.view === 'summary'; seg(typeHost, [['all', 'Все'], ['expense', 'Расходы'], ['income', 'Доходы']], ui.type);
     var yw = dlg.querySelector('[data-year-wrap]'); yw.hidden = ui.view !== 'months';
-    var sel = yw.querySelector('select');
+    var sel = dlg.querySelector('[data-fin=year]');
     sel.innerHTML = data.years.map(function (y) { return '<option value="' + y + '"' + (y === ui.year ? ' selected' : '') + '>' + y + '</option>'; }).join('');
     var uh = dlg.querySelector('[data-seg=unit]');
     uh.hidden = ui.view !== 'years'; seg(uh, [['year', '₽ за год'], ['month', '₽ в среднем за месяц']], ui.unit);
@@ -158,7 +167,7 @@
     var noteColor = row.note ? 'has-note' : '';
     return '<th scope="row" class="pb-cat" title="' + esc(tip) + '"><button type="button" class="pb-note-arrow ' + type + ' ' + noteColor + '" data-fin="note" data-t="' + type + '" data-r="' + row.id + '" aria-label="Заметка: ' + esc(row.cat) + '" title="Открыть пояснение">›</button><span class="pb-cat-icon" aria-hidden="true">' + categoryIcon(row.cat) + '</span><input class="pb-cat-edit" data-voice-native aria-label="Название категории" value="' + esc(row.cat) + '" data-t="' + type + '" data-r="' + row.id + '" maxlength="80"><button type="button" class="pb-x" data-fin="delcat" data-t="' + type + '" data-r="' + row.id + '" aria-label="Удалить категорию ' + esc(row.cat) + '" title="Удалить категорию">×</button></th>';
   }
-  function groupHead(kind, colspan) { var closed=!!ui.collapsed[kind]; return '<tr class="pb-group-row"><th colspan="' + colspan + '"><button type="button" data-fin="toggle-group" data-group="' + kind + '" aria-expanded="' + (!closed) + '"><span class="pb-group-chevron">' + (closed?'›':'⌄') + '</span>' + TYPES[kind] + '<small>' + data[kind].length + ' категорий</small></button></th></tr>'; }
+  function groupHead(kind, colspan) { var closed=!!ui.collapsed[kind]; return '<tr class="pb-group-row"><th colspan="' + colspan + '"><div class="pb-group-head"><button type="button" data-fin="toggle-group" data-group="' + kind + '" aria-expanded="' + (!closed) + '"><span class="pb-group-chevron">' + (closed?'›':'⌄') + '</span>' + TYPES[kind] + '<small>' + data[kind].length + ' категорий</small></button><button type="button" class="pb-group-add" data-fin="add-group-category" data-group="' + kind + '" title="Добавить категорию в раздел ' + TYPES[kind] + '" aria-label="Добавить категорию в раздел ' + TYPES[kind] + '">＋</button></div></th></tr>'; }
   function renderSavings(){var host=dlg.querySelector('#pbFinSavings');if(!data.savings.length){host.innerHTML='';return;}host.innerHTML='<div class="pb-savings-title">Копилки</div><div class="pb-savings-list">'+data.savings.map(function(j){var p=j.target>0?Math.min(100,Math.max(0,j.saved/j.target*100)):0;return '<article class="pb-saving"><div><b>'+esc(j.name)+'</b><button type="button" data-fin="delete-jar" data-id="'+j.id+'" title="Удалить копилку">×</button></div><div class="pb-saving-numbers"><span>'+money(j.saved)+'</span><small>'+(j.target>0?'из '+money(j.target):'без цели')+'</small></div><div class="pb-saving-track"><i style="width:'+p+'%"></i></div><div class="pb-saving-edit"><input inputmode="decimal" aria-label="Накоплено в '+esc(j.name)+'" value="'+esc(String(j.saved))+'" data-fin="jar-saved" data-id="'+j.id+'"><input inputmode="decimal" aria-label="Цель копилки '+esc(j.name)+'" value="'+esc(String(j.target||''))+'" placeholder="Цель" data-fin="jar-target" data-id="'+j.id+'"></div></article>';}).join('')+'</div>';}
   function tableYears() {
     var type = ui.type, avg = ui.unit === 'month', div = avg ? 12 : 1;
@@ -260,11 +269,11 @@
     var jarForm=e.target.closest('form[data-fin=addjar]');if(jarForm){e.preventDefault();var jarName=jarForm.jar.value.replace(/\s+/g,' ').trim(),target=parseNum(jarForm.target.value||'0'),saved=parseNum(jarForm.saved.value||'0');if(!jarName||isNaN(target)||isNaN(saved)||target<0||saved<0){toast('Проверь название и суммы копилки');return;}remember();data.savings.push({id:uid(),name:jarName,target:target,saved:saved});save();jarForm.reset();jarForm.hidden=true;renderSavings();toast('Копилка создана');return;}
     var f = e.target.closest('form[data-fin=addcat]'); if (!f) return; e.preventDefault();
     var name = f.cat.value.replace(/\s+/g, ' ').trim(); if (!name) return;
-    var categoryType = ui.type === 'all' ? (f.querySelector('[data-fin=newtype]').value || 'expense') : ui.type;
+    var categoryType = f.querySelector('[data-fin=newtype]').value || (ui.type === 'all' ? 'expense' : ui.type);
     var list = data[categoryType];
     if (list.some(function (r) { return r.cat.toLowerCase() === name.toLowerCase(); })) { toast('Такая категория уже есть'); return; }
     remember(); list.push({ id: uid(), cat: name, src: [], cells: {} });
-    save(); f.reset(); render();
+    save(); f.reset(); f.hidden=true; render();
     var last = dlg.querySelector('tbody tr:last-child input.pb-cell:not([readonly])'); if (last) { last.scrollIntoView({ block: 'nearest' }); last.focus(); }
     toast('Категория добавлена: ' + name);
   }
@@ -274,6 +283,8 @@
     if (seg && b.dataset.v) { ui[seg.dataset.seg] = b.dataset.v; if (seg.dataset.seg === 'view' && b.dataset.v === 'months' && data.years.indexOf(ui.year) < 0) ui.year = data.years[data.years.length - 1]; saveUi(); render(); return; }
     var act = b.dataset.fin;
     if(act==='new-operation'){dlg.close();var addButton=document.getElementById('addTransaction');if(addButton)addButton.click();return;}
+    if(act==='hide-sums'){dlg.classList.toggle('pb-fin-hide-sums');b.setAttribute('aria-pressed',dlg.classList.contains('pb-fin-hide-sums')?'true':'false');b.textContent=dlg.classList.contains('pb-fin-hide-sums')?'◉ Показать суммы':'◉ Скрыть суммы';return;}
+    if(act==='add-group-category'){var addForm=dlg.querySelector('.pb-fin-add');addForm.hidden=false;addForm.querySelector('[data-fin=newtype]').value=b.dataset.group;addForm.querySelector('[name=cat]').placeholder=b.dataset.group==='income'?'Название новой категории дохода':'Название новой категории расхода';addForm.querySelector('[name=cat]').focus();return;}
     if(act==='toggle-group'){var group=b.dataset.group;ui.collapsed[group]=!ui.collapsed[group];saveUi();render();return;}
     if(act==='note'){var nr=find(b.dataset.t,b.dataset.r);if(!nr)return;dlg.dataset.noteType=b.dataset.t;dlg.dataset.noteId=b.dataset.r;dlg.querySelector('#pbFinNoteTitle').textContent=nr.cat;dlg.querySelector('.pb-note-text').value=nr.note||'';dlg.querySelector('#pbFinNoteDialog').showModal();return;}
     if(act==='close-note'){dlg.querySelector('#pbFinNoteDialog').close();return;}
