@@ -123,6 +123,19 @@ let state=load(),activeModal=null,pendingShoppingPurchaseId=null,scale=Number(st
 let cbrRates={RUB:1},cbrRateDate="",financeDisplayCurrency=state.financeConfig?.displayCurrency||"RUB",lastTransactionCurrency="RUB";
 
 state.shoppingList=Array.isArray(state.shoppingList)?state.shoppingList:[];state.financeConfig ||= {openingBalance:0};state=migrateLifeFinanceData(state);state.financeConfig ||= {openingBalance:0};state.financeConfig.savingsPots ||= [];state.financeConfig.savingsMoves ||= [];
+/* Standard savings pots: add missing names without overwriting existing balances or custom pots. */
+const DEFAULT_SAVINGS_POTS=['Накопительный под %','На цель','Наличные','Сберегательный','Банк Грузии','Крипта','Озон карта','Авито кошелёк'];
+let defaultSavingsPotsAdded=false;
+DEFAULT_SAVINGS_POTS.forEach((name,index)=>{
+ const exists=state.financeConfig.savingsPots.some(p=>String(p.name||'').trim().toLocaleLowerCase('ru-RU')===name.toLocaleLowerCase('ru-RU'));
+ if(!exists){state.financeConfig.savingsPots.push({id:'pot-default-'+(index+1),name,balance:0});defaultSavingsPotsAdded=true;}
+});
+if(defaultSavingsPotsAdded){
+ const savingsSnapshot=JSON.stringify(state);
+ setLocalStorageSafely(KEY,savingsSnapshot);
+ setLocalStorageSafely(RECOVERY_KEY,savingsSnapshot);
+ setLocalStorageSafely('milana_life_space_finance_v1',JSON.stringify({savedAt:Date.now(),financeConfig:state.financeConfig||{},transactions:state.transactions||[]}));
+}
 const VEHICLE_MONTH_FIX_BACKUP_KEY='milana_life_space_vehicle_month_fix_backup_20261202';
 function repairVehiclePurchaseMonth(){
  const legacy=state.financeConfig?.legacy2026;
@@ -3015,7 +3028,7 @@ function renderFinance(){
  const yearItems=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(year+'-'));
  const baseline=financeYearBaseline(year),baseYearIncome=baseline.income,baseYearExpense=baseline.expense;
  const yearIncome=baseYearIncome+yearItems.filter(t=>t.type==='income'||t.kind==='Доход').reduce((s,t)=>s+rubValue(t),0),yearExpense=baseYearExpense+yearItems.filter(t=>t.type!=='income'&&t.kind!=='Доход').reduce((s,t)=>s+rubValue(t),0);
- const opening=baseline.openingBalance,savingsTotal=(state.financeConfig?.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0),balanceYear=String(new Date().getFullYear()),balanceBaseline=financeYearBaseline(balanceYear),balanceOps=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(balanceYear+'-')),totalBalance=balanceBaseline.income-balanceBaseline.expense+balanceOps.reduce((sum,t)=>sum+((t.type==='income'||t.kind==='Доход')?1:-1)*rubValue(t),0),freeBalance=totalBalance-savingsTotal;
+ const opening=baseline.openingBalance,savingsTotal=(state.financeConfig?.savingsPots||[]).reduce((sum,p)=>sum+Number(p.balance||0),0),balanceYear=String(new Date().getFullYear()),balanceBaseline=financeYearBaseline(balanceYear),balanceOps=(state.transactions||[]).filter(t=>!isInternalSavingsTransfer(t)&&(t.date||'').startsWith(balanceYear+'-')),totalBalance=balanceBaseline.openingBalance+balanceBaseline.income-balanceBaseline.expense+balanceOps.reduce((sum,t)=>sum+((t.type==='income'||t.kind==='Доход')?1:-1)*rubValue(t),0),freeBalance=totalBalance-savingsTotal;
  if(document.getElementById('financeOpening'))document.getElementById('financeOpening').textContent=money(opening);document.getElementById('financeIncome').textContent=money(income);document.getElementById('financeExpense').textContent=money(expense);document.getElementById('financeTotalBalance').textContent=money(totalBalance);document.getElementById('financeBalance').textContent=money(freeBalance);
  document.getElementById('monthIncome').textContent=money(income);document.getElementById('monthExpense').textContent=money(expense);document.getElementById('monthNet').textContent=money(income-expense);
  document.getElementById('financePeriodLabel').textContent=document.getElementById('financeMonth').selectedOptions[0].text+' '+year;
