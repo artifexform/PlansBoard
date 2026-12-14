@@ -2794,7 +2794,24 @@ function populateFinanceYearOptions(selectedYear){
 function renderFinanceTopControls(){
  const root=document.getElementById('financeTopControls');if(!root)return;
  const currencySelect=document.getElementById('financeDisplayCurrency'),yearSelect=document.getElementById('financeYear'),monthSelect=document.getElementById('financeMonth');
- const symbols={RUB:'₽',USD:'
+ const symbols={RUB:'₽',USD:'$',EUR:'€',CNY:'¥',VND:'₫',THB:'฿',GEL:'₾',GBP:'£'};
+ const makeDropdown=function(select,hostId,kind){
+  const host=document.getElementById(hostId);if(!host||!select)return;
+  const active=select.value,option=select.selectedOptions[0];
+  const value=kind==='currency'?(symbols[active]||active)+' '+active:(option?option.textContent.trim():active);
+  const title=kind==='currency'?'Выбрать валюту':kind==='year'?'Выбрать год':'Выбрать месяц';
+  let options='';
+  Array.from(select.options).forEach(function(item){
+   const label=kind==='currency'?(symbols[item.value]||item.value)+' '+item.value:item.textContent.trim();
+   options+='<button type="button" class="finance-dropdown-option'+(item.value===active?' active':'')+'" role="option" aria-selected="'+(item.value===active)+'" data-finance-control="'+kind+'" data-value="'+esc(item.value)+'">'+esc(label)+'</button>';
+  });
+  host.innerHTML='<div class="finance-dropdown" data-finance-dropdown="'+kind+'"><button type="button" class="finance-dropdown-trigger" data-finance-dropdown-trigger="'+kind+'" aria-haspopup="listbox" aria-expanded="false" title="'+title+'"><span class="finance-dropdown-current">'+esc(value)+'</span><span class="finance-dropdown-chevron" aria-hidden="true">⌄</span></button><div class="finance-dropdown-menu" role="listbox" aria-label="'+title+'" hidden>'+options+'</div></div>';
+ };
+ makeDropdown(currencySelect,'financeCurrencyButtons','currency');
+ makeDropdown(yearSelect,'financeYearButtons','year');
+ makeDropdown(monthSelect,'financeMonthButtons','month');
+ const date=document.getElementById('financeTopRateDate');if(date)date.textContent=cbrRateDate?'Курс на '+cbrRateDate:'Курс не загружен';
+}
 document.getElementById('financeTopControls')&&document.getElementById('financeTopControls').addEventListener('click',function(event){
  const trigger=event.target.closest('[data-finance-dropdown-trigger]');
  if(trigger){
@@ -4956,24 +4973,7 @@ ensureTurningPointEvents();renderTurningPointCards();
   const atBottom=list.scrollTop+list.clientHeight>=list.scrollHeight-1&&event.deltaY>0;
   if(!atTop&&!atBottom){event.preventDefault();list.scrollTop+=event.deltaY}
  },{passive:false});
-})();,EUR:'€',CNY:'¥',VND:'₫',THB:'฿',GEL:'₾',GBP:'£'};
- const makeDropdown=function(select,hostId,kind){
-  const host=document.getElementById(hostId);if(!host||!select)return;
-  const active=select.value,option=select.selectedOptions[0];
-  const value=kind==='currency'?(symbols[active]||active)+' '+active:(option?option.textContent.trim():active);
-  const title=kind==='currency'?'Выбрать валюту':kind==='year'?'Выбрать год':'Выбрать месяц';
-  let options='';
-  Array.from(select.options).forEach(function(item){
-   const label=kind==='currency'?(symbols[item.value]||item.value)+' '+item.value:item.textContent.trim();
-   options+='<button type="button" class="finance-dropdown-option'+(item.value===active?' active':'')+'" role="option" aria-selected="'+(item.value===active)+'" data-finance-control="'+kind+'" data-value="'+esc(item.value)+'">'+esc(label)+'</button>';
-  });
-  host.innerHTML='<div class="finance-dropdown" data-finance-dropdown="'+kind+'"><button type="button" class="finance-dropdown-trigger" data-finance-dropdown-trigger="'+kind+'" aria-haspopup="listbox" aria-expanded="false" title="'+title+'"><span class="finance-dropdown-current">'+esc(value)+'</span><span class="finance-dropdown-chevron" aria-hidden="true">⌄</span></button><div class="finance-dropdown-menu" role="listbox" aria-label="'+title+'" hidden>'+options+'</div></div>';
- };
- makeDropdown(currencySelect,'financeCurrencyButtons','currency');
- makeDropdown(yearSelect,'financeYearButtons','year');
- makeDropdown(monthSelect,'financeMonthButtons','month');
- const date=document.getElementById('financeTopRateDate');if(date)date.textContent=cbrRateDate?'Курс на '+cbrRateDate:'Курс не загружен';
-}
+})()
 document.getElementById('financeTopControls')&&document.getElementById('financeTopControls').addEventListener('click',function(event){
  const trigger=event.target.closest('[data-finance-dropdown-trigger]');
  if(trigger){
