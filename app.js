@@ -1835,7 +1835,11 @@ function renderLifeNavigator(){
  }).join('');
  const quadrantHost=document.getElementById('lifeNavigatorQuadrants'),priorityHost=document.getElementById('dashboardPriorityQuadrants'),dialogQuadrantHost=document.getElementById('lifeNavigatorDialogQuadrants');
  if(quadrantHost)quadrantHost.innerHTML=quadrantMarkup;
- if(priorityHost)priorityHost.innerHTML=quadrantMarkup;
+ if(priorityHost){
+  priorityHost.innerHTML=quadrantMarkup;
+  const hint=priorityHost.parentElement?.querySelector('.dashboard-priority-hint');
+  if(hint)hint.hidden=Boolean(quadrantMarkup);
+ }
  if(dialogQuadrantHost)dialogQuadrantHost.innerHTML=quadrantMarkup;
  [quadrantHost,priorityHost,dialogQuadrantHost].filter(Boolean).forEach(host=>{
   host.querySelectorAll('[data-life-nav-quadrant-list]').forEach(list=>{
