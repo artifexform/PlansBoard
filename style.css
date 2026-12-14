@@ -7834,7 +7834,7 @@ html body #page-overview.page.active.page.active.page.active .global-goals-card{
 
 /* Dashboard cleanup requested: remove crossed-out drag grips and redundant empty footer space. */
 #page-overview .operational-foci-card .focus-day-task-list .smart-focus-drag-handle{
-  display:none!important;
+  display:inline-flex!important;
 }
 #page-overview .operational-foci-card .focus-day-task-list .smart-focus-item{
   gap:6px!important;
