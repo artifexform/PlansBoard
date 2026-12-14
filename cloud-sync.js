@@ -48,6 +48,7 @@
   function cfgSave(c) { origSet.call(localStorage, CFG_KEY, JSON.stringify(c)); }
   function restorePending() { try { return localStorage.getItem(RESTORE_PENDING_KEY) === '1'; } catch (e) { return true; } }
   function markRestorePending() {
+    var cfg = cfgLoad(); if (!cfg.enabled || !cfg.token || !cfg.repo) return true;
     try { origSet.call(localStorage, RESTORE_PENDING_KEY, '1'); } catch (e) { setState('err', 'Не удалось зафиксировать паузу синхронизации после восстановления'); return false; }
     clearTimeout(pushTimer); pushTimer = null;
     ready = false; conflict = null;
