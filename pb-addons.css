@@ -870,3 +870,61 @@ dialog.pb-dlg.pb-fin{background:rgba(255,250,247,.70);backdrop-filter:blur(2px);
  .pb-month-table th:nth-child(n+2):nth-child(-n+13),
  .pb-month-table td:nth-child(n+2):nth-child(-n+13){width:5%!important}
 }
+
+
+/* 2026-12-14: единый вид крестиков закрытия в верхних панелях окон и блоков */
+.header-dialog-close,
+.daily-context-close,
+.life-navigator-close,
+.focus-day-all-tasks-close,
+.finance-operation-dialog-close,
+.section-modal-header #sectionModalClose,
+.life-area-popup-close,
+.wish-plan-close,
+.pb-note-head > .pb-sq{
+  box-sizing:border-box!important;
+  display:inline-grid!important;
+  place-items:center!important;
+  flex:0 0 34px!important;
+  width:34px!important;
+  min-width:34px!important;
+  height:34px!important;
+  min-height:34px!important;
+  margin:0!important;
+  padding:0!important;
+  border:1px solid #e6c6bd!important;
+  border-radius:50%!important;
+  background:rgba(255,250,247,.92)!important;
+  color:#8f625d!important;
+  font:400 21px/1 Inter,sans-serif!important;
+  line-height:1!important;
+  text-align:center!important;
+  cursor:pointer!important;
+  opacity:1!important;
+  box-shadow:0 1px 3px rgba(90,55,50,.06)!important;
+}
+.header-dialog-close:hover,
+.daily-context-close:hover,
+.life-navigator-close:hover,
+.focus-day-all-tasks-close:hover,
+.finance-operation-dialog-close:hover,
+.section-modal-header #sectionModalClose:hover,
+.life-area-popup-close:hover,
+.wish-plan-close:hover,
+.pb-note-head > .pb-sq:hover{
+  background:#f6e5e1!important;
+  border-color:#d9b2aa!important;
+  color:#754d49!important;
+}
+.header-dialog-close:focus-visible,
+.daily-context-close:focus-visible,
+.life-navigator-close:focus-visible,
+.focus-day-all-tasks-close:focus-visible,
+.finance-operation-dialog-close:focus-visible,
+.section-modal-header #sectionModalClose:focus-visible,
+.life-area-popup-close:focus-visible,
+.wish-plan-close:focus-visible,
+.pb-note-head > .pb-sq:focus-visible{
+  outline:2px solid #b77e83!important;
+  outline-offset:3px!important;
+}
