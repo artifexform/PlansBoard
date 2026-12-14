@@ -3,7 +3,7 @@
  'use strict';
  const DB='life-space-protection-v1', STORE='snapshots', KEEP=7;
  const SECRET_KEY_RE=/(token|secret|password|credential|auth)/i;
- const EXCLUDED_KEYS=new Set(['plansboard_sync_v1']);
+ const EXCLUDED_KEYS=new Set(['plansboard_sync_v1','plansboard_sync_restore_pending_v1']);
  const ACTIVITY_DB='milana-life-space-activity-files-v1';
  const $=id=>document.getElementById(id);
  function openDb(){
@@ -155,6 +155,7 @@
    }catch(rollbackError){console.error('LIFE SPACE restore rollback failed; safety snapshot remains in IndexedDB',rollbackError)}
    throw restoreError;
   }
+  if(window.PlansBoardSync?.markRestorePending&&!window.PlansBoardSync.markRestorePending())throw new Error('Не удалось приостановить облачную синхронизацию после восстановления');
   location.reload();
  }
  async function importFile(file){
@@ -168,7 +169,12 @@
    notify('Это старая резервная копия. Перед штатным импортом сохранена полная копия текущих данных.');
    const input=$('fileInput');
    // Legacy JSON: preserve the old, established import path by invoking its original handler.
-   if(typeof window.__pbLegacyImportHandler==='function')await window.__pbLegacyImportHandler(file);
+   if(typeof window.__pbLegacyImportHandler==='function'){
+    const before=[localStorage.getItem('milana_life_space_v2'),localStorage.getItem('plansboard_finance_table_v1')];
+    await window.__pbLegacyImportHandler(file);
+    const after=[localStorage.getItem('milana_life_space_v2'),localStorage.getItem('plansboard_finance_table_v1')];
+    if(before.some((value,index)=>value!==after[index])&&window.PlansBoardSync?.markRestorePending&&!window.PlansBoardSync.markRestorePending())throw new Error('Не удалось приостановить облачную синхронизацию после импорта');
+   }
   }catch(e){console.error('LIFE SPACE restore failed',e);notify('Восстановление не выполнено. Исходные данные не очищены.')}
  }
  function notify(message){
