@@ -3,6 +3,17 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 require('fake-indexeddb/auto');
 
+// normalizeState() can persist finance migrations, so confirmation must precede it.
+const appSource = fs.readFileSync('app.js','utf8');
+const legacyImportStart = appSource.indexOf("document.getElementById('fileInput').onchange");
+const legacyImportEnd = appSource.indexOf("\n};", legacyImportStart);
+const legacyImportSource = appSource.slice(legacyImportStart, legacyImportEnd);
+assert.ok(legacyImportStart >= 0 && legacyImportEnd > legacyImportStart, 'legacy import handler exists');
+assert.ok(
+  legacyImportSource.indexOf("if(!confirm('Полный импорт") < legacyImportSource.indexOf('const imported=normalizeState(parsed)'),
+  'legacy import confirmation happens before state normalization and migration side effects'
+);
+
 const DB = 'milana-life-space-activity-files-v1';
 const STORE = 'files';
 const memory = new Map();
