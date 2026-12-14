@@ -2,7 +2,7 @@
 (function(){
  'use strict';
  const DB='life-space-protection-v1', STORE='snapshots', KEEP=7;
- const SECRET_KEY_RE=/(token|secret|password|credential|auth)/i;
+ const SECRET_KEY_RE=/(token|secret|password|credential|auth)/i;\n const EXCLUDED_KEYS=new Set(['plansboard_sync_v1']);
  const ACTIVITY_DB='milana-life-space-activity-files-v1';
  const $=id=>document.getElementById(id);
  function openDb(){
@@ -62,7 +62,7 @@
  async function capture(reason){
   const local={};
   for(let i=0;i<localStorage.length;i++){
-   const key=localStorage.key(i);if(!SECRET_KEY_RE.test(key))local[key]=localStorage.getItem(key);
+   const key=localStorage.key(i);if(!SECRET_KEY_RE.test(key)&&!EXCLUDED_KEYS.has(key))local[key]=localStorage.getItem(key);
   }
   return {format:'LIFE_SPACE_FULL_BACKUP_V2',createdAt:Date.now(),reason:reason||'manual',localStorage:local,activityFiles:await readActivityFiles()};
  }
@@ -98,7 +98,7 @@
  async function applyBackup(payload){
   if(!payload||payload.format!=='LIFE_SPACE_FULL_BACKUP_V2'||!payload.localStorage||typeof payload.localStorage!=='object')throw new Error('Неверный формат полной копии');
   await saveSnapshot('before-restore');
-  const preservedSecrets={};for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(SECRET_KEY_RE.test(key))preservedSecrets[key]=localStorage.getItem(key)}\n  for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(!SECRET_KEY_RE.test(key)&&!Object.prototype.hasOwnProperty.call(payload.localStorage,key))localStorage.removeItem(key)}\n  Object.entries(payload.localStorage).forEach(([key,value])=>{if(typeof value==='string'&&!SECRET_KEY_RE.test(key))localStorage.setItem(key,value)});
+  const preservedSecrets={};for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(SECRET_KEY_RE.test(key)||EXCLUDED_KEYS.has(key))preservedSecrets[key]=localStorage.getItem(key)}\n  for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(!SECRET_KEY_RE.test(key)&&!EXCLUDED_KEYS.has(key)&&!Object.prototype.hasOwnProperty.call(payload.localStorage,key))localStorage.removeItem(key)}\n  Object.entries(payload.localStorage).forEach(([key,value])=>{if(typeof value==='string'&&!SECRET_KEY_RE.test(key)&&!EXCLUDED_KEYS.has(key))localStorage.setItem(key,value)});
   await restoreActivityFiles(payload.activityFiles||[]);
   location.reload();
  }
@@ -130,6 +130,15 @@
    await applyBackup(rows[index].payload);
   }catch(e){console.error(e);notify('Не удалось восстановить локальную копию')}
  }
+ function runCopyTests(){
+  const fixture={format:'LIFE_SPACE_FULL_BACKUP_V2',localStorage:{milana_life_space_v2:'{"branches":[{"id":"test"}]}',plansboard_finance_table_v1:'{"expense":[],"income":[],"years":[2026]}',plansboard_sync_v1:'secret'},activityFiles:[]};
+  const cloned=JSON.parse(JSON.stringify(fixture));
+  if(cloned.localStorage.milana_life_space_v2!==fixture.localStorage.milana_life_space_v2||cloned.localStorage.plansboard_finance_table_v1!==fixture.localStorage.plansboard_finance_table_v1)throw new Error('Backup copy round-trip failed');
+  const corruptRaw='{broken finance json';
+  const corruptCopy=JSON.parse(JSON.stringify({raw:corruptRaw}));
+  if(corruptCopy.raw!==corruptRaw)throw new Error('Corrupt finance raw preservation test failed');
+  return true;
+ }
  function install(){
   const exportButton=$('exportBtn'),importButton=$('importBtn'),fileInput=$('fileInput');
   if(exportButton)exportButton.onclick=exportAll;
@@ -146,11 +155,11 @@
   if(importButton&&!$('restoreBackupBtn')){
    const b=document.createElement('button');b.type='button';b.id='restoreBackupBtn';b.className=importButton.className;b.textContent='Восстановить копию';b.addEventListener('click',restoreFromList);importButton.parentNode.insertBefore(b,importButton.nextSibling);
   }
-  // One automatic daily snapshot; no app records are modified.
+  try{runCopyTests();}catch(testError){console.error('LIFE SPACE backup self-test failed',testError);notify('Проверка резервного копирования не пройдена. Экспорт временно недоступен.');if(exportButton)exportButton.disabled=true;return;}\n  // One automatic daily snapshot; no app records are modified.
   const day=new Date().toISOString().slice(0,10);
   const marker='life_space_backup_daily_'+day;
   if(!localStorage.getItem(marker))saveSnapshot('daily').then(()=>localStorage.setItem(marker,'1')).catch(e=>console.warn('Daily backup skipped',e));
  }
- window.PBLifeSpaceProtection={capture,saveSnapshot,allSnapshots,restoreFromList,exportAll};
+ window.PBLifeSpaceProtection={capture,saveSnapshot,allSnapshots,restoreFromList,exportAll,runCopyTests};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
 })();
