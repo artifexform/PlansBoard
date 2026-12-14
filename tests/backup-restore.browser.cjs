@@ -28,6 +28,24 @@ const server = http.createServer((req,res)=>{
   await page.waitForFunction(()=>window.__legacyImportCount===2);
   assert.equal(await page.evaluate(()=>localStorage.getItem('legacy_import_marker')),'second','a second legacy import is processed');
   assert.equal(await page.evaluate(()=>typeof document.getElementById('fileInput').onchange),'function','legacy import handler remains installed after repeated imports');
+  await page.evaluate(()=>{
+   localStorage.setItem('milana_life_space_v2',JSON.stringify({tasks:[{id:'keep-me'}],financeConfig:{openingBalance:100}}));
+   localStorage.setItem('plansboard_sync_v1','browser-secret');
+  });
+  const migrationPath=path.join(root,'tests','legacy-finance-migration.json');
+  fs.writeFileSync(migrationPath,JSON.stringify({type:'LIFE_SPACE_FINANCE_MIGRATION_V1',financeConfig:{yearlyBalances:{'2025':{openingBalance:900,income:1200,expense:300}}}}));
+  await page.locator('#fileInput').setInputFiles(migrationPath);
+  await page.waitForFunction(()=>window.__legacyImportCount===3);
+  const migrated=await page.evaluate(()=>JSON.parse(localStorage.getItem('milana_life_space_v2')));
+  assert.equal(migrated.tasks[0].id,'keep-me','legacy finance migration preserves unrelated LIFE SPACE records');
+  assert.equal(migrated.financeConfig.yearlyBalances['2025'].openingBalance,900,'legacy finance migration restores historical balance');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('plansboard_sync_restore_pending_v1')),'1','legacy finance migration pauses cloud sync after synced state changes');
+  assert.equal(await page.evaluate(()=>Number(sessionStorage.getItem('restorePauseCalls'))),1,'legacy finance migration requests one sync pause');
+  const snapshots=await page.evaluate(async()=>{
+   const db=await new Promise((resolve,reject)=>{const r=indexedDB.open('life-space-protection-v1');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
+   const rows=await new Promise((resolve,reject)=>{const r=db.transaction('snapshots').objectStore('snapshots').getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});db.close();return rows;
+  });
+  assert.ok(snapshots.some(row=>row.reason==='before-legacy-import'),'legacy finance migration creates a safety snapshot before import');
   await page.evaluate(async()=>{
    localStorage.clear();
    localStorage.setItem('milana_life_space_v2',JSON.stringify({tasks:[{id:'browser-task',title:'Изолированная задача'}]}));
