@@ -57,8 +57,15 @@
         var validYears = d && Array.isArray(d.years) && d.years.length > 0 &&
           d.years.every(function(y){return Number.isInteger(Number(y)) && Number(y) >= 1900 && Number(y) <= 2200;}) &&
           new Set(d.years.map(Number)).size === d.years.length;
-        if (d && validYears && validRows(d.expense) && validRows(d.income) &&
-            (d.savings === undefined || Array.isArray(d.savings))) return d;
+        var validSavings = d && (d.savings === undefined || (Array.isArray(d.savings) &&
+          d.savings.every(function(j) {
+            return j && typeof j === 'object' && !Array.isArray(j) &&
+              typeof j.id === 'string' && j.id.length > 0 &&
+              typeof j.name === 'string' && j.name.trim().length > 0 &&
+              Number.isFinite(Number(j.target)) && Number(j.target) >= 0 &&
+              Number.isFinite(Number(j.saved)) && Number(j.saved) >= 0;
+          })));
+        if (d && validYears && validRows(d.expense) && validRows(d.income) && validSavings) return d;
       } catch (e) {}
       corruptStorageDetected = true; corruptRawStorage = raw;
       try { localStorage.setItem(BK + 'corrupt-' + Date.now(), raw); } catch (backupError) {}
