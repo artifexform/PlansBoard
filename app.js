@@ -1818,7 +1818,8 @@ function lifeNavHistoryRecord(i,answer,type,taskRefs){
  return entry;
 }
 function renderLifeNavigator(){
- const root=document.getElementById('lifeNavigator');if(!root)return;lifeNavEnsure();
+ // The overview dashboard uses the same renderer even when the full navigator panel is not mounted.
+ lifeNavEnsure();
  // Do not automatically reclassify tasks on opening the matrix; quadrant changes are user-controlled.
  // Priority Matrix dialog now displays the same live task distribution as the Common Tasks window.
 
