@@ -132,7 +132,8 @@ async function readAttachment(){
   const databasesMethod=indexedDB.databases;
   indexedDB.databases=undefined;
   const noAttachmentBackup=await api.capture('no-attachment-db');
-  assert.deepEqual(noAttachmentBackup.activityFiles,[],'missing attachment DB is safely represented as empty');
+  assert.equal(Array.isArray(noAttachmentBackup.activityFiles),true,'missing attachment DB returns an array');
+  assert.equal(noAttachmentBackup.activityFiles.length,0,'missing attachment DB is safely represented as empty');
   indexedDB.databases=databasesMethod;
 
   console.log('PASS: export JSON, finance/state round-trip, secret exclusion, attachment round-trip, omitted-attachment preservation, failure rollback, and legacy IndexedDB fallback');
