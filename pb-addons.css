@@ -820,3 +820,53 @@ dialog.pb-dlg.pb-fin{background:rgba(255,250,247,.70);backdrop-filter:blur(2px);
 .pb-table .pb-cat{min-width:190px}
 .pb-table .pb-cat-edit{width:calc(100% - 34px)!important}
 .pb-kind{display:none!important}
+
+
+/* Сохраняем исходную табличную модель финансов; точечные правки по разметке. */
+.pb-fin-title-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.pb-create-savings{
+ height:32px!important;min-height:32px!important;padding:0 12px!important;
+ border:1px solid #e6c6bd!important;border-radius:10px!important;
+ background:rgba(255,255,255,.72)!important;color:#8f625b!important;
+ font:500 12px Inter,sans-serif!important;white-space:nowrap!important
+}
+.pb-fin-toolbar{display:flex;align-items:center;gap:7px;flex-wrap:nowrap}
+.pb-fin-toolbar .pb-add-operation{
+ order:10!important;width:36px!important;height:36px!important;min-width:36px!important;
+ flex:0 0 36px!important;border-radius:10px!important;font-size:22px!important;
+ background:rgba(255,255,255,.78)!important;border:1px solid #e6c6bd!important;color:#a8756c!important
+}
+.pb-fin-toolbar .pb-btn,.pb-fin-toolbar .pb-sq{height:34px!important}
+.pb-fin-bar{display:flex;align-items:center;gap:7px;flex-wrap:nowrap}
+.pb-fin-bar .pb-seg{display:inline-flex;flex:0 0 auto;white-space:nowrap}
+.pb-fin-wrap{overflow-x:hidden!important;overflow-y:auto!important}
+.pb-table{width:100%!important;min-width:0!important;table-layout:fixed!important}
+.pb-table th,.pb-table td{height:29px!important;max-height:29px!important}
+.pb-table .pb-cat{width:22%!important;min-width:0!important;max-width:none!important}
+.pb-table .pb-tot{width:9%!important;min-width:0!important}
+.pb-table input.pb-cell{width:100%!important;min-width:0!important;height:26px!important;padding:0 2px!important}
+.pb-table .pb-cat-edit{width:calc(100% - 38px)!important;min-width:0!important;height:26px!important}
+.pb-table .pb-kind{display:none!important}
+.pb-month-table .pb-cat{width:18%!important}
+.pb-month-table th:nth-child(n+2):nth-child(-n+13),
+.pb-month-table td:nth-child(n+2):nth-child(-n+13){width:5.2%!important}
+.pb-month-table th:nth-child(14),.pb-month-table td:nth-child(14){width:7%!important}
+.pb-month-table th:nth-child(15),.pb-month-table td:nth-child(15){width:8%!important}
+.pb-fin .pb-fin-currency-panel .field label{display:none!important}
+.pb-fin .pb-fin-currency-panel #financeDisplayCurrency{
+ appearance:none!important;-webkit-appearance:none!important;
+ min-width:82px!important;height:34px!important;padding:0 30px 0 13px!important;
+ border:1px solid #e6c6bd!important;border-radius:999px!important;
+ background-color:#f6e5e1!important;color:#5a4541!important;
+ font:500 13px Inter,sans-serif!important;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%238d6b65' stroke-width='1.5'/%3E%3C/svg%3E")!important;
+ background-repeat:no-repeat!important;background-position:right 10px center!important
+}
+.pb-fin .pb-fin-currency-panel #cbrRateInfo{display:block!important;white-space:normal!important}
+@media(max-width:850px){
+ .pb-fin-bar{flex-wrap:wrap}
+ .pb-fin-toolbar{flex-wrap:wrap}
+ .pb-month-table .pb-cat{width:20%!important}
+ .pb-month-table th:nth-child(n+2):nth-child(-n+13),
+ .pb-month-table td:nth-child(n+2):nth-child(-n+13){width:5%!important}
+}
