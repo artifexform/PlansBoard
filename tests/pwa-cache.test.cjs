@@ -25,7 +25,7 @@ assert.match(sw, /await cache\.addAll\(CORE_ASSETS\)/);
 assert.match(sw, /Promise\.allSettled\(OPTIONAL_ASSETS\.map\(asset => cache\.add\(asset\)\)\)/);
 assert.match(sw, /url\.pathname\.endsWith\('\/data-protection\.js'\)/);
 
-assert.match(html, /<link rel="manifest" href="\\.\\/manifest\\.webmanifest">/);
+assert.ok(html.includes('<link rel="manifest" href="./manifest.webmanifest">'), 'index links to the PWA manifest');
 assert.ok(sw.includes('./manifest.webmanifest'), 'manifest is precached');
 assert.ok(sw.includes('./icons/life-space.svg'), 'app icon is precached');
 assert.equal(manifest.name, 'MILANA · LIFE SPACE');
