@@ -140,7 +140,8 @@
  }
  function runCopyTests(){
   const fixture={format:'LIFE_SPACE_FULL_BACKUP_V2',localStorage:{milana_life_space_v2:'{"branches":[{"id":"test"}]}',plansboard_finance_table_v1:'{"expense":[],"income":[],"years":[2026]}',plansboard_sync_v1:'secret'},activityFiles:[]};
-  const cloned=JSON.parse(JSON.stringify(fixture));\n  if(!validateBackup(cloned)||cloned.localStorage.milana_life_space_v2!==fixture.localStorage.milana_life_space_v2||cloned.localStorage.plansboard_finance_table_v1!==fixture.localStorage.plansboard_finance_table_v1)throw new Error('Backup copy round-trip failed');
+  const cloned=JSON.parse(JSON.stringify(fixture));
+  if(!validateBackup(cloned)||cloned.localStorage.milana_life_space_v2!==fixture.localStorage.milana_life_space_v2||cloned.localStorage.plansboard_finance_table_v1!==fixture.localStorage.plansboard_finance_table_v1)throw new Error('Backup copy round-trip failed');
   const corruptRaw='{broken finance json';
   const corruptCopy=JSON.parse(JSON.stringify({raw:corruptRaw}));
   if(corruptCopy.raw!==corruptRaw)throw new Error('Corrupt finance raw preservation test failed');
