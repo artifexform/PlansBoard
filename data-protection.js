@@ -32,17 +32,28 @@
   });trim.close();}
  }
  async function readActivityFiles(){
+  if(!indexedDB)throw new Error('IndexedDB недоступна: нельзя гарантировать полноту копии вложений');
+  if(typeof indexedDB.databases==='function'){
+   const known=await indexedDB.databases();
+   if(!known.some(item=>item.name===ACTIVITY_DB))return [];
+  }
   return new Promise((resolve,reject)=>{
-   if(!indexedDB)return resolve([]);
-   const req=indexedDB.open(ACTIVITY_DB,1);
-   req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('files'))req.result.createObjectStore('files',{keyPath:'id'})};
-   req.onerror=()=>resolve([]);
+   const req=indexedDB.open(ACTIVITY_DB);
+   req.onupgradeneeded=()=>{
+    try{req.transaction.abort()}catch(e){}
+    try{indexedDB.deleteDatabase(ACTIVITY_DB)}catch(e){}
+    reject(new Error('База вложений отсутствовала; чтение остановлено'));
+   };
+   req.onerror=()=>reject(req.error||new Error('Не удалось открыть базу вложений'));
    req.onsuccess=async()=>{
     const db=req.result;
     if(!db.objectStoreNames.contains('files')){db.close();resolve([]);return}
     try{
      const rows=await request(db.transaction('files','readonly').objectStore('files').getAll());
-     const encoded=await Promise.all(rows.map(async row=>({id:row.id,name:row.name,type:row.type,blob:await blobToBase64(row.blob)})));
+     const encoded=await Promise.all(rows.map(async row=>{
+      if(!row||typeof row.id!=='string'||!(row.blob instanceof Blob))throw new Error('Некорректная запись вложения');
+      return {id:row.id,name:String(row.name||''),type:String(row.type||row.blob.type||''),blob:await blobToBase64(row.blob)};
+     }));
      db.close();resolve(encoded);
     }catch(e){db.close();reject(e)}
    };
@@ -83,7 +94,8 @@
   catch(e){console.error('LIFE SPACE backup export failed',e);notify('Не удалось создать полную копию. Проверь свободное место в браузере.')}
  }
  async function restoreActivityFiles(files){
-  if(!Array.isArray(files))return;
+  if(files===undefined||files===null)return;
+  if(!Array.isArray(files))throw new Error('Некорректный список вложений');
   await new Promise((resolve,reject)=>{
    const req=indexedDB.open(ACTIVITY_DB,1);
    req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('files'))req.result.createObjectStore('files',{keyPath:'id'})};
@@ -99,7 +111,7 @@
  function validateBackup(payload){
   if(!payload||payload.format!=='LIFE_SPACE_FULL_BACKUP_V2'||!payload.localStorage||typeof payload.localStorage!=='object'||Array.isArray(payload.localStorage))return false;
   if(Object.values(payload.localStorage).some(value=>typeof value!=='string'))return false;
-  if(payload.activityFiles!==undefined&&(!Array.isArray(payload.activityFiles)||payload.activityFiles.some(file=>!file||typeof file.id!=='string'||typeof file.blob!=='string'||!/^[A-Za-z0-9+/]*={0,2}$/.test(file.blob))))return false;
+  if(payload.activityFiles!==undefined&&(!Array.isArray(payload.activityFiles)||payload.activityFiles.some(file=>!file||typeof file.id!=='string'||!file.id||typeof file.name!=='string'||typeof file.type!=='string'||typeof file.blob!=='string'||!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(file.blob))))return false;
   return true;
  }
  async function applyBackup(payload){
@@ -111,9 +123,13 @@
     if(!SECRET_KEY_RE.test(key)&&!EXCLUDED_KEYS.has(key)&&!Object.prototype.hasOwnProperty.call(payload.localStorage,key))localStorage.removeItem(key);
    }
    Object.entries(payload.localStorage).forEach(([key,value])=>{if(typeof value==='string'&&!SECRET_KEY_RE.test(key)&&!EXCLUDED_KEYS.has(key))localStorage.setItem(key,value)});
-   await restoreActivityFiles(payload.activityFiles||[]);
+   if(Object.prototype.hasOwnProperty.call(payload,'activityFiles')) await restoreActivityFiles(payload.activityFiles);
   }catch(restoreError){
    try{
+    for(let i=localStorage.length-1;i>=0;i--){
+     const key=localStorage.key(i);
+     if(!SECRET_KEY_RE.test(key)&&!EXCLUDED_KEYS.has(key)&&!Object.prototype.hasOwnProperty.call(safety.localStorage,key))localStorage.removeItem(key);
+    }
     Object.entries(safety.localStorage).forEach(([key,value])=>localStorage.setItem(key,value));
     await restoreActivityFiles(safety.activityFiles||[]);
    }catch(rollbackError){console.error('LIFE SPACE restore rollback failed; safety snapshot remains in IndexedDB',rollbackError)}
