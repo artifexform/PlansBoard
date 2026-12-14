@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "MILANA · LIFE SPACE",
+  "short_name": "LIFE SPACE",
+  "description": "Личная система управления жизнью, планами и финансами.",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FAF3EE",
+  "theme_color": "#F8F3ED",
+  "icons": [
+    {
+      "src": "./icons/life-space.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
