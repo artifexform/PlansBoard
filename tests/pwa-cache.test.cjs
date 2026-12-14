@@ -6,7 +6,8 @@ const sw = fs.readFileSync('sw.js', 'utf8');
 
 const htmlAssets = [...html.matchAll(/(?:src|href)=["']([^"']+\.(?:js|css)(?:\?[^"']*)?)["']/g)]
   .map(match => match[1])
-  .filter(asset => asset.startsWith('./') || (!/^https?:/.test(asset) && !asset.startsWith('//')));
+  .filter(asset => !/^https?:/.test(asset) && !asset.startsWith('//'))
+  .map(asset => asset.startsWith('./') ? asset : './' + asset);
 
 const swAssets = [...sw.matchAll(/['"](\.\/?[^'"]+\.(?:js|css)(?:\?[^'"]*)?)['"]/g)]
   .map(match => match[1]);
