@@ -15,7 +15,7 @@ jobs:
       - name: Create source snapshot
         run: |
           zip -r /tmp/LIFE_SPACE_CODEX_TEST.zip . \
-            -x ".git/*" "node_modules/*" ".github/*"
+            -x ".git/*" "node_modules/*"
       - uses: actions/upload-artifact@v4
         with:
           name: LIFE_SPACE_CODEX_TEST
