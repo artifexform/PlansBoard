@@ -166,7 +166,7 @@
    }
    await saveSnapshot('before-legacy-import');
    notify('Это старая резервная копия. Перед штатным импортом сохранена полная копия текущих данных.');
-   const input=$('fileInput');input.onchange=null;
+   const input=$('fileInput');
    // Legacy JSON: preserve the old, established import path by invoking its original handler.
    if(typeof window.__pbLegacyImportHandler==='function')await window.__pbLegacyImportHandler(file);
   }catch(e){console.error('LIFE SPACE restore failed',e);notify('Восстановление не выполнено. Исходные данные не очищены.')}
