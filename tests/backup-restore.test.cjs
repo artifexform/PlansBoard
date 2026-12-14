@@ -126,5 +126,14 @@ async function readAttachment(){
   assert.equal(localStorage.getItem('milana_life_space_v2'),before,'rollback restores existing data');
   assert.equal(localStorage.getItem('injected_during_restore'),null,'rollback removes keys created by failed restore');
   assert.equal(await readAttachment(),'original attachment','rollback restores attachments');
-  console.log('PASS: export JSON, finance/state round-trip, secret exclusion, attachment round-trip, omitted-attachment preservation, and failure rollback');
+
+  // Older browsers without indexedDB.databases(): missing attachment DB is an empty store, not an export failure.
+  await new Promise((resolve,reject)=>{const req=indexedDB.deleteDatabase(DB);req.onsuccess=resolve;req.onerror=()=>reject(req.error);req.onblocked=()=>reject(new Error('attachment DB deletion blocked'));});
+  const databasesMethod=indexedDB.databases;
+  indexedDB.databases=undefined;
+  const noAttachmentBackup=await api.capture('no-attachment-db');
+  assert.deepEqual(noAttachmentBackup.activityFiles,[],'missing attachment DB is safely represented as empty');
+  indexedDB.databases=databasesMethod;
+
+  console.log('PASS: export JSON, finance/state round-trip, secret exclusion, attachment round-trip, omitted-attachment preservation, failure rollback, and legacy IndexedDB fallback');
 })().catch(err=>{console.error(err);process.exitCode=1;});
