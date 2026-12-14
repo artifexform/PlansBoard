@@ -721,7 +721,7 @@ document.getElementById('lifeWeatherForm')?.addEventListener('submit',async even
  finally{if(button)button.disabled=false}
 });
 document.getElementById('addMainGoal')?.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();openModal('branch')});
-document.getElementById('homeLogo')?.addEventListener('click',()=>{goto('overview');window.scrollTo({top:0,behavior:'smooth'})});document.querySelectorAll('[data-goto]').forEach(b=>{b.onclick=e=>{const interactive=e.target.closest('button,input,a,label,select,textarea');if(interactive&&interactive!==b)return;if(b.tagName==='A')e.preventDefault();goto(b.dataset.goto)};if(b.classList.contains('dashboard-link'))b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goto(b.dataset.goto)}}});
+document.getElementById('homeLogo')?.addEventListener('click',()=>{goto('overview');window.scrollTo({top:0,behavior:'smooth'})});document.querySelectorAll('[data-goto]').forEach(b=>{b.onclick=e=>{const interactive=e.target.closest('button,input,a,label,select,textarea');if(interactive&&interactive!==b)return;if(b.tagName==='A')e.preventDefault();if(b.dataset.goto==='finance'&&window.PlansBoardFinance?.open){e.stopPropagation();window.PlansBoardFinance.open();return}goto(b.dataset.goto)};if(b.classList.contains('dashboard-link'))b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(b.dataset.goto==='finance'&&window.PlansBoardFinance?.open)window.PlansBoardFinance.open();else goto(b.dataset.goto)}}});
 /* Карточка «Финансы» открывает исходную табличную модель PlansBoardFinance. */
 document.addEventListener('click',event=>{
  const financeLink=event.target.closest('.dashboard-finance-summary[data-goto="finance"]');
