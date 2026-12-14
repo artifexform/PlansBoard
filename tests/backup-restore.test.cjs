@@ -45,7 +45,7 @@ const context={
   window,document,localStorage,location,URL:URLMock,Blob,File:global.File,
   indexedDB:global.indexedDB,IDBKeyRange:global.IDBKeyRange,
   console,Date,Math,JSON,Promise,Uint8Array,ArrayBuffer,atob,btoa,
-  setTimeout(fn){ fn(); return 1; },clearTimeout(){},
+  setTimeout(){ return 1; },clearTimeout(){},
   confirm(){return true;},alert(){},prompt(){return null;}
 };
 async function openDb(){
