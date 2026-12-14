@@ -726,6 +726,7 @@ document.getElementById('homeLogo')?.addEventListener('click',()=>{goto('overvie
 document.addEventListener('click',event=>{
  const financeLink=event.target.closest('.dashboard-finance-summary[data-goto="finance"]');
  if(!financeLink)return;
+ if(event.target.closest('button,input,a,label,select,textarea'))return;
  event.preventDefault();
  event.stopImmediatePropagation();
  goto('finance');
