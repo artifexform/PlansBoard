@@ -58,7 +58,7 @@ const server = http.createServer((req,res)=>{
   assert.equal(await page.evaluate(()=>localStorage.getItem('unrelated_extra_key')),null);
   assert.equal(await page.evaluate(()=>localStorage.getItem('plansboard_sync_v1')),'browser-secret');
   assert.equal(await page.evaluate(()=>localStorage.getItem('plansboard_sync_restore_pending_v1')),'1','restore pauses cloud sync before reload');
-  assert.equal(await page.evaluate(()=>window.__restorePauseCalls),1,'restore asks sync module to pause exactly once');
+  assert.equal(await page.evaluate(()=>Number(sessionStorage.getItem('restorePauseCalls')),1,'restore asks sync module to pause exactly once');
   const attachment=await page.evaluate(async()=>{
    const db=await new Promise((resolve,reject)=>{const r=indexedDB.open('milana-life-space-activity-files-v1');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
    const row=await new Promise((resolve,reject)=>{const r=db.transaction('files').objectStore('files').get('browser-attachment');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});db.close();return row?await row.blob.text():null;
