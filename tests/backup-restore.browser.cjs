@@ -46,6 +46,7 @@ const server = http.createServer((req,res)=>{
    const rows=await new Promise((resolve,reject)=>{const r=db.transaction('snapshots').objectStore('snapshots').getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});db.close();return rows;
   });
   assert.ok(snapshots.some(row=>row.reason==='before-legacy-import'),'legacy finance migration creates a safety snapshot before import');
+  await page.evaluate(()=>sessionStorage.setItem('restorePauseCalls','0'));
   await page.evaluate(async()=>{
    localStorage.clear();
    localStorage.setItem('milana_life_space_v2',JSON.stringify({tasks:[{id:'browser-task',title:'Изолированная задача'}]}));
