@@ -11,7 +11,12 @@ document.getElementById('fileInput').onchange=async e=>{
  const file=e.target.files?.[0];if(!file)return;
  const payload=JSON.parse(await file.text());
  window.__legacyImportCount++;
- localStorage.setItem('legacy_import_marker',String(payload.marker));
+ if(payload.type==='LIFE_SPACE_FINANCE_MIGRATION_V1'){
+  const current=JSON.parse(localStorage.getItem('milana_life_space_v2')||'{}');
+  current.financeConfig={...(current.financeConfig||{}),yearlyBalances:payload.financeConfig.yearlyBalances};
+  localStorage.setItem('milana_life_space_v2',JSON.stringify(current));
+ }
+ localStorage.setItem('legacy_import_marker',String(payload.marker||payload.type));
 };
 </script>
 <script src="/finance-data.js"></script><script src="/finance-table.js"></script><script src="/data-protection.js"></script>
