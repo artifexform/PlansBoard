@@ -27,6 +27,7 @@
   var TABLE_KEY = 'plansboard_finance_table_v1';
   var SYNC_KEYS = [KEY, TABLE_KEY];
   var CFG_KEY = 'plansboard_sync_v1';
+  var RESTORE_PENDING_KEY = 'plansboard_sync_restore_pending_v1';
   var BACKUP_PREFIX = 'milana_life_space_v2_backup_';
   var FORMAT = 'plansboard-sync-v2';
   var DEFAULTS = { repo: '', branch: 'main', path: 'milana_life_space_v2.json', token: '', enabled: false, sha: '', hash: '', preferRemote: false };
@@ -45,6 +46,14 @@
   /* ---------- служебное ---------- */
   function cfgLoad() { try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(CFG_KEY) || '{}')); } catch (e) { return Object.assign({}, DEFAULTS); } }
   function cfgSave(c) { origSet.call(localStorage, CFG_KEY, JSON.stringify(c)); }
+  function restorePending() { try { return localStorage.getItem(RESTORE_PENDING_KEY) === '1'; } catch (e) { return true; } }
+  function markRestorePending() {
+    try { origSet.call(localStorage, RESTORE_PENDING_KEY, '1'); } catch (e) { setState('err', 'Не удалось зафиксировать паузу синхронизации после восстановления'); return false; }
+    clearTimeout(pushTimer); pushTimer = null;
+    ready = false; conflict = null;
+    setState('paused', 'Копия восстановлена. Автосинхронизация приостановлена — проверьте данные и нажмите «Синхронизировать сейчас», если хотите отправить их в облако.');
+    return true;
+  }
   function b64enc(s) { return btoa(unescape(encodeURIComponent(s))); }
   function b64dec(s) { return decodeURIComponent(escape(atob(String(s).replace(/\s/g, '')))); }
   function stable(v) {
@@ -174,6 +183,8 @@
   /* ---------- сверка ---------- */
   function reconcile(reason) {
     var cfg = cfgLoad();
+    if (restorePending() && reason !== 'manual') { ready = false; setState('paused', 'После восстановления проверьте данные. Для продолжения синхронизации нажмите «Синхронизировать сейчас».'); return Promise.resolve(); }
+    if (restorePending() && reason === 'manual') { try { localStorage.removeItem(RESTORE_PENDING_KEY); } catch (e) { setState('err', 'Не удалось снять паузу синхронизации'); return Promise.resolve(); } }
     if (!cfg.enabled || !cfg.token || !cfg.repo) { setState('off', 'Синхронизация не настроена'); return Promise.resolve(); }
     if (busy) return Promise.resolve();
     busy = true; lastReconcile = Date.now(); setState('busy', 'Синхронизация…');
@@ -206,6 +217,7 @@
   }
   function schedulePush() { clearTimeout(pushTimer); pushTimer = setTimeout(autoPush, 2500); }
   function autoPush() {
+    if (restorePending()) return;
     var cfg = cfgLoad();
     if (!cfg.enabled || !ready || conflict || busy) return;
     var local = readLocal();
@@ -336,11 +348,11 @@
     window.addEventListener('online', function () { reconcile('online'); });
     setInterval(function () { if (document.visibilityState === 'visible' && Date.now() - lastReconcile > 60000) reconcile('timer'); }, 30000);
     window.addEventListener('pagehide', function () {
-      var cfg = cfgLoad(), local = readLocal(); if (!cfg.enabled || !ready || conflict || !local || bundleHash(local) === cfg.hash) return;
+      var cfg = cfgLoad(), local = readLocal(); if (restorePending() || !cfg.enabled || !ready || conflict || !local || bundleHash(local) === cfg.hash) return;
       var text = bundleText(local); if (text.length > 45000) return;
       try { fetch(apiUrl(cfg), { method: 'PUT', keepalive: true, headers: { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + cfg.token, 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'PlansBoard: синхронизация', content: b64enc(text), branch: cfg.branch, sha: cfg.sha || undefined }) }); } catch (e) { }
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
-  window.PlansBoardSync = { reconcile: reconcile, open: openDialog };
+  window.PlansBoardSync = { reconcile: reconcile, open: openDialog, markRestorePending: markRestorePending };
 })();
