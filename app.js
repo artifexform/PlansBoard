@@ -546,7 +546,7 @@ function portalFinanceHeaderControls(){
   potsButton=document.createElement('button');
   potsButton.type='button';potsButton.className='btn finance-header-pots';potsButton.id='financeHeaderPots';potsButton.textContent='Копилки';
   potsButton.addEventListener('click',()=>{
-   const pots=page.querySelector('#savingsPots');
+   const pots=page.querySelector('#savingsPots .finance-savings-pot')||page.querySelector('.finance-savings-total-card');
    pots?.scrollIntoView({behavior:'smooth',block:'center'});
    pots?.classList.add('finance-savings-highlight');
    setTimeout(()=>pots?.classList.remove('finance-savings-highlight'),1100);
