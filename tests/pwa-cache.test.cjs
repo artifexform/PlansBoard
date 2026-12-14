@@ -25,4 +25,12 @@ assert.match(sw, /await cache\.addAll\(CORE_ASSETS\)/);
 assert.match(sw, /Promise\.allSettled\(OPTIONAL_ASSETS\.map\(asset => cache\.add\(asset\)\)\)/);
 assert.match(sw, /url\.pathname\.endsWith\('\/data-protection\.js'\)/);
 
+assert.match(html, /<link rel="manifest" href="\\.\\/manifest\\.webmanifest">/);
+assert.ok(sw.includes('./manifest.webmanifest'), 'manifest is precached');
+assert.ok(sw.includes('./icons/life-space.svg'), 'app icon is precached');
+assert.equal(manifest.name, 'MILANA · LIFE SPACE');
+assert.equal(manifest.display, 'standalone');
+assert.ok(manifest.icons.some(icon => icon.src === './icons/life-space.svg' && icon.sizes === 'any'));
+assert.ok(fs.existsSync('icons/life-space.svg'), 'manifest icon file exists');
+
 console.log(`PASS: Service Worker precache matches all ${htmlAssets.length} local CSS/JS URLs in index.html; core and optional cache policies verified.`);
