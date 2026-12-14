@@ -130,7 +130,12 @@ DEFAULT_SAVINGS_POTS.forEach((name,index)=>{
  const exists=state.financeConfig.savingsPots.some(p=>String(p.name||'').trim().toLocaleLowerCase('ru-RU')===name.toLocaleLowerCase('ru-RU'));
  if(!exists){state.financeConfig.savingsPots.push({id:'pot-default-'+(index+1),name,balance:0});defaultSavingsPotsAdded=true;}
 });
-if(defaultSavingsPotsAdded)save();
+if(defaultSavingsPotsAdded){
+ const savingsSnapshot=JSON.stringify(state);
+ setLocalStorageSafely(KEY,savingsSnapshot);
+ setLocalStorageSafely(RECOVERY_KEY,savingsSnapshot);
+ setLocalStorageSafely('milana_life_space_finance_v1',JSON.stringify({savedAt:Date.now(),financeConfig:state.financeConfig||{},transactions:state.transactions||[]}));
+}
 const VEHICLE_MONTH_FIX_BACKUP_KEY='milana_life_space_vehicle_month_fix_backup_20261202';
 function repairVehiclePurchaseMonth(){
  const legacy=state.financeConfig?.legacy2026;
