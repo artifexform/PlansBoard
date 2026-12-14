@@ -1,0 +1,155 @@
+/* LIFE SPACE · защита данных и полные резервные копии */
+(function(){
+ 'use strict';
+ const DB='life-space-protection-v1', STORE='snapshots', KEEP=7;
+ const SECRET_KEY_RE=/(token|secret|password|credential|auth)/i;
+ const ACTIVITY_DB='milana-life-space-activity-files-v1';
+ const $=id=>document.getElementById(id);
+ function openDb(){
+  return new Promise((resolve,reject)=>{
+   const req=indexedDB.open(DB,1);
+   req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(STORE))req.result.createObjectStore(STORE,{keyPath:'id'})};
+   req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+  });
+ }
+ function request(req){return new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+ async function allSnapshots(){
+  const db=await openDb();const tx=db.transaction(STORE,'readonly');
+  const rows=await request(tx.objectStore(STORE).getAll());db.close();
+  return rows.sort((a,b)=>b.createdAt-a.createdAt);
+ }
+ async function putSnapshot(snapshot){
+  const db=await openDb();
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(snapshot);
+   tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
+  });db.close();
+  const rows=await allSnapshots();
+  if(rows.length>KEEP){const trim=await openDb();await new Promise((resolve,reject)=>{
+   const tx=trim.transaction(STORE,'readwrite');rows.slice(KEEP).forEach(x=>tx.objectStore(STORE).delete(x.id));
+   tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
+  });trim.close();}
+ }
+ async function readActivityFiles(){
+  return new Promise((resolve,reject)=>{
+   if(!indexedDB)return resolve([]);
+   const req=indexedDB.open(ACTIVITY_DB);
+   req.onerror=()=>resolve([]);
+   req.onsuccess=async()=>{
+    const db=req.result;
+    if(!db.objectStoreNames.contains('files')){db.close();resolve([]);return}
+    try{
+     const rows=await request(db.transaction('files','readonly').objectStore('files').getAll());
+     const encoded=await Promise.all(rows.map(async row=>({id:row.id,name:row.name,type:row.type,blob:await blobToBase64(row.blob)})));
+     db.close();resolve(encoded);
+    }catch(e){db.close();reject(e)}
+   };
+  });
+ }
+ function blobToBase64(blob){
+  return blob.arrayBuffer().then(buffer=>{
+   const bytes=new Uint8Array(buffer);let binary='';
+   for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));
+   return btoa(binary);
+  });
+ }
+ function base64ToBlob(value,type){
+  const binary=atob(value),bytes=new Uint8Array(binary.length);
+  for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+  return new Blob([bytes],{type:type||'application/octet-stream'});
+ }
+ async function capture(reason){
+  const local={};
+  for(let i=0;i<localStorage.length;i++){
+   const key=localStorage.key(i);if(!SECRET_KEY_RE.test(key))local[key]=localStorage.getItem(key);
+  }
+  return {format:'LIFE_SPACE_FULL_BACKUP_V2',createdAt:Date.now(),reason:reason||'manual',localStorage:local,activityFiles:await readActivityFiles()};
+ }
+ async function saveSnapshot(reason){
+  const snap=await capture(reason);
+  await putSnapshot({id:'backup-'+snap.createdAt+'-'+Math.random().toString(36).slice(2,7),createdAt:snap.createdAt,reason:snap.reason,payload:snap});
+  return snap;
+ }
+ function download(payload){
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='LIFE-SPACE-full-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+ }
+ async function exportAll(){
+  try{const snap=await saveSnapshot('before-export');download(snap);notify('Полная резервная копия создана');}
+  catch(e){console.error('LIFE SPACE backup export failed',e);notify('Не удалось создать полную копию. Проверь свободное место в браузере.')}
+ }
+ async function restoreActivityFiles(files){
+  if(!Array.isArray(files))return;
+  await new Promise((resolve,reject)=>{
+   const req=indexedDB.open(ACTIVITY_DB,1);
+   req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('files'))req.result.createObjectStore('files',{keyPath:'id'})};
+   req.onerror=()=>reject(req.error);
+   req.onsuccess=()=>{
+    const db=req.result,tx=db.transaction('files','readwrite'),store=tx.objectStore('files');
+    store.clear();
+    files.forEach(f=>store.put({id:f.id,name:f.name,type:f.type,blob:base64ToBlob(f.blob,f.type)}));
+    tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)};
+   };
+  });
+ }
+ async function applyBackup(payload){
+  if(!payload||payload.format!=='LIFE_SPACE_FULL_BACKUP_V2'||!payload.localStorage||typeof payload.localStorage!=='object')throw new Error('Неверный формат полной копии');
+  await saveSnapshot('before-restore');
+  Object.entries(payload.localStorage).forEach(([key,value])=>{if(typeof value==='string'&&!SECRET_KEY_RE.test(key))localStorage.setItem(key,value)});
+  await restoreActivityFiles(payload.activityFiles||[]);
+  location.reload();
+ }
+ async function importFile(file){
+  try{
+   const parsed=JSON.parse(await file.text());
+   if(parsed?.format==='LIFE_SPACE_FULL_BACKUP_V2'){
+    if(!confirm('Перед восстановлением будет создана отдельная копия текущих данных. Затем данные LIFE SPACE будут восстановлены из файла. Продолжить?'))return;
+    await applyBackup(parsed);return;
+   }
+   notify('Это старая резервная копия. Она будет обработана штатным импортом LIFE SPACE.');
+   const input=$('fileInput');input.onchange=null;
+   // Legacy JSON: preserve the old, established import path by invoking its original handler.
+   if(typeof window.__pbLegacyImportHandler==='function')await window.__pbLegacyImportHandler(file);
+  }catch(e){console.error('LIFE SPACE restore failed',e);notify('Восстановление не выполнено. Исходные данные не очищены.')}
+ }
+ function notify(message){
+  const toast=$('toast');if(toast){toast.textContent=message;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2800)}
+  else alert(message);
+ }
+ async function restoreFromList(){
+  try{
+   const rows=await allSnapshots();if(!rows.length){notify('Локальных резервных копий пока нет');return}
+   const menu=rows.map((x,i)=>(i+1)+'. '+new Date(x.createdAt).toLocaleString('ru-RU')+' — '+x.reason).join('\n');
+   const choice=prompt('Выбери номер копии для восстановления:\n'+menu);
+   if(choice===null)return;
+   const index=Number(choice)-1;if(!Number.isInteger(index)||!rows[index]){notify('Номер копии не распознан');return}
+   if(!confirm('Восстановить выбранную копию? Перед этим будет создана страховочная копия текущих данных.'))return;
+   await applyBackup(rows[index].payload);
+  }catch(e){console.error(e);notify('Не удалось восстановить локальную копию')}
+ }
+ function install(){
+  const exportButton=$('exportBtn'),importButton=$('importBtn'),fileInput=$('fileInput');
+  if(exportButton)exportButton.onclick=exportAll;
+  if(importButton)importButton.onclick=()=>fileInput?.click();
+  if(fileInput){
+   const old=fileInput.onchange;
+   window.__pbLegacyImportHandler=async file=>{
+    if(!file)return;
+    const transfer=new DataTransfer();transfer.items.add(file);fileInput.files=transfer.files;
+    if(old)await old.call(fileInput,{target:fileInput});
+   };
+   fileInput.onchange=async e=>{const file=e.target.files?.[0];if(file)await importFile(file);e.target.value=''};
+  }
+  if(importButton&&!$('restoreBackupBtn')){
+   const b=document.createElement('button');b.type='button';b.id='restoreBackupBtn';b.className=importButton.className;b.textContent='Восстановить копию';b.addEventListener('click',restoreFromList);importButton.parentNode.insertBefore(b,importButton.nextSibling);
+  }
+  // One automatic daily snapshot; no app records are modified.
+  const day=new Date().toISOString().slice(0,10);
+  const marker='life_space_backup_daily_'+day;
+  if(!localStorage.getItem(marker))saveSnapshot('daily').then(()=>localStorage.setItem(marker,'1')).catch(e=>console.warn('Daily backup skipped',e));
+ }
+ window.PBLifeSpaceProtection={capture,saveSnapshot,allSnapshots,restoreFromList,exportAll};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
+})();
