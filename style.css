@@ -7872,7 +7872,7 @@ html body #page-overview.page.active .finance-plus-btn{
   padding:0!important;
   border:1px solid #e8ded6!important;
   border-radius:10px!important;
-  background:#fff!important;
+  background:rgba(255,255,255,.8)!important;
   color:#2c2c2c!important;
   font:500 19px/1 Inter,sans-serif!important;
   box-shadow:0 1px 3px rgba(55,40,35,.06)!important;
