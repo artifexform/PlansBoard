@@ -89,7 +89,7 @@
       '<button type="button" class="pb-sq" data-fin="redo" title="Вернуть отменённое изменение" aria-label="Вернуть">↷</button>' +
       '<button type="button" class="pb-btn" data-fin="save">Сохранить</button>' +
       '<button type="button" class="pb-sq" data-fin="close" aria-label="Закрыть">×</button></div></div>' +
-      '<div class="pb-fin-controls"><label class="pb-sel">Год <select data-fin="year"></select></label><div class="pb-fin-currency-slot"></div></div>' +
+      '<div class="pb-fin-controls"><label class="pb-sel" data-year-wrap>Год <select data-fin="year"></select></label><div class="pb-fin-currency-slot"></div></div>' +
       '<div class="pb-fin-kpi" id="pbFinKpi"></div>' +
       '<div class="pb-fin-wrap" id="pbFinTable"></div>' +
       '<div id="pbFinSavings"></div>' +
@@ -120,6 +120,7 @@
     seg(dlg.querySelector('[data-seg=view]'), [['years', 'По годам'], ['months', 'По месяцам'], ['summary', 'Итоги']], ui.view);
     var typeHost = dlg.querySelector('[data-seg=type]');
     typeHost.hidden = ui.view === 'summary'; seg(typeHost, [['all', 'Все'], ['expense', 'Расходы'], ['income', 'Доходы']], ui.type);
+    var yearWrap = dlg.querySelector('[data-year-wrap]'); yearWrap.hidden = ui.view !== 'months';
     var sel = dlg.querySelector('[data-fin=year]');
     sel.innerHTML = data.years.map(function (y) { return '<option value="' + y + '"' + (y === ui.year ? ' selected' : '') + '>' + y + '</option>'; }).join('');
     var uh = dlg.querySelector('[data-seg=unit]');
