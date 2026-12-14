@@ -127,6 +127,14 @@ async function readAttachment(){
   assert.equal(localStorage.getItem('injected_during_restore'),null,'rollback removes keys created by failed restore');
   assert.equal(await readAttachment(),'original attachment','rollback restores attachments');
 
+  const duplicateAttachmentIds={...exported,activityFiles:[
+    {...exported.activityFiles[0]},
+    {...exported.activityFiles[0]}
+  ]};
+  assert.equal(api.validateBackup(duplicateAttachmentIds),false,'duplicate attachment IDs are rejected');
+  const malformedAttachment={...exported,activityFiles:[{...exported.activityFiles[0],blob:'%%%'}]};
+  assert.equal(api.validateBackup(malformedAttachment),false,'invalid base64 attachment data is rejected');
+
   // Older browsers without indexedDB.databases(): missing attachment DB is an empty store, not an export failure.
   await new Promise((resolve,reject)=>{const req=indexedDB.deleteDatabase(DB);req.onsuccess=resolve;req.onerror=()=>reject(req.error);req.onblocked=()=>reject(new Error('attachment DB deletion blocked'));});
   const databasesMethod=indexedDB.databases;
