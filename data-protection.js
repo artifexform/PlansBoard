@@ -99,15 +99,26 @@
  function validateBackup(payload){
   if(!payload||payload.format!=='LIFE_SPACE_FULL_BACKUP_V2'||!payload.localStorage||typeof payload.localStorage!=='object'||Array.isArray(payload.localStorage))return false;
   if(Object.values(payload.localStorage).some(value=>typeof value!=='string'))return false;
-  if(payload.activityFiles!==undefined&&(!Array.isArray(payload.activityFiles)||payload.activityFiles.some(file=>!file||typeof file.id!=='string'||typeof file.blob!=='string')))return false;
+  if(payload.activityFiles!==undefined&&(!Array.isArray(payload.activityFiles)||payload.activityFiles.some(file=>!file||typeof file.id!=='string'||typeof file.blob!=='string'||!/^[A-Za-z0-9+/]*={0,2}$/.test(file.blob))))return false;
   return true;
  }
  async function applyBackup(payload){
   if(!validateBackup(payload))throw new Error('Неверный формат или повреждённая полная копия');
-  await saveSnapshot('before-restore');
-  for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(!SECRET_KEY_RE.test(key)&&!EXCLUDED_KEYS.has(key)&&!Object.prototype.hasOwnProperty.call(payload.localStorage,key))localStorage.removeItem(key)}
-  Object.entries(payload.localStorage).forEach(([key,value])=>{if(typeof value==='string'&&!SECRET_KEY_RE.test(key)&&!EXCLUDED_KEYS.has(key))localStorage.setItem(key,value)});
-  await restoreActivityFiles(payload.activityFiles||[]);
+  const safety=await saveSnapshot('before-restore');
+  try{
+   for(let i=localStorage.length-1;i>=0;i--){
+    const key=localStorage.key(i);
+    if(!SECRET_KEY_RE.test(key)&&!EXCLUDED_KEYS.has(key)&&!Object.prototype.hasOwnProperty.call(payload.localStorage,key))localStorage.removeItem(key);
+   }
+   Object.entries(payload.localStorage).forEach(([key,value])=>{if(typeof value==='string'&&!SECRET_KEY_RE.test(key)&&!EXCLUDED_KEYS.has(key))localStorage.setItem(key,value)});
+   await restoreActivityFiles(payload.activityFiles||[]);
+  }catch(restoreError){
+   try{
+    Object.entries(safety.localStorage).forEach(([key,value])=>localStorage.setItem(key,value));
+    await restoreActivityFiles(safety.activityFiles||[]);
+   }catch(rollbackError){console.error('LIFE SPACE restore rollback failed; safety snapshot remains in IndexedDB',rollbackError)}
+   throw restoreError;
+  }
   location.reload();
  }
  async function importFile(file){
