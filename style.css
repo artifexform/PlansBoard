@@ -7920,3 +7920,28 @@ html body #page-overview.page.active .overview-wheel-content{padding-top:0!impor
 html body #page-overview.page.active .overview-wheel-visual{margin-top:0!important}
 
 
+
+
+/* Финальные точечные правки главного экрана по разметке 14.12.2026. */
+html body #page-overview.page.active .shopping-list-heading-actions{display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important}
+html body #page-overview.page.active .shopping-list-heading-actions .section-add-btn{order:0!important}
+html body #page-overview.page.active .shopping-list-heading-actions .shopping-list-copy-btn{order:1!important}
+html body #page-overview.page.active .dashboard-today-events>.card-title>.section-add-btn,
+html body #page-overview.page.active .dashboard-activities-summary>.card-title>.section-add-btn{
+ flex:0 0 34px!important;width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;
+ padding:0!important;border:1px solid #e8ded6!important;border-radius:10px!important;background:rgba(255,255,255,.8)!important;
+ color:#2c2c2c!important;font:500 19px/1 Inter,sans-serif!important;box-shadow:0 1px 3px rgba(55,40,35,.06)!important
+}
+html body #page-overview.page.active .smart-focus-drag-handle,
+html body #page-overview.page.active .focus-day-drag-handle,
+html body #page-overview.page.active [data-drag-handle]{display:none!important;width:0!important;min-width:0!important;margin:0!important;padding:0!important}
+html body #page-overview.page.active .current-tasks-list{scrollbar-width:none!important;-ms-overflow-style:none!important;overflow-y:auto!important}
+html body #page-overview.page.active .current-tasks-list::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+html body #page-overview.page.active .shopping-list-remove,
+html body #page-overview.page.active .operational-focus-row button[aria-label*="Удалить"],
+html body #page-overview.page.active .current-tasks-list button[aria-label*="Удалить"]{opacity:.6!important;transition:opacity .15s ease!important}
+html body #page-overview.page.active .shopping-list-remove:hover,
+html body #page-overview.page.active .operational-focus-row button[aria-label*="Удалить"]:hover,
+html body #page-overview.page.active .current-tasks-list button[aria-label*="Удалить"]:hover{opacity:1!important}
+html body #page-overview.page.active .dashboard-finance-summary[data-goto="finance"]{cursor:pointer!important}
+html body #page-overview.page.active .dashboard-finance-summary .finance-plus-btn{margin-left:auto!important}
