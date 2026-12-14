@@ -14,6 +14,7 @@
   var TYPES = { expense: 'Расходы', income: 'Доходы' };
   var data = null, ui = { view: 'months', type: 'all', year: 2026, unit: 'year', collapsed: {} }, dlg = null;
   var undoStack = [], redoStack = [], HISTORY_LIMIT = 40;
+  var corruptStorageDetected = false, corruptRawStorage = null;
   function snapshot(){return JSON.parse(JSON.stringify(data));}
   function remember(){if(!data)return;undoStack.push(snapshot());if(undoStack.length>HISTORY_LIMIT)undoStack.shift();redoStack=[];}
   function undo(){if(!undoStack.length)return toast('Нет изменений для отмены');redoStack.push(snapshot());data=undoStack.pop();save();render();toast('Изменение отменено');}
@@ -35,17 +36,26 @@
     return { version: 1, seedVersion: s.version || 1, years: s.years.slice(), expense: cp(s.expense), income: cp(s.income), balance2026: s.balance2026 || null, notes: (s.notes || []).slice(), savings: [], updated: Date.now() };
   }
   function load() {
-    try {
-      var raw = localStorage.getItem(LS);
-      if (raw) { var d = JSON.parse(raw); if (d && Array.isArray(d.expense) && Array.isArray(d.income) && Array.isArray(d.years)) return d; }
-    } catch (e) { /* повреждённые данные не затираем молча: см. ниже */ }
+    var raw = null;
+    try { raw = localStorage.getItem(LS); } catch (e) { corruptStorageDetected = true; return fromSeed(); }
+    if (raw !== null) {
+      try {
+        var d = JSON.parse(raw);
+        if (d && Array.isArray(d.expense) && Array.isArray(d.income) && Array.isArray(d.years) &&
+            d.expense.every(function(r){return r&&typeof r==='object'&&r.cells&&typeof r.cells==='object';}) &&
+            d.income.every(function(r){return r&&typeof r==='object'&&r.cells&&typeof r.cells==='object';})) return d;
+      } catch (e) {}
+      corruptStorageDetected = true; corruptRawStorage = raw;
+      try { localStorage.setItem(BK + 'corrupt-' + Date.now(), raw); } catch (backupError) {}
+    }
     return fromSeed();
   }
   function save() {
+    if (corruptStorageDetected) { toast('Сохранение заблокировано: сначала восстановите корректную резервную копию финансов'); return false; }
     data.updated = Date.now();
-    try { localStorage.setItem(LS, JSON.stringify(data)); } catch (e) { toast('Не удалось сохранить таблицу'); }
+    try { localStorage.setItem(LS, JSON.stringify(data)); return true; } catch (e) { toast('Не удалось сохранить таблицу'); return false; }
   }
-  function ensureData() { if (!data) { data = load(); if (!localStorage.getItem(LS)) save(); } if (!Array.isArray(data.savings)) data.savings = []; ['income','expense'].forEach(function(k){data[k].forEach(function(r){if(typeof r.note!=='string')r.note='';});}); }
+  function ensureData() { if (!data) { data = load(); if (localStorage.getItem(LS) === null && !corruptStorageDetected) save(); } if (!Array.isArray(data.savings)) data.savings = []; ['income','expense'].forEach(function(k){data[k].forEach(function(r){if(typeof r.note!=='string')r.note='';});}); }
   function cellOf(row, y, create) {
     var c = row.cells[y];
     if (!c && create) c = row.cells[y] = { m: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], a: 0 };
@@ -105,6 +115,7 @@
     if (corruptStorageDetected) { var warning = document.createElement('div'); warning.className = 'pb-fin-corruption-warning'; warning.setAttribute('role','alert'); warning.textContent = 'Обнаружена повреждённая версия финансовой таблицы. Исходная запись не перезаписана; копия повреждённых данных сохранена отдельно. Редактирование заблокировано до восстановления из полной резервной копии.'; dlg.querySelector('.pb-fin-in').insertBefore(warning, dlg.querySelector('.pb-dlg-top')); }
     var currencyPanel=document.getElementById('financeCurrencyPanel');
     if(currencyPanel){currencyPanel.classList.add('pb-fin-currency-panel');dlg.querySelector('.pb-fin-currency-slot').appendChild(currencyPanel);}
+    if (corruptStorageDetected) dlg.classList.add('pb-fin-readonly');
     dlg.addEventListener('click', onClick);
     dlg.addEventListener('change', onChange);
     dlg.addEventListener('submit', onSubmit);
@@ -262,6 +273,7 @@
 
   /* ---------- события ---------- */
   function onChange(e) {
+    if (corruptStorageDetected) { toast('Таблица открыта только для просмотра: данные повреждены'); render(); return; }
     var t = e.target;
     if (t.matches('[data-fin=year]')) { ui.year = Number(t.value); saveUi(); render(); return; }
     if(t.matches('input[data-fin=jar-saved],input[data-fin=jar-target]')){var jar=data.savings.filter(function(x){return x.id===t.dataset.id;})[0];if(jar){var jv=parseNum(t.value);if(!isNaN(jv)&&jv>=0){remember();jar[t.dataset.fin==='jar-saved'?'saved':'target']=jv;save();renderSavings();}else toast('Укажи неотрицательную сумму');}return;}
@@ -285,6 +297,7 @@
     }
   }
   function onSubmit(e) {
+    if (corruptStorageDetected) { e.preventDefault(); toast('Редактирование заблокировано до восстановления данных'); return; }
     var jarForm=e.target.closest('form[data-fin=addjar]');if(jarForm){e.preventDefault();var jarName=jarForm.jar.value.replace(/\s+/g,' ').trim(),target=parseNum(jarForm.target.value||'0'),saved=parseNum(jarForm.saved.value||'0');if(!jarName||isNaN(target)||isNaN(saved)||target<0||saved<0){toast('Проверь название и суммы копилки');return;}remember();data.savings.push({id:uid(),name:jarName,target:target,saved:saved});save();jarForm.reset();jarForm.hidden=true;renderSavings();toast('Копилка создана');return;}
     var f = e.target.closest('form[data-fin=addcat]'); if (!f) return; e.preventDefault();
     var name = f.cat.value.replace(/\s+/g, ' ').trim(); if (!name) return;
@@ -301,6 +314,7 @@
     var seg = b.closest('[data-seg]');
     if (seg && b.dataset.v) { ui[seg.dataset.seg] = b.dataset.v; if (seg.dataset.seg === 'view' && b.dataset.v === 'months' && data.years.indexOf(ui.year) < 0) ui.year = data.years[data.years.length - 1]; saveUi(); render(); return; }
     var act = b.dataset.fin;
+    if (corruptStorageDetected && act !== 'close' && act !== 'csv' && act !== 'close-note') { toast('Редактирование заблокировано: восстановите финансовую таблицу из копии'); return; }
     if(act==='new-operation'){dlg.close();var addButton=document.getElementById('addTransaction');if(addButton)addButton.click();return;}
     if(act==='hide-sums'){dlg.classList.toggle('pb-fin-hide-sums');b.setAttribute('aria-pressed',dlg.classList.contains('pb-fin-hide-sums')?'true':'false');b.textContent=dlg.classList.contains('pb-fin-hide-sums')?'◉ Показать суммы':'◉ Скрыть суммы';return;}
     if(act==='add-group-category'){var addForm=dlg.querySelector('.pb-fin-add');addForm.hidden=false;addForm.querySelector('[data-fin=newtype]').value=b.dataset.group;addForm.querySelector('[name=cat]').placeholder=b.dataset.group==='income'?'Название новой категории дохода':'Название новой категории расхода';addForm.querySelector('[name=cat]').focus();return;}
@@ -314,7 +328,7 @@
     if(act==='delete-jar'){if(!confirm('Удалить копилку?'))return;remember();data.savings=data.savings.filter(function(x){return x.id!==b.dataset.id;});save();renderSavings();return;}
     if (act === 'close') dlg.close();
     else if (act === 'csv') exportCsv();
-    else if (act === 'save') { save(); toast('Все изменения сохранены'); }
+    else if (act === 'save') { if (save()) toast('Все изменения сохранены'); }
     else if (act === 'undo') undo();
     else if (act === 'redo') redo();
     else if (act === 'kpi-income') { ui.view='months';ui.type='income';ui.year=2026;saveUi();render(); }
