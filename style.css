@@ -7889,3 +7889,32 @@ html body #page-overview.page.active .finance-plus-btn:focus-visible{
   outline:2px solid #c9a961!important;
   outline-offset:2px!important;
 }
+
+
+/* Корректировки главной по последней разметке пользователя. */
+html body #page-overview.page.active .smart-focus-drag-handle{display:none!important}
+html body #page-overview.page.active .shopping-list-remove{opacity:.4!important}
+html body #page-overview.page.active .current-tasks-list{
+  scrollbar-width:none!important;
+  -ms-overflow-style:none!important;
+}
+html body #page-overview.page.active .current-tasks-list::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+html body #page-overview.page.active .dashboard-finance-summary[data-goto="finance"]{cursor:pointer!important}
+html body #page-overview.page.active .dashboard-finance-summary[data-goto="finance"]:hover{border-color:rgba(201,169,97,.55)!important}
+html body #page-overview.page.active .dashboard-finance-summary .finance-card-actions{gap:0!important}
+html body #page-overview.page.active .dashboard-finance-summary .finance-plus-btn{margin-left:auto!important}
+html body #page-overview.page.active .shopping-list-heading-actions{flex-direction:row!important}
+html body #page-overview.page.active .shopping-list-heading-actions .shopping-list-copy-btn,
+html body #page-overview.page.active .shopping-list-heading-actions .section-add-btn{
+  box-sizing:border-box!important;width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;
+  border:1px solid #e8ded6!important;border-radius:10px!important;background:rgba(255,255,255,.8)!important;
+  color:#2c2c2c!important;box-shadow:0 1px 3px rgba(55,40,35,.06)!important;
+}
+html body #page-overview.page.active .shopping-list-heading-actions .shopping-list-copy-btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:0!important}
+html body #page-overview.page.active .shopping-list-heading-actions .shopping-list-copy-btn svg{width:16px!important;height:16px!important}
+html body #page-overview.page.active .operational-foci-card,
+html body #page-overview.page.active .dashboard-shopping-summary{padding-bottom:8px!important}
+html body #page-overview.page.active .focus-day-all-tasks-open{margin-bottom:0!important}
+html body #page-overview.page.active .overview-wheel-card{padding-bottom:10px!important}
+html body #page-overview.page.active .overview-wheel-content{padding-top:0!important;margin-top:0!important;gap:12px!important}
+html body #page-overview.page.active .overview-wheel-visual{margin-top:0!important}
