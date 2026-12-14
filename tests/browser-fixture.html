@@ -5,8 +5,7 @@
 <div id="toast"></div><div id="financeCurrencyPanel"></div>
 <section id="page-overview"><article class="card"><h3>Финансы</h3><button data-goto="finance">Подробнее</button></article></section>
 <script>
-window.__restorePauseCalls=0;
-window.PlansBoardSync={markRestorePending(){window.__restorePauseCalls++;localStorage.setItem("plansboard_sync_restore_pending_v1","1");return true;}};
+window.PlansBoardSync={markRestorePending(){sessionStorage.setItem("restorePauseCalls",String(Number(sessionStorage.getItem("restorePauseCalls")||0)+1));localStorage.setItem("plansboard_sync_restore_pending_v1","1");return true;}};
 window.__legacyImportCount=0;
 document.getElementById('fileInput').onchange=async e=>{
  const file=e.target.files?.[0];if(!file)return;
