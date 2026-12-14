@@ -17,6 +17,17 @@ const server = http.createServer((req,res)=>{
  try {
   const page=await browser.newPage({acceptDownloads:true});
   await page.goto('http://127.0.0.1:4173/');
+  const legacyOne=path.join(root,'tests','legacy-import-one.json');
+  const legacyTwo=path.join(root,'tests','legacy-import-two.json');
+  fs.writeFileSync(legacyOne,JSON.stringify({marker:'first'}));
+  fs.writeFileSync(legacyTwo,JSON.stringify({marker:'second'}));
+  await page.locator('#fileInput').setInputFiles(legacyOne);
+  await page.waitForFunction(()=>window.__legacyImportCount===1);
+  assert.equal(await page.evaluate(()=>typeof document.getElementById('fileInput').onchange),'function','legacy import handler remains installed after first import');
+  await page.locator('#fileInput').setInputFiles(legacyTwo);
+  await page.waitForFunction(()=>window.__legacyImportCount===2);
+  assert.equal(await page.evaluate(()=>localStorage.getItem('legacy_import_marker')),'second','a second legacy import is processed');
+  assert.equal(await page.evaluate(()=>typeof document.getElementById('fileInput').onchange),'function','legacy import handler remains installed after repeated imports');
   await page.evaluate(async()=>{
    localStorage.clear();
    localStorage.setItem('milana_life_space_v2',JSON.stringify({tasks:[{id:'browser-task',title:'Изолированная задача'}]}));
