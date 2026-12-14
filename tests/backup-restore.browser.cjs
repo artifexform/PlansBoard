@@ -60,6 +60,12 @@ const server = http.createServer((req,res)=>{
   await page.evaluate(()=>window.PlansBoardFinance.open());
   assert.equal(await page.locator('.pb-fin-corruption-warning').count(),1,'nested malformed month data is rejected');
   assert.equal(await page.evaluate(()=>localStorage.getItem('plansboard_finance_table_v1')),malformedFinance,'nested malformed finance raw value is preserved');
-  console.log('PASS: real Chromium export/import/restore, attachments, secret preservation, and both malformed-JSON and malformed-cell finance protection');
+  const malformedSavings=JSON.stringify({version:1,years:[2026],expense:[],income:[],savings:[{id:'jar-bad',name:'Копилка',target:100,saved:'не сумма'}]});
+  await page.evaluate(raw=>localStorage.setItem('plansboard_finance_table_v1',raw),malformedSavings);
+  await page.reload();
+  await page.evaluate(()=>window.PlansBoardFinance.open());
+  assert.equal(await page.locator('.pb-fin-corruption-warning').count(),1,'malformed savings records are rejected');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('plansboard_finance_table_v1')),malformedSavings,'malformed savings raw value is preserved');
+  console.log('PASS: real Chromium export/import/restore, attachments, secret preservation, and corrupted finance rows, cells, and savings protection');
  } finally { await browser.close(); server.close(); }
 })().catch(err=>{console.error(err);process.exitCode=1;});
