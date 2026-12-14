@@ -41,9 +41,24 @@
     if (raw !== null) {
       try {
         var d = JSON.parse(raw);
-        if (d && Array.isArray(d.expense) && Array.isArray(d.income) && Array.isArray(d.years) &&
-            d.expense.every(function(r){return r&&typeof r==='object'&&r.cells&&typeof r.cells==='object';}) &&
-            d.income.every(function(r){return r&&typeof r==='object'&&r.cells&&typeof r.cells==='object';})) return d;
+        var validRows = function(rows) {
+          return Array.isArray(rows) && rows.every(function(r) {
+            if (!r || typeof r !== 'object' || Array.isArray(r) || typeof r.cat !== 'string' ||
+                !r.cells || typeof r.cells !== 'object' || Array.isArray(r.cells)) return false;
+            return Object.keys(r.cells).every(function(year) {
+              var cell = r.cells[year];
+              return /^\\d{4}$/.test(year) && cell && typeof cell === 'object' && !Array.isArray(cell) &&
+                Array.isArray(cell.m) && cell.m.length === 12 &&
+                cell.m.every(function(value){return Number.isFinite(Number(value));}) &&
+                Number.isFinite(Number(cell.a));
+            });
+          });
+        };
+        var validYears = d && Array.isArray(d.years) && d.years.length > 0 &&
+          d.years.every(function(y){return Number.isInteger(Number(y)) && Number(y) >= 1900 && Number(y) <= 2200;}) &&
+          new Set(d.years.map(Number)).size === d.years.length;
+        if (d && validYears && validRows(d.expense) && validRows(d.income) &&
+            (d.savings === undefined || Array.isArray(d.savings))) return d;
       } catch (e) {}
       corruptStorageDetected = true; corruptRawStorage = raw;
       try { localStorage.setItem(BK + 'corrupt-' + Date.now(), raw); } catch (backupError) {}
