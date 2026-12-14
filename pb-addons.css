@@ -813,3 +813,10 @@ dialog.pb-dlg.pb-fin{background:rgba(255,250,247,.70);backdrop-filter:blur(2px);
  .pb-fin .pb-fin-currency-panel .form-row{flex-wrap:wrap!important}
  .pb-fin .pb-fin-currency-panel #cbrRateInfo{flex-basis:100%;margin:3px 0 0!important}
 }
+
+/* Refined category rows: pictogram opens the note; no extra arrow/type column */
+.pb-cat-note{display:inline-flex;align-items:center;justify-content:center;float:left;width:22px;height:24px;margin:0 6px 0 0;padding:0;border:0;border-radius:6px;background:transparent;color:#a8756c;font-size:15px;line-height:1;cursor:pointer}
+.pb-cat-note:hover{background:#f8e9e5}
+.pb-table .pb-cat{min-width:190px}
+.pb-table .pb-cat-edit{width:calc(100% - 34px)!important}
+.pb-kind{display:none!important}
