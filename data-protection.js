@@ -117,7 +117,8 @@
     if(!confirm('Перед восстановлением будет создана отдельная копия текущих данных. Затем данные LIFE SPACE будут восстановлены из файла. Продолжить?'))return;
     await applyBackup(parsed);return;
    }
-   notify('Это старая резервная копия. Она будет обработана штатным импортом LIFE SPACE.');
+   await saveSnapshot('before-legacy-import');
+   notify('Это старая резервная копия. Перед штатным импортом сохранена полная копия текущих данных.');
    const input=$('fileInput');input.onchange=null;
    // Legacy JSON: preserve the old, established import path by invoking its original handler.
    if(typeof window.__pbLegacyImportHandler==='function')await window.__pbLegacyImportHandler(file);
