@@ -3,6 +3,8 @@ const CACHE_NAME = 'life-os-v1282';
 const CORE_ASSETS = [
   './',
   './index.html',
+  './manifest.webmanifest',
+  './icons/life-space.svg',
   './style.css?v=dashboard-markup-fix-20261214',
   './app.js?v=dashboard-markup-fix-20261214',
   './cloud-sync.js?v=pb-v19-compact-4x2-wheel-20261210',
@@ -68,7 +70,9 @@ self.addEventListener('fetch', event => {
     url.pathname.endsWith('/pb-addons.css') ||
     url.pathname.endsWith('/finance-data.js') ||
     url.pathname.endsWith('/finance-table.js') ||
-    url.pathname.endsWith('/data-protection.js');
+    url.pathname.endsWith('/data-protection.js') ||
+    url.pathname.endsWith('/manifest.webmanifest') ||
+    url.pathname.endsWith('/icons/life-space.svg');
 
   if (isCoreAsset) {
     event.respondWith(
