@@ -48,8 +48,11 @@ const server = http.createServer((req,res)=>{
    localStorage.setItem('unrelated_extra_key','remove');
   });
   const backupPath=path.join(root,'tests','browser-temp-backup.json'); fs.writeFileSync(backupPath,JSON.stringify(backup));
-  await page.locator('#fileInput').setInputFiles(backupPath);
   page.once('dialog',d=>d.accept());
+  await Promise.all([
+   page.waitForNavigation(),
+   page.locator('#fileInput').setInputFiles(backupPath)
+  ]);
   await page.waitForFunction(()=>localStorage.getItem('milana_life_space_v2')?.includes('browser-task'));
   assert.ok(await page.evaluate(()=>localStorage.getItem('plansboard_finance_table_v1')?.includes('Тестовый доход')));
   assert.equal(await page.evaluate(()=>localStorage.getItem('unrelated_extra_key')),null);
