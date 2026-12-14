@@ -77,7 +77,7 @@
     data.updated = Date.now();
     try { localStorage.setItem(LS, JSON.stringify(data)); return true; } catch (e) { toast('Не удалось сохранить таблицу'); return false; }
   }
-  function ensureData() { if (!data) { data = load(); if (localStorage.getItem(LS) === null && !corruptStorageDetected) save(); } if (!Array.isArray(data.savings)) data.savings = []; ['income','expense'].forEach(function(k){data[k].forEach(function(r){if(typeof r.note!=='string')r.note='';});}); }
+  function ensureData() { if (!data) { data = load(); if (!corruptStorageDetected && localStorage.getItem(LS) === null) save(); } if (!Array.isArray(data.savings)) data.savings = []; ['income','expense'].forEach(function(k){data[k].forEach(function(r){if(typeof r.note!=='string')r.note='';});}); }
   function cellOf(row, y, create) {
     var c = row.cells[y];
     if (!c && create) c = row.cells[y] = { m: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], a: 0 };
