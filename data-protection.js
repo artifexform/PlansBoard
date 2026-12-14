@@ -33,18 +33,23 @@
  }
  async function readActivityFiles(){
   if(!indexedDB)throw new Error('IndexedDB недоступна: нельзя гарантировать полноту копии вложений');
-  if(typeof indexedDB.databases==='function'){
+  const canListDatabases=typeof indexedDB.databases==='function';
+  if(canListDatabases){
    const known=await indexedDB.databases();
    if(!known.some(item=>item.name===ACTIVITY_DB))return [];
   }
   return new Promise((resolve,reject)=>{
    const req=indexedDB.open(ACTIVITY_DB);
+   let missingDatabase=false;
    req.onupgradeneeded=()=>{
+    // Without databases(), detect a missing DB without leaving an empty DB behind.
+    missingDatabase=true;
     try{req.transaction.abort()}catch(e){}
-    try{indexedDB.deleteDatabase(ACTIVITY_DB)}catch(e){}
-    reject(new Error('База вложений отсутствовала; чтение остановлено'));
    };
-   req.onerror=()=>reject(req.error||new Error('Не удалось открыть базу вложений'));
+   req.onerror=()=>{
+    if(missingDatabase){resolve([]);return;}
+    reject(req.error||new Error('Не удалось открыть базу вложений'));
+   };
    req.onsuccess=async()=>{
     const db=req.result;
     if(!db.objectStoreNames.contains('files')){db.close();resolve([]);return}
