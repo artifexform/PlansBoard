@@ -568,6 +568,8 @@ function portalFinanceHeaderControls(){
   actions.insertBefore(node,home||null);
   sectionModalPortals.push({node,placeholder});
  }
+ const close=actions.querySelector('#sectionModalClose');
+ if(potsButton&&close)actions.insertBefore(potsButton,close);
 }
 function portalSectionModalOverlays(content){
  for(const id of ['modal','wishPlanModal']){
