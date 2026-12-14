@@ -1,0 +1,24 @@
+name: Backup and restore isolated tests
+on:
+  push:
+    branches:
+      - test/backup-validation-2026-12-14
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backup-restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install isolated IndexedDB test double
+        run: npm install --no-save fake-indexeddb
+      - name: Syntax-check changed JavaScript
+        run: |
+          node --check finance-table.js
+          node --check data-protection.js
+      - name: Run export and restore integration tests
+        run: node tests/backup-restore.test.cjs
