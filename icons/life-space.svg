@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#FAF3EE"/>
+  <circle cx="256" cy="256" r="205" fill="none" stroke="#A08070" stroke-width="5" opacity=".55"/>
+  <g fill="none" stroke="#A08070" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M256 104c-36 33-50 67-36 99 10 23 30 35 36 53 6-18 26-30 36-53 14-32 0-66-36-99Z"/>
+    <path d="M256 256c-45-18-84-13-102 15-13 20-11 44-23 62 20-8 43-4 63-17 28-18 43-54 62-60Z"/>
+    <path d="M256 256c45-18 84-13 102 15 13 20 11 44 23 62-20-8-43-4-63-17-28-18-43-54-62-60Z"/>
+    <path d="M256 256c-19 44-15 83 12 103 20 15 44 14 61 27-7-21-2-44-15-64-17-28-52-45-58-66Z"/>
+    <path d="M256 256c19 44 15 83-12 103-20 15-44 14-61 27 7-21 2-44 15-64 17-28 52-45 58-66Z"/>
+  </g>
+  <circle cx="256" cy="256" r="24" fill="#C9A961"/>
+  <path d="M256 287v78" stroke="#4A2C2A" stroke-width="8" stroke-linecap="round"/>
+  <path d="M256 337c-26-18-49-18-66-2 23 20 45 22 66 2Zm0 17c26-18 49-18 66-2-23 20-45 22-66 2Z" fill="#A08070"/>
+  <text x="256" y="445" text-anchor="middle" font-family="Georgia,serif" font-size="38" letter-spacing="8" fill="#4A2C2A">LIFE</text>
+</svg>
