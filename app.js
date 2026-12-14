@@ -4225,9 +4225,9 @@ document.getElementById('fileInput').onchange=async e=>{
    if(!save()){state.financeConfig=previous;toast('Не удалось сохранить финансовую историю');return}
    renderFinance();toast('Историческая финансовая сводка восстановлена. Остальные данные не изменены.');return;
   }
+  if(!confirm('Полный импорт заменит текущие записи LIFE SPACE. Перед продолжением убедись, что у тебя есть свежая резервная копия. Продолжить?'))return;
   const imported=normalizeState(parsed);
   if(!imported){toast('Файл не похож на резервную копию LIFE SPACE');return}
-  if(!confirm('Полный импорт заменит текущие записи LIFE SPACE. Перед продолжением убедись, что у тебя есть свежая резервная копия. Продолжить?'))return;
   const previous=state;
   state=imported;
   populateFinanceYearOptions(state.uiSettings?.financeYear||String(new Date().getFullYear()));
