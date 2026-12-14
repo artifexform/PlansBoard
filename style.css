@@ -7945,3 +7945,12 @@ html body #page-overview.page.active .operational-focus-row button[aria-label*="
 html body #page-overview.page.active .current-tasks-list button[aria-label*="Удалить"]:hover{opacity:1!important}
 html body #page-overview.page.active .dashboard-finance-summary[data-goto="finance"]{cursor:pointer!important}
 html body #page-overview.page.active .dashboard-finance-summary .finance-plus-btn{margin-left:auto!important}
+/* Keep the long overview card headings readable instead of clipping them. */
+html body #page-overview.page.active #dashboardTodayEventsTitle,
+html body #page-overview.page.active #dashboardPriorityTitle{
+ white-space:normal!important;
+ overflow:visible!important;
+ text-overflow:clip!important;
+ overflow-wrap:normal!important;
+ word-break:normal!important;
+}
