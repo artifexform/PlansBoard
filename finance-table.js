@@ -79,16 +79,13 @@
     dlg.setAttribute('aria-labelledby', 'pbFinTitle');
     dlg.innerHTML =
       '<div class="pb-fin-in">' +
-      '<div class="pb-dlg-top"><div><div class="pb-eyebrow">ДЕНЬГИ · УЧЁТ ПО ГОДАМ</div><h2 id="pbFinTitle">Финансы</h2></div>' +
+      '<div class="pb-dlg-top"><div class="pb-fin-title-row"><div><div class="pb-eyebrow">ДЕНЬГИ · УЧЁТ ПО ГОДАМ</div><h2 id="pbFinTitle">Финансы</h2></div><button type="button" class="pb-btn pb-create-savings" data-fin="new-savings">＋ Создать копилку</button></div>' +
       '<div class="pb-dlg-actions pb-fin-toolbar">' +
-      '<button type="button" class="pb-btn" data-fin="hide-sums" aria-pressed="false">◉ Скрыть суммы</button>' +
-      '<button type="button" class="pb-btn" data-fin="csv">Экспорт CSV</button>' +
-      '<button type="button" class="pb-btn primary" data-fin="new-operation">＋ Новая операция</button>' +
-      '<button type="button" class="pb-btn" data-fin="new-savings" title="Создать копилку">＋ Копилка</button>' +
       '<button type="button" class="pb-sq" data-fin="undo" title="Отменить последнее изменение" aria-label="Отменить">↶</button>' +
       '<button type="button" class="pb-sq" data-fin="redo" title="Вернуть отменённое изменение" aria-label="Вернуть">↷</button>' +
       '<button type="button" class="pb-btn" data-fin="save">Сохранить</button>' +
-      '<button type="button" class="pb-sq" data-fin="close" aria-label="Закрыть">×</button></div></div>' +
+      '<button type="button" class="pb-btn" data-fin="csv">Экспорт CSV</button>' +
+      '<button type="button" class="pb-sq pb-add-operation" data-fin="new-operation" title="Добавить операцию" aria-label="Добавить операцию">＋</button></div></div>' +
       '<div class="pb-fin-controls"><label class="pb-sel" data-year-wrap>Год <select data-fin="year"></select></label><div class="pb-fin-currency-slot"></div></div>' +
       '<div class="pb-fin-kpi" id="pbFinKpi"></div>' +
       '<div class="pb-fin-wrap" id="pbFinTable"></div>' +
@@ -242,7 +239,6 @@
     var host = dlg.querySelector('#pbFinTable');
     host.innerHTML = ui.view === 'years' ? tableYears() : ui.view === 'months' ? tableMonths() : tableSummary();
     dlg.querySelector('.pb-fin-add').hidden = ui.view === 'summary';
-    dlg.querySelector('.pb-fin-create-row').hidden = ui.view === 'summary';
     renderSavings();
     dlg.querySelector('#pbFinNote').textContent = ui.view === 'summary' ? 'Баланс = доходы − расходы за год.' : (ui.view === 'months' ? 'Изменения сохраняются сразу. Tab — к следующей ячейке.' : 'Клик по ячейке — редактирование. Итоги пересчитываются сразу.');
   }
