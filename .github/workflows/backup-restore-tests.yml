@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - test/backup-validation-2026-12-14
+      - perf/save-render-isolation-2026-12-14
   workflow_dispatch:
 permissions:
   contents: read
