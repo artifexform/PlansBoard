@@ -591,6 +591,8 @@ function restoreSectionModalPage(){
 }
 function closeSectionModal(){
  const dialog=document.getElementById('sectionModal');
+ const financeOperationDialog=document.getElementById('financeOperationDialog');
+ if(sectionModalPage?.id==='page-finance'&&financeOperationDialog?.open)financeOperationDialog.close();
  if(dialog?.open)dialog.close();
  restoreSectionModalPage();
  document.body.classList.remove('section-modal-open');
