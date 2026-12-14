@@ -62,7 +62,8 @@ const document = {
   createElement(tag){ return {tagName:tag,href:'',download:'',className:'',textContent:'',type:'',addEventListener(){},click(){},remove(){}}; }
 };
 const location={reload(){ location.reloaded=true; },reloaded:false};
-const window={};
+let syncPauseCalls=0;
+const window={PlansBoardSync:{markRestorePending(){syncPauseCalls++;return true;}}};
 const context={
   window,document,localStorage,location,URL:URLMock,Blob,File:global.File,
   indexedDB:global.indexedDB,IDBKeyRange:global.IDBKeyRange,
@@ -129,6 +130,7 @@ async function readAttachment(){
     tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
   }); db.close();
   await api.applyBackup(exported);
+  assert.equal(syncPauseCalls,1,'full restore pauses cloud sync before reload');
   assert.equal(localStorage.getItem('milana_life_space_v2'),exported.localStorage.milana_life_space_v2);
   assert.equal(localStorage.getItem('plansboard_finance_table_v1'),exported.localStorage.plansboard_finance_table_v1);
   assert.equal(localStorage.getItem('extra_key'),null,'restore removes non-secret keys absent in backup');
@@ -138,6 +140,7 @@ async function readAttachment(){
   // Legacy-shaped V2 copy without activityFiles must preserve current attachments.
   const withoutFiles={...exported}; delete withoutFiles.activityFiles;
   await api.applyBackup(withoutFiles);
+  assert.equal(syncPauseCalls,2,'legacy full backup without attachments also pauses cloud sync');
   assert.equal(await readAttachment(),'original attachment','omitted attachments are not deleted');
 
   // Inject a one-shot failure after a new key was written; rollback must restore old state.
@@ -148,6 +151,7 @@ async function readAttachment(){
   assert.equal(localStorage.getItem('milana_life_space_v2'),before,'rollback restores existing data');
   assert.equal(localStorage.getItem('injected_during_restore'),null,'rollback removes keys created by failed restore');
   assert.equal(await readAttachment(),'original attachment','rollback restores attachments');
+  assert.equal(syncPauseCalls,2,'failed restore does not mark sync pause as completed');
 
   const duplicateAttachmentIds={...exported,activityFiles:[
     {...exported.activityFiles[0]},
