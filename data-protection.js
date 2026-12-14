@@ -96,8 +96,14 @@
    };
   });
  }
+ function validateBackup(payload){
+  if(!payload||payload.format!=='LIFE_SPACE_FULL_BACKUP_V2'||!payload.localStorage||typeof payload.localStorage!=='object'||Array.isArray(payload.localStorage))return false;
+  if(Object.values(payload.localStorage).some(value=>typeof value!=='string'))return false;
+  if(payload.activityFiles!==undefined&&(!Array.isArray(payload.activityFiles)||payload.activityFiles.some(file=>!file||typeof file.id!=='string'||typeof file.blob!=='string')))return false;
+  return true;
+ }
  async function applyBackup(payload){
-  if(!payload||payload.format!=='LIFE_SPACE_FULL_BACKUP_V2'||!payload.localStorage||typeof payload.localStorage!=='object')throw new Error('Неверный формат полной копии');
+  if(!validateBackup(payload))throw new Error('Неверный формат или повреждённая полная копия');
   await saveSnapshot('before-restore');
   for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(!SECRET_KEY_RE.test(key)&&!EXCLUDED_KEYS.has(key)&&!Object.prototype.hasOwnProperty.call(payload.localStorage,key))localStorage.removeItem(key)}
   Object.entries(payload.localStorage).forEach(([key,value])=>{if(typeof value==='string'&&!SECRET_KEY_RE.test(key)&&!EXCLUDED_KEYS.has(key))localStorage.setItem(key,value)});
@@ -134,8 +140,7 @@
  }
  function runCopyTests(){
   const fixture={format:'LIFE_SPACE_FULL_BACKUP_V2',localStorage:{milana_life_space_v2:'{"branches":[{"id":"test"}]}',plansboard_finance_table_v1:'{"expense":[],"income":[],"years":[2026]}',plansboard_sync_v1:'secret'},activityFiles:[]};
-  const cloned=JSON.parse(JSON.stringify(fixture));
-  if(cloned.localStorage.milana_life_space_v2!==fixture.localStorage.milana_life_space_v2||cloned.localStorage.plansboard_finance_table_v1!==fixture.localStorage.plansboard_finance_table_v1)throw new Error('Backup copy round-trip failed');
+  const cloned=JSON.parse(JSON.stringify(fixture));\n  if(!validateBackup(cloned)||cloned.localStorage.milana_life_space_v2!==fixture.localStorage.milana_life_space_v2||cloned.localStorage.plansboard_finance_table_v1!==fixture.localStorage.plansboard_finance_table_v1)throw new Error('Backup copy round-trip failed');
   const corruptRaw='{broken finance json';
   const corruptCopy=JSON.parse(JSON.stringify({raw:corruptRaw}));
   if(corruptCopy.raw!==corruptRaw)throw new Error('Corrupt finance raw preservation test failed');
@@ -163,6 +168,6 @@
   const marker='life_space_backup_daily_'+day;
   if(!localStorage.getItem(marker))saveSnapshot('daily').then(()=>localStorage.setItem(marker,'1')).catch(e=>console.warn('Daily backup skipped',e));
  }
- window.PBLifeSpaceProtection={capture,saveSnapshot,allSnapshots,restoreFromList,exportAll,runCopyTests};
+ window.PBLifeSpaceProtection={capture,saveSnapshot,allSnapshots,restoreFromList,exportAll,runCopyTests,validateBackup};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
 })();
