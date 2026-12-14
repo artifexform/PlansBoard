@@ -7830,3 +7830,26 @@ html body #page-overview.page.active.page.active.page.active .global-goals-card{
  #financeForm .field>label{font-size:11px}
  #financeForm>.muted{margin-left:101px}
 }
+
+
+/* Dashboard cleanup requested: remove crossed-out drag grips and redundant empty footer space. */
+#page-overview .operational-foci-card .focus-day-task-list .smart-focus-drag-handle{
+  display:none!important;
+}
+#page-overview .operational-foci-card .focus-day-task-list .smart-focus-item{
+  gap:6px!important;
+}
+#page-overview .operational-foci-card .focus-day-task-list{
+  margin-bottom:3px!important;
+}
+#page-overview .operational-foci-card .focus-day-all-tasks-open{
+  margin-top:6px!important;
+  padding-top:7px!important;
+  padding-bottom:4px!important;
+}
+#page-overview .dashboard-shopping-summary .shopping-list-note{
+  display:none!important;
+}
+#page-overview .dashboard-shopping-summary .shopping-list-items{
+  padding-bottom:2px!important;
+}
