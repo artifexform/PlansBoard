@@ -4,5 +4,14 @@
 <button id="exportBtn" type="button">Экспорт</button><button id="importBtn" type="button">Импорт</button><input id="fileInput" type="file">
 <div id="toast"></div><div id="financeCurrencyPanel"></div>
 <section id="page-overview"><article class="card"><h3>Финансы</h3><button data-goto="finance">Подробнее</button></article></section>
+<script>
+window.__legacyImportCount=0;
+document.getElementById('fileInput').onchange=async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ const payload=JSON.parse(await file.text());
+ window.__legacyImportCount++;
+ localStorage.setItem('legacy_import_marker',String(payload.marker));
+};
+</script>
 <script src="/finance-data.js"></script><script src="/finance-table.js"></script><script src="/data-protection.js"></script>
 </body></html>
