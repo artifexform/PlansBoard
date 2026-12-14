@@ -66,6 +66,22 @@ const server = http.createServer((req,res)=>{
   await page.evaluate(()=>window.PlansBoardFinance.open());
   assert.equal(await page.locator('.pb-fin-corruption-warning').count(),1,'malformed savings records are rejected');
   assert.equal(await page.evaluate(()=>localStorage.getItem('plansboard_finance_table_v1')),malformedSavings,'malformed savings raw value is preserved');
-  console.log('PASS: real Chromium export/import/restore, attachments, secret preservation, and corrupted finance rows, cells, and savings protection');
+  await page.addInitScript(()=>{
+   const original=Storage.prototype.getItem;
+   Storage.prototype.__pbOriginalGetItem=original;
+   Storage.prototype.getItem=function(key){
+    if(key==='plansboard_finance_table_v1')throw new Error('simulated storage access denial');
+    return original.call(this,key);
+   };
+  });
+  const pageErrors=[];
+  page.on('pageerror',error=>pageErrors.push(error.message));
+  await page.reload();
+  await page.evaluate(()=>window.PlansBoardFinance.open());
+  assert.equal(await page.locator('.pb-fin-corruption-warning').count(),1,'storage access errors produce a finance warning');
+  assert.equal(await page.locator('.pb-fin-readonly').count(),1,'finance becomes read-only when storage access fails');
+  assert.equal(await page.evaluate(()=>Storage.prototype.__pbOriginalGetItem.call(localStorage,'plansboard_finance_table_v1')),malformedSavings,'storage access failure does not overwrite inaccessible data');
+  assert.equal(pageErrors.length,0,'finance open does not crash after storage access failure');
+  console.log('PASS: Chromium export/restore, attachments, secret preservation, malformed finance rows/cells/savings, and storage-access failure protection');
  } finally { await browser.close(); server.close(); }
 })().catch(err=>{console.error(err);process.exitCode=1;});
