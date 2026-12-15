@@ -7992,3 +7992,39 @@ html body #page-overview.page.active>.card .current-tasks-list .row-item{
  html body .topbar .header-weather,
  html body .topbar .header-moon{min-width:0!important}
 }
+
+/* Definitive overview visual cleanup: opaque cards, no floral bleed-through,
+   and one consistent treatment for every dashboard row. */
+html body #page-overview.page.active.page.active.page.active>.card,
+html body #page-overview.page.active.page.active.page.active>.dashboard-summary-grid>.card,
+html body #page-overview.page.active.page.active.page.active>.overview-wheel-card{
+ background:#fffaf7!important;
+ background-image:none!important;
+ border:1px solid #e7d8d1!important;
+ box-shadow:0 2px 9px rgba(89,61,55,.07)!important;
+ backdrop-filter:none!important;
+ -webkit-backdrop-filter:none!important;
+}
+html body #page-overview.page.active.page.active.page.active .smart-focus-item,
+html body #page-overview.page.active.page.active.page.active .operational-focus-row,
+html body #page-overview.page.active.page.active.page.active .shopping-list-row,
+html body #page-overview.page.active.page.active.page.active .global-goal-row,
+html body #page-overview.page.active.page.active.page.active .current-tasks-list .row-item,
+html body #page-overview.page.active.page.active.page.active .dashboard-today-event,
+html body #page-overview.page.active.page.active.page.active .dashboard-activity-item{
+ background:#fffdfb!important;
+ border:1px solid #eadbd4!important;
+ box-shadow:none!important;
+ border-radius:10px!important;
+}
+html body #page-overview.page.active.page.active.page.active .operational-focus-row,
+html body #page-overview.page.active.page.active.page.active .shopping-list-row,
+html body #page-overview.page.active.page.active.page.active .global-goal-row,
+html body #page-overview.page.active.page.active.page.active .current-tasks-list .row-item{
+ min-height:36px!important;
+ height:36px!important;
+ box-sizing:border-box!important;
+}
+html body #page-overview.page.active.page.active.page.active .card-title h3{
+ color:#533c3b!important;
+}
