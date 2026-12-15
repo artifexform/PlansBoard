@@ -1,4 +1,4 @@
-const CACHE_NAME = 'life-os-v1284';
+const CACHE_NAME = 'life-os-v1285';
 
 const CORE_ASSETS = [
   './',
@@ -16,7 +16,7 @@ const CORE_ASSETS = [
 
 const OPTIONAL_ASSETS = [
   './weather-week.js?v=pb-v19-compact-4x2-wheel-20261210',
-  './overview-layout-fix.js?v=visual-refinement-20261215'
+  './overview-layout-fix.js?v=visual-cleanup-20261215'
 ];
 
 self.addEventListener('install', event => {

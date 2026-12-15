@@ -29,7 +29,7 @@
   });
   var w=window.innerWidth||document.documentElement.clientWidth||1200;
   imp(page,{'display':'grid','grid-auto-flow':'row','align-items':'stretch','grid-template-rows':'auto auto auto','width':'100%','min-width':'0','gap':w<=620?'10px':'14px'});
-  var common={'width':'100%','min-width':'0','height':'auto','min-height':'0','max-height':'none','margin':'0','position':'relative','visibility':'visible','opacity':'1'};
+  var common={'width':'100%','min-width':'0','height':'auto','min-height':'0','max-height':'none','margin':'0','position':'relative','visibility':'visible','opacity':'1','background':'#fffaf7','background-image':'none','border':'1px solid #e7d8d1','box-shadow':'0 2px 9px rgba(89,61,55,.07)','backdrop-filter':'none','-webkit-backdrop-filter':'none'};
   if(w>1180){
    imp(page,{'grid-template-columns':'repeat(4,minmax(0,1fr))'});
    [[focus,'1','1/2'],[shopping,'1','2/3'],[tasks,'1','3/4'],[goals,'1','4/5'],[summary,'2','1/-1'],[pair,'3','1/-1']].forEach(function(x){imp(x[0],Object.assign({},common,{'grid-row':x[1],'grid-column':x[2]}));});
@@ -85,6 +85,12 @@
   imp(summary.querySelector('.dashboard-today-events-list'),{'flex':'1 1 auto','min-height':'0','max-height':'none','overflow-y':'auto','overflow-x':'hidden'});
   imp(summary.querySelector('.dashboard-activity-list'),{'flex':'1 1 auto','min-height':'0','max-height':'none','overflow-y':'auto','overflow-x':'hidden'});
   imp(summary.querySelector('.dashboard-priority-quadrants'),{'flex':'1 1 auto','min-height':'0'});
+  Array.prototype.forEach.call(page.querySelectorAll('.smart-focus-item,.operational-focus-row,.shopping-list-row,.global-goal-row,.current-tasks-list .row-item,.dashboard-today-event,.dashboard-activity-item'),function(row){
+   imp(row,{'background':'#fffdfb','background-image':'none','border':'1px solid #eadbd4','box-shadow':'none','border-radius':'10px'});
+  });
+  Array.prototype.forEach.call(page.querySelectorAll('.operational-focus-row,.shopping-list-row,.global-goal-row,.current-tasks-list .row-item'),function(row){
+   imp(row,{'height':'36px','min-height':'36px','box-sizing':'border-box'});
+  });
   if(typeof window.renderLifeMapWheel==='function'){try{window.renderLifeMapWheel('','overviewLifeWheel')}catch(e){console.warn('Life wheel:',e);}}
  }
  function schedule(){if(scheduled)return;scheduled=true;requestAnimationFrame(arrange);}
