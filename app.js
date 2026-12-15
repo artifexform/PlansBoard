@@ -1391,7 +1391,7 @@ function renderOperationalFoci(){
  // Пустые записи остаются в хранилище нетронутыми, но не отображаются.
  const visibleIndexes=foci.map((value,index)=>String(value||'').trim()?index:-1).filter(index=>index>=0);
  const draftRow=currentTaskDraft?'<div class="operational-focus-row row-item" data-current-task-draft><input type="text" maxlength="160" value="" aria-label="Новая текущая задача" placeholder="Новая задача"><button type="button" data-current-task-draft-cancel aria-label="Отменить" title="Отменить">×</button></div>':'';
- host.innerHTML='<div class="focus-day-manual-list">'+visibleIndexes.map(index=>'<div class="operational-focus-row row-item" data-operational-focus-sort="'+index+'" data-operational-focus-id="'+focusIds[index]+'"><input type="text" maxlength="160" value="'+esc(foci[index])+'" data-operational-focus-id="'+focusIds[index]+'" aria-label="Текущая задача '+(index+1)+'"><button type="button" data-operational-focus-remove-id="'+focusIds[index]+'" aria-label="Удалить задачу" title="Удалить">×</button></div>').join('')+draftRow+'</div>';
+ host.innerHTML='<div class="focus-day-manual-list">'+visibleIndexes.map(index=>'<div class="operational-focus-row row-item" data-operational-focus-sort="'+index+'" data-operational-focus-id="'+focusIds[index]+'"><input type="text" maxlength="160" value="'+esc(foci[index])+'" title="'+esc(foci[index])+'" data-operational-focus-id="'+focusIds[index]+'" aria-label="Текущая задача '+(index+1)+'"><button type="button" data-operational-focus-remove-id="'+focusIds[index]+'" aria-label="Удалить задачу" title="Удалить">×</button></div>').join('')+draftRow+'</div>';
  const draft=host.querySelector('[data-current-task-draft]');
  if(draft){
   const input=draft.querySelector('input');let done=false;
@@ -1818,7 +1818,8 @@ function lifeNavHistoryRecord(i,answer,type,taskRefs){
  return entry;
 }
 function renderLifeNavigator(){
- const root=document.getElementById('lifeNavigator');if(!root)return;lifeNavEnsure();
+ // The overview dashboard uses the same renderer even when the full navigator panel is not mounted.
+ lifeNavEnsure();
  // Do not automatically reclassify tasks on opening the matrix; quadrant changes are user-controlled.
  // Priority Matrix dialog now displays the same live task distribution as the Common Tasks window.
 
@@ -1834,7 +1835,11 @@ function renderLifeNavigator(){
  }).join('');
  const quadrantHost=document.getElementById('lifeNavigatorQuadrants'),priorityHost=document.getElementById('dashboardPriorityQuadrants'),dialogQuadrantHost=document.getElementById('lifeNavigatorDialogQuadrants');
  if(quadrantHost)quadrantHost.innerHTML=quadrantMarkup;
- if(priorityHost)priorityHost.innerHTML=quadrantMarkup;
+ if(priorityHost){
+  priorityHost.innerHTML=quadrantMarkup;
+  const hint=priorityHost.parentElement?.querySelector('.dashboard-priority-hint');
+  if(hint)hint.hidden=Boolean(quadrantMarkup);
+ }
  if(dialogQuadrantHost)dialogQuadrantHost.innerHTML=quadrantMarkup;
  [quadrantHost,priorityHost,dialogQuadrantHost].filter(Boolean).forEach(host=>{
   host.querySelectorAll('[data-life-nav-quadrant-list]').forEach(list=>{
@@ -1902,17 +1907,17 @@ function lifeNavCreate(form){
  lifeNavQuestion=-1;lifeNavQuadrant=quadrant;document.querySelector('#lifeNavigator details:not(.life-navigator-history)')?.removeAttribute('open');renderLifeNavigator();renderTasks();renderSmartFocus();toast(added.length+' новых задач добавлено; совпадающие связаны с ответом');
 }
 function bindLifeNavigator(){
- if(!document.getElementById('lifeNavigator'))return;
+ // The overview matrix remains interactive when the full navigator panel is not mounted.
+ const toggleQuadrant=key=>{lifeNavQuadrant=lifeNavQuadrant===key?'':key;renderLifeNavigator()};
  document.addEventListener('click',e=>{
   const q=e.target.closest('[data-nav-quadrant]');
   if(q&&q.closest('.task-hub-priority-matrix')){
-   lifeNavQuadrant=q.dataset.navQuadrant;renderLifeNavigator();return;
+   toggleQuadrant(q.dataset.navQuadrant);return;
   }
   if(q&&q.closest('#dashboardPriorityQuadrants')){
-   lifeNavQuadrant=q.dataset.navQuadrant;
-   openLifeNavigatorAccordion();return;
+   toggleQuadrant(q.dataset.navQuadrant);return;
   }
-  if(q&&q.closest('#lifeNavigator')){lifeNavQuadrant=q.dataset.navQuadrant;renderLifeNavigator();return}
+  if(q&&q.closest('#lifeNavigator')){toggleQuadrant(q.dataset.navQuadrant);return}
   const question=e.target.closest('[data-nav-question]');
   if(question&&question.closest('#lifeNavigator')){lifeNavQuestion=lifeNavQuestion===+question.dataset.navQuestion?-1:+question.dataset.navQuestion;renderLifeNavigator();return}
   const open=e.target.closest('[data-nav-open-task]');
@@ -1947,7 +1952,7 @@ function renderWeekAgenda(){
  const host=document.getElementById('overviewWeekList');if(!host)return;
  const rows=collectTaskHubItems({includeArchived:true}).filter(row=>!row.task?.done&&lifeNavQuadrantForRow(row)==='important-not-urgent');
  if(!rows.length){host.innerHTML='<div class="overview-week-empty">Глобальные цели пока не добавлены.<br><small>Добавляй сюда задачи, которые важны для долгосрочного развития и не требуют срочного выполнения.</small></div>';return}
- host.innerHTML=rows.map(row=>'<article class="overview-week-item global-goal-row row-item" data-global-goal="'+esc(row.taskRef)+'" role="button" tabindex="0" aria-label="Открыть глобальную цель: '+esc(row.title)+'"><span class="global-goal-dot" aria-hidden="true">◇</span><span class="overview-week-title">'+esc(row.title)+'</span><span class="global-goal-open" aria-hidden="true">↗</span></article>').join('');
+ host.innerHTML=rows.map(row=>'<article class="overview-week-item global-goal-row row-item" data-global-goal="'+esc(row.taskRef)+'" role="button" tabindex="0" title="'+esc(row.title)+'" aria-label="Открыть глобальную цель: '+esc(row.title)+'"><span class="global-goal-dot" aria-hidden="true">◇</span><span class="overview-week-title" title="'+esc(row.title)+'">'+esc(row.title)+'</span><span class="global-goal-open" aria-hidden="true">↗</span></article>').join('');
  host.querySelectorAll('.global-goal-row').forEach(row=>{
   const open=()=>openTaskByRef(row.dataset.globalGoal);
   row.addEventListener('click',open);
@@ -2027,7 +2032,7 @@ function renderShoppingList(){
  const host=document.getElementById('shoppingListItems');if(!host)return;
  state.shoppingList=Array.isArray(state.shoppingList)?state.shoppingList:[];
  const items=state.shoppingList;
- host.innerHTML=items.length?items.map(item=>'<div class="shopping-list-row row-item" data-shopping-item="'+esc(item.id)+'"><label class="shopping-list-check"><input type="checkbox" data-shopping-purchased="'+esc(item.id)+'" aria-label="Куплено: '+esc(item.name)+'"><span class="shopping-list-name">'+esc(item.name)+'</span></label><div class="shopping-list-meta">'+(Number(item.price)>0?'<b>'+money(Number(item.price))+'</b>':'')+(item.category?'<small>'+esc(item.category)+'</small>':'')+'</div><button type="button" class="shopping-list-remove" data-shopping-remove="'+esc(item.id)+'" aria-label="Удалить из списка" title="Удалить">×</button></div>').join(''):'<div class="shopping-list-empty">Список пока пуст</div>';
+ host.innerHTML=items.length?items.map(item=>'<div class="shopping-list-row row-item" data-shopping-item="'+esc(item.id)+'"><label class="shopping-list-check"><input type="checkbox" data-shopping-purchased="'+esc(item.id)+'" aria-label="Куплено: '+esc(item.name)+'"><span class="shopping-list-name" title="'+esc(item.name)+'">'+esc(item.name)+'</span></label><div class="shopping-list-meta">'+(Number(item.price)>0?'<b>'+money(Number(item.price))+'</b>':'')+(item.category?'<small>'+esc(item.category)+'</small>':'')+'</div><button type="button" class="shopping-list-remove" data-shopping-remove="'+esc(item.id)+'" aria-label="Удалить из списка" title="Удалить">×</button></div>').join(''):'<div class="shopping-list-empty">Список пока пуст</div>';
  const summary=document.getElementById('shoppingListSummary');if(summary)summary.textContent=items.length?items.length+' '+(items.length===1?'покупка':items.length<5?'покупки':'покупок'):'Покупки';
 }
 // Переносим диалог из скрываемой страницы «Финансы» в общий слой документа.
@@ -4980,3 +4985,4 @@ ensureTurningPointEvents();renderTurningPointCards();
   if(!atTop&&!atBottom){event.preventDefault();list.scrollTop+=event.deltaY}
  },{passive:false});
 })()
+
