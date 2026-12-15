@@ -111,7 +111,7 @@
     dlg.setAttribute('aria-labelledby', 'pbFinTitle');
     dlg.innerHTML =
       '<div class="pb-fin-in">' +
-      '<div class="pb-dlg-top"><div class="pb-fin-title-row"><div><div class="pb-eyebrow">ДЕНЬГИ · УЧЁТ ПО ГОДАМ</div><h2 id="pbFinTitle">Финансы</h2></div><button type="button" class="pb-btn pb-create-savings" data-fin="new-savings">＋ Создать копилку</button></div>' +
+      '<div class="pb-dlg-top"><div class="pb-fin-title-row"><div><div class="pb-eyebrow">ДЕНЬГИ · УЧЁТ ПО ГОДАМ</div><h2 id="pbFinTitle">Финансы</h2></div><button type="button" class="pb-btn pb-create-savings" data-fin="new-savings">＋ Создать копилку</button><button type="button" class="pb-fin-close" data-fin="close" title="Закрыть окно" aria-label="Закрыть финансовую таблицу">×</button></div>' +
       '<div class="pb-dlg-actions pb-fin-toolbar">' +
       '<button type="button" class="pb-sq" data-fin="undo" title="Отменить последнее изменение" aria-label="Отменить">↶</button>' +
       '<button type="button" class="pb-sq" data-fin="redo" title="Вернуть отменённое изменение" aria-label="Вернуть">↷</button>' +
@@ -348,7 +348,7 @@
     if(act==='new-savings'){var jf=dlg.querySelector('.pb-savings-form');jf.hidden=false;jf.jar.focus();return;}
     if(act==='cancel-jar'){dlg.querySelector('.pb-savings-form').hidden=true;return;}
     if(act==='delete-jar'){if(!confirm('Удалить копилку?'))return;remember();data.savings=data.savings.filter(function(x){return x.id!==b.dataset.id;});save();renderSavings();return;}
-    if (act === 'close') dlg.close();
+    if (act === 'close') { var noteDialog=dlg.querySelector('#pbFinNoteDialog');if(noteDialog&&noteDialog.open)noteDialog.close();dlg.close(); }
     else if (act === 'csv') exportCsv();
     else if (act === 'save') { if (save()) toast('Все изменения сохранены'); }
     else if (act === 'undo') undo();
