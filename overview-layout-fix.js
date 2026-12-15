@@ -61,7 +61,7 @@
   imp(wheel,{'display':'flex','flex-direction':'column','min-width':'0','min-height':'320px','height':'auto','max-height':'none','overflow':'visible','position':'relative','visibility':'visible','opacity':'1'});
   /* Compact reference cards: keep long lists inside their own scroll areas. */
   var topCards=[focus,shopping,tasks,goals];
-  var topHeight=w>1180?'360px':(w>700?'350px':'auto');
+  var topHeight=w>1180?'374px':(w>700?'350px':'auto');
   topCards.forEach(function(card){
    imp(card,{'display':'flex','flex-direction':'column','height':topHeight,'min-height':topHeight,'max-height':topHeight,'overflow':'hidden','box-sizing':'border-box','align-self':'start'});
   });
@@ -74,7 +74,7 @@
   imp(shopping.querySelector('.shopping-list-items'),{'flex':'1 1 auto','min-height':'0','max-height':'none','overflow-y':'auto','overflow-x':'hidden'});
   imp(shopping.querySelector('.shopping-list-note'),{'flex':'0 0 auto'});
   imp(tasks.querySelector('.card-title'),{'flex':'0 0 auto'});
-  imp(tasks.querySelector('.current-tasks-list'),{'flex':'1 1 auto','min-height':'0','max-height':'none','overflow-y':'auto','overflow-x':'hidden'});
+  imp(tasks.querySelector('.current-tasks-list'),{'flex':'1 1 auto','min-height':'0','max-height':'none','overflow-y':'auto','overflow-x':'hidden','padding-top':w>720?'12px':'0'});
   imp(goals.querySelector('.card-title'),{'flex':'0 0 auto'});
   imp(goals.querySelector('.global-goals-list'),{'flex':'1 1 auto','min-height':'0','max-height':'none','overflow-y':'auto','overflow-x':'hidden'});
   imp(summary,{'align-items':'stretch','align-content':'start'});
