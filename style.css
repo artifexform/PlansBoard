@@ -8153,3 +8153,71 @@ html body #page-overview.page.active.page.active.page.active .shopping-list-copy
  background:rgba(255,255,255,.20)!important;
  -webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important;
 }
+
+@layer overviewRepairs {
+/* Overview sizing. Keep the existing frosted card backgrounds and borders. */
+#page-overview .card-title {align-items:flex-start!important;gap:8px!important;height:auto!important;min-height:0!important;flex-shrink:0!important}
+#page-overview .card-title>div:first-child {min-width:0!important;flex:1 1 auto!important}
+#page-overview .card-title h3,
+#page-overview .overview-list-title {
+ font:600 clamp(23px,1.8vw,28px)/1.08 "Cormorant Garamond",serif!important;
+ color:inherit!important;white-space:normal!important;overflow-wrap:anywhere!important;
+ height:auto!important;max-height:none!important;overflow:visible!important;text-align:left!important
+}
+#page-overview .overview-list-title {background:none;border:0;padding:0;cursor:pointer;min-height:0}
+#page-overview .card-title :is(.section-add-btn,.finance-plus-btn,.shopping-list-copy-btn,button[data-goto="tasks"]) {
+ box-sizing:border-box!important;flex:none!important;width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;border-radius:50%!important;padding:0!important;display:inline-grid!important;place-items:center!important
+}
+#page-overview .shopping-list-heading-actions{display:flex!important;flex-direction:row!important;gap:6px!important}
+#page-overview #shoppingListAddToggle{order:-1!important}
+#page-overview :is(.focus-day-task-list,.smart-focus-list,.current-tasks-list,.focus-day-manual-list,.global-goals-list,.shopping-list-items,.dashboard-today-events-list,.dashboard-activity-list,.life-nav-quadrant-tasks,.smart-focus-quadrant-groups){scrollbar-width:none!important;grid-auto-rows:auto!important;align-content:start!important}
+#page-overview :is(.smart-focus-item,.operational-focus-row,.shopping-list-row,.global-goal-row,.dashboard-today-event,.dashboard-activity-item){
+ height:auto!important;min-height:36px!important;max-height:none!important;flex:0 0 auto!important;
+ padding:6px 10px!important;align-items:center!important;box-sizing:border-box!important
+}
+#page-overview :is(.smart-focus-task-copy,.smart-focus-title,.overview-week-title,.overview-week-copy,.shopping-list-check,.shopping-list-name,.dashboard-activity-item>span:nth-child(2),.life-nav-quadrant-toggle span,.life-nav-task label,.life-nav-task label span,.operational-focus-row textarea){
+ min-width:0!important;min-height:0!important;max-height:none!important;height:auto!important;
+ white-space:normal!important;word-break:normal!important;overflow-wrap:anywhere!important;
+ text-overflow:clip!important;overflow:visible!important;-webkit-line-clamp:unset!important;
+ font:400 14px/1.35 Inter,sans-serif!important
+}
+#page-overview .smart-focus-title{display:block!important;text-align:left!important;width:100%!important;padding:0!important}
+#page-overview .operational-focus-row textarea{field-sizing:content;flex:1 1 auto!important;width:100%!important;padding:0!important;resize:none;border:none;background:transparent;color:inherit;cursor:pointer}
+#page-overview .shopping-list-check{display:flex!important;align-items:center!important;gap:8px!important}
+#page-overview .shopping-list-check input{flex:none!important;margin:0!important}
+#page-overview [data-task-drag-handle]{display:none!important}
+#page-overview #dashboardPriorityQuadrants{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:auto auto!important;
+ align-items:stretch!important;gap:6px!important;height:auto!important;max-height:none!important;overflow:visible!important
+}
+#page-overview #dashboardPriorityQuadrants :is(.life-nav-quadrant,.life-nav-quadrant-toggle){display:flex!important;min-width:0!important;height:auto!important;max-height:none!important;overflow:visible!important}
+#page-overview #dashboardPriorityQuadrants .life-nav-quadrant{flex-direction:column!important}
+#page-overview #dashboardPriorityQuadrants .life-nav-quadrant-toggle{flex:1 0 auto!important;min-height:56px!important;padding:7px!important;gap:4px!important;align-items:center!important;justify-content:space-between!important}
+#page-overview #dashboardPriorityQuadrants .life-nav-quadrant-toggle span{font-size:12px!important;line-height:1.25!important}
+#page-overview #dashboardPriorityQuadrants .life-nav-quadrant-toggle small{display:none!important}
+#page-overview #dashboardPriorityQuadrants .life-nav-quadrant-tasks{max-height:160px!important;overflow:auto!important}
+#page-overview #dashboardPriorityQuadrants .life-nav-task label span{cursor:pointer;font-size:12px!important}
+#page-overview .overview-wheel-visual{min-height:0!important;height:auto!important;aspect-ratio:544/480!important;display:block!important;padding:0!important}
+#page-overview #overviewLifeWheel{display:block!important;width:100%!important;height:auto!important;max-width:none!important;max-height:none!important;min-height:0!important;overflow:visible!important}
+#page-overview :is(.overview-wheel-content,.overview-wheel-side,.overview-wheel-card){min-width:0!important;max-height:none!important;padding-block:0;align-content:center!important}
+#page-overview .overview-wheel-content{flex:1 0 auto!important}
+body button:is([aria-label^="Закрыть"],[title="Закрыть"],.header-dialog-close,.focus-action-close,.shopping-list-remove,[data-operational-focus-remove-id],[data-current-task-draft-cancel],.pb-close,.pb-sq[data-fin="close-note"],.pb-sq[data-fin="close"]):not([data-goto]){
+ opacity:.4!important;border-radius:50%!important;min-width:26px!important;width:26px!important;min-height:26px!important;height:26px!important;padding:0!important;flex:none!important;font:400 18px/1 Inter,sans-serif!important
+}
+body button:is([aria-label^="Закрыть"],[title="Закрыть"],.shopping-list-remove,[data-operational-focus-remove-id]):is(:hover,:focus-visible){opacity:1!important}
+.overview-list-dialog{box-sizing:border-box;width:min(480px,92vw);max-height:80dvh;overflow:auto;background:#fffaf6;color:inherit;border:1px solid #e8dcd5;border-radius:20px;padding:20px}
+.overview-list-dialog::backdrop{background:rgba(49,39,43,.35);backdrop-filter:blur(4px)}
+.overview-list-dialog h3{margin:0 32px 16px 0}
+.overview-list-dialog [aria-label="Закрыть"]{float:right;border:none;background:transparent}
+.overview-list-dialog :is(.overview-list-entry,textarea){display:block;width:100%;text-align:left;overflow-wrap:anywhere;white-space:normal;background:transparent;color:inherit;border:1px solid #e8dcd5;border-radius:10px;padding:10px;margin:6px 0;font:14px/1.4 Inter,sans-serif}
+
+#page-overview .overview-wheel-visual {grid-template-columns:minmax(0,1fr)!important}
+#page-overview .operational-focus-row textarea {overflow:hidden!important;order:1!important;box-sizing:border-box!important}
+#page-overview .operational-focus-row [data-operational-focus-remove-id]{order:3!important}
+#page-overview .card-title .overview-list-title {background:transparent!important;padding:0!important;border:none!important}
+#page-overview .smart-focus-task-copy {flex:1 1 auto!important}
+#page-overview .shopping-list-check {flex:1 1 auto!important}
+#page-overview .card-title h3 {display:block!important;-webkit-line-clamp:unset!important}
+#page-overview .overview-wheel-slider label {white-space:normal!important;overflow-wrap:anywhere!important;height:auto!important}
+#page-overview .overview-wheel-slider {height:auto!important;max-height:none!important;min-width:0!important}
+}

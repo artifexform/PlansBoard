@@ -12,7 +12,7 @@
   var shopping=page.querySelector('.dashboard-shopping-summary');
   var tasks=page.querySelector('.current-tasks-card');
   var pair=page.querySelector('.overview-goals-wheel-grid');
-  var goals=pair&&pair.querySelector('.global-goals-card');
+  var goals=page.querySelector('.global-goals-card');
   var summary=page.querySelector('.dashboard-summary-grid');
   var wheel=pair&&pair.querySelector('.overview-wheel-card');
   if(!focus||!shopping||!tasks||!pair||!goals||!summary||!wheel)return;
@@ -36,8 +36,7 @@
    imp(summary,{'display':'grid','grid-template-columns':'repeat(4,minmax(0,1fr))','gap':'14px'});
    imp(inner,{'display':'block','min-width':'0'});
    imp(wheel.querySelector('.overview-wheel-content'),{'display':'grid','grid-template-columns':'minmax(300px,.85fr) minmax(0,1.15fr)','gap':'24px','align-items':'center'});
-   imp(wheel.querySelector('.overview-wheel-visual'),{'width':'100%','max-width':'440px','aspect-ratio':'1','margin':'0 auto'});
-   imp(wheel.querySelector('#overviewLifeWheel'),{'width':'100%','height':'100%','max-height':'380px'});
+   imp(wheel.querySelector('.overview-wheel-visual'),{'width':'100%','max-width':'none','aspect-ratio':'544 / 480','margin':'0 auto'});
    imp(wheel.querySelector('.overview-wheel-sliders'),{'display':'grid','grid-template-columns':'repeat(2,minmax(0,1fr))','gap':'6px 12px'});
   }else if(w>700){
    imp(page,{'grid-template-columns':'repeat(2,minmax(0,1fr))'});
@@ -45,7 +44,7 @@
    imp(summary,{'display':'grid','grid-template-columns':'repeat(2,minmax(0,1fr))','gap':'12px'});
    imp(inner,{'display':'block','min-width':'0'});
    imp(wheel.querySelector('.overview-wheel-content'),{'display':'grid','grid-template-columns':'minmax(220px,.8fr) minmax(0,1.2fr)','gap':'16px'});
-   imp(wheel.querySelector('.overview-wheel-visual'),{'width':'100%','max-width':'340px','aspect-ratio':'1','margin':'0 auto'});
+   imp(wheel.querySelector('.overview-wheel-visual'),{'width':'100%','max-width':'none','aspect-ratio':'544 / 480','margin':'0 auto'});
    imp(wheel.querySelector('.overview-wheel-sliders'),{'display':'grid','grid-template-columns':'repeat(2,minmax(0,1fr))','gap':'6px 10px'});
   }else{
    imp(page,{'grid-template-columns':'minmax(0,1fr)'});
@@ -53,7 +52,7 @@
    imp(summary,{'display':'grid','grid-template-columns':'minmax(0,1fr)','gap':'10px'});
    imp(inner,{'display':'block','min-width':'0'});
    imp(wheel.querySelector('.overview-wheel-content'),{'display':'grid','grid-template-columns':'minmax(0,1fr)','gap':'12px'});
-   imp(wheel.querySelector('.overview-wheel-visual'),{'width':'100%','max-width':'300px','aspect-ratio':'1','margin':'0 auto'});
+   imp(wheel.querySelector('.overview-wheel-visual'),{'width':'100%','max-width':'none','aspect-ratio':'544 / 480','margin':'0 auto'});
    imp(wheel.querySelector('.overview-wheel-sliders'),{'display':'grid','grid-template-columns':'minmax(0,1fr)','gap':'5px'});
   }
   imp(pair,{'display':'block','grid-column':'1/-1','min-width':'0','height':'auto','overflow':'visible','position':'relative'});
@@ -79,19 +78,12 @@
   imp(goals.querySelector('.global-goals-list'),{'flex':'1 1 auto','min-height':'0','max-height':'none','overflow-y':'auto','overflow-x':'hidden'});
   imp(summary,{'align-items':'stretch','align-content':'start'});
   Array.prototype.forEach.call(summary.children,function(card){
-   imp(card,{'display':'flex','flex-direction':'column','height':w>1180?'204px':(w>700?'200px':'auto'),'min-height':w>1180?'204px':(w>700?'200px':'0'),'max-height':w>1180?'204px':(w>700?'200px':'none'),'overflow':'hidden','box-sizing':'border-box'});
+   imp(card,{'display':'flex','flex-direction':'column','height':'auto','min-height':w>700?'232px':'0','max-height':'none','align-self':'stretch','overflow':'hidden','box-sizing':'border-box'});
   });
   imp(summary.querySelector('.dashboard-finance-metrics'),{'flex':'1 1 auto','min-height':'0'});
-  imp(summary.querySelector('.dashboard-today-events-list'),{'flex':'1 1 auto','min-height':'0','max-height':'none','overflow-y':'auto','overflow-x':'hidden'});
-  imp(summary.querySelector('.dashboard-activity-list'),{'flex':'1 1 auto','min-height':'0','max-height':'none','overflow-y':'auto','overflow-x':'hidden'});
-  imp(summary.querySelector('.dashboard-priority-quadrants'),{'flex':'1 1 auto','min-height':'0'});
-  Array.prototype.forEach.call(page.querySelectorAll('.smart-focus-item,.operational-focus-row,.shopping-list-row,.global-goal-row,.current-tasks-list .row-item,.dashboard-today-event,.dashboard-activity-item'),function(row){
-   imp(row,{'background':'rgba(255,253,250,.94)','background-image':'none','border':'1px solid #e8dcd5','box-shadow':'none','border-radius':'10px'});
-  });
-  Array.prototype.forEach.call(page.querySelectorAll('.operational-focus-row,.shopping-list-row,.global-goal-row,.current-tasks-list .row-item'),function(row){
-   imp(row,{'height':'36px','min-height':'36px','box-sizing':'border-box'});
-  });
-  if(typeof window.renderLifeMapWheel==='function'){try{window.renderLifeMapWheel('','overviewLifeWheel')}catch(e){console.warn('Life wheel:',e);}}
+  imp(summary.querySelector('.dashboard-today-events-list'),{'flex':'1 1 auto','min-height':'0','max-height':w>700?'160px':'none','overflow-y':'auto','overflow-x':'hidden'});
+  imp(summary.querySelector('.dashboard-activity-list'),{'flex':'1 1 auto','min-height':'0','max-height':w>700?'160px':'none','overflow-y':'auto','overflow-x':'hidden'});
+  imp(summary.querySelector('.dashboard-priority-quadrants'),{'flex':'1 0 auto','min-height':'124px'});
  }
  function schedule(){if(scheduled)return;scheduled=true;requestAnimationFrame(arrange);}
  function init(){

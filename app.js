@@ -1391,7 +1391,7 @@ function renderOperationalFoci(){
  // Пустые записи остаются в хранилище нетронутыми, но не отображаются.
  const visibleIndexes=foci.map((value,index)=>String(value||'').trim()?index:-1).filter(index=>index>=0);
  const draftRow=currentTaskDraft?'<div class="operational-focus-row row-item" data-current-task-draft><input type="text" maxlength="160" value="" aria-label="Новая текущая задача" placeholder="Новая задача"><button type="button" data-current-task-draft-cancel aria-label="Отменить" title="Отменить">×</button></div>':'';
- host.innerHTML='<div class="focus-day-manual-list">'+visibleIndexes.map(index=>'<div class="operational-focus-row row-item" data-operational-focus-sort="'+index+'" data-operational-focus-id="'+focusIds[index]+'"><input type="text" maxlength="160" value="'+esc(foci[index])+'" data-operational-focus-id="'+focusIds[index]+'" aria-label="Текущая задача '+(index+1)+'"><button type="button" data-operational-focus-remove-id="'+focusIds[index]+'" aria-label="Удалить задачу" title="Удалить">×</button></div>').join('')+draftRow+'</div>';
+ host.innerHTML='<div class="focus-day-manual-list">'+visibleIndexes.map(index=>'<div class="operational-focus-row row-item" data-operational-focus-sort="'+index+'" data-operational-focus-id="'+focusIds[index]+'"><textarea rows="1" maxlength="160" data-operational-focus-id="'+focusIds[index]+'" aria-label="Текущая задача '+(index+1)+'">'+esc(foci[index])+'</textarea><button type="button" data-operational-focus-remove-id="'+focusIds[index]+'" aria-label="Удалить задачу" title="Удалить">×</button></div>').join('')+draftRow+'</div>';
  const draft=host.querySelector('[data-current-task-draft]');
  if(draft){
   const input=draft.querySelector('input');let done=false;
@@ -1405,9 +1405,67 @@ function renderOperationalFoci(){
   const shown=order.map(Number),hidden=current.map((_,index)=>index).filter(index=>!shown.includes(index));
   const full=shown.concat(hidden);
   state.operationalDashboard.foci=full.map(index=>current[index]);state.operationalDashboard.fociIds=full.map(index=>ids[index]);save();renderOperationalFoci()});
- host.querySelectorAll('[data-operational-focus-sort] input[data-operational-focus-id]').forEach(input=>input.addEventListener('change',()=>{const id=input.dataset.operationalFocusId,index=state.operationalDashboard.fociIds.indexOf(id);if(index<0)return;state.operationalDashboard.foci[index]=input.value.trim();save();}));
+ host.querySelectorAll('[data-operational-focus-sort] textarea[data-operational-focus-id]').forEach(input=>input.addEventListener('change',()=>{const id=input.dataset.operationalFocusId,index=state.operationalDashboard.fociIds.indexOf(id);if(index<0)return;state.operationalDashboard.foci[index]=input.value.trim();save();}));
  host.querySelectorAll('[data-operational-focus-remove-id]').forEach(button=>button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const id=button.dataset.operationalFocusRemoveId,index=state.operationalDashboard.fociIds.indexOf(id);if(index<0)return;state.operationalDashboard.foci.splice(index,1);state.operationalDashboard.fociIds.splice(index,1);save();renderOperationalFoci();}));
 }
+// The overview lists are views. Resolve each click against the live row.
+function showOverviewList(title,list){
+ const dialog=document.createElement('dialog');
+ dialog.className='overview-list-dialog';
+ dialog.setAttribute('aria-label',title);
+ const heading=document.createElement('h3');
+ heading.textContent=title;
+ const close=document.createElement('button');
+ close.type='button';close.setAttribute('aria-label','Закрыть');close.textContent='×';
+ close.onclick=()=>dialog.close();
+ dialog.append(close,heading);
+ for(const row of list.querySelectorAll('.smart-focus-item,.global-goal-row,[data-operational-focus-sort]')){
+  const entry=document.createElement('button');
+  entry.type='button';entry.className='overview-list-entry';
+  const field=row.querySelector('textarea');
+  entry.textContent=field?.value||row.querySelector('.smart-focus-title,.overview-week-title')?.textContent;
+  entry.onclick=()=>{dialog.close();if(field)editCurrentTask(field);else openFocusActionDialog(row.dataset.taskRef||row.dataset.globalGoal)};
+  dialog.append(entry);
+ }
+ if(!dialog.querySelector('.overview-list-entry'))dialog.append('Список пока пуст');
+ showOverviewDialog(dialog);
+}
+function showOverviewDialog(dialog){
+ document.body.append(dialog);
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+ dialog.showModal();
+}
+function editCurrentTask(field){
+ const dialog=document.createElement('dialog');
+ dialog.className='overview-list-dialog';
+ dialog.setAttribute('aria-label','Текущая задача');
+ dialog.innerHTML='<form><button type="button" aria-label="Закрыть">×</button><h3>Текущая задача</h3><textarea rows="4" maxlength="160" required aria-label="Текст задачи"></textarea><button type="submit" class="btn">Сохранить</button></form>';
+ const input=dialog.querySelector('textarea');input.value=field.value;
+ dialog.querySelector('button').onclick=()=>dialog.close();
+ dialog.querySelector('form').onsubmit=e=>{
+  e.preventDefault();
+  const index=state.operationalDashboard.fociIds.indexOf(field.dataset.operationalFocusId);
+  if(index<0||!input.value.trim())return;
+  const previous=state.operationalDashboard.foci[index];
+  state.operationalDashboard.foci[index]=input.value.trim();
+  if(!save()){state.operationalDashboard.foci[index]=previous;return}
+  dialog.close();renderOperationalFoci();
+ };
+ showOverviewDialog(dialog);input.focus();
+}
+for(const [id,list] of [['operationalFocusTitle','focusDayTaskList'],['currentTasksTitle','operationalFociList'],['overviewWeekTitle','overviewWeekList']]){
+ const title=document.getElementById(id);
+ if(!title)continue;
+ const button=document.createElement('button');
+ button.type='button';button.className='overview-list-title';button.textContent=title.textContent;
+ button.onclick=()=>showOverviewList(button.textContent,document.getElementById(list));
+ title.replaceChildren(button);
+}
+document.getElementById('operationalFociList')?.addEventListener('click',e=>{
+ if(e.target.closest('button'))return;
+ const field=e.target.closest('[data-operational-focus-sort]')?.querySelector('textarea');
+ if(field)editCurrentTask(field);
+});
 function focusActionStore(row){
  if(!row)return null;
  if(row.source==='project'){row.project.nextStepActions=Array.isArray(row.project.nextStepActions)?row.project.nextStepActions:[];return row.project.nextStepActions}
@@ -1561,7 +1619,7 @@ function renderSmartFocus(){
   return '<article class="smart-focus-item row-item'+urgentClass+pinClass+(archived?' smart-focus-completed':'')+'" data-task-ref="'+ref+'"><input type="checkbox" data-smart-done-ref="'+ref+'" '+(archived?'checked':'')+' aria-label="'+(archived?'Вернуть задачу в активные':'Отметить выполненной')+'"><button type="button" class="smart-focus-pin'+(row.pinned?' is-pinned':'')+'" data-smart-pin-ref="'+ref+'" aria-label="'+(row.pinned?'Снять приоритет':'Отметить приоритетной')+'" aria-pressed="'+(row.pinned?'true':'false')+'" title="'+(row.pinned?'Приоритетная задача':'Отметить приоритетной')+'"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5 14.6 8.8 20.5 9.7 16.25 13.85 17.25 19.7 12 16.9 6.75 19.7 7.75 13.85 3.5 9.7 9.4 8.8 12 3.5Z"/></svg></button><div class="smart-focus-task-copy"><button type="button" class="smart-focus-title" data-smart-details-ref="'+ref+'" aria-expanded="false" aria-controls="smartFocusDetail-'+token+'">'+esc(row.title)+'</button><div class="smart-focus-detail" id="smartFocusDetail-'+token+'" hidden><p>'+details.map(value=>esc(value)).join('<br>')+'</p><small>'+esc(due+' · '+priority)+'</small><section class="smart-focus-detail-section"><b>Связанные события</b><div class="smart-focus-related-events">'+eventMarkup+'</div></section><section class="smart-focus-detail-section"><b>Шаги по реализации</b><div class="smart-focus-implementation-list">'+(stepsMarkup||'<p class="smart-focus-empty-note">Добавь первый шаг, чтобы разбить задачу на действия.</p>')+'</div><form class="smart-focus-step-form" data-smart-step-form-ref="'+ref+'"><input type="text" data-smart-step-input placeholder="Добавить шаг…" aria-label="Добавить шаг по реализации"><button type="submit">＋</button></form></section></div></div></article>';
  };
  let taskOpenTimer=null;
- const queueTaskOpen=(ref,clickCount=1)=>{if(taskOpenTimer)clearTimeout(taskOpenTimer);if(clickCount>1){taskOpenTimer=null;return}taskOpenTimer=setTimeout(()=>{taskOpenTimer=null;openFocusActionDialog(ref)},260)};
+ const queueTaskOpen=(ref,clickCount=1)=>{if(taskOpenTimer)clearTimeout(taskOpenTimer);if(clickCount>1){taskOpenTimer=null;return}taskOpenTimer=setTimeout(()=>{taskOpenTimer=null;document.getElementById('focusDayAllTasksDialog')?.close();openFocusActionDialog(ref)},260)};
  const moveTaskBetweenLists=(ref,toFocus)=>{
   state.operationalDashboard ||= {};
   const manual=state.operationalDashboard.manualFocusRefs=Array.isArray(state.operationalDashboard.manualFocusRefs)?state.operationalDashboard.manualFocusRefs:[];
@@ -1642,7 +1700,7 @@ function renderSmartFocus(){
   target.querySelectorAll('[data-smart-open-event]').forEach(button=>button.addEventListener('click',()=>{
    const index=Number(button.dataset.smartOpenEvent);if(Number.isInteger(index)&&state.events?.[index])openEventDetail(index);
   }));
-  initLifeDragSort(target,'.smart-focus-item:not(.smart-focus-completed)',row=>row.dataset.taskRef,order=>{state.operationalDashboard ||= {};state.operationalDashboard.focusOrder=order;save();renderSmartFocus()});
+  if(isFocusDay)initLifeDragSort(target,'.smart-focus-item:not(.smart-focus-completed)',row=>row.dataset.taskRef,order=>{state.operationalDashboard ||= {};state.operationalDashboard.focusOrder=order;save();renderSmartFocus()});
  };
  if(!window.__taskQuadrantContextBound){
   window.__taskQuadrantContextBound=true;
@@ -1736,7 +1794,7 @@ function renderSmartFocus(){
   let activeDragRef='';
   let activeDragSource='';
   document.addEventListener('dragstart',event=>{
-   const handle=event.target.closest?.('[data-task-drag-handle]');
+   const handle=event.target.closest?.('.smart-focus-item');
    const row=handle?.closest('.smart-focus-item[data-task-ref]');
    if(!row)return;
    activeDragRef=row.dataset.taskRef;
@@ -1785,6 +1843,7 @@ function renderSmartFocus(){
    activeDragRef='';activeDragSource='';
   });
  }
+ renderWeekAgenda();renderLifeNavigator();
  const caption=document.getElementById('smartFocusCaption');
  if(caption)caption.textContent=visible.length?'Нажми на задачу — подробности. '+visible.length+' задач':'Нет задач в фокусе';
 }
@@ -1912,6 +1971,8 @@ function lifeNavCreate(form){
 }
 function bindLifeNavigator(){
  document.addEventListener('click',e=>{
+  const taskText=e.target.closest('#dashboardPriorityQuadrants .life-nav-task label span');
+  if(taskText){e.preventDefault();openFocusActionDialog(taskText.closest('[data-task-ref]').dataset.taskRef);return}
   const q=e.target.closest('[data-nav-quadrant]');
   if(q&&q.closest('.task-hub-priority-matrix')){
    lifeNavQuadrant=q.dataset.navQuadrant;renderLifeNavigator();return;
@@ -1924,7 +1985,7 @@ function bindLifeNavigator(){
   const question=e.target.closest('[data-nav-question]');
   if(question&&question.closest('#lifeNavigator')){lifeNavQuestion=lifeNavQuestion===+question.dataset.navQuestion?-1:+question.dataset.navQuestion;renderLifeNavigator();return}
   const open=e.target.closest('[data-nav-open-task]');
-  if(open&&(open.closest('#lifeNavigator')||open.closest('.dashboard-priority-quadrants')||open.closest('.task-hub-priority-matrix')))openTaskByRef(open.dataset.navOpenTask);
+  if(open&&(open.closest('#lifeNavigator')||open.closest('.dashboard-priority-quadrants')||open.closest('.task-hub-priority-matrix')))openFocusActionDialog(open.dataset.navOpenTask);
  });
  document.addEventListener('change',e=>{
   const done=e.target.closest('[data-nav-done]');
@@ -1954,10 +2015,19 @@ function renderLifeNavigatorSummary(){
 function renderWeekAgenda(){
  const host=document.getElementById('overviewWeekList');if(!host)return;
  const rows=collectTaskHubItems({includeArchived:true}).filter(row=>!row.task?.done&&lifeNavQuadrantForRow(row)==='important-not-urgent');
+ const order=state.operationalDashboard?.quadrantOrder?.['important-not-urgent']||[];
+ const rank=r=>{const i=order.indexOf(r.taskRef);return i<0?Infinity:i};
+ rows.sort((a,b)=>rank(a)-rank(b));
  if(!rows.length){host.innerHTML='<div class="overview-week-empty">Глобальные цели пока не добавлены.<br><small>Добавляй сюда задачи, которые важны для долгосрочного развития и не требуют срочного выполнения.</small></div>';return}
  host.innerHTML=rows.map(row=>'<article class="overview-week-item global-goal-row row-item" data-global-goal="'+esc(row.taskRef)+'" role="button" tabindex="0" aria-label="Открыть глобальную цель: '+esc(row.title)+'"><span class="global-goal-dot" aria-hidden="true">◇</span><span class="overview-week-title">'+esc(row.title)+'</span><span class="global-goal-open" aria-hidden="true">↗</span></article>').join('');
+ initLifeDragSort(host,'.global-goal-row',el=>el.dataset.globalGoal,refs=>{
+  state.operationalDashboard ||= {};
+  state.operationalDashboard.quadrantOrder ||= {};
+  state.operationalDashboard.quadrantOrder['important-not-urgent']=refs;
+  save();renderSmartFocus();
+ });
  host.querySelectorAll('.global-goal-row').forEach(row=>{
-  const open=()=>openTaskByRef(row.dataset.globalGoal);
+  const open=()=>openFocusActionDialog(row.dataset.globalGoal);
   row.addEventListener('click',open);
   row.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open()}});
  });
@@ -2132,10 +2202,8 @@ function renderOverview(){
  renderOperationalFoci();
  renderShoppingList();
  renderDashboardSummary();
- renderWeekAgenda();
  renderTodayEvents();
  renderLifeNavigatorSummary();
- renderLifeNavigator();
  renderOnboardingStart();
  renderLifeOverviewDashboard();
  renderGoalsPreviewEarly();
@@ -2535,7 +2603,7 @@ function renderLifeMapWheel(selected,targetId='lifeMapWheel'){
   h+=`<polygon class="overview-wheel-score-shape" points="${scorePoints.map(p=>p.join(',')).join(' ')}" fill="#c58e8c" fill-opacity=".36" stroke="#ae7778" stroke-width="3" stroke-linejoin="round" pointer-events="none"/>`;
   scorePoints.forEach((p,i)=>h+=`<circle cx="${p[0]}" cy="${p[1]}" r="5.5" fill="${areas[i].color}" stroke="#fffaf6" stroke-width="2" pointer-events="none"/>`);
   h+=`<circle cx="${cx}" cy="${cy}" r="${inner-2}" fill="#fffaf6" stroke="#d9bdb5" stroke-width="1.5" data-life-wheel-center role="button" tabindex="0" aria-label="Открыть все сферы жизни" style="cursor:pointer"/><text x="${cx}" y="${cy+5}" text-anchor="middle" class="wheel-center" data-life-wheel-center role="button" tabindex="0" aria-label="Открыть все сферы жизни" pointer-events="all" style="cursor:pointer">Я</text>`;
-  svg.setAttribute('viewBox','0 0 560 560');svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.setAttribute('aria-label','Колесо жизненного баланса. Нажми на сектор, чтобы открыть соответствующую сферу.');
+  svg.setAttribute('viewBox','8 40 544 480');svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.setAttribute('aria-label','Колесо жизненного баланса. Нажми на сектор, чтобы открыть соответствующую сферу.');
  }else if(targetId==='dashboardLifeWheel'||targetId==='lifeNavigatorScoreChartSvg'){
   const left=42,top=18,bottom=208,plotH=bottom-top,slot=62.5,barW=34;
   const labels=areas.map(area=>area.short.split(' '));
