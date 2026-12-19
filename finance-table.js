@@ -47,7 +47,7 @@
                 !r.cells || typeof r.cells !== 'object' || Array.isArray(r.cells)) return false;
             return Object.keys(r.cells).every(function(year) {
               var cell = r.cells[year];
-              return /^\\d{4}$/.test(year) && cell && typeof cell === 'object' && !Array.isArray(cell) &&
+              return /^\d{4}$/.test(year) && cell && typeof cell === 'object' && !Array.isArray(cell) &&
                 Array.isArray(cell.m) && cell.m.length === 12 &&
                 cell.m.every(function(value){return Number.isFinite(Number(value));}) &&
                 Number.isFinite(Number(cell.a));

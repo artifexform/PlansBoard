@@ -1,22 +1,22 @@
-const CACHE_NAME = 'life-os-v1287';
+const CACHE_NAME = 'life-os-v1288';
 
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icons/life-space.svg',
-  './style.css?v=visual-polish-v25-20261216',
+  './style.css?v=overview-finance-fix-20261220',
   './app.js?v=matrix-fix-v26-20261216',
   './cloud-sync.js?v=pb-v19-compact-4x2-wheel-20261210',
   './finance-data.js?v=pb-v19-compact-4x2-wheel-20261210',
-  './finance-table.js?v=finance-model-preserved-20261214',
+  './finance-table.js?v=overview-finance-fix-20261220',
   './pb-addons.css?v=finance-model-preserved-20261214',
   './data-protection.js?v=backup-v2-20261214'
 ];
 
 const OPTIONAL_ASSETS = [
   './weather-week.js?v=pb-v19-compact-4x2-wheel-20261210',
-  './overview-layout-fix.js?v=visual-polish-v25-20261216'
+  './overview-layout-fix.js?v=overview-finance-fix-20261220'
 ];
 
 self.addEventListener('install', event => {

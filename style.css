@@ -8113,16 +8113,26 @@ html body #page-overview.page.active.page.active.page.active .dashboard-priority
 }
 
 /* FINAL USER VISUAL FIX: translucent rounded cards and circular corner actions. */
-html body #page-overview.page.active.page.active.page.active>.card,
-html body #page-overview.page.active.page.active.page.active>.dashboard-summary-grid>.card,
-html body #page-overview.page.active.page.active.page.active .overview-wheel-card,
-html body #page-overview.page.active.page.active.page.active .global-goals-card{
+html body .content #page-overview.page.active.page.active.page.active>.card,
+html body .content #page-overview.page.active.page.active.page.active>.dashboard-summary-grid>.card,
+html body .content #page-overview.page.active.page.active.page.active .overview-wheel-card,
+html body .content #page-overview.page.active.page.active.page.active .global-goals-card{
  background:rgba(255,255,255,.20)!important;
  background-image:none!important;
  border-radius:22px!important;
  -webkit-backdrop-filter:blur(14px)!important;
  backdrop-filter:blur(14px)!important;
  box-shadow:0 3px 16px rgba(104,75,66,.04)!important;
+}
+
+/* The layout grids are not cards; an opaque wrapper hides the background behind them. */
+html body .content #page-overview.page.active > .dashboard-summary-grid,
+html body .content #page-overview.page.active > .overview-goals-wheel-grid{
+ background:transparent!important;
+ border:0!important;
+ box-shadow:none!important;
+ -webkit-backdrop-filter:none!important;
+ backdrop-filter:none!important;
 }
 html body #page-overview.page.active.page.active.page.active .smart-focus-item,
 html body #page-overview.page.active.page.active.page.active .operational-focus-row,

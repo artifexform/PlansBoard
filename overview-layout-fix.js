@@ -29,7 +29,7 @@
   });
   var w=window.innerWidth||document.documentElement.clientWidth||1200;
   imp(page,{'display':'grid','grid-auto-flow':'row','align-items':'stretch','grid-template-rows':'auto auto auto','width':'100%','min-width':'0','gap':w<=620?'10px':'14px'});
-  var common={'width':'100%','min-width':'0','height':'auto','min-height':'0','max-height':'none','margin':'0','position':'relative','visibility':'visible','opacity':'1','background':'rgba(255,255,255,.84)','background-image':'none','border':'1px solid rgba(226,211,202,.82)','box-shadow':'0 5px 18px rgba(104,75,66,.045)','backdrop-filter':'none','-webkit-backdrop-filter':'none'};
+  var common={'width':'100%','min-width':'0','height':'auto','min-height':'0','max-height':'none','margin':'0','position':'relative','visibility':'visible','opacity':'1'};
   if(w>1180){
    imp(page,{'grid-template-columns':'repeat(4,minmax(0,1fr))'});
    [[focus,'1','1/2'],[shopping,'1','2/3'],[tasks,'1','3/4'],[goals,'1','4/5'],[summary,'2','1/-1'],[pair,'3','1/-1']].forEach(function(x){imp(x[0],Object.assign({},common,{'grid-row':x[1],'grid-column':x[2]}));});
