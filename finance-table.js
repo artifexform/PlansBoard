@@ -32,7 +32,7 @@
   /* ---------- данные ---------- */
   function fromSeed() {
     var s = window.PB_FINANCE_SEED || { years: [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026], expense: [], income: [], notes: [] };
-    var cp = function (rows) { return rows.map(function (r) { return { id: uid(), cat: r.cat, src: (r.src || []).slice(), cells: JSON.parse(JSON.stringify(r.cells || {})) }; }); };
+    var cp = function (rows) { return rows.map(function (r) { return { id: uid(), cat: r.cat, src: (r.src || []).slice(), cells: JSON.parse(JSON.stringify(r.cells || {})), note: typeof r.note === 'string' ? r.note : '', hidden: !!r.hidden }; }); };
     return { version: 1, seedVersion: s.version || 1, years: s.years.slice(), expense: cp(s.expense), income: cp(s.income), balance2026: s.balance2026 || null, notes: (s.notes || []).slice(), savings: [], updated: Date.now() };
   }
   function load() {
@@ -77,7 +77,9 @@
     data.updated = Date.now();
     try { localStorage.setItem(LS, JSON.stringify(data)); return true; } catch (e) { toast('Не удалось сохранить таблицу'); return false; }
   }
-  function ensureData() { if (!data) { data = load(); if (!corruptStorageDetected && localStorage.getItem(LS) === null) save(); } if (!Array.isArray(data.savings)) data.savings = []; ['income','expense'].forEach(function(k){data[k].forEach(function(r){if(typeof r.note!=='string')r.note='';});}); }
+  function ensureData() { if (!data) { data = load(); if (!corruptStorageDetected && localStorage.getItem(LS) === null) save(); } if (!Array.isArray(data.savings)) data.savings = []; ['income','expense'].forEach(function(k){data[k].forEach(function(r){if(typeof r.note!=='string')r.note='';if(typeof r.hidden!=='boolean')r.hidden=false;});}); }
+  function visibleRows(type) { return data[type].filter(function (r) { return !r.hidden; }); }
+  function hiddenCount() { return data.income.filter(function (r) { return r.hidden; }).length + data.expense.filter(function (r) { return r.hidden; }).length; }
   function cellOf(row, y, create) {
     var c = row.cells[y];
     if (!c && create) c = row.cells[y] = { m: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], a: 0 };
@@ -119,6 +121,7 @@
       '<button type="button" class="pb-btn" data-fin="csv">Экспорт CSV</button>' +
       '<button type="button" class="pb-sq pb-add-operation" data-fin="new-operation" title="Добавить операцию" aria-label="Добавить операцию">＋</button></div></div>' +
       '<div class="pb-fin-controls"><label class="pb-sel" data-year-wrap>Год <select data-fin="year"></select></label><div class="pb-fin-currency-slot"></div></div>' +
+      '<div class="pb-fin-create-row"><button type="button" class="pb-btn pb-add-income" data-fin="new-income">＋ Доход</button><button type="button" class="pb-btn pb-add-expense" data-fin="new-expense">＋ Расход</button></div>' +
       '<div class="pb-fin-kpi" id="pbFinKpi"></div>' +
       '<div class="pb-fin-wrap" id="pbFinTable"></div>' +
       '<div id="pbFinSavings"></div>' +
@@ -130,8 +133,9 @@
       '' +
       '<form class="pb-fin-add" data-fin="addcat" hidden><select name="type" data-fin="newtype" aria-label="Тип категории"><option value="expense">Расход</option><option value="income">Доход</option></select><input type="text" name="cat" maxlength="80" placeholder="Название новой категории" aria-label="Название новой категории" autocomplete="off"><button class="pb-btn primary" type="submit">Добавить категорию</button></form>' +
       '<form class="pb-savings-form" data-fin="addjar" hidden><input name="jar" maxlength="60" placeholder="Название копилки" required><input name="target" inputmode="decimal" placeholder="Цель, ₽"><input name="saved" inputmode="decimal" placeholder="Уже накоплено, ₽"><button class="pb-btn primary" type="submit">Создать копилку</button><button type="button" class="pb-btn" data-fin="cancel-jar">Отмена</button></form>' +
-      '<div class="pb-fin-foot"><span id="pbFinNote"></span><button type="button" class="pb-btn ghost" data-fin="reset">Вернуть данные из Excel</button></div>' +
-      '<dialog class="pb-note-dialog" id="pbFinNoteDialog"><form method="dialog" class="pb-note-panel"><div class="pb-note-head"><b id="pbFinNoteTitle">Заметка</b><button type="button" class="pb-sq" data-fin="close-note">×</button></div><label>Пояснение или причина покупки</label><textarea class="pb-note-text" rows="5" maxlength="3000" placeholder="Почему эта трата была нужна? Что важно помнить?"></textarea><div class="pb-note-actions"><button type="button" class="pb-btn" data-fin="close-note">Отмена</button><button type="button" class="pb-btn primary" data-fin="save-note">Сохранить заметку</button></div></form></dialog>' +
+      '<div class="pb-fin-foot"><span id="pbFinNote"></span><span class="pb-fin-foot-actions"><button type="button" class="pb-btn ghost" data-fin="show-hidden" hidden>Показать скрытое</button><button type="button" class="pb-btn ghost" data-fin="reset">Вернуть данные из Excel</button></span></div>' +
+      '<dialog class="pb-note-dialog" id="pbFinNoteDialog"><form method="dialog" class="pb-note-panel"><div class="pb-note-head"><b id="pbFinNoteTitle">Заметка</b><span class="pb-note-head-actions"><button type="button" class="pb-note-mic" data-fin="note-voice" aria-label="Голосовой ввод" title="Голосовой ввод"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M12 2.75a3.25 3.25 0 0 0-3.25 3.25v5a3.25 3.25 0 0 0 6.5 0V6A3.25 3.25 0 0 0 12 2.75Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10.5v.5a6.5 6.5 0 0 0 13 0v-.5M12 17.5v3.75m-3 0h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="pb-sq" data-fin="close-note">×</button></span></div><label>Пояснение, цена или причина покупки</label><textarea class="pb-note-text" data-voice-native rows="5" maxlength="3000" placeholder="Например: 12 500 ₽ — ремонт; важно помнить срок или причину."></textarea><div class="pb-note-actions"><button type="button" class="pb-btn" data-fin="close-note">Отмена</button><button type="button" class="pb-btn primary" data-fin="save-note">Сохранить заметку</button></div></form></dialog>' +
+      '<div class="pb-fin-context" hidden role="menu"><button type="button" data-fin="context-hide" role="menuitem">Скрыть категорию</button><button type="button" data-fin="context-delete" role="menuitem" class="danger">Удалить категорию</button><button type="button" data-fin="context-cancel" role="menuitem">Отмена</button></div>' +
       '<div class="pb-toast" role="status"></div></div>';
     document.body.appendChild(dlg);
     if (corruptStorageDetected) { var warning = document.createElement('div'); warning.className = 'pb-fin-corruption-warning'; warning.setAttribute('role','alert'); warning.textContent = 'Обнаружена повреждённая версия финансовой таблицы. Исходная запись не перезаписана. Редактирование и сохранение заблокированы до восстановления данных.'; dlg.querySelector('.pb-fin-in').insertBefore(warning, dlg.querySelector('.pb-dlg-top')); }
@@ -142,6 +146,7 @@
     dlg.addEventListener('change', onChange);
     dlg.addEventListener('submit', onSubmit);
     dlg.addEventListener('keydown', onKey);
+    dlg.addEventListener('contextmenu', onContextMenu);
     dlg.addEventListener('focusin', function (e) { if (e.target.matches && e.target.matches('input.pb-cell')) e.target.select(); });
   }
   function seg(host, items, current) {
@@ -196,9 +201,9 @@
   function rowHead(type, row) {
     var tip = (row.src && row.src.length) ? 'Из Excel: ' + row.src.join('; ') : 'Категория добавлена вручную';
     var noteColor = row.note ? 'has-note' : '';
-    return '<th scope="row" class="pb-cat" title="' + esc(tip) + '"><button type="button" class="pb-cat-note" data-fin="note" data-t="' + type + '" data-r="' + row.id + '" aria-label="Заметка: ' + esc(row.cat) + '" title="Открыть пояснение">' + categoryIcon(row.cat) + '</button><input class="pb-cat-edit" data-voice-native aria-label="Название категории" value="' + esc(row.cat) + '" data-t="' + type + '" data-r="' + row.id + '" maxlength="80"><button type="button" class="pb-x" data-fin="delcat" data-t="' + type + '" data-r="' + row.id + '" aria-label="Удалить категорию ' + esc(row.cat) + '" title="Удалить категорию">×</button></th>';
+    return '<th scope="row" class="pb-cat" title="' + esc(tip) + '" data-t="' + type + '" data-r="' + row.id + '"><button type="button" class="pb-note-arrow ' + type + ' ' + noteColor + '" data-fin="note" data-t="' + type + '" data-r="' + row.id + '" aria-label="Открыть заметку: ' + esc(row.cat) + '" title="Открыть пояснение">↗</button><input class="pb-cat-edit" data-voice-native aria-label="Название категории" value="' + esc(row.cat) + '" data-t="' + type + '" data-r="' + row.id + '" maxlength="80"></th>';
   }
-  function groupHead(kind, colspan) { var closed=!!ui.collapsed[kind]; return '<tr class="pb-group-row"><th colspan="' + colspan + '"><div class="pb-group-head"><button type="button" data-fin="toggle-group" data-group="' + kind + '" aria-expanded="' + (!closed) + '"><span class="pb-group-chevron">' + (closed?'›':'⌄') + '</span>' + TYPES[kind] + '<small>' + data[kind].length + ' категорий</small></button><button type="button" class="pb-group-add" data-fin="add-group-category" data-group="' + kind + '" title="Добавить категорию в раздел ' + TYPES[kind] + '" aria-label="Добавить категорию в раздел ' + TYPES[kind] + '">＋</button></div></th></tr>'; }
+  function groupHead(kind, colspan) { var closed=!!ui.collapsed[kind], visible=visibleRows(kind).length, hidden=data[kind].length-visible, count=visible+' категори'+(visible===1?'я':visible>=2&&visible<=4?'и':'й')+(hidden?' · '+hidden+' скрыто':''); return '<tr class="pb-group-row"><th colspan="' + colspan + '"><div class="pb-group-head"><button type="button" data-fin="toggle-group" data-group="' + kind + '" aria-expanded="' + (!closed) + '"><span class="pb-group-chevron">' + (closed?'›':'⌄') + '</span>' + TYPES[kind] + '<small>' + count + '</small></button><button type="button" class="pb-group-add" data-fin="add-group-category" data-group="' + kind + '" title="Добавить категорию в раздел ' + TYPES[kind] + '" aria-label="Добавить категорию в раздел ' + TYPES[kind] + '">＋</button></div></th></tr>'; }
   function renderSavings(){var host=dlg.querySelector('#pbFinSavings');if(!data.savings.length){host.innerHTML='';return;}host.innerHTML='<div class="pb-savings-title">Копилки</div><div class="pb-savings-list">'+data.savings.map(function(j){var p=j.target>0?Math.min(100,Math.max(0,j.saved/j.target*100)):0;return '<article class="pb-saving"><div><b>'+esc(j.name)+'</b><button type="button" data-fin="delete-jar" data-id="'+j.id+'" title="Удалить копилку">×</button></div><div class="pb-saving-numbers"><span>'+money(j.saved)+'</span><small>'+(j.target>0?'из '+money(j.target):'без цели')+'</small></div><div class="pb-saving-track"><i style="width:'+p+'%"></i></div><div class="pb-saving-edit"><input inputmode="decimal" aria-label="Накоплено в '+esc(j.name)+'" value="'+esc(String(j.saved))+'" data-fin="jar-saved" data-id="'+j.id+'"><input inputmode="decimal" aria-label="Цель копилки '+esc(j.name)+'" value="'+esc(String(j.target||''))+'" placeholder="Цель" data-fin="jar-target" data-id="'+j.id+'"></div></article>';}).join('')+'</div>';}
   function tableYears() {
     var type = ui.type, avg = ui.unit === 'month', div = avg ? 12 : 1;
@@ -206,7 +211,7 @@
     var types = type === 'all' ? ['income','expense'] : [type];
     types.forEach(function(kind){
       if(type==='all') h += groupHead(kind,data.years.length+2);
-      if(type!=='all'||!ui.collapsed[kind]) data[kind].forEach(function(row){
+      if(type!=='all'||!ui.collapsed[kind]) visibleRows(kind).forEach(function(row){
         h += '<tr>' + rowHead(kind,row);
         data.years.forEach(function(y){
           var c=cellOf(row,y),hasM=c&&monthSum(c)!==0;
@@ -215,7 +220,7 @@
         h += '<td class="pb-tot" data-calc="rt|' + kind + '|' + row.id + '">' + fmt(rowAll(row)/div) + '</td></tr>';
       });
     });
-    if(!types.some(function(kind){return data[kind].length;})) h += '<tr><td colspan="' + (data.years.length+2) + '" class="pb-empty">Категорий пока нет — добавьте первую ниже.</td></tr>';
+    if(!types.some(function(kind){return visibleRows(kind).length;})) h += '<tr><td colspan="' + (data.years.length+2) + '" class="pb-empty">Все категории скрыты — воспользуйтесь кнопкой «Показать скрытое».</td></tr>';
     h += '</tbody><tfoot>' + types.map(function(kind){
       return '<tr><th class="pb-cat">Итого · ' + TYPES[kind] + '</th>' + data.years.map(function(y){
         return '<td data-calc="ct|' + kind + '|' + y + '">' + fmt(colTotal(kind,y)/div) + '</td>';
@@ -229,14 +234,14 @@
     var types=type==='all'?['income','expense']:[type];
     types.forEach(function(kind){
       if(type==='all') h += groupHead(kind,15);
-      if(type!=='all'||!ui.collapsed[kind]) data[kind].forEach(function(row){
+      if(type!=='all'||!ui.collapsed[kind]) visibleRows(kind).forEach(function(row){
         var c=cellOf(row,y);
         h += '<tr>' + rowHead(kind,row);
         for(var m=0;m<12;m++) h += '<td>' + input(kind,row,y,m,c?c.m[m]:0) + '</td>';
         h += '<td>' + input(kind,row,y,'a',c?c.a:0) + '</td><td class="pb-tot" data-calc="rt|' + kind + '|' + row.id + '">' + fmt(total(row,y)) + '</td></tr>';
       });
     });
-    if(!types.some(function(kind){return data[kind].length;})) h += '<tr><td colspan="15" class="pb-empty">Категорий пока нет — добавьте первую ниже.</td></tr>';
+    if(!types.some(function(kind){return visibleRows(kind).length;})) h += '<tr><td colspan="15" class="pb-empty">Все категории скрыты — воспользуйтесь кнопкой «Показать скрытое».</td></tr>';
     h += '</tbody><tfoot>' + types.map(function(kind){
       return '<tr><th class="pb-cat">Итого · '+TYPES[kind]+'</th>' + MONTHS.map(function(_,m){
         return '<td data-calc="mt|' + kind + '|' + m + '">'+fmt(monthTotal(kind,y,m))+'</td>';
@@ -270,10 +275,12 @@
   }
   function render() {
     ensureData(); renderBar(); renderKpi();
+    dlg.dataset.view = ui.view;
     var host = dlg.querySelector('#pbFinTable');
     host.innerHTML = ui.view === 'years' ? tableYears() : ui.view === 'months' ? tableMonths() : tableSummary();
     dlg.querySelector('.pb-fin-add').hidden = ui.view === 'summary';
     renderSavings();
+    dlg.querySelector('[data-fin=show-hidden]').hidden = hiddenCount() === 0;
     dlg.querySelector('#pbFinNote').textContent = ui.view === 'summary' ? 'Баланс = доходы − расходы за год.' : (ui.view === 'months' ? 'Изменения сохраняются сразу. Tab — к следующей ячейке.' : 'Клик по ячейке — редактирование. Итоги пересчитываются сразу.');
   }
   /* пересчёт без перерисовки (чтобы не терять фокус при переходе по Tab) */
@@ -292,6 +299,30 @@
     if (ui.view === 'years') dlg.querySelectorAll('input.pb-cell[data-m=y]').forEach(function (inp) { if (inp !== document.activeElement && !avg) { var row = find(inp.dataset.t, inp.dataset.r); if (row) inp.value = total(row, Number(inp.dataset.y)) ? fmt(total(row, Number(inp.dataset.y))) : ''; } });
   }
   function find(type, id) { return data[type].filter(function (r) { return r.id === id; })[0] || null; }
+  var noteRecognition = null;
+  function noteVoice() {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition, field = dlg.querySelector('.pb-note-text'), button = dlg.querySelector('[data-fin=note-voice]');
+    if (!SR) { toast('Голосовой ввод недоступен в этом браузере. Попробуйте Chrome.'); return; }
+    if (noteRecognition) { noteRecognition.stop(); return; }
+    var recognition = new SR(); noteRecognition = recognition;
+    recognition.lang = 'ru-RU'; recognition.continuous = false; recognition.interimResults = false;
+    button.classList.add('is-listening'); button.setAttribute('aria-pressed', 'true');
+    recognition.onresult = function (e) { var text = e.results[0][0].transcript.trim(); if (text) field.value = (field.value.trim() ? field.value.trim() + ' ' : '') + text; };
+    recognition.onerror = function (e) { toast(e.error === 'not-allowed' ? 'Разрешите доступ к микрофону в браузере' : 'Не удалось распознать речь'); };
+    recognition.onend = function () { button.classList.remove('is-listening'); button.setAttribute('aria-pressed', 'false'); if (noteRecognition === recognition) noteRecognition = null; };
+    try { recognition.start(); } catch (e) { noteRecognition = null; button.classList.remove('is-listening'); button.setAttribute('aria-pressed', 'false'); toast('Не удалось запустить микрофон'); }
+  }
+  function hideContextMenu() { var menu = dlg && dlg.querySelector('.pb-fin-context'); if (menu) menu.hidden = true; }
+  function onContextMenu(e) {
+    var cell = e.target.closest && e.target.closest('th.pb-cat[data-t][data-r]');
+    if (!cell || !dlg.contains(cell)) return;
+    e.preventDefault();
+    var menu = dlg.querySelector('.pb-fin-context');
+    dlg.dataset.contextType = cell.dataset.t; dlg.dataset.contextId = cell.dataset.r;
+    menu.hidden = false;
+    menu.style.left = Math.max(8, Math.min(e.clientX, window.innerWidth - 210)) + 'px';
+    menu.style.top = Math.max(8, Math.min(e.clientY, window.innerHeight - 150)) + 'px';
+  }
 
   /* ---------- события ---------- */
   function onChange(e) {
@@ -336,12 +367,14 @@
     var seg = b.closest('[data-seg]');
     if (seg && b.dataset.v) { ui[seg.dataset.seg] = b.dataset.v; if (seg.dataset.seg === 'view' && b.dataset.v === 'months' && data.years.indexOf(ui.year) < 0) ui.year = data.years[data.years.length - 1]; saveUi(); render(); return; }
     var act = b.dataset.fin;
+    if (act !== 'context-hide' && act !== 'context-delete' && act !== 'context-cancel') hideContextMenu();
     if (corruptStorageDetected && act !== 'close' && act !== 'csv' && act !== 'close-note') { toast('Редактирование заблокировано: восстановите финансовую таблицу из копии'); return; }
     if(act==='new-operation'){dlg.close();var addButton=document.getElementById('addTransaction');if(addButton)addButton.click();return;}
     if(act==='hide-sums'){dlg.classList.toggle('pb-fin-hide-sums');b.setAttribute('aria-pressed',dlg.classList.contains('pb-fin-hide-sums')?'true':'false');b.textContent=dlg.classList.contains('pb-fin-hide-sums')?'◉ Показать суммы':'◉ Скрыть суммы';return;}
     if(act==='add-group-category'){var addForm=dlg.querySelector('.pb-fin-add');addForm.hidden=false;addForm.querySelector('[data-fin=newtype]').value=b.dataset.group;addForm.querySelector('[name=cat]').placeholder=b.dataset.group==='income'?'Название новой категории дохода':'Название новой категории расхода';addForm.querySelector('[name=cat]').focus();return;}
     if(act==='toggle-group'){var group=b.dataset.group;ui.collapsed[group]=!ui.collapsed[group];saveUi();render();return;}
     if(act==='note'){var nr=find(b.dataset.t,b.dataset.r);if(!nr)return;dlg.dataset.noteType=b.dataset.t;dlg.dataset.noteId=b.dataset.r;dlg.querySelector('#pbFinNoteTitle').textContent=nr.cat;dlg.querySelector('.pb-note-text').value=nr.note||'';dlg.querySelector('#pbFinNoteDialog').showModal();return;}
+    if(act==='note-voice'){noteVoice();return;}
     if(act==='close-note'){dlg.querySelector('#pbFinNoteDialog').close();return;}
     if(act==='save-note'){var nt=find(dlg.dataset.noteType,dlg.dataset.noteId);if(nt){remember();nt.note=dlg.querySelector('.pb-note-text').value.trim();save();dlg.querySelector('#pbFinNoteDialog').close();render();toast('Заметка сохранена');}return;}
     if(act==='new-income'||act==='new-expense'){var fadd=dlg.querySelector('.pb-fin-add');fadd.hidden=false;fadd.querySelector('[data-fin=newtype]').value=act==='new-income'?'income':'expense';fadd.cat.placeholder=act==='new-income'?'Название новой категории дохода':'Название новой категории расхода';fadd.cat.focus();return;}
@@ -353,15 +386,15 @@
     else if (act === 'save') { if (save()) toast('Все изменения сохранены'); }
     else if (act === 'undo') undo();
     else if (act === 'redo') redo();
+    else if (act === 'show-hidden') { if (!hiddenCount()) return; remember(); ['income','expense'].forEach(function(kind){data[kind].forEach(function(row){row.hidden=false;});}); save(); render(); toast('Скрытые категории показаны'); }
+    else if (act === 'context-cancel') hideContextMenu();
+    else if (act === 'context-hide') { var hiddenRow=find(dlg.dataset.contextType,dlg.dataset.contextId); if(!hiddenRow)return; remember();hiddenRow.hidden=true;save();hideContextMenu();render();toast('Категория скрыта'); }
+    else if (act === 'context-delete') { var deletedRow=find(dlg.dataset.contextType,dlg.dataset.contextId); if(!deletedRow)return; if(!confirm('Удалить категорию «' + deletedRow.cat + '» со всеми её суммами?'))return; remember();data[dlg.dataset.contextType]=data[dlg.dataset.contextType].filter(function(r){return r.id!==dlg.dataset.contextId;});save();hideContextMenu();render();toast('Категория удалена'); }
     else if (act === 'kpi-income') { ui.view='months';ui.type='income';ui.year=2026;saveUi();render(); }
     else if (act === 'kpi-expense') { ui.view='months';ui.type='expense';ui.year=2026;saveUi();render(); }
     else if (act === 'kpi-balance') { ui.view='summary';saveUi();render(); }
     else if (act === 'kpi-excel') { ui.view='months';ui.type='all';ui.year=2026;saveUi();render();toast('Показана история 2026 года'); }
-    else if (act === 'delcat') {
-      var row = find(b.dataset.t, b.dataset.r); if (!row) return;
-      if (!confirm('Удалить категорию «' + row.cat + '» со всеми её суммами?')) return;
-      remember(); data[b.dataset.t] = data[b.dataset.t].filter(function (r) { return r.id !== row.id; }); save(); render(); toast('Категория удалена');
-    } else if (act === 'reset') {
+    else if (act === 'reset') {
       if (!confirm('Вернуть таблицу к данным из Excel? Ваши правки будут заменены (резервная копия сохранится на этом устройстве).')) return;
       try { localStorage.setItem(BK + Date.now(), JSON.stringify(data)); } catch (er) { }
       data = fromSeed(); save(); render(); toast('Данные из Excel восстановлены');

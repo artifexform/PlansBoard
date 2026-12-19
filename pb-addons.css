@@ -931,3 +931,28 @@ dialog.pb-dlg.pb-fin{background:rgba(255,250,247,.70);backdrop-filter:blur(2px);
   outline:2px solid #b77e83!important;
   outline-offset:3px!important;
 }
+
+/* Finance dialog: annual KPI cards follow the scrollable ledger. */
+.pb-fin-bar{order:1}
+.pb-fin-create-row{order:2}
+.pb-fin-kpi{order:3}
+.pb-fin-wrap{order:4}
+#pbFinSavings{order:5}
+.pb-fin-add{order:6}
+.pb-savings-form{order:7}
+.pb-fin-foot{order:8}
+.pb-fin[data-view="years"] .pb-fin-kpi{order:6}
+.pb-fin[data-view="years"] .pb-fin-add{order:7}
+.pb-fin[data-view="years"] .pb-savings-form{order:8}
+.pb-fin[data-view="years"] .pb-fin-foot{order:9}
+
+.pb-fin-foot-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.pb-fin-context{position:fixed;z-index:20;display:flex;flex-direction:column;min-width:190px;padding:5px;border:1px solid #ead7d0;border-radius:12px;background:rgba(255,250,247,.88);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 12px 30px rgba(67,43,38,.18)}
+.pb-fin-context[hidden]{display:none}
+.pb-fin-context button{border:0;border-radius:8px;padding:8px 10px;background:transparent;color:inherit;text-align:left;font:inherit;font-size:12px;cursor:pointer}
+.pb-fin-context button:hover,.pb-fin-context button:focus-visible{background:rgba(185,132,116,.14);outline:none}
+.pb-fin-context button.danger{color:#a4574d}
+.pb-note-head-actions{display:flex;align-items:center;gap:6px}
+.pb-note-mic{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:1px solid #ded8d5;border-radius:50%;background:rgba(220,216,213,.34);color:#aaa4a0;cursor:pointer}
+.pb-note-mic:hover,.pb-note-mic.is-listening{background:rgba(185,132,116,.14);border-color:#cda59a;color:#9e756c}
+.pb-note-mic:focus-visible{outline:2px solid #b77e83;outline-offset:2px}
