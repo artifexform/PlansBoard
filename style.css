@@ -8120,8 +8120,8 @@ html body .content #page-overview.page.active.page.active.page.active .global-go
  background:rgba(255,255,255,.20)!important;
  background-image:none!important;
  border-radius:22px!important;
- -webkit-backdrop-filter:blur(14px)!important;
- backdrop-filter:blur(14px)!important;
+ -webkit-backdrop-filter:blur(24px)!important;
+ backdrop-filter:blur(24px)!important;
  box-shadow:0 3px 16px rgba(104,75,66,.04)!important;
 }
 
