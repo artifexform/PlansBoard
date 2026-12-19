@@ -8117,11 +8117,11 @@ html body .content #page-overview.page.active.page.active.page.active>.card,
 html body .content #page-overview.page.active.page.active.page.active>.dashboard-summary-grid>.card,
 html body .content #page-overview.page.active.page.active.page.active .overview-wheel-card,
 html body .content #page-overview.page.active.page.active.page.active .global-goals-card{
- background:rgba(255,255,255,.20)!important;
+ background:rgba(255,255,255,.08)!important;
  background-image:none!important;
  border-radius:22px!important;
- -webkit-backdrop-filter:blur(24px)!important;
- backdrop-filter:blur(24px)!important;
+ -webkit-backdrop-filter:blur(3px) saturate(115%)!important;
+ backdrop-filter:blur(3px) saturate(115%)!important;
  box-shadow:0 3px 16px rgba(104,75,66,.04)!important;
 }
 
