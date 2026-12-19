@@ -8111,3 +8111,35 @@ html body #page-overview.page.active.page.active.page.active .dashboard-priority
  color:#9b7a70!important;
  font-size:12px!important;
 }
+
+/* FINAL USER VISUAL FIX: translucent rounded cards and circular corner actions. */
+html body #page-overview.page.active.page.active.page.active>.card,
+html body #page-overview.page.active.page.active.page.active>.dashboard-summary-grid>.card,
+html body #page-overview.page.active.page.active.page.active .overview-wheel-card,
+html body #page-overview.page.active.page.active.page.active .global-goals-card{
+ background:rgba(255,255,255,.20)!important;
+ background-image:none!important;
+ border-radius:22px!important;
+ -webkit-backdrop-filter:blur(14px)!important;
+ backdrop-filter:blur(14px)!important;
+ box-shadow:0 3px 16px rgba(104,75,66,.04)!important;
+}
+html body #page-overview.page.active.page.active.page.active .smart-focus-item,
+html body #page-overview.page.active.page.active.page.active .operational-focus-row,
+html body #page-overview.page.active.page.active.page.active .shopping-list-row,
+html body #page-overview.page.active.page.active.page.active .global-goal-row,
+html body #page-overview.page.active.page.active.page.active .current-tasks-list .row-item,
+html body #page-overview.page.active.page.active.page.active .dashboard-today-event,
+html body #page-overview.page.active.page.active.page.active .dashboard-activity-item{
+ background:rgba(255,255,255,.20)!important;
+ -webkit-backdrop-filter:blur(8px)!important;
+ backdrop-filter:blur(8px)!important;
+}
+html body #page-overview.page.active.page.active.page.active .section-add-btn,
+html body #page-overview.page.active.page.active.page.active .finance-plus-btn,
+html body #page-overview.page.active.page.active.page.active .shopping-list-copy-btn{
+ width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;
+ flex:0 0 34px!important;padding:0!important;border-radius:50%!important;
+ background:rgba(255,255,255,.20)!important;
+ -webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important;
+}
