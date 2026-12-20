@@ -8222,7 +8222,15 @@ body button:is([aria-label^="Закрыть"],[title="Закрыть"],.shopping
 #page-overview .overview-wheel-slider {height:auto!important;max-height:none!important;min-width:0!important}
 }
 
-dialog.goal-plan{box-sizing:border-box;width:min(1080px,96vw);max-width:96vw;max-height:92dvh;overflow:auto;padding:26px 32px 32px;border:1px solid #e6cdc0;border-radius:22px;color:#47312d;background:url(images/04_peony_corner.png) top right/190px auto no-repeat,linear-gradient(125deg,#fcf1e8,#fff9f5 50%,#fae6e1);box-shadow:0 20px 70px #59342e38;font:14px/1.45 Inter,sans-serif}
+dialog.goal-plan:not(.gp-add){
+ --goal-gap:min(4dvh,4vw);
+ width:calc(100% - 2 * var(--goal-gap));
+ height:calc(100dvh - 2 * var(--goal-gap));
+ max-width:none;
+ max-height:none;
+ margin:auto;
+}
+dialog.goal-plan{box-sizing:border-box;overflow:auto;padding:26px 32px 32px;border:1px solid #e6cdc0;border-radius:22px;color:#47312d;background:url(images/04_peony_corner.png) top right/190px auto no-repeat,linear-gradient(125deg,#fcf1e8,#fff9f5 50%,#fae6e1);box-shadow:0 20px 70px #59342e38;font:14px/1.45 Inter,sans-serif}
 .goal-plan::backdrop{background:#452a2a44;backdrop-filter:blur(4px)}
 .goal-plan :is(header,nav,footer,.gp-options,.gp-create,.gp-rating,.gp-filters){display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .goal-plan header,.goal-plan .gp-rating,.goal-plan .gp-options{justify-content:space-between}
@@ -8244,7 +8252,7 @@ dialog.goal-plan{box-sizing:border-box;width:min(1080px,96vw);max-width:96vw;max
 .gp-list button[aria-pressed=true] small{color:inherit}
 .goal-plan button[aria-pressed=true]:hover{background:#985b5a}
 .gp-goals h3{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0}
-dialog.goal-plan.gp-add{width:min(410px,94vw);padding:24px;background:#fff7f1}
+dialog.goal-plan.gp-add{width:min(410px,94vw);max-width:96vw;max-height:92dvh;padding:24px;background:#fff7f1}
 .gp-add label{display:block;margin-top:12px}
 .gp-add form :is(input,select){display:block;width:100%;margin-top:5px}
 .gp-add form input[type=text]{cursor:text}
@@ -8261,7 +8269,7 @@ dialog.goal-plan.gp-add{width:min(410px,94vw);padding:24px;background:#fff7f1}
 .gp-link label select{margin-top:7px}
 .gp-tools button{background:#a86364;color:white}
 .gp-tools button:hover{background:#94585a}
-dialog.goal-plan[open]:has(>.gp-map){display:grid;grid-template-rows:auto auto minmax(0,1fr);height:92dvh;overflow:hidden;overscroll-behavior:contain}
+dialog.goal-plan[open]:has(>.gp-map){display:grid;grid-template-rows:auto auto minmax(0,1fr);overflow:hidden;overscroll-behavior:contain}
 body:has(dialog.goal-plan[open]){overflow:hidden}
 .gp-map aside,.gp-branches{max-height:100%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d6aaa2 transparent}
 .gp-branches{height:100%;padding:0 10px 12px 0}
@@ -8310,7 +8318,7 @@ body:has(dialog.goal-plan[open]){overflow:hidden}
  .goal-plan header button{position:absolute;top:10px;right:10px}
 }
 @media(max-height:520px){
- dialog.goal-plan[open]:has(>.gp-map){padding:6px 10px;height:97dvh;max-height:97dvh}
+ dialog.goal-plan[open]:has(>.gp-map){padding:6px 10px;--goal-gap:1.5dvh}
  .goal-plan header h2{font-size:18px;margin:0}
  .goal-plan nav{margin:3px 0}
  .goal-plan nav button,.gp-map aside button{padding:4px}
