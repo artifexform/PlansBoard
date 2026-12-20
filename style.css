@@ -8237,13 +8237,19 @@ dialog.goal-plan{box-sizing:border-box;width:min(1080px,96vw);max-width:96vw;max
 .gp-map aside,.gp-goals,.gp-review,#gpEdit{padding:18px;border:1px solid #edd6ca;border-radius:18px;background:#fffaf6bb;box-shadow:0 6px 20px #8554430b;min-width:0}
 .gp-map aside button{display:block;text-align:left;width:100%;margin:4px 0;border:none}
 
-.gp-goals{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;height:100%;padding:14px;position:relative;background:url(images/01_peony_large.png) bottom center/contain no-repeat,linear-gradient(#fff9f5,#f9e3df)}
+.gp-goals{display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;height:100%;padding:14px;position:relative;background:url(images/01_peony_large.png) bottom center/contain no-repeat,linear-gradient(#fff9f5,#f9e3df)}
 .gp-list{overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
 .gp-list button{display:block;width:100%;position:relative;text-align:left;margin-bottom:7px;padding:12px 26px 12px 12px;background:#fffaf6e6}
 .gp-list button[aria-pressed=true]:after{content:'›';position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:22px}
 .gp-list button[aria-pressed=true] small{color:inherit}
 .goal-plan button[aria-pressed=true]:hover{background:#985b5a}
-.gp-goals [data-new-goal]{justify-self:start}
+.gp-goals h3{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0}
+dialog.goal-plan.gp-add{width:min(410px,94vw);padding:24px;background:#fff7f1}
+.gp-add label{display:block;margin-top:12px}
+.gp-add form :is(input,select){display:block;width:100%;margin-top:5px}
+.gp-add form input[type=text]{cursor:text}
+.gp-add [role=alert]{color:#a44049}
+.gp-add footer{justify-content:flex-end}
 .gp-branches{min-width:0;position:relative;overflow-wrap:anywhere}
 .gp-selected{font-weight:600;color:#824944;margin:12px 0}
 .gp-group h4{margin:18px 0 6px;font-size:13px;color:#86524b}
@@ -8294,8 +8300,7 @@ body:has(dialog.goal-plan[open]){overflow:hidden}
  .gp-map aside{display:flex;gap:4px;padding:4px;max-width:100%}
  .gp-map aside h3{display:none}
  .gp-map aside button{margin:0;white-space:nowrap;width:auto;flex:none}
- .gp-goals{grid-template-columns:1fr auto;grid-template-rows:auto minmax(0,1fr);gap:4px;padding:6px 10px;background-position:right bottom}
- .gp-goals [data-new-goal]{grid-area:1/2;font-size:12px;padding:4px 8px}
+ .gp-goals{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:4px;padding:6px 10px;background-position:right bottom}
  .gp-list{grid-column:1/-1}
  .gp-list button{padding:7px 22px 7px 8px;margin-bottom:4px}
  .gp-branches{padding-right:3px}
@@ -8314,7 +8319,6 @@ body:has(dialog.goal-plan[open]){overflow:hidden}
  .gp-map aside button{white-space:nowrap;width:auto;flex:none}
  .gp-map aside h3{display:none}
  .gp-goals{display:flex;flex-direction:column;gap:2px;padding:4px}
- .gp-goals [data-new-goal]{padding:4px}
 }
 @layer ledger{
 #pbFinDlg{width:min(1200px,96vw)!important;max-width:96vw!important;max-height:94dvh!important;overflow:auto!important;padding:0!important;border:1px solid #e6d1c8!important;border-radius:20px!important;background:#fff9f5!important;color:#49332e!important}
