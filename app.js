@@ -5320,14 +5320,14 @@ function goalPlan(startRef=''){
     (suggestions.length?'<details class="gp-suggest"><summary>Возможные связи</summary>'+suggestions.map(t=>item(t)).join('')+'</details>':'')
    :tree?'<p>Выбери подцель, чтобы увидеть шаги.</p>':'<p>Выбери другую сферу или добавь цель.</p>')+'</section></div>';
   }else if(tab==='archive'){
-   body='<div class="gp-review"><h3>Архив</h3>'+(shelfItems().map(([ref,title])=>'<article><b>'+esc(title)+'</b>'+shelfButtons(ref,true)+'</article>').join('')||'<p>Архив пуст.</p>')+'</div>';
+   body='<div class="gp-review"><h3>Архив</h3>'+(goalArchiveEntries().map(({ref,title,at,status,detail})=>'<article><small>'+(at?stamp(at)+' · ':'')+status+'</small><b>'+esc(title)+'</b>'+(detail?'<small>'+esc(detail)+'</small>':'')+shelfButtons(ref,true)+'</article>').join('')||'<p>Архив пуст.</p>')+'</div>';
   }else if(tab==='review'){
    const selected=tasks.filter(t=>filter==='done'?t.done:!t.done&&(filter==='all'||filter===t.kind));
    if(filter==='done')newestCompleted(selected,m);
    body='<div class="gp-review"><p>Связи по названию и плану. Нажми на задачу, чтобы увидеть объяснение или изменить оценку.</p><div class="gp-filters">'+Object.entries({all:'Активные',...labels,done:'Выполненные'}).map(([key,title])=>'<button data-filter="'+key+'" aria-pressed="'+(filter===key)+'">'+title+' · '+tasks.filter(t=>key==='done'?t.done:!t.done&&(key==='all'||key===t.kind)).length+'</button>').join('')+'</div>'+
     (selected.slice(0,reviewLimit).map(t=>item(t)).join('')||'<p>Нет задач с таким статусом.</p>')+(selected.length>reviewLimit?'<button data-more-tasks>Показать ещё</button>':'')+'</div>';
-  }else body='<div class="gp-review">'+(m.history.map(h=>'<article><small>'+stamp(h.at)+' · '+esc(h.action)+'</small><b>'+esc(h.title)+'</b>'+esc(h.result)+(h.paths?.length?'<small>'+esc(h.paths.join(' · '))+'</small>':'')+(h.note?'<p>'+esc(h.note)+'</p>':'')+'</article>').join('')||'<p>Здесь появятся оценки, выполненные действия и заметки о результате.</p>')+'</div>';
-  win.innerHTML='<header><div><h2>Глобальные цели</h2><small>Уточнить · '+pending+'　 Конфликты · '+conflicts+'</small></div><button aria-label="Закрыть" data-close>×</button></header><nav>'+Object.entries({plan:'Карта целей',tree:'Все цели',review:'Влияние задач',history:'История'}).map(([k,v])=>'<button data-tab="'+k+'" aria-pressed="'+(tab===k)+'">'+v+'</button>').join('')+'<button type="button" data-new-goal>＋ Глобальная цель</button><button data-tab="archive" aria-pressed="'+(tab==='archive')+'">Архив</button></nav>'+body;
+  }
+  win.innerHTML='<header><div><h2>Глобальные цели</h2><small>Уточнить · '+pending+'　 Конфликты · '+conflicts+'</small></div><button aria-label="Закрыть" data-close>×</button></header><nav>'+Object.entries({plan:'Карта целей',tree:'Все цели',review:'Влияние задач'}).map(([k,v])=>'<button data-tab="'+k+'" aria-pressed="'+(tab===k)+'">'+v+'</button>').join('')+'<button type="button" data-new-goal>＋ Глобальная цель</button><button data-tab="archive" aria-pressed="'+(tab==='archive')+'">Архив</button></nav>'+body;
   const list=q('.gp-list');
   if(list){
    const aside=q('.gp-map aside');
@@ -5349,7 +5349,7 @@ function goalPlan(startRef=''){
    requestAnimationFrame(connect);
   }
   if(task){win.scrollTop=0;warn()}
-  else if(tab==='review'||tab==='history')win.scrollTop=reviewTop;
+  else if(tab==='review')win.scrollTop=reviewTop;
  }
  function warn(){
   const signs=Array.from(win.querySelectorAll('[data-goal]'),el=>el.value);
@@ -5404,7 +5404,7 @@ function goalPlan(startRef=''){
   if(d.tab){
    if(tab==='tree')treeId=area;else if(tab==='plan')savedArea=area;
    if(tab!==d.tab){selected='';listTop=0;reviewTop=0}
-   tab=d.tab;area=tab==='tree'?treeId:savedArea;editing='';
+   tab=d.tab;if(tab==='archive')win.scrollTop=0;area=tab==='tree'?treeId:savedArea;editing='';
   }
   else if('area' in d){area=d.area;selected='';listTop=0}
   else if(d.pick){selected=d.pick;listTop=q('.gp-list').scrollTop}
@@ -5517,6 +5517,30 @@ function shelfItems(){
   ...(d.foci||[]).map((title,i)=>['daily:'+d.fociIds?.[i],title]).filter(([ref])=>state.taskShelf?.[ref])
  ].sort(([a],[b])=>time(b)-time(a));
 }
+function goalArchiveEntries(){
+ const plan=state.goalPlan||{}, d=state.operationalDashboard||{};
+ const entries=new Map(), latest=new Map();
+ for(const h of plan.history||[]){
+  if(h.action?.startsWith('Выполнено')&&!latest.has(h.ref))latest.set(h.ref,h);
+ }
+ function completed(ref,title,task,project){
+  if(!task?.done)return;
+  const h=latest.get(ref), effect=plan.effects?.[ref];
+  const at=Math.max(Number(task.completedAt||task.doneAt)||0,Number(project?.stepCompletedAt)||0,Number(effect?.completedAt)||0,Number(h?.at)||0);
+  entries.set(ref,{ref,title,at,status:'Выполнено',detail:h?.result||h?.paths?.join(' · ')||''});
+ }
+ for(const r of collectTaskHubItems({includeArchived:true}))completed(r.taskRef,r.title,r.task,r.project);
+ (d.foci||[]).forEach((title,i)=>{
+  const ref='daily:'+d.fociIds?.[i];
+  completed(ref,title,plan.effects?.[ref]);
+ });
+ const dates=new Map((state.branches||[]).map(b=>['branch:'+b.id,b.archivedAt]));
+ for(const [ref,title] of shelfItems()){
+  const at=Number(state.taskShelf?.[ref]||dates.get(ref))||0;
+  entries.set(ref,{ref,title,at,status:'В архиве'});
+ }
+ return [...entries.values()].sort((a,b)=>b.at-a.at);
+}
 function shelfAction(key,op){
  const ref=key.replace(/^single:/,''),del=op==='delete',archive=op==='archive';
  const d=state.operationalDashboard,root=state.goalPlan?.roots?.find(r=>r.id===ref);
@@ -5551,8 +5575,19 @@ function shelfAction(key,op){
   if(archive)(state.taskShelf||={})[ref]=Date.now();
   else if(state.taskShelf)delete state.taskShelf[ref];
  }
+ const target=row?.project||row?.task;
+ let prior;
+ if(op==='restore'){
+  if(row?.task?.done){
+   prior={...target};
+   if(row.project){row.project.nextStepDone=false;row.project.stepCompletedAt=0}
+   else {target.done=false;target.completedAt=0;target.doneAt=0}
+  }
+  const effect=state.goalPlan?.effects?.[ref];
+  if(effect){effect.done=false;effect.completedAt=0}
+ }
  const ok=branch?(del?deleteGoalWithConfirmation(branch.id):setGoalArchived(branch.id,archive)):del&&row?deleteTaskHubItem(ref):save();
- if(!ok)return rollback();
+ if(!ok){if(prior){for(const k of Object.keys(target))if(!(k in prior))delete target[k];Object.assign(target,prior)}return rollback()}
  renderOperationalFoci();renderArchive();return true;
 }
 function attachShelf(host,ref,close){
