@@ -1478,13 +1478,18 @@ function focusActionStore(row){
 function focusActionStepStore(action){
  action.steps=Array.isArray(action.steps)?action.steps:[];return action.steps;
 }
-function closeFocusActionDialog(){document.getElementById('focusActionDialog')?.remove();document.removeEventListener('keydown',focusActionDialogKey)}
+function closeFocusActionDialog(){
+ const overlay=document.getElementById('focusActionDialog');
+ document.removeEventListener('keydown',focusActionDialogKey);
+ if(overlay?.open)overlay.close();
+ overlay?.remove();
+}
 function focusActionDialogKey(event){if(event.key==='Escape')closeFocusActionDialog()}
-function openFocusActionDialog(ref){
+function openFocusActionDialog(ref,onReturn){
  const row=collectTaskHubItems({includeArchived:true}).find(item=>item.taskRef===ref);
  if(!row){toast('Задача не найдена');return}
  closeFocusActionDialog();
- const overlay=document.createElement('div');overlay.id='focusActionDialog';overlay.className='focus-action-overlay';
+ const overlay=document.createElement(onReturn?'dialog':'div');overlay.id='focusActionDialog';overlay.className='focus-action-overlay';
  overlay.innerHTML='<div class="focus-action-dialog" role="dialog" aria-modal="true" aria-labelledby="focusActionTitle"><button type="button" class="focus-action-close" aria-label="Закрыть">×</button><section class="focus-action-main"><small class="focus-action-kicker">ЦЕЛЬ</small><h2 id="focusActionTitle"></h2><form class="focus-action-add"><input name="action" maxlength="160" placeholder="Новое действие" aria-label="Новое действие" required><button type="submit" aria-label="Добавить действие">＋</button></form><div class="focus-action-list" role="list"></div><details class="focus-action-extra"><summary>Дополнительно</summary><div class="focus-action-extra-content"></div></details></section><section class="focus-action-steps" hidden><button type="button" class="focus-action-back">← Действия</button><small class="focus-action-kicker">ПОРЯДОК ВЫПОЛНЕНИЯ</small><h3 class="focus-action-step-title"></h3><form class="focus-action-step-add"><input name="step" maxlength="180" placeholder="Следующий шаг" aria-label="Следующий шаг" required><button type="submit" aria-label="Добавить шаг">＋</button></form><ol class="focus-action-step-list"></ol><details class="focus-action-extra focus-action-step-extra"><summary>Дополнительно</summary><div class="focus-action-extra-content"></div></details></section></div>';
  document.body.appendChild(overlay);
  const dialog=overlay.querySelector('.focus-action-dialog'),main=overlay.querySelector('.focus-action-main'),stepsPanel=overlay.querySelector('.focus-action-steps');
@@ -1533,7 +1538,14 @@ function openFocusActionDialog(ref){
   if(del)list.splice(index,1);else{const next=index+(up?-1:1);if(next<0||next>=list.length)return;[list[index],list[next]]=[list[next],list[index]]}
   if(saveRow())renderSteps();
  });
- renderActions();document.addEventListener('keydown',focusActionDialogKey);
+ renderActions();
+ if(onReturn){
+  overlay.setAttribute('aria-labelledby','focusActionTitle');
+  dialog.removeAttribute('role');dialog.removeAttribute('aria-modal');
+  overlay.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation()});
+  overlay.addEventListener('close',()=>{overlay.remove();onReturn()},{once:true});
+  overlay.showModal();
+ }else document.addEventListener('keydown',focusActionDialogKey);
  overlay.querySelector('.focus-action-add input').focus();
 }
 function renderSmartFocus(){
@@ -5195,7 +5207,22 @@ function goalPlan(startRef=''){
   };
   document.body.append(box);box.showModal();
  }
+ function openTask(ref){
+  const before=state.goalPlan;
+  openFocusActionDialog(ref,()=>{
+   if(win.open&&state.goalPlan!==before)paint();
+  });
+ }
+ let previousArea,previousSelection,previousTab,asideTop=0,asideLeft=0,stepsTop=0,reviewTop=0;
  function paint(){
+  const oldAside=q('.gp-map aside'),oldSteps=q('.gp-branches');
+  if(oldAside){
+   asideTop=oldAside.scrollTop;asideLeft=oldAside.scrollLeft;
+   listTop=previousArea===area?q('.gp-list').scrollTop:0;
+   stepsTop=oldSteps.scrollTop;
+  }
+  if(q('.gp-review'))reviewTop=win.scrollTop;
+
   const {goals,tasks,all}=records(),m=meta(),task=tasks.find(t=>t.ref===editing);
   const current=tasks.filter(t=>!t.done);
   const conflicts=current.filter(t=>t.kind==='both').length;
@@ -5257,7 +5284,13 @@ function goalPlan(startRef=''){
   win.innerHTML='<header><div><h2>Глобальные цели</h2><small>Без оценки · '+pending+'　 Конфликты · '+conflicts+'</small></div><button aria-label="Закрыть" data-close>×</button></header><nav>'+Object.entries({plan:'Карта целей',tree:'Все цели',review:'Влияние задач',history:'История'}).map(([k,v])=>'<button data-tab="'+k+'" aria-pressed="'+(tab===k)+'">'+v+'</button>').join('')+'<button type="button" data-new-goal>＋ Глобальная цель</button></nav>'+body;
   const list=q('.gp-list');
   if(list){
-   if(tab==='tree')q('aside [aria-pressed=true]')?.scrollIntoView?.({block:'nearest',inline:'nearest'});
+   const aside=q('.gp-map aside');
+   if(previousTab===tab){
+    aside.scrollTop=asideTop;aside.scrollLeft=asideLeft;
+    if(previousSelection===selected&&previousArea===area)q('.gp-branches').scrollTop=stepsTop;
+   }
+   if(previousArea!==area||previousTab!==tab)q('aside [aria-pressed=true]')?.scrollIntoView?.({block:'nearest',inline:'nearest'});
+   previousTab=tab;previousArea=area;previousSelection=selected;
    list.scrollTop=listTop;
    const connect=()=>{
     if(!list.isConnected)return;
@@ -5269,13 +5302,24 @@ function goalPlan(startRef=''){
    list.onscroll=()=>{if(list.isConnected){listTop=list.scrollTop;connect()}};
    requestAnimationFrame(connect);
   }
-  if(task)warn();
+  if(task){win.scrollTop=0;warn()}
+  else if(tab==='review'||tab==='history')win.scrollTop=reviewTop;
  }
  function warn(){
   const signs=Array.from(win.querySelectorAll('[data-goal]'),el=>el.value);
   q('.gp-alert').textContent=signs.includes('minus')&&signs.includes('plus')?'Конфликт целей. Подумай, как уменьшить ущерб для второй цели.':signs.includes('minus')?'Есть отрицательное влияние. Можно записать причину и пересмотреть задачу.':'';
  }
+ const outside=e=>{
+  if(e.target!==win)return false;
+  const r=win.getBoundingClientRect();
+  return e.clientX<r.left||e.clientX>=r.right||e.clientY<r.top||e.clientY>=r.bottom;
+ };
+ let backdropDown=false;
+ win.onpointerdown=e=>{backdropDown=e.button===0&&outside(e)};
  win.onclick=e=>{
+  const dismiss=backdropDown&&outside(e);
+  backdropDown=false;
+  if(dismiss)return win.close();
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
   if('stepToggle' in d){
@@ -5293,10 +5337,10 @@ function goalPlan(startRef=''){
   }
   if('close' in d)return win.close();
   if('newGoal' in d||'subgoal' in d)return createGoal('newGoal' in d);
-  if(d.card){win.close();openFocusActionDialog(d.card);return}
+  if(d.card){openTask(d.card);return}
   if(d.tab){
    if(tab==='tree')treeId=area;else if(tab==='plan')savedArea=area;
-   if(tab!==d.tab){selected='';listTop=0}
+   if(tab!==d.tab){selected='';listTop=0;reviewTop=0}
    tab=d.tab;area=tab==='tree'?treeId:savedArea;editing='';
   }
   else if('area' in d){area=d.area;selected='';listTop=0}
@@ -5304,12 +5348,12 @@ function goalPlan(startRef=''){
   else if(d.filter)filter=d.filter;
   else if(d.edit){
    const row=records().all.find(r=>r.taskRef===d.edit);
-   if(tab==='tree'&&row?.source==='subtask'&&!meta().effects[d.edit]?.links?.[selected]){win.close();openFocusActionDialog(d.edit);return}
+   if(tab==='tree'&&row?.source==='subtask'&&!meta().effects[d.edit]?.links?.[selected]){openTask(d.edit);return}
    editing=d.edit;
   }
   else if('back' in d)editing='';
   else return;
-  paint();win.scrollTop=0;
+  paint();
  };
  win.onchange=e=>{
   const el=e.target,d=el.dataset;
@@ -5340,7 +5384,7 @@ function goalPlan(startRef=''){
    const t=records().tasks.find(t=>t.ref===editing);if(!t)return;
    const links=Object.fromEntries(Array.from(form.querySelectorAll('[data-goal]')).filter(s=>s.value).map(s=>[s.dataset.goal,s.value]));
    if(commit(m=>{m.effects[t.ref]={links,neutral:form.elements.neutral.checked,note:form.elements.note.value.trim(),done:t.done};log(m,t,t.done?'Оценка результата':'Оценка влияния')})){
-    editing='';filter=t.done?'done':'all';paint();
+    editing='';paint();
    }
   }else if(form.classList.contains('gp-link')){
    const t=records().tasks.find(t=>t.ref===form.elements.existing.value);
@@ -5365,6 +5409,12 @@ function goalPlan(startRef=''){
   }
  };
  win.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation()});
+ win.addEventListener('cancel',e=>{
+  e.preventDefault();
+  if(editing&&!startRef){editing='';paint()}
+  else if(startRef)win.close();
+  else if(q('#gpStepTools:not([hidden])'))q('[data-step-toggle]').click();
+ });
  document.body.append(win);win.addEventListener('close',()=>win.remove(),{once:true});paint();win.showModal();
 }
 function addImpactButton(host,ref){

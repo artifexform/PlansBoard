@@ -1,12 +1,12 @@
-const CACHE_NAME = 'life-os-v1297';
+const CACHE_NAME = 'life-os-v1298';
 
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icons/life-space.svg',
-  './style.css?v=plans-1297',
-  './app.js?v=plans-1296',
+  './style.css?v=plans-1298',
+  './app.js?v=plans-1298',
   './cloud-sync.js?v=pb-v19-compact-4x2-wheel-20261210',
   './finance-data.js?v=pb-v19-compact-4x2-wheel-20261210',
   './finance-table.js?v=plans-1291',
