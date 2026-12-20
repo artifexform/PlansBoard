@@ -5168,19 +5168,18 @@ function goalPlan(startRef=''){
     const matches=tasks.filter(t=>t.effect.links?.[row.taskRef]==='plus');
     return '<button data-pick="'+esc(row.taskRef)+'" aria-pressed="'+(row===g)+'">'+esc(row.title)+(matches.length?'<small>Выполнено '+matches.filter(t=>t.done).length+' из '+matches.length+'</small>':'')+'</button>';
    }).join('')+(shown.length?'':'<p>Здесь пока нет целей.</p>')+'</div><button data-new-goal>＋ Глобальная цель</button></section>'+
-   '<section class="gp-branches"><h3>План действий</h3>'+(g?
+   '<section class="gp-branches"><h3>План действий'+(g?'<button type="button" class="gp-toggle" data-step-toggle aria-controls="gpStepTools" aria-expanded="false" aria-label="Добавить шаг или связать задачу">＋</button>':'')+'</h3>'+(g?
     '<div class="gp-selected">'+esc(g.title)+'</div>'+
     '<div class="gp-options"><select aria-label="Сфера цели" data-sphere="'+ref+'"><option value="">Без сферы</option>'+choices.map(([id,n])=>'<option value="'+id+'" '+(areaOf(g)===id?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select><button data-card="'+ref+'">Открыть цель ↗</button></div>'+
-    (helping.length?'':'<p>Добавь следующий шаг или свяжи цель с задачей из списка.</p>')+
+    '<div class="gp-tools" id="gpStepTools" hidden><b>Новый шаг</b>'+
+    '<form class="gp-create" data-create="'+ref+'"><input name="actionName" required maxlength="160" placeholder="Следующий шаг" aria-label="Новый шаг"><select name="destination" aria-label="Куда добавить"><option value="day">Фокус дня</option><option value="list">Текущие задачи</option></select><button aria-label="Добавить шаг">＋</button></form>'+
+    (choicesHtml?'<form class="gp-link"><label>Связать существующую задачу<select required name="existing"><option value="">Выбери задачу</option>'+choicesHtml+'</select></label><select aria-label="Влияние на эту цель" name="impact"><option value="plus">Помогает</option><option value="minus">Мешает</option><option value="neutral">Не влияет</option></select><button>Связать</button></form>':'')+'</div>'+
     branches('Фокус дня',helping.filter(t=>t.group==='Фокус дня'))+
     branches('Текущие задачи',helping.filter(t=>t.daily))+
     branches('Общие задачи',helping.filter(t=>t.group==='Общие задачи'))+
     branches('Мешают цели',linked.filter(t=>!t.done&&t.effect.links[selected]==='minus'))+
     branches('Без влияния',linked.filter(t=>!t.done&&t.effect.links[selected]==='neutral'))+
-    branches('Выполнено',linked.filter(t=>t.done))+
-    '<div class="gp-tools"><b>Новый шаг</b>'+
-    '<form class="gp-create" data-create="'+ref+'"><input name="actionName" required maxlength="160" placeholder="Следующий шаг" aria-label="Новый шаг"><select name="destination" aria-label="Куда добавить"><option value="day">Фокус дня</option><option value="list">Текущие задачи</option></select><button aria-label="Добавить шаг">＋</button></form>'+
-    (choicesHtml?'<form class="gp-link"><label>Связать существующую задачу<select required name="existing"><option value="">Выбери задачу</option>'+choicesHtml+'</select></label><select aria-label="Влияние на эту цель" name="impact"><option value="plus">Помогает</option><option value="minus">Мешает</option><option value="neutral">Не влияет</option></select><button>Связать</button></form>':'')+'</div>'
+    branches('Выполнено',linked.filter(t=>t.done))
    :'<p>Выбери другую сферу или добавь цель.</p>')+'</section></div>';
   }else if(tab==='review'){
    const selected=tasks.filter(t=>filter==='done'?t.done:!t.done&&(filter==='all'||filter===t.kind));
@@ -5210,6 +5209,19 @@ function goalPlan(startRef=''){
  win.onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
+  if('stepToggle' in d){
+   const tools=q('#gpStepTools');
+   const open=tools.hidden;
+   tools.hidden=!open;
+   b.setAttribute('aria-expanded',String(open));
+   b.setAttribute('aria-label',open?'Свернуть форму':'Добавить шаг или связать задачу');
+   b.textContent=open?'×':'＋';
+   if(open){
+    q('.gp-branches').scrollTop=0;
+    tools.querySelector('[name=actionName]').focus();
+   }
+   return;
+  }
   if('close' in d)return win.close();
   if('newGoal' in d){win.close();document.getElementById('globalGoalsAddTask').click();return}
   if(d.card){win.close();openFocusActionDialog(d.card);return}

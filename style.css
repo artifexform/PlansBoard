@@ -8259,7 +8259,9 @@ dialog.goal-plan[open]:has(>.gp-map){display:grid;grid-template-rows:auto auto m
 body:has(dialog.goal-plan[open]){overflow:hidden}
 .gp-map aside,.gp-branches{max-height:100%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d6aaa2 transparent}
 .gp-branches{height:100%;padding:0 10px 12px 0}
-.gp-branches h3{position:sticky;top:0;z-index:1;background:#fff7f1;padding:8px 12px;border-radius:10px}
+.gp-tools[hidden]{display:none!important}
+.goal-plan .gp-toggle{border-radius:50%;width:32px;height:32px;flex:none;display:grid;place-items:center;padding:0;font:18px/1 Inter,sans-serif;color:#834944}
+.gp-branches h3{display:flex;align-items:center;justify-content:space-between;gap:6px;position:sticky;top:0;z-index:1;background:#fff7f1;padding:8px 12px;border-radius:10px}
 @media(min-width:801px){
  .gp-map aside{padding:10px;background:#fff8f1b3}
  .gp-map aside h3{padding:6px 9px}
