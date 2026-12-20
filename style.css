@@ -8233,17 +8233,42 @@ dialog.goal-plan{box-sizing:border-box;width:min(1080px,96vw);max-width:96vw;max
 .goal-plan button:hover,.goal-plan summary:hover,.gp-impact:hover{background:#f4dfd8}
 .goal-plan [aria-pressed=true],.goal-plan .gp-primary{color:white;background:#ad6d6c}
 .goal-plan nav{margin:18px 0 24px}
-.gp-map{display:grid;grid-template-columns:19% 30% 1fr;align-items:center;gap:16px}
+.gp-map{display:grid;grid-template-columns:21% 20% minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:start;gap:22px;min-height:0}
 .gp-map aside,.gp-heart,.gp-branches details,.gp-review,#gpEdit{padding:18px;border:1px solid #edd6ca;border-radius:18px;background:#fffaf6bb;box-shadow:0 6px 20px #8554430b;min-width:0}
 .gp-map aside button{display:block;text-align:left;width:100%;margin:4px 0;border:none}
 .gp-heart{position:relative;min-height:320px;display:grid;align-content:start;text-align:center;padding-top:43px;background:url(images/01_peony_large.png) bottom center/auto 55% no-repeat,linear-gradient(#fff9f5,#f9e3df)}
 .gp-heart h2{font-size:38px}
 .gp-heart span{font-size:23px;color:#b86570}
-.gp-branches{min-width:0;position:relative;margin-left:24px}
-.gp-branches details{position:relative;margin:10px 0;padding:14px 16px}
-.gp-branches details:before{content:"";position:absolute;left:-42px;top:24px;width:42px;border-top:1px solid #bc8474}
-.gp-branches:before{content:"";position:absolute;top:0;bottom:0;left:-27px;width:1px;background:linear-gradient(transparent,#bd8d79 14%,#bd8d79 86%,transparent)}
-.gp-branches summary{cursor:pointer;overflow-wrap:anywhere;font-weight:600}
+
+.gp-branches{min-width:0;position:relative}
+.gp-branches details{position:relative;margin:8px 0;padding:0;border-radius:13px}
+.gp-branches details[open]{padding:0 12px 12px}
+.gp-branches summary{position:relative;cursor:pointer;overflow-wrap:anywhere;font-weight:600;list-style:none;padding:11px 32px;border-radius:12px}
+.gp-branches details[open] summary{margin:0 -12px;background:#f8dfd688}
+.gp-branches summary::-webkit-details-marker{display:none}
+.gp-branches summary:before,.gp-branches summary:after{content:"";position:absolute;top:15px}
+.gp-branches summary:before{left:12px;width:10px;height:10px;border:1px solid #ba8279;border-radius:50%}
+.gp-branches summary:after{right:15px;width:6px;height:6px;border:solid #965e58;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.gp-branches details[open] summary:after{transform:translateY(3px) rotate(225deg)}
+.gp-branches summary small{font-size:11px;margin:2px 0 0}
+dialog.goal-plan[open]:has(>.gp-map){display:grid;grid-template-rows:auto auto minmax(0,1fr);height:92dvh;overflow:hidden;overscroll-behavior:contain}
+body:has(dialog.goal-plan[open]){overflow:hidden}
+.gp-map aside,.gp-branches{max-height:100%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d6aaa2 transparent}
+.gp-branches{height:100%;padding:0 10px 12px 0}
+.gp-branches h3{position:sticky;top:0;z-index:1;background:#fff7f1;padding:8px 12px;border-radius:10px}
+@media(min-width:801px){
+ .gp-map aside{padding:10px;background:#fff8f1b3}
+ .gp-map aside h3{padding:6px 9px}
+ .gp-map aside button{margin:3px 0;padding:8px 9px;box-shadow:0 2px 7px #80544610}
+ .gp-map aside button:not([aria-pressed=true]):not(:hover){background:linear-gradient(110deg,#f9e3da99,#fffaf5bb)}
+ .gp-heart{min-height:0;height:min(315px,100%);padding:clamp(8px,4vh,36px) 6px 0;background-size:auto min(56%,16vw),cover;background-position:center bottom,center}
+ .gp-heart h2{font-size:clamp(28px,3vw,36px);line-height:1.04}
+ .gp-heart:before,.gp-heart:after{content:"";position:absolute;top:45%;width:23px;border-top:1px solid #c59884}
+ .gp-heart:before{right:100%}.gp-heart:after{left:100%}
+ .gp-branches{padding-left:32px;background:linear-gradient(#c59884,#c59884) left 0 top 0/1px 100% no-repeat}
+ .gp-branches details:before{content:"";position:absolute;right:100%;top:20px;width:33px;height:18px;border:solid #c59884;border-width:1px 0 0 1px;border-radius:20px 0 0 0}
+}
+@media(max-height:620px){.goal-plan nav{margin:6px 0 10px}.gp-heart{background-size:auto 45%,cover}.gp-heart h2{font-size:24px}}
 .gp-options,.gp-create{margin-top:12px;font-size:12px}
 .gp-create input{flex:1 1 125px}
 .gp-task{border-top:1px solid #e9d8d1;margin-top:8px;padding:5px 0;display:flex;align-items:center;gap:6px}
@@ -8257,7 +8282,9 @@ dialog.goal-plan{box-sizing:border-box;width:min(1080px,96vw);max-width:96vw;max
 .gp-rating{margin:6px 0 12px}.gp-review article b{display:block}
 #gpEdit textarea{width:100%;margin:8px 0 16px;cursor:text}
 .gp-impact{font-size:13px;margin:6px 0 12px;color:#945555}
-@media(max-width:800px){dialog.goal-plan{padding:18px 12px}.gp-map{display:flex;flex-direction:column;align-items:stretch}.gp-map aside{display:flex;overflow:auto;gap:4px;padding:6px;max-width:100%}.gp-map aside h3,.gp-branches:before,.gp-branches details:before{display:none}.gp-map aside button{white-space:nowrap;width:auto;flex:none}.gp-heart{min-height:0;padding:12px;background-position:right center;text-align:left}.gp-heart h2{font-size:26px;margin:0}.gp-heart br,.gp-heart span{display:none}.gp-branches{margin:0}.goal-plan nav{gap:4px}.goal-plan nav button{padding:8px;font-size:12px}.goal-plan header{padding-right:26px}.goal-plan header button{position:absolute;top:10px;right:10px}}
+@media(max-width:800px){dialog.goal-plan{padding:18px 12px}.gp-map{display:grid;grid-template-columns:100%;grid-template-rows:auto auto minmax(0,1fr);gap:8px}.gp-map aside{display:flex;overflow:auto;gap:4px;padding:6px;max-width:100%}.gp-map aside h3,.gp-branches:before,.gp-branches details:before{display:none}.gp-map aside button{margin:0;white-space:nowrap;width:auto;flex:none}.gp-heart{min-height:0;padding:8px 12px;background-position:right center;text-align:left}.gp-heart h2{font-size:26px;margin:0}.gp-heart br,.gp-heart span{display:none}.gp-branches{margin:0;padding-right:4px}.goal-plan nav{gap:4px;margin:10px 0}.goal-plan nav button{padding:8px;font-size:12px}.goal-plan header{padding-right:26px}.goal-plan header button{position:absolute;top:10px;right:10px}}
+
+@media(max-height:480px){dialog.goal-plan[open]:has(>.gp-map){padding:8px 12px}.gp-map .gp-heart{display:none}.gp-map{grid-template-columns:25% minmax(0,1fr);grid-template-rows:minmax(0,1fr)}.gp-map aside{display:block}.gp-map aside button{white-space:normal;width:100%;padding:6px}.goal-plan nav{margin:4px 0}.goal-plan nav button{padding:5px}.goal-plan header h2{font-size:21px}}
 
 @layer ledger{
 #pbFinDlg{width:min(1200px,96vw)!important;max-width:96vw!important;max-height:94dvh!important;overflow:auto!important;padding:0!important;border:1px solid #e6d1c8!important;border-radius:20px!important;background:#fff9f5!important;color:#49332e!important}
