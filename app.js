@@ -5096,7 +5096,15 @@ function goalPlan(startRef=''){
  win.setAttribute('aria-label','Мои цели и план действий');
  const meta=()=>state.goalPlan||{effects:{},areas:{},history:[]};
  const q=s=>win.querySelector(s);
- let selected='',listTop=0;
+ let selected='',listTop=0,treeId='',savedArea='';
+ function mainGoals(goals){
+  const m=meta();
+  return [
+   ...(state.branches||[]).filter(b=>!b.archived&&!b.done&&!b.completed).map(b=>['branch:'+b.id,cleanGoalTitle(b.title)]),
+   ...goals.filter(g=>g.source==='quick'&&!m.areas[g.taskRef]).map(g=>['single:'+g.taskRef,g.title]),
+   ...(m.roots||[]).map(r=>[r.id,r.title])
+  ];
+ }
  let filter='all',area='',tab=startRef?'review':'plan',editing=startRef;
  const labels={plus:'Помогает',minus:'Мешает',both:'Конфликт',neutral:'Нейтрально',unknown:'Без оценки'};
  const kinds={plus:'Помогает',minus:'Мешает',neutral:'Не влияет'};
@@ -5113,12 +5121,13 @@ function goalPlan(startRef=''){
   (d.foci||[]).forEach((title,i)=>{
    const ref='daily:'+d.fociIds[i];if(String(title||"").trim())tasks.push({ref,title,group:'Текущие задачи',done:!!m.effects[ref]?.done,daily:true});
   });
+  const impactTargets=all.filter(r=>!r.task.done&&(isGoal(r)||r.source==='branch'));
   for(const t of tasks){
    t.effect=m.effects[t.ref]||{};
-   const signs=goals.map(g=>t.effect.links?.[g.taskRef]);
+   const signs=impactTargets.map(g=>t.effect.links?.[g.taskRef]);
    t.kind=signs.includes('plus')?(signs.includes('minus')?'both':'plus'):signs.includes('minus')?'minus':t.effect.neutral||signs.includes('neutral')?'neutral':'unknown';
   }
-  return {goals,tasks};
+  return {goals,tasks,all};
  }
  function commit(change){
   const old=state.goalPlan;
@@ -5149,7 +5158,7 @@ function goalPlan(startRef=''){
   box.className='goal-plan gp-add';
   const heading=root?'Глобальная цель':'Новая подцель';
   box.setAttribute('aria-label',heading);
-  const choices=parents();
+  const choices=tab==='tree'?mainGoals(records().goals):parents();
   const parent=choices.find(([id])=>id===area);
   box.innerHTML='<form><h3>'+heading+'</h3>'+
    (root?'':parent?'<p>'+esc(parent[1])+'</p>':'<label>Важное<select required name="parentId"><option value="">Выбери категорию</option>'+choices.map(([id,label])=>'<option value="'+esc(id)+'">'+esc(label)+'</option>').join('')+'</select></label>')+
@@ -5179,7 +5188,7 @@ function goalPlan(startRef=''){
     if(!root)state.quickTasks.pop();
     error.textContent='Не удалось сохранить. Попробуй ещё раз.';return;
    }
-   tab='plan';editing='';area=parentId;selected=root?'':'quick:'+id;listTop=0;
+   if(tab!=='tree')tab='plan';editing='';area=parentId;selected=root?'':'quick:'+id;listTop=0;
    box.close();paint();
    q('aside [aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
    q('.gp-list [aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
@@ -5187,35 +5196,49 @@ function goalPlan(startRef=''){
   document.body.append(box);box.showModal();
  }
  function paint(){
-  const {goals,tasks}=records(),m=meta(),task=tasks.find(t=>t.ref===editing);
+  const {goals,tasks,all}=records(),m=meta(),task=tasks.find(t=>t.ref===editing);
   const current=tasks.filter(t=>!t.done);
   const conflicts=current.filter(t=>t.kind==='both').length;
   const pending=current.filter(t=>t.kind==='unknown').length;
   const areaOf=g=>m.areas[g.taskRef]??g.sphereId??'';
   const choices=parents();
   let body='';
-  if(task)body=editor(task,goals);
-  else if(tab==='plan'){
-   const shown=goals.filter(g=>!area||areaOf(g)===area);
-   const g=shown.find(row=>row.taskRef===selected)||shown[0];
+  if(task)body=editor(task,goals.concat(all.filter(r=>r.source==='branch'&&!r.task.done&&!goals.includes(r)&&r.taskRef!==task.ref&&(r.taskRef===selected||task.effect.links?.[r.taskRef]))));
+  else if(tab==='plan'||tab==='tree'){
+   const tree=tab==='tree';
+   const menu=tree?mainGoals(goals):[['','Все сферы'],...choices];
+   if(tree&&!menu.some(([id])=>id===area)){area=menu[0]?.[0]||'';selected=''}
+   const self=tree?goals.find(row=>'single:'+row.taskRef===area):null;
+   const shown=tree?all.filter(row=>area&&!row.task.done&&(
+    (row.source==='branch'&&'branch:'+row.branchId===area)||
+    (row.source!=='branch'&&m.areas[row.taskRef]===area)
+   )):goals.filter(g=>!area||areaOf(g)===area);
+   const g=self&&selected===self.taskRef?self:shown.find(row=>row.taskRef===selected)||shown[0]||self;
    selected=g?.taskRef||'';
    const ref=esc(selected);
    const linked=tasks.filter(t=>t.effect.links?.[selected]);
-   const available=tasks.filter(t=>!t.done&&!t.effect.links?.[selected]);
+   if(tree&&g?.source==='branch'){
+    for(const row of all){
+     if(row.source!=='subtask'||row.branchId!==g.branchId||row.parentTaskId!==g.task.id||linked.some(t=>t.ref===row.taskRef))continue;
+     const existing=tasks.find(t=>t.ref===row.taskRef);
+     linked.push({...row,ref:row.taskRef,done:!!row.task.done,group:existing?.group||'Общие задачи',kind:existing?.kind,effect:{links:{[selected]:'plus'}},nativeStep:true});
+    }
+   }
+   const available=tasks.filter(t=>!t.done&&t.ref!==selected&&!linked.some(row=>row.ref===t.ref));
    const branches=(label,rows)=>rows.length?'<div class="gp-group"><h4>'+label+'</h4>'+rows.map(t=>item(t,g)).join('')+'</div>':'';
    const helping=linked.filter(t=>!t.done&&t.effect.links[selected]==='plus');
    const choicesHtml=['Фокус дня','Текущие задачи','Общие задачи'].map(name=>{
     const rows=available.filter(t=>t.group===name);
     return rows.length?'<optgroup label="'+name+'">'+rows.map(t=>'<option value="'+esc(t.ref)+'">'+esc(t.title)+'</option>').join('')+'</optgroup>':'';
    }).join('');
-   body='<div class="gp-map"><aside><h3>Важное</h3>'+[['','Все сферы'],...choices].map(([id,title])=>'<button data-area="'+esc(id)+'" aria-pressed="'+(area===id)+'">'+esc(title)+'</button>').join('')+'</aside>'+
-   '<section class="gp-goals"><h3>Мои цели<button type="button" class="gp-toggle" data-subgoal aria-label="Добавить подцель" title="Добавить подцель">＋</button></h3><div class="gp-list">'+shown.map(row=>{
+   body='<div class="gp-map"><aside><h3>Важное</h3>'+(tree&&!menu.length?'<p>Добавь глобальную цель.</p>':'')+menu.map(([id,title])=>'<button data-area="'+esc(id)+'" aria-pressed="'+(area===id)+'">'+esc(title)+'</button>').join('')+'</aside>'+
+   '<section class="gp-goals"><h3>' + (tree?'Подцели':'Мои цели') + (tree&&!area?'':'<button type="button" class="gp-toggle" data-subgoal aria-label="Добавить подцель" title="Добавить подцель">＋</button>')+'</h3><div class="gp-list">'+shown.map(row=>{
     const matches=tasks.filter(t=>t.effect.links?.[row.taskRef]==='plus');
     return '<button data-pick="'+esc(row.taskRef)+'" aria-pressed="'+(row===g)+'">'+esc(row.title)+(matches.length?'<small>Выполнено '+matches.filter(t=>t.done).length+' из '+matches.length+'</small>':'')+'</button>';
-   }).join('')+(shown.length?'':'<p>Здесь пока нет целей.</p>')+'</div></section>'+
+   }).join('')+(self?'<button data-pick="'+esc(self.taskRef)+'" aria-pressed="'+(g===self)+'">Действия главной цели</button>':'')+(shown.length?'':tree?'<p>Пока нет подцелей.</p>':'<p>Здесь пока нет целей.</p>')+'</div></section>'+
    '<section class="gp-branches"><h3>План действий'+(g?'<button type="button" class="gp-toggle" data-step-toggle aria-controls="gpStepTools" aria-expanded="false" aria-label="Добавить шаг или связать задачу">＋</button>':'')+'</h3>'+(g?
     '<div class="gp-selected">'+esc(g.title)+'</div>'+
-    '<div class="gp-options"><select aria-label="Сфера цели" data-sphere="'+ref+'"><option value="">Без сферы</option>'+choices.map(([id,n])=>'<option value="'+id+'" '+(areaOf(g)===id?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select><button data-card="'+ref+'">Открыть цель ↗</button></div>'+
+    '<div class="gp-options">'+(tree?'':'<select aria-label="Сфера цели" data-sphere="'+ref+'"><option value="">Без сферы</option>'+choices.map(([id,n])=>'<option value="'+id+'" '+(areaOf(g)===id?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select>')+'<button data-card="'+ref+'">Открыть цель ↗</button></div>'+
     '<div class="gp-tools" id="gpStepTools" hidden><b>Новый шаг</b>'+
     '<form class="gp-create" data-create="'+ref+'"><input name="actionName" required maxlength="160" placeholder="Следующий шаг" aria-label="Новый шаг"><select name="destination" aria-label="Куда добавить"><option value="day">Фокус дня</option><option value="list">Текущие задачи</option></select><button aria-label="Добавить шаг">＋</button></form>'+
     (choicesHtml?'<form class="gp-link"><label>Связать существующую задачу<select required name="existing"><option value="">Выбери задачу</option>'+choicesHtml+'</select></label><select aria-label="Влияние на эту цель" name="impact"><option value="plus">Помогает</option><option value="minus">Мешает</option><option value="neutral">Не влияет</option></select><button>Связать</button></form>':'')+'</div>'+
@@ -5225,15 +5248,16 @@ function goalPlan(startRef=''){
     branches('Мешают цели',linked.filter(t=>!t.done&&t.effect.links[selected]==='minus'))+
     branches('Без влияния',linked.filter(t=>!t.done&&t.effect.links[selected]==='neutral'))+
     branches('Выполнено',linked.filter(t=>t.done))
-   :'<p>Выбери другую сферу или добавь цель.</p>')+'</section></div>';
+   :tree?'<p>Выбери подцель, чтобы увидеть шаги.</p>':'<p>Выбери другую сферу или добавь цель.</p>')+'</section></div>';
   }else if(tab==='review'){
    const selected=tasks.filter(t=>filter==='done'?t.done:!t.done&&(filter==='all'||filter===t.kind));
    body='<div class="gp-review"><p>Оцени влияние задачи на цели. Бытовые дела можно оставить нейтральными.</p><div class="gp-filters">'+Object.entries({all:'Активные',...labels,done:'Выполненные'}).map(([key,title])=>'<button data-filter="'+key+'" aria-pressed="'+(filter===key)+'">'+title+' · '+tasks.filter(t=>key==='done'?t.done:!t.done&&(key==='all'||key===t.kind)).length+'</button>').join('')+'</div>'+
     (selected.map(t=>item(t)).join('')||'<p>Нет задач с таким статусом.</p>')+'</div>';
   }else body='<div class="gp-review">'+(m.history.map(h=>'<article><small>'+stamp(h.at)+' · '+esc(h.action)+'</small><b>'+esc(h.title)+'</b>'+esc(h.result)+(h.note?'<p>'+esc(h.note)+'</p>':'')+'</article>').join('')||'<p>Здесь появятся оценки, выполненные действия и заметки о результате.</p>')+'</div>';
-  win.innerHTML='<header><div><h2>Глобальные цели</h2><small>Без оценки · '+pending+'　 Конфликты · '+conflicts+'</small></div><button aria-label="Закрыть" data-close>×</button></header><nav>'+Object.entries({plan:'Карта целей',review:'Влияние задач',history:'История'}).map(([k,v])=>'<button data-tab="'+k+'" aria-pressed="'+(tab===k)+'">'+v+'</button>').join('')+'<button type="button" data-new-goal>＋ Глобальная цель</button></nav>'+body;
+  win.innerHTML='<header><div><h2>Глобальные цели</h2><small>Без оценки · '+pending+'　 Конфликты · '+conflicts+'</small></div><button aria-label="Закрыть" data-close>×</button></header><nav>'+Object.entries({plan:'Карта целей',tree:'Все цели',review:'Влияние задач',history:'История'}).map(([k,v])=>'<button data-tab="'+k+'" aria-pressed="'+(tab===k)+'">'+v+'</button>').join('')+'<button type="button" data-new-goal>＋ Глобальная цель</button></nav>'+body;
   const list=q('.gp-list');
   if(list){
+   if(tab==='tree')q('aside [aria-pressed=true]')?.scrollIntoView?.({block:'nearest',inline:'nearest'});
    list.scrollTop=listTop;
    const connect=()=>{
     if(!list.isConnected)return;
@@ -5270,11 +5294,19 @@ function goalPlan(startRef=''){
   if('close' in d)return win.close();
   if('newGoal' in d||'subgoal' in d)return createGoal('newGoal' in d);
   if(d.card){win.close();openFocusActionDialog(d.card);return}
-  if(d.tab){tab=d.tab;editing=''}
+  if(d.tab){
+   if(tab==='tree')treeId=area;else if(tab==='plan')savedArea=area;
+   if(tab!==d.tab){selected='';listTop=0}
+   tab=d.tab;area=tab==='tree'?treeId:savedArea;editing='';
+  }
   else if('area' in d){area=d.area;selected='';listTop=0}
   else if(d.pick){selected=d.pick;listTop=q('.gp-list').scrollTop}
   else if(d.filter)filter=d.filter;
-  else if(d.edit)editing=d.edit;
+  else if(d.edit){
+   const row=records().all.find(r=>r.taskRef===d.edit);
+   if(tab==='tree'&&row?.source==='subtask'&&!meta().effects[d.edit]?.links?.[selected]){win.close();openFocusActionDialog(d.edit);return}
+   editing=d.edit;
+  }
   else if('back' in d)editing='';
   else return;
   paint();win.scrollTop=0;
@@ -5288,7 +5320,10 @@ function goalPlan(startRef=''){
   }
   if(d.sphere){commit(m=>m.areas[d.sphere]=el.value);area='';paint()}
   if(d.finish){
-   const t=records().tasks.find(t=>t.ref===d.finish);if(!t)return;
+   const snapshot=records();
+   const t=snapshot.tasks.find(t=>t.ref===d.finish)||snapshot.all.filter(r=>r.source==='subtask').find(r=>r.taskRef===d.finish);
+   if(!t)return;
+   if(!t.ref)t.ref=t.taskRef;
    const done=el.checked,old=t.project?[t.project.nextStepDone,t.project.nextStepDoneFor]:t.task?.done;
    if(t.project){t.project.nextStepDone=done;t.project.nextStepDoneFor=t.title}
    else if(!t.daily)t.task.done=done;
