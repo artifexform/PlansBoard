@@ -8409,3 +8409,12 @@ body:has(dialog.goal-plan[open]){overflow:hidden}
  #pbFinDlg .ledger-summary b{font-size:15px!important}
 }
 }
+
+.goal-plan .gp-path{padding:9px 12px;border-left:2px solid #c78884;background:#fff8f1ba;border-radius:4px 12px 12px 4px;margin:7px 0;overflow-wrap:anywhere;font-size:13px}
+.goal-plan :is(#gpEdit details,.gp-suggest){margin:14px 0}
+.goal-plan summary{cursor:pointer;color:#884d4c;padding:8px 0}
+.gp-topics button{margin:3px;font-size:13px}
+.gp-shelf{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}
+.gp-shelf button[data-shelf]{border:1px solid #e6d4ca;border-radius:10px;background:#fff9f5aa;font:12px/1.3 Inter,sans-serif;color:#634d47;width:auto;height:auto;cursor:pointer;padding:7px 10px;margin:0}
+.gp-shelf button[data-shelf=delete]{color:#994d53}
+.gp-shelf button[data-shelf]:hover{background:#f6ddd5}
