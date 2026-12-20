@@ -5096,7 +5096,7 @@ function goalPlan(startRef=''){
  win.setAttribute('aria-label','Мои цели и план действий');
  const meta=()=>state.goalPlan||{effects:{},areas:{},history:[]};
  const q=s=>win.querySelector(s);
- const expanded=new Set();
+ let selected='',listTop=0;
  let filter='all',area='',tab=startRef?'review':'plan',editing=startRef;
  const labels={plus:'Помогает',minus:'Мешает',both:'Конфликт',neutral:'Нейтрально',unknown:'Без оценки'};
  const kinds={plus:'Помогает',minus:'Мешает',neutral:'Не влияет'};
@@ -5152,23 +5152,55 @@ function goalPlan(startRef=''){
   if(task)body=editor(task,goals);
   else if(tab==='plan'){
    const shown=goals.filter(g=>!area||areaOf(g)===area);
+   const g=shown.find(row=>row.taskRef===selected)||shown[0];
+   selected=g?.taskRef||'';
+   const ref=esc(selected);
+   const linked=tasks.filter(t=>t.effect.links?.[selected]);
+   const available=tasks.filter(t=>!t.done&&!t.effect.links?.[selected]);
+   const branches=(label,rows)=>rows.length?'<div class="gp-group"><h4>'+label+'</h4>'+rows.map(t=>item(t,g)).join('')+'</div>':'';
+   const helping=linked.filter(t=>!t.done&&t.effect.links[selected]==='plus');
+   const choicesHtml=['Фокус дня','Текущие задачи','Общие задачи'].map(name=>{
+    const rows=available.filter(t=>t.group===name);
+    return rows.length?'<optgroup label="'+name+'">'+rows.map(t=>'<option value="'+esc(t.ref)+'">'+esc(t.title)+'</option>').join('')+'</optgroup>':'';
+   }).join('');
    body='<div class="gp-map"><aside><h3>Важное</h3>'+[['','Все сферы'],...choices].map(([id,title])=>'<button data-area="'+id+'" aria-pressed="'+(area===id)+'">'+esc(title)+'</button>').join('')+'</aside>'+
-   '<div class="gp-heart"><h2>Мои<br> цели</h2><span>♡</span></div><section class="gp-branches"><h3>План действий</h3>'+
-   shown.map(g=>{
-    const ref=esc(g.taskRef),linked=tasks.filter(t=>t.effect.links?.[g.taskRef]);
-    const good=linked.filter(t=>t.effect.links[g.taskRef]==='plus'),bad=linked.filter(t=>t.effect.links[g.taskRef]==='minus');
-    return '<details data-branch="'+ref+'" '+(expanded.has(g.taskRef)?'open':'')+'><summary>'+esc(g.title)+'<small>'+(good.length?'Выполнено полезных действий '+good.filter(t=>t.done).length+' из '+good.length:'Нет помогающих действий')+(bad.length?' · мешают '+bad.length:'')+'</small></summary>'+
+   '<section class="gp-goals"><h3>Мои цели</h3><div class="gp-list">'+shown.map(row=>{
+    const matches=tasks.filter(t=>t.effect.links?.[row.taskRef]==='plus');
+    return '<button data-pick="'+esc(row.taskRef)+'" aria-pressed="'+(row===g)+'">'+esc(row.title)+(matches.length?'<small>Выполнено '+matches.filter(t=>t.done).length+' из '+matches.length+'</small>':'')+'</button>';
+   }).join('')+(shown.length?'':'<p>Здесь пока нет целей.</p>')+'</div><button data-new-goal>＋ Глобальная цель</button></section>'+
+   '<section class="gp-branches"><h3>План действий</h3>'+(g?
+    '<div class="gp-selected">'+esc(g.title)+'</div>'+
     '<div class="gp-options"><select aria-label="Сфера цели" data-sphere="'+ref+'"><option value="">Без сферы</option>'+choices.map(([id,n])=>'<option value="'+id+'" '+(areaOf(g)===id?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select><button data-card="'+ref+'">Открыть цель ↗</button></div>'+
-    linked.map(t=>item(t,g)).join('')+
-    '<form class="gp-create" data-create="'+ref+'"><input name="actionName" required maxlength="160" placeholder="Следующий шаг" aria-label="Новый шаг"><select name="destination" aria-label="Куда добавить"><option value="day">Фокус дня</option><option value="list">Текущие задачи</option></select><button aria-label="Добавить шаг">＋</button></form></details>';
-   }).join('')+(shown.length?'':'<p>Здесь пока нет целей.</p>')+'<button data-new-goal>＋ Глобальная цель</button></section></div>';
+    (helping.length?'':'<p>Добавь следующий шаг или свяжи цель с задачей из списка.</p>')+
+    branches('Фокус дня',helping.filter(t=>t.group==='Фокус дня'))+
+    branches('Текущие задачи',helping.filter(t=>t.daily))+
+    branches('Общие задачи',helping.filter(t=>t.group==='Общие задачи'))+
+    branches('Мешают цели',linked.filter(t=>!t.done&&t.effect.links[selected]==='minus'))+
+    branches('Без влияния',linked.filter(t=>!t.done&&t.effect.links[selected]==='neutral'))+
+    branches('Выполнено',linked.filter(t=>t.done))+
+    '<div class="gp-tools"><b>Новый шаг</b>'+
+    '<form class="gp-create" data-create="'+ref+'"><input name="actionName" required maxlength="160" placeholder="Следующий шаг" aria-label="Новый шаг"><select name="destination" aria-label="Куда добавить"><option value="day">Фокус дня</option><option value="list">Текущие задачи</option></select><button aria-label="Добавить шаг">＋</button></form>'+
+    (choicesHtml?'<form class="gp-link"><label>Связать существующую задачу<select required name="existing"><option value="">Выбери задачу</option>'+choicesHtml+'</select></label><select aria-label="Влияние на эту цель" name="impact"><option value="plus">Помогает</option><option value="minus">Мешает</option><option value="neutral">Не влияет</option></select><button>Связать</button></form>':'')+'</div>'
+   :'<p>Выбери другую сферу или добавь цель.</p>')+'</section></div>';
   }else if(tab==='review'){
    const selected=tasks.filter(t=>filter==='done'?t.done:!t.done&&(filter==='all'||filter===t.kind));
    body='<div class="gp-review"><p>Оцени влияние задачи на цели. Бытовые дела можно оставить нейтральными.</p><div class="gp-filters">'+Object.entries({all:'Активные',...labels,done:'Выполненные'}).map(([key,title])=>'<button data-filter="'+key+'" aria-pressed="'+(filter===key)+'">'+title+' · '+tasks.filter(t=>key==='done'?t.done:!t.done&&(key==='all'||key===t.kind)).length+'</button>').join('')+'</div>'+
     (selected.map(t=>item(t)).join('')||'<p>Нет задач с таким статусом.</p>')+'</div>';
   }else body='<div class="gp-review">'+(m.history.map(h=>'<article><small>'+stamp(h.at)+' · '+esc(h.action)+'</small><b>'+esc(h.title)+'</b>'+esc(h.result)+(h.note?'<p>'+esc(h.note)+'</p>':'')+'</article>').join('')||'<p>Здесь появятся оценки, выполненные действия и заметки о результате.</p>')+'</div>';
   win.innerHTML='<header><div><h2>Глобальные цели</h2><small>Без оценки · '+pending+'　 Конфликты · '+conflicts+'</small></div><button aria-label="Закрыть" data-close>×</button></header><nav>'+Object.entries({plan:'Карта целей',review:'Влияние задач',history:'История'}).map(([k,v])=>'<button data-tab="'+k+'" aria-pressed="'+(tab===k)+'">'+v+'</button>').join('')+'</nav>'+body;
-  win.querySelectorAll('details').forEach(el=>el.ontoggle=()=>{if(el.isConnected)el.open?expanded.add(el.dataset.branch):expanded.delete(el.dataset.branch)});
+  const list=q('.gp-list');
+  if(list){
+   list.scrollTop=listTop;
+   const connect=()=>{
+    if(!list.isConnected)return;
+    const active=list.querySelector('[aria-pressed=true]');
+    if(!active)return;
+    const y=active.offsetTop-list.scrollTop+active.offsetHeight/2;
+    list.parentElement.style.setProperty('--branch',Math.max(list.offsetTop,Math.min(list.offsetTop+list.clientHeight,y))+'px');
+   };
+   list.onscroll=()=>{if(list.isConnected){listTop=list.scrollTop;connect()}};
+   requestAnimationFrame(connect);
+  }
   if(task)warn();
  }
  function warn(){
@@ -5182,7 +5214,8 @@ function goalPlan(startRef=''){
   if('newGoal' in d){win.close();document.getElementById('globalGoalsAddTask').click();return}
   if(d.card){win.close();openFocusActionDialog(d.card);return}
   if(d.tab){tab=d.tab;editing=''}
-  else if('area' in d)area=d.area;
+  else if('area' in d){area=d.area;selected='';listTop=0}
+  else if(d.pick){selected=d.pick;listTop=q('.gp-list').scrollTop}
   else if(d.filter)filter=d.filter;
   else if(d.edit)editing=d.edit;
   else if('back' in d)editing='';
@@ -5217,6 +5250,16 @@ function goalPlan(startRef=''){
    if(commit(m=>{m.effects[t.ref]={links,neutral:form.elements.neutral.checked,note:form.elements.note.value.trim(),done:t.done};log(m,t,t.done?'Оценка результата':'Оценка влияния')})){
     editing='';filter=t.done?'done':'all';paint();
    }
+  }else if(form.classList.contains('gp-link')){
+   const t=records().tasks.find(t=>t.ref===form.elements.existing.value);
+   if(!t||!selected||t.effect.links?.[selected])return;
+   commit(m=>{
+    const effect=m.effects[t.ref]||={};
+    effect.neutral=false;
+    (effect.links||={})[selected]=form.elements.impact.value;
+    log(m,t,'Задача связана с целью');
+   });
+   paint();
   }else if(form.dataset.create){
    const title=form.elements.actionName.value.trim();if(!title)return;
    const id=crypto.randomUUID(),daily=form.elements.destination.value==='list',ref=(daily?'daily:':'quick:')+id;
@@ -5226,7 +5269,7 @@ function goalPlan(startRef=''){
    if(!commit(m=>{m.effects[ref]={links:{[form.dataset.create]:'plus'}};log(m,{ref,title},'Добавлен шаг')})){
     if(daily){d.foci.pop();d.fociIds.pop()}else state.quickTasks.pop();
    }
-   expanded.add(form.dataset.create);paint();
+   paint();
   }
  };
  win.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation()});
