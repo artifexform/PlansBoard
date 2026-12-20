@@ -24,10 +24,10 @@
   var uid = function () { return 'f' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3); };
   var r2 = function (n) { return Math.round((Number(n) || 0) * 100) / 100; };
   var fmt = function (n) {
-    n = Number(n) || 0;
+    n = (Number(n) || 0)/rate;
     return new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2, minimumFractionDigits: 0 }).format(Math.round(n * 100) / 100);
   };
-  var money = function (n) { return fmt(n) + '\u00a0₽'; };
+  var money = function (n) { return new Intl.NumberFormat('ru-RU',{style:'currency',currency:code,minimumFractionDigits:2,maximumFractionDigits:2}).format(n/rate); };
 
   /* ---------- данные ---------- */
   function fromSeed() {
@@ -107,6 +107,78 @@
   function loadUi() { try { var u = JSON.parse(localStorage.getItem(UI) || '{}'); ['view', 'type', 'unit'].forEach(function (k) { if (u[k]) ui[k] = u[k]; }); if (u.year) ui.year = u.year; if(u.collapsed&&typeof u.collapsed==='object')ui.collapsed=u.collapsed; } catch (e) { } }
   function saveUi() { try { localStorage.setItem(UI, JSON.stringify(ui)); } catch (e) { } }
 
+  let code='RUB',rate=1;
+  function setupLedger(){
+    const wrap=dlg.querySelector('.pb-fin-in'),header=wrap.querySelector('.pb-dlg-top');
+    header.insertAdjacentHTML('afterend',`
+      <div class="ledger-summary">
+       <button type="button" data-fin="kpi-income"><svg viewBox="0 0 32 32"><ellipse cx="12" cy="8" rx="9" ry="4"/><path d="M3 8v12c0 3 6 5 11 4M3 14c0 3 6 5 11 4M21 8v5"/><ellipse cx="22" cy="18" rx="7" ry="3"/><path d="M15 18v8c0 4 14 4 14 0v-8m-14 4c0 4 14 4 14 0"/></svg><span>Доход<b></b></span></button>
+       <button type="button" data-fin="kpi-expense"><svg viewBox="0 0 32 32"><path d="M27 14v-4H6a2 2 0 0 1 0-4l16-3v7M4 8v17q0 2 3 2h20v-6"/><rect x="18" y="14" width="12" height="7" rx="2"/><circle cx="22" cy="17.5" r="1"/></svg><span>Расход<b></b></span></button>
+       <button type="button" data-fin="new-savings" title="Создать копилку"><svg viewBox="0 0 32 32"><path d="M6 12 5 6l7 3q14-3 15 9 0 4-4 6v4h-4v-3h-8v3H7v-5l-5-3v-6h3zM27 16q5-1 3-5M13 12h6"/><circle cx="9" cy="16" r="1"/><circle cx="16" cy="4" r="3"/></svg><span>Свободный остаток<small>Сейчас, за вычетом копилок</small><b></b></span><i>+</i></button>
+      </div>
+      <div class="ledger-tools">
+       <button type="button" data-fin="hide-sums" aria-pressed="false">◉ Скрыть суммы</button>
+       <details class="ledger-currency"><summary aria-label="Валюта таблицы">₽ RUB</summary><div></div></details>
+       <div class="ledger-years" aria-label="Выбрать год"></div>
+      </div>
+      <div class="ledger-rates"><strong>Курсы валют ЦБ</strong></div>
+      <div class="ledger-stats"></div>`);
+    wrap.querySelector('.pb-fin-bar').append(wrap.querySelector('.pb-fin-create-row'));
+    header.append(header.querySelector('.pb-fin-close'));
+    const tools=wrap.querySelector('.ledger-tools'),menu=tools.querySelector('details');
+    for(const action of ['csv','new-operation'])tools.insertBefore(header.querySelector('[data-fin="'+action+'"]'),menu);
+    const add=tools.querySelector('[data-fin=new-operation]');
+    add.textContent='＋ Новая операция';add.setAttribute('aria-label','Новая операция');
+    for(const id of ['cbrRateDate','refreshCBR','cbrRateInfo'])wrap.querySelector('.ledger-rates').append(document.getElementById(id));
+    const units={RUB:['₽','Рубли'],USD:['$','Доллары'],EUR:['€','Евро'],JPY:['¥','Иены'],CNY:['¥','Юани'],VND:['₫','Донги'],THB:['฿','Баты'],GEL:['₾','Лари'],GBP:['£','Фунты']};
+    const options=menu.querySelector('div');
+    options.innerHTML=Object.entries(units).map(([k,[symbol,name]])=>'<button type="button" data-unit="'+k+'"><span>'+symbol+'</span>'+name+'</button>').join('');
+    function sync(){
+      menu.querySelector('summary').textContent=units[code][0]+' '+code;
+      options.querySelectorAll('button').forEach(b=>{
+        b.setAttribute('aria-pressed',String(b.dataset.unit===code));
+        b.disabled=b.dataset.unit!=='RUB'&&!(window.pbDailyRates?.[b.dataset.unit]>0);
+        b.title=b.disabled?'Курс пока недоступен':'';
+      });
+    }
+    sync();
+    wrap.addEventListener('click',e=>{
+      if(!menu.contains(e.target))menu.open=false;
+      const unit=e.target.closest('[data-unit]')?.dataset.unit;
+      if(unit){
+        const next=unit==='RUB'?1:Number(window.pbDailyRates?.[unit]);
+        if(!(next>0&&Number.isFinite(next)))return;
+        code=unit;rate=next;menu.open=false;sync();render();
+      }
+      const y=e.target.closest('[data-period]');
+      if(y){ui.year=Number(y.dataset.period);ui.view='months';saveUi();render()}
+    });
+    dlg.addEventListener('cancel',e=>{if(menu.open){e.preventDefault();menu.open=false}});
+    dlg.addEventListener('close',()=>menu.open=false);
+    document.getElementById('financeOperationDialog').addEventListener('close',()=>{if(dlg.open)renderKpi()});
+    window.addEventListener('pb-daily-rates',()=>{
+      sync();
+      if(code!=='RUB'&&window.pbDailyRates[code]>0&&rate!==window.pbDailyRates[code]&&!dlg.querySelector('input:focus')){
+        rate=window.pbDailyRates[code];render();
+      }
+    });
+  }
+  function renderYears(){
+    const host=dlg.querySelector('.ledger-years');
+    host.innerHTML=data.years.map(y=>'<button type="button" aria-pressed="'+(ui.view==='months'&&y===ui.year)+'" data-period="'+Number(y)+'">'+Number(y)+'</button>').join('');
+    const active=host.querySelector('[aria-pressed=true]');
+    if(active)requestAnimationFrame(()=>host.scrollLeft=active.offsetLeft-host.clientWidth/2);
+  }
+  function updateSummary(inc,exp,years){
+    const cards=dlg.querySelectorAll('.ledger-summary b');
+    const free=document.getElementById('dashboardBalance')?.dataset.freeRub;
+    const saved=data.savings.reduce((s,j)=>s+Number(j.saved||0),0);
+    cards[0].textContent=money(inc);cards[1].textContent=money(exp);
+    cards[2].textContent=free==null?'—':money(Number(free)-saved);
+    dlg.querySelector('.ledger-stats').innerHTML='<span>Всего расходов <b>'+money(exp)+'</b></span><span>В среднем за месяц <b>'+money(exp/(12*years.length))+'</b></span><span>Категорий расходов <b>'+data.expense.length+'</b></span>';
+  }
+
+
   function build() {
     dlg = document.createElement('dialog');
     dlg.id = 'pbFinDlg'; dlg.className = 'pb-dlg pb-fin';
@@ -141,6 +213,7 @@
     if (corruptStorageDetected) { var warning = document.createElement('div'); warning.className = 'pb-fin-corruption-warning'; warning.setAttribute('role','alert'); warning.textContent = 'Обнаружена повреждённая версия финансовой таблицы. Исходная запись не перезаписана. Редактирование и сохранение заблокированы до восстановления данных.'; dlg.querySelector('.pb-fin-in').insertBefore(warning, dlg.querySelector('.pb-dlg-top')); }
     var currencyPanel=document.getElementById('financeCurrencyPanel');
     if(currencyPanel){currencyPanel.classList.add('pb-fin-currency-panel');dlg.querySelector('.pb-fin-currency-slot').appendChild(currencyPanel);}
+    setupLedger();
     if (corruptStorageDetected) dlg.classList.add('pb-fin-readonly');
     dlg.addEventListener('click', onClick);
     dlg.addEventListener('change', onChange);
@@ -160,13 +233,14 @@
     var sel = dlg.querySelector('[data-fin=year]');
     sel.innerHTML = data.years.map(function (y) { return '<option value="' + y + '"' + (y === ui.year ? ' selected' : '') + '>' + y + '</option>'; }).join('');
     var uh = dlg.querySelector('[data-seg=unit]');
-    uh.hidden = ui.view !== 'years'; seg(uh, [['year', '₽ за год'], ['month', '₽ в среднем за месяц']], ui.unit);
+    uh.hidden = ui.view !== 'years'; seg(uh, [['year',code+' за год'],['month',code+' в среднем за месяц']], ui.unit);
   }
   function renderKpi() {
     var y = ui.view === 'months' ? ui.year : null;
     var ys = y ? [y] : data.years;
     var inc = ys.reduce(function (s, v) { return s + colTotal('income', v); }, 0), exp = ys.reduce(function (s, v) { return s + colTotal('expense', v); }, 0);
     var label = y ? String(y) : data.years[0] + '–' + data.years[data.years.length - 1];
+    updateSummary(inc,exp,ys);
     dlg.querySelector('#pbFinKpi').innerHTML =
       '<button type="button" class="pb-kpi" data-fin="kpi-income"><small>Доходы ' + label + ' · открыть</small><b data-calc="kpi-inc">' + money(inc) + '</b></button>' +
       '<button type="button" class="pb-kpi" data-fin="kpi-expense"><small>Расходы ' + label + ' · открыть</small><b data-calc="kpi-exp">' + money(exp) + '</b></button>' +
@@ -204,7 +278,7 @@
     return '<th scope="row" class="pb-cat" title="' + esc(tip) + '" data-t="' + type + '" data-r="' + row.id + '"><button type="button" class="pb-note-arrow ' + type + ' ' + noteColor + '" data-fin="note" data-t="' + type + '" data-r="' + row.id + '" aria-label="Открыть заметку: ' + esc(row.cat) + '" title="Открыть пояснение">↗</button><input class="pb-cat-edit" data-voice-native aria-label="Название категории" value="' + esc(row.cat) + '" data-t="' + type + '" data-r="' + row.id + '" maxlength="80"></th>';
   }
   function groupHead(kind, colspan) { var closed=!!ui.collapsed[kind], visible=visibleRows(kind).length, hidden=data[kind].length-visible, count=visible+' категори'+(visible===1?'я':visible>=2&&visible<=4?'и':'й')+(hidden?' · '+hidden+' скрыто':''); return '<tr class="pb-group-row"><th colspan="' + colspan + '"><div class="pb-group-head"><button type="button" data-fin="toggle-group" data-group="' + kind + '" aria-expanded="' + (!closed) + '"><span class="pb-group-chevron">' + (closed?'›':'⌄') + '</span>' + TYPES[kind] + '<small>' + count + '</small></button><button type="button" class="pb-group-add" data-fin="add-group-category" data-group="' + kind + '" title="Добавить категорию в раздел ' + TYPES[kind] + '" aria-label="Добавить категорию в раздел ' + TYPES[kind] + '">＋</button></div></th></tr>'; }
-  function renderSavings(){var host=dlg.querySelector('#pbFinSavings');if(!data.savings.length){host.innerHTML='';return;}host.innerHTML='<div class="pb-savings-title">Копилки</div><div class="pb-savings-list">'+data.savings.map(function(j){var p=j.target>0?Math.min(100,Math.max(0,j.saved/j.target*100)):0;return '<article class="pb-saving"><div><b>'+esc(j.name)+'</b><button type="button" data-fin="delete-jar" data-id="'+j.id+'" title="Удалить копилку">×</button></div><div class="pb-saving-numbers"><span>'+money(j.saved)+'</span><small>'+(j.target>0?'из '+money(j.target):'без цели')+'</small></div><div class="pb-saving-track"><i style="width:'+p+'%"></i></div><div class="pb-saving-edit"><input inputmode="decimal" aria-label="Накоплено в '+esc(j.name)+'" value="'+esc(String(j.saved))+'" data-fin="jar-saved" data-id="'+j.id+'"><input inputmode="decimal" aria-label="Цель копилки '+esc(j.name)+'" value="'+esc(String(j.target||''))+'" placeholder="Цель" data-fin="jar-target" data-id="'+j.id+'"></div></article>';}).join('')+'</div>';}
+  function renderSavings(){renderKpi();var host=dlg.querySelector('#pbFinSavings');if(!data.savings.length){host.innerHTML='';return;}host.innerHTML='<div class="pb-savings-title">Копилки</div><div class="pb-savings-list">'+data.savings.map(function(j){var p=j.target>0?Math.min(100,Math.max(0,j.saved/j.target*100)):0;return '<article class="pb-saving"><div><b>'+esc(j.name)+'</b><button type="button" data-fin="delete-jar" data-id="'+j.id+'" title="Удалить копилку">×</button></div><div class="pb-saving-numbers"><span>'+money(j.saved)+'</span><small>'+(j.target>0?'из '+money(j.target):'без цели')+'</small></div><div class="pb-saving-track"><i style="width:'+p+'%"></i></div><div class="pb-saving-edit"><small>Ввод в ₽</small><input inputmode="decimal" aria-label="Накоплено в '+esc(j.name)+'" value="'+esc(String(j.saved))+'" data-fin="jar-saved" data-id="'+j.id+'"><input inputmode="decimal" aria-label="Цель копилки '+esc(j.name)+'" value="'+esc(String(j.target||''))+'" placeholder="Цель" data-fin="jar-target" data-id="'+j.id+'"></div></article>';}).join('')+'</div>';}
   function tableYears() {
     var type = ui.type, avg = ui.unit === 'month', div = avg ? 12 : 1;
     var h = '<table class="pb-table"><thead><tr><th class="pb-cat">Категория</th>' + data.years.map(function (y) { return '<th>' + y + '</th>'; }).join('') + '<th class="pb-tot">Всего</th></tr></thead><tbody>';
@@ -274,11 +348,11 @@
     return h;
   }
   function render() {
-    ensureData(); renderBar(); renderKpi();
+    ensureData(); renderBar(); renderKpi();renderYears();
     dlg.dataset.view = ui.view;
     var host = dlg.querySelector('#pbFinTable');
     host.innerHTML = ui.view === 'years' ? tableYears() : ui.view === 'months' ? tableMonths() : tableSummary();
-    dlg.querySelector('.pb-fin-add').hidden = ui.view === 'summary';
+    dlg.querySelector('.pb-fin-add').hidden = true;
     renderSavings();
     dlg.querySelector('[data-fin=show-hidden]').hidden = hiddenCount() === 0;
     dlg.querySelector('#pbFinNote').textContent = ui.view === 'summary' ? 'Баланс = доходы − расходы за год.' : (ui.view === 'months' ? 'Изменения сохраняются сразу. Tab — к следующей ячейке.' : 'Клик по ячейке — редактирование. Итоги пересчитываются сразу.');
@@ -335,6 +409,7 @@
     var row = find(t.dataset.t, t.dataset.r); if (!row) return;
     var v = parseNum(t.value), y = Number(t.dataset.y), m = t.dataset.m;
     if (isNaN(v)) { toast('Введите число, например 12500 или 12 500,50'); var c0 = cellOf(row, y); t.value = fmt(m === 'y' ? total(row, y) : m === 'a' ? (c0 ? c0.a : 0) : (c0 ? c0.m[m] : 0)) || ''; return; }
+    v=r2(v*rate);
     remember(); var c = cellOf(row, y, true);
     if (m === 'y') c.a = r2(v - monthSum(c));
     else if (m === 'a') c.a = v;
@@ -351,7 +426,7 @@
   }
   function onSubmit(e) {
     if (corruptStorageDetected) { e.preventDefault(); toast('Редактирование заблокировано до восстановления данных'); return; }
-    var jarForm=e.target.closest('form[data-fin=addjar]');if(jarForm){e.preventDefault();var jarName=jarForm.jar.value.replace(/\s+/g,' ').trim(),target=parseNum(jarForm.target.value||'0'),saved=parseNum(jarForm.saved.value||'0');if(!jarName||isNaN(target)||isNaN(saved)||target<0||saved<0){toast('Проверь название и суммы копилки');return;}remember();data.savings.push({id:uid(),name:jarName,target:target,saved:saved});save();jarForm.reset();jarForm.hidden=true;renderSavings();toast('Копилка создана');return;}
+    var jarForm=e.target.closest('form[data-fin=addjar]');if(jarForm){e.preventDefault();var jarName=jarForm.jar.value.replace(/\s+/g,' ').trim(),target=parseNum(jarForm.elements.namedItem('target').value||'0'),saved=parseNum(jarForm.saved.value||'0');if(!jarName||isNaN(target)||isNaN(saved)||target<0||saved<0){toast('Проверь название и суммы копилки');return;}remember();data.savings.push({id:uid(),name:jarName,target:target,saved:saved});save();jarForm.reset();jarForm.hidden=true;renderSavings();toast('Копилка создана');return;}
     var f = e.target.closest('form[data-fin=addcat]'); if (!f) return; e.preventDefault();
     var name = f.cat.value.replace(/\s+/g, ' ').trim(); if (!name) return;
     var categoryType = f.querySelector('[data-fin=newtype]').value || (ui.type === 'all' ? 'expense' : ui.type);
@@ -369,7 +444,7 @@
     var act = b.dataset.fin;
     if (act !== 'context-hide' && act !== 'context-delete' && act !== 'context-cancel') hideContextMenu();
     if (corruptStorageDetected && act !== 'close' && act !== 'csv' && act !== 'close-note') { toast('Редактирование заблокировано: восстановите финансовую таблицу из копии'); return; }
-    if(act==='new-operation'){dlg.close();var addButton=document.getElementById('addTransaction');if(addButton)addButton.click();return;}
+    if(act==='new-operation'){var addButton=document.getElementById('addTransaction');if(addButton)addButton.click();return;}
     if(act==='hide-sums'){dlg.classList.toggle('pb-fin-hide-sums');b.setAttribute('aria-pressed',dlg.classList.contains('pb-fin-hide-sums')?'true':'false');b.textContent=dlg.classList.contains('pb-fin-hide-sums')?'◉ Показать суммы':'◉ Скрыть суммы';return;}
     if(act==='add-group-category'){var addForm=dlg.querySelector('.pb-fin-add');addForm.hidden=false;addForm.querySelector('[data-fin=newtype]').value=b.dataset.group;addForm.querySelector('[name=cat]').placeholder=b.dataset.group==='income'?'Название новой категории дохода':'Название новой категории расхода';addForm.querySelector('[name=cat]').focus();return;}
     if(act==='toggle-group'){var group=b.dataset.group;ui.collapsed[group]=!ui.collapsed[group];saveUi();render();return;}
@@ -390,8 +465,8 @@
     else if (act === 'context-cancel') hideContextMenu();
     else if (act === 'context-hide') { var hiddenRow=find(dlg.dataset.contextType,dlg.dataset.contextId); if(!hiddenRow)return; remember();hiddenRow.hidden=true;save();hideContextMenu();render();toast('Категория скрыта'); }
     else if (act === 'context-delete') { var deletedRow=find(dlg.dataset.contextType,dlg.dataset.contextId); if(!deletedRow)return; if(!confirm('Удалить категорию «' + deletedRow.cat + '» со всеми её суммами?'))return; remember();data[dlg.dataset.contextType]=data[dlg.dataset.contextType].filter(function(r){return r.id!==dlg.dataset.contextId;});save();hideContextMenu();render();toast('Категория удалена'); }
-    else if (act === 'kpi-income') { ui.view='months';ui.type='income';ui.year=2026;saveUi();render(); }
-    else if (act === 'kpi-expense') { ui.view='months';ui.type='expense';ui.year=2026;saveUi();render(); }
+    else if (act === 'kpi-income') { ui.view='months';ui.type='income';saveUi();render(); }
+    else if (act === 'kpi-expense') { ui.view='months';ui.type='expense';saveUi();render(); }
     else if (act === 'kpi-balance') { ui.view='summary';saveUi();render(); }
     else if (act === 'kpi-excel') { ui.view='months';ui.type='all';ui.year=2026;saveUi();render();toast('Показана история 2026 года'); }
     else if (act === 'reset') {
@@ -433,7 +508,7 @@
   function open() {
     ensureData(); loadUi(); if (!dlg) build();
     if (data.years.indexOf(ui.year) < 0) ui.year = data.years[data.years.length - 1];
-    render(); if (!dlg.open) dlg.showModal();
+    render(); if (!dlg.open) dlg.showModal();renderYears();
   }
 
   /* ---------- открытие с главной ---------- */

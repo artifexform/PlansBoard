@@ -1392,6 +1392,9 @@ function renderOperationalFoci(){
  const visibleIndexes=foci.map((value,index)=>String(value||'').trim()?index:-1).filter(index=>index>=0);
  const draftRow=currentTaskDraft?'<div class="operational-focus-row row-item" data-current-task-draft><input type="text" maxlength="160" value="" aria-label="Новая текущая задача" placeholder="Новая задача"><button type="button" data-current-task-draft-cancel aria-label="Отменить" title="Отменить">×</button></div>':'';
  host.innerHTML='<div class="focus-day-manual-list">'+visibleIndexes.map(index=>'<div class="operational-focus-row row-item" data-operational-focus-sort="'+index+'" data-operational-focus-id="'+focusIds[index]+'"><textarea rows="1" maxlength="160" data-operational-focus-id="'+focusIds[index]+'" aria-label="Текущая задача '+(index+1)+'">'+esc(foci[index])+'</textarea><button type="button" data-operational-focus-remove-id="'+focusIds[index]+'" aria-label="Удалить задачу" title="Удалить">×</button></div>').join('')+draftRow+'</div>';
+ host.querySelectorAll('textarea[data-operational-focus-id]').forEach(field=>{
+  if(state.goalPlan?.effects?.['daily:'+field.dataset.operationalFocusId]?.done)field.style.textDecoration='line-through';
+ });
  const draft=host.querySelector('[data-current-task-draft]');
  if(draft){
   const input=draft.querySelector('input');let done=false;
@@ -1441,6 +1444,7 @@ function editCurrentTask(field){
  dialog.setAttribute('aria-label','Текущая задача');
  dialog.innerHTML='<form><button type="button" aria-label="Закрыть">×</button><h3>Текущая задача</h3><textarea rows="4" maxlength="160" required aria-label="Текст задачи"></textarea><button type="submit" class="btn">Сохранить</button></form>';
  const input=dialog.querySelector('textarea');input.value=field.value;
+ addImpactButton(dialog.querySelector('h3'),'daily:'+field.dataset.operationalFocusId);
  dialog.querySelector('button').onclick=()=>dialog.close();
  dialog.querySelector('form').onsubmit=e=>{
   e.preventDefault();
@@ -1458,7 +1462,7 @@ for(const [id,list] of [['operationalFocusTitle','focusDayTaskList'],['currentTa
  if(!title)continue;
  const button=document.createElement('button');
  button.type='button';button.className='overview-list-title';button.textContent=title.textContent;
- button.onclick=()=>showOverviewList(button.textContent,document.getElementById(list));
+ button.onclick=()=>list==='overviewWeekList'?goalPlan():showOverviewList(button.textContent,document.getElementById(list));
  title.replaceChildren(button);
 }
 document.getElementById('operationalFociList')?.addEventListener('click',e=>{
@@ -1485,6 +1489,7 @@ function openFocusActionDialog(ref){
  document.body.appendChild(overlay);
  const dialog=overlay.querySelector('.focus-action-dialog'),main=overlay.querySelector('.focus-action-main'),stepsPanel=overlay.querySelector('.focus-action-steps');
  overlay.querySelector('#focusActionTitle').textContent=row.title;
+ if(lifeNavQuadrantForRow(row)!=='important-not-urgent')addImpactButton(overlay.querySelector('#focusActionTitle'),ref);
  const actionList=overlay.querySelector('.focus-action-list'),extra=overlay.querySelector('.focus-action-extra-content');
  const taskNote=String(row.task?.note||row.task?.description||row.project?.notes||'').trim();
  extra.textContent=taskNote||'Дополнительной информации нет.';
@@ -1638,6 +1643,11 @@ function renderSmartFocus(){
    const row=collectTaskHubItems({includeArchived:true}).find(item=>item.taskRef===el.dataset.smartDoneRef);if(!row)return;
    if(row.source==='project'&&row.project){row.project.nextStepDone=el.checked;row.project.nextStepDoneFor=String(row.project.nextStep||'')}
    else row.task.done=el.checked;
+   const effect=state.goalPlan?.effects?.[row.taskRef];
+   if(effect){
+    effect.done=el.checked;
+    state.goalPlan.history.unshift({at:Date.now(),ref:row.taskRef,title:row.title,action:el.checked?'Выполнено в фокусе':'Возвращено в работу',note:effect.note||''});
+   }
    save();renderSmartFocus();renderTasks();
   }));
 
@@ -2077,7 +2087,7 @@ function renderDashboardSummary(){
  const expenseNode=document.getElementById('dashboardExpense'),incomeNode=document.getElementById('dashboardIncome'),balanceNode=document.getElementById('dashboardBalance');
  if(expenseNode)expenseNode.textContent=money(expense);
  if(incomeNode)incomeNode.textContent=money(income);
- if(balanceNode)balanceNode.textContent=money(balance);
+ if(balanceNode){balanceNode.textContent=money(balance);balanceNode.dataset.freeRub=String(yearKey==='2026'&&monthKey==='2026-12'?balance-savingsTotal:balance)}
  if(document.getElementById('dashboardLifeWheel')&&!document.getElementById('aboutLifeWheelPanel')?.hidden)renderLifeMapWheel('', 'dashboardLifeWheel');
  const ideasHost=document.getElementById('dashboardIdeasPreview');
  if(ideasHost){
@@ -2800,7 +2810,7 @@ function money(v){const code=financeDisplayCurrency||'RUB',rate=currencyRate(cod
 function transactionMoney(t){const code=t.currency||'RUB';return new Intl.NumberFormat('ru-RU',{style:'currency',currency:code,maximumFractionDigits:2}).format(Number(t.amount)||0)}
 function transactionDateLabel(t){if(t.datePrecision==='month'&&/^\d{4}-\d{2}-\d{2}$/.test(String(t.date||''))){const parts=String(t.date).split('-').map(Number);return new Intl.DateTimeFormat('ru-RU',{month:'long',year:'numeric'}).format(new Date(parts[0],parts[1]-1,1))}return String(t.date||'')}
 async function loadCBRRates(force=false){try{const cached=JSON.parse(localStorage.getItem('milanaCbrRates')||'null');if(!force&&cached&&Date.now()-cached.savedAt<6*60*60*1000){cbrRates=cached.rates;cbrRateDate=cached.date;updateRateUI();return}const res=await fetch('https://www.cbr-xml-daily.ru/daily_json.js',{cache:'no-store'});if(!res.ok)throw new Error('HTTP '+res.status);const data=await res.json(),rates={RUB:1};Object.entries(data.Valute||{}).forEach(([code,v])=>{rates[code]=Number(v.Value)/Number(v.Nominal)});cbrRates=rates;cbrRateDate=data.Date||data.Timestamp||'';setLocalStorageSafely('milanaCbrRates',JSON.stringify({rates,date:cbrRateDate,savedAt:Date.now()}));updateRateUI()}catch(e){let cached=null;try{cached=JSON.parse(localStorage.getItem('milanaCbrRates')||'null')}catch(cacheError){console.warn('LIFE SPACE currency cache is corrupted',cacheError)}if(cached?.rates&&typeof cached.rates==='object'){cbrRates=cached.rates;cbrRateDate=cached.date||'';updateRateUI('Нет связи — показан последний сохранённый курс')}else{document.getElementById('cbrRateInfo').textContent='Не удалось загрузить курсы. Проверь интернет и попробуй ещё раз.';document.getElementById('cbrRateDate').textContent='Нет данных'}}}
-function updateRateUI(message=''){const d=cbrRateDate?new Date(cbrRateDate).toLocaleDateString('ru-RU'):'дата неизвестна';document.getElementById('cbrRateDate').textContent='Курс на '+d;const rateCodes=['USD','EUR','CNY','GEL'];const rateLine=rateCodes.filter(code=>Number(cbrRates[code])>0).map(code=>code+' '+Number(cbrRates[code]).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})).join('  ·  ');document.getElementById('cbrRateInfo').textContent=(message?message+' · ':'')+'RUB 1,00  ·  '+rateLine+'  ·  курс в ₽ за 1 единицу';const tx=document.getElementById('financeTransactionCurrency'),keep=tx.value;tx.innerHTML=Object.keys(cbrRates).sort().map(c=>'<option value="'+c+'">'+c+'</option>').join('');tx.value=cbrRates[keep]?keep:'RUB';updateTransactionRateInfo();document.getElementById('financeDisplayCurrency').value=financeDisplayCurrency;renderFinance()}
+function updateRateUI(message=''){window.pbDailyRates={...cbrRates};window.dispatchEvent(new Event('pb-daily-rates'));const d=cbrRateDate?new Date(cbrRateDate).toLocaleDateString('ru-RU'):'дата неизвестна';document.getElementById('cbrRateDate').textContent='Курс на '+d;const rateCodes=['USD','EUR','CNY','GEL'];const rateLine=rateCodes.filter(code=>Number(cbrRates[code])>0).map(code=>code+' '+Number(cbrRates[code]).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})).join('  ·  ');document.getElementById('cbrRateInfo').textContent=(message?message+' · ':'')+'RUB 1,00  ·  '+rateLine+'  ·  курс в ₽ за 1 единицу';const tx=document.getElementById('financeTransactionCurrency'),keep=tx.value;tx.innerHTML=Object.keys(cbrRates).sort().map(c=>'<option value="'+c+'">'+c+'</option>').join('');tx.value=cbrRates[keep]?keep:'RUB';updateTransactionRateInfo();document.getElementById('financeDisplayCurrency').value=financeDisplayCurrency;renderFinance()}
 let transactionRateDate='',transactionRateForDate='';
 function isoDateForRate(d){return d||localISODate()}
 function cbrArchiveUrl(date){const [y,m,day]=date.split('-');return 'https://www.cbr-xml-daily.ru/archive/'+y+'/'+m+'/'+day+'/daily_json.js'}
@@ -4236,6 +4246,10 @@ document.getElementById('financeOperationDialog')?.addEventListener('click',even
  if(event.target===event.currentTarget)event.currentTarget.close();
 });
 document.getElementById('financeType').onchange=financeOptions;
+document.querySelectorAll('#financeForm [name=operationKind]').forEach(radio=>{
+ radio.onchange=()=>{document.getElementById('financeType').value=radio.value;financeOptions()};
+});
+document.getElementById('operationCancel').onclick=()=>document.getElementById('financeOperationDialog').close();
 document.getElementById('financeYear').onchange=()=>{state.uiSettings ||= {};state.uiSettings.financeYear=document.getElementById('financeYear').value;save();renderFinance()};document.getElementById('financeMonth').onchange=()=>{state.uiSettings ||= {};state.uiSettings.financeMonth=document.getElementById('financeMonth').value;save();renderFinance()};
 
 document.getElementById('financeForm').onsubmit=async e=>{
@@ -5073,3 +5087,152 @@ ensureTurningPointEvents();renderTurningPointCards();
   if(!atTop&&!atBottom){event.preventDefault();list.scrollTop+=event.deltaY}
  },{passive:false});
 })()
+
+
+// Keep task references in the plan. A rating is a prediction until the user reviews it.
+function goalPlan(startRef=''){
+ const win=document.createElement('dialog');
+ win.className='goal-plan';
+ win.setAttribute('aria-label','Мои цели и план действий');
+ const meta=()=>state.goalPlan||{effects:{},areas:{},history:[]};
+ const q=s=>win.querySelector(s);
+ const expanded=new Set();
+ let filter='all',area='',tab=startRef?'review':'plan',editing=startRef;
+ const labels={plus:'Помогает',minus:'Мешает',both:'Конфликт',neutral:'Нейтрально',unknown:'Без оценки'};
+ const kinds={plus:'Помогает',minus:'Мешает',neutral:'Не влияет'};
+ const stamp=t=>new Date(t).toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'});
+ function records(){
+  const m=meta(),d=state.operationalDashboard||{};
+  const all=collectTaskHubItems(),isGoal=r=>lifeNavQuadrantForRow(r)==='important-not-urgent';
+  const goals=all.filter(r=>isGoal(r)&&!r.task.done);
+  const order=d.quadrantOrder?.['important-not-urgent']||[];
+  const rank=g=>order.includes(g.taskRef)?order.indexOf(g.taskRef):Infinity;
+  goals.sort((a,b)=>rank(a)-rank(b));
+  const focus=new Set(Array.from(document.querySelectorAll('#focusDayTaskList [data-task-ref]'),e=>e.dataset.taskRef));
+  const tasks=all.filter(r=>!isGoal(r)&&(focus.has(r.taskRef)||m.effects[r.taskRef]||editing===r.taskRef)).map(r=>({...r,ref:r.taskRef,done:!!r.task.done,group:focus.has(r.taskRef)?'Фокус дня':'Общие задачи'}));
+  (d.foci||[]).forEach((title,i)=>{
+   const ref='daily:'+d.fociIds[i];if(String(title||"").trim())tasks.push({ref,title,group:'Текущие задачи',done:!!m.effects[ref]?.done,daily:true});
+  });
+  for(const t of tasks){
+   t.effect=m.effects[t.ref]||{};
+   const signs=goals.map(g=>t.effect.links?.[g.taskRef]);
+   t.kind=signs.includes('plus')?(signs.includes('minus')?'both':'plus'):signs.includes('minus')?'minus':t.effect.neutral||signs.includes('neutral')?'neutral':'unknown';
+  }
+  return {goals,tasks};
+ }
+ function commit(change){
+  const old=state.goalPlan;
+  const m=structuredClone(meta());change(m);state.goalPlan=m;
+  if(save())return true;
+  state.goalPlan=old;return false;
+ }
+ function log(m,t,action){
+  const v=m.effects[t.ref]||{};
+  const names=new Map(collectTaskHubItems().map(r=>[r.taskRef,r.title]));
+  m.history.unshift({at:Date.now(),ref:t.ref,title:t.title,action,note:v.note||'',result:v.neutral?'Нейтрально':Object.entries(v.links||{}).map(([id,k])=>kinds[k]+' · '+(names.get(id)||'Цель в архиве')).join(' / ')});
+ }
+ function item(t,g){
+  const sign=g?t.effect.links[g.taskRef]:null;
+  const help=sign?kinds[sign]+(t.kind==='both'?' · конфликт':''):labels[t.kind];
+  return '<div class="gp-task"><input type="checkbox" data-finish="'+esc(t.ref)+'" aria-label="Выполнено — '+esc(t.title)+'" '+(t.done?'checked':'')+'><button data-edit="'+esc(t.ref)+'"><span>'+esc(t.title)+'</span><small>'+t.group+' · <em class="gp-'+(sign||t.kind)+'">'+help+'</em></small></button></div>';
+ }
+ function editor(t,goals){
+  return '<form id="gpEdit"><h3>'+esc(t.title)+'</h3><p>Как задача влияет на каждую цель? Можно отметить несколько направлений.</p>'+
+   goals.map(g=>'<label class="gp-rating">'+esc(g.title)+'<select data-goal="'+esc(g.taskRef)+'"><option value="">Не оценено</option>'+Object.entries(kinds).map(([v,label])=>'<option value="'+v+'" '+(t.effect.links?.[g.taskRef]===v?'selected':'')+'>'+label+'</option>').join('')+'</select></label>').join('')+
+   '<label><input type="checkbox" name="neutral" '+(t.effect.neutral?'checked':'')+'> Обычное дело без связи с целями</label><p class="gp-alert" role="status"></p><label>Почему так? Что изменилось после выполнения?<textarea rows="3" maxlength="800" name="note">'+esc(t.effect.note)+'</textarea></label><footer><button class="gp-primary">Сохранить оценку</button><button type="button" data-back>Назад</button></footer></form>';
+ }
+ function paint(){
+  const {goals,tasks}=records(),m=meta(),task=tasks.find(t=>t.ref===editing);
+  const current=tasks.filter(t=>!t.done);
+  const conflicts=current.filter(t=>t.kind==='both').length;
+  const pending=current.filter(t=>t.kind==='unknown').length;
+  const areaOf=g=>m.areas[g.taskRef]??g.sphereId??'';
+  const choices=LIFE_AREAS.map(a=>[a.id,a.short]);
+  let body='';
+  if(task)body=editor(task,goals);
+  else if(tab==='plan'){
+   const shown=goals.filter(g=>!area||areaOf(g)===area);
+   body='<div class="gp-map"><aside><h3>Важное</h3>'+[['','Все сферы'],...choices].map(([id,title])=>'<button data-area="'+id+'" aria-pressed="'+(area===id)+'">'+esc(title)+'</button>').join('')+'</aside>'+
+   '<div class="gp-heart"><h2>Мои<br> цели</h2><span>♡</span></div><section class="gp-branches"><h3>План действий</h3>'+
+   shown.map(g=>{
+    const ref=esc(g.taskRef),linked=tasks.filter(t=>t.effect.links?.[g.taskRef]);
+    const good=linked.filter(t=>t.effect.links[g.taskRef]==='plus'),bad=linked.filter(t=>t.effect.links[g.taskRef]==='minus');
+    return '<details data-branch="'+ref+'" '+(expanded.has(g.taskRef)?'open':'')+'><summary>'+esc(g.title)+'<small>'+(good.length?'Выполнено полезных действий '+good.filter(t=>t.done).length+' из '+good.length:'Нет помогающих действий')+(bad.length?' · мешают '+bad.length:'')+'</small></summary>'+
+    '<div class="gp-options"><select aria-label="Сфера цели" data-sphere="'+ref+'"><option value="">Без сферы</option>'+choices.map(([id,n])=>'<option value="'+id+'" '+(areaOf(g)===id?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select><button data-card="'+ref+'">Открыть цель ↗</button></div>'+
+    linked.map(t=>item(t,g)).join('')+
+    '<form class="gp-create" data-create="'+ref+'"><input name="actionName" required maxlength="160" placeholder="Следующий шаг" aria-label="Новый шаг"><select name="destination" aria-label="Куда добавить"><option value="day">Фокус дня</option><option value="list">Текущие задачи</option></select><button aria-label="Добавить шаг">＋</button></form></details>';
+   }).join('')+(shown.length?'':'<p>Здесь пока нет целей.</p>')+'<button data-new-goal>＋ Глобальная цель</button></section></div>';
+  }else if(tab==='review'){
+   const selected=tasks.filter(t=>filter==='done'?t.done:!t.done&&(filter==='all'||filter===t.kind));
+   body='<div class="gp-review"><p>Оцени влияние задачи на цели. Бытовые дела можно оставить нейтральными.</p><div class="gp-filters">'+Object.entries({all:'Активные',...labels,done:'Выполненные'}).map(([key,title])=>'<button data-filter="'+key+'" aria-pressed="'+(filter===key)+'">'+title+' · '+tasks.filter(t=>key==='done'?t.done:!t.done&&(key==='all'||key===t.kind)).length+'</button>').join('')+'</div>'+
+    (selected.map(t=>item(t)).join('')||'<p>Нет задач с таким статусом.</p>')+'</div>';
+  }else body='<div class="gp-review">'+(m.history.map(h=>'<article><small>'+stamp(h.at)+' · '+esc(h.action)+'</small><b>'+esc(h.title)+'</b>'+esc(h.result)+(h.note?'<p>'+esc(h.note)+'</p>':'')+'</article>').join('')||'<p>Здесь появятся оценки, выполненные действия и заметки о результате.</p>')+'</div>';
+  win.innerHTML='<header><div><h2>Глобальные цели</h2><small>Без оценки · '+pending+'　 Конфликты · '+conflicts+'</small></div><button aria-label="Закрыть" data-close>×</button></header><nav>'+Object.entries({plan:'Карта целей',review:'Влияние задач',history:'История'}).map(([k,v])=>'<button data-tab="'+k+'" aria-pressed="'+(tab===k)+'">'+v+'</button>').join('')+'</nav>'+body;
+  win.querySelectorAll('details').forEach(el=>el.ontoggle=()=>{if(el.isConnected)el.open?expanded.add(el.dataset.branch):expanded.delete(el.dataset.branch)});
+  if(task)warn();
+ }
+ function warn(){
+  const signs=Array.from(win.querySelectorAll('[data-goal]'),el=>el.value);
+  q('.gp-alert').textContent=signs.includes('minus')&&signs.includes('plus')?'Конфликт целей. Подумай, как уменьшить ущерб для второй цели.':signs.includes('minus')?'Есть отрицательное влияние. Можно записать причину и пересмотреть задачу.':'';
+ }
+ win.onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset;
+  if('close' in d)return win.close();
+  if('newGoal' in d){win.close();document.getElementById('globalGoalsAddTask').click();return}
+  if(d.card){win.close();openFocusActionDialog(d.card);return}
+  if(d.tab){tab=d.tab;editing=''}
+  else if('area' in d)area=d.area;
+  else if(d.filter)filter=d.filter;
+  else if(d.edit)editing=d.edit;
+  else if('back' in d)editing='';
+  else return;
+  paint();win.scrollTop=0;
+ };
+ win.onchange=e=>{
+  const el=e.target,d=el.dataset;
+  if(d.goal||el.name==='neutral'){
+   if(d.goal&&el.value)q('[name=neutral]').checked=false;
+   if(el.name==='neutral'&&el.checked)win.querySelectorAll('[data-goal]').forEach(s=>s.value='');
+   warn();return;
+  }
+  if(d.sphere){commit(m=>m.areas[d.sphere]=el.value);area='';paint()}
+  if(d.finish){
+   const t=records().tasks.find(t=>t.ref===d.finish);if(!t)return;
+   const done=el.checked,old=t.project?[t.project.nextStepDone,t.project.nextStepDoneFor]:t.task?.done;
+   if(t.project){t.project.nextStepDone=done;t.project.nextStepDoneFor=t.title}
+   else if(!t.daily)t.task.done=done;
+   if(!commit(m=>{(m.effects[t.ref]||={}).done=done;log(m,t,done?'Выполнено':'Возвращено в работу')})){
+    if(t.project)[t.project.nextStepDone,t.project.nextStepDoneFor]=old;
+    else if(!t.daily)t.task.done=old;
+   }
+   paint();
+  }
+ };
+ win.onsubmit=e=>{
+  e.preventDefault();const form=e.target;
+  if(form.id==='gpEdit'){
+   const t=records().tasks.find(t=>t.ref===editing);if(!t)return;
+   const links=Object.fromEntries(Array.from(form.querySelectorAll('[data-goal]')).filter(s=>s.value).map(s=>[s.dataset.goal,s.value]));
+   if(commit(m=>{m.effects[t.ref]={links,neutral:form.elements.neutral.checked,note:form.elements.note.value.trim(),done:t.done};log(m,t,t.done?'Оценка результата':'Оценка влияния')})){
+    editing='';filter=t.done?'done':'all';paint();
+   }
+  }else if(form.dataset.create){
+   const title=form.elements.actionName.value.trim();if(!title)return;
+   const id=crypto.randomUUID(),daily=form.elements.destination.value==='list',ref=(daily?'daily:':'quick:')+id;
+   const d=state.operationalDashboard;
+   if(daily){d.foci.push(title);d.fociIds.push(id)}
+   else state.quickTasks.push({id,title,done:false,priority:'urgent',navigatorQuadrant:'important-urgent',createdAt:Date.now(),dashboardSection:'focusDay'});
+   if(!commit(m=>{m.effects[ref]={links:{[form.dataset.create]:'plus'}};log(m,{ref,title},'Добавлен шаг')})){
+    if(daily){d.foci.pop();d.fociIds.pop()}else state.quickTasks.pop();
+   }
+   expanded.add(form.dataset.create);paint();
+  }
+ };
+ win.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation()});
+ document.body.append(win);win.addEventListener('close',()=>win.remove(),{once:true});paint();win.showModal();
+}
+function addImpactButton(host,ref){
+ const button=document.createElement('button');button.type='button';button.className='gp-impact';button.textContent='Влияние на цели ↗';
+ button.onclick=()=>goalPlan(ref);host.after(button);
+}

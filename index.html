@@ -4,12 +4,12 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8f3ed"><link rel="manifest" href="./manifest.webmanifest">
 <title>MILANA · LIFE SPACE</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=overview-1289">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=plans-1291">
 <link rel="stylesheet" href="pb-addons.css?v=finance-model-preserved-20261214">
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=overview-1289')
+    navigator.serviceWorker.register('./sw.js?v=plans-1291')
       .then(registration => registration.update())
       .catch(() => {});
   });
@@ -349,12 +349,12 @@ if ('serviceWorker' in navigator) {
   <div class="card finance-operation-dialog-card">
    <div class="card-title"><h3 id="financeOperationDialogTitle">Добавить операцию</h3><button class="finance-operation-dialog-close" type="button" id="financeOperationDialogClose" aria-label="Закрыть окно">×</button></div>
    <form id="financeForm">
-    <div class="field"><label for="financeType">Тип операции</label><select id="financeType"><option value="expense">Расход</option><option value="income">Доход</option></select></div>
+    <div class="field"><span>Тип операции</span><div class="operation-types"><label><input type="radio" name="operationKind" value="expense" checked> Расход</label><label><input type="radio" name="operationKind" value="income"> Доход</label></div><select id="financeType" hidden><option value="expense">Расход</option><option value="income">Доход</option></select></div>
     <div class="field"><label for="financeCategory">Категория</label><select id="financeCategory"></select></div>
     <div class="field"><label for="financeAmount">Сумма</label><input id="financeAmount" type="number" min="0.01" step="0.01" required placeholder="0"></div><div class="field"><label for="financeTransactionCurrency">Валюта операции</label><select id="financeTransactionCurrency"><option value="RUB">RUB</option><option value="USD">USD</option><option value="EUR">EUR</option><option value="CNY">CNY</option><option value="VND">VND</option><option value="THB">THB</option><option value="GEL">GEL</option><option value="GBP">GBP</option></select></div><div class="muted small" id="transactionRateInfo">Курс будет уточнён по данным ЦБ РФ.</div>
     <div class="field finance-date-field"><label for="financeDate">Дата</label><input id="financeDate" type="date" required></div>
-    <div class="field finance-comment-field"><label for="financeComment">Комментарий / место / подробности</label><input id="financeComment" maxlength="180" placeholder="Например, продукты, супермаркет"></div>
-    <button class="btn primary" type="submit">Сохранить операцию</button>
+    <div class="field finance-comment-field"><label for="financeComment">Комментарий</label><textarea id="financeComment" rows="3" maxlength="180" placeholder="Оставьте комментарий…"></textarea></div>
+    <div class="operation-actions"><button class="btn primary" type="submit">Сохранить</button><button type="button" class="btn" id="operationCancel">Отмена</button></div>
    </form>
   </div>
  </dialog>
@@ -617,10 +617,10 @@ if ('serviceWorker' in navigator) {
 <div class="toast" id="toast"></div>
 
 <script src="cloud-sync.js?v=pb-v19-compact-4x2-wheel-20261210" defer></script>
-<script src="app.js?v=overview-1289" defer></script>
+<script src="app.js?v=plans-1291" defer></script>
 <script src="finance-data.js?v=pb-v19-compact-4x2-wheel-20261210" defer></script>
-<script src="finance-table.js?v=overview-1289" defer></script>
+<script src="finance-table.js?v=plans-1291" defer></script>
 <script src="weather-week.js?v=pb-v19-compact-4x2-wheel-20261210" defer></script>
-<script src="overview-layout-fix.js?v=overview-1289" defer></script>
+<script src="overview-layout-fix.js?v=plans-1291" defer></script>
 <script src="data-protection.js?v=backup-v2-20261214" defer></script>
 </body></html>
