@@ -30,16 +30,24 @@
   more.innerHTML = '<button type="button" data-block=".dashboard-priorities-summary">Матрица приоритетов</button><button type="button" data-block=".overview-goals-wheel-grid">Колесо жизни</button>';
   sidebar.querySelector('.nav').after(more);
   const trigger = tools.querySelector('button');
+  document.body.append(trigger);
+  trigger.textContent='›';
+  drawer.firstElementChild.textContent='‹';
+  sidebar.querySelector('[data-page=map] .nav-text').textContent='Карта целей';
   trigger.onclick = () => {
-    drawer.showModal();
+    if(drawer.open){drawer.close();trigger.textContent='›';return}
+    drawer.show();
     trigger.setAttribute('aria-expanded','true');
   };
   drawer.onclose = () => trigger.setAttribute('aria-expanded','false');
   drawer.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (e.target !== drawer && !b) return;
-    drawer.close();
+    if(innerWidth<=1100||!b||b===drawer.firstElementChild)drawer.close();
     if (!b) return;
+    if(b.dataset.page==='map'){e.stopPropagation();map();return}
+    if(b.dataset.block==='.overview-goals-wheel-grid'){wheel();return}
+    if(b.dataset.page==='overview'||b.dataset.block)overview();
     if (b.dataset.page === 'overview') window.scrollTo(0,0);
     if (b.dataset.page === 'finance') {
       const card = document.querySelector('#page-overview .pb-fin-card');
@@ -97,4 +105,72 @@
     const b=document.createElement('button');b.type='button';b.textContent=name;b.dataset.extra=key;b.onclick=()=>goto(key);more.append(b);
   }
   bar.insertAdjacentHTML('beforeend','<svg id="motor" width="62" height="32" viewBox="0 0 64 32" fill="none" stroke="#394953" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="21" r="9"/><circle cx="51" cy="21" r="9"/><path d="M12 21L24 9H34L42 6 51 21M43 8L40 2H33M42 8L31 22H12M30 22L20 8H8M22 10Q32 0 39 9"/></svg>');
+
+  const one=s=>document.querySelector(s);
+  function overview(){
+    active('overview');const a=one('#atlas');if(a)a.remove();
+    one('#balanceView')?.remove();
+    window.scrollTo(0,0);
+  }
+  function map(area=''){
+    overview();
+    active("map");const a=goalPlan('',true,area);
+    a.setAttribute('aria-label','Карта целей');
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    function paths(){
+      const host=a.querySelector('.gp-map');
+      if(!host)return;
+      if(svg.parentNode!==host){svg.id='links';host.append(svg)}
+      const base=host.getBoundingClientRect();
+      let lines='';
+      function link(x,y){
+        if(!x||!y)return;
+        const l=x.getBoundingClientRect(),r=y.getBoundingClientRect();
+        const X=l.right-base.left,Y=l.top+l.height/2-base.top,U=r.left-base.left,V=r.top+r.height/2-base.top,M=(X+U)/2;
+        if(U>X&&Y>0&&V>0)lines+='<path d="M'+X+' '+Y+' C'+M+' '+Y+' '+M+' '+V+' '+U+' '+V+'"/>';
+      }
+      const g=host.querySelector('[data-pick][aria-pressed=true]');
+      link(host.querySelector('[data-area][aria-pressed=true]'),g);
+      host.querySelectorAll('.gp-task').forEach(t=>link(g,t));
+      svg.innerHTML=lines;
+    }
+    const observer=new MutationObserver(()=>{if(!a.isConnected){observer.disconnect();resize.disconnect();return}if(!a.contains(svg))requestAnimationFrame(paths)});
+    const resize=new ResizeObserver(paths);resize.observe(a);
+    observer.observe(a.parentNode,{childList:true,subtree:true});
+    a.addEventListener('scroll',paths,true);paths();
+  }
+  function wheel(){
+    overview();
+    const panel=document.createElement('section');panel.id='balanceView';one('#page-overview').before(panel);
+    function draw(i){
+      const areas=LIFE_AREAS, a=areas[i],score=k=>state.wheelScores?.[k.id]??5;
+      panel.innerHTML='<h2>Колесо жизни</h2><div class="disc"></div><article><h3>'+esc(a.name)+'</h3><label>Оценка　<output>'+score(a)+'</output> / 10<input type="range" min="1" max="10" value="'+score(a)+'"></label><button class="go">Мои цели и шаги →</button><button class="history">Все оценки и история</button></article>';
+      areas.forEach((v,j)=>{
+        const b=document.createElement('button'),angle=(j+.5)*Math.PI*2/areas.length;
+        b.style.left=50+35*Math.sin(angle)+'%';b.style.top=50-35*Math.cos(angle)+'%';
+        b.innerHTML=esc(v.short)+'<br>'+score(v);b.setAttribute('aria-pressed',j===i);b.onclick=()=>draw(j);panel.querySelector('.disc').append(b)
+      });
+      const range=panel.querySelector('input');
+      range.oninput=()=>panel.querySelector('output').value=range.value;
+      range.onchange=()=>{setLifeAreaScore(a.id,range.value);draw(i)};
+      panel.querySelector('.go').onclick=()=>map(a.id);
+      panel.querySelector('.history').onclick=()=>{goto('map');activateMapTab('wheel')};
+    }
+    draw(0);
+  }
+  const shortcuts=document.createElement('nav');shortcuts.id='dailyDock';
+  shortcuts.setAttribute('aria-label','Быстрый доступ');
+  for(const [name,target] of [['☆ Фокус дня','#smartFocusBlock'],['Покупки','.dashboard-shopping-summary'],['События на 3 дня','.dashboard-today-events'],['Финансы','.pb-fin-card']]){
+    const b=document.createElement('button');b.textContent=name;
+    b.onclick=()=>{overview();requestAnimationFrame(()=>{const card=one(target);if(target==='.pb-fin-card')card?.click();else card?.scrollIntoView({block:'center'})})};
+    shortcuts.append(b)
+  }
+  document.body.append(shortcuts);
+  const oldMap=document.createElement('button');oldMap.textContent='Mind Map и история';oldMap.onclick=()=>goto('map');more.append(oldMap);
+  const projects=document.createElement('button');projects.textContent='Идеи и проекты';projects.onclick=()=>one('#headerActivityBtn').click();more.prepend(projects);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!one(':modal')&&drawer.open)drawer.close()});
+  new ResizeObserver(()=>root.style.setProperty('--bar',bar.getBoundingClientRect().height+'px')).observe(bar);
+  function active(name){sidebar.querySelectorAll('[data-page]').forEach(b=>{b.classList.toggle('active',b.dataset.page===name);if(b.dataset.page===name)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
+  if(innerWidth>1100)trigger.click();
+  map();
 })();

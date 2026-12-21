@@ -28,7 +28,7 @@
    cursor=el.nextElementSibling;
   });
   var w=window.innerWidth||document.documentElement.clientWidth||1200;
-  imp(page,{'display':'grid','grid-auto-flow':'row','align-items':'stretch','grid-template-rows':'auto auto auto','width':'100%','min-width':'0','gap':w<=620?'10px':'14px'});
+  page.style.removeProperty('display');imp(page,{'grid-auto-flow':'row','align-items':'stretch','grid-template-rows':'auto auto auto','width':'100%','min-width':'0','gap':w<=620?'10px':'14px'});
   var common={'width':'100%','min-width':'0','height':'auto','min-height':'0','max-height':'none','margin':'0','position':'relative','visibility':'visible','opacity':'1'};
   if(w>1180){
    imp(page,{'grid-template-columns':'repeat(4,minmax(0,1fr))'});
