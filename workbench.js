@@ -45,14 +45,14 @@
     if (e.target !== drawer && !b) return;
     if(innerWidth<=1100||!b||b===drawer.firstElementChild)drawer.close();
     if (!b) return;
+    if(current)clearPaper();
     if(profile.classList.contains("profilePage")&&b.dataset.page!=="about")leaveProfile();
     if(b.dataset.page==='map'){e.stopPropagation();map();return}
     if(b.dataset.block==='.overview-goals-wheel-grid'){wheel();return}
     if(b.dataset.page==='overview'||b.dataset.block)overview();
     if (b.dataset.page === 'overview') window.scrollTo(0,0);
     if (b.dataset.page === 'finance') {
-      const card = document.querySelector('#page-overview .pb-fin-card');
-      if (card) { e.stopPropagation(); card.click(); }
+      e.stopPropagation(); window.PlansBoardFinance.open(); return;
     }
     if (b.dataset.block) {
       const card = document.querySelector(b.dataset.block);
@@ -163,7 +163,7 @@
   shortcuts.setAttribute('aria-label','Быстрый доступ');
   for(const [name,target] of [['☆ Фокус дня','#smartFocusBlock'],['Покупки','.dashboard-shopping-summary'],['События на 3 дня','.dashboard-today-events'],['Финансы','.pb-fin-card']]){
     const b=document.createElement('button');b.textContent=name;
-    b.onclick=()=>{overview();requestAnimationFrame(()=>{const card=one(target);if(target==='.pb-fin-card')card?.click();else card?.scrollIntoView({block:'center'})})};
+    b.onclick=()=>{overview();requestAnimationFrame(()=>{const card=one(target);if(target==='.pb-fin-card')window.PlansBoardFinance.open();else card?.scrollIntoView({block:'center'})})};
     shortcuts.append(b)
   }
   document.body.append(shortcuts);
@@ -214,6 +214,66 @@
   };
   window.addEventListener('popstate',()=>location.hash==='#about'?showProfile():leaveProfile());
   window.addEventListener('hashchange',()=>{if(location.hash==='#about')showProfile()});
+
+  const painter=()=>root.dataset.lsTheme==='art';
+  const content=one('#page-overview').parentNode;
+  let current=null;
+  function clearPaper(){
+    if(!current)return;
+    const prev=current;current=null;
+    prev.classList.remove('artSheet','active');
+    if(prev.open)prev.close();
+    delete root.dataset.sheet;
+    active(one('#atlas')?'map':'overview')
+  }
+  function paper(el,key){
+    if(!painter()||one(':modal'))return false;
+    if(current!==el)clearPaper();
+    if(profile.classList.contains('profilePage'))leaveProfile();
+    current=el;
+    root.dataset.sheet=key;
+    if(compact.matches)details(false);
+    if(key==='journal'){
+      const layout=el.querySelector('.journal-layout');
+      if(layout)for(const card of el.querySelectorAll('.journal-checkin-card,.journal-history-card'))layout.before(card);
+    }
+    el.classList.add('artSheet','active');
+    if(el.tagName==='DIALOG'){
+      if(!el.open)el.show();
+      el.onclose=()=>{if(current===el&&!el.open)clearPaper()}
+    }
+    active(key);window.scrollTo(0,0);
+    return true
+  }
+  window.artPaper=paper;
+  const regular=goto;
+  goto=function(key){
+    if(painter()&&['journal','archive','calendar','notes','tasks','wishes','stats'].includes(key)){
+      const el=one('#page-'+key);
+      if(el&&paper(el,key)){
+        ({journal:renderJournal,archive:renderArchive,calendar:renderEvents,notes:renderNotes,tasks:renderTasks,wishes:renderWishes,stats:renderStats})[key]();
+        return
+      }
+    }
+    clearPaper();return regular(key)
+  };
+  window.addEventListener('popstate',clearPaper,true);
+  one('#lsPalette select').addEventListener('change',()=>{clearPaper();if(painter())welcome()});
+  const welcomePanel=document.createElement('dialog');
+  welcomePanel.id='artWelcome';
+  welcomePanel.innerHTML='<section><p></p><h1>MILANA · LIFE SPACE</h1><em>Твоё личное пространство</em><button>Войти</button></section>';
+  document.body.append(welcomePanel);
+  function welcome(){
+    if(!painter()||one(':modal')||location.hash)return;
+    welcomePanel.querySelector('p').textContent=one('#smartDateOpen time')?.textContent||new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
+    welcomePanel.showModal();
+  }
+  welcomePanel.querySelector('button').onclick=()=>welcomePanel.close();
+  welcomePanel.onclose=()=>{try{sessionStorage.setItem('ls.art.entered','1')}catch{}};
+  const cover=document.createElement('button');cover.textContent='Обложка';cover.onclick=welcome;more.append(cover);
+  try{if(!sessionStorage.getItem('ls.art.entered'))welcome()}catch{}
+  const today=document.createElement('h1');today.id='todayHeading';today.textContent='Сегодня';one('#page-overview').before(today);
+
   map();
   if(location.hash==='#about')showProfile();
 })();

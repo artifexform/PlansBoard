@@ -244,3 +244,74 @@ html body .app main #page-about.profilePage{display:block!important;visibility:v
 #page-about.profilePage #aboutTabs .active{background:var(--accent)!important;color:white!important}
 #page-about.profilePage .about-data-actions{display:flex!important;flex-wrap:wrap;gap:6px}
 }
+@layer studio{
+#todayHeading{display:none}
+html[data-ls-theme=art] body:not(:has(#atlas,#balanceView,.profilePage,.artSheet)) #todayHeading{display:block;color:#442515;font:56px Georgia;margin:0 0 24px}
+html[data-ls-theme=art] body:not(:has(#atlas,#balanceView)){background:linear-gradient(#fff0dbb8,transparent 58%),url(images/studio-valley.jpg) center/cover fixed!important}
+html[data-ls-theme=art] #lsDrawer .sidebar{background:transparent!important}
+html[data-ls-theme=art] #lsDrawer[open]{background:#fff1dfcc!important}
+html[data-ls-theme=art] #atlas .gp-map button[data-area][aria-pressed=true]{color:white!important;background:#b35225!important}
+html[data-ls-theme=art] #atlas .gp-map button[data-pick][aria-pressed=true]{background:#efbfaa!important}
+html[data-ls-theme=art] #atlas nav [data-tab][aria-pressed=true]{background:#9e4825!important;color:white!important}
+html[data-ls-theme=art] #balanceView .disc:before{content:'';position:absolute;inset:33%;border-radius:50%;border:4px solid ivory;background:url(images/portrait.webp) 40.8% 58% / 576% auto;z-index:2;pointer-events:none}
+html[data-ls-theme=art] #balanceView article{backdrop-filter:blur(16px);border:1px solid #fff9}
+html[data-sheet] body :is(#atlas,#dailyDock,#balanceView,#page-overview,#todayHeading){display:none!important}
+html[data-sheet] body .app main section.artSheet{display:block!important;position:relative!important;visibility:visible!important;opacity:1!important;max-width:1450px!important;margin:auto!important;height:auto!important;overflow:visible!important;padding:0!important}
+html[data-sheet] body .artSheet .page-head{display:flex!important;flex-wrap:wrap;align-items:center;gap:14px}
+html[data-sheet] body .artSheet :is(.page-head h1,#headerActivityTitle,#pbFinTitle){font:clamp(34px,4vw,62px)/1.15 Georgia!important;letter-spacing:-.03em;color:#442716!important;margin:0 0 16px!important}
+html[data-sheet] body .artSheet .card{background:#fff7e9cf!important;border-radius:20px!important;backdrop-filter:blur(15px);border:1px solid #fffc!important;padding:22px!important}
+html[data-sheet] body .artSheet .card h2{font:29px Georgia!important}
+html[data-sheet] body .artSheet .page-head p{font-size:15px!important;color:#54321f!important}
+html[data-sheet] body .app main .content:before{background:linear-gradient(#fff3e5 0%,#fff3e5ef 36%,transparent 86%),url(images/studio-valley.jpg) center bottom/cover no-repeat!important}
+html[data-sheet] body dialog.artSheet[open]:is(#headerActivityDialog,#pbFinDlg){position:fixed!important;inset:var(--bar,70px) 0 0 var(--rail)!important;width:calc(100% - var(--rail))!important;height:calc(100dvh - var(--bar,70px))!important;max-height:none!important;max-width:none!important;margin:0!important;transform:none!important;padding:clamp(14px,3vw,52px)!important;background:linear-gradient(#fff5e7d9,#ffeedd55),url(images/studio-valley.jpg) center/cover!important;border-radius:0!important;overflow:auto!important;box-sizing:border-box!important;z-index:90!important;box-shadow:none!important}
+html[data-sheet] #headerActivityDialog #activityCardGrid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px!important}
+html[data-sheet] #headerActivityDialog .activity-tile{background:#fff6e6db!important;backdrop-filter:blur(15px);border:1px solid #fff9!important;min-height:0!important;box-shadow:0 6px 20px #32160914!important;position:relative}
+html[data-sheet] #headerActivityDialog .activity-tile:not([data-activity-add]):before{content:'';display:block;aspect-ratio:2.68;height:auto!important;background:url(images/gallery.webp) var(--gx,5.4%) var(--gy,39.7%) / 335% auto no-repeat!important}
+#activityCardGrid .activity-tile:nth-child(3n+2){--gx:50%}
+#activityCardGrid .activity-tile:nth-child(3n){--gx:94.6%}
+#activityCardGrid .activity-tile:nth-child(n+4){--gy:75.6%}
+html #headerActivityDialog #activityCardGrid .activity-tile-icon,html #headerActivityDialog [data-activity-add]:before{display:none!important}
+html #headerActivityDialog #activityCardGrid .activity-tile-title{font:clamp(23px,2vw,34px) Georgia!important;white-space:normal!important;text-align:left!important}
+html #headerActivityDialog [data-activity-add]{grid-row:1;grid-column:1/-1;width:fit-content!important;flex-direction:row!important;align-items:center!important;padding:10px 18px!important;background:#f4d2ae!important;color:white!important}
+html #headerActivityDialog [data-activity-add] span{color:white!important;margin:0!important;font:18px Arial!important}
+html[data-sheet=journal] body .app main .content:before{background:linear-gradient(90deg,#f6dfc9 0%,#fae3cf max(44%,100% - 61vh),transparent max(62%,100% - 43vh)),url(images/window.webp) right -29vh bottom 100%/auto 135% no-repeat,#f6dfc9!important}
+html[data-sheet=journal] .journal-layout{display:flex!important;flex-direction:column!important;width:54%!important;gap:18px!important}
+html[data-sheet=journal] .journal-layout .card{width:100%!important;box-sizing:border-box}
+html[data-sheet=journal] #journalInput{font:18px/34px Georgia!important;width:100%!important}
+html[data-sheet=journal] .journal-checkin-card{order:-3!important}
+html[data-sheet=journal] .journal-history-card{order:-2!important}
+html[data-sheet=journal] .journal-hero-head{max-width:55%}
+html[data-sheet=finance] #pbFinDlg .pb-fin-in{width:100%!important;max-width:none!important;max-height:none!important;height:auto!important;background:#fff8eee6!important}
+html body #artWelcome[open]{display:flex!important;align-items:center!important;justify-content:flex-end!important;position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:5vw!important;box-sizing:border-box!important;border:0!important;border-radius:0!important;background:linear-gradient(90deg,transparent 38%,#e0c3a6 54%,#eddbc6 100%),url(images/welcome.webp) left center/auto max(100vh,78vw) no-repeat,#e6c6ab!important}
+#artWelcome section{background:#fff6e6bd;backdrop-filter:blur(20px);padding:4vw;width:45%;box-sizing:border-box;border:1px solid #fff9;border-radius:30px;text-align:center;color:#46281a}
+#artWelcome h1{font:clamp(26px,3.3vw,60px) Georgia;margin:48px 0 18px}
+#artWelcome em{font:italic 24px Georgia;display:block}
+#artWelcome button{background:#ac603c;color:white;border:0;border-radius:40px;width:75%;margin-top:48px;padding:14px;font:26px Georgia;cursor:pointer}
+@media(max-width:1050px){html[data-sheet] #headerActivityDialog #activityCardGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:760px){
+html[data-sheet] #headerActivityDialog #activityCardGrid{grid-template-columns:100%!important}
+html[data-sheet=journal] .journal-layout,html[data-sheet=journal] .journal-hero-head{width:100%!important;max-width:none}
+html body #artWelcome[open]{align-items:flex-end!important;background:linear-gradient(transparent 35%,#d1a888 69%),url(images/welcome.webp) left top/auto 70% no-repeat,#d1a888!important}
+#artWelcome section{width:100%;padding:20px}
+#artWelcome h1,#artWelcome button{margin-top:14px}
+}
+}
+html body #artWelcome[open] section h1{font:clamp(24px,3vw,54px) Georgia!important;margin:38px 0 16px!important}
+html[data-sheet] #headerActivityDialog #activityCardGrid [data-activity-add]{background:#f4d2ae!important;color:white!important}
+html[data-sheet=journal] body #page-journal .journal-layout>.card.journal-checkin-card{order:-10!important}
+html[data-sheet=journal] body #page-journal .journal-layout>.card.journal-wheel-card{order:3!important}
+html[data-sheet=journal] body #page-journal .journal-layout>.card.journal-spheres-card{order:4!important}
+html[data-sheet=journal] body #page-journal .journal-layout>.card.journal-history-card{order:1!important}
+
+html[data-sheet] body .app main .content:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1}
+html[data-sheet] body dialog#headerActivityDialog[open] #activityCardGrid button.activity-tile.activity-add-task-tile[data-activity-add]{background:#f4d2ae!important;min-height:44px!important}
+html[data-sheet] #headerActivityDialog #activityCardGrid .activity-add-task-tile .activity-tile-caption{display:none!important}
+html[data-sheet=journal] body #page-journal .journal-layout{display:flex!important;flex-direction:column!important}
+@media(max-width:900px){
+html[data-ls-theme=art] body:has(#atlas) .app main .content:before,html[data-sheet=journal] body .app main .content:before{background:linear-gradient(#fff3e5 68%,#fff3e5cc 86%,#fff3e540),url(images/studio-valley.jpg) center bottom/auto 50% no-repeat,#fff3e5!important}
+}
+
+html[data-sheet=journal] body #page-journal :is(.journal-checkin-card,.journal-history-card,.life-wheel-history-card){width:min(100%,650px)!important;box-sizing:border-box;margin-bottom:20px!important}
+html[data-sheet=journal] body #page-journal #journalInput{min-height:180px!important;background:repeating-linear-gradient(transparent 0 33px,#aa805547 33px 34px)!important}
+html[data-sheet] body #headerActivityDialog #activityCardGrid button[data-activity-add] span{color:#502e21!important}
+html[data-sheet] body #headerActivityDialog #activityCardGrid button[data-activity-add]{background:#f4d2ae!important}

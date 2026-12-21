@@ -4709,7 +4709,7 @@ function renderActivityCards(){
   const data=activityStorage(item.id),status=activityStatusInfo(data.status);
   return '<button class="activity-tile" type="button" data-activity-open="'+esc(item.id)+'"><span class="activity-tile-icon" aria-hidden="true">'+esc(item.icon||'✎')+'</span><span class="activity-tile-title">'+esc(item.title)+'</span><span class="activity-tile-caption">'+esc(item.caption||'Идея или проект')+'</span><span class="activity-status-badge '+status.className+'">'+status.label+'</span></button>';
  }).join('');
- host.innerHTML=cards+'<button class="activity-tile activity-add-task-tile" type="button" data-activity-add><span class="activity-add-task-plus" aria-hidden="true">＋</span><span class="activity-tile-title">Добавить проект</span><span class="activity-tile-caption">Новая идея или проект</span></button>';
+ host.innerHTML=cards+'<button class="activity-tile activity-add-task-tile" type="button" data-activity-add style="background:#934f39!important;color:white!important"><span class="activity-add-task-plus" aria-hidden="true">＋</span><span class="activity-tile-title">Добавить проект</span><span class="activity-tile-caption">Новая идея или проект</span></button>';
 }
 let activeActivityId='';
 function renderActivityLinks(){
@@ -4744,7 +4744,7 @@ function showActivityCards(){
 }
 function openActivityDialog(){
  const dialog=document.getElementById('headerActivityDialog');if(!dialog)return;
- showActivityCards();if(!dialog.open)dialog.showModal();
+ showActivityCards();if(window.artPaper?.(dialog,'projects'))return;if(!dialog.open)dialog.showModal();
 }
 document.getElementById('headerActivityBtn')?.addEventListener('click',openActivityDialog);
 document.getElementById('headerActivityDialog')?.addEventListener('click',event=>{

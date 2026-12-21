@@ -523,7 +523,7 @@
   function open() {
     ensureData(); loadUi(); if (!dlg) build();
     if (data.years.indexOf(ui.year) < 0) ui.year = data.years[data.years.length - 1];
-    render(); if (!dlg.open) dlg.showModal();
+    render(); if(window.artPaper?.(dlg,'finance'))return; if (!dlg.open) dlg.showModal();
   }
 
   /* ---------- открытие с главной ---------- */
