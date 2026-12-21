@@ -15,6 +15,59 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
+<style id="ls-palette-styles">
+.topbar .ls-identity{display:flex;align-items:center;gap:4px;flex:0 1 248px;min-width:184px;grid-area:profile}
+html body .topbar .ls-identity #headerProfileBtn{width:auto!important;flex:1 1 auto!important;min-width:0!important;overflow:hidden}
+#lsPalette{position:relative;display:grid;place-items:center;flex:none;width:42px;height:44px;color:#76483b;cursor:pointer;border-radius:50%}
+#lsPalette:hover,#lsPalette:focus-within{background:#a95a3918;outline:1px solid currentColor}
+#lsPalette select{position:absolute;inset:0;width:100%!important;height:100%!important;min-width:0!important;opacity:0;cursor:pointer;font-size:16px}
+@media(max-width:1180px){.topbar .ls-identity{flex:1 1 224px}}
+@media(max-width:700px){
+ html body .topbar .ls-identity{grid-area:1/1;min-width:0;width:100%}
+ html body .topbar .smart-top-bar{grid-area:2/1!important}
+ html body .topbar .top-actions{grid-area:3/1!important;flex-wrap:wrap!important;max-width:100%!important}
+ html body .topbar .top-actions .btn{min-height:40px!important}
+ .page::before{right:0!important}.page::after{left:0!important}
+}
+@layer artifex {
+ html[data-ls-theme="art"] body{
+  --color-heading:#46271c;--color-text:#34261f;--color-eyebrow:#80452b;
+  background:#e9d8bd url("images/artifex-dawn.webp") 22% center/cover no-repeat fixed!important;
+ }
+ html[data-ls-theme="art"] body :is(.app,main,.content,#page-overview,.dashboard-summary-grid,.overview-goals-wheel-grid){background:transparent!important}
+ html[data-ls-theme="art"] body::before,html[data-ls-theme="art"] body::after,html[data-ls-theme="art"] .page::before,html[data-ls-theme="art"] .page::after{background-image:none!important}
+ html[data-ls-theme="art"] .topbar{background:rgba(255,247,233,.96)!important;border-bottom:1px solid #b08566!important}
+ html[data-ls-theme="art"] #lsPalette{color:#a24525;background:#a95a3917}
+ html[data-ls-theme="art"] #page-overview.active .card{
+  background:rgba(255,247,231,.84)!important;border:1px solid #fff4dcba!important;
+  box-shadow:0 5px 20px #341c131c!important;backdrop-filter:blur(12px)!important;
+ }
+ html[data-ls-theme="art"] :is(.card-title h3,dialog h2,.eyebrow){color:#582e1e!important}
+ html[data-ls-theme="art"] :is(.section-modal-shell,.pb-fin-in,dialog.goal-plan,.gp-goals,.header-quick-dialog){background:#fff6e8!important}
+ html[data-ls-theme="art"] :is(.dashboard-balance,.operational-focus-row textarea){background:transparent!important}
+ html[data-ls-theme="art"] .btn.primary{background:#914525!important;color:#fffaf0!important}
+ @media(max-width:700px){
+  html[data-ls-theme="art"] body{background-attachment:scroll!important;background-size:100% auto!important;background-position:center top!important}
+  html[data-ls-theme="art"] #page-overview.active .card{background:rgba(255,248,235,.94)!important;backdrop-filter:none!important}
+ }
+}
+</style>
+<script>
+(() => {
+ const key = 'lifeSpace.palette.v1';
+ const root = document.documentElement;
+ try { if (localStorage.getItem(key) === 'art') root.dataset.lsTheme = 'art'; } catch {}
+ document.addEventListener('DOMContentLoaded', () => {
+   const select = document.querySelector('#lsPalette select');
+   select.value = root.dataset.lsTheme === 'art' ? 'art' : 'water';
+   select.addEventListener('change', () => {
+     if (select.value === 'art') root.dataset.lsTheme = 'art';
+     else delete root.dataset.lsTheme;
+     try { localStorage.setItem(key,select.value); } catch {}
+   });
+ });
+})();
+</script>
 </head>
 <body>
 <div class="app">
@@ -34,7 +87,11 @@ if ('serviceWorker' in navigator) {
  <div class="sidebar-bottom"><div class="cloud"><i class="dot"></i><span id="saveStatus">Сохранено на устройстве</span></div></div>
 </aside>
 <main>
-<header class="topbar"><button class="header-profile" id="headerProfileBtn" type="button" aria-haspopup="dialog" aria-controls="sectionModal" aria-label="Открыть профиль"><img src="images/about.png" alt=""><span><b>MILANA · LIFE SPACE</b><small>МОЙ НАВИГАТОР ЖИЗНИ</small></span></button><div class="crumb" id="crumb">ЛИЧНОЕ ПРОСТРАНСТВО / ОБЗОР</div><div class="smart-top-bar compact-day-context header-day-context" aria-label="Контекст дня">
+<header class="topbar"><div class="ls-identity"><button class="header-profile" id="headerProfileBtn" type="button" aria-haspopup="dialog" aria-controls="sectionModal" aria-label="Открыть профиль"><img src="images/about.png" alt=""><span><b>MILANA · LIFE SPACE</b><small>МОЙ НАВИГАТОР ЖИЗНИ</small></span></button><label id="lsPalette" title="Оформление">
+<svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2C6.5 2 2 6.4 2 12s4.5 10 10 10c3 0 3-2 2-3.5S14 16 16 16h2c3 0 4-2 4-5C22 6 17 2 12 2Z"/><g fill="currentColor" stroke="none"><circle cx="7" cy="12" r="1.5"/><circle cx="10" cy="7.5" r="1.5"/><circle cx="15.5" cy="8" r="1.5"/></g></svg>
+<select aria-label="Оформление сайта"><option value="water">Акварель</option><option value="art">ARTIFEXFORM</option></select>
+</label></div>
+<div class="crumb" id="crumb">ЛИЧНОЕ ПРОСТРАНСТВО / ОБЗОР</div><div class="smart-top-bar compact-day-context header-day-context" aria-label="Контекст дня">
   <button class="smart-date-block smart-date-trigger" id="smartDateOpen" type="button" aria-label="Открыть календарь"><span class="eyebrow">СЕГОДНЯ</span><time id="smartTodayDate">Загружаем дату…</time></button>
   <div class="smart-weather-block"><button type="button" class="smart-weather-icon-trigger" id="smartWeatherOpen" aria-label="Открыть подробный прогноз погоды" aria-haspopup="dialog" aria-controls="headerWeatherDialog"><span id="smartWeatherIcon" aria-hidden="true">☁️</span></button><div><b id="smartWeatherTemp">Погода загружается</b><small id="smartWeatherPressure">Город не выбран</small></div></div>
   <button type="button" class="smart-moon-block smart-moon-trigger" id="dailyContextOpen" aria-haspopup="dialog" aria-controls="dailyContextDialog" aria-label="Открыть рекомендации на сегодня"><span id="smartMoonIcon" aria-hidden="true">🌙</span><span class="smart-moon-trigger-copy"><b id="smartMoonPhase">Фаза Луны</b><small>Что учесть сегодня</small></span></button>
