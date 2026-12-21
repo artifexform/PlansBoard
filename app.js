@@ -454,7 +454,6 @@ function save(){
   setLocalStorageSafely(KEY,serialized);
   if(localStorage.getItem(KEY)!==serialized)throw new Error('Проверка сохранения не пройдена');
   try{setLocalStorageSafely(RECOVERY_KEY,serialized)}catch(backupError){console.warn('LIFE SPACE recovery copy unavailable',backupError)}
-  try{localStorage.removeItem('milana_life_space_global_goals_v1')}catch(goalBackupError){console.warn('Old Global Goals mirror could not be cleared',goalBackupError)}
   try{setLocalStorageSafely('milana_life_space_finance_v1',JSON.stringify({savedAt:state._savedAt,financeConfig:state.financeConfig||{},transactions:state.transactions||[]}))}catch(financeBackupError){console.warn('LIFE SPACE finance backup unavailable',financeBackupError)}
   const status=document.getElementById('saveStatus');if(status)status.textContent='Сохранено на устройстве';
  }catch(storageError){
@@ -2808,6 +2807,7 @@ document.getElementById('aboutLifeWheelToggle')?.addEventListener('click',()=>{
 
 function drawMap(){renderMap()}
 function renderEvents(){
+ window.refreshAlmanac?.();
  renderEventTaskOptions();
  const host=document.getElementById('eventsList'),count=document.getElementById('calendarCount'),events=Array.isArray(state.events)?state.events:[];
  if(count)count.textContent=events.length+' '+(events.length===1?'событие':events.length>=2&&events.length<=4?'события':'событий');
@@ -2824,7 +2824,7 @@ function renderEvents(){
  host.querySelectorAll('[data-delete-event]').forEach(button=>button.addEventListener('click',()=>{
   const index=Number(button.dataset.deleteEvent);if(!Number.isInteger(index)||!state.events[index])return;
   if(!confirm('Удалить это событие?'))return;
-  state.events.splice(index,1);save();renderEvents();
+  const [removed]=state.events.splice(index,1);if(!save()){state.events.splice(index,0,removed);return}renderEvents();
  }));
 }
 
@@ -3203,7 +3203,10 @@ document.querySelectorAll('[data-finance-delete]').forEach(b=>b.onclick=()=>{if(
  renderDashboardSummary();
 }
 
-function renderNotes(){const labels={'business-idea':'Бизнес-идея','wheel-note':'Колесо жизни'};document.getElementById('notesList').innerHTML=state.notes.map((n,i)=>{const label=labels[n.type]||(n.type==='idea'?'Идея':'Заметка'),sphere=n.sphereName?' · '+n.sphereName:'';return `<div class="list-row"><span>${esc(n.text)}<small>${esc(label+sphere+' · '+(n.date||''))}</small></span><button class="delete" data-note="${i}" aria-label="Удалить заметку">×</button></div>`}).join('');document.querySelectorAll('[data-note]').forEach(x=>x.onclick=()=>{state.notes.splice(+x.dataset.note,1);save();renderNotes()});renderDashboardSummary()}
+function renderNotes(){const labels={'business-idea':'Бизнес-идея','wheel-note':'Колесо жизни'};document.getElementById('notesList').innerHTML=state.notes.map((n,i)=>{const label=labels[n.type]||(n.type==='idea'?'Идея':'Заметка'),sphere=n.sphereName?' · '+n.sphereName:'';return `<div class="list-row"><span>${esc(n.text)}<small>${esc(label+sphere+' · '+(n.date||''))}</small></span><button class="delete" data-note="${i}" aria-label="Удалить заметку">×</button></div>`}).join('');document.querySelectorAll('[data-note]').forEach(x=>x.onclick=()=>{if(!confirm('Удалить эту заметку?'))return;
+ const index=Number(x.dataset.note),[removed]=state.notes.splice(index,1);
+ if(!save()){state.notes.splice(index,0,removed);return}
+ renderNotes()});renderDashboardSummary()}
 let activeEventTaskRef='',activeEventTrigger=null,editingEventIndex=null;
 function openEventDetail(index){
  const event=state.events?.[index];if(!event)return;
@@ -3316,11 +3319,16 @@ document.getElementById('lifeWheel')?.addEventListener('click',e=>{
  const radius=Math.hypot(local.x-260,local.y-260);
  setWheelScore(sp.id,Math.max(1,Math.min(10,Math.round(radius/164*10))));
 });
+function journalStamp(record){
+ const parts=String(record.date||'').match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+ const date=parts?new Date(+parts[3],+parts[2]-1,+parts[1]):smartItemDate(record.date);
+ return Number(record.createdAt)||date?.getTime()||0;
+}
 function renderJournal(){
  state.journal=Array.isArray(state.journal)?state.journal:[];
  const dateHost=document.getElementById('journalToday'),listHost=document.getElementById('journalList');
  const d=new Date();if(dateHost)dateHost.textContent=d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
- if(listHost)listHost.innerHTML=state.journal.length?state.journal.slice().reverse().map(j=>`<article class="journal-entry"><div class="journal-entry-top"><b>${esc(j.mood||'Запись')}</b><time>${esc(j.date||'')}</time></div><div class="journal-entry-meta">${j.energy?'Энергия: '+esc(j.energy)+'/10':''}</div><p>${esc(j.text||'')}</p></article>`).join(''):'<div class="journal-empty">Пока нет записей. Напиши первую.</div>';
+ if(listHost)listHost.innerHTML=state.journal.length?state.journal.slice().reverse().sort((a,b)=>journalStamp(b)-journalStamp(a)).map(j=>`<article class="journal-entry"><div class="journal-entry-top"><b>${esc(j.mood||'Запись')}</b><time>${esc(j.date||'')}</time></div><div class="journal-entry-meta">${j.energy?'Энергия: '+esc(j.energy)+'/10':''}</div><p>${esc(j.text||'')}</p></article>`).join(''):'<div class="journal-empty">Пока нет записей. Напиши первую.</div>';
  try{renderWheel()}catch(error){console.error('LIFE SPACE journal wheel render failed',error)}
  try{renderLifeWheelHistory()}catch(error){console.error('LIFE SPACE journal history render failed',error)}
  try{renderDashboardSummary()}catch(error){console.error('LIFE SPACE journal summary render failed',error)}
@@ -4270,7 +4278,7 @@ document.getElementById('calendarEventForm').onsubmit=e=>{
   if(index!==null&&previous)state.events[index]=previous;else state.events=state.events.filter(item=>item!==eventItem);
   return;
  }
- resetCalendarEventForm();renderEventTaskOptions('');renderEvents();toast(index!==null?'Изменения события сохранены':'Событие сохранено');
+ resetCalendarEventForm();renderEventTaskOptions('');window.refreshAlmanac?.(start);renderEvents();toast(index!==null?'Изменения события сохранены':'Событие сохранено');
 };
 for(const id of ['googleConnect','saveGoogleClient','googleRefresh']){const button=document.getElementById(id);if(button){button.disabled=true;button.title='Синхронизация Google Calendar пока не подключена';}}
 const googleStatus=document.getElementById('googleStatus');if(googleStatus)googleStatus.textContent='Доступен локальный календарь';
