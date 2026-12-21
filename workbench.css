@@ -1,0 +1,83 @@
+@layer mobile {
+html[data-ls-theme=plain] body{background:#edf1f3!important}
+html[data-ls-theme=plain] body .app .content:has(#page-overview.active){background:transparent!important}
+html[data-ls-theme=plain] body #page-overview.active .card{background:#fff!important;box-shadow:none!important;backdrop-filter:none!important}
+html body .app:has(#page-overview.active){padding-left:0!important}
+html body .page::before,html body .page::after{content:none!important}
+html body .topbar:has(#mobileTools){display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:6px 10px!important}
+#mobileTools,#mobileTools label,#mobileTools button,#lsMore,#lsDrawer>button,.lsFold{
+ display:inline-flex!important;align-items:center;justify-content:center;position:relative;
+ min-width:42px;min-height:44px;background:transparent;color:#503a31;border:0;cursor:pointer;font:500 15px Inter,sans-serif
+}
+#mobileTools select{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:0;cursor:pointer}
+#mobileTools label:focus-within{outline:2px solid #8e4a35;border-radius:12px}
+#lsMore{display:none!important}
+#lsDrawer:not([open]){display:none!important}
+#lsDrawer[open]{margin:0!important;position:fixed!important;inset:0 auto 0 0!important;transform:none!important;width:min(310px,92vw)!important;height:100dvh!important;max-height:100dvh!important;overflow-y:auto!important;box-sizing:border-box!important;padding:12px 14px max(24px,env(safe-area-inset-bottom))!important;background:#fff9f3!important;border:none!important}
+#lsDrawer::backdrop{background:#231a1659}
+#lsDrawer>button{display:flex!important;margin-left:auto;font-size:26px}
+#lsDrawer .sidebar,#lsDrawer .sidebar-navigation,#lsDrawer .nav,#lsDrawer .lsExtra{display:flex!important;flex-direction:column!important;gap:4px!important;position:static!important;transform:none!important;width:100%!important;height:auto!important;max-height:none!important;visibility:visible!important;opacity:1!important;overflow:visible!important;padding:0!important;background:none!important}
+#lsDrawer .nav button,#lsDrawer .lsExtra button{display:flex!important;align-items:center!important;text-align:left!important;min-height:46px!important;padding:10px 12px!important;font:500 16px Inter,sans-serif!important;border:none;background:transparent;color:#462e25}
+#lsDrawer .nav-text{display:block!important}
+#lsDrawer .lsExtra{border-top:1px solid #cfbfb2}
+#lsDrawer .nav button:hover,#lsDrawer button:focus-visible{background:#f6e1d6!important}
+#page-overview .card-title{flex-wrap:wrap!important}
+#page-overview #smartFocusBlock .card-title{margin-bottom:3px!important;min-height:0!important;padding-bottom:0!important}
+#smartFocusBlock .operational-focus-caption{margin:0 0 6px!important;padding:0!important}
+#currentTasksCard :is(input,textarea,[contenteditable=true]),#page-overview .dashboard-finance-metrics .dashboard-balance{background:transparent!important;box-shadow:none!important}
+#page-overview .shopping-list-items{scrollbar-width:none;touch-action:pan-y}
+#page-overview .shopping-list-items::-webkit-scrollbar{display:none}
+.dashboard-priorities-summary,.overview-goals-wheel-grid{scroll-margin-top:100px}
+@media(max-width:760px){
+ html body .app,html body main,html body .content,html body .page.active{width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;margin:0!important}
+ html body .content{padding:10px!important}
+ html body .topbar:has(#mobileTools){position:sticky!important;top:0!important;z-index:25!important;padding:5px 10px!important;gap:4px!important;height:auto!important;max-height:75dvh!important;overflow:auto!important;background:#fffaf6fa!important}
+ html body .topbar #headerProfileBtn{display:flex!important;flex:1 1 92px!important;min-width:0!important;overflow:hidden!important;padding:0!important}
+ #headerProfileBtn span{min-width:0}
+ #headerProfileBtn b{display:block!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #headerProfileBtn small{display:none!important}
+ #lsMore{display:flex!important;font-size:14px}
+ .topbar:not(.lsOpen) :is(.header-day-context,.top-actions){display:none!important}
+ .topbar.lsOpen :is(.header-day-context,.top-actions){display:flex!important;order:5!important;flex:1 0 100%!important;flex-wrap:wrap!important;gap:6px!important;max-width:100%!important;overflow:visible!important}
+ .topbar.lsOpen .top-actions :is(.btn:not(.legacy-data-action),#relationshipSupportLink){display:inline-flex!important;align-items:center;justify-content:center;min-height:44px!important;white-space:normal!important;flex:1 1 125px!important}
+ html body #page-overview.active .card{padding:14px!important;border-radius:18px!important;min-width:0!important;backdrop-filter:none!important;background:rgba(255,249,242,.94)!important}
+ body :is(.card,.section-modal-content,dialog) :is(h1,h2,h3,p,label,button){overflow-wrap:anywhere;white-space:normal}
+ body :is(input:not([type=checkbox],[type=radio]),select,textarea){font-size:16px!important;max-width:100%!important;min-width:0!important;box-sizing:border-box}
+ body :is(.card-title,.section-modal-header,.header-dialog-top,.gp-tools,.pb-fin-toolbar,.about-tabs,.form-row){flex-wrap:wrap!important;gap:6px!important;min-width:0!important}
+ body :is(.card-title,.section-modal-header,.header-dialog-top,.gp-tools,.pb-fin-toolbar,.about-tabs,.form-row,.nav) button{min-height:42px!important;min-width:40px!important}
+ body dialog[open]:not(#lsDrawer),body .section-modal-dialog,body .focus-day-all-tasks-dialog{width:calc(100vw - 16px)!important;max-width:calc(100vw - 16px)!important;min-width:0!important;max-height:calc(100dvh - 16px)!important;box-sizing:border-box!important;margin:auto!important;overflow:auto!important}
+ body :is(.section-modal-content,#sectionModalContent,.pb-fin-in,.section-modal-header){padding:12px!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+ body :is(.journal-layout,.journal-checkin-grid,.activity-card-grid,.header-dialog-grid,.genealogy-family-grid,.two-col,.projects-grid,.turning-points-grid,.life-map-layout,.gp-map,.gp-create,.pb-fin-kpi,.health-practices-grid,.relationship-private-grid,.health-vitamins-grid,.project-form-grid){grid-template-columns:minmax(0,1fr)!important;min-width:0!important;gap:10px!important}
+ body :is(.gp-map,.journal-layout,.life-map-layout,.two-col)>*{min-width:0!important;max-width:100%!important;grid-column:1!important}
+ body :is([role=tablist],.gp-tools,.pb-fin-controls,.pb-fin-create-row){flex-wrap:wrap!important;max-width:100%!important}
+ body :is(.pb-fin-wrap,.table-wrap,.section-modal-content){overflow-x:auto!important;-webkit-overflow-scrolling:touch}
+ body #page-calendar .form-row>*{min-width:0!important;max-width:100%!important}
+}
+}
+@layer mobile{
+#motor{display:none}
+html[data-ls-theme=plain] #motor{display:block}
+html[data-ls-theme=plain] .topbar{background:#f9fbfc!important}
+html[data-ls-theme=plain] .card-title h3{font-family:Inter,sans-serif!important;color:#253744!important;font-size:20px!important}
+#mobileTools button{font-size:22px;border-radius:50%}
+#mobileTools button:hover{background:#84583915}
+html[data-dim="1"]{background:#fff;filter:invert(.91) hue-rotate(180deg)}
+html[data-dim="1"] :is(img,video,canvas){filter:hue-rotate(180deg) invert(1) brightness(.78)}
+#lsDrawer .ico{display:none!important}
+#lsDrawer button{cursor:pointer}
+#lsDrawer .nav button,#lsDrawer .lsExtra button{min-height:44px!important}
+#headerNoteDestinationHint{display:block;margin:8px 0;color:#624638}
+#notesList .list-row span{white-space:pre-wrap;overflow-wrap:anywhere}
+#page-about .about-panel:not(.active){display:none!important}
+.topbar .ls-identity{flex:1 1 270px!important;min-width:220px!important}
+@media(max-width:760px){
+html body .topbar .ls-identity{flex:1 1 0!important;min-width:0!important;width:auto!important}
+html[data-ls-theme=plain] #motor{display:none}
+}
+}
+@layer mobile{
+:is(.map-section-tabs,.inner-tabs,.projects-tabs,.relationship-tabs,.health-tabs,.genealogy-tabs){display:flex!important;flex-wrap:wrap!important;gap:6px;max-width:100%}
+:is(.map-section-tabs,.inner-tabs,.projects-tabs,.relationship-tabs,.health-tabs,.genealogy-tabs) button{min-height:44px!important;white-space:normal!important}
+:is(.map-tab-panel,.inner-panel,.projects-panel,.relationships-panel,.relationship-panel,.health-panel,.genealogy-panel)[hidden]{display:none!important}
+#mobileTools button{padding:0!important;flex:none!important;width:42px!important;overflow:visible!important}
+}

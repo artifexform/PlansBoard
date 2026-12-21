@@ -624,6 +624,7 @@ function openSectionModal(p,target){
 }
 document.getElementById('sectionModal')?.addEventListener('cancel',event=>{event.preventDefault();closeSectionModal()});
 document.getElementById('sectionModal')?.addEventListener('close',()=>{
+ if(document.getElementById('sectionModal')?.open)return; // Ignore an earlier close dispatched after reopening.
  if(document.body.classList.contains('section-modal-open')){
   restoreSectionModalPage();
   document.body.classList.remove('section-modal-open');
@@ -709,8 +710,8 @@ document.getElementById('aboutQuickNotesGuideToggle')?.addEventListener('click',
  if(open)panel.scrollIntoView({behavior:'smooth',block:'start'});
 });
 document.getElementById('quickAdd')?.addEventListener('click',openQuickNoteDialog);
-document.getElementById('smartQuickTaskForm')?.addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('smartQuickTaskInput'),title=input?.value.trim();if(!title)return;state.quickTasks ||= [];state.quickTasks.push({id:'qt'+Date.now(),title,done:false,isPinned:false,createdAt:Date.now(),dueDate:localISODate(),priority:'important'});input.value='';save();renderSmartFocus()});
-document.getElementById('lifeQuickTaskForm')?.addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('lifeQuickTaskInput'),title=input?.value.trim();if(!title)return;state.quickTasks ||= [];state.quickTasks.push({id:'qt'+Date.now(),title,done:false,createdAt:Date.now()});input.value='';save();renderLifeNavigator();});
+document.getElementById('smartQuickTaskForm')?.addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('smartQuickTaskInput'),title=input?.value.trim();if(!title)return;if(existingPersonalTask(title)){toast('Такая задача уже в списке');return}state.quickTasks ||= [];state.quickTasks.push({id:'qt'+Date.now(),title,done:false,isPinned:false,createdAt:Date.now(),dueDate:localISODate(),priority:'important'});if(!save()){state.quickTasks.pop();return}input.value='';renderSmartFocus()});
+document.getElementById('lifeQuickTaskForm')?.addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('lifeQuickTaskInput'),title=input?.value.trim();if(!title)return;if(existingPersonalTask(title)){toast('Такая задача уже в списке');return}state.quickTasks ||= [];state.quickTasks.push({id:'qt'+Date.now(),title,done:false,createdAt:Date.now()});if(!save()){state.quickTasks.pop();return}input.value='';renderLifeNavigator();});
 document.getElementById('lifeZodiac')?.addEventListener('change',e=>{state.lifeNavigator ||= {};state.lifeNavigator.zodiac=e.target.value;save();updateLifeHoroscope()});
 document.getElementById('lifeWeatherForm')?.addEventListener('submit',async event=>{
  event.preventDefault();
@@ -3945,10 +3946,16 @@ function collectTaskHubItems(options={}){
   const task={id:project.nextStepId||('step-'+project.id),title,done,dueDate:project.nextStepDueDate||'',priority:project.nextStepPriority||'important',isPinned:!!project.nextStepPinned,navigatorQuadrant:project.nextStepNavigatorQuadrant||''};
   rows.push({source:'project',projectId:project.id,project,task,taskRef:'project:'+project.id+':'+task.id,title,context,dueDate:task.dueDate,priority:task.priority,sphereId:area?.id||'',goalId:goal?.id||'',goalTitle:goal?.title||''});
  });
- if(includeArchived)return rows;
+ const seen=new Set();
+ const unique=rows.filter(r=>{
+  if(!r.task?.id)return true;
+  if(seen.has(r.taskRef))return false;
+  seen.add(r.taskRef);return true;
+ });
+ if(includeArchived)return unique;
  const shelf=state.taskShelf||{},areas=state.goalPlan?.areas||{};
  const hidden=new Set((state.branches||[]).filter(b=>b.archived).map(b=>'branch:'+b.id));
- return rows.filter(r=>{
+ return unique.filter(r=>{
   const parent=areas[r.taskRef];
   return !shelf[r.taskRef]&&!shelf[parent]&&!hidden.has(parent)&&
    !(parent?.startsWith('single:')&&shelf[parent.slice(7)])&&
@@ -4112,6 +4119,7 @@ document.getElementById('taskHubForm')?.addEventListener('submit',event=>{
  if(!title)return;
  state.quickTasks ||= [];
  const item={id:'qt'+Date.now(),title,done:false,isPinned:false,createdAt:Date.now(),dueDate:document.getElementById('taskHubDueDate')?.value||'',priority:document.getElementById('taskHubPriority')?.value||'normal'};
+ if(existingPersonalTask(title,'',item.dueDate)){toast('Такая задача уже в списке');return}
  state.quickTasks.push(item);
  if(!save()){state.quickTasks=state.quickTasks.filter(task=>task!==item);return}
  input.value='';
@@ -4178,7 +4186,7 @@ document.getElementById('modalForm').onsubmit=e=>{
  try{
   if(m.type==='branch'){const colors=['#ff4d8d','#a855f7','#f59e0b','#10b981','#3b82f6','#ec4899','#8b5cf6','#f97316'];const branch={id:'b'+Date.now(),n:String(state.branches.length+1).padStart(2,'0'),title,createdAt:Date.now(),deadline:date||null,color:colors[state.branches.length%colors.length],x:600,y:100+state.branches.length*125,items:makeGoalItems(title),sphere:m.sphereId||document.getElementById('modalSphere')?.value||'growth'};state.branches.push(branch);addedItem=branch;collection=state.branches}
   if(m.type==='task'){const b=state.branches.find(x=>x.id===m.branchId);if(b){addedItem={title,note:detail,done:false,subtasks:[]};b.items.push(addedItem);collection=b.items}}
-  if(m.type==='quickTask'){state.quickTasks ||= [];const fromFocusDay=m.origin==='focusDay',fromGlobalGoals=m.origin==='globalGoals';addedItem={id:'qt'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),title,note:detail,done:false,isPinned:!fromFocusDay&&!fromGlobalGoals,globalGoal:false,dashboardSection:fromFocusDay?'focusDay':'',createdAt:Date.now(),dueDate:'',priority:fromFocusDay?'urgent':fromGlobalGoals?'important':'normal',navigatorQuadrant:fromFocusDay?'important-urgent':fromGlobalGoals?'important-not-urgent':'',source:'dashboard'};state.quickTasks.push(addedItem);collection=state.quickTasks}
+  if(m.type==='quickTask'){if(existingPersonalTask(title,detail)){toast('Такая задача уже в списке');return}state.quickTasks ||= [];const fromFocusDay=m.origin==='focusDay',fromGlobalGoals=m.origin==='globalGoals';addedItem={id:'qt'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),title,note:detail,done:false,isPinned:!fromFocusDay&&!fromGlobalGoals,globalGoal:false,dashboardSection:fromFocusDay?'focusDay':'',createdAt:Date.now(),dueDate:'',priority:fromFocusDay?'urgent':fromGlobalGoals?'important':'normal',navigatorQuadrant:fromFocusDay?'important-urgent':fromGlobalGoals?'important-not-urgent':'',source:'dashboard'};state.quickTasks.push(addedItem);collection=state.quickTasks}
   if(m.type==='event'){addedItem={title,detail,date};state.events.push(addedItem);collection=state.events}
   if(m.type==='transaction'){addedItem={title,kind:detail||'Расход',amount:Number(date)||0,date:new Date().toLocaleDateString('ru-RU')};state.transactions.push(addedItem);collection=state.transactions}
   if(!save()){if(collection&&addedItem){const index=collection.indexOf(addedItem);if(index>=0)collection.splice(index,1)}return}
@@ -4562,7 +4570,7 @@ function updateHeaderNoteDestination(){
  const isWheel=headerNoteDestination?.value==='wheel';
  if(headerWheelSphereWrap)headerWheelSphereWrap.hidden=!isWheel;
  if(headerWheelSphere)headerWheelSphere.required=isWheel;
- const hints={journal:'Мысли дня → Дневник → мысли дня.',event:'Событие дня → Календарь → событие на выбранную дату и время.',business:'Бизнес-идея → Идеи и заметки → бизнес-идеи.',joy:'Что радует → Желания → список радостей.',task:'Что сделать сейчас → Обзор → текущие задачи.',wheel:'Заметка для Колеса жизни → Идеи и заметки → запись с выбранной сферой.'};
+ const hints={note:'Идеи и заметки → Заметка. Сохраняется в этом браузере.',journal:'Мысли дня → Дневник → мысли дня.',event:'Событие дня → Календарь → событие на текущую дату и время.',business:'Бизнес-идея → Идеи и заметки → бизнес-идеи.',joy:'Что радует → Желания → список радостей.',task:'Что сделать сейчас → Меню → Задачи.',wheel:'Заметка для Колеса жизни → Идеи и заметки → запись с выбранной сферой.'};
  const hint=document.getElementById('headerNoteDestinationHint');if(hint)hint.textContent=hints[headerNoteDestination?.value]||'Выбери раздел, куда сохранить запись.';
 }
 headerNoteDestination?.addEventListener('change',updateHeaderNoteDestination);
@@ -4586,36 +4594,50 @@ let headerNoteRecognition=null;
 document.getElementById('headerNoteVoiceBtn')?.addEventListener('click',()=>{
  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition,status=document.getElementById('headerNoteVoiceStatus'),button=document.getElementById('headerNoteVoiceBtn');
  if(!SpeechRecognition){if(status)status.textContent='Голосовой ввод не поддерживается этим браузером';return}
- if(headerNoteRecognition){headerNoteRecognition.stop();headerNoteRecognition=null;return}
+ if(headerNoteRecognition){headerNoteRecognition.stop();return}
  const recognition=new SpeechRecognition();headerNoteRecognition=recognition;recognition.lang='ru-RU';recognition.continuous=true;recognition.interimResults=false;
  if(status)status.textContent='Слушаю… нажми кнопку, чтобы остановить';if(button)button.textContent='■ Остановить запись';
  recognition.onresult=event=>{const input=document.getElementById('headerQuickNoteText'),parts=[];for(let i=event.resultIndex;i<event.results.length;i++)if(event.results[i].isFinal)parts.push(event.results[i][0].transcript.trim());if(parts.length&&input){input.value=(input.value.trim()?input.value.trim()+' ':'')+parts.join(' ');input.dispatchEvent(new Event('input',{bubbles:true}))}};
  recognition.onerror=event=>{if(status)status.textContent=event.error==='not-allowed'?'Разреши доступ к микрофону':'Не удалось распознать речь'};
  recognition.onend=()=>{headerNoteRecognition=null;if(button)button.textContent='🎙 Голосовой ввод';if(status&&status.textContent==='Слушаю… нажми кнопку, чтобы остановить')status.textContent='Голосовой ввод завершён'};
- recognition.start();
+ try{recognition.start()}catch{recognition.onend();status.textContent='Не удалось включить микрофон'}
 });
+headerNotesDialog?.addEventListener('close',()=>headerNoteRecognition?.stop());
+function existingPersonalTask(title,note='',due){
+ const norm=v=>String(v||'').trim().replace(/\s+/g,' ').toLocaleLowerCase('ru');
+ return collectTaskHubItems().some(r=>r.source==='quick'&&!r.task.done&&(due===undefined||due===(r.task.dueDate||''))&&norm(r.title)===norm(title)&&norm(r.task.note)===norm(note));
+}
 document.getElementById('headerQuickNoteForm')?.addEventListener('submit',event=>{
  event.preventDefault();
  const input=document.getElementById('headerQuickNoteText'),textValue=input.value.trim(),destination=headerNoteDestination?.value;
  if(!textValue)return;
+ const status=document.getElementById('headerNoteVoiceStatus');
+ if(headerNoteRecognition){headerNoteRecognition.stop();status.textContent='Проверь текст после остановки записи и нажми «Сохранить»';return}
+ if(destination==='task'&&existingPersonalTask(textValue)){status.textContent='Такая задача уже есть в разделе «Задачи»';return}
  const now=Date.now(),date=localISODate();
- if(destination==='journal'){
+ const field=({note:'notes',business:'notes',wheel:'notes',task:'quickTasks',event:'events',journal:'journal',joy:'wishes'})[destination];
+ if(!field)return;
+ const before=(state[field]||[]).slice();
+ if(destination==='note'){
+  state.notes||=[];state.notes.unshift({id:'in'+now,text:textValue,type:'note',date,createdAt:now});
+ }else if(destination==='journal'){
   state.journal||=[];state.journal.push({id:'j'+now,mood:'Мысли дня',text:textValue,date,createdAt:now});
  }else if(destination==='event'){
   state.events||=[];const current=new Date(),time=String(current.getHours()).padStart(2,'0')+':'+String(current.getMinutes()).padStart(2,'0');
   state.events.push({id:'ev'+now,title:textValue,detail:'',date,start:date+'T'+time,createdAt:now});
  }else if(destination==='business'){
-  state.notes||=[];state.notes.push({id:'in'+now,text:textValue,type:'business-idea',date,createdAt:now});
+  state.notes||=[];state.notes.unshift({id:'in'+now,text:textValue,type:'business-idea',date,createdAt:now});
  }else if(destination==='joy'){
   state.wishes||=[];if(!state.wishes.includes(textValue))state.wishes.push(textValue);
  }else if(destination==='task'){
   state.quickTasks||=[];state.quickTasks.push({id:'qt'+now,title:textValue,done:false,createdAt:now,dueDate:date,priority:'normal',focusDay:true});
  }else if(destination==='wheel'){
   const sphereId=headerWheelSphere?.value,area=LIFE_AREAS.find(item=>item.id===sphereId);if(!area){toast('Выбери сферу Колеса жизни');return}
-  state.notes||=[];state.notes.push({id:'in'+now,text:textValue,type:'wheel-note',sphereId,sphereName:area.name,date,createdAt:now});
+  state.notes||=[];state.notes.unshift({id:'in'+now,text:textValue,type:'wheel-note',sphereId,sphereName:area.name,date,createdAt:now});
  }else{toast('Выбери, куда сохранить запись');return}
- if(!save())return;
- input.value='';headerNotesDialog?.close();renderAll();toast('Запись сохранена');
+ if(!save()){state[field]=before;status.textContent='Не сохранено. Скопируй текст или повтори попытку.';return}
+ input.value='';status.textContent='';headerNotesDialog.close();renderAll();
+ toast('Сохранено на устройстве · '+({notes:'Идеи и заметки',journal:'Дневник',events:'Календарь',wishes:'Желания',quickTasks:'Задачи'})[field]);
 });
 document.getElementById('headerQuickExpenseForm')?.addEventListener('submit',event=>{
  event.preventDefault();

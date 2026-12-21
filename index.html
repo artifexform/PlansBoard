@@ -4,12 +4,12 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8f3ed"><link rel="manifest" href="./manifest.webmanifest">
 <title>MILANA · LIFE SPACE</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=plans-1299">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=plans-1304">
 <link rel="stylesheet" href="pb-addons.css?v=finance-model-preserved-20261214">
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=plans-1299')
+    navigator.serviceWorker.register('./sw.js?v=plans-1304')
       .then(registration => registration.update())
       .catch(() => {});
   });
@@ -56,18 +56,19 @@ html body .topbar .ls-identity #headerProfileBtn{width:auto!important;flex:1 1 a
 (() => {
  const key = 'lifeSpace.palette.v1';
  const root = document.documentElement;
- try { if (localStorage.getItem(key) === 'art') root.dataset.lsTheme = 'art'; } catch {}
+ try { const v=localStorage.getItem(key); if(['art','plain'].includes(v))root.dataset.lsTheme=v;root.dataset.dim=localStorage.getItem('lifeSpace.dim')||'0'; } catch {}
  document.addEventListener('DOMContentLoaded', () => {
    const select = document.querySelector('#lsPalette select');
-   select.value = root.dataset.lsTheme === 'art' ? 'art' : 'water';
+   select.value = root.dataset.lsTheme || 'water';
    select.addEventListener('change', () => {
-     if (select.value === 'art') root.dataset.lsTheme = 'art';
+     if (select.value !== 'water') root.dataset.lsTheme = select.value;
      else delete root.dataset.lsTheme;
      try { localStorage.setItem(key,select.value); } catch {}
    });
  });
 })();
 </script>
+<link rel="stylesheet" href="workbench.css?v=1304">
 </head>
 <body>
 <div class="app">
@@ -89,7 +90,7 @@ html body .topbar .ls-identity #headerProfileBtn{width:auto!important;flex:1 1 a
 <main>
 <header class="topbar"><div class="ls-identity"><button class="header-profile" id="headerProfileBtn" type="button" aria-haspopup="dialog" aria-controls="sectionModal" aria-label="Открыть профиль"><img src="images/about.png" alt=""><span><b>MILANA · LIFE SPACE</b><small>МОЙ НАВИГАТОР ЖИЗНИ</small></span></button><label id="lsPalette" title="Оформление">
 <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2C6.5 2 2 6.4 2 12s4.5 10 10 10c3 0 3-2 2-3.5S14 16 16 16h2c3 0 4-2 4-5C22 6 17 2 12 2Z"/><g fill="currentColor" stroke="none"><circle cx="7" cy="12" r="1.5"/><circle cx="10" cy="7.5" r="1.5"/><circle cx="15.5" cy="8" r="1.5"/></g></svg>
-<select aria-label="Оформление сайта"><option value="water">Акварель</option><option value="art">ARTIFEXFORM</option></select>
+<select aria-label="Оформление сайта"><option value="water">Акварель</option><option value="art">ARTIFEXFORM</option><option value="plain">Минимализм</option></select>
 </label></div>
 <div class="crumb" id="crumb">ЛИЧНОЕ ПРОСТРАНСТВО / ОБЗОР</div><div class="smart-top-bar compact-day-context header-day-context" aria-label="Контекст дня">
   <button class="smart-date-block smart-date-trigger" id="smartDateOpen" type="button" aria-label="Открыть календарь"><span class="eyebrow">СЕГОДНЯ</span><time id="smartTodayDate">Загружаем дату…</time></button>
@@ -101,8 +102,9 @@ html body .topbar .ls-identity #headerProfileBtn{width:auto!important;flex:1 1 a
  <form id="headerQuickNoteForm">
   <div class="header-dialog-top"><div><div class="eyebrow">БЫСТРАЯ ЗАПИСЬ</div><h2 id="headerNotesTitle">Куда сохранить?</h2></div><button class="header-dialog-close" type="button" data-close-header-dialog aria-label="Закрыть">×</button></div>
   <label for="headerQuickNoteDestination">Раздел</label><select id="headerQuickNoteDestination" class="header-note-destination" required>
-   <option value="journal">Дневник — мысли дня</option><option value="event">Дневник — событие дня</option><option value="business">Бизнес-идея</option><option value="joy">Что радует</option><option value="task">Что сделать сейчас</option><option value="wheel">Заметка для Колеса жизни</option>
+   <option value="note">Заметка</option><option value="journal">Дневник — мысли дня</option><option value="event">Календарь — событие сейчас</option><option value="business">Бизнес-идея</option><option value="joy">Что радует</option><option value="task">Что сделать сейчас</option><option value="wheel">Заметка для Колеса жизни</option>
   </select>
+  <small id="headerNoteDestinationHint" aria-live="polite"></small><button type="button" class="btn" id="lsRead">Открыть записи раздела</button>
   <div id="headerWheelSphereWrap" hidden><label for="headerWheelSphere">Сфера Колеса жизни</label><select id="headerWheelSphere" class="header-note-destination" required></select></div>
   <label for="headerQuickNoteText">Текст или голос</label><textarea id="headerQuickNoteText" data-voice-native rows="4" maxlength="5000" placeholder="Запиши мысль, идею или действие…" required></textarea>
   <div class="header-note-voice-row"><button type="button" class="btn" id="headerNoteVoiceBtn">🎙 Голосовой ввод</button><small id="headerNoteVoiceStatus" aria-live="polite">Можно надиктовать текст</small></div>
@@ -674,10 +676,11 @@ html body .topbar .ls-identity #headerProfileBtn{width:auto!important;flex:1 1 a
 <div class="toast" id="toast"></div>
 
 <script src="cloud-sync.js?v=pb-v19-compact-4x2-wheel-20261210" defer></script>
-<script src="app.js?v=plans-1299" defer></script>
+<script src="app.js?v=plans-1304" defer></script>
 <script src="finance-data.js?v=pb-v19-compact-4x2-wheel-20261210" defer></script>
 <script src="finance-table.js?v=plans-1291" defer></script>
 <script src="weather-week.js?v=pb-v19-compact-4x2-wheel-20261210" defer></script>
-<script src="overview-layout-fix.js?v=plans-1291" defer></script>
+<script src="overview-layout-fix.js?v=plans-1304" defer></script>
 <script src="data-protection.js?v=backup-v2-20261214" defer></script>
+<script defer src="workbench.js?v=1304"></script>
 </body></html>
