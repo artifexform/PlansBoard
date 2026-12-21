@@ -45,6 +45,7 @@
     if (e.target !== drawer && !b) return;
     if(innerWidth<=1100||!b||b===drawer.firstElementChild)drawer.close();
     if (!b) return;
+    if(profile.classList.contains("profilePage")&&b.dataset.page!=="about")leaveProfile();
     if(b.dataset.page==='map'){e.stopPropagation();map();return}
     if(b.dataset.block==='.overview-goals-wheel-grid'){wheel();return}
     if(b.dataset.page==='overview'||b.dataset.block)overview();
@@ -127,7 +128,7 @@
         if(!x||!y)return;
         const l=x.getBoundingClientRect(),r=y.getBoundingClientRect();
         const X=l.right-base.left,Y=l.top+l.height/2-base.top,U=r.left-base.left,V=r.top+r.height/2-base.top,M=(X+U)/2;
-        if(U>X&&Y>0&&V>0)lines+='<path d="M'+X+' '+Y+' C'+M+' '+Y+' '+M+' '+V+' '+U+' '+V+'"/>';
+        if(U>X&&Y>0&&V>0&&l.top>=x.parentElement.getBoundingClientRect().top-1&&l.bottom<=x.parentElement.getBoundingClientRect().bottom+1&&V<base.height)lines+='<path d="M'+X+' '+Y+' C'+M+' '+Y+' '+M+' '+V+' '+U+' '+V+'"/>';
       }
       const g=host.querySelector('[data-pick][aria-pressed=true]');
       link(host.querySelector('[data-area][aria-pressed=true]'),g);
@@ -171,6 +172,48 @@
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!one(':modal')&&drawer.open)drawer.close()});
   new ResizeObserver(()=>root.style.setProperty('--bar',bar.getBoundingClientRect().height+'px')).observe(bar);
   function active(name){sidebar.querySelectorAll('[data-page]').forEach(b=>{b.classList.toggle('active',b.dataset.page===name);if(b.dataset.page===name)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
+
+  const paths=[
+    'M3 10L12 2 21 10V22H15V14H9V22H3Z',
+    'M22 12a10 10 0 1 1-10-10M18 12a6 6 0 1 1-6-6M12 12L22 2M17 7V3M17 7H21',
+    'M3 5H21V21H3ZM7 2V8M17 2V8M3 11H21',
+    'M3 6Q12 0 21 6V18Q12 24 3 18ZM3 6Q12 12 21 6M3 12Q12 18 21 12',
+    'M13 4H3V21H20V12M9 15L10 11 19 2 22 5 13 14Z',
+    'M12 6Q7 3 2 4V19Q7 18 12 21Q17 18 22 19V4Q17 3 12 6V21',
+    'M17 7A5 5 0 1 1 7 7A5 5 0 1 1 17 7M3 22Q3 14 12 14T21 22',
+    'M12 2L15 9 23 10 17 15 19 22 12 18 5 22 7 15 1 10 9 9Z',
+    'M1 3H5L8 16H19L22 7H6M10 21h1M17 21h1'
+  ];
+  function icon(i){return '<svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg>'}
+  sidebar.querySelectorAll('.nav button').forEach((b,i)=>b.insertAdjacentHTML('afterbegin',icon(i)));
+  [...shortcuts.children].forEach((b,i)=>{b.textContent=b.textContent.replace('☆ ','');b.insertAdjacentHTML('afterbegin',icon([7,8,2,3][i]))});
+  const extra=document.createElement('details');extra.innerHTML='<summary>Другие разделы</summary>';more.before(extra);extra.append(more);
+  sidebar.insertAdjacentHTML('afterbegin','<div class="railTitle">LIFE SPACE</div>');
   if(innerWidth>1100)trigger.click();
+  const profile=one('#page-about');
+  const previousGoto=goto;
+  function showProfile(){
+    if(one('#sectionModal')?.open)closeSectionModal();
+    profile.classList.add('active','profilePage');
+    active('about');
+    renderGenealogy();
+    window.scrollTo(0,0);
+  }
+  function leaveProfile(){
+    profile.classList.remove('profilePage','active');
+    if(location.hash==='#about')history.pushState(null,'',location.pathname+location.search);
+    active(one('#atlas')?'map':'overview');
+  }
+  goto=function(page){
+    if(page==='about'){
+      if(location.hash!=='#about') history.pushState(null,'','#about');
+      showProfile();return;
+    }
+    if(profile.classList.contains('profilePage'))leaveProfile();
+    return previousGoto(page);
+  };
+  window.addEventListener('popstate',()=>location.hash==='#about'?showProfile():leaveProfile());
+  window.addEventListener('hashchange',()=>{if(location.hash==='#about')showProfile()});
   map();
+  if(location.hash==='#about')showProfile();
 })();
