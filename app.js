@@ -2086,7 +2086,7 @@ function renderTodayEvents(){
  });
 }
 
-function renderDashboardSummary(){
+function dashboardFinanceNow(){
  const now=new Date(),monthKey=localISODate(now).slice(0,7),yearKey=String(now.getFullYear());
  const transactions=(state.transactions||[]).filter(item=>!isInternalSavingsTransfer(item));
  const monthTransactions=transactions.filter(item=>String(item.date||'').slice(0,7)===monthKey);
@@ -2099,10 +2099,20 @@ function renderDashboardSummary(){
  const savingsTotal=(state.financeConfig?.savingsPots||[]).reduce((sum,pot)=>sum+Number(pot.balance||0),0);
  const sourceBalanceThroughNovember2026=149479.99; // authoritative closing balance from the uploaded 2026 workbook through November
  const balance=yearKey==='2026'&&monthKey==='2026-12'?sourceBalanceThroughNovember2026+income-expense:Number(baseline.openingBalance||0)+Number(baseline.income||0)-Number(baseline.expense||0)+net-savingsTotal;
+ return {income,expense,freeRub:yearKey==='2026'&&monthKey==='2026-12'?balance-savingsTotal:balance};
+}
+function showDashboardFree(base,saved){
+ const node=document.getElementById('dashboardBalance');
+ if(node){node.textContent=money(base-saved);node.dataset.freeRub=String(base-saved)}
+}
+function renderDashboardSummary(){
+ const {income,expense,freeRub}=dashboardFinanceNow();
  const expenseNode=document.getElementById('dashboardExpense'),incomeNode=document.getElementById('dashboardIncome'),balanceNode=document.getElementById('dashboardBalance');
  if(expenseNode)expenseNode.textContent=money(expense);
  if(incomeNode)incomeNode.textContent=money(income);
- if(balanceNode){balanceNode.textContent=money(balance);balanceNode.dataset.freeRub=String(yearKey==='2026'&&monthKey==='2026-12'?balance-savingsTotal:balance)}
+ let saved=0;
+ try{saved=(JSON.parse(localStorage.getItem('plansboard_finance_table_v1')||'{}').savings||[]).reduce((sum,j)=>sum+Number(j.saved||0),0)}catch{}
+ showDashboardFree(freeRub,saved);
  if(document.getElementById('dashboardLifeWheel')&&!document.getElementById('aboutLifeWheelPanel')?.hidden)renderLifeMapWheel('', 'dashboardLifeWheel');
  const ideasHost=document.getElementById('dashboardIdeasPreview');
  if(ideasHost){

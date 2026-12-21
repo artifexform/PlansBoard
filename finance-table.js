@@ -112,14 +112,14 @@
     const wrap=dlg.querySelector('.pb-fin-in'),header=wrap.querySelector('.pb-dlg-top');
     header.insertAdjacentHTML('afterend',`
       <div class="ledger-summary">
-       <button type="button" data-fin="kpi-income"><svg viewBox="0 0 32 32"><ellipse cx="12" cy="8" rx="9" ry="4"/><path d="M3 8v12c0 3 6 5 11 4M3 14c0 3 6 5 11 4M21 8v5"/><ellipse cx="22" cy="18" rx="7" ry="3"/><path d="M15 18v8c0 4 14 4 14 0v-8m-14 4c0 4 14 4 14 0"/></svg><span>Доход<b></b></span></button>
-       <button type="button" data-fin="kpi-expense"><svg viewBox="0 0 32 32"><path d="M27 14v-4H6a2 2 0 0 1 0-4l16-3v7M4 8v17q0 2 3 2h20v-6"/><rect x="18" y="14" width="12" height="7" rx="2"/><circle cx="22" cy="17.5" r="1"/></svg><span>Расход<b></b></span></button>
+       <button type="button" data-fin="kpi-income"><svg viewBox="0 0 32 32"><ellipse cx="12" cy="8" rx="9" ry="4"/><path d="M3 8v12c0 3 6 5 11 4M3 14c0 3 6 5 11 4M21 8v5"/><ellipse cx="22" cy="18" rx="7" ry="3"/><path d="M15 18v8c0 4 14 4 14 0v-8m-14 4c0 4 14 4 14 0"/></svg><span>Доход за месяц<b></b></span></button>
+       <button type="button" data-fin="kpi-expense"><svg viewBox="0 0 32 32"><path d="M27 14v-4H6a2 2 0 0 1 0-4l16-3v7M4 8v17q0 2 3 2h20v-6"/><rect x="18" y="14" width="12" height="7" rx="2"/><circle cx="22" cy="17.5" r="1"/></svg><span>Расход за месяц<b></b></span></button>
        <button type="button" data-fin="new-savings" title="Создать копилку"><svg viewBox="0 0 32 32"><path d="M6 12 5 6l7 3q14-3 15 9 0 4-4 6v4h-4v-3h-8v3H7v-5l-5-3v-6h3zM27 16q5-1 3-5M13 12h6"/><circle cx="9" cy="16" r="1"/><circle cx="16" cy="4" r="3"/></svg><span>Свободный остаток<small>Сейчас, за вычетом копилок</small><b></b></span><i>+</i></button>
       </div>
       <div class="ledger-tools">
        <button type="button" data-fin="hide-sums" aria-pressed="false">◉ Скрыть суммы</button>
        <details class="ledger-currency"><summary aria-label="Валюта таблицы">₽ RUB</summary><div></div></details>
-       <div class="ledger-years" aria-label="Выбрать год"></div>
+       
       </div>
       <div class="ledger-rates"><strong>Курсы валют ЦБ</strong></div>
       <div class="ledger-stats"></div>`);
@@ -130,6 +130,17 @@
     const add=tools.querySelector('[data-fin=new-operation]');
     add.textContent='＋ Новая операция';add.setAttribute('aria-label','Новая операция');
     for(const id of ['cbrRateDate','refreshCBR','cbrRateInfo'])wrap.querySelector('.ledger-rates').append(document.getElementById(id));
+    const rates=wrap.querySelector('.ledger-rates');
+    const pop=document.createElement('details');
+    pop.className='ledger-fx';
+    pop.innerHTML='<summary>Курсы ЦБ</summary>';
+    pop.append(rates);tools.prepend(pop);
+    header.querySelector('.pb-fin-title-row').after(tools);
+    wrap.querySelector('.pb-fin-bar').prepend(wrap.querySelector('[data-year-wrap]'));
+    const jar=wrap.querySelector('.pb-savings-form');
+    wrap.querySelector('#pbFinSavings').before(jar);
+    dlg.addEventListener('close',()=>{pop.open=false;jar.hidden=true});
+    wrap.addEventListener('click',e=>{if(!pop.contains(e.target))pop.open=false});
     const units={RUB:['₽','Рубли'],USD:['$','Доллары'],EUR:['€','Евро'],JPY:['¥','Иены'],CNY:['¥','Юани'],VND:['₫','Донги'],THB:['฿','Баты'],GEL:['₾','Лари'],GBP:['£','Фунты']};
     const options=menu.querySelector('div');
     options.innerHTML=Object.entries(units).map(([k,[symbol,name]])=>'<button type="button" data-unit="'+k+'"><span>'+symbol+'</span>'+name+'</button>').join('');
@@ -150,8 +161,7 @@
         if(!(next>0&&Number.isFinite(next)))return;
         code=unit;rate=next;menu.open=false;sync();render();
       }
-      const y=e.target.closest('[data-period]');
-      if(y){ui.year=Number(y.dataset.period);ui.view='months';saveUi();render()}
+  
     });
     dlg.addEventListener('cancel',e=>{if(menu.open){e.preventDefault();menu.open=false}});
     dlg.addEventListener('close',()=>menu.open=false);
@@ -163,18 +173,13 @@
       }
     });
   }
-  function renderYears(){
-    const host=dlg.querySelector('.ledger-years');
-    host.innerHTML=data.years.map(y=>'<button type="button" aria-pressed="'+(ui.view==='months'&&y===ui.year)+'" data-period="'+Number(y)+'">'+Number(y)+'</button>').join('');
-    const active=host.querySelector('[aria-pressed=true]');
-    if(active)requestAnimationFrame(()=>host.scrollLeft=active.offsetLeft-host.clientWidth/2);
-  }
   function updateSummary(inc,exp,years){
     const cards=dlg.querySelectorAll('.ledger-summary b');
-    const free=document.getElementById('dashboardBalance')?.dataset.freeRub;
+    const current=dashboardFinanceNow();
     const saved=data.savings.reduce((s,j)=>s+Number(j.saved||0),0);
-    cards[0].textContent=money(inc);cards[1].textContent=money(exp);
-    cards[2].textContent=free==null?'—':money(Number(free)-saved);
+    cards[0].textContent=money(current.income);cards[1].textContent=money(current.expense);
+    cards[2].textContent=money(current.freeRub-saved);
+    showDashboardFree(current.freeRub,saved);
     dlg.querySelector('.ledger-stats').innerHTML='<span>Всего расходов <b>'+money(exp)+'</b></span><span>В среднем за месяц <b>'+money(exp/(12*years.length))+'</b></span><span>Категорий расходов <b>'+data.expense.length+'</b></span>';
   }
 
@@ -229,7 +234,7 @@
     seg(dlg.querySelector('[data-seg=view]'), [['years', 'По годам'], ['months', 'По месяцам'], ['summary', 'Итоги']], ui.view);
     var typeHost = dlg.querySelector('[data-seg=type]');
     typeHost.hidden = ui.view === 'summary'; seg(typeHost, [['all', 'Все'], ['expense', 'Расходы'], ['income', 'Доходы']], ui.type);
-    var yearWrap = dlg.querySelector('[data-year-wrap]'); yearWrap.hidden = ui.view !== 'months';
+    var yearWrap = dlg.querySelector('[data-year-wrap]'); yearWrap.hidden=false;
     var sel = dlg.querySelector('[data-fin=year]');
     sel.innerHTML = data.years.map(function (y) { return '<option value="' + y + '"' + (y === ui.year ? ' selected' : '') + '>' + y + '</option>'; }).join('');
     var uh = dlg.querySelector('[data-seg=unit]');
@@ -279,13 +284,18 @@
   }
   function groupHead(kind, colspan) { var closed=!!ui.collapsed[kind], visible=visibleRows(kind).length, hidden=data[kind].length-visible, count=visible+' категори'+(visible===1?'я':visible>=2&&visible<=4?'и':'й')+(hidden?' · '+hidden+' скрыто':''); return '<tr class="pb-group-row"><th colspan="' + colspan + '"><div class="pb-group-head"><button type="button" data-fin="toggle-group" data-group="' + kind + '" aria-expanded="' + (!closed) + '"><span class="pb-group-chevron">' + (closed?'›':'⌄') + '</span>' + TYPES[kind] + '<small>' + count + '</small></button><button type="button" class="pb-group-add" data-fin="add-group-category" data-group="' + kind + '" title="Добавить категорию в раздел ' + TYPES[kind] + '" aria-label="Добавить категорию в раздел ' + TYPES[kind] + '">＋</button></div></th></tr>'; }
   function renderSavings(){renderKpi();var host=dlg.querySelector('#pbFinSavings');if(!data.savings.length){host.innerHTML='';return;}host.innerHTML='<div class="pb-savings-title">Копилки</div><div class="pb-savings-list">'+data.savings.map(function(j){var p=j.target>0?Math.min(100,Math.max(0,j.saved/j.target*100)):0;return '<article class="pb-saving"><div><b>'+esc(j.name)+'</b><button type="button" data-fin="delete-jar" data-id="'+j.id+'" title="Удалить копилку">×</button></div><div class="pb-saving-numbers"><span>'+money(j.saved)+'</span><small>'+(j.target>0?'из '+money(j.target):'без цели')+'</small></div><div class="pb-saving-track"><i style="width:'+p+'%"></i></div><div class="pb-saving-edit"><small>Ввод в ₽</small><input inputmode="decimal" aria-label="Накоплено в '+esc(j.name)+'" value="'+esc(String(j.saved))+'" data-fin="jar-saved" data-id="'+j.id+'"><input inputmode="decimal" aria-label="Цель копилки '+esc(j.name)+'" value="'+esc(String(j.target||''))+'" placeholder="Цель" data-fin="jar-target" data-id="'+j.id+'"></div></article>';}).join('')+'</div>';}
+  function categoryHeading(type,label){
+    const groups=type==='all'?['income','expense']:[type];
+    const closed=groups.every(k=>ui.collapsed[k]);
+    return '<button type="button" data-fin="fold-list" aria-expanded="'+(!closed)+'">'+(closed?'▸ ':'▾ ')+label+'</button>';
+  }
   function tableYears() {
     var type = ui.type, avg = ui.unit === 'month', div = avg ? 12 : 1;
-    var h = '<table class="pb-table"><thead><tr><th class="pb-cat">Категория</th>' + data.years.map(function (y) { return '<th>' + y + '</th>'; }).join('') + '<th class="pb-tot">Всего</th></tr></thead><tbody>';
+    var h = '<table class="pb-table"><thead><tr><th class="pb-cat">'+categoryHeading(type,'Категория')+'</th>' + data.years.map(function (y) { return '<th>' + y + '</th>'; }).join('') + '<th class="pb-tot">Всего</th></tr></thead><tbody>';
     var types = type === 'all' ? ['income','expense'] : [type];
     types.forEach(function(kind){
       if(type==='all') h += groupHead(kind,data.years.length+2);
-      if(type!=='all'||!ui.collapsed[kind]) visibleRows(kind).forEach(function(row){
+      if(!ui.collapsed[kind]) visibleRows(kind).forEach(function(row){
         h += '<tr>' + rowHead(kind,row);
         data.years.forEach(function(y){
           var c=cellOf(row,y),hasM=c&&monthSum(c)!==0;
@@ -304,11 +314,11 @@
   }
   function tableMonths() {
     var type = ui.type, y = ui.year;
-    var h = '<table class="pb-table pb-month-table ' + (type === 'all' ? 'pb-all' : 'pb-single') + '"><thead><tr><th class="pb-cat">Категория · ' + y + '</th>' + MONTHS.map(function(m){return '<th>' + m + '</th>';}).join('') + '<th title="Сумма за год без разбивки">Без разб.</th><th class="pb-tot">Итого</th></tr></thead><tbody>';
+    var h = '<table class="pb-table pb-month-table ' + (type === 'all' ? 'pb-all' : 'pb-single') + '"><thead><tr><th class="pb-cat">'+categoryHeading(type,'Категория · '+y)+'</th>' + MONTHS.map(function(m){return '<th>' + m + '</th>';}).join('') + '<th title="Сумма за год без разбивки">Без разб.</th><th class="pb-tot">Итого</th></tr></thead><tbody>';
     var types=type==='all'?['income','expense']:[type];
     types.forEach(function(kind){
       if(type==='all') h += groupHead(kind,15);
-      if(type!=='all'||!ui.collapsed[kind]) visibleRows(kind).forEach(function(row){
+      if(!ui.collapsed[kind]) visibleRows(kind).forEach(function(row){
         var c=cellOf(row,y);
         h += '<tr>' + rowHead(kind,row);
         for(var m=0;m<12;m++) h += '<td>' + input(kind,row,y,m,c?c.m[m]:0) + '</td>';
@@ -348,7 +358,7 @@
     return h;
   }
   function render() {
-    ensureData(); renderBar(); renderKpi();renderYears();
+    ensureData(); renderBar(); renderKpi();
     dlg.dataset.view = ui.view;
     var host = dlg.querySelector('#pbFinTable');
     host.innerHTML = ui.view === 'years' ? tableYears() : ui.view === 'months' ? tableMonths() : tableSummary();
@@ -402,7 +412,7 @@
   function onChange(e) {
     if (corruptStorageDetected) { toast('Таблица открыта только для просмотра: данные повреждены'); render(); return; }
     var t = e.target;
-    if (t.matches('[data-fin=year]')) { ui.year = Number(t.value); saveUi(); render(); return; }
+    if (t.matches('[data-fin=year]')) { ui.view='months';ui.year = Number(t.value); saveUi(); render(); return; }
     if(t.matches('input[data-fin=jar-saved],input[data-fin=jar-target]')){var jar=data.savings.filter(function(x){return x.id===t.dataset.id;})[0];if(jar){var jv=parseNum(t.value);if(!isNaN(jv)&&jv>=0){remember();jar[t.dataset.fin==='jar-saved'?'saved':'target']=jv;save();renderSavings();}else toast('Укажи неотрицательную сумму');}return;}
     if(t.matches('input.pb-cat-edit')){var cr=find(t.dataset.t,t.dataset.r),nn=t.value.replace(/\s+/g,' ').trim();if(!cr)return;if(!nn){t.value=cr.cat;toast('Название не может быть пустым');return;}if(data[t.dataset.t].some(function(r){return r.id!==cr.id&&r.cat.toLowerCase()===nn.toLowerCase();})){t.value=cr.cat;toast('Такая категория уже есть');return;}if(nn!==cr.cat){remember();cr.cat=nn;save();toast('Название сохранено');}return;}
     if (!t.matches('input.pb-cell') || t.readOnly) return;
@@ -447,13 +457,18 @@
     if(act==='new-operation'){var addButton=document.getElementById('addTransaction');if(addButton)addButton.click();return;}
     if(act==='hide-sums'){dlg.classList.toggle('pb-fin-hide-sums');b.setAttribute('aria-pressed',dlg.classList.contains('pb-fin-hide-sums')?'true':'false');b.textContent=dlg.classList.contains('pb-fin-hide-sums')?'◉ Показать суммы':'◉ Скрыть суммы';return;}
     if(act==='add-group-category'){var addForm=dlg.querySelector('.pb-fin-add');addForm.hidden=false;addForm.querySelector('[data-fin=newtype]').value=b.dataset.group;addForm.querySelector('[name=cat]').placeholder=b.dataset.group==='income'?'Название новой категории дохода':'Название новой категории расхода';addForm.querySelector('[name=cat]').focus();return;}
+    if(act==='fold-list'){
+      const groups=ui.type==='all'?['income','expense']:[ui.type];
+      const closed=!groups.every(k=>ui.collapsed[k]);
+      groups.forEach(k=>ui.collapsed[k]=closed);saveUi();render();return;
+    }
     if(act==='toggle-group'){var group=b.dataset.group;ui.collapsed[group]=!ui.collapsed[group];saveUi();render();return;}
     if(act==='note'){var nr=find(b.dataset.t,b.dataset.r);if(!nr)return;dlg.dataset.noteType=b.dataset.t;dlg.dataset.noteId=b.dataset.r;dlg.querySelector('#pbFinNoteTitle').textContent=nr.cat;dlg.querySelector('.pb-note-text').value=nr.note||'';dlg.querySelector('#pbFinNoteDialog').showModal();return;}
     if(act==='note-voice'){noteVoice();return;}
     if(act==='close-note'){dlg.querySelector('#pbFinNoteDialog').close();return;}
     if(act==='save-note'){var nt=find(dlg.dataset.noteType,dlg.dataset.noteId);if(nt){remember();nt.note=dlg.querySelector('.pb-note-text').value.trim();save();dlg.querySelector('#pbFinNoteDialog').close();render();toast('Заметка сохранена');}return;}
     if(act==='new-income'||act==='new-expense'){var fadd=dlg.querySelector('.pb-fin-add');fadd.hidden=false;fadd.querySelector('[data-fin=newtype]').value=act==='new-income'?'income':'expense';fadd.cat.placeholder=act==='new-income'?'Название новой категории дохода':'Название новой категории расхода';fadd.cat.focus();return;}
-    if(act==='new-savings'){var jf=dlg.querySelector('.pb-savings-form');jf.hidden=false;jf.jar.focus();return;}
+    if(act==='new-savings'){var jf=dlg.querySelector('.pb-savings-form');jf.hidden=!jf.hidden;if(!jf.hidden){jf.scrollIntoView({block:"center"});jf.jar.focus()};return;}
     if(act==='cancel-jar'){dlg.querySelector('.pb-savings-form').hidden=true;return;}
     if(act==='delete-jar'){if(!confirm('Удалить копилку?'))return;remember();data.savings=data.savings.filter(function(x){return x.id!==b.dataset.id;});save();renderSavings();return;}
     if (act === 'close') { var noteDialog=dlg.querySelector('#pbFinNoteDialog');if(noteDialog&&noteDialog.open)noteDialog.close();dlg.close(); }
@@ -508,7 +523,7 @@
   function open() {
     ensureData(); loadUi(); if (!dlg) build();
     if (data.years.indexOf(ui.year) < 0) ui.year = data.years[data.years.length - 1];
-    render(); if (!dlg.open) dlg.showModal();renderYears();
+    render(); if (!dlg.open) dlg.showModal();
   }
 
   /* ---------- открытие с главной ---------- */
