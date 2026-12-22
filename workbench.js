@@ -308,3 +308,33 @@
     },150);
   },{capture:true,passive:true});
 })();
+
+/* «Обо мне»: разделы карточками с превью */
+(()=>{
+  const page=document.getElementById('page-about'),tabs=document.getElementById('aboutTabs');
+  if(!page||!tabs)return;
+  const art={career:'chart.png',character:'mind-map.png',style:'about.png',relationshipsProfile:'wishes.png',values:'01_peony_large.png',life:'overview.png',interests:'journal.png',vision:'studio-valley.jpg',genealogy:'02_blossom_branch.png',projects:'notes.png',relationships:'archive.png',health:'02_rose_branch.png',inner:'06_favorite.png'};
+  const grid=document.createElement('div');grid.id='aboutGallery';
+  const back=document.createElement('button');back.type='button';back.id='aboutBack';back.textContent='← Все разделы';
+  tabs.before(grid,back);
+  const preview=id=>{const panel=document.getElementById('about-'+id);if(!panel)return '';
+    return [...new Set([...panel.querySelectorAll('h3,h4,label,h2')].map(e=>e.textContent.trim()).filter(t=>t&&t.length<40))].slice(0,3).join(' · ')};
+  function home(){
+    grid.replaceChildren(...[...tabs.querySelectorAll('button')].map(tab=>{
+      const id=tab.dataset.about,card=document.createElement('button');card.type='button';
+      const pic=document.createElement('span');pic.className='ag-pic';pic.style.backgroundImage=`url(images/${art[id]||'mind-map.png'})`;
+      const name=document.createElement('b');name.textContent=tab.textContent.trim();
+      const text=document.createElement('small');text.textContent=(id?preview(id):'Баланс сфер жизни')||'Открыть раздел';
+      card.append(pic,name,text);
+      card.onclick=()=>{page.classList.remove('ag-home');tab.click()};
+      return card;
+    }));
+    page.classList.add('ag-home');
+  }
+  back.onclick=()=>{home();scrollTo(0,0)};
+  const openTab=activateAboutTab;
+  activateAboutTab=id=>{page.classList.remove('ag-home');return openTab(id)};
+  const go=goto;
+  goto=key=>{const r=go(key);if(key==='about')home();return r};
+  home();
+})();
