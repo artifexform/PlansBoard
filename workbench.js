@@ -277,3 +277,34 @@
   map();
   if(location.hash==='#about')showProfile();
 })();
+
+/* Страховка прокрутки: если после колеса ничего не сдвинулось, прокручиваем сами. */
+(()=>{
+  let job=null;
+  const root=()=>document.scrollingElement;
+  function chain(start){
+    const list=[];
+    for(let e=start;e&&e!==document.body&&e!==document.documentElement;e=e.parentElement){
+      if(e.scrollHeight>e.clientHeight+2&&/auto|scroll/.test(getComputedStyle(e).overflowY))list.push(e);
+    }
+    const modal=document.querySelector(':modal');
+    if(!modal)list.push(root());
+    else{const body=modal.querySelector('.section-modal-content');list.push(body&&!list.includes(body)?body:modal)}
+    return list;
+  }
+  addEventListener('wheel',event=>{
+    const t=event.target;
+    if(!(t instanceof Element)||event.ctrlKey||event.shiftKey||Math.abs(event.deltaY)<=Math.abs(event.deltaX))return;
+    if(t.closest('.map-viewport,select,input[type=range],input[type=number]'))return;
+    const step=event.deltaY*(event.deltaMode===1?40:event.deltaMode===2?innerHeight:1);
+    if(job){job.delta+=step;return}
+    const list=chain(t);
+    job={delta:step,list,before:list.map(e=>e.scrollTop)};
+    setTimeout(()=>{
+      const {delta,list,before}=job;job=null;
+      if(list.some((e,i)=>Math.abs(e.scrollTop-before[i])>1))return;
+      const box=list.find(e=>delta>0?e.scrollTop+e.clientHeight<e.scrollHeight-1:e.scrollTop>0);
+      if(box)box.scrollBy({top:delta,behavior:'instant'});
+    },150);
+  },{capture:true,passive:true});
+})();

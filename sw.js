@@ -6,7 +6,7 @@ const CORE_ASSETS = [
   './manifest.webmanifest',
   './icons/life-space.svg',
   './style.css?v=plans-1313',
-  './workbench.css?v=1313', './workbench.js?v=1313',
+  './workbench.css?v=1313', './workbench.js?v=1314-wheel',
   './app.js?v=plans-1313',
   './cloud-sync.js?v=pb-v19-compact-4x2-wheel-20261210',
   './finance-data.js?v=pb-v19-compact-4x2-wheel-20261210',
