@@ -338,3 +338,103 @@
   goto=key=>{const r=go(key);if(key==='about')home();return r};
   home();
 })();
+
+/* Списки целей: до низа экрана и только целые строки */
+(()=>{
+  let queued=false;
+  function fit(){
+    queued=false;
+    document.querySelectorAll('.goal-plan .gp-list').forEach(list=>{
+      if(!list.offsetParent)return;
+      const h=Math.max(200,innerHeight-list.getBoundingClientRect().top-100)+'px';
+      if(list.style.maxHeight!==h){list.style.setProperty('max-height',h,'important');list.style.setProperty('height',h,'important')}
+      const box=list.getBoundingClientRect();
+      for(const row of list.children){const r=row.getBoundingClientRect();row.style.visibility=r.height<box.height&&(r.bottom>box.bottom+1||r.top<box.top-1)?'hidden':''}
+    });
+  }
+  const later=()=>{if(!queued){queued=true;requestAnimationFrame(fit)}};
+  addEventListener('resize',later);addEventListener('scroll',later,true);
+  new MutationObserver(later).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});
+})();
+
+/* Календарь: месяц, дела на сегодня, план на месяцы */
+(()=>{
+  const page=document.getElementById('page-calendar');if(!page)return;
+  const box=document.createElement('div');box.id='calBoard';
+  (page.querySelector('.page-head')||page.firstElementChild).after(box);
+  const el=(tag,cls,text,...kids)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;e.append(...kids);return e};
+  const btn=(cls,text,fn)=>{const b=el('button',cls,text);b.type='button';b.onclick=fn;return b};
+  const key=d=>localISODate(d),dayOf=e=>String(e.date||e.start||'').slice(0,10),timeOf=e=>String(e.start||'').slice(11,16);
+  let month=new Date(),picked=key(new Date());
+  function draw(){
+    const events=[...(state.events||[])].sort((a,b)=>String(a.start||a.date).localeCompare(String(b.start||b.date))),today=key(new Date());
+    const tasks=(state.quickTasks||[]).filter(t=>t.dueDate===today),done=tasks.filter(t=>t.done).length,pct=tasks.length?Math.round(done/tasks.length*100):0;
+    const todo=el('section','cb-card',null,el('h2',null,'Задачи на сегодня'),...tasks.map(t=>{
+      const c=el('input');c.type='checkbox';c.checked=!!t.done;c.onchange=()=>{t.done=c.checked;save();draw()};
+      return el('label',t.done?'cb-task done':'cb-task',null,c,el('span',null,t.title))}),
+      tasks.length?el('div','cb-bar',null,el('i')):el('p',null,'На сегодня задач нет'));
+    const fill=todo.querySelector('.cb-bar i');if(fill){fill.style.width=pct+'%';todo.append(el('b',null,pct+'%'))}
+    const y=month.getFullYear(),m=month.getMonth(),shift=(new Date(y,m,1).getDay()+6)%7;
+    const grid=el('div','cb-grid',null,...['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(d=>el('small',null,d)),...Array.from({length:shift},()=>el('span')));
+    for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const k=key(new Date(y,m,d,12));grid.append(btn((k===picked?'on ':'')+(events.some(e=>dayOf(e)===k)?'has':''),d,()=>{picked=k;draw()}))}
+    const list=events.filter(e=>dayOf(e)===picked);
+    const cal=el('section','cb-card cb-cal',null,
+      el('div',null,null,el('h2',null,new Date(picked+'T12:00').toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'long'})),...(list.length?list.map(e=>el('p',null,(timeOf(e)?timeOf(e)+'  ':'')+e.title)):[el('p',null,'Событий нет')])),
+      el('div',null,null,el('div','cb-nav',null,btn('', '‹',()=>{month=new Date(y,m-1,1);draw()}),el('b',null,month.toLocaleDateString('ru-RU',{month:'long',year:'numeric'})),btn('','›',()=>{month=new Date(y,m+1,1);draw()})),grid));
+    const now=new Date(),plan=el('section','cb-card cb-plan',null,el('h2',null,'План на ближайшие месяцы'),el('div','cb-months',null,...[0,1,2,3].map(i=>{
+      const d=new Date(now.getFullYear(),now.getMonth()+i,1),pre=key(d).slice(0,7),items=events.filter(e=>dayOf(e).startsWith(pre)&&dayOf(e)>=today).slice(0,3);
+      return el('div',null,null,el('b',null,d.toLocaleDateString('ru-RU',{month:'long'})),...(items.length?items.map(e=>el('p',null,e.title)):[el('p',null,'Пока без событий')]))})));
+    const quick=el('section','cb-card cb-quick',null,el('h2',null,'Быстрые действия'),el('div',null,null,...[['Обзор','overview'],['Финансы','finance'],['Заметки','notes'],['Желания','wishes']].map(([n,p])=>btn('',n,()=>goto(p)))));
+    box.replaceChildren(todo,cal,plan,quick);
+  }
+  const render=renderEvents;
+  renderEvents=(...a)=>{const r=render(...a);draw();return r};
+  draw();
+})();
+
+/* Дневник: удаление записей */
+(()=>{
+  const render=renderJournal;
+  renderJournal=(...a)=>{
+    const result=render(...a);
+    const sorted=(state.journal||[]).slice().sort((x,y)=>(Number(y.createdAt)||0)-(Number(x.createdAt)||0));
+    document.querySelectorAll('.journal-entry').forEach(card=>{
+      const entry=sorted[[...card.parentNode.querySelectorAll(':scope > .journal-entry')].indexOf(card)];
+      if(!entry||card.querySelector('.je-del'))return;
+      const x=document.createElement('button');x.type='button';x.className='je-del';x.textContent='×';x.title='Удалить запись';x.setAttribute('aria-label','Удалить запись');
+      x.onclick=()=>{
+        if(!confirm('Удалить эту запись? Вернуть её будет нельзя.'))return;
+        const before=state.journal;state.journal=before.filter(j=>j!==entry);
+        if(!save()){state.journal=before;return}
+        renderJournal();
+      };
+      card.append(x);
+    });
+    return result;
+  };
+  renderJournal();
+})();
+
+/* Колесо жизни по референсу */
+function lifeWheel(host,selected=1){
+  const NS='http://www.w3.org/2000/svg',C=280,R=265,r0=82,areas=LIFE_AREAS,a=areas[selected];
+  const score=x=>Math.max(1,Math.min(10,Number(state.wheelScores?.[x.id]??5)));
+  const pt=(r,t)=>[C+r*Math.sin(t),C-r*Math.cos(t)].map(v=>v.toFixed(1)).join(' ');
+  const sector=(i,outer)=>{const s=i*Math.PI/4,e=s+Math.PI/4;return `M${pt(r0,s)}L${pt(outer,s)}A${outer} ${outer} 0 0 1 ${pt(outer,e)}L${pt(r0,e)}A${r0} ${r0} 0 0 0 ${pt(r0,s)}Z`};
+  const photo=document.querySelector('#headerProfileBtn img')?.getAttribute('src')||'images/about.png';
+  const svg=areas.map((x,i)=>{const [tx,ty]=pt(178,(i+.5)*Math.PI/4).split(' ');
+    return `<g data-i="${i}" tabindex="0" role="button" aria-label="${x.short}: ${score(x)}"><path d="${sector(i,R)}" fill="${x.color}" fill-opacity="${i===selected?.6:.34}" stroke="#fffaf6" stroke-width="3"/><path d="${sector(i,r0+(R-r0)*score(x)/10)}" fill="${x.color}" fill-opacity=".9"/><text x="${tx}" y="${ty}">${x.short}<tspan x="${tx}" dy="26">${score(x)}</tspan></text></g>`}).join('');
+  host.classList.add('lw');
+  host.innerHTML=`<svg xmlns="${NS}" viewBox="0 0 560 560">${[2,4,6,8,10].map(n=>`<circle cx="${C}" cy="${C}" r="${r0+(R-r0)*n/10}" fill="none" stroke="#c9a995" stroke-opacity=".35"/>`).join('')}${svg}<clipPath id="lwFace"><circle cx="${C}" cy="${C}" r="${r0-4}"/></clipPath><image href="${esc(photo)}" x="${C-r0}" y="${C-r0}" width="${r0*2}" height="${r0*2}" preserveAspectRatio="xMidYMid slice" clip-path="url(#lwFace)"/></svg>
+  <article class="card"><h3>${esc(a.name)}</h3><p>${esc(a.description||'')}</p><label>Оценка <b>${score(a)} / 10</b><input type="range" min="1" max="10" value="${score(a)}"></label><h4>Шаги в этой сфере</h4><div class="lw-steps"></div><div class="lw-add"><input type="text" placeholder="Новый шаг" aria-label="Новый шаг"><button type="button" title="Добавить шаг">+</button></div></article>`;
+  host.querySelectorAll('g[data-i]').forEach(g=>{const pick=()=>lifeWheel(host,Number(g.dataset.i));g.onclick=pick;g.onkeydown=e=>{if(e.key==='Enter')pick()}});
+  host.querySelector('input[type=range]').onchange=e=>{setLifeAreaScore(a.id,e.target.value);lifeWheel(host,selected)};
+  const steps=host.querySelector('.lw-steps');
+  (state.quickTasks||[]).filter(t=>t.lifeArea===a.id).forEach(t=>{const row=document.createElement('label'),c=document.createElement('input'),s=document.createElement('span');c.type='checkbox';c.checked=!!t.done;s.textContent=t.title;c.onchange=()=>{t.done=c.checked;save()};row.append(c,s);steps.append(row)});
+  const input=host.querySelector('.lw-add input'),add=()=>{const title=input.value.trim();if(!title)return;state.quickTasks||=[];state.quickTasks.push({id:'qt'+Date.now(),title,done:false,createdAt:Date.now(),lifeArea:a.id});if(!save()){state.quickTasks.pop();return}lifeWheel(host,selected)};
+  host.querySelector('.lw-add button').onclick=add;input.onkeydown=e=>{if(e.key==='Enter')add()};
+}
+(()=>{
+  const open=setAboutLifeWheelOpen;
+  setAboutLifeWheelOpen=(isOpen,scroll)=>{open(isOpen,scroll);const host=document.querySelector('#aboutLifeWheelPanel .about-life-wheel-chart');if(isOpen&&host)lifeWheel(host)};
+})();

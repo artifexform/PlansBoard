@@ -8465,4 +8465,48 @@ html:root body #page-about#page-about #aboutGallery#aboutGallery .ag-pic{display
 html:root body #page-about#page-about #aboutGallery#aboutGallery b{font:600 20px/1.25 Georgia,serif!important;padding:12px 16px 4px}
 html:root body #page-about#page-about #aboutGallery#aboutGallery small{font:13px/1.4 Inter,sans-serif!important;color:#4a2e22!important;padding:0 16px 14px}
 html:root body #page-about#page-about #aboutBack{margin:12px 0;padding:8px 18px!important;border-radius:20px!important;background:rgba(255,248,242,.8)!important;border:1px solid #e9c5bc!important;color:#3f241a!important;cursor:pointer}
+html:root body .goal-plan.goal-plan .gp-list{overflow-y:auto!important;scrollbar-width:none!important;align-content:start}
+html:root body .goal-plan.goal-plan .gp-list::-webkit-scrollbar{display:none!important}
+html:root body #page-calendar#page-calendar #calBoard#calBoard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px;margin:12px 0;color:#3f241a}
+html:root body #page-calendar#page-calendar #calBoard#calBoard .cb-card{background:rgba(255,248,242,.66);border:1px solid rgba(255,255,255,.85);border-radius:18px;padding:16px 18px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+html:root body #page-calendar#page-calendar #calBoard#calBoard h2{font:600 18px/1.3 Georgia,serif!important;margin:0 0 10px!important}
+html:root body #page-calendar#page-calendar #calBoard#calBoard p{margin:4px 0;font-size:13px}
+html:root body #page-calendar#page-calendar #calBoard#calBoard .cb-task{display:flex;gap:8px;margin:7px 0;font-size:14px}
+html:root body #page-calendar#page-calendar #calBoard#calBoard .done span{text-decoration:line-through;opacity:.6}
+html:root body #page-calendar#page-calendar #calBoard#calBoard .cb-bar{height:7px;border-radius:7px;background:#ead6cd;margin:10px 0 4px}
+html:root body #page-calendar#page-calendar #calBoard#calBoard .cb-bar i{display:block;height:100%;border-radius:7px;background:#b4645a}
+html:root body #page-calendar#page-calendar #calBoard#calBoard .cb-cal{display:grid;grid-template-columns:1fr 1.2fr;gap:16px}
+html:root body #page-calendar#page-calendar #calBoard#calBoard .cb-nav{display:flex;justify-content:space-between;align-items:center}
+html:root body #page-calendar#page-calendar #calBoard#calBoard .cb-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+html:root body #page-calendar#page-calendar #calBoard#calBoard button{border:0;background:none;color:inherit;border-radius:10px;padding:5px;cursor:pointer;min-width:0}
+html:root body #page-calendar#page-calendar #calBoard#calBoard .cb-grid .has{text-decoration:underline 3px #c4776c}
+html:root body #page-calendar#page-calendar #calBoard#calBoard .cb-grid .on{background:#9b4a3f!important;color:#fff!important}
+html:root body #page-calendar#page-calendar #calBoard#calBoard .cb-months{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;border-top:2px solid #d8a79d;padding-top:10px;text-transform:none}
+html:root body #page-calendar#page-calendar #calBoard#calBoard .cb-months b{text-transform:capitalize}
+html:root body #page-calendar#page-calendar #calBoard#calBoard .cb-plan{grid-column:1/-1}
+html:root body #page-calendar#page-calendar #calBoard#calBoard .cb-quick{grid-column:1/-1}
+html:root body #page-calendar#page-calendar #calBoard#calBoard .cb-quick div{display:flex;flex-wrap:wrap;gap:8px}
+html:root body #page-calendar#page-calendar #calBoard#calBoard .cb-quick button{background:rgba(255,255,255,.7);padding:9px 18px}
+@media(max-width:800px){html:root body #page-calendar#page-calendar #calBoard#calBoard,html:root body #page-calendar#page-calendar #calBoard#calBoard .cb-cal{grid-template-columns:1fr}html:root body #page-calendar#page-calendar #calBoard#calBoard .cb-months{grid-template-columns:1fr 1fr}}
+html:root body :is(.card,.journal-entry,.panel,.modal,.cb-card,.genealogy-person-card,.section-modal-shell,.goal-plan section,.goal-plan .gp-list>*,#aboutGallery>button,dialog[open]:not(#artWelcome,#lsDrawer,#atlas)):not(#_a#_b#_c#_d#_e#_f#_g){background:rgba(255,250,245,.6)!important;background-image:none!important;border:1px solid rgba(139,84,60,.38)!important;border-radius:18px!important;backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important;box-shadow:0 4px 18px rgba(92,52,36,.1)!important}
+html:root body .section-modal-content:not(#_a#_b#_c#_d#_e#_f#_g){background:transparent!important}
+html:root body .journal-entry:not(#_a#_b#_c#_d#_e#_f#_g){position:relative;padding-right:40px!important}
+html:root body .je-del:not(#_a#_b#_c#_d#_e#_f#_g){position:absolute;right:8px;bottom:8px;width:28px;height:28px;min-width:0!important;min-height:0!important;padding:0!important;border-radius:50%!important;border:1px solid rgba(139,84,60,.38)!important;background:rgba(255,255,255,.6)!important;color:#7a3f30!important;font:18px/1 Inter,sans-serif!important;cursor:pointer}
+@media(min-width:901px){html:root[data-sheet=journal] body #page-journal :is(.journal-layout,.journal-hero-head):not(#_a#_b#_c#_d#_e#_f#_g){width:calc(100% - 46vh)!important;max-width:none!important}}
+@media(min-width:901px){html:root body #page-journal .journal-layout:not(#_a#_b#_c#_d#_e#_f#_g){display:flex!important;flex-direction:column!important;width:calc(100% - 46vh)!important;max-width:none!important}
+html:root body #page-journal .journal-layout>.card:not(#_a#_b#_c#_d#_e#_f#_g){width:100%!important;max-width:none!important;grid-column:1/-1!important;box-sizing:border-box}}
+@media(min-width:901px){html:root body #page-journal :is(.journal-checkin-card,.journal-history-card):not(#_a#_b#_c#_d#_e#_f#_g){width:calc(100% - 46vh)!important;max-width:none!important;box-sizing:border-box!important;grid-column:1/-1!important}
+html:root body #page-journal .journal-layout>:is(.journal-checkin-card,.journal-history-card):not(#_a#_b#_c#_d#_e#_f#_g):not(#_h){width:100%!important}}
+html:root body #aboutLifeWheelPanel#aboutLifeWheelPanel .lw.lw{display:grid!important;grid-template-columns:minmax(0,1.5fr) minmax(240px,1fr);gap:18px;align-items:start;height:auto!important;max-height:none!important}
+html:root body #aboutLifeWheelPanel#aboutLifeWheelPanel .lw.lw>svg{width:100%!important;max-width:600px;height:auto!important;justify-self:center}
+html:root body #aboutLifeWheelPanel#aboutLifeWheelPanel .lw.lw g{cursor:pointer}
+html:root body #aboutLifeWheelPanel#aboutLifeWheelPanel .lw.lw text{text-anchor:middle;font:600 19px Georgia,serif;fill:#3f241a}
+html:root body #aboutLifeWheelPanel#aboutLifeWheelPanel .lw.lw article{color:#3f241a}
+html:root body #aboutLifeWheelPanel#aboutLifeWheelPanel .lw.lw article label{display:block;margin:8px 0}
+html:root body #aboutLifeWheelPanel#aboutLifeWheelPanel .lw.lw input[type=range]{width:100%;accent-color:#9b4a3f}
+html:root body #aboutLifeWheelPanel#aboutLifeWheelPanel .lw.lw .lw-steps label{display:flex;gap:10px;padding:10px 12px;border:1px solid rgba(139,84,60,.3);border-radius:14px}
+html:root body #aboutLifeWheelPanel#aboutLifeWheelPanel .lw.lw .lw-add{display:flex;gap:8px}
+html:root body #aboutLifeWheelPanel#aboutLifeWheelPanel .lw.lw .lw-add input{flex:1;min-width:0;border-radius:14px;padding:8px 12px}
+html:root body #aboutLifeWheelPanel#aboutLifeWheelPanel .lw.lw .lw-add button{width:40px;height:40px;flex:none;border-radius:50%;border:0;background:#c07650;color:#fff;font-size:22px;cursor:pointer}
+@media(max-width:800px){html:root body #aboutLifeWheelPanel#aboutLifeWheelPanel .lw.lw{grid-template-columns:1fr}}
 }
