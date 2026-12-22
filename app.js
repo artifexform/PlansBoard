@@ -3320,7 +3320,7 @@ function renderJournal(){
  state.journal=Array.isArray(state.journal)?state.journal:[];
  const dateHost=document.getElementById('journalToday'),listHost=document.getElementById('journalList');
  const d=new Date();if(dateHost)dateHost.textContent=d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
- if(listHost)listHost.innerHTML=state.journal.length?state.journal.slice().reverse().map(j=>`<article class="journal-entry"><div class="journal-entry-top"><b>${esc(j.mood||'Запись')}</b><time>${esc(j.date||'')}</time></div><div class="journal-entry-meta">${j.energy?'Энергия: '+esc(j.energy)+'/10':''}</div><p>${esc(j.text||'')}</p></article>`).join(''):'<div class="journal-empty">Пока нет записей. Напиши первую.</div>';
+ if(listHost)listHost.innerHTML=state.journal.length?state.journal.slice().sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0)).map(j=>`<article class="journal-entry"><div class="journal-entry-top"><b>${esc(j.mood||'Запись')}</b><time>${esc(j.date||'')}</time></div><div class="journal-entry-meta">${j.energy?'Энергия: '+esc(j.energy)+'/10':''}</div><p>${esc(j.text||'')}</p></article>`).join(''):'<div class="journal-empty">Пока нет записей. Напиши первую.</div>';
  try{renderWheel()}catch(error){console.error('LIFE SPACE journal wheel render failed',error)}
  try{renderLifeWheelHistory()}catch(error){console.error('LIFE SPACE journal history render failed',error)}
  try{renderDashboardSummary()}catch(error){console.error('LIFE SPACE journal summary render failed',error)}
@@ -3403,11 +3403,16 @@ function renderGenealogy(){
    ['Отцовская линия',g.paternal||[],false,'paternal','Родственник'],
    ['Материнская линия',g.maternal||[],false,'maternal','Родственник']
   ];
-  family.innerHTML=groups.map(([title,people,isMe,group,role])=>
-   `<section class="card genealogy-group ${isMe?'genealogy-me-card':''}"><h2>${esc(title)}</h2>${people.map((person,index)=>renderPerson(person,group,index,role)).join('')}</section>`
-  ).join('')+
-  `<section class="card genealogy-group"><h2>Требует проверки</h2>${(g.unconfirmed||[]).map((person,index)=>renderPerson(person,'unconfirmed',index,'Требуется уточнение')).join('')}</section>`+
-  `<section class="card genealogy-group"><h2>Ветвь Лазаревых</h2>${(g.lazarevBranch||[]).map((person,index)=>renderPerson(person,'lazarevBranch',index,'Требуется уточнение')).join('')}</section>`;
+  const box=(cls,title,list,group,role)=>`<section class="ft-box ${cls}"><h2>${title}</h2><div class="ft-people">${(list||[]).map((p,i)=>renderPerson(p,group,i,role)).join('')}</div></section>`;
+  const blooms=[[300,150,110],[470,100,120],[640,150,105],[210,250,90],[400,220,120],[560,230,115],[720,250,85]].map(([x,y,r],i)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${i%2?'#f3b9bd':'#f8cfcd'}" opacity=".55"/>`).join('');
+  const tree=`<svg class="ft-art" viewBox="0 0 900 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${blooms}<path d="M400 900C440 760 440 620 425 500C360 410 290 370 200 300C300 340 380 380 440 440C430 340 440 250 470 150C485 260 475 350 480 430C540 360 620 310 720 270C640 350 540 420 505 510C490 650 500 780 560 900Z" fill="#8a5a44" opacity=".5"/></svg>`;
+  family.innerHTML=`<div class="ft">${tree}
+   <div class="ft-row ft-two">${box('ft-down','Отцовская линия',g.paternal,'paternal','Родственник')}${box('ft-down','Материнская линия',g.maternal,'maternal','Родственник')}</div>
+   <div class="ft-join"></div>
+   ${box('ft-parents','Родители',g.parents,'parents','Родственник')}
+   <div class="ft-stem"></div>
+   ${box('ft-me','Я',g.me?[g.me]:[],'me','Я')}
+   <div class="ft-row ft-two ft-extra">${box('','Ветвь Лазаревых',g.lazarevBranch,'lazarevBranch','Требуется уточнение')}${box('','Требует проверки',g.unconfirmed,'unconfirmed','Требуется уточнение')}</div></div>`;
  }
  const dna=g.dna||{},host=document.getElementById('genealogyDnaContent');
  if(host){
