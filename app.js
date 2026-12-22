@@ -3404,14 +3404,19 @@ function renderGenealogy(){
    ['Материнская линия',g.maternal||[],false,'maternal','Родственник']
   ];
   const box=(cls,title,list,group,role)=>`<section class="ft-box ${cls}"><h2>${title}</h2><div class="ft-people">${(list||[]).map((p,i)=>renderPerson(p,group,i,role)).join('')}</div></section>`;
-  const blooms=[[300,150,110],[470,100,120],[640,150,105],[210,250,90],[400,220,120],[560,230,115],[720,250,85]].map(([x,y,r],i)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${i%2?'#f3b9bd':'#f8cfcd'}" opacity=".55"/>`).join('');
-  const tree=`<svg class="ft-art" viewBox="0 0 900 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${blooms}<path d="M400 900C440 760 440 620 425 500C360 410 290 370 200 300C300 340 380 380 440 440C430 340 440 250 470 150C485 260 475 350 480 430C540 360 620 310 720 270C640 350 540 420 505 510C490 650 500 780 560 900Z" fill="#8a5a44" opacity=".5"/></svg>`;
-  family.innerHTML=`<div class="ft">${tree}
-   <div class="ft-row ft-two">${box('ft-down','Отцовская линия',g.paternal,'paternal','Родственник')}${box('ft-down','Материнская линия',g.maternal,'maternal','Родственник')}</div>
+  const kin=(id,name,role)=>({id,name,role,confidence:'confirmed'});
+  const stem='<div class="ft-stem"></div>';
+  family.innerHTML=`<div class="ft">
+   <section class="ft-box"><h2>Мы</h2><div class="ft-people">${g.me?renderPerson(g.me,'me',0,'Я'):''}${renderPerson(kin('brother-vladislav','Владислав','Родной брат'),'family',0,'Брат')}</div></section>
+   ${stem}${box('','Родители',g.parents,'parents','Родственник')}
    <div class="ft-join"></div>
-   ${box('ft-parents','Родители',g.parents,'parents','Родственник')}
-   <div class="ft-stem"></div>
-   ${box('ft-me','Я',g.me?[g.me]:[],'me','Я')}
+   <div class="ft-row ft-two ft-top">
+    <div>${box('','Отцовская линия',g.paternal,'paternal','Родственник')}
+     ${stem}${box('','Сестра отца и её муж',[kin('aunt-paternal','Тётя','Родная сестра отца'),kin('uncle-sergey','Сергей','Муж тёти')],'family','Родственник')}
+     ${stem}${box('','Их дети',[kin('cousin-ksenia','Ксения','Двоюродная сестра'),kin('cousin-maxim','Максим','Двоюродный брат')],'family','Родственник')}
+     ${stem}${box('','Семья Ксении: муж и дети',[kin('ksenia-husband','Муж Ксении','Муж двоюродной сестры'),kin('ksenia-child-1','Ребёнок 1','Ребёнок Ксении'),kin('ksenia-child-2','Ребёнок 2','Ребёнок Ксении')],'family','Родственник')}</div>
+    <div>${box('','Материнская линия',g.maternal,'maternal','Родственник')}</div>
+   </div>
    <div class="ft-row ft-two ft-extra">${box('','Ветвь Лазаревых',g.lazarevBranch,'lazarevBranch','Требуется уточнение')}${box('','Требует проверки',g.unconfirmed,'unconfirmed','Требуется уточнение')}</div></div>`;
  }
  const dna=g.dna||{},host=document.getElementById('genealogyDnaContent');
