@@ -209,3 +209,24 @@ html.ls-unified-nav #lsUnifiedMenu[open]{display:flex!important;flex-direction:c
 #calBoard .cb-event{border:0;background:transparent;color:inherit;text-align:left;white-space:normal;overflow-wrap:anywhere;display:block;width:100%;padding:5px 0;font:inherit;cursor:pointer}#calBoard .cb-event.google{border-left:3px solid var(--calendar-color);padding-left:8px}
 
 #eventDetailEdit[hidden]{display:none!important}
+
+/* Daily context: a single, centered, compact, scrollable card. */
+html body #dailyContextDialog.daily-context-dialog{position:fixed!important;inset:0!important;margin:auto!important;transform:none!important;box-sizing:border-box!important;width:min(680px,calc(100% - 28px))!important;max-width:calc(100% - 28px)!important;height:fit-content!important;max-height:calc(100dvh - 28px)!important;padding:0!important;border:0!important;overflow:hidden!important;background:transparent!important;box-shadow:none!important;border-radius:20px!important}
+html body #dailyContextDialog .daily-context-card{display:flex!important;flex-direction:column!important;gap:0!important;width:100%!important;max-width:100%!important;max-height:calc(100dvh - 28px)!important;box-sizing:border-box!important;margin:0!important;padding:0!important;overflow:hidden!important;border-radius:20px!important}
+html body #dailyContextDialog .daily-context-heading{display:grid!important;grid-template-columns:minmax(0,1fr) 40px!important;align-items:start!important;gap:8px!important;margin:0!important;padding:16px 16px 12px!important;border-bottom:1px solid var(--line,#e6d6cc);flex:0 0 auto!important;min-height:0!important;max-height:none!important}
+#dailyContextDialog .daily-context-heading .eyebrow{font-size:10px!important;line-height:1.35!important;letter-spacing:.08em!important}
+#dailyContextDialog .daily-context-heading h3{font-size:23px!important;line-height:1.15!important;margin:4px 0!important}
+#dailyContextDialog #dailyContextDate{display:block;font-size:12px!important;margin-top:3px;color:var(--text,#292421)!important;opacity:.72}
+#dailyContextDialog .daily-context-dialog-head-actions{display:block!important;justify-self:end!important;margin:0!important;padding:0!important}
+#dailyContextDialog .daily-context-close{display:grid!important;place-items:center!important;width:38px!important;height:38px!important;min-width:38px!important;font-size:23px!important;line-height:1!important;opacity:1!important;color:var(--text,#292421)!important}
+#dailyContextDialog .daily-context-body{overflow-y:auto!important;overscroll-behavior:contain;min-height:0;flex:1 1 auto;padding:10px 16px 16px!important;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+#dailyContextDialog .daily-context-group-label{margin:3px 0 7px!important;font-size:11px!important;line-height:1.2!important;letter-spacing:.04em;text-transform:uppercase;opacity:.75!important}
+#dailyContextDialog .daily-context-signals,#dailyContextDialog .daily-context-astro-content{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:7px!important;margin:0 0 12px!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#dailyContextDialog .daily-context-signal{display:flex!important;gap:8px!important;padding:10px 12px!important;margin:0!important;grid-column:auto!important;border-radius:10px!important;min-width:0!important;box-shadow:none!important;color:#302b29!important}
+#dailyContextDialog .daily-context-signal-content{display:grid!important;gap:3px!important;font-size:13px!important;line-height:1.45!important}
+#dailyContextDialog .daily-context-signal-content b{margin:0!important;font-size:14px!important;font-weight:650!important;line-height:1.35!important;overflow-wrap:anywhere}
+#dailyContextDialog .daily-context-signal-content .muted{color:#655e58!important;font-size:12px!important;line-height:1.45!important}
+#dailyContextDialog .daily-context-signal-action{margin:1px 0 0!important;font-size:13px!important;line-height:1.45!important}
+#dailyContextDialog .daily-context-signal-icon{font-size:14px!important;align-self:start!important}
+#dailyContextDialog .daily-context-astro-content>p{font-size:11px!important;line-height:1.5!important;margin:3px 0 0!important;padding:0!important;color:var(--text,#292421)!important;opacity:.72}
+@media(min-width:700px){#dailyContextDialog .daily-context-signals,#dailyContextDialog .daily-context-astro-content{grid-template-columns:repeat(2,minmax(0,1fr))!important}#dailyContextDialog .daily-context-astro-content>p{grid-column:1/-1!important}}

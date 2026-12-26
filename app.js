@@ -931,7 +931,7 @@ const DAILY_CONTEXT_KP_TTL = 10 * 60 * 1000;
 
 function dailyContextLocalParts(date = new Date()) {
  const parts = new Intl.DateTimeFormat('en-CA', {
-  timeZone: state.lifeNavigator?.timezone || 'UTC',
+  timeZone: state.lifeNavigator?.timezone || 'Asia/Vladivostok',
   year: 'numeric', month: '2-digit', day: '2-digit',
   hour: '2-digit', hourCycle: 'h23'
  }).formatToParts(date);
@@ -954,8 +954,10 @@ async function getDailyContextWeather() {
  dailyContextWeatherPromise = (async () => {
   try {
    const location=state.lifeNavigator||{};
-   if(!Number.isFinite(Number(location.latitude))||!Number.isFinite(Number(location.longitude)))return null;
-   const params=new URLSearchParams({latitude:String(location.latitude),longitude:String(location.longitude),hourly:'pressure_msl,wind_speed_10m,relative_humidity_2m,cloud_cover',daily:'sunrise,sunset',forecast_days:'2',past_days:'1',wind_speed_unit:'ms',timezone:location.timezone||'Asia/Vladivostok'});
+   const validCoord=coord=>coord!=null&&coord!==''&&Number.isFinite(Number(coord));
+   const lat=validCoord(location.latitude)&&validCoord(location.longitude)?Number(location.latitude):43.1155;
+   const lon=validCoord(location.latitude)&&validCoord(location.longitude)?Number(location.longitude):131.8855;
+   const params=new URLSearchParams({latitude:String(lat),longitude:String(lon),hourly:'pressure_msl,wind_speed_10m,relative_humidity_2m,cloud_cover',daily:'sunrise,sunset',forecast_days:'2',past_days:'1',wind_speed_unit:'ms',timezone:location.timezone||'Asia/Vladivostok'});
    const url='https://api.open-meteo.com/v1/forecast?'+params.toString();
    const response = await fetch(url);
    if (!response.ok) throw new Error(`Open-Meteo HTTP ${response.status}`);
@@ -1047,9 +1049,9 @@ async function renderDailyContext() {
 
  const renderId = ++dailyContextRenderId;
  const dailyDate=document.getElementById('dailyContextDate');
- if(dailyDate){const zone=state.lifeNavigator?.timezone||'Asia/Vladivostok';dailyDate.textContent='На '+new Intl.DateTimeFormat('ru-RU',{timeZone:zone,weekday:'long',day:'numeric',month:'long'}).format(new Date());}
+ if(dailyDate){const zone=state.lifeNavigator?.timezone||'Asia/Vladivostok';const formatted=new Intl.DateTimeFormat('ru-RU',{timeZone:zone,weekday:'long',day:'numeric',month:'long'}).format(new Date());dailyDate.textContent=formatted.charAt(0).toUpperCase()+formatted.slice(1);}
  const signals = [];
- let weatherDataAvailable = false,currentCloudCover=null,currentPressureValue=null;
+ let weatherDataAvailable = false,currentCloudCover=null;
 
  // E · Дневник: три последние записи с тяжёлыми эмоциональными отметками.
  if (hasDailyContextMoodSignal()) {
@@ -1092,21 +1094,13 @@ async function renderDailyContext() {
    const pressures = Array.isArray(hourly.pressure_msl) ? hourly.pressure_msl : [];
    const currentPressure = dailyContextNumber(pressures[currentIndex]);
    const previousPressure = dailyContextNumber(pressures[currentIndex - 24]);
-   currentPressureValue=currentPressure;
-   if(currentPressure!==null&&currentPressure<1000)signals.push({priority:2,tone:'risk',icon:'🌡',title:'Очень низкое атмосферное давление',text:`Сейчас около ${currentPressure.toFixed(0)} гПа. Это погодное значение, а не медицинский прогноз.`,action:'Проверь прогноз и оставь запас времени; при личной чувствительности делай паузы.'});
-   else if(currentPressure!==null&&currentPressure<1010)signals.push({priority:2,tone:'neutral',icon:'🌡',title:'Пониженное атмосферное давление',text:`Сейчас около ${currentPressure.toFixed(0)} гПа. Само значение не предсказывает состояние.`,action:'Ориентируйся на фактическое самочувствие и обычный режим.'});
-   else if(currentPressure!==null&&currentPressure<=1025)signals.push({priority:2,tone:'ok',icon:'🌡',title:'Атмосферное давление в обычном диапазоне',text:`Сейчас около ${currentPressure.toFixed(0)} гПа; это погодный показатель, не медицинская оценка.`,action:'Сохраняй обычный план и ориентируйся на реальные обстоятельства.'});
-   else if(currentPressure!==null)signals.push({priority:2,tone:'neutral',icon:'🌡',title:'Повышенное атмосферное давление',text:`Сейчас около ${currentPressure.toFixed(0)} гПа. Одно число не определяет самочувствие.`,action:'Проверь прогноз и ориентируйся на фактическое состояние.'});
-
-   if (currentPressure !== null && previousPressure !== null) {
-    const pressureChange = Math.abs(currentPressure - previousPressure);
-    if (pressureChange >= 8) {
-     signals.push({
-      priority: 2, tone:'risk', icon: '🌡', title: 'Заметное изменение давления за сутки',
-      text: `Разница между текущим значением и значением около 24 часов назад — ${pressureChange.toFixed(1)} гПа. Это погодное изменение, не диагноз и не доказательство причины симптомов.`,
-      action: 'Если замечаешь личную реакцию, добавь паузы и не ставь необязательные сложные дела вплотную.'
-     });
-    }
+   if(currentPressure!==null){
+    const delta=previousPressure!==null?currentPressure-previousPressure:null;
+    const changed=delta!==null&&Math.abs(delta)>=8;
+    const tone=changed||currentPressure<1000?'risk':currentPressure>=1010&&currentPressure<=1025?'ok':'neutral';
+    const level=currentPressure<1000?'Очень низкое':currentPressure<1010?'Пониженное':currentPressure<=1025?'В обычном диапазоне':'Повышенное';
+    const change=changed?` · за сутки ${delta>0?'+':''}${delta.toFixed(1)} гПа`:'';
+    signals.push({priority:2,tone,icon:'🌡',title:`Давление · ${currentPressure.toFixed(0)} гПа`,text:level+change+'.',action:changed?'Оставь запас времени, если чувствуешь усталость.':'Ориентируйся на фактическое самочувствие.'});
    }
 
    // B · Ветер.
@@ -1220,15 +1214,10 @@ async function renderDailyContext() {
  ][weekdayIndex];
  const winter=[11,0,1].includes(monthIndex),cloudyWinter=winter&&currentCloudCover!==null&&currentCloudCover>=75;
  const advice=[phaseAdvice,weekdayAdvice];
- if(currentPressureValue!==null){
-  if(currentPressureValue<1000)advice.unshift({tone:'risk',title:'Очень низкое атмосферное давление · '+Math.round(currentPressureValue)+' гПа',text:'Это погодное значение, не медицинский показатель и не прогноз симптомов. Проверь местный прогноз и условия на улице.',action:'Если замечаешь личную реакцию, оставь запас времени, делай паузы и не планируй необязательную нагрузку вплотную.'});
-  else if(currentPressureValue<1010)advice.unshift({tone:'neutral',title:'Пониженное атмосферное давление · '+Math.round(currentPressureValue)+' гПа',text:'Показатель ниже 1010 гПа сам по себе не означает опасность и не позволяет предсказать самочувствие.',action:'Ориентируйся на реальные симптомы; при их отсутствии сохраняй обычный план.'});
-  else if(currentPressureValue<=1025)advice.unshift({tone:'ok',title:'Атмосферное давление · '+Math.round(currentPressureValue)+' гПа',text:'В выбранном ориентировочном диапазоне; это не медицинская оценка.',action:'Сохраняй обычный режим и принимай решения по фактическим обстоятельствам.'});
-  else advice.unshift({tone:'neutral',title:'Повышенное атмосферное давление · '+Math.round(currentPressureValue)+' гПа',text:'Погодный показатель выше условного диапазона; он не определяет состояние организма.',action:'Проверь прогноз и ориентируйся на самочувствие, а не на одно число.'});
- }
+
  if(cloudyWinter)advice.unshift({tone:'risk',title:'Зима и высокая облачность · '+Math.round(currentCloudCover)+'%',text:'В зимние месяцы плотная облачность сокращает доступный дневной свет. Это не диагноз и не объяснение эмоций, но полезный фактор планирования.',action:'По возможности выйди на улицу на 15–20 минут в светлое время, открой шторы утром и отметь настроение в дневнике.'});
  advice.push({tone:'neutral',title:'Профиль · «Эмоции возможны — опирайся на факты»',text:'Эмоция — сигнал о состоянии, но не доказательство того, что произошло или что произойдёт.',action:'Назови чувство → отдели наблюдаемый факт от предположения → проверь источник → выбери действие после паузы.'});
- astroHost.innerHTML=advice.map(item=>`<article class="daily-context-signal daily-context-advice ${esc(item.tone)}"><div class="daily-context-signal-content"><b>${esc(item.title)}</b><div class="muted">${esc(item.text)}</div><div class="daily-context-signal-action">${esc(item.action)}</div></div></article>`).join('')+`<p class="muted small">Фаза Луны и день недели используются только как условные ориентиры. Давление и облачность — погодные данные, а не медицинский прогноз. При отсутствии актуальных данных рекомендации по ним не формируются.</p>`;
+ astroHost.innerHTML=advice.map(item=>`<article class="daily-context-signal daily-context-advice ${esc(item.tone)}"><div class="daily-context-signal-content"><b>${esc(item.title)}</b><div class="muted">${esc(item.text)}</div><div class="daily-context-signal-action">${esc(item.action)}</div></div></article>`).join('')+`<p class="muted small">Погода — не медицинский прогноз. Луна и день недели — условные напоминания, а не предсказания.</p>`;
 }
 
 
@@ -1260,19 +1249,13 @@ document.getElementById('dailyContextOpen')?.addEventListener('click',event=>{
  if(!dialog)return;
  if(typeof dialog.showModal==='function'&&!dialog.open)dialog.showModal();
  else dialog.setAttribute('open','');
- const placeDialog=()=>{
-  const anchor=document.getElementById('dailyContextOpen')?.getBoundingClientRect();
-  if(!anchor)return;
-  const width=Math.min(760,window.innerWidth-28);
-  const left=Math.max(14,Math.min(anchor.left,window.innerWidth-width-14));
-  dialog.style.width=width+'px';dialog.style.left=left+'px';dialog.style.top='14px';
-  const height=dialog.getBoundingClientRect().height;
-  let top=anchor.bottom+8;
-  if(top+height>window.innerHeight-14)top=Math.max(14,anchor.top-height-8);
-  dialog.style.top=Math.max(14,Math.min(top,window.innerHeight-height-14))+'px';
- };
- placeDialog();
- renderDailyContext().then(()=>requestAnimationFrame(placeDialog));
+ // Override older global modal rules without touching unrelated dialogs.
+ for(const [property,value] of Object.entries({width:'min(680px, calc(100% - 28px))','max-width':'calc(100% - 28px)',border:'0px',background:'transparent','box-shadow':'none',overflow:'hidden'}))dialog.style.setProperty(property,value,'important');
+ const priorOverflow=document.body.style.overflow;document.body.style.overflow='hidden';
+ dialog.addEventListener('close',()=>{document.body.style.overflow=priorOverflow;},{once:true});
+
+ const scrollArea=dialog.querySelector('.daily-context-body');if(scrollArea)scrollArea.scrollTop=0;
+ renderDailyContext();
 });
 document.getElementById('dailyContextClose')?.addEventListener('click',()=>{
  const dialog=document.getElementById('dailyContextDialog');
