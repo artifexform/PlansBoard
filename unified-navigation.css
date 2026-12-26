@@ -66,3 +66,11 @@ html.ls-unified-nav #lsUnifiedMenu[open]{display:flex!important;flex-direction:c
  html.ls-unified-nav body .topbar .header-day-context{flex:1 1 300px!important;flex-wrap:wrap!important;min-width:0!important}
  }
 }
+
+/* Today overview: layout layer only, existing data and editors preserved. */
+@layer treeglass {
+ html.ls-unified-nav body:not(:has(#atlas,#balanceView,.profilePage)) #todayHeading{display:block!important;font:600 clamp(28px,4vw,48px)/1.2 Inter,Arial!important;margin:4px 0 16px!important;letter-spacing:-.035em;color:#583b32!important}
+ html.ls-unified-nav #page-overview[data-today-ready] > :is(#smartFocusBlock,#currentTasksCard,.dashboard-today-events,.dashboard-activities-summary){border-radius:18px!important;min-width:0!important;}
+ html.ls-unified-nav #page-overview[data-today-ready] > .dashboard-activities-summary .dashboard-activity-list{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:6px!important}
+ html.ls-unified-nav #page-overview[data-today-ready] .today-calendar-link,html.ls-unified-nav #page-overview[data-today-ready] .today-projects-link{display:block!important;width:100%!important;min-height:44px!important;margin-top:12px!important;font:600 14px/1.3 Inter,Arial!important;border:1px solid #d5b9ab!important;background:rgba(255,255,255,.75)!important;color:#684034!important;border-radius:12px!important}
+}

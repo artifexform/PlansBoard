@@ -17,7 +17,7 @@ for (const asset of htmlAssets) {
   assert.ok(swAssets.includes(asset), `Service Worker precache must use the exact index.html asset URL: ${asset}`);
 }
 
-assert.match(sw, /const CACHE_NAME = ['"]life-os-unified-navigation-test4['"]/);
+assert.match(sw, /const CACHE_NAME = ['"]life-os-today-test6['"]/);
 assert.match(sw, /data-protection\.js\?v=backup-v2-20261214/);
 assert.match(sw, /pb-addons\.css\?v=finance-model-preserved-20261214/);
 assert.doesNotMatch(sw, /pb-addons\.css\?v=unified-close-20261214/);

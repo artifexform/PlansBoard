@@ -274,7 +274,7 @@
   try{if(!sessionStorage.getItem('ls.art.entered'))welcome()}catch{}
   const today=document.createElement('h1');today.id='todayHeading';today.textContent='Сегодня';one('#page-overview').before(today);
 
-  map();
+  overview();
   if(location.hash==='#about')showProfile();
 })();
 
