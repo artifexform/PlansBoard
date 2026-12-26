@@ -2,6 +2,8 @@
 (function(){
 'use strict';
 let activityFilter='active';
+const generalIdeaIds=new Set(['ai-art','ai-stories']);
+const isActiveProject=id=>!generalIdeaIds.has(id)&&activityStorage(id).status==='active';
 const originalRender=renderActivityCards;
 renderActivityCards=function(){
  originalRender();
@@ -10,7 +12,8 @@ renderActivityCards=function(){
  const customIds=new Set((state.lifeActivities?.customCards||[]).map(item=>item.id));
  const add=host.querySelector('[data-activity-add]');
  for(const card of cards){
-  card.hidden=activityFilter==='active'&&activityStorage(card.dataset.activityOpen).status!=='active';
+  card.hidden=activityFilter==='active'&&!isActiveProject(card.dataset.activityOpen);
+  if(activityFilter==='all'&&generalIdeaIds.has(card.dataset.activityOpen)){const badge=card.querySelector('.activity-status-badge');if(badge&&activityStorage(card.dataset.activityOpen).status==='active'){badge.textContent='В идеях';badge.classList.remove('is-active');badge.classList.add('is-inactive')}}
   if(activityFilter==='active'&&customIds.has(card.dataset.activityOpen)&&!card.hidden)host.insertBefore(card,add);
  }
  if(activityFilter==='active'){
@@ -27,6 +30,23 @@ document.querySelector('.project-menu-filters')?.addEventListener('click',event=
  activityFilter=button.dataset.activityFilter==='all'?'all':'active';renderActivityCards();
 });
 renderActivityCards();
+// Use the same active project list on the overview; preserve all card data.
+renderDashboardActivityList=function(){
+ const host=document.getElementById('dashboardActivityList');if(!host)return;
+ const list=activityItems();const customIds=new Set((state.lifeActivities?.customCards||[]).map(item=>item.id));
+ list.sort((a,b)=>Number(customIds.has(b.id))-Number(customIds.has(a.id)));
+ const active=list.filter(item=>isActiveProject(item.id));
+ host.innerHTML=active.map(item=>'<button type="button" class="dashboard-activity-item" data-dashboard-activity="'+esc(item.id)+'"><span aria-hidden="true">'+esc(item.icon||'✦')+'</span><span>'+esc(item.title)+'</span><span class="activity-status-badge is-active">Активен</span><span aria-hidden="true">↗</span></button>').join('');
+ const title=host.closest('.dashboard-activity-card')?.querySelector('h3')||host.parentElement?.querySelector('h3');if(title&&title.textContent.trim()==='Мои активности')title.textContent='Мои проекты';
+};
+renderDashboardActivityList();
+// Drive folders are primary archives; retain other links without changing data.
+const baseRenderLinks=renderActivityLinks;
+renderActivityLinks=function(){
+ baseRenderLinks();const host=document.getElementById('activityLinkList');if(!host)return;
+ const driveRows=[...host.querySelectorAll('.activity-link-row')].filter(row=>{try{return new URL(row.querySelector('a')?.href||'').hostname==='drive.google.com'}catch(e){return false}});
+ for(const row of driveRows.reverse())host.prepend(row);
+};
 /* One-time project-list import. Contents stay in this browser's existing
    project storage; the fragment is never part of the HTTP request. */
 function importProjectMenuFromHash(){
@@ -80,7 +100,7 @@ function importProjectMenuFromHash(){
  state.lifeActivities.customCards.unshift(...cards);
  for(const update of updates)activityStorage(update.id).links.push(...update.links);
  if(!save()){state.lifeActivities=before;return}
- clearHash();activityFilter='active';openActivityDialog();toast('Проекты и материалы добавлены');
+ clearHash();activityFilter='active';if(typeof renderDashboardActivityList==='function')renderDashboardActivityList();openActivityDialog();toast('Проекты и материалы добавлены');
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',importProjectMenuFromHash,{once:true});
 else setTimeout(importProjectMenuFromHash,0);

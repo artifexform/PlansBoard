@@ -15,5 +15,5 @@ run([{title:'Existing sample',links:[{title:'New material',url:'https://example.
 run([{title:'Existing sample',links:[{title:'New material',url:'https://example.org'}]}]);assert.equal(state.lifeActivities.old.links.length,1);
 allow=false;run([{title:'Canceled'}]);assert.equal(state.lifeActivities.customCards.length,2);
 allow=true;saveOkay=false;run([{title:'Failed'}]);assert.equal(state.lifeActivities.customCards.length,2);
-assert.match(source,/activityStorage\(card.dataset.activityOpen\).status!=='active'/);
+assert.match(source,/!isActiveProject\(card.dataset.activityOpen\)/);assert.match(source,/generalIdeaIds=new Set\(\['ai-art','ai-stories'\]\)/);
 console.log('PASS: import adds missing project cards only, preserves notes and transactions, no repeat duplicates, handles cancel and storage failure.');

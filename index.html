@@ -9,7 +9,7 @@
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=plans-project-menu-v3')
+    navigator.serviceWorker.register('./sw.js?v=plans-project-menu-v4')
       .then(registration => registration.update())
       .catch(() => {});
   });
@@ -251,7 +251,7 @@ html body .topbar .ls-identity #headerProfileBtn{width:auto!important;flex:1 1 a
   <div id="dashboardTodayEvents" class="dashboard-today-events-list" aria-live="polite"></div>
  </article>
  <article class="card dashboard-activities-summary">
-  <div class="card-title"><div><div class="eyebrow">ИНТЕРЕСЫ · ПРОЕКТЫ</div><h3>Мои активности</h3></div><button class="section-add-btn" type="button" id="dashboardActivitiesOpen" aria-label="Открыть активности" title="Открыть активности">＋</button></div>
+  <div class="card-title"><div><div class="eyebrow">ИНТЕРЕСЫ · ПРОЕКТЫ</div><h3>Мои проекты</h3></div><button class="section-add-btn" type="button" id="dashboardActivitiesOpen" aria-label="Открыть активности" title="Открыть активности">＋</button></div>
   <div id="dashboardActivityList" class="dashboard-activity-list"></div>
  </article>
  <article class="card dashboard-priorities-summary" aria-labelledby="dashboardPriorityTitle">
@@ -698,6 +698,6 @@ html body .topbar .ls-identity #headerProfileBtn{width:auto!important;flex:1 1 a
 <script src="weather-week.js?v=pb-v19-compact-4x2-wheel-20261210" defer></script>
 <script src="overview-layout-fix.js?v=plans-1313" defer></script>
 <script src="data-protection.js?v=backup-v2-20261214" defer></script>
-<script defer src="project-menu.js?v=2"></script>
+<script defer src="project-menu.js?v=3"></script>
 <script defer src="workbench.js?v=plans-project-menu-v1"></script>
 </body></html>
