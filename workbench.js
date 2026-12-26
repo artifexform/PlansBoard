@@ -361,7 +361,7 @@
 (()=>{
   const page=document.getElementById('page-calendar');if(!page)return;
   const box=document.createElement('div');box.id='calBoard';
-  (page.querySelector('.page-head')||page.firstElementChild).after(box);
+  (page.querySelector('.google-calendar-card')||page.querySelector('.page-head')||page.firstElementChild).after(box);
   const el=(tag,cls,text,...kids)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;e.append(...kids);return e};
   const btn=(cls,text,fn)=>{const b=el('button',cls,text);b.type='button';b.onclick=fn;return b};
   const key=d=>localISODate(d),dayOf=e=>String(e.date||e.start||'').slice(0,10),timeOf=e=>String(e.start||'').slice(11,16);

@@ -230,3 +230,6 @@ html body #dailyContextDialog .daily-context-heading{display:grid!important;grid
 #dailyContextDialog .daily-context-signal-icon{font-size:14px!important;align-self:start!important}
 #dailyContextDialog .daily-context-astro-content>p{font-size:11px!important;line-height:1.5!important;margin:3px 0 0!important;padding:0!important;color:var(--text,#292421)!important;opacity:.72}
 @media(min-width:700px){#dailyContextDialog .daily-context-signals,#dailyContextDialog .daily-context-astro-content{grid-template-columns:repeat(2,minmax(0,1fr))!important}#dailyContextDialog .daily-context-astro-content>p{grid-column:1/-1!important}}
+
+/* Google Calendar status stays above the month grid. */
+#page-calendar .google-calendar-card{margin:10px 0 12px;padding:12px 14px}#page-calendar .google-calendar-card .card-title{margin-bottom:5px}#page-calendar .google-calendar-card h3{margin:0;font-size:16px}#page-calendar .google-calendar-card .form-row{display:flex;flex-wrap:wrap;gap:7px}#page-calendar .google-calendar-card .form-row .btn{font-size:12px;padding:8px 10px;min-height:36px}#page-calendar .google-calendar-card .small{margin:4px 0 8px}#page-calendar .google-calendar-card [hidden]{display:none!important}

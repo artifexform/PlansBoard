@@ -85,7 +85,7 @@ html body .topbar .ls-identity #headerProfileBtn{width:auto!important;flex:1 1 a
 @media(max-width:760px){#pbFinDlg .ledger-tools{flex-basis:100%!important;order:5!important}#pbFinDlg .pb-fin-toolbar{flex-wrap:wrap!important}}
 }
 </style><link rel="stylesheet" href="project-menu.css?v=2">
-<link rel="stylesheet" href="unified-navigation.css?v=daily-context-v2">
+<link rel="stylesheet" href="unified-navigation.css?v=calendar-status-v1">
 </head>
 <body>
 <div class="app">
@@ -375,7 +375,7 @@ html body .topbar .ls-identity #headerProfileBtn{width:auto!important;flex:1 1 a
 </section>
 <section class="page" id="page-calendar">
  <div class="page-head"><div><div class="eyebrow">ДАТЫ И СОБЫТИЯ</div><h1>Календарь</h1><p>Встречи, личные события и сроки на ближайшее время.</p></div><div class="form-row"><button class="btn primary" id="addEvent"><img class="ui-action-icon" src="images/01_add.png" alt="">Событие</button></div></div>
- <div class="card calendar-local-note google-calendar-card"><div class="card-title"><h3>Google Календарь</h3><span class="pill" id="googleStatus">Не подключён</span></div><p class="muted small">События Google отображаются рядом с личными записями. Обновление при открытии и каждые 5 минут, пока сайт открыт. Доступ подтверждает Google; личные записи LIFE SPACE остаются на месте.</p><div class="form-row"><button class="btn primary" id="googleSignIn" type="button" hidden>Войти в Google</button><button class="btn" id="googleRefresh" type="button" hidden>Обновить</button><button class="btn" id="googleDisconnect" type="button" hidden>Отключить</button><a class="btn" href="https://calendar.google.com/calendar/" target="_blank" rel="noopener noreferrer">Открыть Google Календарь</a></div><details id="googleCalendarConnection"><summary>Настроить подключение</summary><form id="googleConnectForm" class="grid"><div class="field"><label for="googleEndpoint">Адрес закрытого подключения Google</label><input id="googleEndpoint" type="url" autocomplete="off" required placeholder="https://script.google.com/macros/s/…/exec"></div><button class="btn primary" type="submit">Подключить Google Календарь</button></form></details></div>
+ <div class="card calendar-local-note google-calendar-card"><div class="card-title"><h3>Google Календарь</h3><span class="pill" id="googleStatus" role="status" aria-live="polite">Не подключён</span></div><p class="muted small">События Google добавляются к календарю только для просмотра. Если не загрузились, нажми «Войти в Google».</p><div class="form-row"><button class="btn primary" id="googleSignIn" type="button" hidden>Войти в Google</button><button class="btn" id="googleRefresh" type="button" hidden>Обновить</button><button class="btn" id="googleDisconnect" type="button" hidden>Отключить</button><a class="btn" href="https://calendar.google.com/calendar/" target="_blank" rel="noopener noreferrer">Открыть Google Календарь</a></div><details id="googleCalendarConnection"><summary>Подключить Google Календарь</summary><form id="googleConnectForm" class="grid"><div class="field"><label for="googleEndpoint">Адрес закрытого подключения Google</label><input id="googleEndpoint" type="url" autocomplete="off" required placeholder="https://script.google.com/macros/s/…/exec"></div><button class="btn primary" type="submit">Подключить Google Календарь</button></form></details></div>
  <div class="card panel">
   <div class="card-title"><h3 id="eventFormHeading">Добавить событие</h3><span class="small muted">В LIFE SPACE</span></div>
   <form id="calendarEventForm" class="grid two-col">
@@ -697,14 +697,14 @@ html body .topbar .ls-identity #headerProfileBtn{width:auto!important;flex:1 1 a
 
 <script src="cloud-sync.js?v=pb-v19-compact-4x2-wheel-20261210" defer></script>
 <script src="app.js?v=daily-context-v2" defer></script>
-<script src="google-calendar.js?v=1" defer></script>
+<script src="google-calendar.js?v=2" defer></script>
 <script src="finance-data.js?v=pb-v19-compact-4x2-wheel-20261210" defer></script>
 <script src="finance-table.js?v=plans-1313" defer></script>
 <script src="weather-week.js?v=pb-v19-compact-4x2-wheel-20261210" defer></script>
 <script src="overview-layout-fix.js?v=project-steps-v6" defer></script>
 <script src="data-protection.js?v=backup-v2-20261214" defer></script>
 <script defer src="project-menu.js?v=3"></script>
-<script defer src="workbench.js?v=google-cal-v1"></script>
+<script defer src="workbench.js?v=google-cal-v2"></script>
 <script defer src="unified-navigation.js?v=test4"></script>
 <script defer src="project-steps.js?v=step7"></script>
 <script defer src="goal-map-layout.js?v=1"></script>

@@ -33,16 +33,16 @@ function show(){for(const id of ['googleRefresh','googleDisconnect','googleSignI
 function newNonce(){return Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')}
 function clearFrame(){clearTimeout(timeout);timeout=0;if(frame){frame.remove();frame=null}nonce='';}
 function refresh(force=false,manual=false){
- if(!cfg||(!force&&(timeout||Date.now()-last<5*60*1000)))return;
+ if(!cfg||(!manual&&popup&&!popup.closed&&timeout)||(!force&&(timeout||Date.now()-last<5*60*1000)))return;
  clearFrame();nonce=newNonce();const url=cfg.url+'?nonce='+nonce;status('Обновляю…');
- if(manual){popup=window.open(url,'lifeSpaceGoogleCalendar','popup,width=600,height=720');if(!popup){status('Разреши открытие окна Google');return;}}
+ if(manual){popup=window.open(url,'lifeSpaceGoogleCalendar','popup,width=600,height=720');if(!popup){clearFrame();status('Разреши открытие окна Google');return;}}
  else{frame=document.createElement('iframe');frame.title='Закрытое подключение Google Календаря';frame.style.cssText='position:fixed;width:1px;height:1px;left:-100px;top:-100px;border:0';frame.referrerPolicy='no-referrer';frame.src=url;document.body.appendChild(frame);}
- timeout=setTimeout(()=>{clearFrame();status(events.length?'Нет связи · показана последняя загрузка':'Нужен вход в Google — нажми «Войти в Google»')},manual?120000:25000);
+ timeout=setTimeout(()=>{clearFrame();status(events.length?'Нет связи · показана последняя загрузка':manual?'Не получен ответ · вернись в приложение и обнови':'Нужен вход в Google — нажми «Войти в Google»')},manual?180000:25000);
 }
 window.addEventListener('message',e=>{
  if(!cfg||!nonce||!trustedOrigin(e.origin)||!e.data||e.data.type!=='life-space-google-calendar'||e.data.nonce!==nonce)return;
  if(!sameFrame(e.source,frame?.contentWindow)&&!sameFrame(e.source,popup))return;
- try{if(e.data.data?.error)throw Error('Google');events=normalise(e.data.data);last=Date.now();status('Обновлено в '+new Date(last).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}));clearFrame();if(popup){try{popup.close()}catch{}popup=null}draw()}
+ try{if(e.data.data?.error)throw Error('Google');events=normalise(e.data.data);last=Date.now();status('Google: '+events.length+' · '+new Date(last).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}));clearFrame();if(popup){try{popup.close()}catch{}popup=null}draw()}
  catch{clearFrame();status('Не удалось загрузить события')}
 });
 root.GoogleCalendarSync={events:()=>events.slice(),refresh};
