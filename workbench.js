@@ -357,37 +357,65 @@
   new MutationObserver(later).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});
 })();
 
-/* Календарь: месяц, дела на сегодня, план на месяцы */
+/* Календарь: сегодня, месяц, фильтр календарей, план */
 (()=>{
   const page=document.getElementById('page-calendar');if(!page)return;
-  const box=document.createElement('div');box.id='calBoard';
-  (page.querySelector('.google-calendar-card')||page.querySelector('.page-head')||page.firstElementChild).after(box);
+  const box=document.createElement('div');box.id='calBoard';page.prepend(box);
+  const add=page.querySelector('#addEvent'),editor=page.querySelector('#calendarEventEditor');
+  const listHost=page.querySelector('#eventsList'),listCard=listHost.closest('.card');
+  listCard.classList.add('cb-list-card');
+  const controls=document.createElement('div');controls.id='cbFilters';listHost.before(controls);
+  const note=document.createElement('p');note.className='cb-filter-empty';note.hidden=true;listHost.after(note);
+  const more=document.createElement('button');more.type='button';more.className='cb-more';more.textContent='Показать ещё';more.hidden=true;note.after(more);
   const el=(tag,cls,text,...kids)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;e.append(...kids);return e};
   const btn=(cls,text,fn)=>{const b=el('button',cls,text);b.type='button';b.onclick=fn;return b};
   const key=d=>localISODate(d),dayOf=e=>String(e.date||e.start||'').slice(0,10),timeOf=e=>String(e.start||'').slice(11,16);
-  let month=new Date(),picked=key(new Date());
+  const categories=[['all','Все'],['birthday','Дни рождения'],['personal','Личные события'],['afisha','Мероприятия'],['holiday','Праздники']];
+  const categoryOf=e=>{
+    const calendar=String(e.target||'').toLocaleLowerCase('ru-RU');
+    if(/дни рождения|birthday/.test(calendar))return 'birthday';
+    if(/афиша владивостока/.test(calendar))return 'afisha';
+    if(/праздники россии|holidays/.test(calendar))return 'holiday';
+    return 'personal';
+  };
+  let month=new Date(),picked=key(new Date()),category='all',range='upcoming',visibleLimit=12;
+  const choose=(cls,name,value,active,fn)=>{const b=btn(cls,name,fn);b.dataset.value=value;b.setAttribute('aria-pressed',String(active));return b};
   function draw(){
-    const events=displayedEvents().sort((a,b)=>String(a.start||a.date).localeCompare(String(b.start||b.date))),today=key(new Date());
+    const source=displayedEvents(),events=source.slice().sort((a,b)=>String(a.start||a.date).localeCompare(String(b.start||b.date))),today=key(new Date());
     const occurs=(e,k)=>{const first=dayOf(e),last=String(e.end||'').slice(0,10);return k===first||!!(last&&first<k&&(e.allDay?k<last:k<=last))};
-    const eventRow=e=>{const b=btn('cb-event', (timeOf(e)?timeOf(e)+'  ':'')+e.title,()=>openEventDetail(displayedEvents().indexOf(e)));if(e.google){b.style.setProperty('--calendar-color',e.color);b.classList.add('google');b.title=e.target}return b};
-    const tasks=(state.quickTasks||[]).filter(t=>t.dueDate===today),done=tasks.filter(t=>t.done).length,pct=tasks.length?Math.round(done/tasks.length*100):0;
-    const todo=el('section','cb-card',null,el('h2',null,'Задачи на сегодня'),...tasks.map(t=>{
-      const c=el('input');c.type='checkbox';c.checked=!!t.done;c.onchange=()=>{t.done=c.checked;save();draw()};
-      return el('label',t.done?'cb-task done':'cb-task',null,c,el('span',null,t.title))}),
-      tasks.length?el('div','cb-bar',null,el('i')):el('p',null,'На сегодня задач нет'));
-    const fill=todo.querySelector('.cb-bar i');if(fill){fill.style.width=pct+'%';todo.append(el('b',null,pct+'%'))}
+    const matches=e=>category==='all'||categoryOf(e)===category;
+    const eventRow=(e,showDate=false)=>{const day=dayOf(e),prefix=(showDate&&day?new Date(day+'T12:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'})+' · ':'')+(timeOf(e)?timeOf(e)+'  ':'');const b=btn('cb-event',prefix+e.title,()=>openEventDetail(displayedEvents().findIndex(x=>x===e||x.id===e.id)));if(e.google){b.style.setProperty('--calendar-color',e.color);b.classList.add('google');b.title=e.target}return b};
+    const todays=events.filter(e=>occurs(e,today));
+    const todayCard=el('section','cb-card cb-today',null,el('h2','cb-today-date',new Date(today+'T12:00').toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})),...(todays.length?todays.map(e=>eventRow(e)): [el('p',null,'На сегодня событий нет')]));
     const y=month.getFullYear(),m=month.getMonth(),shift=(new Date(y,m,1).getDay()+6)%7;
     const grid=el('div','cb-grid',null,...['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(d=>el('small',null,d)),...Array.from({length:shift},()=>el('span')));
-    for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const k=key(new Date(y,m,d,12));grid.append(btn((k===picked?'on ':'')+(events.some(e=>occurs(e,k))?'has':''),d,()=>{picked=k;draw()}))}
-    const list=events.filter(e=>occurs(e,picked));
+    for(let d=1;d<=new Date(y,m+1,0).getDate();d++){
+      const k=key(new Date(y,m,d,12)),b=btn((k===picked?'on ':'')+(events.some(e=>matches(e)&&occurs(e,k))?'has':''),d,()=>{picked=k;range='day';visibleLimit=12;draw()});
+      b.setAttribute('aria-label',new Date(k+'T12:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}));b.setAttribute('aria-pressed',String(k===picked));grid.append(b);
+    }
+    const moveMonth=delta=>{month=new Date(y,m+delta,1);picked=key(month);range='day';visibleLimit=12;draw()};
+    const prev=btn('', '‹',()=>moveMonth(-1)),next=btn('','›',()=>moveMonth(1));
+    prev.setAttribute('aria-label','Предыдущий месяц');next.setAttribute('aria-label','Следующий месяц');
     const cal=el('section','cb-card cb-cal',null,
-      el('div',null,null,el('h2',null,new Date(picked+'T12:00').toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'long'})),...(list.length?list.map(eventRow):[el('p',null,'Событий нет')])),
-      el('div',null,null,el('div','cb-nav',null,btn('', '‹',()=>{month=new Date(y,m-1,1);draw()}),el('b',null,month.toLocaleDateString('ru-RU',{month:'long',year:'numeric'})),btn('','›',()=>{month=new Date(y,m+1,1);draw()})),grid));
+      el('div','cb-month-view',null,el('div','cb-nav',null,prev,el('b',null,month.toLocaleDateString('ru-RU',{month:'long',year:'numeric'})),next,add),grid));
+    const setRange=v=>{range=v;visibleLimit=12;draw()};
+    controls.replaceChildren(
+      el('div','cb-filter-row cb-categories',null,...categories.map(([v,n])=>choose('cb-filter',n,v,category===v,()=>{category=v;visibleLimit=12;draw()}))),
+      el('div','cb-filter-row cb-ranges',null,choose('cb-filter','Ближайшие','upcoming',range==='upcoming',()=>setRange('upcoming')),choose('cb-filter',new Date(picked+'T12:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long'}),'day',range==='day',()=>setRange('day')))
+    );
+    const selected=events.filter(e=>matches(e)&&(range==='day'?occurs(e,picked):dayOf(e)>=today||occurs(e,today)));
+    const indexes=new Set(selected.slice(0,visibleLimit).map(e=>source.indexOf(e)));
+    for(const row of listHost.querySelectorAll('.calendar-event-row')){
+      row.hidden=!indexes.has(Number(row.querySelector('[data-open-event]')?.dataset.openEvent));
+    }
+    const count=page.querySelector('#calendarCount');if(count)count.textContent=String(selected.length);
+    note.hidden=!!selected.length;note.textContent=selected.length?'':'В выбранной категории событий нет';
+    more.hidden=selected.length<=visibleLimit;more.onclick=()=>{visibleLimit+=12;draw()};
     const now=new Date(),plan=el('section','cb-card cb-plan',null,el('h2',null,'План на ближайшие месяцы'),el('div','cb-months',null,...[0,1,2,3].map(i=>{
       const d=new Date(now.getFullYear(),now.getMonth()+i,1),pre=key(d).slice(0,7),items=events.filter(e=>dayOf(e).startsWith(pre)&&dayOf(e)>=today).slice(0,3);
-      return el('div',null,null,el('b',null,d.toLocaleDateString('ru-RU',{month:'long'})),...(items.length?items.map(eventRow):[el('p',null,'Пока без событий')]))})));
-    const quick=el('section','cb-card cb-quick',null,el('h2',null,'Быстрые действия'),el('div',null,null,...[['Обзор','overview'],['Финансы','finance'],['Заметки','notes'],['Желания','wishes']].map(([n,p])=>btn('',n,()=>goto(p)))));
-    box.replaceChildren(todo,cal,plan,quick);
+      return el('div',null,null,el('b',null,d.toLocaleDateString('ru-RU',{month:'long'})),...(items.length?items.map(e=>eventRow(e,true)):[el('p',null,'Пока без событий')]))})));
+    if(!box.contains(editor)){box.replaceChildren(todayCard,cal,editor,listCard,plan)}
+    else{box.querySelector('.cb-today').replaceWith(todayCard);box.querySelector('.cb-cal').replaceWith(cal);box.querySelector('.cb-plan').replaceWith(plan)}
   }
   const render=renderEvents;
   renderEvents=(...a)=>{const r=render(...a);draw();return r};

@@ -4205,8 +4205,9 @@ document.getElementById('modalForm').onsubmit=e=>{
   toast('Не удалось сохранить задачу. Проверь место в хранилище браузера.');
  }
 };
-document.getElementById('addEvent').onclick=()=>{if(editingEventIndex!==null)resetCalendarEventForm();goto('calendar');document.getElementById('eventTitle').focus()};
-document.getElementById('dashboardTodayEventsAdd')?.addEventListener('click',()=>{if(editingEventIndex!==null)resetCalendarEventForm();goto('calendar');document.getElementById('eventTitle')?.focus()});
+function openCalendarEventEditor(){const editor=document.getElementById('calendarEventEditor');if(editor)editor.open=true;document.getElementById('eventTitle')?.focus();}
+document.getElementById('addEvent').onclick=()=>{if(editingEventIndex!==null)resetCalendarEventForm();if(!document.getElementById('page-calendar')?.classList.contains('active'))goto('calendar');openCalendarEventEditor()};
+document.getElementById('dashboardTodayEventsAdd')?.addEventListener('click',()=>{if(editingEventIndex!==null)resetCalendarEventForm();goto('calendar');openCalendarEventEditor()});
 const eventAllDayToggle=document.getElementById('eventAllDay'),eventEndField=document.getElementById('eventEndField'),eventStartLabel=document.getElementById('eventStartLabel');
 function syncCalendarAllDay(){
  const allDay=!!eventAllDayToggle?.checked,startInput=document.getElementById('eventStart'),endInput=document.getElementById('eventEnd');
@@ -4219,6 +4220,7 @@ eventAllDayToggle?.addEventListener('change',syncCalendarAllDay);
 syncCalendarAllDay();
 function resetCalendarEventForm(){
  const form=document.getElementById('calendarEventForm');form?.reset();
+ const editor=document.getElementById('calendarEventEditor');if(editor)editor.open=false;
  editingEventIndex=null;
  const heading=document.getElementById('eventFormHeading'),submit=document.getElementById('eventFormSubmit'),cancel=document.getElementById('eventEditCancel');
  if(heading)heading.textContent='Добавить событие';
@@ -4247,6 +4249,7 @@ function beginEventEdit(index){
  if(heading)heading.textContent='Редактировать событие';
  if(submit)submit.textContent='Сохранить изменения';
  if(cancel)cancel.hidden=false;
+ openCalendarEventEditor();
  document.getElementById('calendarEventForm')?.scrollIntoView({behavior:'smooth',block:'start'});
  title?.focus({preventScroll:true});
 }

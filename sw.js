@@ -1,15 +1,15 @@
-const CACHE_NAME = 'life-os-calendar-status-v1';
+const CACHE_NAME = 'life-os-calendar-compact-v1';
 
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './project-menu.js?v=3', './project-menu.css?v=2',
-  './about-layout.js?v=1', './goal-map-layout.js?v=1', './project-steps.js?v=step7', './unified-navigation.js?v=test4', './unified-navigation.css?v=calendar-status-v1',
+  './about-layout.js?v=1', './goal-map-layout.js?v=1', './project-steps.js?v=step7', './unified-navigation.js?v=test4', './unified-navigation.css?v=calendar-compact-v1',
   './icons/life-space.svg',
   './style.css?v=plans-1324-wheel',
-  './workbench.css?v=1313', './workbench.js?v=google-cal-v2',
-  './app.js?v=daily-context-v2', './google-calendar.js?v=2',
+  './workbench.css?v=1313', './workbench.js?v=calendar-compact-v1',
+  './app.js?v=calendar-compact-v1', './google-calendar.js?v=2',
   './cloud-sync.js?v=pb-v19-compact-4x2-wheel-20261210',
   './finance-data.js?v=pb-v19-compact-4x2-wheel-20261210',
   './finance-table.js?v=plans-1313',
