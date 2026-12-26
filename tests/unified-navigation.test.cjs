@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const nav=fs.readFileSync('unified-navigation.js','utf8'),css=fs.readFileSync('unified-navigation.css','utf8');
+assert.doesNotMatch(nav,/localStorage\.|\bsave\s*\(|state\.[\w.]+\s*=(?!=)/,'Navigation must not directly persist or rewrite application records');
+for(const label of ['Мои проекты','Задачи','Материалы','Карта целей','Экспорт данных','Импорт данных','Синхронизация','Архив'])assert.ok(nav.includes(label),label+' accessible');
+assert.match(nav,/collectTaskHubItems\(\)/);
+assert.match(nav,/r.projectId===id\|\|normalize\(r.project.name\)===normalize\(project.title\)/);
+assert.match(nav,/displayMaterials\(\)/);
+assert.match(nav,/openActivityDetail\(p.id\)/);
+assert.match(css,/#dailyDock/);assert.match(css,/#lsMore/);assert.match(css,/@media\(max-width:760px\)/);
+console.log('PASS: navigation uses existing task and project records, no direct data writes, retains key routes.');

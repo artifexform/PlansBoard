@@ -1,0 +1,68 @@
+/* Navigation only. Existing content, record editors, and data model stay intact. */
+html.ls-unified-nav { --rail:0px!important; }
+html.ls-unified-nav body { --rail:0px!important; }
+html.ls-unified-nav body :is(#lsMenu,#lsDrawer,#dailyDock,#lsMore,.top-actions,.sidebar,.topbar #motor,.pb-sync-fab){display:none!important}
+html.ls-unified-nav body .topbar:has(#mobileTools){display:flex!important;flex-wrap:wrap!important;gap:8px!important;align-items:center!important;overflow:visible!important;max-height:none!important;padding:8px 18px!important;min-height:0!important;}
+html.ls-unified-nav .topbar .ls-identity{flex:1 1 270px!important;min-width:0!important;gap:6px!important}
+html.ls-unified-nav .topbar .header-day-context{flex:0 1 auto!important;min-width:0!important;gap:8px!important}
+html.ls-unified-nav body .app main .content{margin:0!important;width:100%!important;padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
+html.ls-unified-nav .ls-unified-trigger{display:inline-flex!important;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:8px 12px;border:1px solid #AA796B70;border-radius:12px;background:#fff9f3;color:#4b3329;font:600 14px/1.2 Inter,Arial,sans-serif;cursor:pointer;flex:none}
+html.ls-unified-nav .ls-unified-trigger span:first-child{font-size:20px;line-height:1}
+html.ls-unified-nav #lsUnifiedMenu[open]{display:flex!important;flex-direction:column;position:fixed!important;inset:auto!important;margin:auto!important;top:50%!important;left:50%!important;transform:translate(-50%,-50%)!important;width:min(760px,calc(100vw - 24px))!important;height:auto!important;max-height:calc(100dvh - 24px)!important;box-sizing:border-box!important;overflow:auto!important;padding:20px!important;background:#fff9f1!important;backdrop-filter:none!important;border:1px solid #dcc9ba!important;border-radius:20px!important;color:#422c23!important;z-index:1900}
+#lsUnifiedMenu::backdrop{background:#25191080}
+#lsUnifiedMenu .ls-menu-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+#lsUnifiedMenu .ls-menu-head small{font:600 10px/1.3 Inter,Arial;letter-spacing:.13em;color:#956c5c}
+#lsUnifiedMenu h2{font:600 29px/1.2 Inter,Arial!important;margin:3px 0!important}
+#lsUnifiedMenu h3{margin:15px 0 7px!important;font:600 13px/1.2 Inter,Arial!important;color:#855848;text-transform:uppercase;letter-spacing:.055em}
+#lsUnifiedMenu .ls-menu-close{width:44px;height:44px;border:1px solid #d6bdad;border-radius:50%;font:30px/1 Arial;background:white;color:#442b24;cursor:pointer}
+#lsUnifiedItems{display:block!important;position:static!important;padding:0!important}
+#lsUnifiedMenu .ls-menu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#lsUnifiedMenu .ls-menu-grid button{display:flex;align-items:center;gap:9px;min-width:0;min-height:48px;box-sizing:border-box;text-align:left;padding:9px 10px;border:1px solid #e0ccbd;background:#fff;color:#432e25;border-radius:12px;white-space:normal;font:500 14px/1.35 Inter,Arial,sans-serif;cursor:pointer}
+#lsUnifiedMenu .ls-menu-grid button:hover,#lsUnifiedMenu .ls-menu-grid button:focus-visible{border-color:#a85c4d;background:#f8eadd;outline:2px solid #a85c4d;outline-offset:1px}
+#lsUnifiedMenu .ls-menu-grid button span:first-child{display:inline-grid;place-items:center;flex:none;width:24px;color:#a1584b;font-size:21px}
+#lsUnifiedMenu .ls-menu-grid button span:last-child{min-width:0;overflow-wrap:anywhere}
+.ls-project-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 12px}
+.ls-project-tabs button{min-height:44px;font:600 14px/1.2 Inter,Arial;border:1px solid #d7b6a7;border-radius:11px;background:#fff9f3;color:#4d332b;cursor:pointer}
+.ls-project-tabs button[aria-pressed=true]{background:#934f39;color:white;border-color:#934f39}
+#lsMaterialsView[hidden]{display:none!important}
+#lsMaterialsView{padding:0 0 12px}
+.ls-material-search{display:grid;gap:7px;font:500 14px/1.2 Inter,Arial;color:#593e32}
+.ls-material-search input{width:100%;box-sizing:border-box;padding:12px;font:16px Inter,Arial;border:1px solid #d8c2b5;border-radius:10px;background:white}
+#lsMaterialResults{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.ls-material-group{min-width:0;display:grid;align-content:start;gap:7px;padding:13px;border:1px solid #dfcdbc;border-radius:13px;background:#fffcf8}
+.ls-material-project,.ls-material-group a,.ls-material-group .ls-file-ref,.ls-project-task-panel button{display:block;text-align:left;font:500 14px/1.4 Inter,Arial;padding:7px 8px;overflow-wrap:anywhere;border-radius:7px}
+.ls-material-project{font-weight:700;color:#633f2c;background:none;border:0;cursor:pointer}
+.ls-material-group a{color:#704739;text-decoration:underline;background:#f7ede3}
+.ls-file-ref,.ls-project-task-panel button{color:#583e31;background:#f9eee4;border:1px solid #ebd5c6;cursor:pointer}
+.ls-project-task-panel{margin-top:16px;border-top:1px solid #dbc3b3;padding-top:12px}
+.ls-project-task-panel h4{font:600 15px Inter,Arial;margin:0 0 8px}
+.ls-project-task-panel p{font:14px/1.45 Inter,Arial;margin:4px 0 12px;color:#755e51}
+#lsLinkedTasks button{margin:5px 0;width:100%}
+.ls-project-alltasks{margin-top:8px}
+@media(max-width:760px){
+ html.ls-unified-nav body .topbar:has(#mobileTools){padding:6px 10px!important;gap:3px!important;}
+ html.ls-unified-nav .topbar .ls-identity{width:100%!important;flex:1 1 100%!important;gap:3px!important}
+ html.ls-unified-nav .topbar .header-day-context{display:none!important}
+ html.ls-unified-nav .topbar .ls-unified-trigger{padding:8px;min-width:76px}
+ html.ls-unified-nav #lsUnifiedMenu[open]{padding:14px!important;width:calc(100vw - 16px)!important;max-height:calc(100dvh - 16px)!important;border-radius:16px!important}
+ #lsUnifiedMenu .ls-menu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #lsUnifiedMenu .ls-menu-grid button{min-height:48px;font-size:13px;padding:8px 6px;gap:5px}
+ #lsUnifiedMenu .ls-menu-grid button span:first-child{width:19px;font-size:18px}
+ #lsMaterialResults{grid-template-columns:1fr}
+ html.ls-unified-nav body .app main .content{padding:9px 10px calc(18px + env(safe-area-inset-bottom))!important}
+}
+
+@layer treeglass {
+ html.ls-unified-nav body #lsUnifiedMenu[open]{background:#fff9f1!important;backdrop-filter:none!important;box-shadow:0 12px 45px #37231f40!important}
+ html.ls-unified-nav body :is(#lsMenu,#lsMore,#dailyDock,.topbar .top-actions,.pb-sync-fab){display:none!important}
+ @media(max-width:760px){html.ls-unified-nav #headerProfileBtn b{font-size:13px!important;letter-spacing:0!important} html.ls-unified-nav #atlas nav{display:flex!important;flex-wrap:wrap!important;overflow:visible!important;gap:6px!important} html.ls-unified-nav #atlas nav button{min-height:44px!important;font-size:13px!important;padding:8px!important;white-space:normal!important}}
+}
+@layer treeglass {
+ @media(min-width:761px){
+ html.ls-unified-nav body .topbar .ls-identity{display:flex!important;flex:0 0 370px!important;width:370px!important;min-width:370px!important;max-width:100%!important}
+ html.ls-unified-nav body .topbar .ls-identity #headerProfileBtn{display:flex!important;flex:1 1 190px!important;min-width:190px!important;max-width:220px!important}
+ html.ls-unified-nav body .topbar .ls-identity #headerProfileBtn span{min-width:0!important}
+ html.ls-unified-nav body .topbar .ls-identity #headerProfileBtn b{font-size:14px!important;white-space:nowrap!important}
+ html.ls-unified-nav body .topbar .header-day-context{flex:1 1 300px!important;flex-wrap:wrap!important;min-width:0!important}
+ }
+}

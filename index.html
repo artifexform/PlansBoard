@@ -9,7 +9,7 @@
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=plans-project-menu-v4')
+    navigator.serviceWorker.register('./sw.js?v=plans-unified-navigation-test4')
       .then(registration => registration.update())
       .catch(() => {});
   });
@@ -85,6 +85,7 @@ html body .topbar .ls-identity #headerProfileBtn{width:auto!important;flex:1 1 a
 @media(max-width:760px){#pbFinDlg .ledger-tools{flex-basis:100%!important;order:5!important}#pbFinDlg .pb-fin-toolbar{flex-wrap:wrap!important}}
 }
 </style><link rel="stylesheet" href="project-menu.css?v=2">
+<link rel="stylesheet" href="unified-navigation.css?v=test4">
 </head>
 <body>
 <div class="app">
@@ -700,4 +701,5 @@ html body .topbar .ls-identity #headerProfileBtn{width:auto!important;flex:1 1 a
 <script src="data-protection.js?v=backup-v2-20261214" defer></script>
 <script defer src="project-menu.js?v=3"></script>
 <script defer src="workbench.js?v=plans-project-menu-v1"></script>
+<script defer src="unified-navigation.js?v=test4"></script>
 </body></html>
