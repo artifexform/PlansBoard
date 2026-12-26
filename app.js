@@ -855,7 +855,7 @@ function renderLifeNavigator(){
  if(goalsHost)goalsHost.innerHTML=branches.length?branches.slice(0,6).map(b=>{const n=(b.items||[]).length,d=(b.items||[]).filter(x=>x.done).length,p=n?Math.round(d/n*100):0;return '<button type="button" class="life-nav-goal" data-life-goal="'+esc(b.id)+'"><b>'+esc(goalDisplayTitle(b.title||'Цель'))+'</b><small>'+p+'% · '+d+'/'+n+'</small></button>'}).join(''):'<div class="life-nav-empty">Добавь цели в разделе «Колесо жизни».</div>';
  if(goalsHost)goalsHost.querySelectorAll('[data-life-goal]').forEach(el=>el.addEventListener('click',()=>goto('map')));
  const eventsHost=document.getElementById('lifeNavEvents'),start=new Date(now.getFullYear(),now.getMonth(),now.getDate()),end=new Date(start);end.setDate(end.getDate()+7);
- const upcoming=(state.events||[]).map((e,i)=>({e,i,date:smartItemDate(e.start||e.date||'')})).filter(x=>x.date&&x.date>=start&&x.date<end).sort((a,b)=>a.date-b.date);
+ const upcoming=displayedEvents().map((e,i)=>({e,i,date:smartItemDate(e.start||e.date||'')})).filter(x=>x.date&&x.date>=start&&x.date<end).sort((a,b)=>a.date-b.date);
  if(eventsHost)eventsHost.innerHTML=upcoming.length?upcoming.map(({e,i,date})=>'<div class="life-nav-event"><time>'+date.toLocaleDateString('ru-RU',{day:'2-digit',month:'short'})+'</time><div><b>'+esc(e.title||'Событие')+'</b>'+(e.detail?'<small>'+esc(e.detail)+'</small>':'')+'</div></div>').join(''):'<div class="life-nav-empty">На ближайшие 7 дней событий нет.</div>';
  const city=document.getElementById('lifeWeatherCity'),zodiac=document.getElementById('lifeZodiac');
  if(city&&state.lifeNavigator?.city)city.value=state.lifeNavigator.city;if(zodiac&&state.lifeNavigator?.zodiac)zodiac.value=state.lifeNavigator.zodiac;
@@ -1560,7 +1560,7 @@ function renderSmartFocus(){
  if(moonIcon)moonIcon.textContent=moon.icon;
  if(moonPhase)moonPhase.textContent=moon.name;
  const todayKey=localDateKey(today);
- const todayEvents=(state.events||[]).map((event,index)=>({event,index,date:smartItemDate(event.start||event.date)})).filter(row=>row.date&&localDateKey(row.date)===todayKey).sort((a,b)=>a.date-b.date);
+ const todayEvents=displayedEvents().map((event,index)=>({event,index,date:smartItemDate(event.start||event.date)})).filter(row=>row.date&&localDateKey(row.date)===todayKey).sort((a,b)=>a.date-b.date);
  const eventHost=document.getElementById('smartTodayEvent');
  if(eventHost)eventHost.innerHTML=todayEvents.length?todayEvents.map(({event})=>{
   const raw=String(event.start||event.date||''),time=raw.length>=16&&(raw[10]==='T'||raw[10]===' ')?raw.slice(11,16):'';
@@ -2026,7 +2026,7 @@ function renderLifeNavigatorSummary(){
  if(!taskCount&&!eventCount&&!goalCount)return;
  const activeTasks=collectTaskHubItems().filter(row=>!row.task.done).length;
  const today=new Date(),start=new Date(today.getFullYear(),today.getMonth(),today.getDate()).getTime();
- const upcoming=(state.events||[]).filter(event=>{
+ const upcoming=displayedEvents().filter(event=>{
   const date=smartItemDate(event.allDay?(event.date||event.start):(event.start||event.date));if(!date)return false;
   const day=new Date(date.getFullYear(),date.getMonth(),date.getDate()).getTime();
   const offset=Math.round((day-start)/86400000);return offset>=0&&offset<=6;
@@ -2064,7 +2064,7 @@ function renderTodayEvents(){
  const dayKey=date=>localISODate(date);
  const dayOffset=date=>Math.round((new Date(date.getFullYear(),date.getMonth(),date.getDate()).getTime()-today.getTime())/86400000);
  const dayLabel=offset=>offset===0?'Сегодня':offset===1?'Завтра':'Послезавтра';
- const rows=(state.events||[]).map((event,index)=>{
+ const rows=displayedEvents().map((event,index)=>{
   if(!event)return null;
   const raw=String(event.allDay?(event.date||event.start):(event.start||event.date)||'').trim();
   if(!raw)return null;
@@ -2077,7 +2077,7 @@ function renderTodayEvents(){
  host.innerHTML=rows.map(row=>{
   const detail=String(row.event.location||row.event.detail||row.event.description||row.event.notes||'').trim();
   const dateLabel=row.offset===0?dayLabel(row.offset):dayLabel(row.offset)+' · '+new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short'}).format(row.date);
-  return '<article class="overview-week-item dashboard-today-event" data-today-event="'+row.index+'" role="button" tabindex="0" aria-label="Изменить событие: '+esc(row.event.title||'Событие')+'"><div class="overview-week-date"><b>'+esc(dateLabel)+'</b><small>'+esc(row.time)+'</small></div><div class="overview-week-copy"><span class="overview-week-title">'+esc(row.event.title||'Событие')+'</span>'+(detail?'<div class="overview-week-event-details"><small>'+esc(detail)+'</small></div>':'')+'</div></article>';
+  return '<article class="overview-week-item dashboard-today-event" data-today-event="'+row.index+'" role="button" tabindex="0" aria-label="Открыть событие: '+esc(row.event.title||'Событие')+'"><div class="overview-week-date"><b>'+esc(dateLabel)+'</b><small>'+esc(row.time)+'</small></div><div class="overview-week-copy"><span class="overview-week-title">'+esc(row.event.title||'Событие')+'</span>'+(detail?'<div class="overview-week-event-details"><small>'+esc(detail)+'</small></div>':'')+'</div></article>';
  }).join('');
  host.querySelectorAll('.dashboard-today-event').forEach(row=>{
   const edit=()=>openEventDetail(Number(row.dataset.todayEvent));
@@ -2807,9 +2807,12 @@ document.getElementById('aboutLifeWheelToggle')?.addEventListener('click',()=>{
 });
 
 function drawMap(){renderMap()}
+// Google events are a read-only overlay; never saved in state.events or included in backups.
+function displayedEvents(){return [...(state.events||[]),...(window.GoogleCalendarSync?.events()||[])]}
+function getDisplayedEvent(index){return displayedEvents()[index]}
 function renderEvents(){
  renderEventTaskOptions();
- const host=document.getElementById('eventsList'),count=document.getElementById('calendarCount'),events=Array.isArray(state.events)?state.events:[];
+ const host=document.getElementById('eventsList'),count=document.getElementById('calendarCount'),events=displayedEvents();
  if(count)count.textContent=events.length+' '+(events.length===1?'событие':events.length>=2&&events.length<=4?'события':'событий');
  if(!host)return;
  if(!events.length){host.innerHTML='<div class="empty-state muted">Пока нет событий. Добавь первое событие выше.</div>';return}
@@ -2818,8 +2821,8 @@ function renderEvents(){
   const dateValue=event.start||event.date||'',date=smartItemDate(dateValue),allDay=event.allDay||!String(dateValue).includes('T');
   const dateLabel=date?esc(date.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})+(allDay?' · весь день':' · '+date.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}))):'Дата не указана';
   const endDate=event.end?smartItemDate(event.end):null,endLabel=endDate&&!allDay?' — '+esc(endDate.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})):'';
-  const detail=event.detail||event.description||event.notes||'',relation=taskRelationLabel(event);
-  return '<article class="calendar-event-row"><button type="button" class="calendar-event-open" data-open-event="'+index+'"><span class="calendar-event-date">'+dateLabel+endLabel+'</span><b>'+esc(event.title||'Событие')+'</b>'+(detail?'<small>'+esc(detail)+'</small>':'')+(relation?'<small class="calendar-event-link">Связано: '+esc(relation)+'</small>':'')+'</button><button type="button" class="delete calendar-event-delete" data-delete-event="'+index+'" aria-label="Удалить событие">×</button></article>';
+  const detail=event.detail||event.description||event.notes||'',relation=taskRelationLabel(event),source=event.google?'<small class="google-event-source" style="--calendar-color:'+esc(event.color)+'">'+esc(event.target)+'</small>':'';
+  return '<article class="calendar-event-row"><button type="button" class="calendar-event-open" data-open-event="'+index+'"><span class="calendar-event-date">'+dateLabel+endLabel+'</span><b>'+esc(event.title||'Событие')+'</b>'+source+(detail?'<small>'+esc(detail)+'</small>':'')+(relation?'<small class="calendar-event-link">Связано: '+esc(relation)+'</small>':'')+'</button>'+(event.google?'':'<button type="button" class="delete calendar-event-delete" data-delete-event="'+index+'" aria-label="Удалить событие">×</button>')+'</article>';
  }).join('');
  host.querySelectorAll('[data-delete-event]').forEach(button=>button.addEventListener('click',()=>{
   const index=Number(button.dataset.deleteEvent);if(!Number.isInteger(index)||!state.events[index])return;
@@ -3206,7 +3209,7 @@ document.querySelectorAll('[data-finance-delete]').forEach(b=>b.onclick=()=>{if(
 function renderNotes(){const labels={'business-idea':'Бизнес-идея','wheel-note':'Колесо жизни'};document.getElementById('notesList').innerHTML=state.notes.map((n,i)=>{const label=labels[n.type]||(n.type==='idea'?'Идея':'Заметка'),sphere=n.sphereName?' · '+n.sphereName:'';return `<div class="list-row"><span>${esc(n.text)}<small>${esc(label+sphere+' · '+(n.date||''))}</small></span><button class="delete" data-note="${i}" aria-label="Удалить заметку">×</button></div>`}).join('');document.querySelectorAll('[data-note]').forEach(x=>x.onclick=()=>{state.notes.splice(+x.dataset.note,1);save();renderNotes()});renderDashboardSummary()}
 let activeEventTaskRef='',activeEventTrigger=null,editingEventIndex=null;
 function openEventDetail(index){
- const event=state.events?.[index];if(!event)return;
+ const event=getDisplayedEvent(index);if(!event)return;
  activeEventTrigger=document.querySelector('[data-open-event="'+index+'"]');
  const modal=document.getElementById('eventDetailModal');
  if(modal.parentElement!==document.body)document.body.appendChild(modal);
@@ -3233,7 +3236,7 @@ function openEventDetail(index){
  if(relationHost)relationHost.textContent=relationText?'Связь: '+relationText:'';
  activeEventTaskRef=relation?.row&&!event.relatedTaskArchived?event.relatedTaskRef:'';
  const openButton=document.getElementById('eventDetailOpenTask');if(openButton)openButton.hidden=!activeEventTaskRef;
- const editButton=document.getElementById('eventDetailEdit');if(editButton)editButton.dataset.eventIndex=String(index);
+ const editButton=document.getElementById('eventDetailEdit');if(editButton){editButton.dataset.eventIndex=String(index);editButton.hidden=!!event.google;editButton.disabled=!!event.google;}
  if(!modal.open)modal.showModal();document.body.style.overflow='hidden';
  document.getElementById('closeEventDetail')?.focus();
 }
@@ -4243,7 +4246,7 @@ function resetCalendarEventForm(){
  renderEventTaskOptions('');
 }
 function beginEventEdit(index){
- const event=state.events?.[index];if(!event)return;
+ const event=state.events?.[index];if(!event||getDisplayedEvent(index)?.google)return;
  editingEventIndex=index;
  closeEventDetail();
  goto('calendar');
@@ -4282,8 +4285,8 @@ document.getElementById('calendarEventForm').onsubmit=e=>{
  }
  resetCalendarEventForm();renderEventTaskOptions('');renderEvents();toast(index!==null?'Изменения события сохранены':'Событие сохранено');
 };
-for(const id of ['googleConnect','saveGoogleClient','googleRefresh']){const button=document.getElementById(id);if(button){button.disabled=true;button.title='Синхронизация Google Calendar пока не подключена';}}
-const googleStatus=document.getElementById('googleStatus');if(googleStatus)googleStatus.textContent='Доступен локальный календарь';
+
+
 
 function openFinanceOperationDialog(){
  const form=document.getElementById('financeForm'),dialog=document.getElementById('financeOperationDialog');

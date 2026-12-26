@@ -1,15 +1,15 @@
-const CACHE_NAME = 'life-os-welcome-crop-v1';
+const CACHE_NAME = 'life-os-google-cal-v1';
 
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './project-menu.js?v=3', './project-menu.css?v=2',
-  './about-layout.js?v=1', './goal-map-layout.js?v=1', './project-steps.js?v=step7', './unified-navigation.js?v=test4', './unified-navigation.css?v=welcome-crop-v1',
+  './about-layout.js?v=1', './goal-map-layout.js?v=1', './project-steps.js?v=step7', './unified-navigation.js?v=test4', './unified-navigation.css?v=google-cal-v1',
   './icons/life-space.svg',
   './style.css?v=plans-1324-wheel',
-  './workbench.css?v=1313', './workbench.js?v=goal-map-v1',
-  './app.js?v=plans-1324-wheel',
+  './workbench.css?v=1313', './workbench.js?v=google-cal-v1',
+  './app.js?v=google-cal-v1', './google-calendar.js?v=1',
   './cloud-sync.js?v=pb-v19-compact-4x2-wheel-20261210',
   './finance-data.js?v=pb-v19-compact-4x2-wheel-20261210',
   './finance-table.js?v=plans-1313',

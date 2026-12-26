@@ -367,7 +367,9 @@
   const key=d=>localISODate(d),dayOf=e=>String(e.date||e.start||'').slice(0,10),timeOf=e=>String(e.start||'').slice(11,16);
   let month=new Date(),picked=key(new Date());
   function draw(){
-    const events=[...(state.events||[])].sort((a,b)=>String(a.start||a.date).localeCompare(String(b.start||b.date))),today=key(new Date());
+    const events=displayedEvents().sort((a,b)=>String(a.start||a.date).localeCompare(String(b.start||b.date))),today=key(new Date());
+    const occurs=(e,k)=>{const first=dayOf(e),last=String(e.end||'').slice(0,10);return k===first||!!(last&&first<k&&(e.allDay?k<last:k<=last))};
+    const eventRow=e=>{const b=btn('cb-event', (timeOf(e)?timeOf(e)+'  ':'')+e.title,()=>openEventDetail(displayedEvents().indexOf(e)));if(e.google){b.style.setProperty('--calendar-color',e.color);b.classList.add('google');b.title=e.target}return b};
     const tasks=(state.quickTasks||[]).filter(t=>t.dueDate===today),done=tasks.filter(t=>t.done).length,pct=tasks.length?Math.round(done/tasks.length*100):0;
     const todo=el('section','cb-card',null,el('h2',null,'Задачи на сегодня'),...tasks.map(t=>{
       const c=el('input');c.type='checkbox';c.checked=!!t.done;c.onchange=()=>{t.done=c.checked;save();draw()};
@@ -376,14 +378,14 @@
     const fill=todo.querySelector('.cb-bar i');if(fill){fill.style.width=pct+'%';todo.append(el('b',null,pct+'%'))}
     const y=month.getFullYear(),m=month.getMonth(),shift=(new Date(y,m,1).getDay()+6)%7;
     const grid=el('div','cb-grid',null,...['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(d=>el('small',null,d)),...Array.from({length:shift},()=>el('span')));
-    for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const k=key(new Date(y,m,d,12));grid.append(btn((k===picked?'on ':'')+(events.some(e=>dayOf(e)===k)?'has':''),d,()=>{picked=k;draw()}))}
-    const list=events.filter(e=>dayOf(e)===picked);
+    for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const k=key(new Date(y,m,d,12));grid.append(btn((k===picked?'on ':'')+(events.some(e=>occurs(e,k))?'has':''),d,()=>{picked=k;draw()}))}
+    const list=events.filter(e=>occurs(e,picked));
     const cal=el('section','cb-card cb-cal',null,
-      el('div',null,null,el('h2',null,new Date(picked+'T12:00').toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'long'})),...(list.length?list.map(e=>el('p',null,(timeOf(e)?timeOf(e)+'  ':'')+e.title)):[el('p',null,'Событий нет')])),
+      el('div',null,null,el('h2',null,new Date(picked+'T12:00').toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'long'})),...(list.length?list.map(eventRow):[el('p',null,'Событий нет')])),
       el('div',null,null,el('div','cb-nav',null,btn('', '‹',()=>{month=new Date(y,m-1,1);draw()}),el('b',null,month.toLocaleDateString('ru-RU',{month:'long',year:'numeric'})),btn('','›',()=>{month=new Date(y,m+1,1);draw()})),grid));
     const now=new Date(),plan=el('section','cb-card cb-plan',null,el('h2',null,'План на ближайшие месяцы'),el('div','cb-months',null,...[0,1,2,3].map(i=>{
       const d=new Date(now.getFullYear(),now.getMonth()+i,1),pre=key(d).slice(0,7),items=events.filter(e=>dayOf(e).startsWith(pre)&&dayOf(e)>=today).slice(0,3);
-      return el('div',null,null,el('b',null,d.toLocaleDateString('ru-RU',{month:'long'})),...(items.length?items.map(e=>el('p',null,e.title)):[el('p',null,'Пока без событий')]))})));
+      return el('div',null,null,el('b',null,d.toLocaleDateString('ru-RU',{month:'long'})),...(items.length?items.map(eventRow):[el('p',null,'Пока без событий')]))})));
     const quick=el('section','cb-card cb-quick',null,el('h2',null,'Быстрые действия'),el('div',null,null,...[['Обзор','overview'],['Финансы','finance'],['Заметки','notes'],['Желания','wishes']].map(([n,p])=>btn('',n,()=>goto(p)))));
     box.replaceChildren(todo,cal,plan,quick);
   }

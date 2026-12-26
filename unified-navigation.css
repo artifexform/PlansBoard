@@ -202,3 +202,10 @@ html.ls-unified-nav #lsUnifiedMenu[open]{display:flex!important;flex-direction:c
   html.ls-unified-nav body #artWelcome[open] section button{min-height:44px!important;padding:10px!important;font:600 16px/1.3 Inter,Arial!important}
  }
 }
+
+/* Google Calendar · source and compact controls */
+.google-calendar-card .card-title{flex-wrap:wrap;gap:8px}.google-calendar-card details{margin-top:12px}.google-calendar-card summary{cursor:pointer;font-size:13px;font-weight:600}.google-calendar-card form{margin-top:10px;gap:10px}.google-calendar-card a.btn{text-decoration:none}.google-event-source{display:inline-flex!important;align-items:center;gap:6px;color:inherit!important}.google-event-source::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--calendar-color);flex:none}.google-calendar-card [hidden]{display:none!important}
+
+#calBoard .cb-event{border:0;background:transparent;color:inherit;text-align:left;white-space:normal;overflow-wrap:anywhere;display:block;width:100%;padding:5px 0;font:inherit;cursor:pointer}#calBoard .cb-event.google{border-left:3px solid var(--calendar-color);padding-left:8px}
+
+#eventDetailEdit[hidden]{display:none!important}
