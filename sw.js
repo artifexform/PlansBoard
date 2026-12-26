@@ -1,11 +1,11 @@
-const CACHE_NAME = 'life-os-goal-map-qa-v2';
+const CACHE_NAME = 'life-os-about-header-v1';
 
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './project-menu.js?v=3', './project-menu.css?v=2',
-  './goal-map-layout.js?v=1', './project-steps.js?v=step7', './unified-navigation.js?v=test4', './unified-navigation.css?v=test6',
+  './about-layout.js?v=1', './goal-map-layout.js?v=1', './project-steps.js?v=step7', './unified-navigation.js?v=test4', './unified-navigation.css?v=about-header-v1',
   './icons/life-space.svg',
   './style.css?v=plans-1324-wheel',
   './workbench.css?v=1313', './workbench.js?v=goal-map-v1',

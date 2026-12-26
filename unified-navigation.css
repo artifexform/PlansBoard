@@ -42,7 +42,7 @@ html.ls-unified-nav #lsUnifiedMenu[open]{display:flex!important;flex-direction:c
 @media(max-width:760px){
  html.ls-unified-nav body .topbar:has(#mobileTools){padding:6px 10px!important;gap:3px!important;}
  html.ls-unified-nav .topbar .ls-identity{width:100%!important;flex:1 1 100%!important;gap:3px!important}
- html.ls-unified-nav .topbar .header-day-context{display:none!important}
+ html.ls-unified-nav .topbar .header-day-context{display:grid!important}
  html.ls-unified-nav .topbar .ls-unified-trigger{padding:8px;min-width:76px}
  html.ls-unified-nav #lsUnifiedMenu[open]{padding:14px!important;width:calc(100vw - 16px)!important;max-height:calc(100dvh - 16px)!important;border-radius:16px!important}
  #lsUnifiedMenu .ls-menu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -112,5 +112,56 @@ html.ls-unified-nav #lsUnifiedMenu[open]{display:flex!important;flex-direction:c
  html.ls-unified-nav body #atlas .gp-map > :is(.ls-map-filters,.gp-goals,.gp-branches){grid-column:1!important;padding:12px!important}
  html.ls-unified-nav body #atlas .gp-map :is(.gp-create,.gp-link){display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:6px!important}
  html.ls-unified-nav body #atlas .gp-map :is(input,select){min-width:0!important;max-width:100%!important}
+ }
+}
+
+/* Restore the original live daily context on phones without hiding controls. */
+@layer treeglass {
+ @media(max-width:760px){
+ html.ls-unified-nav body .topbar:has(#mobileTools){gap:4px!important;padding:5px 10px 7px!important}
+ html.ls-unified-nav body .topbar .header-day-context{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:auto auto!important;gap:4px 8px!important;flex:0 0 100%!important;width:100%!important;order:2!important;margin:0!important;padding:3px 4px!important;box-sizing:border-box!important;overflow:visible!important}
+ html.ls-unified-nav body .topbar .header-day-context > :nth-child(1){grid-column:1!important;grid-row:1!important}
+ html.ls-unified-nav body .topbar .header-day-context > :nth-child(2){grid-column:2!important;grid-row:1!important}
+ html.ls-unified-nav body .topbar .header-day-context > :nth-child(3){grid-column:1!important;grid-row:2!important}
+ html.ls-unified-nav body .topbar .header-day-context > :nth-child(4){grid-column:2!important;grid-row:2!important}
+ html.ls-unified-nav body .topbar .header-day-context > *{min-width:0!important;max-width:100%!important;margin:0!important;min-height:32px!important;padding:0!important}
+ html.ls-unified-nav body .topbar .header-day-context :is(.smart-date-block,.smart-weather-block,.smart-moon-block){text-align:left!important}
+ html.ls-unified-nav body .topbar .header-day-context :is(b,time){font-size:12px!important;line-height:1.2!important}
+ html.ls-unified-nav body .topbar .header-day-context :is(small,.eyebrow){font-size:10px!important;line-height:1.15!important}
+ html.ls-unified-nav body .topbar .header-day-context .header-clock-pair{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;width:100%!important;min-width:0!important;height:auto!important;gap:4px!important;align-items:center!important;justify-content:flex-start!important}
+ html.ls-unified-nav body .topbar .header-day-context .header-clock-pair .header-clock-btn{display:flex!important;flex:1 1 0!important;flex-direction:column!important;gap:2px!important;min-width:0!important;width:auto!important;min-height:32px!important;height:auto!important;padding:3px 4px!important;justify-content:center!important;align-items:center!important;font-size:10px!important}
+ html.ls-unified-nav body .topbar .header-day-context .header-clock-btn time{font-size:12px!important}
+ }
+ /* Profile: a compact directory, not oversized photo cards. */
+ html.ls-unified-nav body #page-about#page-about > .page-head{display:block!important;min-height:0!important;padding:0!important;margin:0 0 10px!important}
+ html.ls-unified-nav body #page-about#page-about > .page-head h1{font:600 clamp(28px,3vw,42px)/1.15 Inter,Arial!important;margin:3px 0 8px!important}
+ html.ls-unified-nav body #page-about#page-about > .profile-hero{display:flex!important;gap:12px!important;padding:12px 14px!important;margin:0 0 14px!important;align-items:flex-start!important;border-radius:15px!important;background:rgba(255,250,245,.94)!important}
+ html.ls-unified-nav body #page-about#page-about > .profile-hero .avatar{flex:0 0 42px!important;width:42px!important;height:42px!important;font:600 16px/1 Inter,Arial!important}
+ html.ls-unified-nav body #page-about#page-about > .profile-hero > div:last-child{flex:1 1 auto;min-width:0}
+ html.ls-unified-nav body #page-about#page-about > .profile-hero h2{font:600 18px/1.3 Inter,Arial!important;margin:0 0 6px!important}
+ html.ls-unified-nav body #page-about#page-about .profile-hero .chips{margin:0!important;gap:4px!important;flex-wrap:wrap!important}
+ html.ls-unified-nav body #page-about#page-about .profile-hero .chip{font:12px/1.3 Inter,Arial!important;padding:3px 7px!important}
+ html.ls-unified-nav body #page-about#page-about :is(.ls-about-data,.ls-about-privacy){min-width:0;font:13px/1.45 Inter,Arial;color:#5d4439}
+ html.ls-unified-nav body #page-about#page-about .ls-about-data{border:1px solid #d9c6b8;border-radius:10px;background:#fff9f3;padding:6px 12px}
+ html.ls-unified-nav body #page-about#page-about :is(.ls-about-data,.ls-about-privacy) summary{cursor:pointer;padding:7px 0;font:500 13px/1.35 Inter,Arial!important}
+ html.ls-unified-nav body #page-about#page-about .ls-about-privacy :is(p,.muted){font:12px/1.45 Inter,Arial!important;color:#684e40!important;margin:6px 0!important}
+ html.ls-unified-nav body #page-about#page-about .about-data-actions{display:flex!important;flex-wrap:wrap!important;gap:5px!important;margin:4px 0!important}
+ html.ls-unified-nav body #page-about#page-about .about-data-actions button{font:500 13px/1.35 Inter,Arial!important;min-height:42px!important;padding:8px 10px!important;white-space:normal!important}
+ html.ls-unified-nav body #page-about#page-about:not(.ag-home) .ls-about-sections{display:none!important}
+ html.ls-unified-nav body #page-about#page-about .ls-about-sections{font:600 19px/1.25 Inter,Arial!important;margin:8px 0!important}
+ html.ls-unified-nav body #page-about#page-about #aboutGallery#aboutGallery{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important;margin:0 0 12px!important}
+ html.ls-unified-nav body #page-about#page-about #aboutGallery#aboutGallery button{display:grid!important;grid-template-columns:60px minmax(0,1fr)!important;grid-template-rows:auto auto!important;align-content:center!important;gap:3px 9px!important;padding:10px!important;min-height:84px!important;border-radius:13px!important;text-align:left!important;min-width:0!important}
+ html.ls-unified-nav body #page-about#page-about #aboutGallery#aboutGallery .ag-pic{grid-column:1;grid-row:1/3;align-self:stretch;width:60px!important;height:auto!important;min-height:54px!important;border-radius:7px!important}
+ html.ls-unified-nav body #page-about#page-about #aboutGallery#aboutGallery b{grid-column:2;grid-row:1;font:600 15px/1.3 Inter,Arial!important;padding:0!important;overflow-wrap:anywhere}
+ html.ls-unified-nav body #page-about#page-about #aboutGallery#aboutGallery small{grid-column:2;grid-row:2;font:12px/1.35 Inter,Arial!important;padding:0!important;overflow-wrap:anywhere}
+ html.ls-unified-nav body #page-about#page-about #aboutBack{margin:8px 0!important;scroll-margin-top:155px}
+ html.ls-unified-nav body #page-about#page-about:not(.ag-home) > .profile-hero{display:none!important}
+ @media(max-width:1000px){html.ls-unified-nav body #page-about#page-about #aboutGallery#aboutGallery{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+ @media(max-width:620px){
+ html.ls-unified-nav body #page-about#page-about #aboutGallery#aboutGallery{grid-template-columns:minmax(0,1fr)!important;gap:6px!important}
+ html.ls-unified-nav body #page-about#page-about #aboutGallery#aboutGallery button{grid-template-columns:48px minmax(0,1fr)!important;min-height:64px!important;padding:7px!important}
+ html.ls-unified-nav body #page-about#page-about #aboutGallery#aboutGallery .ag-pic{width:48px!important;min-height:44px!important}
+ html.ls-unified-nav body #page-about#page-about #aboutGallery#aboutGallery b{font-size:14px!important}
+ html.ls-unified-nav body #page-about#page-about #aboutGallery#aboutGallery small{font-size:11px!important}
  }
 }
