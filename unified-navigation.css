@@ -296,3 +296,7 @@ html body #dailyContextDialog .daily-context-heading{display:grid!important;grid
   html.ls-unified-nav body .topbar .header-day-context .header-clock-pair .header-clock-btn time{display:inline!important;font-size:12px!important;font-weight:600!important;line-height:1!important;font-variant-numeric:tabular-nums!important}
  }
 }
+
+/* Entire weather row is a touch target, including the text. */
+html.ls-unified-nav body .topbar .header-day-context :is(.smart-weather-block,.smart-moon-trigger){cursor:pointer!important;touch-action:manipulation!important}
+html.ls-unified-nav body .topbar .header-day-context :is(#smartWeatherOpen,#dailyContextOpen){pointer-events:auto!important}

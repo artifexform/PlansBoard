@@ -1244,10 +1244,13 @@ document.getElementById('lifeNavigatorDialog')?.addEventListener('click',event=>
 document.getElementById('lifeNavigatorDialog')?.addEventListener('close',()=>requestAnimationFrame(positionVoiceButtons));
 
 // Daily context popup attached to the moon phase in the profile header.
-document.getElementById('dailyContextOpen')?.addEventListener('click',event=>{
+document.getElementById('dailyContextOpen')?.addEventListener('click',()=>{
  const dialog=document.getElementById('dailyContextDialog');
- if(!dialog)return;
- if(typeof dialog.showModal==='function'&&!dialog.open)dialog.showModal();
+ if(!dialog||dialog.open)return;
+ // The overview is hidden in art-sheet sections. A modal inside it becomes
+ // an invisible top-layer element and blocks every tap. Keep it at body level.
+ if(dialog.parentElement!==document.body)document.body.appendChild(dialog);
+ if(typeof dialog.showModal==='function')dialog.showModal();
  else dialog.setAttribute('open','');
  // Override older global modal rules without touching unrelated dialogs.
  for(const [property,value] of Object.entries({width:'min(680px, calc(100% - 28px))','max-width':'calc(100% - 28px)',border:'0px',background:'transparent','box-shadow':'none',overflow:'hidden'}))dialog.style.setProperty(property,value,'important');
@@ -4508,10 +4511,16 @@ document.getElementById('headerProfileOpenAbout')?.addEventListener('click',()=>
 // Header shortcuts: date opens the calendar, weather icon opens the Gismeteo forecast.
 document.getElementById('smartDateOpen')?.addEventListener('click',()=>goto('calendar'));
 const headerWeatherDialog=document.getElementById('headerWeatherDialog');
-document.getElementById('smartWeatherOpen')?.addEventListener('click',()=>{
- if(!headerWeatherDialog)return;
+function openHeaderWeather(){
+ if(!headerWeatherDialog||headerWeatherDialog.open)return;
+ if(headerWeatherDialog.parentElement!==document.body)document.body.appendChild(headerWeatherDialog);
  headerWeatherDialog.showModal();
  loadHeaderWeatherForecast();
+}
+document.getElementById('smartWeatherOpen')?.addEventListener('click',openHeaderWeather);
+// Touching the temperature or pressure is equivalent to tapping the icon.
+document.querySelector('.header-day-context .smart-weather-block')?.addEventListener('click',event=>{
+ if(!event.target.closest('#smartWeatherOpen'))openHeaderWeather();
 });
 document.querySelectorAll('[data-close-weather-dialog]').forEach(button=>button.addEventListener('click',()=>headerWeatherDialog?.close()));
 headerWeatherDialog?.addEventListener('click',event=>{
