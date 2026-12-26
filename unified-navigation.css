@@ -74,3 +74,17 @@ html.ls-unified-nav #lsUnifiedMenu[open]{display:flex!important;flex-direction:c
  html.ls-unified-nav #page-overview[data-today-ready] > .dashboard-activities-summary .dashboard-activity-list{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:6px!important}
  html.ls-unified-nav #page-overview[data-today-ready] .today-calendar-link,html.ls-unified-nav #page-overview[data-today-ready] .today-projects-link{display:block!important;width:100%!important;min-height:44px!important;margin-top:12px!important;font:600 14px/1.3 Inter,Arial!important;border:1px solid #d5b9ab!important;background:rgba(255,255,255,.75)!important;color:#684034!important;border-radius:12px!important}
 }
+.ls-card-next-step{display:block;color:#664337;font:500 13px/1.35 Inter,Arial,sans-serif;max-width:100%;overflow-wrap:anywhere;white-space:normal!important;margin-top:3px}
+#activityCardGrid .activity-tile:not([data-activity-add]){height:auto!important;min-height:110px!important;max-height:none!important}
+.ls-project-next{padding:14px;border:1px solid #dcbca8;border-radius:13px;background:#fff8ee;margin:10px 0}
+.ls-project-next h4,.ls-project-tasks-v5 h4{font:600 16px/1.2 Inter,Arial,sans-serif;color:#553b31;margin:0 0 8px}
+.ls-project-next p{margin:0;color:#745e53;font:14px/1.4 Inter,Arial,sans-serif}
+.ls-project-next button{display:block;width:100%;text-align:left;min-height:44px;background:white;border:1px solid #d5b39f;padding:9px 12px;color:#604032;border-radius:9px;font:600 14px/1.35 Inter,Arial,sans-serif}
+.ls-project-tasks-v5{padding:13px 0 10px;margin:6px 0 16px}
+.ls-project-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}
+.ls-project-controls details{border:1px solid #dfc5b6;border-radius:9px;padding:8px;background:#fffaf6;min-width:0}
+.ls-project-controls summary{cursor:pointer;min-height:28px;padding:5px;color:#684034;font:600 13px/1.4 Inter,Arial,sans-serif}
+.ls-project-controls form{display:grid;gap:7px;padding:7px 0}
+.ls-project-controls form :is(input,select){min-width:0;width:100%;box-sizing:border-box;font-size:16px;padding:8px;border:1px solid #d8c0b3;border-radius:8px}
+.ls-project-controls form label{font:13px/1.4 Inter,Arial,sans-serif;color:#795848}
+@media(max-width:760px){.ls-project-controls{grid-template-columns:minmax(0,1fr)}}
