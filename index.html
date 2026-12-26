@@ -9,7 +9,7 @@
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=plans-project-menu-v1')
+    navigator.serviceWorker.register('./sw.js?v=plans-project-menu-v2')
       .then(registration => registration.update())
       .catch(() => {});
   });
@@ -698,6 +698,6 @@ html body .topbar .ls-identity #headerProfileBtn{width:auto!important;flex:1 1 a
 <script src="weather-week.js?v=pb-v19-compact-4x2-wheel-20261210" defer></script>
 <script src="overview-layout-fix.js?v=plans-1313" defer></script>
 <script src="data-protection.js?v=backup-v2-20261214" defer></script>
-<script defer src="project-menu.js?v=1"></script>
+<script defer src="project-menu.js?v=2"></script>
 <script defer src="workbench.js?v=plans-project-menu-v1"></script>
 </body></html>

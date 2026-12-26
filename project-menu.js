@@ -31,40 +31,59 @@ renderActivityCards();
    project storage; the fragment is never part of the HTTP request. */
 function importProjectMenuFromHash(){
  const prefix='#project-menu=';
+ if(location.hash==='#my-projects'){activityFilter='active';openActivityDialog();return}
  if(!location.hash.startsWith(prefix))return;
  let rows;
  try{
   if(location.hash.length>18000)throw new Error('size');
-  rows=JSON.parse(decodeURIComponent(location.hash.slice(prefix.length)));
+  const raw=location.hash.slice(prefix.length);
+  const decoded=raw.startsWith('~')?new TextDecoder().decode(Uint8Array.from(atob(raw.slice(1).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))):decodeURIComponent(raw);
+  rows=JSON.parse(decoded);
   if(!Array.isArray(rows)||rows.length>30||rows.some(r=>!r||typeof r.title!=='string'||!r.title.trim()||r.title.length>120))throw new Error('format');
  }catch(e){toast('Не удалось прочитать список проектов');return}
  const clean=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
  const key=v=>clean(v,120).toLocaleLowerCase('ru').replace(/\s+/g,' ');
- const known=new Set(activityItems().map(p=>key(p.title)));
- const additions=[];
+ const known=new Map(activityItems().map(p=>[key(p.title),p]));
+ const additions=[],updates=[];
+ const safeLinks=row=>{
+  const proposed=[...(Array.isArray(row.links)?row.links.slice(0,20):[]),...(row.url?[{title:'Открыть проект',url:row.url}]:[])];
+  const result=[];
+  for(const entry of proposed){
+   if(!entry||typeof entry.url!=='string'||entry.url.length>2000)continue;
+   try{const u=new URL(entry.url);if(u.protocol==='https:'&&!result.some(link=>link.url===u.href))result.push({title:clean(entry.title,100)||'Материал',url:u.href})}catch(e){}
+  }
+  return result;
+ };
+ const handled=new Set();
  for(const row of rows){
   const title=clean(row.title,120),normalized=key(title);
-  if(known.has(normalized))continue;
-  known.add(normalized);
-  let link='';
-  try{const u=new URL(row.url||'');if(u.protocol==='https:')link=u.href}catch(e){}
-  additions.push({title,icon:clean(row.icon,12)||'✦',caption:clean(row.caption,150)||'Проект',notes:clean(row.notes,4000),url:link});
+  if(handled.has(normalized))continue;handled.add(normalized);
+  const links=safeLinks(row),existing=known.get(normalized);
+  if(existing){
+   const oldLinks=Array.isArray(state.lifeActivities?.[existing.id]?.links)?state.lifeActivities[existing.id].links:[];
+   const missing=links.filter(link=>!oldLinks.some(old=>old.url===link.url));
+   if(missing.length)updates.push({id:existing.id,links:missing});
+   continue;
+  }
+  additions.push({title,icon:clean(row.icon,12)||'✦',caption:clean(row.caption,150)||'Проект',notes:clean(row.notes,4000),links});
  }
- const clearHash=()=>history.replaceState(null,'',location.pathname+location.search);
- if(!additions.length){clearHash();openActivityDialog();toast('Эти проекты уже добавлены');return}
- if(!window.confirm('Добавить '+additions.length+' проектов в «Мои проекты»? Существующие карточки, заметки и данные останутся без изменений.')){clearHash();return}
+ const clearHash=()=>history.replaceState(null,'',location.pathname+location.search+'#my-projects');
+ if(!additions.length&&!updates.length){clearHash();openActivityDialog();toast('Эти проекты и материалы уже добавлены');return}
+ if(!window.confirm('Добавить проектов: '+additions.length+'. Дополнить материалами: '+updates.length+'. Существующие карточки, заметки и данные останутся без изменений.')){clearHash();return}
  const before=structuredClone(state.lifeActivities||{});
  state.lifeActivities ||= {};state.lifeActivities.customCards ||= [];
  const cards=additions.map((row,index)=>{
   const id='menu-'+Date.now().toString(36)+'-'+index+'-'+Math.random().toString(36).slice(2,7);
-  state.lifeActivities[id]={notes:row.notes,links:row.url?[{title:'Открыть проект',url:row.url}]:[],files:[],status:'active'};
+  state.lifeActivities[id]={notes:row.notes,links:row.links,files:[],status:'active'};
   return {id,title:row.title,icon:row.icon,caption:row.caption,description:'',createdAt:Date.now()};
  });
  state.lifeActivities.customCards.unshift(...cards);
+ for(const update of updates)activityStorage(update.id).links.push(...update.links);
  if(!save()){state.lifeActivities=before;return}
- clearHash();activityFilter='active';openActivityDialog();toast('Проекты добавлены');
+ clearHash();activityFilter='active';openActivityDialog();toast('Проекты и материалы добавлены');
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',importProjectMenuFromHash,{once:true});
 else setTimeout(importProjectMenuFromHash,0);
+window.addEventListener('hashchange',importProjectMenuFromHash);
 
 })();
