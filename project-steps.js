@@ -46,7 +46,7 @@
   const title=by('lsProjectStepTitle').value.trim(),date=by('lsProjectStepDate').value;if(!title)return;
   if(related(selected).some(r=>!r.task?.done&&norm(r.title)===norm(title))){toast('Такая задача уже связана с проектом');return}
   state.quickTasks ||= [];
-  const list=state.quickTasks,task={id:'qt-project-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),title,done:false,createdAt:Date.now(),dueDate:date,priority:'important',activityProjectId:selected,source:'project-card'};
+  const list=state.quickTasks,task={id:'qt-project-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),title,done:false,createdAt:Date.now(),dueDate:date,priority:'normal',activityProjectId:selected,source:'project-card'};
   list.push(task);
   if(!save()){list.pop();return}
   e.target.reset();redraw(selected);renderTasks();renderSmartFocus();renderActivityCards();toast('Задача проекта добавлена');
