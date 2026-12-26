@@ -88,3 +88,29 @@ html.ls-unified-nav #lsUnifiedMenu[open]{display:flex!important;flex-direction:c
 .ls-project-controls form :is(input,select){min-width:0;width:100%;box-sizing:border-box;font-size:16px;padding:8px;border:1px solid #d8c0b3;border-radius:8px}
 .ls-project-controls form label{font:13px/1.4 Inter,Arial,sans-serif;color:#795848}
 @media(max-width:760px){.ls-project-controls{grid-template-columns:minmax(0,1fr)}}
+
+/* Goal map: filters above, goals and selected plan in separate cards. */
+@layer treeglass {
+ html.ls-unified-nav body #atlas h2{font:600 clamp(26px,3vw,44px)/1.15 Inter,Arial!important;margin:0 0 8px!important}
+ html.ls-unified-nav body #atlas nav{margin:8px 0 12px!important;gap:6px!important}
+ html.ls-unified-nav body #atlas nav button{font:500 14px/1.3 Inter,Arial!important;padding:8px 12px!important;min-height:42px}
+ html.ls-unified-nav body #atlas .gp-map{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)!important;grid-template-areas:none!important;gap:14px!important;align-items:start!important}
+ html.ls-unified-nav body #atlas .gp-map > :is(.ls-map-filters,.gp-goals,.gp-branches){background:rgba(255,251,246,.92)!important;border:1px solid #e4cbbd!important;border-radius:16px!important;box-shadow:0 4px 14px #4e32200b!important;padding:15px!important;min-width:0!important;height:auto!important;max-height:none!important;overflow:visible!important;grid-area:auto!important;box-sizing:border-box!important}
+ html.ls-unified-nav body #atlas .gp-map > .ls-map-filters{grid-column:1/-1!important;padding:10px 15px!important}
+ html.ls-unified-nav body #atlas :is(.ls-map-filters,.ls-review-filters) summary{cursor:pointer;color:#614336;font:600 14px/1.5 Inter,Arial!important;padding:7px 0}
+ html.ls-unified-nav body #atlas .ls-map-filters[open] aside{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important;gap:7px!important;height:auto!important;max-height:none!important;overflow:visible!important;padding:8px 0 0!important;position:static!important}
+ html.ls-unified-nav body #atlas .ls-map-filters aside h3{display:none!important}
+ html.ls-unified-nav body #atlas .gp-map :is(.gp-list,.gp-branches){height:auto!important;max-height:none!important;overflow:visible!important}
+ html.ls-unified-nav body #atlas .gp-list{padding:0!important}
+ html.ls-unified-nav body #atlas .gp-map h3{font:600 19px/1.25 Inter,Arial!important;margin:0 0 12px!important;justify-content:space-between!important}
+ html.ls-unified-nav body #atlas .gp-map h3 button{order:1!important;flex-shrink:0}
+ html.ls-unified-nav body #atlas .gp-map :is(.gp-goals,.gp-branches):before,html.ls-unified-nav body #atlas .gp-map :is(.gp-goals,.gp-branches):after,html.ls-unified-nav body #atlas #links{display:none!important}
+ html.ls-unified-nav body #atlas .ls-goal-selected{font:600 15px/1.35 Inter,Arial!important;color:#684034!important;padding:9px 11px;background:#f8e9df;border-radius:9px;margin:0 0 12px;overflow-wrap:anywhere}
+ html.ls-unified-nav body #atlas .gp-map button:is([data-area],[data-pick]){font:500 15px/1.35 Inter,Arial!important;padding:10px 12px!important;min-height:42px;margin:0 0 4px!important;overflow-wrap:anywhere}
+ @media(max-width:760px){
+ html.ls-unified-nav body #atlas .gp-map{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+ html.ls-unified-nav body #atlas .gp-map > :is(.ls-map-filters,.gp-goals,.gp-branches){grid-column:1!important;padding:12px!important}
+ html.ls-unified-nav body #atlas .gp-map :is(.gp-create,.gp-link){display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:6px!important}
+ html.ls-unified-nav body #atlas .gp-map :is(input,select){min-width:0!important;max-width:100%!important}
+ }
+}
