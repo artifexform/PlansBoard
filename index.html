@@ -9,7 +9,7 @@
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=plans-1313')
+    navigator.serviceWorker.register('./sw.js?v=plans-project-menu-v1')
       .then(registration => registration.update())
       .catch(() => {});
   });
@@ -84,7 +84,8 @@ html body .topbar .ls-identity #headerProfileBtn{width:auto!important;flex:1 1 a
 #pbFinDlg .pb-savings-form[hidden]{display:none!important}
 @media(max-width:760px){#pbFinDlg .ledger-tools{flex-basis:100%!important;order:5!important}#pbFinDlg .pb-fin-toolbar{flex-wrap:wrap!important}}
 }
-</style></head>
+</style><link rel="stylesheet" href="project-menu.css?v=1">
+</head>
 <body>
 <div class="app">
 <aside class="sidebar">
@@ -112,7 +113,7 @@ html body .topbar .ls-identity #headerProfileBtn{width:auto!important;flex:1 1 a
   <div class="smart-weather-block"><button type="button" class="smart-weather-icon-trigger" id="smartWeatherOpen" aria-label="Открыть подробный прогноз погоды" aria-haspopup="dialog" aria-controls="headerWeatherDialog"><span id="smartWeatherIcon" aria-hidden="true">☁️</span></button><div><b id="smartWeatherTemp">Погода загружается</b><small id="smartWeatherPressure">Город не выбран</small></div></div>
   <button type="button" class="smart-moon-block smart-moon-trigger" id="dailyContextOpen" aria-haspopup="dialog" aria-controls="dailyContextDialog" aria-label="Открыть рекомендации на сегодня"><span id="smartMoonIcon" aria-hidden="true">🌙</span><span class="smart-moon-trigger-copy"><b id="smartMoonPhase">Фаза Луны</b><small>Что учесть сегодня</small></span></button>
   <div class="header-clock-pair" aria-label="Местное время"><button type="button" class="header-clock-btn" data-header-clock="Asia/Vladivostok" aria-label="Подробности времени Владивостока"><span>ВЛД</span><time id="headerClockVladivostok">--:--</time></button><button type="button" class="header-clock-btn" data-header-clock="Europe/Moscow" aria-label="Подробности времени Москвы"><span>МСК</span><time id="headerClockMoscow">--:--</time></button></div>
- </div><div class="top-actions"><a class="btn top-film-link" href="https://artifexform.github.io/movie/" target="_blank" rel="noopener noreferrer" title="Открыть кино" aria-label="Открыть сайт кино"><svg class="top-film-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 3v18M16 3v18M3 8h5M3 16h5M16 8h5M16 16h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></a><button class="btn" type="button" id="headerActivityBtn" aria-haspopup="dialog" aria-controls="headerActivityDialog">Идеи и проекты</button><button class="btn" type="button" id="headerTurningPointsBtn" aria-haspopup="dialog" aria-controls="turningPointsDialog">Поворотные события</button><button class="btn" type="button" id="headerNotesBtn" aria-haspopup="dialog" aria-controls="headerNotesDialog">Заметки</button><button class="btn" type="button" id="headerExpenseBtn" aria-haspopup="dialog" aria-controls="headerExpenseDialog">Расходы</button><a class="btn primary" id="relationshipSupportLink" href="https://artifexform.github.io/oporaform/#home" target="_blank" rel="noopener noreferrer" aria-label="Открыть сайт Опора отношений">Опора отношений</a><button class="btn legacy-data-action" id="exportBtn"><img class="ui-action-icon" src="images/05_export.png" alt="">Экспорт данных</button><button class="btn legacy-data-action" id="importBtn"><img class="ui-action-icon" src="images/08_import.png" alt="">Импорт</button></div></header>
+ </div><div class="top-actions"><a class="btn top-film-link" href="https://artifexform.github.io/movie/" target="_blank" rel="noopener noreferrer" title="Открыть кино" aria-label="Открыть сайт кино"><svg class="top-film-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 3v18M16 3v18M3 8h5M3 16h5M16 8h5M16 16h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></a><button class="btn" type="button" id="headerActivityBtn" aria-haspopup="dialog" aria-controls="headerActivityDialog">Мои проекты</button><button class="btn" type="button" id="headerTurningPointsBtn" aria-haspopup="dialog" aria-controls="turningPointsDialog">Поворотные события</button><button class="btn" type="button" id="headerNotesBtn" aria-haspopup="dialog" aria-controls="headerNotesDialog">Заметки</button><button class="btn" type="button" id="headerExpenseBtn" aria-haspopup="dialog" aria-controls="headerExpenseDialog">Расходы</button><a class="btn primary" id="relationshipSupportLink" href="https://artifexform.github.io/oporaform/#home" target="_blank" rel="noopener noreferrer" aria-label="Открыть сайт Опора отношений">Опора отношений</a><button class="btn legacy-data-action" id="exportBtn"><img class="ui-action-icon" src="images/05_export.png" alt="">Экспорт данных</button><button class="btn legacy-data-action" id="importBtn"><img class="ui-action-icon" src="images/08_import.png" alt="">Импорт</button></div></header>
 <dialog class="header-quick-dialog" id="headerNotesDialog" aria-labelledby="headerNotesTitle">
  <form id="headerQuickNoteForm">
   <div class="header-dialog-top"><div><div class="eyebrow">БЫСТРАЯ ЗАПИСЬ</div><h2 id="headerNotesTitle">Куда сохранить?</h2></div><button class="header-dialog-close" type="button" data-close-header-dialog aria-label="Закрыть">×</button></div>
@@ -150,11 +151,11 @@ html body .topbar .ls-identity #headerProfileBtn{width:auto!important;flex:1 1 a
 
 <dialog class="header-quick-dialog activity-dialog" id="headerActivityDialog" aria-labelledby="headerActivityTitle">
  <div class="activity-dialog-shell">
-  <div class="header-dialog-top"><div><div class="eyebrow">ИДЕИ · ПРОЕКТЫ</div><h2 id="headerActivityTitle">Идеи и проекты</h2></div><button class="header-dialog-close" type="button" data-activity-close aria-label="Закрыть">×</button></div>
+  <div class="header-dialog-top"><div><div class="eyebrow">ИДЕИ · ПРОЕКТЫ</div><h2 id="headerActivityTitle">Мои проекты</h2></div><button class="header-dialog-close" type="button" data-activity-close aria-label="Закрыть">×</button></div>
   <div class="activity-dialog-content">
-   <div id="activityCardsView"><p class="activity-intro">Идеи, проекты и направления, которые я изучаю, создаю или развиваю.</p><div class="activity-card-grid" id="activityCardGrid"></div></div>
+   <div id="activityCardsView"><div class="project-menu-filters" role="group" aria-label="Показать проекты"><button class="btn primary" type="button" data-activity-filter="active" aria-pressed="true">Активные</button><button class="btn" type="button" data-activity-filter="all" aria-pressed="false">Все идеи и проекты</button></div><p class="activity-intro">Выбери проект, чтобы открыть его материалы и следующие шаги.</p><div class="activity-card-grid" id="activityCardGrid"></div></div>
    <section id="activityDetailView" class="activity-detail-view" hidden>
-    <button class="activity-back" type="button" id="activityBack">← Все идеи и проекты</button>
+    <button class="activity-back" type="button" id="activityBack">← Мои проекты</button>
     <div class="activity-detail-heading"><span id="activityDetailIcon" aria-hidden="true"></span><div class="activity-detail-title-wrap"><h3 id="activityDetailTitle"></h3><p id="activityDetailSubtitle"></p><label class="activity-status-control">Статус <select id="activityStatusSelect" aria-label="Статус идеи или проекта"><option value="active">Активен</option><option value="inactive">Не активен</option><option value="completed">Завершён</option></select></label></div><button class="activity-asset-add-btn" type="button" id="activityAssetAdd" aria-label="Добавить файл или ссылку к проекту" title="Добавить файл или ссылку">＋</button></div>
     <section class="activity-asset-panel" id="activityAssetPanel" hidden><div class="activity-asset-panel-title">Добавить материал к проекту</div><label for="activityAssetFile">Файл с компьютера</label><div class="activity-asset-file-row"><input type="file" id="activityAssetFile"><button class="btn primary" type="button" id="activityAssetUpload">Добавить файл</button></div><p class="activity-asset-hint">Файлы хранятся в этом браузере на этом устройстве.</p><div class="activity-asset-panel-title">Добавить ссылку</div><form id="activityAddLinkForm" class="activity-add-link"><input id="activityLinkTitle" maxlength="100" placeholder="Название ссылки" aria-label="Название ссылки" required><input id="activityLinkUrl" type="url" placeholder="https://…" aria-label="Адрес ссылки" required><button class="btn primary" type="submit">Добавить</button></form></section>
     <p id="activityDetailDescription" class="activity-detail-description"></p>
@@ -697,5 +698,6 @@ html body .topbar .ls-identity #headerProfileBtn{width:auto!important;flex:1 1 a
 <script src="weather-week.js?v=pb-v19-compact-4x2-wheel-20261210" defer></script>
 <script src="overview-layout-fix.js?v=plans-1313" defer></script>
 <script src="data-protection.js?v=backup-v2-20261214" defer></script>
-<script defer src="workbench.js?v=plans-1324-wheel"></script>
+<script defer src="project-menu.js?v=1"></script>
+<script defer src="workbench.js?v=plans-project-menu-v1"></script>
 </body></html>

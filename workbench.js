@@ -168,7 +168,7 @@
   }
   document.body.append(shortcuts);
   const oldMap=document.createElement('button');oldMap.textContent='Mind Map и история';oldMap.onclick=()=>goto('map');more.append(oldMap);
-  const projects=document.createElement('button');projects.textContent='Идеи и проекты';projects.onclick=()=>one('#headerActivityBtn').click();more.prepend(projects);
+  const projects=document.createElement('button');projects.textContent='Мои проекты';projects.onclick=()=>one('#headerActivityBtn').click();more.prepend(projects);
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!one(':modal')&&drawer.open)drawer.close()});
   new ResizeObserver(()=>root.style.setProperty('--bar',bar.getBoundingClientRect().height+'px')).observe(bar);
   function active(name){sidebar.querySelectorAll('[data-page]').forEach(b=>{b.classList.toggle('active',b.dataset.page===name);if(b.dataset.page===name)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}

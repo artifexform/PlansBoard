@@ -1,12 +1,13 @@
-const CACHE_NAME = 'life-os-v1313';
+const CACHE_NAME = 'life-os-project-menu-v1';
 
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './project-menu.js?v=1', './project-menu.css?v=1',
   './icons/life-space.svg',
   './style.css?v=plans-1324-wheel',
-  './workbench.css?v=1313', './workbench.js?v=plans-1324-wheel',
+  './workbench.css?v=1313', './workbench.js?v=plans-project-menu-v1',
   './app.js?v=plans-1324-wheel',
   './cloud-sync.js?v=pb-v19-compact-4x2-wheel-20261210',
   './finance-data.js?v=pb-v19-compact-4x2-wheel-20261210',

@@ -1,0 +1,1 @@
+.project-menu-filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.project-menu-filters .btn{min-height:40px;padding:8px 13px}.project-menu-filters .btn[aria-pressed="true"]{font-weight:600}.project-menu-empty{grid-column:1/-1;padding:12px;color:var(--muted,#756963)} #activityCardGrid [hidden]{display:none!important}
