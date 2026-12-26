@@ -274,7 +274,7 @@
   try{if(!sessionStorage.getItem('ls.art.entered'))welcome()}catch{}
   const today=document.createElement('h1');today.id='todayHeading';today.textContent='Сегодня';one('#page-overview').before(today);
 
-  map();
+  overview();
   if(location.hash==='#about')showProfile();
 })();
 
@@ -345,7 +345,7 @@
   function fit(){
     queued=false;
     document.querySelectorAll('.goal-plan .gp-list').forEach(list=>{
-      if(!list.offsetParent)return;
+      if(!list.offsetParent||list.closest('#atlas'))return;
       const h=Math.max(200,innerHeight-list.getBoundingClientRect().top-100)+'px';
       if(list.style.maxHeight!==h){list.style.setProperty('max-height',h,'important');list.style.setProperty('height',h,'important')}
       const box=list.getBoundingClientRect();
