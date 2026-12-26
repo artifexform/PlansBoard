@@ -9,7 +9,7 @@
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=plans-project-menu-v2')
+    navigator.serviceWorker.register('./sw.js?v=plans-project-menu-v3')
       .then(registration => registration.update())
       .catch(() => {});
   });
@@ -84,7 +84,7 @@ html body .topbar .ls-identity #headerProfileBtn{width:auto!important;flex:1 1 a
 #pbFinDlg .pb-savings-form[hidden]{display:none!important}
 @media(max-width:760px){#pbFinDlg .ledger-tools{flex-basis:100%!important;order:5!important}#pbFinDlg .pb-fin-toolbar{flex-wrap:wrap!important}}
 }
-</style><link rel="stylesheet" href="project-menu.css?v=1">
+</style><link rel="stylesheet" href="project-menu.css?v=2">
 </head>
 <body>
 <div class="app">
